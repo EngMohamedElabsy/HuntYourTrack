@@ -2674,7 +2674,7 @@
   {
     "id": "coursera-E2jbAnlBEfGqfhJYsSl2Gw",
     "title": "Micro and Nanofabrication (MEMS)",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "mechanical-engineering",
     "faculty": "engineering",
@@ -3187,7 +3187,7 @@
   {
     "id": "coursera-gpAI9GK4EeWFkQ7sUCFGVQ",
     "title": "Municipal Solid Waste Management in Developing Countries",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "science",
     "faculty": "science",
@@ -5480,7 +5480,7 @@
   {
     "id": "coursera-06EmILV2EeWq2A7HIftJ6w",
     "title": "Aléatoire : une introduction aux probabilités - Partie 2",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "science",
     "faculty": "science",
@@ -12698,7 +12698,7 @@
   {
     "id": "coursera-UNEaRTncEemOlwqkscvK-A",
     "title": "Digital business - Grow on digital world",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "entrepreneurship",
     "faculty": "business",
@@ -14611,7 +14611,7 @@
   {
     "id": "coursera-GVy8tIIKEeWXmQ4F86nmrw",
     "title": "Parallel programming",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "software-engineering",
     "faculty": "computers-ai",
@@ -17987,7 +17987,7 @@
   {
     "id": "coursera-I9ur2FPvEeuoIw4T1lBSSQ",
     "title": "Comprendre la France, Advanced French Language & Culture",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "global-languages",
     "faculty": "languages",
@@ -18357,7 +18357,7 @@
   {
     "id": "coursera-bRPXgjY9EeW6RApRXdjJPw",
     "title": "Functional Programming Principles in Scala",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "software-engineering",
     "faculty": "computers-ai",
@@ -19546,7 +19546,7 @@
   {
     "id": "coursera-At1XBOAAEeWoTg63tTECEQ",
     "title": "Fundamentals of Fluid-Solid Interactions",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "mechanical-engineering",
     "faculty": "engineering",
@@ -23377,7 +23377,7 @@
   {
     "id": "coursera-AlA2sYHeEfG7nRJddcqJRw",
     "title": "Space Mission Design and Operations",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "science",
     "faculty": "science",
@@ -23763,7 +23763,7 @@
   {
     "id": "coursera-1vZ1g32lEeWb-BLhFdaGww",
     "title": "African cities : An Introduction to Urban Planning",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "humanities",
     "faculty": "law",
@@ -26549,7 +26549,7 @@
   {
     "id": "coursera-5Ek-BHjkEeWfrQ7ngHMGEQ",
     "title": "Mécanique Lagrangienne",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "mechanical-engineering",
     "faculty": "engineering",
@@ -28165,7 +28165,7 @@
   {
     "id": "coursera-bNDy-Rf2Ee2GHgpzgfTJMw",
     "title": "AI Infrastructure and Operations Fundamentals",
-    "provider": "NVIDIA",
+    "provider": "Nvidia",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -34661,7 +34661,7 @@
   {
     "id": "coursera-eizWF0iMEei6JRLwwzivrA",
     "title": "Digital Signal Processing 2: Filtering",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "electrical-engineering",
     "faculty": "engineering",
@@ -267675,53 +267675,5 @@
       "SQL"
     ],
     "description": "Build practical AI applications with PowerShell in this focused unit on AI-assisted monitoring, telemetry summarization, JSON-guided data generation, dynamic prompts, and analytics. You’ll move from concepts into hands-on implementation, using PowerShell as the orchestration layer for AI services and local models. The unit emphasizes reliable prompt construction, structured data handling, and practical application design, while reinforcing the need to validate AI-generated output before acting on it. Through guided projects and demonstrations, you’ll connect automation logic with modern AI capabilities and learn patterns you can adapt to IT operations and internal tools. You’ll work with relevant technologies like PowerShell, REST APIs, Ollama or OpenAI, Windows interfaces, and SQL Server for persistent data scenarios. By the end of the unit, you’ll be able to explain the architecture, implement the core workflow, recognize operational and safety trade-offs, and extend the patterns to your own automation use cases. This learner-centric path is designed for IT professionals and PowerShell users who want practical experience building AI-enabled tools."
-  },
-  {
-    "id": "course-microsoft-7a21a3",
-    "title": "Educator training and development",
-    "provider": "Microsoft",
-    "platform": "Microsoft",
-    "track": "education",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://learn.microsoft.com/en-us/training/educator-center/?source=mec",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://learn.microsoft.com/en-us/training/media/educator-center/programs/minecraft-education-ambassador-program.png",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-microsoft-learn-db5942",
-    "title": "Principes de base de Microsoft Azure",
-    "provider": "Microsoft Learn",
-    "platform": "Microsoft Learn",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": true,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://learn.microsoft.com/en-us/training/browse/?resource_type=course",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://learn.microsoft.com/en-us/media/open-graph-image.png",
-    "verifiedAt": ""
   }
 ]
