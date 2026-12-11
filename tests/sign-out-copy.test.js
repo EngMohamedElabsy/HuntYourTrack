@@ -74,24 +74,41 @@ test('the student heading says what the page holds, and the signed-in greeting s
    when there is nobody behind it, and the public bar's chip, which is the Sign in link, stays. */
 test('the bar knows when no account answers, from the keys the rest of the site uses', () => {
   const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shared-shell.js'), 'utf-8');
+  /* The reader is two functions: hasToken, which decides whether there is a session at all, and
+     sessionUser, which reads the object. Both are lifted. Lifting only the second is what this test
+     used to do, and it died on a name it never defined the moment the reader started asking whether
+     a session existed - the harness ran a function whose helper was not in scope. */
+  const token = shell.match(/function hasToken\(\) \{[\s\S]*?\n    \}/);
   const source = shell.match(/function sessionUser\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(token, 'the bar still asks whether a session exists before reading who is in it');
   assert.ok(source, 'the bar still has its session reader');
-  /* The helper is lifted out of the shell and run against a fake window, the way the courses page's
+  /* The helpers are lifted out of the shell and run against a fake window, the way the courses page's
      count helpers are lifted and run against a table: the rule is tested, not the markup. */
-  const withWindow = (w) => new Function('window', source[0] + '\nreturn sessionUser;')(w);
+  const withWindow = (w) => new Function('window', token[0] + '\n' + source[0] + '\nreturn sessionUser;')(w);
   const store = (data) => ({ getItem: (k) => (k in data ? data[k] : null) });
   const win = (session, local) => ({ sessionStorage: store(session), localStorage: store(local) });
+  /* api.js writes the token and the object together at sign-in and clears both on a 401, so a
+     signed-in browser has both and every case below that is about the object carries its token. */
 
   assert.strictEqual(withWindow(win({}, {}))(), null, 'no keys at all is nobody');
   assert.deepStrictEqual(
-    withWindow(win({}, { hyt_session_user: JSON.stringify({ id: 'u1', name: 'Sam' }) }))(),
+    withWindow(win({ hyt_token: 'a.b.c' }, { hyt_session_user: JSON.stringify({ id: 'u1', name: 'Sam' }) }))(),
     { id: 'u1', name: 'Sam' },
-    'the key api.js writes is an account',
+    'the key api.js writes is an account, alongside the token api.js writes with it',
+  );
+  assert.strictEqual(
+    withWindow(win({}, { hyt_session_user: JSON.stringify({ id: 'u1', name: 'Sam' }) }))(),
+    null,
+    'the object left behind when the token is gone is not a session',
   );
   assert.strictEqual(withWindow(win({ hyt_token: 'a.b.c' }, {}))(), null, 'a token alone names nobody');
-  assert.strictEqual(withWindow(win({ hyt_user: '{not json' }, {}))(), null, 'a value that will not parse is nobody');
-  assert.strictEqual(withWindow(win({ hyt_session_user: JSON.stringify({ name: 'no id' }) }, {}))(), null,
-    'an object with neither id nor email is not an account');
+  assert.strictEqual(withWindow(win({ hyt_token: 'a.b.c' }, { hyt_user: '{not json' }))(), null,
+    'a value that will not parse is nobody');
+  assert.strictEqual(
+    withWindow(win({ hyt_token: 'a.b.c' }, { hyt_session_user: JSON.stringify({ name: 'no id' }) }))(),
+    null,
+    'an object with neither id nor email is not an account',
+  );
 });
 
 test('with no account the workspace chip is the Sign in link, not a role initial', () => {
