@@ -2914,6 +2914,26 @@ html[data-accent="amber"] { --color-primary: var(--warn-700); --color-primary-da
 html[data-theme="dark"][data-accent="amber"] { --color-primary: var(--warn-600); --color-primary-dark: var(--warn-700); --color-ring: color-mix(in srgb, var(--warn-600) 35.0%, transparent); }
 html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-dark: var(--danger-700); --color-ring: rgba(225, 29, 72, 0.35); }
 
+/* The wordmark beside the logo on the public top bar waits until it is asked for.
+   It used to be pinned open by an inline style on the home page, so the bar carried the full
+   lockup at all times while every other surface revealed it on hover. The mark is the logo; the
+   words arrive when a pointer or a focus reaches them, or when a tap expands it (story-animation
+   sets .is-expanded and takes it off again). */
+#hyt-shared-topbar.is-public-bar .brand-title {
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
+  transform: translateX(-6px);
+}
+#hyt-shared-topbar.is-public-bar .brand-wrapper:hover .brand-title,
+#hyt-shared-topbar.is-public-bar .brand-wrapper:focus-visible .brand-title,
+#hyt-shared-topbar.is-public-bar .brand-wrapper.is-expanded .brand-title {
+  max-width: 195px;
+  opacity: 1;
+  margin-inline-start: 0.65rem;
+  transform: translateX(0);
+}
+
 /* The theme reveal: the new frame is masked by a circle growing out of the theme control, so the
    switch reads as light arriving rather than a repaint. theme-reveal.js sets --hyt-reveal-x/y/r
    before the transition starts and takes the class off when it ends. Without the class nothing
@@ -2922,10 +2942,10 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
 @property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
-  animation: hyt-theme-sweep var(--hyt-theme-dur, 620ms) var(--hyt-theme-ease, cubic-bezier(0.22, 0.61, 0.36, 1)) forwards;
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 620ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) forwards;
   mix-blend-mode: normal;
-  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
-  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
+  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
 }
 /* The bar, the dock and the notification panel carry their own view-transition-name for page
    navigation, and a named element is cut out of the root snapshot and cross-faded on its own

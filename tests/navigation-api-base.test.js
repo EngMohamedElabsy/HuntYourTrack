@@ -78,8 +78,6 @@ const KNOWN = [
     why: 'the phone shell\'s destination hops, two of them; no reason on the line, and every page that loads this file loads the helper' },
   { file: 'js/topbar-account.js', text: "else window.location.href = base() + 'auth.html' + apiQuery()",
     why: 'the top bar\'s sign-in link; the comment names 404.html, which loads the helper first' },
-  { file: 'js/topbar-account.js', text: "else window.location.href = portal + '#' + section",
-    why: 'the top bar\'s portal section hop; same stale comment about 404.html' },
   { file: 'js/topbar-account.js', text: "else window.location.href = portal + '#overview'",
     why: 'the top bar\'s bell; same stale comment about 404.html' },
   { file: 'js/workspace-dock.js', text: 'else window.location.href = page',
