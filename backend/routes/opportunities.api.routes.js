@@ -142,8 +142,17 @@ async function resolveTarget(targetType, id) {
     const row = /^\d+$/.test(String(id))
       ? await one('SELECT id FROM jobs WHERE id = ?', [Number(id)])
       : await one('SELECT id FROM jobs WHERE external_id = ?', [String(id)]);
-    if (!row) throw new ApiError(404, 'Job not found.');
-    return { targetType, column: 'job_id', value: row.id };
+    if (row) return { targetType, column: 'job_id', value: row.id };
+    /* An employer's live posting is a job too, and it was not looked up here: the internship branch
+       below has done this since postings existed, so an employer's Internship could be applied to
+       and its Job answered "Job not found" while sitting on the jobs board. Same fallback, same
+       column, so the application is filed against the posting rather than a catalogue row. */
+    const posting = await one(
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      [String(id)]
+    );
+    if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
+    throw new ApiError(404, 'Job not found.');
   }
   throw new ApiError(400, 'targetType must be course, internship or job.');
 }
