@@ -1175,7 +1175,10 @@
         stats.innerHTML =
           '<span>' + num(c.fields) + ' disciplines in this map</span>' +
           '<span>' + num(c.courses) + ' catalog courses</span>' +
-          '<span>' + num(c.providers) + ' providers in the catalog</span>' +
+          /* the hint under this strip says how many of them have a course. The strip used to call
+             all of them "providers in the catalog", which reads as a course count and is not one:
+             1,156 of the 5,346 have a course row. The word the hint already uses is tracked. */
+          '<span>' + num(c.providers) + ' providers tracked</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
