@@ -13,7 +13,7 @@ const { uniqueUsername } = require('../lib/accounts');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
-const { MAX } = require('../lib/validate');
+const { MAX, profileName } = require('../lib/validate');
 
 const router = express.Router();
 
@@ -229,10 +229,13 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
     name: 'full_name', fullName: 'full_name', faculty: 'faculty', department: 'department',
     avatarUrl: 'avatar_url', bio: 'bio', country: 'country',
   };
-  // a name made of spaces is not a name: it would leave the account nameless on every page
-  if ((body.name !== undefined || body.fullName !== undefined) && !String(body.name || body.fullName).trim()) {
-    throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
-  }
+  /* A name made of spaces is not a name: it would leave the account nameless on every page. The
+     check that used to sit here was `!String(body.name || body.fullName).trim()`, which is false for
+     "" because "" || undefined is undefined and String(undefined) is "undefined" - so an empty name
+     passed it and was written, and the account lost its name with a 200. profileName() is the same
+     decision the lite router and the demo make, with the same sentence. */
+  const askedName = body.name !== undefined ? body.name : body.fullName;
+  if (askedName !== undefined) profileName(askedName);
   if (body.avatarUrl !== undefined) checkAvatar(body.avatarUrl);
   /* The columns decide, not the form: full_name holds 160, faculty and department 80, bio is TEXT
      but a save that exceeds MAX.bio fails at the database. Refused before anything is written, so a
