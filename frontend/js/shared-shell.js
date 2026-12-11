@@ -600,7 +600,7 @@
            the share of the page each colour covers, the last one marked as the accent, so the card
            here is that diagram: a bar per colour, its width the share. The shares are measured
            from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
-        { key: 'palette', label: 'Palettes', caption: 'Colour systems from the reference. One saturated colour, the rest neutral, and the corners follow the palette.',
+        { key: 'palette', label: 'Palettes', caption: 'One saturated colour, the rest neutral, and the corners follow the palette. Each strip is the measured share of a rendered page - ground, card, accent, ink - counted at 1440 on the home page and the dashboard, 11 December 2026.',
           gallery: true,
           options: [['none', 'Current'],
                     ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
@@ -1038,27 +1038,45 @@
        print as a teaching diagram. Where a colour measured under 2% it is drawn as a swatch beside
        the bar with its number, because a 0.1% sliver reads as nothing and a bar that shows nothing
        is a lie. Colours that measured absent have no segment at all. */
-    /* The card reads its colours from the stylesheet: html[data-pal-card="<id>"] carries --pal-1/2/3
-       in system.css, so the palette is defined in one place and this script holds no hex at all. */
-    /* The card's colours come from the stylesheet - html[data-pal-card="<id>"] carries --pal-1/2/3
-       in system.css - so the palette is defined once and this script holds no hex at all. The share
-       numbers are the measured split of the reference's own screen; where a colour painted under
-       2% it is drawn as a swatch beside the bar instead of a sliver the eye reads as nothing. */
+    /* MEASURED SHARES, not a reference's. Every number below is the share of a rendered page that
+       the colour actually paints, counted by taking a full-page screenshot of our own build at
+       1440, counting each pixel at its exact RGB, and bucketing every pixel to its nearest of the
+       palette's own painted tokens. Measured 11 December 2026 on the home page and the student
+       dashboard, pooled across the two, demo banner excluded, at commit 5dc4caee. Four numbers per
+       palette and they add to 100: ground, card, accent, ink.
+
+       courses.html is deliberately not in the pool. Its first page is a per-tab random slice -
+       catalogSeed() stores a random seed in sessionStorage, picks one of sixteen shard files with
+       it and shuffles the rows - so two tabs of the same build paint different courses, different
+       card heights and a document height that swings up to 165px. With courses in the pool VOLT's
+       ground share moved 4.5 points between two runs. A figure a reader is told is exact has to
+       come from pages that render the same way twice; home and the dashboard are identical to the
+       pixel across runs.
+
+       The accent is a family, not one hex. The primary button is a gradient and the chart bars and
+       chips are tints, so the solid brand colour alone paints 0.1 to 2.1 percent. The number here
+       is solid + gradient end + light tint together, which is what a reader sees.
+
+       The colours are still read from the stylesheet - html[data-pal-card="<id>"] carries
+       --pal-1/2/3/4 in system.css - so no hex lives in this script and a retuned palette moves its
+       own card. Before this, --pal-1/2/3 were the reference image's colours: pal-2 disagreed with
+       the card the page actually paints on all thirteen palettes, and charcoal carried the same
+       hex twice. Both are fixed by pointing those tokens at what we paint. */
     var PALETTES = {
-        'none':        { name: 'Current', group: 'current', radius: null, bars: [], swatch: null },
-        'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 96.0], ['var(--pal-2)', 3.9]], swatch: ['var(--pal-3)', 0.1] },
-        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 94.4], ['var(--pal-2)', 5.4]], swatch: ['var(--pal-3)', 0.2] },
-        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.3], ['var(--pal-2)', 9.6]], swatch: ['var(--pal-3)', 0.1] },
-        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 91.4], ['var(--pal-2)', 8.1]], swatch: ['var(--pal-3)', 0.5] },
-        'blue': { name: 'BLUE', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.2], ['var(--pal-2)', 2.9], ['var(--pal-3)', 0.3]], swatch: ['var(--pal-3)', 1.6] },
-        'pink': { name: 'PINK', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.6], ['var(--pal-2)', 2.6]], swatch: ['var(--pal-3)', 1.9] },
-        'sage': { name: 'SAGE', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 47.8], ['var(--pal-2)', 47.4], ['var(--pal-3)', 3.8]], swatch: ['var(--pal-3)', 1.0] },
-        'brown': { name: 'BROWN', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 83.3], ['var(--pal-2)', 14.5], ['var(--pal-3)', 2.2]], swatch: null },
-        'lime': { name: 'LIME', group: 'app', radius: 18, bars: [['var(--pal-1)', 82.2], ['var(--pal-2)', 8.8], ['var(--pal-3)', 8.9]], swatch: null },
-        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.5], ['var(--pal-2)', 8.6], ['var(--pal-3)', 1.9]], swatch: null },
-        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, bars: [['var(--pal-1)', 83.8], ['var(--pal-2)', 9.5], ['var(--pal-3)', 6.7]], swatch: null },
-        'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.2], ['var(--pal-2)', 8.5], ['var(--pal-3)', 1.0], ['var(--pal-4)', 1.3]], swatch: null },
-        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 80.7], ['var(--pal-2)', 10.4], ['var(--pal-3)', 8.9]], swatch: null },
+        'none':        { name: 'Current', group: 'current', radius: null, bars: [] },
+        'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 66.2, 'ground'], ['var(--pal-2)', 27.8, 'card'], ['var(--pal-3)', 2.1, 'accent'], ['var(--pal-4)', 3.8, 'ink']] },
+        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 67.5, 'ground'], ['var(--pal-2)', 26.4, 'card'], ['var(--pal-3)', 4.8, 'accent'], ['var(--pal-4)', 1.3, 'ink']] },
+        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 65.7, 'ground'], ['var(--pal-2)', 27.7, 'card'], ['var(--pal-3)', 4.0, 'accent'], ['var(--pal-4)', 2.5, 'ink']] },
+        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 59.5, 'ground'], ['var(--pal-2)', 33.6, 'card'], ['var(--pal-3)', 4.2, 'accent'], ['var(--pal-4)', 2.6, 'ink']] },
+        'blue': { name: 'BLUE', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 51.7, 'ground'], ['var(--pal-2)', 30.0, 'card'], ['var(--pal-3)', 2.6, 'accent'], ['var(--pal-4)', 15.7, 'ink']] },
+        'pink': { name: 'PINK', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 64.3, 'ground'], ['var(--pal-2)', 28.7, 'card'], ['var(--pal-3)', 4.0, 'accent'], ['var(--pal-4)', 2.9, 'ink']] },
+        'sage': { name: 'SAGE', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 54.1, 'ground'], ['var(--pal-2)', 27.6, 'card'], ['var(--pal-3)', 4.0, 'accent'], ['var(--pal-4)', 14.3, 'ink']] },
+        'brown': { name: 'BROWN', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 51.8, 'ground'], ['var(--pal-2)', 29.3, 'card'], ['var(--pal-3)', 5.8, 'accent'], ['var(--pal-4)', 13.1, 'ink']] },
+        'lime': { name: 'LIME', group: 'app', radius: 18, bars: [['var(--pal-1)', 57.5, 'ground'], ['var(--pal-2)', 35.6, 'card'], ['var(--pal-3)', 4.7, 'accent'], ['var(--pal-4)', 2.2, 'ink']] },
+        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, bars: [['var(--pal-1)', 51.7, 'ground'], ['var(--pal-2)', 29.0, 'card'], ['var(--pal-3)', 4.7, 'accent'], ['var(--pal-4)', 14.5, 'ink']] },
+        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, bars: [['var(--pal-1)', 58.5, 'ground'], ['var(--pal-2)', 34.4, 'card'], ['var(--pal-3)', 5.6, 'accent'], ['var(--pal-4)', 1.5, 'ink']] },
+        'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 51.8, 'ground'], ['var(--pal-2)', 29.0, 'card'], ['var(--pal-3)', 5.3, 'accent'], ['var(--pal-4)', 13.8, 'ink']] },
+        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 51.8, 'ground'], ['var(--pal-2)', 41.3, 'card'], ['var(--pal-3)', 4.3, 'accent'], ['var(--pal-4)', 2.6, 'ink']] },
     };
     /* A palette is judged in the mode it was drawn for. Eight of the thirteen are dark grounds and
        five are light, and a palette opened in the wrong mode is the palette not working at all, so
@@ -1072,26 +1090,34 @@
 
     var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];
 
+    /* One decimal for every figure, including 35.0 and 14.0: four numbers that disagree about how
+       precise they are read as four different measurements, and these are one. */
+    function share(n) {
+        return (Math.round(n * 10) / 10).toFixed(1) + '%';
+    }
+
     function paletteCard(id, label, current, groupLabel) {
-        var p = PALETTES[id] || { bars: [], radius: null, swatch: null };
+        var p = PALETTES[id] || { bars: [], radius: null };
         var on = String(current) === String(id);
         /* The card is the picture: the name on top, then a strip whose segments are the palette's
-           own colours at the share each one paints. The widths come from the bars array and the
-           tokens from the stylesheet, so no hex lives here and a retuned palette moves its own
-           card. The strip is aria-hidden: it is a picture of the palette, and the name beside it
-           is the thing a screen reader should read. */
+           own colours at the share each one paints, then the same four numbers written out under
+           it, each beside a dot in its own colour so a reader can match a number to a segment. The
+           strip and the numbers are one reading of one measurement, so the picture can be checked
+           against the figures without trusting either alone. The widths come from the bars array
+           and the tokens from the stylesheet, so no hex lives here. */
         var hasBars = !!(p.bars && p.bars.length);
         var strip = hasBars
             ? '<span class="hyt-pal-bar" aria-hidden="true">' + p.bars.map(function (b) {
                 return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0"></i>';
             }).join('') + '</span>'
             : '<span class="hyt-pal-bar is-none" aria-hidden="true"></span>';
-        /* A colour that measured under 2% is drawn beside the strip with its number: a 0.1% sliver
-           reads as nothing, and a strip that shows nothing is a lie. Every card carries this line,
-           with the same height, so a palette with a swatch and one without are the same shape. */
-        var note = p.swatch
-            ? '<span class="hyt-pal-note"><i class="hyt-pal-dot" aria-hidden="true" style="background:' + p.swatch[0] + '"></i>' + p.swatch[1] + '% accent</span>'
-            : '<span class="hyt-pal-note">' + (hasBars ? 'reference share' : 'as it is now') + '</span>';
+        /* Every colour carries its own number, not only a sub-two-percent swatch: a 0.1% sliver and
+           a 0.1% figure say the same thing, and a figure is the one that can be added up. */
+        var legend = hasBars
+            ? '<span class="hyt-pal-legend" aria-hidden="true">' + p.bars.map(function (b) {
+                return '<span class="hyt-pal-leg"><i class="hyt-pal-dot" style="background:' + b[0] + '"></i>' + share(b[1]) + '</span>';
+            }).join('') + '</span>'
+            : '<span class="hyt-pal-note">as it is now</span>';
         var chip = p.radius
             ? '<span class="hyt-pal-chip" aria-hidden="true" style="border-radius:' + p.radius + 'px"></span>'
             : '<span class="hyt-pal-chip is-none" aria-hidden="true"></span>';
@@ -1104,7 +1130,7 @@
             // the card read "SAGE, selected, selected".
             + (on ? '<span class="hyt-pal-tick" aria-hidden="true">&#10003;</span>' : '')
             + '</span>'
-            + strip + note + '</button>';
+            + strip + legend + '</button>';
     }
 
     function specimenCard(key, prefs) {
