@@ -917,12 +917,36 @@
         return { courses, opportunities };
       }
 
+      /* One row per application, carrying the thing it points at. The title alone could not be
+         opened from here, so the count on the overview said "1 internship applied to" and there
+         was no way to see which one without leaving the page. */
+      function applicationTitle(a) {
+        return a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity';
+      }
+      /* A row is a link only where the link resolves. An employer's posting is on the account
+         but not in the catalogue this page loaded, so its detail page answers "not in the
+         catalog"; a plain row that states the title and the status is a fact, and a link that
+         opens that page is the product claiming to have something it does not. When the posting
+         is in the catalogue the same helper returns the URL and the row becomes a link with no
+         other change. */
+      function applicationHref(a) {
+        const type = String(a.target_type || a.targetType || '').toLowerCase();
+        const id = a.target_id || a.targetId || a.internship_external || a.course_external || a.job_external || '';
+        if (!id) return '';
+        const known = (window.hytOpportunities && window.hytOpportunities.getById && window.hytOpportunities.getById(id))
+          || (window.HYT_CATALOG && window.HYT_CATALOG.getCourseById && window.HYT_CATALOG.getCourseById(id));
+        if (!known) return '';
+        if (type === 'course') return 'details.html?type=course&id=' + encodeURIComponent(id);
+        if (type === 'job') return 'details.html?type=job&id=' + encodeURIComponent(id);
+        return 'details.html?type=internship&id=' + encodeURIComponent(id);
+      }
       function serverApplicationRows() {
         if (!serverLists.applications) return null;
         return serverLists.applications.map((a) => ({
-          title: a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity',
+          title: applicationTitle(a),
           company: a.job_company || 'Partner',
-          status: a.status || 'submitted'
+          status: a.status || 'submitted',
+          href: applicationHref(a)
         }));
       }
 
@@ -1034,8 +1058,17 @@
           cards.push(C.card({ title: 'Applications by status', sub: apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' on your account',
             body: (() => { const segs = Object.keys(by).map((k) => ({ label: k, value: by[k] })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
               const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
-              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : ''); })(),
-            source: 'every application on your account, by status, and by the kind of thing you applied to.' }));
+              /* The counts above say how many; this says which. Every row is the application it
+                 names, and every row opens the posting it names. */
+              const named = apps.slice(0, 8).map((a) => {
+                const href = applicationHref(a);
+                const name = href ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>' : C.esc(applicationTitle(a));
+                return '<div class="hyt-milestone-item" style="margin-top:.5rem;"><div><strong>' + name + '</strong>'
+                  + '<div class="text-muted" style="font-size:.82rem;">' + C.esc(String(a.status || 'submitted')) + '</div></div></div>';
+              }).join('');
+              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : '')
+                + (named ? '<div style="height:.9rem"></div>' + named : ''); })(),
+            source: 'every application on your account, by status, and by the kind of thing you applied to. Each one opens the posting it names.' }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
@@ -1119,7 +1152,13 @@
         const apps = serverApplicationRows() || [];
         if (appsEl) {
           appsEl.innerHTML = apps.length
-            ? apps.map((a) => `<div class="hyt-milestone-item"><div><strong>${a.title || 'Opportunity'}</strong><div class="text-muted" style="font-size:0.84rem;">${a.company || 'Partner'} · Status: ${a.status || 'Submitted'}</div></div></div>`).join('')
+            ? apps.map((a) => {
+                const name = a.href
+                  ? '<a href="' + escText(a.href) + '">' + escText(a.title || 'Opportunity') + '</a>'
+                  : escText(a.title || 'Opportunity');
+                return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
+                  + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div></div>';
+              }).join('')
             : '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
         }
 
