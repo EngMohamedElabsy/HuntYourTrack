@@ -515,24 +515,43 @@
     /* Which list this store is holding: '' for the catalogue and the rows added by hand, 'ar' for
        the Arabic catalogue. That second list is not a set of translations: 1,731 of its 1,757 rows
        come from providers the English catalogue does not carry at all - Almentor and Rwaq alone
-       contribute 1,478 - so calling them editions was wrong and hid a whole second catalogue
-       behind a word. They are kept out of the default pool so neither list is padded with the
-       other, and a page asks for them by name, with ?edition=ar. Nothing else calls this, so no
-       other surface's pool changes by a row. */
-    let _editionView = '';
-    let _editionPromise = null;
-    function loadEditionCourses(kind) {
+       contribute 1,478 - so it is a second catalogue in its own right, and it was never a set of
+       translations of the first. It is kept out of the default pool so neither list is padded with
+       the other, and a page asks for it by name, with ?catalog=ar (?edition=ar still answers, so a
+       link shared before the word changed keeps working). Nothing else calls this, so no other
+       surface's pool changes by a row. */
+    let _catalogueView = '';
+    let _arabicViewPromise = null;
+    function loadArabicCatalogue(kind) {
         if (String(kind) !== 'ar') return Promise.resolve(_coursesCache.slice());
-        if (_editionPromise) return _editionPromise;
-        _editionPromise = loadArabicCompactCourses().then(function (list) {
+        if (_arabicViewPromise) return _arabicViewPromise;
+        _arabicViewPromise = loadArabicCompactCourses().then(function (list) {
             _coursesCache = list.slice();
             _catalogueLoaded = true;
             _catalogueComplete = true;
-            _editionView = 'ar';
+            _catalogueView = 'ar';
             window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: _coursesCache.length } }));
             return _coursesCache.slice();
         });
-        return _editionPromise;
+        return _arabicViewPromise;
+    }
+
+    /* The admin console is the one surface that has to hold both catalogues at once: its Catalog
+       panel lists every row the site publishes, and until this existed the panel read a pool the
+       Arabic rows had never entered, so its own total left 1,757 published rows out. This appends
+       them to the pool already in hand, once. No public page calls it: a page that wants the
+       Arabic list by itself asks for it with ?catalog=ar. */
+    let _arabicMerged = false;
+    function includeArabicCatalogue() {
+        if (_arabicMerged) return Promise.resolve(_coursesCache.slice());
+        return loadArabicCompactCourses().then(function (list) {
+            const known = new Set(_coursesCache.map(function (c) { return String(c && c.id); }));
+            const fresh = list.filter(function (c) { return !known.has(String(c && c.id)); });
+            if (fresh.length) _coursesCache = _coursesCache.concat(fresh);
+            _arabicMerged = true;
+            window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: list.length } }));
+            return _coursesCache.slice();
+        });
     }
 
     /* True only when the store holds the whole catalog. A surface that prints a count reads this
@@ -586,9 +605,10 @@
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
                 // level, duration or skills are invented to fill the full card shape.
-                // The catalog is English only for now. The Arabic set stays loaded and intact
-                // behind this flag and comes back together with the language switch; showing it
-                // before that switch exists left a second card shape in the same grid.
+                // This pool is the English catalogue and the rows added by hand. The Arabic
+                // catalogue is its own list at courses.html?catalog=ar, and it stays out of here so
+                // neither list is padded with the other; the admin console asks for both with
+                // includeArabicCatalogue() because its Catalog panel lists every published row.
                 const SHOW_ARABIC_CATALOGUE = false;
                 const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
                 // A course an administrator added by hand is listed with the catalog and marked
@@ -600,6 +620,7 @@
                     : (arabic.length ? baseCourses.concat(arabic) : baseCourses);
                 _catalogueLoaded = true;
                 _catalogueComplete = true;
+                _arabicMerged = false;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
             }
@@ -669,8 +690,9 @@
         },
 
         // the pool a page asked for by name: '' is the catalogue, 'ar' is the Arabic catalogue
-        loadEditionCourses,
-        editionView() { return _editionView; },
+        loadArabicCatalogue,
+        includeArabicCatalogue,
+        catalogueView() { return _catalogueView; },
 
         // False means the rows in hand are VERIFIED_CORE_SEED: a placeholder the store keeps when
         // the catalog could not be read, never a small catalog.
@@ -2665,6 +2687,25 @@
         }
     };
 
+    /* A reader who types Arabic has already said where they want to go. The 1,757 Arabic-language
+       courses are their own catalogue and are deliberately not in this pool, so a search that
+       answers with nothing - or with an unrelated English row whose title happens to carry an
+       Arabic line - has to say where they are instead of leaving them to conclude the site has no
+       Arabic. Two triggers, one row: the query carries Arabic script, or the catalogue and the
+       internships matched nothing at all. The count is counts.json's own figure, the one the home
+       strip prints, and it is left out rather than invented when that read has not landed. */
+    const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+    let _arabicCatalogueTotalPromise = null;
+    function arabicCatalogueTotal() {
+        if (_arabicCatalogueTotalPromise) return _arabicCatalogueTotalPromise;
+        const url = `${getAssetPrefix()}data/counts.json`;
+        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then(r => (r.ok ? r.json() : null));
+        _arabicCatalogueTotalPromise = Promise.resolve(read)
+            .then(c => (c && typeof c.localisations === 'number' ? c.localisations : null))
+            .catch(() => null);
+        return _arabicCatalogueTotalPromise;
+    }
+
     // Unified Inline Facebook-Style Topbar Search (Recent Searches + Did You Mean + Live Results)
     const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
 
@@ -2776,8 +2817,24 @@
                     `).join('');
                 }
 
+                const wantsArabic = ARABIC_SCRIPT.test(q);
+                const matchedNothing = courseRes.items.length === 0 && oppRes.items.length === 0;
                 if (!html) {
                     html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;
+                }
+                if (wantsArabic || matchedNothing) {
+                    // the Arabic query is carried through so the reader lands on their results, not
+                    // on 1,757 rows they then have to search again; an English query that matched
+                    // nothing here is not carried, because it would open an empty Arabic list
+                    html += `
+                        <a class="hyt-sd-item hyt-sd-arabic-catalogue" data-arabic-catalogue="1" href="${prefix}pages/courses.html?catalog=ar${wantsArabic ? `&q=${encodeURIComponent(q)}` : ''}">
+                            <span class="hyt-sd-badge">AR</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>Arabic-language catalogue</strong>
+                                <small><span data-arabic-total></span>Its own catalogue, from Arabic-first providers, not counted above</small>
+                            </span>
+                        </a>
+                    `;
                 }
                 html += `
                     <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
@@ -2786,6 +2843,15 @@
                 `;
 
                 dropdown.innerHTML = html;
+                const arabicSlot = dropdown.querySelector('[data-arabic-total]');
+                if (arabicSlot) {
+                    arabicCatalogueTotal().then(n => {
+                        // the dropdown may have been re-rendered for another keystroke meanwhile
+                        if (n && arabicSlot.isConnected && dropdown.contains(arabicSlot)) {
+                            arabicSlot.textContent = n.toLocaleString() + ' courses \u00b7 ';
+                        }
+                    });
+                }
                 openDropdown();
             };
 

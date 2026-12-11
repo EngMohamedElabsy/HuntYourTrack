@@ -1340,12 +1340,12 @@
             const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
-            /* The Arabic rows belong in this table. This panel used to drop them, on the stated
-               ground that they were translations of courses already listed here - and that was
-               false: 0 of the 1,757 share an id with a catalogue row and only 3 share an
-               enrollmentUrl, while 1,731 come from providers the English catalogue does not carry
-               at all. Dropping them hid a whole second catalogue behind a word. What is counted is
-               now printed beside the count, so no total on this panel needs the code to explain it. */
+            /* The Arabic rows belong in this table, and they are in the pool it reads: the console
+               merges that catalogue in at boot (includeArabicCatalogue), because a table that lists
+               "every published row" and silently leaves out 1,757 of them prints the same false
+               count the panel used to print when it dropped them as translations. They are not
+               translations: 0 of the 1,757 share an id with a catalogue row, only 3 share an
+               enrollmentUrl, and 1,731 come from providers the English catalogue does not carry. */
             const isArabicRow = (c) => !!(c && c.compact === true);
             const courses = (kindF === 'all' || kindF === 'course')
                 ? window.HYT_CATALOG.getAllCourses().map(c => ({
@@ -1353,7 +1353,9 @@
                     title: c.title,
                     org: c.provider,
                     kind: 'course',
-                    trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || (isArabicRow(c) ? 'Arabic-language course' : 'Global')
+                    arabic: isArabicRow(c),
+                    enrollUrl: (c && (c.enrollmentUrl || c.url)) || '',
+                    trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || (isArabicRow(c) ? 'Arabic-language catalogue' : 'Global')
                 }))
                 : [];
             const opps = (kindF === 'all' || kindF === 'internship')
@@ -1380,9 +1382,18 @@
                 const status = modMap[item.id] || 'approved';
                 const removed = hiddenItems.indexOf(item.id) >= 0;
                 const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
+                /* An Arabic-language row has no details page on this site - it is not a catalogue
+                   record - so its link goes to the provider's own page, which is what the public
+                   card does. A link to details.html would answer "that record is not in the catalog"
+                   for a row this table is showing. */
+                const providerOnly = item.arabic === true && !!item.enrollUrl;
+                const openHref = providerOnly ? item.enrollUrl : detailsHref;
+                const openTip = providerOnly
+                    ? "Opens the provider's own page in a new tab: this row is in the Arabic-language catalogue, which has no details page on this site"
+                    : `Opens the public ${item.kind} page in a new tab`;
                 return `
                     <tr class="${removed ? 'hyt-row-removed' : ''}">
-                        <td style="font-weight:600;"><a class="hyt-row-link" href="${detailsHref}" target="_blank" rel="noopener" title="Opens the public ${item.kind} page in a new tab">${item.title}</a></td>
+                        <td style="font-weight:600;"><a class="hyt-row-link" href="${openHref}" target="_blank" rel="noopener" title="${openTip}">${item.title}</a>${item.arabic ? ' <span class="role-tag" style="font-size:.66rem;">ARABIC</span>' : ''}</td>
                         <td>${item.org || 'Partner'}</td>
                         <td><span class="role-tag">${item.kind.toUpperCase()}</span></td>
                         <td>${item.trackRegion}</td>
@@ -1391,7 +1402,7 @@
                         </td>
                         <td class="hyt-actions-cell">
                             <div class="hyt-row-actions">
-                                <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
+                                <a class="btn btn-secondary btn-sm hyt-tip" data-tip="${openTip}" title="${openTip}" href="${openHref}" target="_blank" rel="noopener">Open</a>
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
                                     ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalog" title="Puts it back in the catalog" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
@@ -1430,18 +1441,31 @@
                         + ' · this console has loaded part of the catalog so far';
                 } else {
                     // one total, and the pool in the same breath: an admin should not have to open
-                    // the code to learn that 12,484 is courses plus Arabic-language courses, that
-                    // the 457 hand-added rows are inside it, or that internships are beside it
+                    // the code to learn that the figure is the catalogue plus the rows added by
+                    // hand plus the Arabic-language catalogue, or that internships sit beside it.
                     const pool = window.HYT_CATALOG.getAllCourses();
                     const nArabic = pool.filter((c) => c && c.compact === true).length;
                     const nHand = pool.filter((c) => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                     const nCatalogue = pool.length - nArabic - nHand;
+                    const noun = (k, one, many) => k.toLocaleString() + ' ' + (k === 1 ? one : many);
                     const parts = [nCatalogue.toLocaleString() + ' catalog courses'];
                     if (nHand) parts.push(nHand.toLocaleString() + ' added by hand');
                     if (nArabic) parts.push(nArabic.toLocaleString() + ' Arabic-language courses');
-                    blockCount.textContent = items.length.toLocaleString() + ' catalog rows'
-                        + ' · ' + (nCourses ? nCourses.toLocaleString() + ' courses (' + parts.join(' + ') + ')' : 'no courses')
-                        + (nOpps ? ', ' + nOpps.toLocaleString() + ' internships' : '');
+                    const poolRows = pool.length + heldOpps;
+                    /* A filtered table prints a filtered row count. The pool sentence underneath is
+                       the pool, and says so - it used to sit in brackets after the matching rows,
+                       reading "1 catalog rows · 1 courses (10,066 + 457 + 1,757)", where the three
+                       parts described a different set from the one the row count named. */
+                    if (items.length !== poolRows) {
+                        blockCount.textContent = noun(items.length, 'matching row', 'matching rows')
+                            + ' of ' + poolRows.toLocaleString()
+                            + ' · this table holds ' + parts.join(' + ')
+                            + (heldOpps ? ', ' + noun(heldOpps, 'internship', 'internships') : '');
+                    } else {
+                        blockCount.textContent = items.length.toLocaleString() + ' catalog rows'
+                            + ' · ' + (nCourses ? noun(nCourses, 'course', 'courses') + ' (' + parts.join(' + ') + ')' : 'no courses')
+                            + (nOpps ? ', ' + noun(nOpps, 'internship', 'internships') : '');
+                    }
                 }
             }
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
@@ -2192,6 +2216,13 @@
             }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
+            /* The Arabic catalogue is a second catalogue, not a set of translations, and this panel
+               lists every row the site publishes. Without this line the pool held only the English
+               catalogue and the rows added by hand, so the table's own total left 1,757 published
+               rows out while its comment claimed they were here. */
+            if (window.HYT_CATALOG && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function') {
+                await window.HYT_CATALOG.includeArabicCatalogue();
+            }
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
             /* Both halves are in before the "counting" guard lifts. Internships are half of what this
                table counts, and a readiness flag that goes true before the work it guards has finished
@@ -2779,7 +2810,6 @@
             const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
             const courses = c.courses != null ? c.courses : (d.catalog || []).length;
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
-            const rowsWithArabic = c.coursesWithLocalisations != null ? c.coursesWithLocalisations : courses + arabic;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
             const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
             const spark = (V && postingsByDay && postingsByDay.last14 && postingsByDay.last14.length >= 3)
@@ -2789,8 +2819,13 @@
                 kpiCard({ id: 'kpi-accounts', accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'admins, students and employers this console can count' }),
+                /* The figure is the collected catalogue and nothing else, and the card says so. It
+                   used to print 11,823 as its basis: a sum of two catalogues with no id in common,
+                   described as rows that carry a version of an English course - a number that
+                   counted no set of rows at all. The Arabic catalogue is named beside it, with its
+                   own size, as the separate list it is. */
                 kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
-                    value: n(courses), basis: n(rowsWithArabic) + ' rows with an Arabic-language edition (' + n(arabic) + ' Arabic-language courses)' }),
+                    value: n(courses), basis: 'collected catalog courses · ' + n(arabic) + ' Arabic-language courses are their own catalogue, not counted in this figure' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',

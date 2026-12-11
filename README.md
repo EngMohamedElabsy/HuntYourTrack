@@ -53,6 +53,11 @@ disagrees with it. The table above is a copy of that file, not a second source: 
 `counts.json` is right, and `npm run data:check` fails on the disagreement rather than trusting this
 table to be read carefully.
 
+The Arabic-language catalogue is its own list on its own page -
+<https://engmohamedelabsy.github.io/HuntYourTrack/pages/courses.html?catalog=ar> - and none of its rows
+are in the 10,523 above: 1,731 of the 1,757 come from providers the English catalogue does not carry at
+all, so the two lists are added together nowhere.
+
 The courses page pages over the catalogue and the hand-added rows as one list, so its total is the two
 added: 10,523 today. The home page prints the same total under the same word, and names the two parts
 in the sentence under it, because a reader who goes from one page to the other should not watch the
