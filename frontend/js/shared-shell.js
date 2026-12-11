@@ -68,7 +68,7 @@
                     <span class="brand-mark">
                         <img src="${assetPrefix}assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
                     </span>
-                    <span class="brand-title"${publicMode ? ' style="max-width:195px;opacity:1;margin-inline-start:0.6rem;transform:none"' : ''}><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+                    <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
             </div>
         `;
@@ -114,7 +114,7 @@
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>`;
         const header = `
-            <header class="hyt-ws-topbar" id="hyt-shared-topbar">
+            <header class="hyt-ws-topbar${publicMode ? ' is-public-bar' : ''}" id="hyt-shared-topbar">
                 <div class="hyt-ws-topbar-inner">
                     ${renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode)}
 
@@ -189,6 +189,20 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
         `;
+    }
+
+    /* Where a pinned mark goes on a bar that has no workspace controller. The public bar draws the
+       same five rows as the workspace bar, but there is no section to select on the page it is
+       standing on, so a pinned mark has to be a link to the workspace page for the signed-in
+       person's role. Filled by mountTopbar; null on a workspace page, where the dock is the
+       destination and the sections exist. */
+    var PUBLIC_BAR_TARGET = null;
+
+    function rolePageFromSession(fallbackRole) {
+        var role = '';
+        try { role = String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { role = ''; }
+        role = role || String(fallbackRole || '').toLowerCase();
+        return role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
     }
 
     function bindAccountMenu() {
@@ -328,8 +342,15 @@
             });
             return wrap;
         }
-        var btn = document.createElement('button');
-        btn.type = 'button';
+        /* On a page with no workspace, a pinned mark is a way into the workspace rather than a
+           section switch, so it is an anchor with a real href. A button whose handler has to
+           decide where to go is one more thing that can silently do nothing, which is what the
+           pinned mark in the public bar was doing. */
+        var sectionOf = function (k) { return k === 'saved' ? 'saved' : (k === 'dashboard' ? 'overview' : 'settings'); };
+        var linkMode = !!(PUBLIC_BAR_TARGET && key !== 'logout' && key !== 'bell');
+        var btn = document.createElement(linkMode ? 'a' : 'button');
+        if (linkMode) btn.href = PUBLIC_BAR_TARGET.prefix + PUBLIC_BAR_TARGET.page + '#' + sectionOf(key);
+        else btn.type = 'button';
         btn.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
         btn.setAttribute('data-bar-key', key);
         btn.setAttribute('aria-label', PIN_LABELS[key]);
@@ -342,13 +363,27 @@
             e.preventDefault();
             togglePin(key);
         });
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', function (e) {
+            if (linkMode) return; /* the anchor's own href is the destination */
             if (key === 'logout') {
                 if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
                 return;
             }
             var section = key === 'saved' ? 'saved' : (key === 'dashboard' ? 'overview' : 'settings');
-            if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select(section);
+            if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function' && document.getElementById(section)) {
+                window.HYT_WORKSPACE.select(section);
+                return;
+            }
+            /* No workspace on this page: the public bar's pinned mark is a way into the workspace,
+               so it goes to the signed-in person's page at that section instead of doing nothing.
+               This was the pin report - a pinned mark in the public bar was a button with no
+               destination at all. It goes through the navigation helper like every other hop on
+               the site, because a bare location assignment drops the API base the page was
+               pointed at. In practice a pinned mark on a public bar is an anchor with this same
+               href (see makeBarItem), so this branch only runs where the mark stayed a button. */
+            if (PUBLIC_BAR_TARGET && window.HYT_NAV && typeof window.HYT_NAV.go === 'function') {
+                window.HYT_NAV.go(PUBLIC_BAR_TARGET.prefix + PUBLIC_BAR_TARGET.page + '#' + section);
+            }
         });
         return btn;
     }
@@ -504,9 +539,6 @@
           customKey: 'accentCustom', customLabel: 'Your color',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
-        { key: 'typeface', label: 'Typeface', caption: 'The face the headings are set in, with the weight and tracking that go with it.',
-          options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
-          specimen: true },
         { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring. Seen when you tab to a control.',
           options: [['default', 'Default'], ['strong', 'Strong']] },
         { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it. Seen while text is selected.',
@@ -1343,6 +1375,15 @@
 
     function initBarPins() {
         var menu = document.getElementById('hyt-account-menu');
+        if (menu && menu.getAttribute('data-hyt-pins-bound') === '1') {
+            /* Mounted a second time on the same page (the session arrived late and the bar was
+               redrawn). The listeners are delegated on the menu element, so they are already
+               right; only the marks need repainting. */
+            renderBarPins({});
+            syncBell();
+            return;
+        }
+        if (menu) menu.setAttribute('data-hyt-pins-bound', '1');
         if (menu) {
             menu.addEventListener('click', function (e) {
                 var pin = e.target.closest && e.target.closest('.hyt-account-menu-pin');
@@ -1600,6 +1641,11 @@
         if (!host) return null;
         host.innerHTML = renderTopbar(role, roleLabel, opts);
         bindAccountMenu();
+        /* The pin control in this bar's menu had no handler at all: initBarPins was only ever
+           called by the workspace mount, so on the home page a press on the pin did nothing and a
+           pinned mark never appeared. Same bar, same menu, so it gets the same wiring. */
+        PUBLIC_BAR_TARGET = { prefix: /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/', page: rolePageFromSession(role) };
+        initBarPins();
         /* The marks were markup a moment ago, so the one optical size (js/topbar-account.js) is
            applied here rather than at load. */
         if (window.HYT_NAV_FIT) window.HYT_NAV_FIT.fit(host);
