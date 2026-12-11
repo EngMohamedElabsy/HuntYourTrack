@@ -62,6 +62,33 @@ test('mit-learn: one recorded API record becomes one row the catalogue can print
     assert.strictEqual(row.isFree, true, 'the API states free: true on OCW records');
 });
 
+test('mit-learn: a row with a checked page cites the page and keeps the feed it came from', () => {
+    const raw = mitRecord();
+    const existingByUrl = new Map([[mitLearn.parse.canonicalUrl(raw.record.url), { id: 'course-eng-civil-01' }]]);
+    const row = mitLearn.transform(raw, { existingByUrl });
+    assert.match(row.source_url, /^https:\/\/ocw\.mit\.edu\/courses\/.+\/$/, 'a checked row cites the page a reader opens');
+    assert.match(row.feedUrl, /^https:\/\/api\.learn\.mit\.edu\/api\/v1\/courses\/\d+\/$/, 'the feed is kept as feedUrl');
+});
+
+test('mit-learn: a row with no checked page, or one whose page has since gone, stays on the feed', () => {
+    const raw = mitRecord();
+    const unverified = mitLearn.transform(raw, {
+        existingByUrl: new Map([[mitLearn.parse.canonicalUrl(raw.record.url), { id: 'course-not-in-the-manifest' }]]),
+    });
+    assert.match(unverified.source_url, /^https:\/\/api\.learn\.mit\.edu\/api\/v1\/courses\/\d+\/$/, 'an unverified row does not move');
+    assert.ok(!('feedUrl' in unverified), 'and carries no feedUrl, exactly as before');
+    assert.strictEqual(mitLearn.parse.pageFor({ entries: {} }, 'nobody'), '', 'no entry, no page');
+    assert.strictEqual(
+        mitLearn.parse.pageFor({ entries: { 'course-gone': { source_url: 'https://ocw.mit.edu/courses/gone/', status: 404 } } }, 'course-gone'),
+        '',
+        'a page whose last check was 404 is not cited',
+    );
+    assert.strictEqual(
+        mitLearn.parse.pageFor({ entries: { 'course-ok': { source_url: 'https://ocw.mit.edu/courses/ok/', status: 200 } } }, 'course-ok'),
+        'https://ocw.mit.edu/courses/ok/',
+    );
+});
+
 test('mit-learn: the row carries the licence and the platform attribution', () => {
     const row = mitLearn.transform(mitRecord());
     assert.strictEqual(row.license, 'CC BY-NC-SA 4.0');

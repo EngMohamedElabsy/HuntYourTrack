@@ -16,6 +16,7 @@
 
 const { fetchWithRetry } = require('./lib/http');
 const { plainText } = require('./lib/text');
+const VERIFIED_PAGES = require('./mit-verified-pages.json');
 
 const NAME = 'mit-learn';
 const PLATFORM = 'MIT OpenCourseWare';
@@ -131,6 +132,21 @@ async function read(options = {}) {
 }
 
 /**
+ * The page a reader can open for one row, from the checked list beside this file.
+ *
+ * An entry is a claim about one row, not a mapping for the provider: the API is where these rows
+ * come from, but a JSON endpoint is not a page, so a row whose page has been opened and checked
+ * cites that page. The claim can go stale - a course page can 404 or move - so an entry whose last
+ * check was not 200 gives nothing back and the row keeps the feed URL rather than citing a page
+ * that may be gone. `node scripts/verify/mit-verified-pages.js` rewrites those statuses.
+ */
+function pageFor(manifest, id) {
+    const entry = manifest && manifest.entries ? manifest.entries[id] : null;
+    if (!entry || entry.status !== 200 || !entry.source_url) return '';
+    return entry.source_url;
+}
+
+/**
  * One API record to one catalogue row. A field the record does not state is left off the row, so
  * the merge keeps whatever the catalogue already held for it instead of blanking it.
  */
@@ -182,6 +198,13 @@ function transform(raw, context = {}) {
         row.licenseUrl = LICENSE_URL;
         row.licenseSource = TERMS.source;
     }
+    // A row with a checked page cites it and keeps the feed it was read from; every other row stays
+    // on the feed URL exactly as before. Unverified rows do not move.
+    const page = pageFor(VERIFIED_PAGES, row.id);
+    if (page) {
+        row.feedUrl = `${API}${record.id}/`;
+        row.source_url = page;
+    }
     return row;
 }
 
@@ -196,5 +219,5 @@ module.exports = {
     read,
     transform,
     // exported for the recorded-response test
-    parse: { canonicalUrl, levelText, languageText, fetchSweep },
+    parse: { canonicalUrl, levelText, languageText, fetchSweep, pageFor },
 };
