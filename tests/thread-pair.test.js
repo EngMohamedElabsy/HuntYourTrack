@@ -133,6 +133,54 @@ test('two simultaneous starts land in one conversation, with both messages', asy
   }
 });
 
+test('two people writing to the platform never share a conversation', async () => {
+  /* The support-shaped thread has no second account, so the only thing separating one person's
+     conversation with the platform from another's is the key. This test exists because that
+     separation is the difference between a private question and a stranger reading it, and because
+     one walk with one account can never show it. */
+  seedPeople();
+  const { createApp } = require('../backend/app');
+  const server = createApp({ mode: 'lite' }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+  const call = async (method, route, token, body) => {
+    const res = await fetch(base + route, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { status: res.status, json };
+  };
+  const login = async (email) => (await call('POST', '/auth/login', null, { email, password: PASSWORD })).json.token;
+
+  try {
+    const salma = await login('salma@example.com');
+    const yara = await login('yara@example.com');
+    const a = await call('POST', '/threads', salma, { message: 'salma to the platform', category: 'student_admin' });
+    const b = await call('POST', '/threads', yara, { message: 'yara to the platform', category: 'student_admin' });
+    assert.strictEqual(a.status, 201, 'the first account starts its own conversation');
+    assert.strictEqual(b.status, 201, 'the second account starts its own conversation too');
+    assert.notStrictEqual(String(a.json.thread.id), String(b.json.thread.id),
+      `two accounts must not share a platform thread (salma got ${a.json.thread.id}, yara got ${b.json.thread.id})`);
+
+    const store = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    const keys = store.threads.map((t) => t.pairKey);
+    assert.strictEqual(new Set(keys).size, keys.length, 'each thread carries its own key: ' + JSON.stringify(keys));
+
+    const peek = await call('GET', '/threads/' + String(a.json.thread.id) + '/messages', yara);
+    assert.strictEqual(peek.status, 403, 'the other account cannot read it, even knowing the id');
+
+    const aRead = await call('GET', '/threads/' + String(a.json.thread.id) + '/messages', salma);
+    assert.deepStrictEqual((aRead.json.messages || []).map((m) => m.body), ['salma to the platform'], 'and it holds only its own message');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    try { fs.unlinkSync(STATE_FILE); } catch (e) { /* nothing to clean */ }
+  }
+});
+
 test('the database layer carries both halves of the rule', () => {
   const root = path.join(__dirname, '..');
   const migration = fs.readFileSync(path.join(root, 'database/sql/core/033_thread_pair.sql'), 'utf8');
