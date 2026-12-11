@@ -67,6 +67,12 @@ jobs:
       - name: Stylesheet rules are enforced
         run: node scripts/ci/style-guard.js
 
+      # The meta block quotes counts over the rows, so a row edit without it is a claim the file
+      # can no longer back. The check compares only what the rows can settle, carries the run
+      # record over untouched, and prints how old the block is before it says anything else.
+      - name: Jobs meta matches the rows it ships with
+        run: node scripts/ci/recompute-jobs-meta.js --check
+
       # The ERD is generated from the migrations, and the generator's own --check
       # mode fails when the committed diagram no longer matches the schema. It went
       # stale once already (two connector tables missing, title still saying 31).
