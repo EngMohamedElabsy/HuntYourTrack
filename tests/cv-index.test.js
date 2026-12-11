@@ -92,6 +92,15 @@ test('the browser engine answers exactly what the server answers', async () => {
     server.gaps.map((g) => [g.skill, g.course ? g.course.id : null, g.courseMatch]),
     'the two surfaces offered different courses for the gaps',
   );
+  /* And the same words when neither offers one. A course the rule declines is pruned from
+   * the shipped index, so without the refusals travelling with it the static build said
+   * "no course lists this skill or describes it" where the server said "the closest
+   * mentions it, but its title is ..." - two answers to one question, one of them wrong. */
+  assert.deepStrictEqual(
+    browser.gaps.map((g) => g.note || null),
+    server.gaps.map((g) => g.note || null),
+    'the two surfaces explained an unclosed gap differently',
+  );
   assert.deepStrictEqual(browser.catalogue, server.catalogue, 'the two surfaces report different catalogue totals');
   assert.strictEqual(browser.postingsWithSkills, server.postingsWithSkills);
   assert.strictEqual(browser.postingsWithoutSkills, server.postingsWithoutSkills);
@@ -178,4 +187,68 @@ test('the sentence about the report still has the page that makes it true', () =
   assert.ok(fs.existsSync(ENGINE_FILE), 'the bundled engine is gone, so the browser run cannot work');
   assert.match(card, /It reads the file in this browser/, 'the card no longer says the report runs in the browser');
   assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
+});
+
+/* A job family is not a skill. The catalogue lists "Backend" and "Engineering" as course
+ * skills, and before this rule a CV that said "software engineering" in a sentence came
+ * back with Engineering as a skill it had. The test is "would a person write it under
+ * Skills on a CV": React yes, Backend no. */
+test('a job family is not a skill, and not a gap to close', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const vocab = engine.analyse.buildIndex(index).vocab;
+
+  const found = [...engine.match.findSkills('Software Engineering\nBackend development\nReact, Python, SQL', vocab).values()]
+    .map((name) => String(name).toLowerCase());
+  for (const word of ['engineering', 'backend', 'development']) {
+    assert.ok(!found.includes(word), `the extractor called "${word}" a skill`);
+  }
+  assert.ok(found.includes('react') && found.includes('python'), 'the extractor stopped finding real skills');
+
+  const result = JSON.parse(JSON.stringify(engine.analyse.run({
+    text: SAMPLE_TEXT,
+    file: { name: 'sample.txt', kind: 'txt' },
+    index: engine.analyse.buildIndex(index),
+    mode: 'browser',
+    readMs: 0,
+    indexMs: 0,
+    startedAt: Date.now(),
+  })));
+  const gapNames = result.gaps.map((g) => String(g.skill).toLowerCase());
+  for (const word of ['engineering', 'backend', 'frontend', 'development', 'management', 'research', 'design', 'strategy']) {
+    assert.ok(!gapNames.includes(word), `the gap table offered a course to close "${word}", which is a job family`);
+  }
+});
+
+/* A course is offered for a gap only when the skill names a product or a named practice
+ * and the course's own title is about it. Without the second half, a gap for "GitHub
+ * Actions" was answered by a .NET deployment course that mentions the words once; without
+ * the first, a gap for "Scripting" was answered by an Unreal Engine Blueprint course. Both
+ * are on the record in the audit that led to this test. */
+test('a course is offered only for a named skill its title is about', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const finder = engine.analyse.buildIndex(index).courseFinder;
+
+  const named = finder.find('kubernetes');
+  assert.ok(named.course, 'Kubernetes is a product with one meaning, and the catalogue has a CKA course');
+  assert.match(String(named.course.title).toLowerCase(), /kubernetes/, 'the offered course is not about the skill it closes');
+
+  for (const generic of ['scripting', 'automation', 'analytics', 'commissioning']) {
+    const hit = finder.find(generic);
+    assert.strictEqual(hit.course, null, `${generic} is a capability, and a course in one version of it is not a course in ${generic}`);
+    if (hit.refused) {
+      assert.strictEqual(hit.refused, 'generic', `${generic} was refused for the wrong reason`);
+    }
+  }
+
+  /* The title half is checked against the whole catalogue rather than the shipped index:
+   * a course the finder can never offer is pruned from the index, so the shipped file has
+   * no candidate left to refuse. On the full catalogue the .NET deployment course is
+   * there, mentions GitHub Actions in its description, and must be refused on its title. */
+  const catalogue = await loadCatalogue('lite');
+  const fullFinder = analyse.buildIndex(catalogue).courseFinder;
+  const mentioned = fullFinder.find('github actions');
+  assert.strictEqual(mentioned.course, null, 'a course that only mentions GitHub Actions was offered as if it were about it');
+  assert.strictEqual(mentioned.refused, 'title', 'it should be refused because its title is about something else');
 });
