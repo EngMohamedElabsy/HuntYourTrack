@@ -81,6 +81,7 @@
     <link rel="stylesheet" href="../css/dash-shapes.css">
     <link rel="stylesheet" href="../css/dashboard-surfaces.css">
     <link rel="stylesheet" href="../css/role-boards.css">
+    <link rel="stylesheet" href="../css/dash-vocab.css">
 
     <script src="../js/rail-prepaint.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
@@ -102,42 +103,14 @@
                 </div>
             </div>
 
-            <div class="hyt-ws-kpi-grid" style="display:none;">
-                <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge is-blue" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </div>
-                    <div class="hyt-ws-kpi-value" id="kpi-total-users">0</div>
-                    <div class="hyt-ws-kpi-label">Registered Accounts</div>
-                </div>
-                <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge is-teal" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                    </div>
-                    <div class="hyt-ws-kpi-value" id="kpi-total-courses">0</div>
-                    <div class="hyt-ws-kpi-label">Courses in Catalog</div>
-                </div>
-                <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge is-indigo" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                    </div>
-                    <div class="hyt-ws-kpi-value" id="kpi-total-opps">0</div>
-                    <div class="hyt-ws-kpi-label">Active Internships</div>
-                </div>
-                <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge is-amber" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                    </div>
-                    <div class="hyt-ws-kpi-value" id="kpi-pending-reviews">0</div>
-                    <div class="hyt-ws-kpi-label">Flagged / Pending Items</div>
-                </div>
-            </div>
+            <!-- The eight figures. The four-card grid that lived here was hidden with an inline
+                 display:none in 406eec27 and never shown again; the eight tiles that replaced it
+                 were flattened into a divided band by aae6b109. Both are gone: the owner asked for
+                 the eight cards back on 2026-12-11, and this is the row of cards the console opens
+                 with. Every figure is filled by renderAdminKpis() from the export. -->
+            <div class="hyt-kpi8 hyt-vocab" id="admin-kpis" aria-label="Headline figures"></div>
 
-            <div class="panel-card" style="margin-bottom:1rem;">
-                <div id="admin-numbers"></div>
-            </div>
-
-            <div class="hyt-chart-grid" id="admin-charts" aria-label="Catalog charts"></div>
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
 
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
@@ -933,9 +906,8 @@
                section. The stored list is what the panel reads, so it is what gets removed. */
             _activityCleared = true;
             try { localStorage.removeItem('hyt_admin_activity_v1'); } catch (e) {}
-            const figAcc = document.getElementById('fig-accounts');
-            const kpiUsers = document.getElementById('kpi-total-users');
-            if (figAcc && kpiUsers) figAcc.textContent = kpiUsers.textContent;
+            /* Clearing the log used to copy a figure from one hidden card into another; both
+               cards are gone, and the eight cards now read the export directly. */
             const actRoot = document.getElementById('admin-recent-activity');
             if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
         }
@@ -1606,14 +1578,10 @@
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
 
-            document.getElementById('kpi-total-users').textContent = usersCount;
-            const kpiCourses = document.getElementById('kpi-total-courses');
-            kpiCourses.textContent = coursesCount.toLocaleString();
-            kpiCourses.title = 'This console has ' + coursesLoaded.toLocaleString() + ' loaded';
-            const kpiOpps = document.getElementById('kpi-total-opps');
-            kpiOpps.textContent = oppsCount.toLocaleString();
-            kpiOpps.title = 'This console has ' + oppsLoaded.toLocaleString() + ' loaded';
-            document.getElementById('kpi-pending-reviews').textContent = flagged;
+            /* The eight cards are filled from the export by renderAdminKpis(); the figures the
+               export cannot know are the accounts on this console, written below. coursesCount,
+               oppsCount and usersCount are still read here because the attention rows and the
+               account card use them; nothing writes over a card that already holds an export figure. */
 
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             const openReports = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
@@ -1665,22 +1633,22 @@
             });
             // with no server there is no account count: a zero here would state a fact that is
             // not true, so the figure reads as unavailable instead
-            const figAccEl = document.getElementById('fig-accounts');
-            if (figAccEl) {
-                /* A dash reads like a zero, so a count the server did not answer says so instead. */
+            /* The accounts card is the one figure the export does not carry. A dash reads like a
+               zero, so a count nobody could take says so in words instead. */
+            const kpiAccountsEl = document.getElementById('kpi-accounts');
+            if (kpiAccountsEl) {
                 const totalAccounts = Number(srvCounts && srvCounts.total);
-                figAccEl.textContent = Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted';
-                const em = figAccEl.parentElement && figAccEl.parentElement.querySelector('em');
-                if (em) {
-                    em.textContent = Number.isFinite(totalAccounts)
-                        ? 'admins, students, employers' + srcNote
+                kpiAccountsEl.textContent = Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted';
+                const card = kpiAccountsEl.parentElement;
+                const basis = card && card.querySelector('.hyt-kpi8-basis');
+                if (basis) {
+                    basis.textContent = Number.isFinite(totalAccounts)
+                        ? 'admins, students and employers' + srcNote
                         : 'the server did not answer with an account count';
                 }
+                const label = card && card.querySelector('.hyt-kpi8-label');
+                if (label) label.textContent = window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts';
             }
-            ['kpi-total-users'].forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) el.textContent = Number(srvCounts.total).toLocaleString();
-            });
 
             const pe = document.getElementById('pending-employers-count');
             const pc = document.getElementById('pending-courses-count');
@@ -2708,180 +2676,462 @@
             });
         }
 
-        function renderAdminNumbers() {
-            const root = document.getElementById('admin-numbers');
-            if (!root) return;
-            /* A cold load left this panel a blank white card for about two seconds, which reads
-               as "there is nothing to show". It says it is counting instead. */
-            if (!root.querySelector('.hyt-num-tile:not(.is-loading)')) {
-                root.setAttribute('aria-busy', 'true');
-                root.innerHTML = `<div class="hyt-num-grid">${Array.from({ length: 8 }).map(() => `
-                    <div class="hyt-num-tile is-loading">
-                        <span class="hyt-num-label">Reading the catalog…</span>
-                        <strong class="hyt-num-value hyt-num-skeleton" aria-hidden="true"></strong>
-                        <em class="hyt-num-skeleton-line" aria-hidden="true"></em>
-                    </div>`).join('')}</div>
-                    <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Counting the catalog and the provider registry…</p>`;
-            }
-            // the tiles read data/counts.json, the same file the home band reads, so the two
-            // pages cannot quote different numbers for the same thing
-            const countsP = fetch('../data/counts.json').then(r => r.ok ? r.json() : null).catch(() => null);
-            Promise.all([loadAdminData(), countsP]).then(([d, counts]) => {
-                const byType = d.providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
-                /* This counted the distinct country values and then removed four that are regions or
-                   disputed areas, printing 196 where the provider directory's own country filter
-                   offers 200. An admin tool that silently reclassifies where a provider is, is the
-                   same defect as one that drops rows: the tile now counts what the data says, and the
-                   label says it is counting countries and regions. If one of those values is wrong it
-                   belongs in the data with a reason, not in a Set inside this page. */
-                const countries = new Set(d.providers.map((p) => p.country).filter(Boolean));
-                const countryCount = countries.size;
-                const withCountry = d.providers.filter((p) => p.country).length;
-                const withCourses = Object.keys(d.providerCourses).length;
-                const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
-                const logos = d.providers.filter((p) => p.logo_url).length;
-                /* Every row has a type, so every row belongs in a bucket. The note under this tile
-                   used to name three buckets and stop, so its own subtext added up to 5,277 beside a
-                   headline of 5,297: the twenty rows typed "other" were in the number and missing from
-                   the sentence. The buckets are derived from the data now, so a type nobody anticipated
-                   still gets counted and named instead of vanishing. */
-                const TYPE_BUCKETS = [
-                    { match: 'university', one: 'university', many: 'universities' },
-                    { match: 'company', one: 'company', many: 'companies' },
-                    { match: 'individual', one: 'individual', many: 'individuals' }
-                ];
-                const inBucket = (b) => Object.keys(byType)
-                    .filter((k) => String(k || '').toLowerCase().indexOf(b.match) === 0)
-                    .reduce((sum, k) => sum + byType[k], 0);
-                const restTypes = Object.keys(byType).filter((k) => !TYPE_BUCKETS.some((b) => String(k || '').toLowerCase().indexOf(b.match) === 0));
-                const typeNote = (() => {
-                    const parts = TYPE_BUCKETS
-                        .map((b) => ({ n: inBucket(b), label: inBucket(b) === 1 ? b.one : b.many }))
-                        .filter((c) => c.n > 0)
-                        .map((c) => c.n.toLocaleString() + ' ' + c.label);
-                    const restTotal = restTypes.reduce((sum, k) => sum + byType[k], 0);
-                    /* the registry stores "other" as a type. The note says "other types" rather than
-                       printing the stored word, and a single unanticipated type is named the way every
-                       other stored value is named */
-                    /* a label that already ends in "type" ("Other type") keeps its own name; appending
-                       the word again printed "22 Other type type" */
-                    if (restTotal > 0) {
-                        var onlyRest = restTypes.length === 1 ? HYT_LABELS.providerType(restTypes[0]) : '';
-                        parts.push(restTotal.toLocaleString() + ' ' + (onlyRest ? onlyRest + (/\btype$/i.test(onlyRest) ? '' : ' type') : 'other types'));
-                    }
-                    return { parts, total: parts.length ? TYPE_BUCKETS.reduce((n, b) => n + inBucket(b), 0) + restTotal : 0 };
-                })();
-                const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
-                const ICONS = {
-                    courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
-                    providers: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
-                    links: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>',
-                    tags: '<path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
-                    internships: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
-                    countries: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>',
-                    marks: '<path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/>',
-                    ratio: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'
-                };
-                const tile = (label, value, note, icon, hue) => `<div class="hyt-num-tile"><div class="hyt-num-icon ${hue || 'is-blue'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon] || ICONS.ratio}</svg></div><span class="hyt-num-label">${label}</span><strong class="hyt-num-value">${value}</strong>${note ? `<em>${note}</em>` : ''}</div>`;
-                root.innerHTML = `<div class="hyt-num-grid">
-                    <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">${window.HYT_READ_ONLY ? 'Seats on this device' : 'Registered accounts'}</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
-                    ${tile('Courses in the catalog', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' rows with the Arabic-language catalog (' + counts.localisations.toLocaleString() + ' Arabic-language courses)' : d.catalog.length.toLocaleString() + ' English · ' + d.arabic.length.toLocaleString() + ' Arabic-language'), 'courses', 'is-blue')}
-                    ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses per provider with courses', 'providers', 'is-teal')}
-                    ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
-                    ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalog', 'tags', 'is-slate')}
-                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalog', 'internships', 'is-amber')}
-                    ${tile('Countries and regions', countryCount.toLocaleString(), 'countries and regions represented across provider records', 'countries', 'is-blue')}
-                    ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
-                </div>
-                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog.</p>`;
-                root.removeAttribute('aria-busy');
-                renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes);
-                if (window.HYT_CHARTS && window.HYT_CHARTS.countUp) window.HYT_CHARTS.countUp(root);
-                /* The rebuild above replaced the tile that carries the account figure, so it is
-                   filled again here from the same source the role panel reads. Without this the
-                   loaded panel showed a dash next to a role panel that already knew the number. */
-                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
-            });
+        /* ── the overview: eight KPI cards, then the chart board ─────────────────────────────
+         *
+         * The eight cards are cards. aae6b109 (2026-12-11 02:35) turned them into one band of
+         * divided cells with the note "A console reads as a row of instruments, not as eight
+         * cards"; the owner looked at the result that morning and asked for the eight cards back.
+         * His words overrule that note, so the note is gone and the cards are cards, with the
+         * icon and the label at a size a person reads.
+         *
+         * Every figure on this board is counted in the browser from the export the page already
+         * loads (data/counts.json, providers.json, courses-catalog.json, courses-arabic.json,
+         * opportunities.json, jobs-live.json). Nothing here reads the server, so the board draws
+         * the same figures on the static host as on a served build, and a panel with nothing
+         * behind it is not drawn at all rather than printed as an empty frame. */
+
+        const KPI_ICONS = {
+            accounts: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+            providers: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+            links: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>',
+            postings: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+            opportunities: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>',
+            countries: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>',
+            marks: '<path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/>'
+        };
+
+        function kpiCard(o) {
+            return '<article class="hyt-kpi8-card" style="--kpi-accent:' + o.accent + '">'
+                + '<div class="hyt-kpi8-top">'
+                + '<span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (KPI_ICONS[o.icon] || KPI_ICONS.marks) + '</svg></span>'
+                + '<span class="hyt-kpi8-label">' + o.label + '</span>'
+                + (o.spark ? '<span class="hyt-kpi8-spark">' + o.spark + '</span>' : '')
+                + '</div>'
+                + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + '>' + o.value + '</strong>'
+                + (o.basis ? '<span class="hyt-kpi8-basis">' + o.basis + '</span>' : '')
+                + '</article>';
         }
 
-        /* Charts on the overview. Every figure is read from data this page already loaded for
-           the tiles above (the course catalog, the provider registry, data/counts.json), so a
-           chart cannot disagree with a tile. Each card names the field it plots. */
-        function renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes) {
-            const host = document.getElementById('admin-charts');
-            const C = window.HYT_CHARTS;
-            if (!host || !C) return;
-            /* Per-track counts come from the server (GET /admin/stats, topTracks: courses grouped
-               by track over the whole table). The browser holds only the pages of the catalog it
-               loaded, so counting there would print a smaller number than the tile above. */
-            const trackCard = (rows, note) => C.card({ id: 'admin-chart-tracks', title: 'Courses per track',
-                sub: rows ? rows.length + ' largest track labels' : 'Per-track course counts',
-                body: rows ? C.bars(rows) : C.empty(note),
-                source: 'the server\'s per-track count over the whole catalog, not just the rows this page loaded. Courses with no track recorded are counted under "No track set".' });
-            const typeSegs = TYPE_BUCKETS.map((b) => ({ label: inBucket(b) === 1 ? b.one : b.many, value: inBucket(b) }))
-                .concat([{ label: 'Other types', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
-                .filter((s) => s.value > 0);
-            const withCourses = counts && counts.providersWithCourses != null ? counts.providersWithCourses : Object.keys(d.providerCourses).length;
-            const provTotal = d.providers.length;
-            const jc = counts && counts.jobsByCountry ? counts.jobsByCountry : null;
-            const jobRows = jc ? Object.keys(jc).map((k) => ({ label: k, value: jc[k] })).sort((a, b) => b.value - a.value) : [];
-            const jobTotal = jobRows.reduce((n, r) => n + r.value, 0);
-            const monthsCard = (rows, note) => C.card({ id: 'admin-chart-jobs-months', title: 'Jobs posted per month',
-                sub: rows ? 'Postings listed today, by the month they were posted' : 'Reading the posting dates…',
-                body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalog now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
-                source: 'the posting date on each live posting in the catalog, counted by calendar month over the last 12 months.' });
-            const coursesCard = (hist) => {
-                const have = (hist || []).length;
-                const total = counts && counts.courses != null ? counts.courses : d.courses.length;
-                const body = have >= 7
-                    ? C.bigNum(total, 'courses today', '1.8rem') +
-                      C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
-                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ' (' + have + ' days).</p>'
-                    : C.bigNum(total, 'courses today', '3.4rem') +
-                      C.legend([{ label: 'Arabic-language courses on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
-                      '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
-                return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalog', sub: 'The running total',
-                    body: body, source: 'the exported catalog counts for today: courses, Arabic-language courses and track families. The daily line only appears where the server keeps a day-by-day record, one row per day.' });
-            };
-            host.innerHTML = [
-                trackCard(null, 'Reading the per-track counts from the server…'),
-                coursesCard(null),
-                monthsCard(null, 'Reading the posting dates…'),
-                C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
-                    body: C.donut(typeSegs, { big: provTotal.toLocaleString(), small: 'providers' }), source: 'the type recorded on every provider in the registry, counted across all of them.' }),
-                C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
-                    body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
-                    source: 'live postings per country, taken from the country each posting names.' }),
-                C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalog reaches',
-                    body: '<div class="hyt-ring-wrap">' + C.ring({ value: withCourses, total: provTotal, small: 'of providers' }) +
-                        C.legend([{ label: 'with courses', value: withCourses }, { label: 'without courses yet', value: Math.max(0, provTotal - withCourses), color: 'color-mix(in srgb, var(--color-muted-foreground) 40%, var(--color-card))' }]) + '</div>',
-                    source: 'how much of the provider registry the catalog reaches, from the same export as the two tiles above.' })
+        /* The eight figures. Every basis line names the field it counts, so a card cannot be read
+           as a different figure from the one behind it. */
+        function renderAdminKpis(d, counts, postingsByDay) {
+            const root = document.getElementById('admin-kpis');
+            if (!root) return;
+            const V = window.HYT_VOCAB;
+            const n = (v) => Number(v || 0).toLocaleString();
+            const c = counts || {};
+            const providers = d.providers || [];
+            const byType = providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
+            const typeParts = [
+                { n: byType.university || 0, label: 'universities' },
+                { n: byType.company || 0, label: 'companies' },
+                { n: (byType.individual_publisher || 0) + (byType.individual || 0), label: 'individuals' },
+                { n: (byType.other || 0) + (byType.unknown || 0), label: 'other types' }
+            ].filter((p) => p.n > 0).map((p) => n(p.n) + ' ' + p.label).join(' · ');
+            const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
+            const mapped = Object.values(d.providerCourses || {}).reduce((t, ids) => t + (ids ? ids.length : 0), 0);
+            const countries = new Set(providers.map((p) => p.country).filter(Boolean));
+            const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
+            const courses = c.courses != null ? c.courses : (d.catalog || []).length;
+            const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
+            const rowsWithArabic = c.coursesWithLocalisations != null ? c.coursesWithLocalisations : courses + arabic;
+            const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
+            const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
+            const spark = (V && postingsByDay && postingsByDay.last14 && postingsByDay.last14.length >= 3)
+                ? V.spark(postingsByDay.last14, { color: 'var(--v5)', label: 'Postings by the day they were posted, last 14 days' })
+                : '';
+            root.innerHTML = [
+                kpiCard({ id: 'kpi-accounts', accent: 'var(--v1)', icon: 'accounts',
+                    label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
+                    value: '—', basis: 'admins, students and employers this console can count' }),
+                kpiCard({ accent: 'var(--v2)', icon: 'courses', label: 'Courses in the catalog',
+                    value: n(courses), basis: n(rowsWithArabic) + ' rows with an Arabic-language edition (' + n(arabic) + ' Arabic-language courses)' }),
+                kpiCard({ accent: 'var(--v3)', icon: 'providers', label: 'Providers',
+                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
+                kpiCard({ accent: 'var(--v6)', icon: 'links', label: 'Providers with courses',
+                    value: n(withCourses), basis: n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry' }),
+                kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
+                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
+                kpiCard({ accent: 'var(--v4)', icon: 'opportunities', label: 'Internships & opportunities',
+                    value: n(opps), basis: 'live in the opportunities catalog' }),
+                kpiCard({ accent: 'var(--v1)', icon: 'countries', label: 'Countries and regions',
+                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
+                kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
+                    value: n(marks), basis: 'distinct provider marks on file' })
             ].join('');
-            C.arm(host);
-            const cfg = window.HYT_API_CONFIG || {};
-            const tok = (() => { try { return (localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; } })();
-            const swap = (html) => { const old = document.getElementById('admin-chart-tracks'); if (!old) return; old.outerHTML = html; C.arm(document.getElementById('admin-charts')); };
-            fetch('../data/jobs-live.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
-                const el = document.getElementById('admin-chart-jobs-months'); if (!el) return;
-                const rowsAll = (j && (j.jobs || j)) || [];
-                const by = {};
-                rowsAll.forEach((r) => { const m = String(r.posted_date || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) by[m] = (by[m] || 0) + 1; });
-                const latest = Object.keys(by).sort().pop();
-                if (!latest) { el.outerHTML = monthsCard(null, 'No posting dates in this build.'); return; }
-                const out = []; let y = Number(latest.slice(0, 4)), mo = Number(latest.slice(5, 7));
-                for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: HYT_LABELS.month(k) || k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
-                el.outerHTML = monthsCard(out, ''); C.arm(document.getElementById('admin-charts'));
-            }).catch(() => { const el = document.getElementById('admin-chart-jobs-months'); if (el) el.outerHTML = monthsCard(null, 'The posting dates could not be read.'); });
-            if (!cfg.baseUrl || !tok) { swap(trackCard(null, window.HYT_READ_ONLY ? 'This preview has no server, so per-track counts are not shown.' : 'The server is not answering, so per-track counts are not shown.')); return; }
-            fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + tok } })
-                .then((r) => (r.ok ? r.json() : null))
-                .then((j) => {
-                    const t = j && (j.data || j).topTracks;
-                    if (!Array.isArray(t) || !t.length) { swap(trackCard(null, 'The server returned no per-track counts.')); return; }
-                    const oldC = document.getElementById('admin-chart-courses'); if (oldC) { oldC.outerHTML = coursesCard(j.countHistory || (j.data && j.data.countHistory) || []); C.arm(document.getElementById('admin-charts')); }
-                    swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : HYT_LABELS.trackLabel(r.track), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
-                })
-                .catch(() => swap(trackCard(null, window.HYT_READ_ONLY ? 'This preview has no server, so per-track counts are not shown.' : 'The server is not answering, so per-track counts are not shown.')));
+            root.removeAttribute('aria-busy');
+        }
+
+        /* ── the chart board ────────────────────────────────────────────────────────────────
+         * Fifteen shapes, each one a question the export can answer. Every card names the file and
+         * the field it plots in its own source line. Nothing is drawn that the data cannot back:
+         * the shapes this export cannot carry (waterfall, bullet, box plot, sankey) are not here. */
+        function adminWeekStart(iso) {
+            const t = new Date(String(iso) + 'T00:00:00Z');
+            if (isNaN(t.getTime())) return null;
+            t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+            return t;
+        }
+
+        function renderAdminCharts(d, counts, jobs) {
+            const host = document.getElementById('admin-charts');
+            const V = window.HYT_VOCAB;
+            if (!host || !V) return;
+            const L = window.HYT_LABELS || {};
+            const n = V.num;
+            const c = counts || {};
+            const catalog = d.catalog || [];
+            const arabic = d.arabic || [];
+            const providers = d.providers || [];
+            const opps = d.opportunities || [];
+            const jobsByCountry = (c.jobsByCountry && typeof c.jobsByCountry === 'object') ? c.jobsByCountry : {};
+            const panels = [];
+
+            /* 1. Donut — the provider registry by the type each record carries. */
+            const typeCount = providers.reduce((acc, p) => { const k = p.type || 'unknown'; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+            const typeLabels = { university: 'Universities', company: 'Companies', individual_publisher: 'Individual publishers', other: 'Other types', unknown: 'Type not recorded' };
+            const typeSegs = Object.keys(typeCount).sort((a, b) => typeCount[b] - typeCount[a])
+                .map((k) => ({ label: typeLabels[k] || k, value: typeCount[k] }));
+            panels.push(V.card({
+                span: 4, id: 'admin-v-type', title: 'Providers by type',
+                sub: 'Every record in the provider registry, split by the type it carries',
+                body: V.donut(typeSegs, { big: n(providers.length), small: 'providers' }),
+                source: 'providers.json "type", counted across all ' + n(providers.length) + ' records. The centre is the registry total.'
+            }));
+
+            /* 2. Horizontal bars — postings by country, the count printed at the end of each bar. */
+            const countryRows = Object.keys(jobsByCountry).map((k) => ({ label: k, value: jobsByCountry[k] }))
+                .sort((a, b) => b.value - a.value).slice(0, 10);
+            if (countryRows.length) {
+                panels.push(V.card({
+                    span: 8, id: 'admin-v-country', title: 'Live postings by country',
+                    sub: 'The ten countries with the most postings in the board today',
+                    body: V.hbar(countryRows, { unit: 'postings' }),
+                    source: 'data/counts.json "jobsByCountry", which counts the country each live posting names. "Remote / global" is the value those postings carry.'
+                }));
+            }
+
+            /* 3. Treemap — the catalog by faculty, block area = rows. */
+            const facCount = catalog.reduce((acc, r) => { const k = r.faculty || 'not-recorded'; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+            /* Four named faculties carry 90% of the catalog and the rest are a long tail of a few
+               hundred rows each. Drawn as eight blocks the tail is four slivers too narrow to carry
+               a label, so the tail is one block that can: every block here names itself and its
+               count, and the tooltip on each block still has its own label. */
+            /* A block is as wide as its share, not as wide as its name: four of these faculty
+               names run past the edge of their block and came back as "Programming, AI &
+               Cybersecur…". The block carries the short name it can hold, the tooltip and the
+               aria label keep the full one. */
+            const SHORT_FACULTY = {
+                'Programming, AI & Cybersecurity': 'Programming & AI',
+                'Business, Finance & Marketing': 'Business & Marketing',
+                'Engineering (Civil, Mechanical, Electrical)': 'Engineering',
+                'Graphic Design, Photoshop & Video': 'Graphic design'
+            };
+            const facAll = Object.keys(facCount).map((k) => {
+                const full = k === 'not-recorded' ? 'Not recorded' : (L.facultyLabel ? (L.facultyLabel(k) || k) : k);
+                return { label: SHORT_FACULTY[full] || full, full: full, value: facCount[k] };
+            }).sort((a, b) => b.value - a.value);
+            const facRows = facAll.slice(0, 4);
+            const facTail = facAll.slice(4);
+            if (facTail.length) {
+                facRows.push({
+                    label: 'Other faculties (' + facTail.length + ')',
+                    value: facTail.reduce((t, r) => t + r.value, 0)
+                });
+            }
+            if (facRows.length) {
+                panels.push(V.card({
+                    span: 5, id: 'admin-v-faculty', title: 'Catalog rows by faculty',
+                    sub: 'Every course row in the export, block area in proportion to the row count. '
+                        + n(facCount['not-recorded'] || 0) + ' of ' + n(catalog.length)
+                        + ' rows carry no faculty, so the largest block is a field nobody filled in.',
+                    body: V.treemap(facRows, { unit: 'rows' }),
+                    source: 'courses-catalog.json "faculty", counted over all ' + n(catalog.length) + ' rows. Rows with no faculty recorded are their own block.'
+                }));
+            }
+
+            /* 4, 5, 6, 13, 16 — the posting dates. Weeks, months and weekdays all come from the one
+               field, "posted_date", on the live postings, so no two of these panels can disagree. */
+            const dated = (jobs || []).filter((j) => /^\d{4}-\d{2}-\d{2}/.test(String(j.posted_date || '')));
+            if (dated.length >= 14) {
+                const weeks = {};
+                let latest = null;
+                dated.forEach((j) => {
+                    const w = adminWeekStart(String(j.posted_date).slice(0, 10));
+                    if (!w) return;
+                    const k = w.toISOString().slice(0, 10);
+                    weeks[k] = (weeks[k] || 0) + 1;
+                    if (!latest || w > latest) latest = w;
+                });
+                const WEEKS = 26;
+                const weekKeys = [];
+                for (let i = WEEKS - 1; i >= 0; i--) {
+                    const t = new Date(latest.getTime());
+                    t.setUTCDate(t.getUTCDate() - i * 7);
+                    weekKeys.push(t.toISOString().slice(0, 10));
+                }
+                const weekVals = weekKeys.map((k) => weeks[k] || 0);
+                const labelsOf = (keys) => [0, 0.25, 0.5, 0.75, 1].map((f) => {
+                    const k = keys[Math.round(f * (keys.length - 1))];
+                    const dt = new Date(k + 'T00:00:00Z');
+                    return (dt.getUTCDate()) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dt.getUTCMonth()];
+                });
+                panels.push(V.card({
+                    span: 7, id: 'admin-v-weeks', title: 'Postings by the week they were posted',
+                    sub: 'The last 26 weeks, counted from the date on each live posting',
+                    body: V.line([{ label: 'Postings', points: weekVals, color: 'var(--v5)' }], { xLabels: labelsOf(weekKeys), unit: 'postings per week', height: 165 }),
+                    source: 'jobs-live.json "posted_date" on all ' + n(dated.length) + ' dated postings, bucketed by the Monday of each week.'
+                }));
+
+                let run = 0;
+                const cum = weekVals.map((v) => (run += v));
+                panels.push(V.card({
+                    span: 5, id: 'admin-v-cumulative', title: 'Postings still live, running total',
+                    sub: 'The same 26 weeks added up: how much of today\'s board was posted by each week',
+                    body: V.area(cum, { xLabels: labelsOf(weekKeys), unit: 'postings, cumulative', height: 165, color: 'var(--v6)' }),
+                    source: 'the running sum of jobs-live.json "posted_date" over the same 26 weeks as the line beside it.'
+                }));
+
+                /* Months x feed, the last 12 months. */
+                const months = [];
+                const mYear = latest.getUTCFullYear(), mMonth = latest.getUTCMonth();
+                for (let i = 11; i >= 0; i--) months.push(new Date(Date.UTC(mYear, mMonth - i, 1)));
+                const feeds = {};
+                dated.forEach((j) => { const s = j.source || 'other'; feeds[s] = (feeds[s] || 0) + 1; });
+                const feedKeys = Object.keys(feeds).sort((a, b) => feeds[b] - feeds[a]).slice(0, 5);
+                if (Object.keys(feeds).length > feedKeys.length) feedKeys.push('other');
+                const monthKeys = months.map((m) => m.toISOString().slice(0, 7));
+                /* Three letters on the axis. A twelve-column axis at 375px has about 20px a
+                   column, where "Jan 2026" breaks into "Jan 202" and "6"; the year is in the
+                   card's sub line instead, once, as the range. */
+                const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const monthShort = (k) => MONTH_SHORT[Number(String(k).slice(5, 7)) - 1] || k;
+                const rangeLabel = (L.month ? L.month(monthKeys[0]) : monthKeys[0]) + ' to ' + (L.month ? L.month(monthKeys[monthKeys.length - 1]) : monthKeys[monthKeys.length - 1]);
+                const monthRows = months.map((m, i) => {
+                    const parts = feedKeys.map(() => 0);
+                    dated.forEach((j) => {
+                        if (String(j.posted_date).slice(0, 7) !== monthKeys[i]) return;
+                        const s = j.source || 'other';
+                        const at = feedKeys.indexOf(feedKeys.indexOf(s) === -1 ? 'other' : s);
+                        if (at >= 0) parts[at] += 1;
+                    });
+                    return { label: monthShort(monthKeys[i]), parts: parts };
+                });
+                if (monthRows.some((r) => r.parts.some((v) => v > 0))) {
+                    panels.push(V.card({
+                        span: 6, id: 'admin-v-months', title: 'Postings per month by the feed they came from',
+                        sub: rangeLabel + ', each month stacked by the source the posting was read from',
+                        body: V.stackCols(monthRows, {
+                            keys: feedKeys.map((k, i) => ({ label: k === 'other' ? 'Other feeds' : k, color: 'var(--v' + (i + 1) + ')' })),
+                            unit: 'postings per month'
+                        }),
+                        source: 'jobs-live.json "posted_date" and "source" on the live postings. The five largest feeds are named and the rest are added as Other feeds.'
+                    }));
+                }
+
+                /* Weekday x month heat grid. */
+                const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                const heatRows = months.map((m, i) => {
+                    const vals = dayNames.map(() => 0);
+                    dated.forEach((j) => {
+                        const iso = String(j.posted_date).slice(0, 10);
+                        if (iso.slice(0, 7) !== monthKeys[i]) return;
+                        const d0 = new Date(iso + 'T00:00:00Z');
+                        vals[(d0.getUTCDay() + 6) % 7] += 1;
+                    });
+                    return { label: monthShort(monthKeys[i]), values: vals };
+                });
+                if (heatRows.some((r) => r.values.some((v) => v > 0))) {
+                    panels.push(V.card({
+                        span: 6, id: 'admin-v-weekday', title: 'Postings by month and weekday',
+                        sub: rangeLabel + ': each cell is the postings that month that carried that weekday, darker is more',
+                        body: V.heat(heatRows, dayNames, { unit: 'postings' }),
+                        source: 'the weekday of jobs-live.json "posted_date", counted per calendar month over the last 12 months.'
+                    }));
+                }
+            }
+
+            /* 7. Radar — where the catalog is thin: rows against rows marked free, by faculty. */
+            const facs = Object.keys(facCount).filter((k) => k !== 'not-recorded').sort((a, b) => facCount[b] - facCount[a]).slice(0, 6);
+            if (facs.length >= 5) {
+                const freeBy = {};
+                catalog.forEach((r) => { if (r.isFree === true || r.isFree === 'true') freeBy[r.faculty] = (freeBy[r.faculty] || 0) + 1; });
+                const axes = facs.map((k) => (L.facultyLabel ? (L.facultyLabel(k) || k) : k));
+                panels.push(V.card({
+                    span: 4, id: 'admin-v-radar', title: 'Catalog and free rows by faculty',
+                    sub: 'Six faculties, one axis each: all rows, and the rows marked free',
+                    body: V.radar(axes, [
+                        { label: 'All rows', points: facs.map((k) => facCount[k] || 0), color: 'var(--v1)' },
+                        { label: 'Rows marked free', points: facs.map((k) => freeBy[k] || 0), color: 'var(--v2)' }
+                    ], { unit: 'rows', max: Math.max.apply(null, facs.map((k) => facCount[k] || 0)) }),
+                    source: 'courses-catalog.json "faculty" and "isFree". The outer ring is the largest faculty, ' + n(Math.max.apply(null, facs.map((k) => facCount[k] || 0))) + ' rows.'
+                }));
+            }
+
+            /* 8. Gauge — how much of the registry the catalog reaches. */
+            const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
+            if (providers.length && withCourses > 0) {
+                panels.push(V.card({
+                    span: 4, id: 'admin-v-gauge', title: 'Registry coverage',
+                    sub: 'Providers with at least one course mapped against the whole registry',
+                    body: V.gauge({ value: withCourses, total: providers.length, unit: 'providers', label: 'of the registry has a course' }),
+                    source: 'data/counts.json "providersWithCourses" against "providers", the same pair the Providers with courses card prints.'
+                }));
+            }
+
+            /* 9. Progress rows — the share of each provider type that has courses. */
+            const progRows = Object.keys(typeCount).sort((a, b) => typeCount[b] - typeCount[a]).map((k) => ({
+                label: typeLabels[k] || k,
+                value: providers.filter((p) => (p.type || 'unknown') === k && p.has_courses).length,
+                total: typeCount[k]
+            })).filter((r) => r.total > 0);
+            if (progRows.length) {
+                panels.push(V.card({
+                    span: 4, id: 'admin-v-progress', title: 'Share of each provider type with courses',
+                    sub: 'How far the catalog reaches into each kind of provider',
+                    body: V.progress(progRows, { unit: 'providers with courses, out of all providers of that type' }),
+                    source: 'providers.json "has_courses" grouped by "type". The count on the right is providers with courses out of all of that type.'
+                }));
+            }
+
+            /* 10. Paired columns — two readings of the same four groups. */
+            const pairRows = Object.keys(typeCount).sort((a, b) => typeCount[b] - typeCount[a]).map((k) => ({
+                label: (typeLabels[k] || k).replace('Individual publishers', 'Individuals'),
+                values: [
+                    providers.filter((p) => (p.type || 'unknown') === k && p.country).length,
+                    providers.filter((p) => (p.type || 'unknown') === k && p.has_courses).length
+                ]
+            }));
+            if (pairRows.length) {
+                panels.push(V.card({
+                    span: 6, id: 'admin-v-paired', title: 'Providers with a country, and with courses',
+                    sub: 'Two readings per provider type on one scale. Universities ('
+                        + n(typeCount.university || 0) + ') outnumber individual publishers ('
+                        + n(typeCount.individual_publisher || 0) + ') by three orders of magnitude, so the small groups are hairlines here.',
+                    body: V.pairedCols(pairRows, {
+                        keys: [{ label: 'With a country recorded', color: 'var(--v3)' }, { label: 'With at least one course', color: 'var(--v6)' }],
+                        unit: 'providers'
+                    }),
+                    source: 'providers.json "country" and "has_courses", counted per "type". A provider with no country is a registry row with no place on it.'
+                }));
+            }
+
+            /* 11. Pareto — how concentrated the posting market is. */
+            /* A country name is too long for a twelve-label axis, so the axis takes the short form
+               and the bar chart above keeps the full one. The running line is a share of every
+               posting in the board, not only of the twelve bars drawn. */
+            const SHORT_COUNTRY = {
+                'Remote / global': 'Remote', 'United States': 'US', 'United Arab Emirates': 'UAE',
+                'United Kingdom': 'UK', 'Saudi Arabia': 'Saudi', 'Singapore': 'S’pore',
+                'South Africa': 'S. Africa', 'New Zealand': 'N. Zealand', 'South Korea': 'S. Korea',
+                'Czechia': 'Czechia', 'Philippines': 'Philipp.', 'Netherlands': 'Neth.'
+            };
+            const shortCountry = (k) => SHORT_COUNTRY[k] || k;
+            const postingsTotal = Object.values(jobsByCountry).reduce((t, v) => t + Number(v || 0), 0);
+            const paretoRows = Object.keys(jobsByCountry).map((k) => ({ label: shortCountry(k), value: jobsByCountry[k] }))
+                .sort((a, b) => b.value - a.value).slice(0, 8);
+            if (paretoRows.length >= 5) {
+                panels.push(V.card({
+                    span: 6, id: 'admin-v-pareto', title: 'How concentrated the postings are',
+                    sub: 'The eight largest countries, with the running share of every posting drawn over them',
+                    body: V.pareto(paretoRows, { unit: 'postings by country', total: postingsTotal }),
+                    source: 'data/counts.json "jobsByCountry": the bars are each country\'s postings, the line is the share of all ' + n(postingsTotal) + ' postings.'
+                }));
+            }
+
+            /* 12. Scatter — the two boards measured against each other, one dot per country. */
+            const provByCountry = {};
+            providers.forEach((p) => { if (p.country) provByCountry[p.country] = (provByCountry[p.country] || 0) + 1; });
+            const points = Object.keys(jobsByCountry)
+                .filter((k) => provByCountry[k] && Number(jobsByCountry[k]) > 0)
+                .map((k) => ({ label: k, x: provByCountry[k], y: Number(jobsByCountry[k]) }));
+            if (points.length >= 8) {
+                panels.push(V.card({
+                    span: 6, id: 'admin-v-scatter', title: 'Providers against postings, by country',
+                    sub: 'One dot per country that appears in both boards',
+                    body: V.scatter(points, { xLabel: 'providers', yLabel: 'postings', xUnit: 'providers', yUnit: 'postings' }),
+                    source: 'providers.json "country" counted per country, against data/counts.json "jobsByCountry". A country with no provider record cannot appear.'
+                }));
+            }
+
+            /* 14. Funnel — how far the registry reaches, stage by stage. */
+            const stages = [
+                { label: 'In the registry', value: providers.length },
+                { label: 'With a country recorded', value: providers.filter((p) => p.country).length },
+                { label: 'With at least one course', value: withCourses },
+                { label: 'With five courses or more', value: providers.filter((p) => Number(p.course_count) >= 5).length }
+            ].filter((s) => s.value > 0);
+            if (stages.length >= 2) {
+                panels.push(V.card({
+                    span: 6, id: 'admin-v-funnel', title: 'How far the registry reaches',
+                    sub: 'Each stage is a share of the registry it starts from',
+                    body: V.funnel(stages, { unit: 'providers', from: 'the registry' }),
+                    source: 'providers.json: every row, then "country", then "has_courses", then "course_count" of five or more.'
+                }));
+            }
+
+            /* 15. One 100% stack — where the Arabic-language catalog comes from. */
+            if (arabic.length) {
+                const plat = {};
+                arabic.forEach((r) => { const k = r.platform || 'not recorded'; plat[k] = (plat[k] || 0) + 1; });
+                const platKeys = Object.keys(plat).sort((a, b) => plat[b] - plat[a]);
+                const segs = platKeys.slice(0, 5).map((k) => ({ label: k, value: plat[k] }));
+                const rest = platKeys.slice(5).reduce((t, k) => t + plat[k], 0);
+                if (rest > 0) segs.push({ label: 'Other platforms', value: rest });
+                panels.push(V.card({
+                    span: 6, id: 'admin-v-arabic', title: 'Where the Arabic-language catalog comes from',
+                    sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
+                    body: V.stack(segs, {}),
+                    source: 'courses-arabic.json "platform", counted over all ' + n(arabic.length) + ' rows.'
+                }));
+            }
+
+            host.innerHTML = panels.join('');
+        }
+
+        /* The board's own loading pass: the export first, then the posting dates, then the panels.
+           A panel whose data is missing is not pushed, so the board never opens on an empty frame. */
+        function renderAdminNumbers() {
+            const kpiRoot = document.getElementById('admin-kpis');
+            const chartHost = document.getElementById('admin-charts');
+            if (kpiRoot && !kpiRoot.querySelector('.hyt-kpi8-card')) {
+                kpiRoot.setAttribute('aria-busy', 'true');
+                kpiRoot.innerHTML = Array.from({ length: 8 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
+            }
+            if (chartHost && !chartHost.querySelector('.hyt-vcard')) {
+                chartHost.setAttribute('aria-busy', 'true');
+                chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the catalog, the registry and the posting board…</p>';
+            }
+            const countsP = fetch('../data/counts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            const jobsP = fetch('../data/jobs-live.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            Promise.all([loadAdminData(), countsP, jobsP]).then(([d, counts, jobsFile]) => {
+                const jobs = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
+                const byDay = {};
+                jobs.forEach((j) => {
+                    const iso = String(j.posted_date || '').slice(0, 10);
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) byDay[iso] = (byDay[iso] || 0) + 1;
+                });
+                const dayKeys = Object.keys(byDay).sort();
+                const last14 = [];
+                if (dayKeys.length) {
+                    const end = new Date(dayKeys[dayKeys.length - 1] + 'T00:00:00Z');
+                    for (let i = 13; i >= 0; i--) {
+                        const t = new Date(end.getTime());
+                        t.setUTCDate(t.getUTCDate() - i);
+                        last14.push(byDay[t.toISOString().slice(0, 10)] || 0);
+                    }
+                }
+                renderAdminKpis(d, counts, { total: jobs.length, last14: last14 });
+                renderAdminCharts(d, counts, jobs);
+                if (chartHost) chartHost.removeAttribute('aria-busy');
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+            }).catch(() => {
+                if (chartHost) {
+                    chartHost.removeAttribute('aria-busy');
+                    chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
+                }
+            });
         }
 
         function approvalPill(status) {
@@ -3217,6 +3467,7 @@
     })();
     </script>
   <script src="../js/dash-charts.js"></script>
+  <script src="../js/dash-vocab.js"></script>
   <script src="../js/admin-stats-live.js"></script>
   <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>
