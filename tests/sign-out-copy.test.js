@@ -67,3 +67,42 @@ test('the student heading says what the page holds, and the signed-in greeting s
   // the greeting a signed-in student gets is still theirs
   assert.match(page, /Welcome back, \$\{user\.name \|\| 'Student'\}/, 'the signed-in greeting still names the student');
 });
+
+/* The workspace bar drew an account chip from the role label: "S Student" on the student page and
+   "E Employer" on the employer page, in a browser with no session, beside a Sign in control. The
+   label names the page, not a person. The bar now reads the session itself and drops the chip
+   when there is nobody behind it, and the public bar's chip, which is the Sign in link, stays. */
+test('the bar knows when no account answers, from the keys the rest of the site uses', () => {
+  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shared-shell.js'), 'utf-8');
+  const source = shell.match(/function sessionUser\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(source, 'the bar still has its session reader');
+  /* The helper is lifted out of the shell and run against a fake window, the way the courses page's
+     count helpers are lifted and run against a table: the rule is tested, not the markup. */
+  const withWindow = (w) => new Function('window', source[0] + '\nreturn sessionUser;')(w);
+  const store = (data) => ({ getItem: (k) => (k in data ? data[k] : null) });
+  const win = (session, local) => ({ sessionStorage: store(session), localStorage: store(local) });
+
+  assert.strictEqual(withWindow(win({}, {}))(), null, 'no keys at all is nobody');
+  assert.deepStrictEqual(
+    withWindow(win({}, { hyt_session_user: JSON.stringify({ id: 'u1', name: 'Sam' }) }))(),
+    { id: 'u1', name: 'Sam' },
+    'the key api.js writes is an account',
+  );
+  assert.strictEqual(withWindow(win({ hyt_token: 'a.b.c' }, {}))(), null, 'a token alone names nobody');
+  assert.strictEqual(withWindow(win({ hyt_user: '{not json' }, {}))(), null, 'a value that will not parse is nobody');
+  assert.strictEqual(withWindow(win({ hyt_session_user: JSON.stringify({ name: 'no id' }) }, {}))(), null,
+    'an object with neither id nor email is not an account');
+});
+
+test('with no account the workspace chip is the Sign in link, not a role initial', () => {
+  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shared-shell.js'), 'utf-8');
+  /* The chip is the bar's only account control, so it is not dropped: a signed-out visitor gets the
+     chip the public bar already shows a stranger, the person glyph and "Sign in". */
+  assert.match(shell, /if \(!sessionUser\(\)\) \{[\s\S]{0,900}hyt-ws-profile-chip[\s\S]{0,900}>Sign in</,
+    'the signed-out workspace chip says Sign in');
+  assert.match(shell, /signIn\.setAttribute\('href', \(config\.navPrefix \|\| ''\) \+ 'auth\.html'\)/,
+    'and it points at the sign-in page');
+  assert.match(shell, /GUEST_GLYPH/, 'and shows the glyph the public chip shows a stranger, never an initial');
+  assert.match(shell, /chip\.tagName === 'BUTTON'/,
+    'only the workspace chip is swapped: the public bar already renders a link');
+});
