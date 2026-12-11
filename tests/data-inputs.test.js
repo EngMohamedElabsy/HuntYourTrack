@@ -72,6 +72,25 @@ test('a drifted document names the rows that are on one side only', () => {
     assert.match(text, /1 only in the file \(c\)/);
 });
 
+test('a row that differs only in key order says so instead of naming no fields', () => {
+    // CI printed "DRIFT courses-catalog.json: row 8:" and then nothing at all: every field on the
+    // row compared equal and the row still serialised differently, because the keys were in a
+    // different order. A row index with no fields after it is a message that costs a session.
+    const want = JSON.stringify([{ id: 'a', title: 'A', url: 'u' }]);
+    const have = JSON.stringify([{ id: 'a', url: 'u', title: 'A' }]);
+    const text = exporter.explain(want, have);
+    assert.match(text, /row 0: the same fields in a different order/);
+    assert.match(text, /database has "title" at position 1, the file has "url"/);
+});
+
+test('a document whose keys are only reordered says so instead of an empty key list', () => {
+    const want = JSON.stringify({ alpha: 1, beta: 2 });
+    const have = JSON.stringify({ beta: 2, alpha: 1 });
+    const text = exporter.explain(want, have);
+    assert.match(text, /keys: /);
+    assert.match(text, /the same keys in a different order/);
+});
+
 test('the jobs document is a registry input, read by the postings and by the board verdicts', () => {
     // frontend/data/jobs-live.json is what the export writes out of the jobs table. If the seed
     // read that file, data:check would compare the database with the file it had just been built
@@ -176,6 +195,41 @@ test('an output with no floor recorded is a failure, not a skip', () => {
     const failures = exporter.floorFailures(built, ['courses-catalog.json', 'a-file-nobody-floored.json']);
     assert.ok(
         failures.some((line) => /^a-file-nobody-floored\.json: no floor recorded/.test(line)),
+        failures.join('\n')
+    );
+});
+
+test('the description floor is the count the shipped shards actually hold', () => {
+    let entries = 0;
+    for (const body of shippedShards().values()) entries += Object.keys(JSON.parse(body)).length;
+    assert.equal(entries, exporter.DESCRIPTIONS_FLOOR.entries);
+});
+
+test('a shard that is a map of course id to description is counted by its keys, not as NaN', () => {
+    const built = new Map();
+    for (const entry of exporter.FLOORS) built.set(entry.name, shipped(entry.name));
+    const thin = new Map();
+    for (let i = 0; i < exporter.DESCRIPTIONS_FLOOR.shards; i += 1) {
+        thin.set(`shard-${i}.json`, JSON.stringify({ [`course-${i}`]: 'a description' }));
+    }
+    built.set('descriptions', thin);
+    const failures = exporter.floorFailures(built);
+    assert.ok(
+        failures.some((line) => /descriptions: 256 entry\(ies\) across the shards, below the floor/.test(line)),
+        failures.join('\n')
+    );
+});
+
+test('a shard that will not parse fails the description floor instead of counting zero', () => {
+    const built = new Map();
+    for (const entry of exporter.FLOORS) built.set(entry.name, shipped(entry.name));
+    const broken = new Map();
+    for (let i = 0; i < exporter.DESCRIPTIONS_FLOOR.shards; i += 1) broken.set(`shard-${i}.json`, '{"a":"b"}');
+    broken.set('shard-0.json', 'not json at all');
+    built.set('descriptions', broken);
+    const failures = exporter.floorFailures(built);
+    assert.ok(
+        failures.some((line) => /descriptions: NaN entry\(ies\) across the shards/.test(line)),
         failures.join('\n')
     );
 });

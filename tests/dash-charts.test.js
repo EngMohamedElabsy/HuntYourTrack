@@ -6,8 +6,45 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ctx = { window: {}, document: {}, console };
-ctx.window.document = ctx.document;
+/* The page module wires one document-level click listener at load time, and reads documentElement
+ * and requestAnimationFrame inside the drawing paths. None of that is what these tests are about,
+ * so the fake DOM answers every call and records nothing. Before this stub, the module threw at
+ * its first line of wiring and the file never reached an assertion. */
+/* The palette the page would resolve from its stylesheet. The accent repeats --chart-1 on purpose:
+   the module de-duplicates hues, so the stub has to give it something to de-duplicate. */
+const CSS_VARS = {
+  '--role-accent': 'rgb(47, 158, 143)',
+  '--chart-1': 'rgb(47, 158, 143)',
+  '--chart-2': 'rgb(74, 111, 165)',
+  '--chart-3': 'rgb(198, 120, 66)',
+  '--chart-4': 'rgb(126, 87, 194)',
+  '--chart-5': 'rgb(196, 83, 110)',
+};
+
+function fakeDom() {
+  const document = {
+    documentElement: { style: {}, className: '', setAttribute() {}, getAttribute() { return null; } },
+    addEventListener() {},
+    removeEventListener() {},
+    getElementById() { return null; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+  };
+  const window = {
+    document,
+    /* Never called back: a test that draws a chart is not waiting for a frame, and a synchronous
+       callback here would turn any animation loop into a hang. */
+    requestAnimationFrame() { return 1; },
+    cancelAnimationFrame() {},
+    setTimeout,
+    clearTimeout,
+  };
+  const getComputedStyle = () => ({ getPropertyValue: (name) => CSS_VARS[name] || '' });
+  return { window, document, getComputedStyle };
+}
+
+const page = fakeDom();
+const ctx = { window: page.window, document: page.document, getComputedStyle: page.getComputedStyle, console };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/js/dash-charts.js'), 'utf8'), ctx);
 const C = ctx.window.HYT_CHARTS;
@@ -38,8 +75,8 @@ test('no hex colour is set by the chart module', () => {
 
 test('trend needs two real points and points the way the last step went', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'frontend/js/dash-charts.js'), 'utf8');
-  const win = {}; new Function('window', 'document', src)(win, {});
-  const C = win.HYT_CHARTS;
+  const dom = fakeDom(); new Function('window', 'document', 'getComputedStyle', src)(dom.window, dom.document, dom.getComputedStyle);
+  const C = dom.window.HYT_CHARTS;
   assert.match(C.trend([{ label: 'a', value: 3 }]), /Not enough real points/);
   assert.match(C.trend([{ label: 'a', value: 3 }, { label: 'b', value: 9 }]), /Last step up/);
   assert.match(C.trend([{ label: 'a', value: 9 }, { label: 'b', value: 3 }]), /Last step down/);
@@ -48,8 +85,8 @@ test('trend needs two real points and points the way the last step went', () => 
 
 test('vocabulary recipes refuse to draw without real data', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'frontend/js/dash-charts.js'), 'utf8');
-  const win = {}; new Function('window', 'document', src)(win, {});
-  const C = win.HYT_CHARTS;
+  const dom = fakeDom(); new Function('window', 'document', 'getComputedStyle', src)(dom.window, dom.document, dom.getComputedStyle);
+  const C = dom.window.HYT_CHARTS;
   assert.match(C.bullet({ value: 3 }), /no real target/);
   assert.match(C.dumbbell([{ label: 'a', before: 1 }]), /two real readings/);
   assert.match(C.stackedArea([{ label: 'a', points: [1] }]), /at least two/);
