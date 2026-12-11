@@ -990,8 +990,13 @@
         ]);
 
         const rows = applicantState.rows || [];
-        const waiting = rows.filter((r) => String(r.status || '') === 'Pending').length;
-        const decided = rows.filter((r) => ['Shortlisted', 'Accepted', 'Rejected'].indexOf(String(r.status || '')) !== -1).length;
+        /* The status field is the lowercase vocabulary backend/lib/applicants.js serves
+           (submitted, in_review, accepted, rejected, withdrawn); Pending and Shortlisted are the
+           words the table prints for two of them. Counting the printed words here matched no row,
+           so this strip read "Nothing waiting" and "Nothing decided" over a table holding both,
+           and it kept reading that after a decision. */
+        const waiting = rows.filter((r) => String(r.status || '') === 'submitted').length;
+        const decided = rows.filter((r) => ['in_review', 'accepted', 'rejected'].indexOf(String(r.status || '')) !== -1).length;
         fill('emp-strip-applicants', [
           { value: rows.length, label: 'applications', one: 'application', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
           { value: waiting, label: 'waiting on you', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
@@ -1315,7 +1320,17 @@
            so the option says what it needs while it is still visible. */
         (function explainKinds() {
           var localOnly = window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active();
-          if (!localOnly) return;
+          var introEl = document.getElementById('publish-intro');
+          if (!localOnly) {
+            /* With a server behind the page the posting is stored and reviewed there, so the
+               sentence above the form must not describe the browser-only build. It said "On the
+               deployed site, which has no server, an approved posting appears in this browser's
+               catalog and nowhere else" while the page was talking to one. */
+            if (introEl && window.HYT_SERVER && window.HYT_SERVER.live()) {
+              introEl.textContent = 'Publish an internship or free partner course directly to the HuntYourTrack catalog. It goes to admin review, and appears on the jobs board once an admin approves it.';
+            }
+            return;
+          }
           /* The line above the form promised a free course too, and the selector under it refuses
              one. A page that offers it in the first sentence and withdraws it at the control is the
              same defect one level up, so the sentence changes with the selector. */
