@@ -351,9 +351,10 @@
       out.internship_title = catalogTitle('internship', row.externalId);
     } else if (row.itemType === 'job') {
       out.job_external = row.externalId;
-      out.job_title = catalogTitle('job', row.externalId);
+      out.job_title = row.label || catalogTitle('job', row.externalId);
     } else {
-      out.provider_name = row.externalId;
+      out.provider_name = row.label || row.externalId;
+      out.provider_slug = row.externalId;
     }
     return out;
   }
@@ -586,6 +587,10 @@
       itemType: itemType,
       externalId: externalId,
       note: (body && body.note) || null,
+      /* The label is what the real server gets by joining the row it saved: a job's title, a
+         provider's display name. The demo store has no jobs or providers table to join, so the
+         page hands it over instead of the dashboard having to invent a name later. */
+      label: (body && typeof body.label === 'string' && body.label.trim()) ? body.label.trim().slice(0, 160) : null,
       createdAt: new Date().toISOString()
     };
     doc.saves.push(created);
