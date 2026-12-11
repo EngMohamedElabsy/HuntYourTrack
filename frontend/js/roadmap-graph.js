@@ -391,8 +391,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     host.hidden = false;
     var span = document.createElement('span');
     span.textContent = undrawn.length + (undrawn.length === 1
-      ? ' box on this plan points at a course that is no longer in the catalogue, so it is not drawn. The box is kept.'
-      : ' boxes on this plan point at courses that are no longer in the catalogue, so they are not drawn. The boxes are kept.');
+      ? ' box on this plan points at a course that is no longer in the catalog, so it is not drawn. The box is kept.'
+      : ' boxes on this plan point at courses that are no longer in the catalog, so they are not drawn. The boxes are kept.');
     host.appendChild(span);
     var drop = document.createElement('button');
     drop.type = 'button';
