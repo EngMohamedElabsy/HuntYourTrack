@@ -113,7 +113,7 @@ test('no typed count sits in text a reader sees', () => {
       /* The appearance panel's typeface specimens are sample text by definition: the point of the
          card is to show the reader what a sentence looks like in that font, not to state a count.
          The numbers there are a specimen, so this one line is exempt and nothing else is. */
-      if (file.endsWith('shared-shell.js') && text.includes('hyt-spec-body')) continue;
+      if (file.endsWith('shell.js') && text.includes('hyt-spec-body')) continue;
       findings.push(path.relative(root, file) + ':' + line + '  "' + text.trim().slice(0, 120) + '"');
     }
   }

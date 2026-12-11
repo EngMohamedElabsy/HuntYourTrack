@@ -67,7 +67,7 @@ test('every card is one height, so a four-segment palette cannot shift the grid'
    were a share of the wrong thing. Arithmetic can catch a typo. Only the measurement date in the
    label can catch a wrong subject. */
 test('the figures on a card are a share of one page, and they add up', () => {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   const reg = shell.slice(shell.indexOf('var PALETTES = {'), shell.indexOf('var PALETTE_GROUPS'));
   const palettes = reg.split('\n').filter((l) => /name:/.test(l) && /var\(--pal-/.test(l));
   assert.ok(palettes.length >= 13, 'every palette is read, not a sample of them');
