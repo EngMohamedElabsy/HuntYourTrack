@@ -26,8 +26,19 @@ const AMBIGUOUS = new Set(['r', 'c', 'go', 'ai', 'ml', 'bi', 'it', 'hr', 'qa', '
 const NOT_A_SKILL = new Set([
   'internship', 'internships', 'job', 'jobs', 'hiring', 'career', 'careers',
   'remote', 'onsite', 'hybrid', 'full time', 'part time', 'entry level',
+  /* Who a course is for, not what it teaches. The catalogue lists "Students" and
+   * "Associate" as skills on some course rows, and without this a CV line reading
+   * "Probe Student" came back with Students as a recognised skill - a missed skill
+   * is an omission, but an invented one turns up as evidence in the matches. */
+  'student', 'students', 'student & early professional', 'student & early professionals',
+  'associate', 'associates', 'early career',
 ]);
 
+/* Known defect, kept out of this patch on purpose: the same class of word is still in
+ * the vocabulary - engineering, development, strategy, corporate, tech - because course
+ * rows list them as skills. A CV that says "software engineering" is credited with
+ * Engineering. Removing them changes many results at once, so it is its own patch with
+ * its own before-and-after rather than a silent change here. */
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */

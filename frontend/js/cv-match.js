@@ -271,7 +271,15 @@
       return;
     }
     if (event.stage === 'match' && event.status === 'done') {
-      var detail = num(event.scored) + ' postings carry skills and were scored; the ' + num(event.shown) + ' closest are shown';
+      /* How many postings were actually in the running, not just how many were read:
+       * "10 matches" over a catalogue of 2,832 reads as a thin site unless the page
+       * says that 324 asked for a real skill list and these ten are the best of them. */
+      var detail = num(event.scored) + ' postings carry a skill list and were scored';
+      if (event.eligible != null) {
+        detail += '; ' + num(event.eligible) + ' of them asked for five or more skills and shared at least two with the CV, and the ' + num(event.shown) + ' shown are the best of those';
+      } else {
+        detail += '; the ' + num(event.shown) + ' closest are shown';
+      }
       if (event.unscored) {
         detail += '. ' + num(event.unscored) + ' ' + plural(event.unscored, 'posting carries', 'postings carry')
           + ' no skills data, so ' + plural(event.unscored, 'it is', 'they are') + ' not scored.';
@@ -313,7 +321,7 @@
       } else if (stage.id === 'skills') {
         finishStep('skills', num(stage.found) + ' ' + plural(stage.found, 'skill', 'skills') + ' found in the text', 'done', stage.ms);
       } else if (stage.id === 'match') {
-        finishStep('match', num(stage.scored) + ' postings scored, ' + num(stage.shown) + ' shown, ' + num(stage.unscored) + ' with no skills data', 'done', stage.ms);
+        finishStep('match', num(stage.scored) + ' postings carry a skill list, ' + num(stage.eligible) + ' were eligible, ' + num(stage.shown) + ' shown, ' + num(stage.unscored) + ' with no skills data', 'done', stage.ms);
       } else if (stage.id === 'gaps') {
         finishStep('gaps', num(stage.gaps) + ' gaps, ' + num(stage.withCourse) + ' with a course', 'done', stage.ms);
       }
@@ -470,6 +478,42 @@
   }
 
   /* ---- the same check, run in this tab --------------------------------- */
+
+  /* Where the catalogue came from and how old it is, from the data's own stamp - the
+   * same counts.json the courses page reads - so the line cannot drift away from the
+   * rows it describes. */
+  function showProvenance() {
+    var el = $('cvm-provenance');
+    if (!el) return;
+    fetch('../data/counts.json', { credentials: 'omit' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (counts) {
+        if (!counts) return;
+        /* Two dates, and they are not the same date: counts.json is written from the
+         * database and records the date of the data it counted, not when the export ran
+         * (backend/lib/data-pipeline.js says so in its own words). The export labels
+         * counts.generated "data dated" - the catalogue rows - and counts.dataGenerated
+         * "jobs dated" - the postings. Reading one field and calling it the snapshot is how
+         * a page ends up printing the newest-looking date instead of the measured one, so
+         * both are named and each is labelled with what it dates. */
+        var coursesStamp = counts.generated || null;
+        var jobsStamp = counts.dataGenerated || null;
+        var day = function (stamp) {
+          if (!stamp) return null;
+          try {
+            return new Date(stamp + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+          } catch (err) { return null; }
+        };
+        var parts = [];
+        if (day(coursesStamp)) parts.push('the courses are dated ' + day(coursesStamp));
+        if (day(jobsStamp)) parts.push('the postings ' + day(jobsStamp));
+        if (!parts.length) return;
+        el.textContent = 'Catalogue: the rows that ship with this site - ' + parts.join(', and ')
+          + '. The check compares your CV with those rows and nothing newer.';
+        el.hidden = false;
+      })
+      .catch(function () { /* the note above already says the catalogue is shipped */ });
+  }
 
   function loadLocalIndex() {
     if (localIndex) return localIndex;
@@ -665,6 +709,7 @@
       if (hint) hint.textContent = 'TXT · read here in the browser · a PDF or DOCX needs the local run';
       var fileInput = $('cvm-file');
       if (fileInput) fileInput.setAttribute('accept', '.txt,.md,.text,text/plain');
+      showProvenance();
     }
 
     var drop = $('cvm-drop');
