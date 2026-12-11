@@ -16,7 +16,16 @@ import { join } from 'node:path';
 const DATA = join(__dirname, '..', 'frontend', 'data');
 const counts = JSON.parse(readFileSync(join(DATA, 'counts.json'), 'utf8'));
 const opportunities = JSON.parse(readFileSync(join(DATA, 'opportunities.json'), 'utf8'));
-const liveJobs = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8')).jobs;
+const jobsDoc = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8'));
+const liveJobs = jobsDoc.jobs;
+/* The page prints a date the way HYT_LABELS does: "11 Dec 2026". Both halves of the board's
+   sentence carry their own file and their own date, so this is compared against the field each
+   half is supposed to read, not against one date standing for both. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const asPage = (iso: string) => {
+  const d = new Date(iso + 'T00:00:00');
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+};
 const READ_ONLY_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
 const ADMIN_PREVIEW_LINE = 'Preview: shipped data. Admin provisioning is off in this demo.';
 const n = (value: number) => value.toLocaleString('en-US');
@@ -96,8 +105,14 @@ test('the employer workspace shows the shipped board and invents no postings', a
   // The board is the platform's, from the export, and says whose it is not.
   const rows = page.locator('#emp-board-tbody tr');
   await expect.poll(async () => rows.count()).toBeGreaterThan(0);
-  await expect(page.locator('#emp-board-summary')).toContainText(n(opportunities.length) + ' internships and ' + n(liveJobs.length) + ' live jobs');
-  await expect(page.locator('#emp-board-summary')).toContainText('None of them belong to this seat.');
+  /* Two kinds of row, two files, and each half dated from the file it came out of. "Live jobs"
+     claimed a state neither file records: a posting row says the collector found it, and the file
+     says when. One date over both halves would date the internships with the postings' stamp. */
+  const summary = page.locator('#emp-board-summary');
+  await expect(summary).toContainText(n(opportunities.length) + ' internships and opportunities (counts.json, ' + asPage(counts.generated) + ')');
+  await expect(summary).toContainText(n(liveJobs.length) + ' job postings (jobs-live.json, ' + asPage(jobsDoc.meta.generated) + ')');
+  await expect(summary).toContainText('None of them belong to this seat.');
+  await expect(page.locator('#emp-board-note')).toContainText('Showing the first 6 of ' + n(opportunities.length) + ' internship rows and 6 of ' + n(liveJobs.length) + ' job rows.');
 
   // This seat's own postings are empty, and the page says where they live.
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));

@@ -15,9 +15,10 @@
  *   1. counts.json carries exactly those two date fields, and `dataGenerated` cannot come back.
  *   2. no page reads a date field its subject does not own. The jobs date is the admin pipeline's;
  *      a frontend page that wants the catalogue's date reads `generated`.
- *   3. the one file allowed to date itself from the jobs feed is the jobs page, which reads its own
- *      file's meta - and it is listed here with the reason, so moving it is a decision someone has
- *      to write down rather than a line someone deletes.
+ *   3. the files allowed to date themselves from the jobs feed are the ones that list rows from it -
+ *      the jobs page, and the employer board's platform section - and each is listed here with the
+ *      reason, so moving one is a decision someone has to write down rather than a line someone
+ *      deletes.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -78,8 +79,12 @@ test('no page reads a date field its subject does not own', () => {
     },
     {
       pattern: /\.meta\.generated/,
-      allowed: ['frontend/js/jobs.js'],
-      why: "only the jobs page dates itself from the jobs file; the catalogue's own date comes from counts.json's `generated`",
+      allowed: [
+        'frontend/js/jobs.js',
+        // a surface that lists rows from the jobs file dates those rows from the jobs file.
+        'frontend/pages/employer.html',
+      ],
+      why: "a surface that lists rows from the jobs file dates those rows from the jobs file: that is the jobs page, and the employer board's platform section, which prints six of those postings and says which day they were collected. Nothing else on that page may carry the jobs date - the seat's own numbers are stamped from the server read, and the catalogue half of the same sentence is dated from counts.json's `generated`, not from this field.",
     },
   ];
   const offenders = [];
