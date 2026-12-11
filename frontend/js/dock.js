@@ -677,8 +677,16 @@
     var nav = document.getElementById('hyt-dock');
     var root = document.documentElement;
     if (!nav) return;
-    var h = Math.round(nav.getBoundingClientRect().height);
-    if (h) root.style.setProperty('--hyt-dock-space', h + 'px');
+    var rect = nav.getBoundingClientRect();
+    var h = Math.round(rect.height);
+    if (!h) return;
+    root.style.setProperty('--hyt-dock-space', h + 'px');
+    /* The dock is not one height: it is 56px with the five public tiles and grows with the
+       destinations a signed-in account adds, and it is not drawn at all above 960px. A control
+       that has to sit above it reads these two numbers instead of assuming a height: the dock's
+       own, and its distance from the window edge, which already includes the safe area. */
+    root.style.setProperty('--hyt-dock-h', h + 'px');
+    root.style.setProperty('--hyt-dock-inset', Math.max(0, Math.round(window.innerHeight - rect.bottom)) + 'px');
   }
 
   /* the role can land after first paint (a stored session, or /auth/me resolving):
