@@ -93,6 +93,23 @@ test('a blank name is refused with the sentence both servers use, and nothing is
   assert.ok(token, 'the session from sign-up is still the one answering');
 });
 
+test('the API\'s other spelling of the field is refused when blank and saved when real', async () => {
+  /* The API router accepts `fullName` as another name for the same column. The demo used to drop the
+     key without a word, so a caller that sent only fullName got 200 and no rename. */
+  const { api, storage } = loadDemo();
+  await signUp(api, storage);
+
+  for (const blank of ['', '   ']) {
+    const res = await api.send('PATCH', '/auth/profile', JSON.stringify({ fullName: blank }));
+    const body = await readBody(res);
+    assert.strictEqual(res.status, 400, `fullName ${JSON.stringify(blank)} must be refused, got ${res.status}`);
+    assert.strictEqual(body.error, SENTENCE);
+  }
+
+  const renamed = await readBody(await api.send('PATCH', '/auth/profile', JSON.stringify({ fullName: 'Renamed Here' })));
+  assert.strictEqual(renamed.user.name, 'Renamed Here', 'fullName renames the account, as it does on the server');
+});
+
 test('a real name still saves, and an empty optional field still clears', async () => {
   const { api, storage } = loadDemo();
   await signUp(api, storage);
