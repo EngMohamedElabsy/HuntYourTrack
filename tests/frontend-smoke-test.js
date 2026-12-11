@@ -182,13 +182,20 @@ async function run() {
         const uiKitLinksInStudent = await page.locator('header.navbar a[href="components.html"]').count();
         assert.equal(uiKitLinksInStudent, 0, 'Role Isolation: student.html header must NEVER contain components.html (UI Kit) links');
 
-        // Multi-Faculty & Roadmap Selector verification (via Side Dock)
+        // The dashboard's Roadmap section is the public roadmap, mounted from the shared surface.
+        // It used to be a hardcoded four-faculty ladder of milestone prose, which shared nothing
+        // with the page outside the dashboard and never read a save. This asserts the mounted
+        // surface instead: the Plan canvas draws, and the Map tab draws the same map the public
+        // page draws. A faculty dropdown is deliberately gone with the ladder.
         await page.locator('.hyt-dock-btn[data-section="roadmap"]').click();
-        const facSelect = page.locator('#student-faculty-select');
-        assert.equal(await facSelect.count(), 1, 'Multi-faculty dropdown must exist in student portal');
-        await facSelect.selectOption('engineering');
-        const roadmapText = await page.locator('#student-roadmap-list').innerText();
-        assert.ok(roadmapText.includes('AutoCAD') || roadmapText.includes('CAD'), 'Roadmap milestones must dynamically update for Engineering');
+        await page.waitForSelector('#hyt-roadmap-surface #hyt-graph .hyt-cnode', { timeout: 30000 });
+        const dashPlanNodes = await page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').count();
+        assert.ok(dashPlanNodes > 0, 'The dashboard roadmap must draw the plan canvas, not a faculty ladder');
+        assert.equal(await page.locator('#student-faculty-select').count(), 0, 'The faculty ladder is deleted, not hidden');
+        await page.locator('#hyt-tab-map').click();
+        await page.waitForSelector('#hyt-map-panel .hyt-map-node', { timeout: 60000 });
+        const dashMapNodes = await page.locator('#hyt-map-panel .hyt-map-node').count();
+        assert.ok(dashMapNodes > 0, 'The dashboard roadmap must draw the connection map inside its own section');
 
         // Optional CV & ATS section verification
         await page.locator('.hyt-dock-btn[data-section="cv"]').click();
