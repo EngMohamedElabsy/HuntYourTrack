@@ -232,7 +232,9 @@ function loadJSON(url) {
       });
       var regionCounts = ALL.reduce(function (m, p) { if (p.region) m[p.region] = (m[p.region] || 0) + 1; return m; }, {});
       Array.prototype.forEach.call(els.region.options, function (o) {
-        if (o.value && regionCounts[o.value]) o.textContent = regionLabel(o.value) + ' (' + regionCounts[o.value].toLocaleString() + ')';
+        // regionLabel() prints nothing for "Other / not recorded"; the option keeps the stored
+        // words rather than becoming a bare count in brackets.
+        if (o.value && regionCounts[o.value]) o.textContent = (regionLabel(o.value) || o.value) + ' (' + regionCounts[o.value].toLocaleString() + ')';
       });
       // every number here is counted from the rows this page lists, so the sentence and the
       // list cannot quote different totals: counts.json counts the registry, and the providers

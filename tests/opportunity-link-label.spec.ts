@@ -170,11 +170,18 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
   await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
   await expect(page.locator('#details-apply-signin')).toBeAttached({ timeout: 20000 });
 
+  /* Signed out, the offer is a sentence with the sign-in link inline rather than a second
+     full-width button beside the apply button - two primary actions on one posting read as two
+     ways to apply, and only one of them applied. What the old assertion was for still holds: the
+     control must name what it does, and it must carry a real address back to this posting. So the
+     anchor inside the sentence is what is measured, not the paragraph's own text. */
   const state = await page.evaluate(() => {
-    const link = document.getElementById('details-apply-signin') as HTMLAnchorElement | null;
+    const host = document.getElementById('details-apply-signin');
+    const link = host ? host.querySelector('a[href]') as HTMLAnchorElement | null : null;
     return {
       inApp: !!document.getElementById('details-apply-in-app'),
       modal: !!document.getElementById('hyt-opp-apply-modal'),
+      host: host ? host.tagName : '',
       href: link ? link.getAttribute('href') || '' : '',
       text: link ? (link.textContent || '').replace(/\s+/g, ' ').trim() : '',
     };
@@ -182,7 +189,8 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
 
   expect(state.inApp, 'no form behind a button a stranger cannot submit').toBe(false);
   expect(state.modal, 'and no dialog is built for them').toBe(false);
-  expect(state.text, 'the control names what it does').toBe('Sign in to apply');
+  expect(state.host, 'the sign-in offer is a sentence, not a second button').toBe('P');
+  expect(state.text, 'the link names what it does').toBe('Sign in');
 
   const target = new URL(state.href, `${LITE}/pages/details.html`);
   expect(target.pathname, 'the control goes to the site sign-in page').toContain('/pages/auth.html');
