@@ -45,6 +45,36 @@ const ALIASES = new Map([
   ['postgres', 'postgresql'],
 ]);
 
+/* Terms a posting asks for that a course description states in words rather than in a
+ * skill list. The finder will not search a short or ambiguous term in prose ("go" and "r"
+ * sit in every other sentence), so each term that needs one is given the phrases that
+ * actually mean it here. Every phrase below was checked against the catalogue: it appears
+ * in a course description that is about that thing, and nothing else is mapped.
+ *
+ * Deliberately absent, because no course description means them: EPC, MEP, PLC, EVM, ISO,
+ * TLS, WAF, and SAP (the only "SAP" in the catalogue is an AWS exam code, SAP-C02). */
+const PROSE_ALIASES = new Map([
+  ['crm', ['crm', 'customer relationship management', 'salesforce']],
+  ['qa', ['quality assurance', 'software testing']],
+  ['cad', ['autocad', 'computer-aided design', 'computer aided design']],
+  ['git', ['git', 'version control']],
+  ['dns', ['dns', 'domain name system']],
+  ['rag', ['retrieval-augmented generation', 'retrieval augmented generation', 'vector database']],
+  ['hse', ['hse', 'health, safety and environment']],
+  ['soc', ['security operations center', 'security operations centre', 'soc analysts']],
+  ['qc', ['quality control']],
+  ['r', ['r programming']],
+  ['nlp', ['natural language processing', 'nlp']],
+  ['go', ['go programming']],
+  ['cdn', ['cdn']],
+  ['vue', ['vue.js']],
+  ['c++', ['c++']],
+  ['iac', ['infrastructure as code', 'iac']],
+  ['jwt', ['jwt']],
+  ['cnn', ['convolutional neural network', 'cnn']],
+  ['dbt', ['dbt']],
+]);
+
 function canonicalSkill(key) {
   return ALIASES.get(key) || key;
 }
@@ -471,9 +501,12 @@ function createCourseFinder(courses) {
     }
     // A two-letter skill or an ordinary English word is not searched in prose: "go" and
     // "r" appear in every second description and would pair a gap with an unrelated course.
+    // A term that has a curated alias is searched through those phrases instead, which is
+    // how "CRM" reaches a course that says "customer relationship management".
     const proseSafe = skillKey.length >= 4 && !AMBIGUOUS.has(skillKey) && !NOT_A_SKILL.has(skillKey);
-    if (proseSafe) {
-      const keys = canon === skillKey ? [skillKey] : [skillKey, canon];
+    const aliases = PROSE_ALIASES.get(skillKey) || PROSE_ALIASES.get(canon) || null;
+    if (proseSafe || aliases) {
+      const keys = aliases || (canon === skillKey ? [skillKey] : [skillKey, canon]);
       const hits = [];
       for (const course of withDescription) {
         let mentions = 0;
@@ -524,4 +557,5 @@ module.exports = {
   titleNamesSkill,
   phraseIn,
   STOPWORDS,
+  PROSE_ALIASES,
 };
