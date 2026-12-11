@@ -751,45 +751,28 @@
         var ms = parseInt(getComputedStyle(root).getPropertyValue('--hyt-theme-dur'), 10) || 1500;
         setTimeout(clean, ms + 120);
     }
+    /* The panel's theme and palette rows reveal through the same overlay the top bar uses, and for
+       the same measured reason: a view transition renders from snapshots, hit-testing stops
+       resolving to real elements while it runs, and the page ignores every click for the length of
+       the animation. The overlay is a div with pointer-events: none, so it cannot take a click at
+       any point in its life. One engine, one behaviour, two entry points - there used to be two
+       implementations of this idea, this one and js/theme-reveal.js, and both were deafening. */
     function revealTheme(mutate, originEl) {
         var reduced = appearancePrefs().motion !== 'full';
-        // The panel's own Motion row, and the system setting underneath it: a person who has asked
-        // their machine for no motion should not get a 1.5s reveal because the panel still says Full.
         var osReduced = false;
         try { osReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
         var mode = themeTransitionMode();
-        var canAnimate = typeof document.startViewTransition === 'function' && !reduced && !osReduced && mode !== 'none';
+        var engine = window.HYTThemeReveal;
         var btn = originEl || document.getElementById('hyt-theme-btn');
-        if (!canAnimate || !btn) { mutate(); return false; }
-        var root = document.documentElement;
-        if (mode === 'fade') {
-            // A plain cross-fade: the same snapshot, no geometry, same clock and curve. The class
-            // carries the duration to the pseudo-elements, which have no other way to read it.
-            root.classList.add('hyt-reveal-fade');
-            var tf = document.startViewTransition(mutate);
-            clearOnClock(root, 'hyt-reveal-fade', tf);
-            return true;
-        }
+        if (reduced || osReduced || mode === 'none' || !btn || !engine || !engine.play) { mutate(); return false; }
         var r = btn.getBoundingClientRect();
-        var x = r.left + r.width / 2;
-        var y = r.top + r.height / 2;
-        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-        root.style.setProperty('--hyt-reveal-x', x + 'px');
-        root.style.setProperty('--hyt-reveal-y', y + 'px');
-        root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
-        var done = function () {
-            root.style.removeProperty('--hyt-reveal-x');
-            root.style.removeProperty('--hyt-reveal-y');
-            root.style.removeProperty('--hyt-reveal-r');
-        };
-        try {
-            root.classList.add('hyt-reveal-sweep');
-            var t = document.startViewTransition(mutate);
-            var clean = function () { root.classList.remove('hyt-reveal-sweep'); done(); };
-            clearOnClock(root, 'hyt-reveal-sweep', t, done);
-        } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
+        var old = engine.ground ? engine.ground() : '';
+        var ms = (engine.duration ? engine.duration() : 900);
+        mutate();
+        engine.play(r.left + r.width / 2, r.top + r.height / 2, old, ms, mode === 'fade');
         return true;
     }
+
     function writeAppearance(key, value, after, clearKey, originEl) {
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);

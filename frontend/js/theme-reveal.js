@@ -104,62 +104,74 @@
         return null;
     }
 
+    /* ── the reveal is an overlay, not a view transition ─────────────────────────────────────────
+     * A View Transition renders the page from snapshots while it runs, and during that window
+     * hit-testing does not resolve to real elements: measured 250ms into a reveal, elementFromPoint
+     * at a provider row returned HTML.ltr-layout hyt-reveal-sweep and a coordinate click there did
+     * nothing. The page was deaf to input for 1120ms at desktop and 940 on a phone, plus cleanup -
+     * over a second after every theme switch, and again at boot.
+     *
+     * Ending the transition on the press is not a fix: the pointerdown has already been routed to
+     * <html>, the pointerup lands elsewhere, and the browser will not compose a click across two
+     * targets. Measured, the first click was still lost.
+     *
+     * So the reveal no longer uses a view transition at all. The theme flips at once, and a
+     * full-viewport div painted in the OLD ground colour is laid over it with a hole that grows
+     * from the control that was pressed, so the new theme spreads out of the button. The div is
+     * pointer-events: none for its entire life, which is a structural guarantee rather than care:
+     * it is not in the hit-test tree, so it cannot take a click. */
+    function groundColour() {
+        try { return getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); } catch (e) { return ''; }
+    }
+
+    function playReveal(x, y, oldGround, ms, fade) {
+        if (!oldGround) return null;
+        var el = document.createElement('div');
+        el.className = 'hyt-reveal-overlay';
+        el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:' + oldGround + ';will-change:mask-image;';
+        (document.body || document.documentElement).appendChild(el);
+        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 60;
+        var t0 = 0;
+        var done = false;
+        function finish() { if (done) return; done = true; if (el.parentNode) el.parentNode.removeChild(el); }
+        function frame(t) {
+            if (!t0) t0 = t;
+            var p = Math.min(1, (t - t0) / ms);
+            var eased = 1 - Math.pow(1 - p, 3);
+            var r = eased * far;
+            var feather = 30 + r * 0.06;
+            if (fade) {
+                el.style.opacity = String(1 - p);
+            } else {
+                var mask = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + Math.max(0, r - feather) + 'px, #000 ' + r + 'px)';
+                el.style.webkitMaskImage = mask;
+                el.style.maskImage = mask;
+            }
+            if (p < 1) window.requestAnimationFrame(frame); else finish();
+        }
+        window.requestAnimationFrame(frame);
+        /* A tab that is hidden mid-reveal stops painting frames, and an overlay left behind would
+           cover the page forever. The clock is the backstop, as it was for the transition class. */
+        setTimeout(finish, ms + 400);
+        return el;
+    }
+
     function run(mutate) {
         var mode = prefs().themeTransition;
         var wants = (mode === undefined || mode === 'sweep') ? 'sweep' : mode;
+        if (reducedMotion() || wants === 'none') { mutate(); return false; }
+        /* Boot calls applyTheme with no one behind it: an overlay then would flash a full screen of
+           the old ground over a page nobody has looked at yet. A switch with no press changes
+           plainly, exactly as before. */
+        if (!activated()) { mutate(); return false; }
         var el = anchor();
-        var root = document.documentElement;
-        /* A reveal already in flight wins. The workspace shell wraps the same top bar button in its
-           own reveal before this file ever sees the click, so starting a second View Transition
-           inside that one only gets the first one skipped. The theme change still has to happen, so
-           it happens plainly and the reveal that is already running carries it. */
-        if (root.classList.contains(SWEEP_CLASS) || root.classList.contains('hyt-reveal-fade')) {
-            mutate();
-            return false;
-        }
-        if (typeof document.startViewTransition !== 'function' || reducedMotion() || wants === 'none') {
-            mutate();
-            return false;
-        }
-        /* Boot calls applyTheme with no one behind it. Revealing that is not an effect anyone asked
-           for, and it costs the page its hit-testing until the transition ends. */
-        if (!activated()) {
-            mutate();
-            return false;
-        }
-        /* The change runs exactly once: a transition that throws after its callback has already run
-           must not toggle the theme a second time on the way out. */
-        var ran = false;
-        var once = function () { if (ran) return undefined; ran = true; return mutate(); };
-        var cleanup = [];
-        var done = false;
-        function clean() {
-            if (done) return;
-            done = true;
-            root.classList.remove(SWEEP_CLASS);
-            cleanup.forEach(function (prop) { root.style.removeProperty(prop); });
-        }
-        if (wants === 'sweep' && el) {
-            var r = el.getBoundingClientRect();
-            var x = r.left + r.width / 2;
-            var y = r.top + r.height / 2;
-            var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-            root.style.setProperty('--hyt-reveal-x', x + 'px');
-            root.style.setProperty('--hyt-reveal-y', y + 'px');
-            root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
-            root.style.setProperty('--hyt-theme-dur', durationMs() + 'ms');
-            cleanup = ['--hyt-reveal-x', '--hyt-reveal-y', '--hyt-reveal-r', '--hyt-theme-dur'];
-            root.classList.add(SWEEP_CLASS);
-        }
-        try {
-            var transition = document.startViewTransition(once);
-            if (transition && transition.finished && transition.finished.then) transition.finished.then(clean, clean);
-            setTimeout(clean, durationMs() + 300);
-        } catch (e) {
-            clean();
-            once();
-            return false;
-        }
+        var r = el ? el.getBoundingClientRect() : null;
+        var x = r && r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+        var y = r && r.width ? r.top + r.height / 2 : 48;
+        var old = groundColour();
+        mutate();
+        playReveal(x, y, old, durationMs());
         return true;
     }
 
@@ -182,5 +194,5 @@
         document.addEventListener('DOMContentLoaded', function () { patch(window.hytI18n); });
     }
 
-    window.HYTThemeReveal = { run: run, reducedMotion: reducedMotion };
+    window.HYTThemeReveal = { run: run, reducedMotion: reducedMotion, play: playReveal, ground: groundColour, duration: durationMs };
 })(window, document);
