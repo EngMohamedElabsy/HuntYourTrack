@@ -1,10 +1,11 @@
 -- 030_provider_accounts.sql
 -- A fourth role: the account a provider signs in with.
 --
--- WRITTEN, NOT RUN. No database has executed this file, so treat it as a proposal with a schema
--- read behind it, not as a migration that has been proven. Until it runs, the MySQL stack has
--- three roles and refuses a provider account by name (backend/routes/auth.api.routes.js says
--- which file to run). The lite stack, which reads the shipped dataset, carries the role today.
+-- APPLIED BY THE RUNNER. This header used to read "WRITTEN, NOT RUN. No database has executed
+-- this file", and the migration runner executed it anyway: it applies every file in
+-- database/sql/core once, in name order, and has no skip list. The claim was false, and a false
+-- header on a file that runs is how 031 came to be needed - 030 re-created app_users without the
+-- status column 025 had put on it.
 --
 -- What it changes and why:
 --
