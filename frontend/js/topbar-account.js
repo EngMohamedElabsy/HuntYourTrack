@@ -131,6 +131,21 @@
             + '</div>';
     }
 
+    /* The public catalogue pages draw this bar, not the workspace one, so the demo mark has to
+       exist here too or a seeded seat reads as a real account on courses, jobs, internships,
+       providers and details. Same rule as HYT_DEMO_MARK in js/shared-shell.js: the row's own
+       `demo` flag when the API passes it through, otherwise the domain the seats are seeded
+       under - the same domain both DEMO_ACCOUNTS lists in the repo use. */
+    function isDemoAccount(user) {
+        if (!user) return false;
+        if (user.demo === true) return true;
+        return /@huntyourtrack\.local$/i.test(String(user.email || ''));
+    }
+
+    function demoMark(user) {
+        return isDemoAccount(user) ? '<span class="hyt-demo-mark" title="A demo account on seeded data, not your own account">Demo</span>' : '';
+    }
+
     function chipHtml(user, role) {
         var full = user.name || user.email || BADGES[role];
         var short = user.name ? String(user.name).split(' ')[0] : String(user.email || '').split('@')[0];
@@ -143,6 +158,7 @@
             + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
             + '<span class="user-avatar-circle">' + avatar + '</span>'
             + '<span class="user-name-text">' + esc(short) + '</span>'
+            + demoMark(user)
             + '<span class="dropdown-caret" aria-hidden="true">&#9662;</span>'
             + '</button>';
     }

@@ -2129,6 +2129,14 @@ router.delete('/opportunities/:id', requireAuth, (req, res, next) => {
 router.get('/approvals', adminOnly, adminScope('approve_posts'), (req, res) => {
   const s = loadState();
   const api = s.postings.map(postingsLib.toApi);
+  /* The decision record has to name the person who decided, not the row id they were stored
+     under: "decided by 5" is the slot showing the thing behind it instead of the thing itself,
+     on the one panel whose whole purpose is saying who decided. */
+  api.forEach((p) => {
+    if (!p.approval || !p.approval.by) return;
+    const who = s.users.find((u) => String(u.id) === String(p.approval.by));
+    p.approval.byName = who ? (who.full_name || who.name || who.email || null) : null;
+  });
   const pending = api.filter((p) => p.approval.status === 'pending');
   const decided = api.filter((p) => p.approval.status !== 'pending');
   res.json({
@@ -2167,7 +2175,9 @@ function employerApprovals(req, res) {
   api.forEach((p) => {
     if (!p.approval || !p.approval.by) return;
     const who = s.users.find((u) => String(u.id) === String(p.approval.by));
-    p.approval.byName = who ? (who.name || who.email || null) : null;
+    /* `users` in the lite state carry full_name, not name: reading only `name` fell through to
+       the email, so the employer's record named the decider by address instead of by name. */
+    p.approval.byName = who ? (who.full_name || who.name || who.email || null) : null;
   });
   const pending = api.filter((p) => p.approval.status === 'pending');
   const decided = api.filter((p) => p.approval.status !== 'pending');
@@ -2279,7 +2289,17 @@ router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res
   row.decided_at = new Date().toISOString();
   s.approvalLog.push({ posting_id: row.posting_id, decision, by: req.user.id, at: row.decided_at });
   saveState();
-  res.json({ success: true, mode: 'lite', posting: postingsLib.toApi(row) });
+  const api = postingsLib.toApi(row);
+  /* The decision the page just made comes back naming the admin who made it. The row on screen is
+     redrawn from this response, so a name added only on the next read would leave "decided by 5"
+     in the decision record until the page was reloaded - the panel whose whole purpose is saying
+     who decided. */
+  const decider = s.users.find((u) => String(u.id) === String(row.decided_by));
+  /* Lite accounts carry full_name, not name: reading only `name` fell through to the email, so the
+     row the page redrew from this response read "decided by admin@huntyourtrack.local" until a
+     reload. Same column rule as the two reads. */
+  if (api.approval) api.approval.byName = decider ? (decider.full_name || decider.name || decider.email || null) : null;
+  res.json({ success: true, mode: 'lite', posting: api });
 });
 
 module.exports = { router };

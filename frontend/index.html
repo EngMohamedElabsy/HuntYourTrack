@@ -1238,6 +1238,7 @@
                 const display = signedIn ? (session.name ? session.name.split(' ')[0] : (session.email ? session.email.split('@')[0] : config.badge)) : '';
                 window.HYT_TOPBAR.updateAccount({
                     signedOut: !signedIn,
+                    user: session || null,
                     name: display,
                     initial: signedIn ? display.charAt(0).toUpperCase() : '?',
                     href: signedIn ? config.target : 'pages/auth.html'

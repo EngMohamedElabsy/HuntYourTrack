@@ -1180,7 +1180,7 @@
             await A.sync();
             mine = A.decided().map((p) => {
               const st = A.stateOf(p);
-              return { action: st.status, title: p.title, seat: p.org || p.seat || 'Provider seat', at: st.at,
+              return { action: st.status, title: p.title, seat: p.org || p.seat || 'Employer seat', at: st.at,
                        by: (p.approval && p.approval.byName) || (st.by ? 'admin #' + st.by : 'Admin') };
             });
           } catch (e) { mine = A.readLog(); }
@@ -1205,7 +1205,7 @@
           const cls = l.action === 'approved_permanent' ? 'is-ok' : l.action === 'approved_once' ? 'is-once' : 'is-bad';
           return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
             + '<div class="hyt-appr-title">' + (l.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(l.action) + '</span></div>'
-            + '<div class="hyt-appr-meta">' + (l.seat || 'Provider seat') + ' · decided ' + A.when(l.at) + ' by ' + (l.by || 'Admin') + '</div>'
+            + '<div class="hyt-appr-meta">' + (l.seat || 'Employer seat') + ' · decided ' + A.when(l.at) + ' by ' + (l.by || 'Admin') + '</div>'
             + '</div></div>';
         }).join('');
       }
@@ -1530,7 +1530,7 @@
             description: document.getElementById('post-description').value.trim(),
             status: 'Pending review',
             org: (currentUser && currentUser.name) || 'Partner Organization',
-            seat: 'Provider seat',
+            seat: 'Employer seat',
             submittedAt: new Date().toISOString(),
             approval: { status: 'pending', at: new Date().toISOString(), by: null }
           };
