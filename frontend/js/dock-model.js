@@ -116,7 +116,7 @@
     var SHORT = {
         'Profile Settings': 'Settings',
         'CV & ATS': 'CV',
-        'My Roadmap': 'Roadmap',
+        'My Roadmap': 'My map',
         'Support Chat': 'Support',
         'Dashboard Overview': 'Overview',
         'Hiring Overview': 'Overview',
