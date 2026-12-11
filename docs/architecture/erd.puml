@@ -499,6 +499,7 @@ package "Messaging and trust" {
       last_message_at : datetime
       created_at : datetime
       updated_at : datetime
+      pair_key : varchar(64)
   }
   entity "messages" as messages {
     * id : bigint

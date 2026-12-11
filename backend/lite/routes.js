@@ -1524,9 +1524,39 @@ router.post('/threads', requireAuth, (req, res, next) => {
   } else if (body.participantId) {
     /* the full stack takes participantId, and people search returns an id rather than an email -
        so this stack has to take one too, or the one action a person search offers cannot be
-       completed on the only server the demo runs on */
-    participant = state.users.find((u) => String(u.id) === String(body.participantId)) || null;
+       completed on the only server the demo runs on. The id search sends is the account's uuid;
+       the number is what this store uses internally, so both are accepted here. */
+    participant = state.users.find((u) => String(u.uuid) === String(body.participantId) || String(u.id) === String(body.participantId)) || null;
     if (!participant) return next(new ApiError(404, 'That participant has no account.'));
+  }
+  /* One conversation per pair of accounts, the same rule the SQL layer applies with a unique key
+     on message_threads.pair_key (033_thread_pair.sql). Two people starting a conversation with
+     each other at the same instant used to get two conversations; the second press now lands in
+     the one that exists. This layer is a single process, so the lookup cannot race with itself -
+     the key is what makes the rule hold on the database stack. */
+  /* A support thread has no second account - the other side is the platform - so its key names the
+     person and the platform. Without it, a student pressing Send twice got two conversations with
+     Platform Admin: the same defect the account-to-account key fixes, on the surface a person
+     actually opens. */
+  /* No participant means the other side is the platform, whatever the category says: the student's
+     support form sends 'student_admin', not 'support', so keying on the category name would have
+     missed the one surface a person presses Send on twice. */
+  const pairKey = participant
+    ? [Math.min(Number(req.user.id), Number(participant.id)), Math.max(Number(req.user.id), Number(participant.id))].join(':')
+    : `platform:${req.user.id}`;
+  if (pairKey) {
+    const existing = state.threads.find((t) => t.pairKey === pairKey);
+    if (existing) {
+      if (text) {
+        state.messages.push({
+          id: nextId(), threadId: existing.id, senderId: req.user.id, senderRole: req.user.role,
+          senderName: req.user.full_name, body: text.slice(0, 8000), createdAt: new Date().toISOString(), readAt: null,
+        });
+      }
+      existing.status = 'open';
+      saveState();
+      return res.status(200).json({ success: true, reused: true, thread: threadRow(existing) });
+    }
   }
   const thread = {
     id: nextId(),
@@ -1539,6 +1569,7 @@ router.post('/threads', requireAuth, (req, res, next) => {
     participantId: participant ? participant.id : null,
     participantName: participant ? participant.full_name : null,
     participantEmail: participant ? participant.email : null,
+    pairKey: pairKey || null,
     createdAt: new Date().toISOString(),
   };
   state.threads.push(thread);
@@ -1773,7 +1804,10 @@ router.get('/admin/team', adminOnly, adminScope('manage_users'), (req, res) => {
     subsByHead.get(head).push(r);
   }
   const team = rows.map((r) => {
-    const head = byId.get(hierarchy.headIdOf(r) || 0) || null;
+    /* A head that points at the account itself is not a head: it is a row that would otherwise
+       read "reports to <its own name>". Treated as a root here, so no screen can print that. */
+    const selfHeaded = hierarchy.headIdOf(r) === Number(r.id);
+    const head = selfHeaded ? null : (byId.get(hierarchy.headIdOf(r) || 0) || null);
     const subs = subsByHead.get(Number(r.id)) || [];
     return {
       id: r.uuid || r.id,
@@ -1786,7 +1820,14 @@ router.get('/admin/team', adminOnly, adminScope('manage_users'), (req, res) => {
       siblingNames: head ? (subsByHead.get(Number(head.id)) || []).filter((s) => Number(s.id) !== Number(r.id)).map((s) => s.full_name) : [],
     };
   });
-  res.json({ success: true, count: team.length, team });
+  /* The one account that heads the team, so a row only calls itself the head when the server
+     says it is. Two rows reading "Heads the admin team" is what sent a walker hunting a data
+     fault that the label had invented. */
+  const rootIds = rows.filter((r) => hierarchy.headIdOf(r) === null || hierarchy.headIdOf(r) === Number(r.id)).map((r) => Number(r.id));
+  const headRow = rootIds.length === 1
+    ? rows.find((r) => Number(r.id) === rootIds[0])
+    : rows.find((r) => rootIds.includes(Number(r.id)) && (subsByHead.get(Number(r.id)) || []).length);
+  res.json({ success: true, count: team.length, headId: headRow ? (headRow.uuid || headRow.id) : null, team });
 });
 
 /* Removing an account is permanent: the row goes, and so does what belonged to it.
@@ -1872,10 +1913,17 @@ router.post('/admin/users/:id/head', adminOnly, adminScope('manage_users'), (req
   user.admin_head_id = null;
   let moved = 0;
   for (const row of s.users) {
-    if (Number(row.admin_head_id) === Number(fromHead) && Number(row.id) !== Number(user.id)) {
+    if (row.role === 'admin' && Number(row.admin_head_id) === Number(fromHead) && Number(row.id) !== Number(user.id)) {
       row.admin_head_id = user.id;
       moved += 1;
     }
+  }
+  /* The administrator this one answered to stops being a head here too: its admin_head_id was
+     null, and null is what a root is, so a promotion that left it alone ended with two roots and
+     two rows reading "Heads the admin team". Exactly one root survives a promotion. */
+  if (fromHead && Number(fromHead) !== Number(user.id)) {
+    const oldHead = s.users.find((u) => Number(u.id) === Number(fromHead));
+    if (oldHead && (oldHead.admin_head_id === null || oldHead.admin_head_id === undefined)) oldHead.admin_head_id = user.id;
   }
   saveState();
   res.json({ success: true, user: publicUser(user), movedSubAdmins: moved, mode: 'lite' });
