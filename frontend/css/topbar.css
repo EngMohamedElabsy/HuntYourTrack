@@ -13,6 +13,10 @@
   z-index: 1000;
   width: 100%;
   padding: 0;
+  /* the same air under the bar as workspace-dock.css draws for the workspace pages: the two
+     blocks are copies of each other until they are merged, and a page must not get one without
+     the other. */
+  margin-bottom: var(--space-3);
   background: var(--color-card);
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(16px);
