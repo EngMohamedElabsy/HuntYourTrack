@@ -671,6 +671,7 @@
   <script src="../js/logo-kind.js"></script>
       <script src="../js/manual-postings.js"></script>
 <script src="../js/job-identity.js"></script>
+<script src="../js/course-ids.js"></script>
 <script src="../js/catalog-store.js"></script>
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-charts.js"></script>
@@ -792,7 +793,8 @@
         const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
         const savedTracks = [];
         (favObj.courses || []).forEach((id) => {
-          const c = window.HYT_CATALOG.getCourseById ? window.HYT_CATALOG.getCourseById(id) : null;
+          const resolved = window.hytResolveCourseId ? window.hytResolveCourseId(id) : id;
+          const c = window.HYT_CATALOG.getCourseById ? window.HYT_CATALOG.getCourseById(resolved) : null;
           if (c && c.track) savedTracks.push(c.track);
         });
 
@@ -1194,11 +1196,21 @@
         }
 
         const drawn = new Set();
+        /* A favourite is stored under the id it was saved with. If that course was merged into
+           another row the id names nothing any more, and joining it against the catalogue raw
+           drew no card at all: the save the student made was missing from the one grid built to
+           show it. Resolve through the site's alias map first, so the card draws with the row that
+           answers for the id. An id that resolves to no row still draws nothing, as before, and a
+           course saved under two ids is one card here, not two. */
+        const resolveCourseId = (id) => (window.hytResolveCourseId ? window.hytResolveCourseId(id) : id);
+        const shown = new Set();
         const matched = [
           ...favCourses.map((id) => {
-            const item = courses.find((c) => String(c.id) === String(id));
-            if (item) drawn.add(String(id));
-            return item ? window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) : '';
+            const item = courses.find((c) => String(c.id) === String(resolveCourseId(id)));
+            if (!item || shown.has(String(item.id))) return '';
+            shown.add(String(item.id));
+            drawn.add(String(id));
+            return window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true });
           }),
           ...favOpps.map((id) => {
             const item = opps.find((o) => String(o.id) === String(id));
