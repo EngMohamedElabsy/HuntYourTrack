@@ -237,7 +237,7 @@
     if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
       if (window.console && console.warn) {
         console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
-          ' course entries; the catalog and the Arabic catalogue add up to ' + model.counts.entries);
+          ' course entries; the catalog and the Arabic catalog add up to ' + model.counts.entries);
       }
     }
 
@@ -1188,7 +1188,7 @@
         // 10,270 in the band and 10,109 here were the same word with different values.
         hint.innerHTML = 'Every point is a catalog row: <b>' + num(cc.courses) +
           '</b> catalog courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
-          num(cc.localizations) + '</b> Arabic-language courses in their own catalogue, and <b>' +
+          num(cc.localizations) + '</b> Arabic-language courses in their own catalog, and <b>' +
           num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
