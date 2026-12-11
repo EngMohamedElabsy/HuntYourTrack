@@ -554,7 +554,9 @@ class I18nManager {
   toggleTheme() {
     const isCurrentDark = this.theme === "dark";
     const nextTheme = isCurrentDark ? "light" : "dark";
-    this.clearPalette();
+    // the mode control changes the mode only: clearing the palette here threw the palette away on
+    // one press and dropped the page back to the site's own colours. clearPalette stays for the
+    // panel's Current card, which is the control that should reach it.
     this.applyTheme(nextTheme);
   }
 
