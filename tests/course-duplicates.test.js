@@ -1,8 +1,8 @@
 /* The guard against a second card for the same course, and the reasons it is shaped this way.
  *
  * scripts/ci/verify-course-duplicates.js is the check; this file is what fails if it is weakened,
- * removed, or unhooked from the chain. The identity rule and its limits are measured and written
- * down in that script's header, so the tests below pin the behaviour rather than re-argue it.
+ * removed, unhooked from the chain, or satisfied by naming a pair without merging it. The identity
+ * rule and its limits are measured and written down in that script's header.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -29,35 +29,88 @@ const feedRow = (over) => Object.assign({
     enrollmentUrl: 'https://ocw.mit.edu/courses/1-040-project-management-spring-2004/',
 }, over || {});
 
+const pairEntry = (over) => Object.assign({
+    key: guard.courseKey(row()),
+    ids: ['course-x-1', 'mit-learn-1'],
+    status: 'pending-export',
+    merge: { dropped: 'course-x-1', survivor: 'mit-learn-1' },
+}, over || {});
+
+/** the pipeline side: a recorded merge and the seed's own catalogue, already merged */
+const pipeline = (over) => Object.assign({
+    removed: new Map([['course-x-1', { id: 'course-x-1', mergedInto: 'mit-learn-1' }]]),
+    registryIds: new Set(['mit-learn-1']),
+}, over || {});
+
 test('the shipped catalogue holds no duplicate pair the registry does not name', () => {
-    const { rows, known } = guard.loadInputs();
-    assert.deepStrictEqual(guard.verify(rows, known), []);
+    const { rows, known, pipeline: recorded } = guard.loadInputs();
+    assert.deepStrictEqual(guard.verify(rows, known, recorded), []);
     assert.strictEqual(known.count, known.pairs.length, 'the registry counts what it lists');
 });
 
+test('every named pair carries the fields only the dropped row had onto the survivor', () => {
+    const { known } = guard.loadInputs();
+    const registryRows = JSON.parse(fs.readFileSync(guard.REGISTRY_CATALOGUE, 'utf8'));
+    const byId = new Map(registryRows.map((r) => [String(r.id), r]));
+    for (const entry of known.pairs) {
+        const survivor = byId.get(String(entry.merge.survivor));
+        assert.ok(survivor, `${entry.key}: the survivor is not in the seed's catalogue`);
+        assert.ok(Array.isArray(entry.merge.carried) && entry.merge.carried.length,
+            `${entry.key}: the entry does not say what the survivor took from the dropped row`);
+        for (const field of entry.merge.carried) {
+            const value = survivor[field];
+            const filled = Array.isArray(value) ? value.length > 0 : (value !== undefined && value !== null && value !== '');
+            assert.ok(filled, `${entry.key}: the survivor has no ${field}, so the merge lost what the dropped row knew`);
+        }
+        assert.ok(!byId.has(String(entry.merge.dropped)),
+            `${entry.key}: the dropped row is still in the seed's catalogue, so the merge is recorded and not applied`);
+    }
+});
+
 test('a pair the registry does not name fails, and the message names both ids', () => {
-    const problems = guard.verify([row(), feedRow()], { count: 0, pairs: [] });
+    const problems = guard.verify([row(), feedRow()], { count: 0, pairs: [] }, pipeline());
     assert.strictEqual(problems.length, 1, problems.join('\n'));
     assert.match(problems[0], /course-x-1/);
     assert.match(problems[0], /mit-learn-1/);
     assert.match(problems[0], /does not name the pair/);
 });
 
-test('a named pair passes, which is the state the catalogue is in today', () => {
-    const known = { count: 1, pairs: [{ key: guard.courseKey(row()), ids: ['course-x-1', 'mit-learn-1'] }] };
-    assert.deepStrictEqual(guard.verify([row(), feedRow()], known), []);
+test('a pair named with no recorded merge fails, so the registry cannot park a duplicate', () => {
+    const known = { count: 1, pairs: [pairEntry({ merge: undefined })] };
+    const problems = guard.verify([row(), feedRow()], known, pipeline());
+    assert.strictEqual(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0], /named with no merge recorded/);
+});
+
+test('a named pair whose merge is not in the corrections document fails', () => {
+    const known = { count: 1, pairs: [pairEntry()] };
+    const problems = guard.verify([row(), feedRow()], known, pipeline({ removed: new Map() }));
+    assert.strictEqual(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0], /is not recorded as merged into mit-learn-1/);
+});
+
+test('a merge recorded but not applied to the seed input fails', () => {
+    const known = { count: 1, pairs: [pairEntry()] };
+    const problems = guard.verify([row(), feedRow()], known, pipeline({ registryIds: new Set(['course-x-1', 'mit-learn-1']) }));
+    assert.strictEqual(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0], /recorded and not applied/);
+});
+
+test('a named pair passes once the merge is recorded and the input is merged', () => {
+    const known = { count: 1, pairs: [pairEntry()] };
+    assert.deepStrictEqual(guard.verify([row(), feedRow()], known, pipeline()), []);
 });
 
 test('a registry entry with no pair behind it fails, so the list can only shrink', () => {
-    const known = { count: 1, pairs: [{ key: 'ocw.mit.edu#1.040#project management', ids: ['course-massachusetts-institute--344b4e', 'mit-learn-3663'] }] };
-    const problems = guard.verify([row({ id: 'other', title: 'Something Else' })], known);
+    const known = { count: 1, pairs: [pairEntry({ key: 'ocw.mit.edu#9.999#nothing', ids: ['a', 'b'] })] };
+    const problems = guard.verify([row({ id: 'other', title: 'Something Else' })], known, pipeline());
     assert.strictEqual(problems.length, 1, problems.join('\n'));
     assert.match(problems[0], /no longer holds/);
 });
 
 test('an entry whose ids are not the pair ids fails, so the baseline cannot be edited to hide a row', () => {
-    const known = { count: 1, pairs: [{ key: guard.courseKey(row()), ids: ['course-x-1', 'some-third-row'] }] };
-    const problems = guard.verify([row(), feedRow()], known);
+    const known = { count: 1, pairs: [pairEntry({ ids: ['course-x-1', 'some-third-row'] })] };
+    const problems = guard.verify([row(), feedRow()], known, pipeline());
     assert.strictEqual(problems.length, 1, problems.join('\n'));
     assert.match(problems[0], /the registry names course-x-1 and some-third-row, the catalogue holds course-x-1 and mit-learn-1/);
 });
