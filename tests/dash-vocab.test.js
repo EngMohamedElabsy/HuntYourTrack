@@ -30,6 +30,10 @@ function load() {
   const window = { document, addEventListener() {}, setTimeout, clearTimeout };
   const sandbox = { window, document, Math, Date, console, setTimeout, clearTimeout };
   vm.createContext(sandbox);
+  /* The colour rule lives in js/dash-viz.js now, and the vocabulary asks it what a series
+     takes. The page loads the rule set first, so the test does too. */
+  const VIZ = path.join(ROOT, 'frontend/js/dash-viz.js');
+  vm.runInContext(fs.readFileSync(VIZ, 'utf8'), sandbox, { filename: VIZ });
   vm.runInContext(fs.readFileSync(SRC, 'utf8'), sandbox, { filename: SRC });
   const V = window.HYT_VOCAB;
   assert.ok(V, 'dash-vocab.js publishes window.HYT_VOCAB');
@@ -103,11 +107,34 @@ test('the axis top is round and the ticks climb to it from zero', () => {
   assert.strictEqual(V.niceMax(0), 1, 'a zero maximum still gives a usable axis');
 });
 
-test('the colour ramp cycles the six categorical hues and wraps', () => {
-  assert.strictEqual(V.hue(0), 'var(--v1)');
-  assert.strictEqual(V.hue(5), 'var(--v6)');
-  assert.strictEqual(V.hue(6), 'var(--v1)');
-  assert.match(V.hue(-1), /^var\(--v[1-6]\)$/, 'a negative index still lands on the ramp');
+/* The old rule was six categorical hues in rotation, and it is what the board looked like: the
+   same hue meant "other faculties" in one card and "with a country recorded" in the next. The
+   rule is now the quiet ramp (js/dash-viz.js), and the accent is handed out once per card. */
+test('a series with no colour of its own takes the quiet ramp, and the ramp wraps', () => {
+  assert.strictEqual(V.hue(0), 'var(--viz-quiet-5)');
+  assert.strictEqual(V.hue(4), 'var(--viz-quiet-1)');
+  assert.strictEqual(V.hue(5), 'var(--viz-quiet-5)');
+  assert.match(V.hue(-1), /^var\(--viz-quiet-[1-5]\)$/, 'a negative index still lands on the ramp');
+});
+
+test('one subject per card carries the accent, and the rest of the card is the field', () => {
+  const segs = [{ label: 'a', value: 5 }, { label: 'b', value: 3 }, { label: 'c', value: 1 }];
+  const marked = V.subject(segs);
+  assert.strictEqual(marked[0].color, 'var(--viz-accent)', 'the largest part is the subject');
+  assert.strictEqual(marked[1].color, 'var(--viz-quiet-4)', 'the next part takes the heaviest field step');
+  assert.strictEqual(marked[2].color, 'var(--viz-quiet-3)');
+  assert.strictEqual(marked.filter((s) => s.color === 'var(--viz-accent)').length, 1, 'exactly one accent');
+  assert.strictEqual(segs[0].color, undefined, 'the caller\'s segments are not mutated');
+  const compared = V.subject(segs, { ramp: false });
+  assert.deepStrictEqual(compared.map((s) => s.color), ['var(--viz-accent)', 'var(--viz-quiet-3)', 'var(--viz-quiet-3)']);
+  const none = V.subject(segs, { at: 'none' });
+  assert.ok(none.every((s) => s.color !== 'var(--viz-accent)'), 'a card with no subject carries no accent');
+});
+
+test('a figure without a line saying what it counts is not printed', () => {
+  assert.strictEqual(V.figure({ value: '86%' }), '');
+  assert.strictEqual(V.figure(null), '');
+  assert.match(V.figure({ value: '86%', label: 'universities' }), /hyt-vfigure/);
 });
 
 test('a treemap block too small for text carries none', () => {

@@ -46,6 +46,9 @@ function fakeDom() {
 const page = fakeDom();
 const ctx = { window: page.window, document: page.document, getComputedStyle: page.getComputedStyle, console };
 vm.createContext(ctx);
+/* The colour rule set the charts ask for their field and their accent (js/dash-viz.js). The page
+   loads it before the charts, so the test does too. */
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/js/dash-viz.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/js/dash-charts.js'), 'utf8'), ctx);
 const C = ctx.window.HYT_CHARTS;
 
