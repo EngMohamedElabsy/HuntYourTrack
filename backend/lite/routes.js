@@ -1306,6 +1306,35 @@ router.delete('/saves/:targetType/:targetId', requireAuth, (req, res) => {
   res.json({ success: true, removed: before !== loadState().saves.length });
 });
 
+/* People: the same route as the full stack's, over the lite state file. Same rules, and the same
+ * three refusals: no administrator, never the viewer, no email address in the response. The role
+ * test is here in the query because this is the only server this demo runs on. */
+router.get('/people', requireAuth, (req, res) => {
+  const term = String(req.query.q || '').trim();
+  if (term.length < 2) return res.json({ success: true, people: [] });
+  const needle = term.toLowerCase();
+  const me = String(req.user.id);
+  const people = (loadState().users || [])
+    .filter((u) => u.role === 'student')
+    .filter((u) => String(u.status || 'active') !== 'deleted')
+    .filter((u) => String(u.id) !== me)
+    .filter((u) => String(u.full_name || '').toLowerCase().indexOf(needle) !== -1)
+    .sort((a, b) => {
+      const an = String(a.full_name || '').toLowerCase();
+      const bn = String(b.full_name || '').toLowerCase();
+      const rank = (n) => (n === needle ? 0 : n.indexOf(needle) === 0 ? 1 : 2);
+      return rank(an) - rank(bn) || an.localeCompare(bn);
+    })
+    .slice(0, 10)
+    .map((u) => ({
+      id: String(u.id),
+      name: u.full_name,
+      faculty: u.faculty || '',
+      department: u.department || '',
+    }));
+  res.json({ success: true, people });
+});
+
 router.get('/notifications', requireAuth, (req, res) => {
   const rows = loadState().notifications.filter((n) => n.userId === req.user.id);
   res.json({ success: true, count: rows.length, unread: rows.filter((n) => !n.readAt).length, notifications: rows });
@@ -1491,6 +1520,12 @@ router.post('/threads', requireAuth, (req, res, next) => {
   let participant = null;
   if (body.participantEmail) {
     participant = state.users.find((u) => String(u.email || '').toLowerCase() === String(body.participantEmail).toLowerCase()) || null;
+    if (!participant) return next(new ApiError(404, 'That participant has no account.'));
+  } else if (body.participantId) {
+    /* the full stack takes participantId, and people search returns an id rather than an email -
+       so this stack has to take one too, or the one action a person search offers cannot be
+       completed on the only server the demo runs on */
+    participant = state.users.find((u) => String(u.id) === String(body.participantId)) || null;
     if (!participant) return next(new ApiError(404, 'That participant has no account.'));
   }
   const thread = {
