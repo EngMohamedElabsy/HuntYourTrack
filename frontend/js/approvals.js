@@ -50,7 +50,10 @@
     return {
       id: p.id,
       title: p.title,
-      org: p.org,
+      /* org is the server's name for this field; the demo store writes orgName. Reading only org
+         threw the organisation away on any row that came from the store, and the page then printed
+         the placeholder over a posting whose employer it knew. */
+      org: p.org || p.orgName || null,
       kind: p.kind,
       faculty: p.faculty,
       location: p.location,
@@ -104,12 +107,18 @@
     try {
       var opps = list.filter(function (p) { return p.status === 'Active'; }).map(function (p) {
         return {
-          id: p.id, title: p.title, company: p.org || 'Partner Organization', track: p.faculty,
+          id: p.id, title: p.title, company: orgLabel(p), track: p.faculty,
           location: p.location, deadline: p.deadline, applyUrl: p.url, description: p.description, kind: p.kind
         };
       });
       localStorage.setItem('hytOpportunities', JSON.stringify(opps));
     } catch (e) { /* ignore */ }
+  }
+  /* The organisation a row belongs to, said once. The record and the queue both print it, and a
+     posting with no organisation must still say "Partner Organization" rather than nothing. */
+  function orgLabel(post) {
+    if (!post) return 'Partner Organization';
+    return post.org || post.orgName || 'Partner Organization';
   }
   function stateOf(post) {
     var a = post.approval || {};
@@ -146,7 +155,7 @@
     var log = readLog();
     log.unshift({
       id: 'dec-' + now.replace(/[^0-9]/g, '') + '-' + Math.floor(Math.random() * 1000),
-      postId: post.id, title: post.title || 'Untitled post', org: post.org || 'Partner Organization',
+      postId: post.id, title: post.title || 'Untitled post', org: orgLabel(post),
       seat: post.seat || 'Employer seat', kind: post.kind || 'internship',
       action: action, at: now, by: by || 'Admin'
     });
@@ -197,7 +206,7 @@
 
   window.HYT_APPROVALS = {
     POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, queueMode: queueMode, sync: sync, decidedFromQueue: decidedFromQueue,
-    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, pending: pending, decided: decided,
+    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };
 })();
