@@ -866,22 +866,28 @@
        print as a teaching diagram. Where a colour measured under 2% it is drawn as a swatch beside
        the bar with its number, because a 0.1% sliver reads as nothing and a bar that shows nothing
        is a lie. Colours that measured absent have no segment at all. */
+    /* The card reads its colours from the stylesheet: html[data-pal-card="<id>"] carries --pal-1/2/3
+       in system.css, so the palette is defined in one place and this script holds no hex at all. */
+    /* The card's colours come from the stylesheet - html[data-pal-card="<id>"] carries --pal-1/2/3
+       in system.css - so the palette is defined once and this script holds no hex at all. The share
+       numbers are the measured split of the reference's own screen; where a colour painted under
+       2% it is drawn as a swatch beside the bar instead of a sliver the eye reads as nothing. */
     var PALETTES = {
         'none':        { name: 'Current', group: 'current', radius: null, bars: [], swatch: null },
-        'volt': { name: 'VOLT', group: 'airborne', radius: 16, surface: '#001BFD', text: '#F6F1E7', accent: '#D4FF3A', bars: [['#001BFD', 96.0], ['#F6F1E7', 3.9]], swatch: ['#D4FF3A', 0.1] },
-        'ember': { name: 'EMBER', group: 'airborne', radius: 16, surface: '#020930', text: '#F2F2F2', accent: '#FF5A1F', bars: [['#020930', 90.2], ['#F2F2F2', 9.8]], swatch: ['#FF5A1F', 0.1] },
-        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, surface: '#3B1FA8', text: '#FFE07A', accent: '#CDB8FF', bars: [['#3B1FA8', 94.4], ['#FFE07A', 5.4]], swatch: ['#CDB8FF', 0.2] },
-        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, surface: '#0E3B2C', text: '#F7E9DF', accent: '#FF3D8A', bars: [['#0E3B2C', 90.3], ['#F7E9DF', 9.6]], swatch: ['#FF3D8A', 0.1] },
-        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, surface: '#020930', text: '#F2F2F2', accent: '#FF5A1F', bars: [['#020930', 91.4], ['#F2F2F2', 8.1]], swatch: ['#FF5A1F', 0.5] },
-        'blue': { name: 'BLUE', group: 'kareem', radius: 3, surface: '#F0ECE2', text: '#3C463F', accent: '#2546FF', bars: [['#F0ECE2', 95.2], ['#3C463F', 2.9], ['#6E7F78', 0.3]], swatch: ['#2546FF', 1.6] },
-        'pink': { name: 'PINK', group: 'kareem', radius: 3, surface: '#111C1A', text: '#E1E6E4', accent: '#FF3B5C', bars: [['#111C1A', 95.6], ['#E1E6E4', 2.6]], swatch: ['#FF3B5C', 1.9] },
-        'sage': { name: 'SAGE', group: 'earthy', radius: 12, surface: '#9CAF88', text: '#333124', accent: '#E8412C', bars: [['#9CAF88', 47.8], ['#F7F5EF', 47.4], ['#333124', 3.8]], swatch: ['#E8412C', 1.0] },
-        'brown': { name: 'BROWN', group: 'earthy', radius: 12, surface: '#F2E8DA', text: '#2A2119', accent: '#3B2418', bars: [['#F2E8DA', 83.3], ['#3B2418', 14.5], ['#2A2119', 2.2]], swatch: null },
-        'lime': { name: 'LIME', group: 'app', radius: 18, surface: '#0A0C0A', text: '#F2F5F0', accent: '#C8FF4D', bars: [['#0A0C0A', 82.2], ['#1C2420', 8.8], ['#C8FF4D', 8.9]], swatch: null },
-        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, surface: '#F2F0FA', text: '#1B1830', accent: '#7B5CFF', bars: [['#F2F0FA', 89.5], ['#7B5CFF', 8.6], ['#1B1830', 1.9]], swatch: null },
-        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, surface: '#0B0614', text: '#F2F0FA', accent: '#E07FC0', bars: [['#0B0614', 83.8], ['#E07FC0', 9.5], ['#1E1430', 6.7]], swatch: null },
-        'oat': { name: 'OAT', group: 'app', radius: 18, surface: '#F3ECE4', text: '#2B211C', accent: '#C0502A', bars: [['#F3ECE4', 89.2], ['#C0502A', 8.5], ['#A47864', 1.0], ['#2B211C', 1.3]], swatch: null },
-        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, surface: '#0C0906', text: '#FFB23F', accent: '#FFB23F', bars: [['#0C0906', 80.7], ['#231A12', 10.4], ['#FFB23F', 8.9]], swatch: null },
+        'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 96.0], ['var(--pal-2)', 3.9]], swatch: ['var(--pal-3)', 0.1] },
+        'ember': { name: 'EMBER', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.2], ['var(--pal-2)', 9.8]], swatch: ['var(--pal-3)', 0.1] },
+        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 94.4], ['var(--pal-2)', 5.4]], swatch: ['var(--pal-3)', 0.2] },
+        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.3], ['var(--pal-2)', 9.6]], swatch: ['var(--pal-3)', 0.1] },
+        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 91.4], ['var(--pal-2)', 8.1]], swatch: ['var(--pal-3)', 0.5] },
+        'blue': { name: 'BLUE', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.2], ['var(--pal-2)', 2.9], ['var(--pal-3)', 0.3]], swatch: ['var(--pal-3)', 1.6] },
+        'pink': { name: 'PINK', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.6], ['var(--pal-2)', 2.6]], swatch: ['var(--pal-3)', 1.9] },
+        'sage': { name: 'SAGE', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 47.8], ['var(--pal-2)', 47.4], ['var(--pal-3)', 3.8]], swatch: ['var(--pal-3)', 1.0] },
+        'brown': { name: 'BROWN', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 83.3], ['var(--pal-2)', 14.5], ['var(--pal-3)', 2.2]], swatch: null },
+        'lime': { name: 'LIME', group: 'app', radius: 18, bars: [['var(--pal-1)', 82.2], ['var(--pal-2)', 8.8], ['var(--pal-3)', 8.9]], swatch: null },
+        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.5], ['var(--pal-2)', 8.6], ['var(--pal-3)', 1.9]], swatch: null },
+        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, bars: [['var(--pal-1)', 83.8], ['var(--pal-2)', 9.5], ['var(--pal-3)', 6.7]], swatch: null },
+        'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.2], ['var(--pal-2)', 8.5], ['var(--pal-3)', 1.0], ['var(--pal-4)', 1.3]], swatch: null },
+        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 80.7], ['var(--pal-2)', 10.4], ['var(--pal-3)', 8.9]], swatch: null },
     };
     var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];
 
@@ -903,7 +909,7 @@
             ? (p.swatch ? 'surface and type, accent separate' : 'share of the reference screen')
             : 'as it is now';
         return (groupLabel ? '<span class="hyt-pal-group">' + groupLabel + '</span>' : '')
-            + '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
+            + '<button type="button" role="radio" aria-checked="' + on + '" data-pal-card="' + id + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
             + bar + (swatch ? '<span class="hyt-pal-legend">' + swatch + '</span>' : '')
             + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>'
             + '<span class="hyt-pal-share">' + note + '</span></button>';
