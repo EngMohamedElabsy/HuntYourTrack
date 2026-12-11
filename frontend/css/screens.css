@@ -3769,9 +3769,14 @@ body { overflow-x: clip; }
   width: auto;
   max-width: min(1400px, calc(100% - 1.5rem));
   margin: 0.5rem auto 0;
-  border: 1px solid var(--color-border);
+  border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-lg);
+}
+@media (max-width: 960px) {
+  /* The dock is on screen at these widths and floats 25px in from each side. The bar sits in the
+     same gutter so the two read as one floating layer instead of two different margins. */
+  .landing-nav { max-width: min(1400px, calc(100% - 50px)); }
 }
 .landing-nav .nav-container { padding: 0.4rem 0.9rem; }
 
