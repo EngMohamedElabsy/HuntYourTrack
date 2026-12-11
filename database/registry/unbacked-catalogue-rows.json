@@ -1,23 +1,23 @@
 {
- "note": "How much of the catalogue the repository cannot re-read, and the ceiling it may not grow past. scripts/ci/verify-unbacked-rows.js recomputes the number with backend/lib/pipeline-connections.js, the same function the site's connections panel prints, and fails when it is above the ceiling. A number below the ceiling is not a failure: it means rows were removed or a collector was added, and the ceiling should be lowered to the measured value in the same commit, with the reason here.",
- "measuredFrom": "frontend/data on 1012d466, measured by node scripts/ci/verify-unbacked-rows.js and by hand from frontend/data/courses-catalog.json against frontend/data/provider-connectors.json",
- "measuredAt": "2026-12-11",
- "catalogueRows": 10069,
- "ceiling": 1713,
- "classes": {
-  "backedByACollector": {
-   "rows": 7529,
-   "what": "a connector in the repository produces the platform: MIT OpenCourseWare from scripts/ingestion/providers/mit-learn.js, OpenLearn from openlearn.js and openlearn-dataset.js, and Coursera through the reverse API. These rows can be re-read and re-checked here."
+  "note": "How much of the catalogue the repository cannot re-read, and the ceiling it may not grow past. scripts/ci/verify-unbacked-rows.js recomputes the number with backend/lib/pipeline-connections.js, the same function the site's connections panel prints, and fails when it is above the ceiling. A number below the ceiling is not a failure: it means rows were removed or a collector was added, and the ceiling should be lowered to the measured value in the same commit, with the reason here.",
+  "measuredFrom": "frontend/data on 1012d466, measured by node scripts/ci/verify-unbacked-rows.js and by hand from frontend/data/courses-catalog.json against frontend/data/provider-connectors.json",
+  "measuredAt": "2026-12-11",
+  "catalogueRows": 10066,
+  "ceiling": 1713,
+  "classes": {
+    "backedByACollector": {
+      "rows": 7529,
+      "what": "a connector in the repository produces the platform: MIT OpenCourseWare from scripts/ingestion/providers/mit-learn.js, OpenLearn from openlearn.js and openlearn-dataset.js, and Coursera through the reverse API. These rows can be re-read and re-checked here."
+    },
+    "namedPlatformNoCollector": {
+      "rows": 827,
+      "platforms": 12,
+      "what": "frontend/data/provider-connectors.json names the platform, so the repository can say where the row came from, but no collector reads it. edX 699, FutureLearn 99, Udemy 10, Lecturio 4, Codecademy 4, DataCamp 3, Grow with Google 2, Pluralsight 2, and four platforms with one row each."
+    },
+    "noNamedSource": {
+      "rows": 1713,
+      "what": "neither a connector nor the platform map names the row's platform. 1,706 carry no platform at all, and 7 carry a spelling the map does not hold: edX / Harvard CS50 3, Microsoft Learn 3, Cisco NetAcad 1. This is the number the site prints and the number the ceiling holds."
+    }
   },
-  "namedPlatformNoCollector": {
-   "rows": 827,
-   "platforms": 12,
-   "what": "frontend/data/provider-connectors.json names the platform, so the repository can say where the row came from, but no collector reads it. edX 699, FutureLearn 99, Udemy 10, Lecturio 4, Codecademy 4, DataCamp 3, Grow with Google 2, Pluralsight 2, and four platforms with one row each."
-  },
-  "noNamedSource": {
-   "rows": 1713,
-   "what": "neither a connector nor the platform map names the row's platform. 1,706 carry no platform at all, and 7 carry a spelling the map does not hold: edX / Harvard CS50 3, Microsoft Learn 3, Cisco NetAcad 1. This is the number the site prints and the number the ceiling holds."
-  }
- },
- "why": "the 2,528 recorded on 10 Dec is the same class as today's 2,540 (827 named with no collector plus 1,713 with no named source) on a catalogue that then held 10,241 rows. The catalogue moved, so the number did. The decision that goes with this file is docs/project/decision-unsourced-rows.md: the rows stay, the number stays visible, the ceiling may only fall, and removing them is a job in the pipeline rather than an edit to the shipped files."
+  "why": "the 2,528 recorded on 10 Dec is the same class as today's 2,540 (827 named with no collector plus 1,713 with no named source) on a catalogue that then held 10,241 rows. The catalogue moved, so the number did. The decision that goes with this file is docs/project/decision-unsourced-rows.md: the rows stay, the number stays visible, the ceiling may only fall, and removing them is a job in the pipeline rather than an edit to the shipped files."
 }
