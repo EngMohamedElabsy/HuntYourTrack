@@ -166,6 +166,85 @@ test('a saved course joins the map, and it is the only card that says Saved', as
   expect(meta.savedCourses).toBe(1);
 });
 
+/* The map used to say four things at once that could not all be true: that it held two saved
+ * courses, that it had failed to match none of them, that nothing on the canvas was saved, and that
+ * none of your saved courses was on the map. All four were "correct" in the sense that each read a
+ * different number, and a reader could not tell which one described the picture. The page now
+ * counts what it draws, and names every save it cannot draw with the reason.
+ *
+ * A merged-away id is the case that shows it: all 201 ids the term merge moved onto survivors
+ * resolve to a course the catalogue lists no skills for, so the map can match the save and still
+ * have nothing to join it to. That is a fact about the course, and the rail says so.
+ */
+const ALIAS_PAIR = (() => {
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'registry', 'merged-course-ids.json'), 'utf8'));
+  const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'courses-catalog.json'), 'utf8'));
+  const rows = Array.isArray(file) ? file : (file.courses || []);
+  const present = new Set(rows.map((r: any) => String(r.id)));
+  const entry = Object.entries(registry.alias as Record<string, string>)
+    .find(([alias, survivor]) => present.has(survivor) && !present.has(alias));
+  if (!entry) throw new Error('no merged-away id in the registry still has a surviving row');
+  return { alias: entry[0], survivor: entry[1] };
+})();
+
+async function seedSaves(page: Page, email: string, courses: string[]) {
+  await page.addInitScript(([mail, ids]) => {
+    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-saves', email: mail, name: 'Saves Spec' }));
+    localStorage.setItem('hyt_favorites_v1_' + mail, JSON.stringify({ courses: ids, opportunities: [] }));
+  }, [email, courses] as const);
+}
+
+test('an id merged away and its survivor are one save, and the page says it cannot draw it', async ({ page }) => {
+  await seedSaves(page, 'merged.saves@huntyourtrack.local', [ALIAS_PAIR.alias, ALIAS_PAIR.survivor]);
+  await openMap(page);
+
+  const meta = await page.evaluate(() => {
+    const g = (window as any).HYT_ROADMAP_MAP.graph;
+    return { savedCourses: g.meta.savedCourses, savedCourseNodes: g.meta.savedCourseNodes,
+      foldedSaves: g.meta.foldedSaves, undrawn: g.meta.undrawn, unmatched: g.meta.unmatched.course };
+  });
+  // two ids, one course: the count says one, and it is not counted as a card it did not draw
+  expect(meta.savedCourses).toBe(1);
+  expect(meta.foldedSaves).toBeGreaterThan(0);
+  expect(meta.savedCourseNodes).toBe(0);
+  expect(meta.unmatched).toBe(0);
+  // and the reason is carried, with the course named
+  expect(meta.undrawn.length).toBe(1);
+  expect(meta.undrawn[0].why).toBe('no-skills');
+
+  // the rail names it instead of leaving the reader to reconcile the numbers
+  const rail = page.locator('#hyt-map-rail');
+  await expect(rail).toContainText('1 saved item is not on this map');
+  await expect(rail).toContainText('the catalog lists no skills for');
+  await expect(rail).toContainText(meta.undrawn[0].title);
+
+  // the status line counts cards, not saves
+  await expect(page.locator('#hyt-map-status')).toContainText('Drawn from 0 saved courses');
+  await expect(page.locator('#hyt-map-status')).toContainText('sample course');
+});
+
+test('a saved course with no skills is named rather than dropped in silence', async ({ page }) => {
+  const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'courses-catalog.json'), 'utf8'));
+  const rows = Array.isArray(file) ? file : (file.courses || []);
+  const bare = rows.find((r: any) => r && r.id && r.title && (!Array.isArray(r.skills) || !r.skills.filter(Boolean).length));
+  if (!bare) throw new Error('the catalogue has no course without skills to test with');
+
+  await seedSaves(page, 'bare.saves@huntyourtrack.local', [String(bare.id)]);
+  await openMap(page);
+
+  const meta = await page.evaluate(() => {
+    const g = (window as any).HYT_ROADMAP_MAP.graph;
+    return { savedCourses: g.meta.savedCourses, savedCourseNodes: g.meta.savedCourseNodes, undrawn: g.meta.undrawn };
+  });
+  expect(meta.savedCourses).toBe(1);
+  expect(meta.savedCourseNodes).toBe(0);
+  expect(meta.undrawn.some((u: any) => u.why === 'no-skills')).toBe(true);
+
+  const rail = page.locator('#hyt-map-rail');
+  await expect(rail).toContainText('1 saved item is not on this map');
+  await expect(rail).toContainText('the catalog lists no skills for');
+});
+
 test('the plan canvas is still there, on the first tab', async ({ page }) => {
   await page.goto('/pages/roadmap.html');
   await expect(page.locator('#hyt-plan-panel')).toBeVisible();
