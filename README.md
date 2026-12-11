@@ -15,9 +15,11 @@
 A catalog of real courses, internships and job postings for students in Egypt and the wider region.
 
 **Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>. It is `frontend/` served by GitHub
-Pages with no API behind it, so it reads and does not write: signing in, saving, applying and posting
-need a server. [Run it locally](#run-it) to use it rather than look at it. The other limits are in
-[What is not built yet](#what-is-not-built-yet).
+Pages with no API behind it, so what you do stays in the browser you did it in. Signing in, saving,
+applying and building a roadmap all work on the demo, and everything you do there persists across a
+reload. Two things do not leave the browser: an application is recorded and shown to you but never sent
+to the employer, and a job posting needs a server. [Run it locally](#run-it) to use it rather than look
+at it. The other limits are in [What is not built yet](#what-is-not-built-yet).
 
 ## The idea
 
@@ -36,23 +38,32 @@ grants no republication licence gets facts with no description and no image.
 
 | What | Count | Where the number comes from |
 | --- | --- | --- |
-| Courses, free and paid, across 21 track families | 10,241 | `frontend/data/counts.json` |
-| Arabic editions of courses | 1,757 | same |
+| Courses in the catalogue, free and paid, across 31 track families | 10,069 | `frontend/data/counts.json` |
+| A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
-| Internships and opportunities | 309 | same |
+| Internships and opportunities | 332 | same |
 | Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
-| Cards added by an administrator and badged as such | 457 | `frontend/data/manual-postings.json` |
+| Courses an administrator added by hand, badged as such, and counted in the courses page's total | 457 | `frontend/data/manual-postings.json` |
 
 `counts.json` is written by the export, and `npm run data:check` fails the deploy when a data file
 disagrees with it. The table above is a copy of that file, not a second source: where the two differ,
-`counts.json` is right.
+`counts.json` is right, and `npm run data:check` fails on the disagreement rather than trusting this
+table to be read carefully.
 
-**The catalog is a snapshot as of 10 December 2026**: a row says the collector found that course on the
-provider's site, not that it is still open for enrolment. No course row carries a start date, an end date
-or any other state - 8,741 rows have `startDate` and `endDate` present and empty, 1,500 have no such keys,
-and none carries a real value - so the site cannot know whether a course is still running, and no label on
-it claims that it is.
+The courses page pages over the catalogue and the hand-added rows as one list, so its total is the two
+added: 10,526 today. The home page prints the same total under the same word, and names the two parts
+in the sentence under it, because a reader who goes from one page to the other should not watch the
+total change by the hand-added rows.
+
+**The catalog is a snapshot, and each file dates itself**: the course, provider and internship rows are
+as of the date in `counts.json`'s `generated` (11 December 2026), and the postings as of the date in
+`jobs-live.json`'s `meta.generated` (11 December 2026). Those are two files and two dates, and a page
+prints the date of the file it describes rather than one date standing for all of them. A row says the
+collector found that course on the provider's site, not that it is still open for enrolment. No course
+row carries a start date, an end date or any other state - 6,715 rows have `startDate` and `endDate`
+present and empty, 3,354 have no such keys, and none carries a real value - so the site cannot know
+whether a course is still running, and no label on it claims that it is.
 
 Six documents ship in both `database/registry/` and `frontend/data/`: the course catalog, `providers.json`,
 `jobs-live.json`, `provider-coverage.json`, `sync-diff.json` and `opportunities.json`. The registry copy is
@@ -63,23 +74,33 @@ export when a pair has already drifted apart, and `tests/export-mirror-guard.tes
 The catalog's third copy, `database/nosql/courses-catalog.json`, is the one the API answers from when no
 MongoDB is running.
 
-The posting file is a sample with a fixed budget, not a census: its run found 13,896 postings on those 57
-boards, collected 2,479 and left 11,417 outside the request. The `meta` block records the rows dropped per
-board, so the number is auditable rather than asserted.
+The posting file is a sample with a fixed budget, not a census: its run found 13,932 postings on those 57
+boards, returned 2,499 of them and left 11,433 outside the board cap. The file ships 2,500 rows, 2,485 of
+them seen on the run's own date and the rest carried over from the days before. The `meta` block records
+the rows dropped per board, so the number is auditable rather than asserted.
 
-### The 6,718 rows that no connector explains
+### The rows that no connector explains
 
-We counted the part of the catalogue that no source connector explains: 6,718 of the 10,241 course rows. On
-10 December 2026 we requested each row's own URL, followed redirects and kept the address that answered, and
-compared the page's title with the row's title. A title matches when it is the same words, or when the two
-share 0.8 of their words, which allows for a renamed course. 6,405 of the 6,718 answered with their own
-title. We re-requested the 308 that did not, from a browser that runs JavaScript, and 30 more answered with
-their title, for 6,435 of 6,718. 111 pages answered 200 and did not carry the title. 167 could not be
-fetched at all. Five answered 404 on both attempts. A source that refused the request, with 403, 429 or
-503, or that timed out, is recorded once as a refusing source rather than as a missing page, and no row was
-removed for a refusal or a timeout. The check establishes that a page exists and names the course. It does
-not establish that the course is still open for enrolment, that its price is unchanged, or that the rest of
-the page agrees with the rest of the row.
+1,713 of the catalogue's 10,069 rows have no named connector: neither the ingestion map nor the connector
+registry names the platform the row came from, so nothing in this repository can re-read them. A row whose
+platform either map names is sourced even when no collector is enabled for it today.
+
+This section used to say 6,718, and that number was false: it was counted from the ingestion map alone,
+which names two platforms, while the connector registry names twelve others, so 6,578 of the 6,718 rows had
+a named connector and were being reported as unsourced. The number is recorded here rather than deleted
+because the same mistake is easy to make again: one map is not the set of connectors.
+
+The page check below ran on 10 December 2026 over the 6,718 rows that count covered, and its arithmetic is
+about those pages, not about which rows lack a connector. We requested each row's own URL, followed
+redirects and kept the address that answered, and compared the page's title with the row's title. A title
+matches when it is the same words, or when the two share 0.8 of their words, which allows for a renamed
+course. 6,405 of the 6,718 answered with their own title. We re-requested the 308 that did not, from a
+browser that runs JavaScript, and 30 more answered with their title, for 6,435 of 6,718. 111 pages
+answered 200 and did not carry the title. 167 could not be fetched at all. Five answered 404 on both
+attempts. A source that refused the request, with 403, 429 or 503, or that timed out, is recorded once as a
+refusing source rather than as a missing page, and no row was removed for a refusal or a timeout. The check
+establishes that a page exists and names the course. It does not establish that the course is still open
+for enrolment, that its price is unchanged, or that the rest of the page agrees with the rest of the row.
 
 ## The four surfaces
 
@@ -116,7 +137,7 @@ Twenty units, each with one job.
 | 7 | The API | one Express process serving `/api/v1` and the site on one port | `backend/routes/`, `backend/controllers/` |
 | 8 | Three interchangeable data layers | MySQL, MongoDB, or the shipped JSON, behind identical response shapes | `backend/db/`, `backend/lite/` |
 | 9 | The schema | 36 migrations in two generations, both still answering | `database/sql/` |
-| 10 | The document copies | the JSON the API falls back to when MongoDB does not answer: the catalog, the opportunities, the Arabic editions, and the ATS keyword and skill lists | `database/nosql/` |
+| 10 | The document copies | the JSON the API falls back to when MongoDB does not answer: the catalog, the opportunities, the Arabic-language catalogue, and the ATS keyword and skill lists | `database/nosql/` |
 | 11 | The seeder | loads the registry into MySQL and MongoDB, and refuses to run without a file it needs | `backend/seed/` |
 | 12 | Keeping the stores in step | inserts and updates MySQL against the shipped data, marks a row stale, never deletes | `backend/sync/` |
 | 13 | Identity and permissions | bearer tokens, three roles, seven admin scopes | `backend/middleware/auth.js`, `backend/lib/admin-scopes.js` |
