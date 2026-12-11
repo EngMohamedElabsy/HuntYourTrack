@@ -893,11 +893,14 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   color: var(--color-muted-foreground);
 }
 
+/* The line sits on the card, not in a box of its own. It used to be a tinted plate with its own
+   padding and corner, which read as a label laid over the writing rather than as the card's own
+   text, and it pulled the line in from the edges the rest of the card lines up on. The room the
+   padding gave is now margin, so the type keeps its size, colour and the same height the row was
+   measured with, and nothing is drawn around it. */
 .hyt-card-schedule {
-  margin-top: .1rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-muted);
+  margin: .6rem 0 .5rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
