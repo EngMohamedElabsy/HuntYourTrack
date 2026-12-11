@@ -170,7 +170,12 @@
       update: async function (postingId, payload) {
         needSession();
         var data = await request('PATCH', '/opportunities/' + encodeURIComponent(postingId), payload);
-        return data && data.posting;
+        var posting = data && data.posting;
+        if (!posting) return posting;
+        /* The route also answers whether this edit sent the posting back for review. The page needs
+           that answer to tell the employer what just happened to a posting that was live: without
+           it the only visible sign was the posting disappearing from the student side. */
+        return Object.assign({}, posting, { backToReview: data.backToReview === true });
       },
       remove: async function (postingId) {
         needSession();
