@@ -163,8 +163,20 @@ const FLOORS = [
   { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1935 },
 ];
 
-/** the description shards are the one output that is a directory, so they are counted both ways */
-const DESCRIPTIONS_FLOOR = { shards: 256, entries: 10241 };
+/** the description shards are the one output that is a directory, so they are counted both ways.
+ *  Entries: a shard is a map of course id to that course's description, so it is counted by its
+ *  keys. 5,750 of the 10,069 catalogued courses carry a description from their own source; the
+ *  rest publish none, which is a fact about the sources and not a hole in the export. The floor is
+ *  the count the site is known to ship, so a run that loses a description fails here. */
+const DESCRIPTIONS_FLOOR = { shards: 256, entries: 5750 };
+
+/** one shard's entry count, whichever shape it was written in */
+function shardEntries(body) {
+  const parsed = JSON.parse(body);
+  if (Array.isArray(parsed)) return parsed.length;
+  if (parsed && typeof parsed === 'object') return Object.keys(parsed).length;
+  return NaN;
+}
 
 /** every reason the database is too thin to be compared against the files, one line each */
 function floorFailures(built, names) {
@@ -196,13 +208,17 @@ function floorFailures(built, names) {
     let entries = 0;
     for (const body of shards.values()) {
       try {
-        entries += JSON.parse(body).length;
+        entries += shardEntries(body);
       } catch (err) {
-        entries += 0;
+        // a shard that will not parse is a failure, not a zero: it must not slip under the floor
+        entries = NaN;
+        break;
       }
     }
     if (shards.size < DESCRIPTIONS_FLOOR.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${DESCRIPTIONS_FLOOR.shards}`);
-    if (entries < DESCRIPTIONS_FLOOR.entries) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
+    // written as "not at least" rather than "below" so a count that came out NaN fails too: the
+    // previous form compared NaN with the floor, which is false, so this floor could never fire
+    if (!(entries >= DESCRIPTIONS_FLOOR.entries)) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
   }
   return out;
 }
