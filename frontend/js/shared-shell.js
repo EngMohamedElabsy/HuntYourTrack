@@ -614,6 +614,9 @@
           customKey: 'accentCustom', customLabel: 'Your color',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
+        { key: 'typeface', label: 'Typeface', caption: 'The face the headings and the body copy are set in, with the weight and tracking that go with it.',
+          options: [['sora', 'Sora'], ['inter', 'Inter'], ['jakarta', 'Plus Jakarta Sans']],
+          specimen: true },
         { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring. Seen when you tab to a control.',
           options: [['default', 'Default'], ['strong', 'Strong']] },
         { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it. Seen while text is selected.',
@@ -664,10 +667,13 @@
         radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
+    /* body is the same family as display in all three: the row sets the reading face too, and the
+       specimen's body line is drawn in it so the card shows what a paragraph will actually read
+       like rather than a sample of a face the copy never uses. */
     var SPECIMENS = {
-        sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
-        inter: { name: 'Inter', display: "'Inter', 'Cairo', sans-serif", weight: 650, chips: 'Display 650 / Body 400' },
-        jakarta: { name: 'Plus Jakarta Sans', display: "'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif", weight: 700, chips: 'Display 700 / Body 400' }
+        sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", body: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
+        inter: { name: 'Inter', display: "'Inter', 'Cairo', sans-serif", body: "'Inter', 'Cairo', sans-serif", weight: 650, chips: 'Display 650 / Body 400' },
+        jakarta: { name: 'Plus Jakarta Sans', display: "'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif", body: "'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif", weight: 700, chips: 'Display 700 / Body 400' }
     };
 
     function appearancePrefs() {
@@ -1106,7 +1112,7 @@
         return '<button type="button" class="hyt-spec sys-press' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
             + '<span class="hyt-spec-name" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">' + sp.name + '</span>'
             + '<span class="hyt-spec-head" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">Verified internships, matched to your roadmap</span>'
-            + '<span class="hyt-spec-body">1,248 courses · 92% match · EGP 4,500</span>'
+            + '<span class="hyt-spec-body" style="font-family:' + sp.body + '">Every course you finish moves a skill forward.</span>'
             + '<span class="hyt-spec-chips"><span>' + sp.chips + '</span></span>'
             + '</button>';
     }
