@@ -1174,16 +1174,18 @@
         var c = model.counts;
         stats.innerHTML =
           '<span>' + num(c.fields) + ' disciplines</span>' +
-          '<span>' + num(c.courses - c.guidedProjects) + ' courses</span>' +
+          '<span>' + num(c.courses) + ' courses</span>' +
           '<span>' + num(c.providers) + ' providers</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
-        // The strip above counts courses the way the home card does, guided projects excluded. This
-        // sentence counts catalogue rows, so it says rows and names the split: two numbers on one
-        // surface may differ, but they may not both be called courses.
+        // The strip above counts the points it plots: every catalogue course row, guided projects
+        // included, because the map plots them and labels those 161 "Guided project" when a point
+        // is opened. This sentence names the split. Two numbers may differ on one surface, but they
+        // may not both be called courses, and the strip used to subtract guided projects so that
+        // 10,270 in the band and 10,109 here were the same word with different values.
         hint.innerHTML = 'Every point is a catalog row: <b>' + num(cc.courses) +
           '</b> courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
           num(cc.localizations) + '</b> Arabic editions, and <b>' +
