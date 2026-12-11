@@ -117,8 +117,14 @@
     var SHORT = {
         'Profile Settings': 'Settings',
         'CV & ATS': 'CV',
-        'My Roadmap': 'My map',
+        /* "My map" read like a map, and the dock already carries a separate Roadmap tile, so the
+           two read as one thing shortened two ways. Progress is the group this destination sits in. */
+        'My Roadmap': 'Progress',
         'Support Chat': 'Support',
+        /* The page is "Achievements & Certificates". Nine characters is the most a 54px tile
+           holds, and "Achievements" came out as "Achievem...", which reads as text that did not
+           fit rather than as a short name. "Certs" is the page's own word, shortened. */
+        'Achievements': 'Certs',
         'Dashboard Overview': 'Overview',
         'Hiring Overview': 'Overview',
         'Post an Opportunity': 'Post',

@@ -3547,6 +3547,21 @@
                 })
                 .catch(function () { return 0; });
         },
+        /* The list the panel draws, and the number the badge and the panel header both print.
+           There used to be two answers: the badge counted every unread in the store and the header
+           counted unread among the twelve the list showed, so a bell reading 2 could open onto one
+           entry. One expression, used by both, cannot disagree with itself.
+           The twelve-row cap is gone with it. It cut the list silently: with fifteen unread the
+           panel said (12), listed twelve, and three notifications could not be read or cleared from
+           anywhere, with nothing on the panel saying they existed. The list is the person's own
+           notifications and the panel scrolls, so it lists all of them; the store already caps the
+           stored list at 120. */
+        visibleItems() {
+            return this.getForCurrentUser();
+        },
+        unreadVisible() {
+            return this.visibleItems().filter(n => !n.read).length;
+        },
         getForCurrentUser() {
             const user = getCurrentUser();
             const role = (user && user.role ? user.role : 'student').toLowerCase();
@@ -3620,7 +3635,7 @@
             });
         },
         refreshBadges() {
-            const unread = this.getForCurrentUser().filter(n => !n.read).length;
+            const unread = this.unreadVisible();
             document.querySelectorAll('.hyt-notif-badge').forEach(badge => {
                 badge.textContent = unread > 9 ? '9+' : String(unread);
                 badge.style.display = unread > 0 ? 'inline-flex' : 'none';
@@ -3737,10 +3752,10 @@
         },
         renderDropdown(dd) {
             if (!dd) return;
-            const items = this.getForCurrentUser().slice(0, 12);
+            const items = this.visibleItems();
             dd.innerHTML = `
                 <div class="hyt-nd-header">
-                    <span>Notifications (${items.filter(i => !i.read).length})</span>
+                    <span>Notifications (${this.unreadVisible()})</span>
                     <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.readAllAndRender(this.closest('.hyt-notif-dropdown'))">Mark all as read</button>
                 </div>
                 ${this._readAllError ? '<div class="hyt-nd-error">' + escapeHtml(this._readAllError) + '</div>' : ''}
