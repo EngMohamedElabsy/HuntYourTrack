@@ -40,6 +40,27 @@
         } catch (e) { return ''; }
     }
 
+    /* Whether this browser holds an account, read from the same keys api.js writes and guard.js
+       clears. Read here rather than asked for, because the bar is drawn before any account call
+       answers, and a bar that waits for one is a bar that draws the wrong thing first. */
+    function sessionUser() {
+        var keys = ['hyt_mock_user', 'hyt_session_user', 'hyt_user'];
+        var stores = [];
+        try { if (window.sessionStorage) stores.push(window.sessionStorage); } catch (e) {}
+        try { if (window.localStorage) stores.push(window.localStorage); } catch (e) {}
+        for (var i = 0; i < stores.length; i++) {
+            for (var j = 0; j < keys.length; j++) {
+                var raw = null;
+                try { raw = stores[i].getItem(keys[j]); } catch (e) { raw = null; }
+                if (!raw) continue;
+                var parsed = null;
+                try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+                if (parsed && (parsed.id || parsed.email)) return parsed;
+            }
+        }
+        return null;
+    }
+
     function renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode) {
         return `
             <div class="hyt-ws-brand-group">
@@ -1304,6 +1325,27 @@
         body.classList.add('hyt-ws-body');
         while (wrapper.lastElementChild) {
             body.insertBefore(wrapper.lastElementChild, body.firstChild);
+        }
+
+        /* A browser with no session has no account for this bar to show, and the workspace chip was
+           drawn from the role label, which names the page rather than a person: a signed-out
+           visitor read "S Student" beside nothing at all, an identity nobody has. It is the only
+           account control this bar has, so it is not removed: it becomes the same chip the public
+           bar shows a stranger - the person glyph and "Sign in", pointing at the sign-in page.
+           Signed in, the chip is exactly what it was. */
+        if (!sessionUser()) {
+            const chip = document.getElementById('hyt-ws-profile-chip');
+            if (chip && chip.tagName === 'BUTTON') {
+                const signIn = document.createElement('a');
+                signIn.className = 'hyt-ws-avatar-chip';
+                signIn.id = 'hyt-ws-profile-chip';
+                signIn.setAttribute('data-guest', '1');
+                signIn.setAttribute('href', (config.navPrefix || '') + 'auth.html');
+                signIn.setAttribute('aria-label', 'Sign in');
+                signIn.innerHTML = '<span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">' + GUEST_GLYPH + '</span>'
+                    + '<span id="hyt-ws-user-name">Sign in</span>';
+                chip.replaceWith(signIn);
+            }
         }
 
         bindAccountMenu();
