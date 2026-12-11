@@ -88,10 +88,17 @@
      however long the facet list gets, and it does not push the first facet down. */
   .hyt-filter-toolbar.is-open .hyt-filter-reset-btn {
     position: sticky;
-    bottom: 0.5rem;
+    /* Above the dock, not above the window edge: the dock is 64px tall with a 12px inset, so a
+       footer pinned to the window lands underneath it and disappears. This page has the most
+       facets of the four, so it is the one that proves the offset. */
+    bottom: calc(var(--hyt-dock-h, 64px) + var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px) + 0.75rem);
     z-index: 1;
     box-shadow: var(--shadow-md);
   }
+
+  /* Room under the last facet for the pinned button and the dock, so the panel can be scrolled
+     to its end without the button covering the row behind it. */
+  .hyt-filter-toolbar.is-open { padding-bottom: calc(var(--hyt-dock-h, 64px) + var(--hyt-dock-inset, 12px) + 4rem); }
 }
 
 /* The rail keeps its own scroll, so a long facet list never pushes the results column down and a
