@@ -302,6 +302,53 @@ html[data-theme="nebula"]:root:root {
   --hyt-role-admin:    #cbd5e1;
 }
 
+/* ── 3b. The chart ramps ────────────────────────────────────────────────────
+   Two ramps and one ink, read by the chart vocabulary (css/dash-vocab.css). They
+   are here rather than in the file that paints with them: a palette defined
+   inside its only consumer is a second colour system, and the next dashboard
+   would invent a third. The categorical ramp carries identity (which group is
+   which), the sequential ramp carries magnitude (how dark is how much).
+   Named --viz-* because --chart-1..--chart-5 already exist below as the semantic
+   five (brand, success, warn, danger, neutral); a chart that needs to say
+   "this one is a warning" reads those, and a chart that needs six equal hues
+   reads these.                                                                 */
+:root:root {
+  --viz-1: #2563eb;   /* blue   */
+  --viz-2: #0d9488;   /* teal   */
+  --viz-3: #7c3aed;   /* violet */
+  --viz-4: #d97706;   /* amber  */
+  --viz-5: #db2777;   /* rose   */
+  --viz-6: #0891b2;   /* cyan   */
+  --viz-seq-1: #e4ecfb;
+  --viz-seq-2: #b9cdf5;
+  --viz-seq-3: #7ea3ea;
+  --viz-seq-4: #4a7ade;
+  --viz-seq-5: #1e46b8;
+  /* text on a filled chart block; the dark ramp is pastel, so the ink flips */
+  --viz-block-ink: var(--neutral-0);
+  /* the unfilled part of a bar, a stack or a heat cell */
+  --viz-track: color-mix(in srgb, var(--color-muted-foreground) 14%, var(--color-card));
+}
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root,
+html[data-theme="reef"]:root:root,
+html[data-theme="nebula"]:root:root {
+  --viz-1: #60a5fa;
+  --viz-2: #2dd4bf;
+  --viz-3: #a78bfa;
+  --viz-4: #fbbf24;
+  --viz-5: #f472b6;
+  --viz-6: #22d3ee;
+  --viz-seq-1: #16233d;
+  --viz-seq-2: #1e3a6b;
+  --viz-seq-3: #2b57a0;
+  --viz-seq-4: #3f79d0;
+  --viz-seq-5: #6ea8ff;
+  --viz-block-ink: #0b1424;
+  /* a track on a dark card needs more of the muted colour to stay visible */
+  --viz-track: color-mix(in srgb, var(--color-muted-foreground) 26%, var(--color-card));
+}
+
 /* ── 4. Type ───────────────────────────────────────────────────────────────
    Two families and one mono. The pages used to load eight.                    */
 :root:root {
@@ -352,6 +399,7 @@ html[data-theme="nebula"]:root:root {
   --space-12: 3rem;     /* 48 */
   --space-16: 4rem;     /* 64 */
 
+  --radius-2xs: 3px;   /* the smallest step: chart block corners, heat cells */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
