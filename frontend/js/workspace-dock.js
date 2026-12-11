@@ -678,9 +678,11 @@
   function storedMode() {
     try {
       var v = localStorage.getItem(MODE_KEY);
-      /* 'circle' was a mode of its own before the dock had a list: the account shape is now
-         the dock's handle and the list's head, so a stored circle opens the dock */
-      if (v === 'circle') return 'rail';
+      /* 'circle' was the name of the folded mode before the dock had a list: the account shape is
+         now the dock's handle and the list's head, so a stored circle is the folded state, which
+         this file calls 'list'. Mapping it to 'rail' opened the column for a reader who had folded
+         it, and left the stylesheet, which still speaks 'circle', with nothing to apply. */
+      if (v === 'circle') return 'list';
       return MODES[v] ? v : 'rail';
     } catch (e) { return 'rail'; }
   }
