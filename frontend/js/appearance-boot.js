@@ -68,6 +68,37 @@
         try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
     }
     root.setAttribute('data-density', density);
+    /* Every appearance row that is a plain attribute on the root, applied here rather than only
+       in shared-shell. shared-shell runs on the workspace pages, so a reader on the home page or
+       any public page had corners, card edge, shadow, content width and line height set to
+       whatever they chose and saw none of it: the attribute they key off was never written.
+       Measured on the live build at 1440, courses.html carried data-theme, data-accent and
+       data-density and nothing else, and the same preferences changed nothing; student.html
+       carried the full set and its card border went from 0px to 2px. This runs before first
+       paint on every page, so the choice is there when the first card is drawn. */
+    var ROOT_ATTRS = {
+        'data-typeface': prefs.typeface,
+        'data-type-scale': prefs.typeScale,
+        'data-focus-ring': prefs.focusRing,
+        'data-selection': prefs.selection,
+        'data-transparency': prefs.transparency,
+        'data-toast': prefs.toast,
+        'data-avatar': prefs.avatarShape,
+        'data-shadow': prefs.shadowDepth,
+        'data-width': prefs.contentWidth,
+        'data-glass-tint': prefs.glassTint,
+        'data-radius': prefs.radius,
+        'data-card-edge': prefs.cardEdge,
+        'data-line-height': prefs.lineHeight,
+        'data-heading-scale': prefs.headingScale,
+        'data-heading-ink': prefs.headingInk,
+        'data-topbar': prefs.topbar
+    };
+    Object.keys(ROOT_ATTRS).forEach(function (name) {
+        var value = ROOT_ATTRS[name];
+        if (value) root.setAttribute(name, value);
+        else root.removeAttribute(name);
+    });
     // i18n.js runs after this script on these pages, reads hyt_theme and calls applyTheme, so the
     // mirror has to carry the resolved theme or it overwrites the attribute set above. Writing it is
     // what shared-shell's applyAppearance already does on every apply; the store itself is never written.
