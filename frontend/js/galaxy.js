@@ -66,6 +66,20 @@
   }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
 
+  /* How far a field's cloud may reach from its core. The cores sit as close as 130 apart, so a
+     cloud that grows past 65 reaches into its neighbour's and the two read as one body with two
+     labels - which is what General and Commerce did at 104, with 295 of Commerce's 1,315 points
+     inside General's radius. 62 leaves a visible gap between every pair of fields. */
+  var CLOUD_CAP = 62;
+
+  /* A count with no date is a claim about right now that nobody can check, and the strip above
+     prints four of them. The date is read from the file at render time, never typed here: a date
+     typed into the page goes stale exactly like a number typed into an assertion. */
+  function longDay(value) {
+    var dt = new Date(String(value) + 'T12:00:00');
+    return isNaN(dt.getTime()) ? String(value) : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
   var ACR = { ai: 'AI', ml: 'ML', ui: 'UI', ux: 'UX', api: 'API', apis: 'APIs', sql: 'SQL', bi: 'BI', hr: 'HR',
     it: 'IT', seo: 'SEO', iot: 'IoT', aws: 'AWS', gcp: 'GCP', php: 'PHP', css: 'CSS', html: 'HTML', js: 'JS',
     qa: 'QA', cad: 'CAD', bim: 'BIM', erp: 'ERP', crm: 'CRM', plc: 'PLC', gis: 'GIS', '3d': '3D', devops: 'DevOps',
@@ -114,7 +128,10 @@
       var f = {
         id: d.id, name: d.name, subtitle: d.name, tracks: Number(d.trackCount || 0),
         subTracks: (d.subTracks || []).map(function (s) { return { id: s.id, name: s.name }; }),
-        courses: 0, families: [], opps: 0
+        courses: 0, families: [], opps: 0,
+        // rows this field holds that state no track: they belong to the field, and the map draws
+        // them on its core, but they never join a family
+        loose: []
       };
       fieldById[d.id] = f;
       fields.push(f);
@@ -122,7 +139,7 @@
 
     function generalField() {
       var f = { id: '__general', name: 'General', subtitle: 'the catalog\'s own faculty value, not a discipline',
-        tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, locs: 0 };
+        tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, locs: 0, loose: [] };
       fieldById.__general = f;
       fields.push(f);
       return f;
@@ -144,7 +161,10 @@
       f.courses++;
 
       var slug = String(c.track || '').trim();
-      if (!slug) return;
+      // No track, still a row of this field: the catalogue counted it here, so the map keeps it
+      // here and draws it on the field's core. It used to be dropped at this line, which is how
+      // 1,739 catalogue rows were counted by the strip and left off the map.
+      if (!slug) { f.loose.push(c); return; }
       var key = f.id + '|' + slug;
       var fam = familyIndex[key];
       if (!fam) {
@@ -321,7 +341,7 @@
         var fam = item.family;
         var anchor = (fam && famPos[fam.id]) || core[f.id];
         var n = (fam ? fam.courses : f.courses) || 1;
-        var spread = Math.max(9, Math.min(104, 9 + 3.05 * Math.sqrt(n)));
+        var spread = Math.max(9, Math.min(CLOUD_CAP, 9 + 3.05 * Math.sqrt(n)));
         var a = rand() * Math.PI * 2;
         var rr = Math.pow(rand(), 0.42) * spread + 3;
         var x = anchor.x + Math.cos(a) * rr, y = anchor.y + Math.sin(a) * rr * 0.78;
@@ -348,6 +368,13 @@
       });
     });
     addCloud(courseRows, 'course');
+    // the rows with no track: same place an Arabic row with no parent course goes - the field's
+    // own core, at the cloud's outer radius, because there is no family to hang them from
+    var looseRows = [];
+    model.fields.forEach(function (f) {
+      (f.loose || []).forEach(function (c) { looseRows.push({ row: c, field: f, family: null }); });
+    });
+    addCloud(looseRows, 'course');
     addCloud(model.oppRows, 'opp');
 
     // The Arabic catalogue: a tight orbit on the course a row points at, else the General cloud
@@ -363,7 +390,7 @@
         anchor = core[parentField.id];
       }
       var a = rand() * Math.PI * 2;
-      var rr = l.parent ? 1.1 + rand() * 3.2 : Math.pow(rand(), 0.42) * 104 + 3;
+      var rr = l.parent ? 1.1 + rand() * 3.2 : Math.pow(rand(), 0.42) * CLOUD_CAP + 3;
       var x = anchor.x + Math.cos(a) * rr, y = anchor.y + Math.sin(a) * rr;
       if (!inBrain(x, y) || Math.abs(x - CX) < 12) { x = anchor.x + Math.cos(a) * rr * 0.35; y = anchor.y + Math.sin(a) * rr * 0.35; }
       nodes.push({
@@ -1184,15 +1211,16 @@
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
-        // The strip above counts the points it plots: every catalogue course row, guided projects
-        // included, because the map plots them and labels those 161 "Guided project" when a point
-        // is opened. This sentence names the split. Two numbers may differ on one surface, but they
-        // may not both be called courses, and the strip used to subtract guided projects so that
-        // 10,270 in the band and 10,109 here were the same word with different values.
-        hint.innerHTML = 'Every point is a catalog row: <b>' + num(cc.courses) +
-          '</b> catalog courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
-          num(cc.localizations) + '</b> Arabic-language courses in their own catalog, and <b>' +
-          num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
+        /* The map draws every course row it counts: the catalogue's, each Arabic row, and the
+           internships. This sentence names the split, and the total it adds up to, so a reader can
+           check the drawing against the pill above instead of taking either on trust. */
+        var coursePoints = 0;
+        graph.nodes.forEach(function (n) { if (n.kind === 'course') coursePoints += 1; });
+        hint.innerHTML = 'Every course and internship point is a catalog row. The map draws <b>' +
+          num(coursePoints) + '</b> course points - <b>' + num(cc.courses) + '</b> catalog courses, <b>' +
+          num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' + num(cc.localizations) +
+          '</b> Arabic-language courses in their own catalog - and <b>' + num(cc.opps) + '</b> internships.' +
+          (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
         if (window.console && console.info) {
@@ -1200,6 +1228,18 @@
             ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
             ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
         }
+      }
+      var countedEl = root.querySelector('[data-gx-counted]');
+      if (countedEl) {
+        /* Three of the strip's four counts are rows the export wrote in the run counts.json dates;
+           the fourth, the disciplines, is tracks-hierarchy.json's own structure, and that file
+           records no day. So the date is printed for what it covers and the one figure it cannot
+           cover is named as undated rather than dated from a neighbour's stamp. */
+        var gen = res[4] && res[4].generated ? String(res[4].generated) : '';
+        countedEl.hidden = false;
+        countedEl.textContent = gen
+          ? 'Catalogue figures counted ' + longDay(gen) + '. The discipline count comes from the map\u2019s own structure, which carries no date.'
+          : 'These figures carry no date: the file that dates the catalogue did not load.';
       }
       canvas.setAttribute('aria-label',
         'Discipline map: ' + model.counts.fields + ' disciplines, ' +
