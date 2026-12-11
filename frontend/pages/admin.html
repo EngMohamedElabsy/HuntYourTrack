@@ -874,17 +874,59 @@
             renderAdminUsersTable();
         }
 
+        /* The users table sits in a wrapper with overflow:auto, so an absolutely positioned menu
+           was clipped to the table: on the last rows the menu showed its first item and cut the
+           rest, Delete account included. The menu is placed fixed from the button's own rect while
+           it is open, and flipped above the button when there is no room below. */
+        function closeKebabMenus() {
+            document.querySelectorAll('.hyt-kebab-menu.open').forEach((m) => {
+                m.classList.remove('open', 'is-fixed');
+                m.style.top = '';
+                m.style.left = '';
+                /* Sent back to the cell it belongs to, so the next press finds it as the button's
+                   next sibling again. */
+                if (m.__home) {
+                    try { m.__home.appendChild(m); } catch (e) { /* the row is gone: the menu goes with it */ }
+                    delete m.__home;
+                }
+            });
+        }
         function toggleKebabMenu(btn) {
             const menu = btn.nextElementSibling;
             const wasOpen = menu && menu.classList.contains('open');
-            document.querySelectorAll('.hyt-kebab-menu.open').forEach(m => m.classList.remove('open'));
-            if (menu && !wasOpen) menu.classList.add('open');
+            closeKebabMenus();
+            if (!menu || wasOpen) return;
+            /* Out of the table, into the page: fixed positioning alone still lost the paint to the
+               rows underneath (the point over "Delete account" hit a cell of the row below), because
+               a cell's own stacking context keeps its descendants under the next row. */
+            menu.__home = btn.parentNode;
+            document.body.appendChild(menu);
+            menu.classList.add('is-fixed', 'open');
+            const r = btn.getBoundingClientRect();
+            /* Placed once, then measured while it is on screen: an offsetHeight taken in the same
+               tick as the class change came back short, and the menu then ran off the bottom of
+               the window with its last two items unreachable. */
+            menu.style.top = (r.bottom + 4) + 'px';
+            menu.style.left = '0px';
+            const box = menu.getBoundingClientRect();
+            const left = Math.min(Math.max(8, r.right - box.width), Math.max(8, window.innerWidth - box.width - 8));
+            menu.style.left = left + 'px';
+            if (box.bottom > window.innerHeight - 8) {
+                menu.style.top = Math.max(8, r.top - box.height - 4) + 'px';
+            }
         }
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.hyt-kebab-wrap')) {
-                document.querySelectorAll('.hyt-kebab-menu.open').forEach(m => m.classList.remove('open'));
-            }
+            /* A press inside the menu is a choice: the menu closes on it. Left open, it stayed on
+               screen after its row was re-rendered away, floating over the panel with nothing
+               under it - the frame of a delete showed the menu still open over an empty table. */
+            if (e.target.closest('.hyt-kebab-menu') || !e.target.closest('.hyt-kebab-wrap')) closeKebabMenus();
         });
+        /* The menu is fixed to the viewport while it is open, so anything that moves the page moves
+           the row out from under it. Capture catches the scrolling table wrapper as well as the page;
+           a wheel or a finger on a touch screen sends no click, so the outside-click rule never fired. */
+        window.addEventListener('scroll', closeKebabMenus, true);
+        /* A resize moves the button the menu was placed against, with no scroll and no click. */
+        window.addEventListener('resize', closeKebabMenus);
 
         function clearAdminActivity() {
             /* Clearing means the log this panel shows is gone, not that the page moves to another
@@ -1208,6 +1250,10 @@
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
                 tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}</td></tr>`;
+                /* The bar is written from the rows this render produced. Returning before it left
+                   the previous render's count on screen: after a delete the table said "No account
+                   matches this filter" while the line below still read "Showing 1-1 of 1". */
+                renderPaginationBar('admin-users-pagination', 0, 1, pageSize, 'setUsersPage');
                 return;
             }
             tbody.innerHTML = paged.map(u => {
