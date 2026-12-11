@@ -315,7 +315,9 @@
             let seed = 0;
             try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
             if (!seed) {
-                seed = Math.floor(Math.random() * 1e9) + 1;
+                // Use the local calendar date so every visitor gets the same daily catalogue, not a random tab-specific one.
+                const today = new Date();
+                seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
                 try { sessionStorage.setItem('hyt-catalog-seed', String(seed)); } catch (e) {}
             }
             return seed;
