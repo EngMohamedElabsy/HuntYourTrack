@@ -744,8 +744,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var v = document.getElementById('hyt-job-verified');
       if (v && data.meta) {
         var handCount = ALL.filter(function (j) { return j.source === 'manual'; }).length;
-        v.textContent = (ALL.length - handCount).toLocaleString() + ' postings verified ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-          + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
+        /* "verified" was one word over two different checks. The file records how each posting was
+           seen: one whose own page was opened and read, and the rest read from the employer's
+           applicant-tracking feed. The line says which of the two each posting had, because a
+           feed read and a page load are not the same claim. */
+        var byPage = Number(data.meta.verified_by_page_load);
+        var byFeed = Number(data.meta.verified_by_ats_api);
+        var theSplit = (Number.isFinite(byPage) && Number.isFinite(byFeed))
+          ? ': ' + byFeed.toLocaleString() + ' from the feed, ' + byPage.toLocaleString()
+            + (byPage === 1 ? ' opened and checked on its own page.' : ' opened and checked on their own pages.')
+          : '.';
+        v.textContent = (ALL.length - handCount).toLocaleString() + ' live postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
       /* the count line is the answer to what was just typed or picked, and on a phone the dock sits
