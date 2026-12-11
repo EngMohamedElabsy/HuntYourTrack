@@ -1492,6 +1492,32 @@ router.post('/threads', requireAuth, (req, res, next) => {
   if (body.participantEmail) {
     participant = state.users.find((u) => String(u.email || '').toLowerCase() === String(body.participantEmail).toLowerCase()) || null;
     if (!participant) return next(new ApiError(404, 'That participant has no account.'));
+  } else if (body.participantId) {
+    /* The other door into a conversation: people search sends the account's id, not its address.
+       The SQL layer has always accepted both; this one only read the address, so a thread started
+       from search landed in a second conversation beside the one the compose form had already
+       made. Both doors now name the same account and therefore the same pair key. */
+    participant = state.users.find((u) => String(u.uuid) === String(body.participantId) || String(u.id) === String(body.participantId)) || null;
+    if (!participant) return next(new ApiError(404, 'That participant has no account.'));
+  }
+  /* One conversation per pair of accounts, the same rule the SQL layer applies with a unique key
+     on message_threads.pair_key (033_thread_pair.sql). Two people starting a conversation with
+     each other at the same instant used to get two conversations; the second press now lands in
+     the one that exists. This layer is a single process, so the lookup cannot race with itself -
+     the key is what makes the rule hold on the database stack. */
+  const pairKey = participant ? [Math.min(Number(req.user.id), Number(participant.id)), Math.max(Number(req.user.id), Number(participant.id))].join(':') : null;
+  if (pairKey) {
+    const existing = state.threads.find((t) => t.pairKey === pairKey);
+    if (existing) {
+      if (text) {
+        state.messages.push({
+          id: nextId(), threadId: existing.id, senderId: req.user.id, senderRole: req.user.role,
+          senderName: req.user.full_name, body: text.slice(0, 8000), createdAt: new Date().toISOString(), readAt: null,
+        });
+      }
+      saveState();
+      return res.status(200).json({ success: true, reused: true, thread: threadRow(existing) });
+    }
   }
   const thread = {
     id: nextId(),
@@ -1504,6 +1530,7 @@ router.post('/threads', requireAuth, (req, res, next) => {
     participantId: participant ? participant.id : null,
     participantName: participant ? participant.full_name : null,
     participantEmail: participant ? participant.email : null,
+    pairKey: pairKey || null,
     createdAt: new Date().toISOString(),
   };
   state.threads.push(thread);

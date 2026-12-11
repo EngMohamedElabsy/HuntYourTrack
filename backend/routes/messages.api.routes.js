@@ -7,7 +7,7 @@
  */
 const express = require('express');
 const crypto = require('crypto');
-const { queryAll, one } = require('../db/mysql');
+const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const mongo = require('../db/mongo');
@@ -62,10 +62,44 @@ async function syncThreadDoc(threadId) {
   );
 }
 
+/* Writing a message into a thread, in one transaction.
+ *
+ * These were three statements with no transaction: INSERT the message, UPDATE the thread's counter
+ * and last-message time, then the search document. A failure between them left a message that the
+ * thread's count did not know about, or a thread with a message and a count of zero - a state that
+ * half-happened with nothing telling the page. It is the same transaction for the ordinary reply and
+ * for the reuse path below, so both are equally safe. */
+async function appendToThread(threadId, user, text) {
+  return transaction(async (conn) => {
+    const [result] = await conn.execute(
+      'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
+      [threadId, user.id, user.role, String(text).slice(0, 8000)]
+    );
+    await conn.execute(
+      'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
+      ['open', threadId]
+    );
+    return result.insertId;
+  });
+}
+
+/** '<lower id>:<higher id>', the key that says two accounts are the same conversation. */
+const pairKeyOf = (a, b) => (a && b ? [Math.min(Number(a), Number(b)), Math.max(Number(a), Number(b))].join(':') : null);
+
+/* One conversation per pair of accounts.
+ *
+ * Two people who start a conversation with each other at the same instant used to get two
+ * conversations: this route always inserted a new thread and never asked whether one already
+ * existed. Five bursts of two simultaneous requests produced five pairs of threads, so it was a
+ * missing rule rather than a rare race. Now the route looks first and appends; and because a lookup
+ * alone still races (both requests can find nothing and both insert), message_threads.pair_key
+ * carries a unique index (033_thread_pair.sql) and the loser's duplicate-key error is caught here
+ * and turned into the same append. Both halves are needed and both are here. */
 router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const category = CATEGORIES.has(body.category) ? body.category : 'support';
   const subject = String(body.subject || 'New conversation').slice(0, 255);
+  const text = body.message || body.text ? String(body.message || body.text) : '';
   let otherId = null;
   if (body.participantEmail) {
     const other = await one('SELECT id FROM app_users WHERE email = ?', [String(body.participantEmail).toLowerCase()]);
@@ -73,20 +107,48 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
     otherId = other.id;
   } else if (body.participantId) {
     const other = await one('SELECT id FROM app_users WHERE uuid = ?', [String(body.participantId)]);
-    if (other) otherId = other.id;
+    if (!other) throw new ApiError(404, 'That participant has no account.');
+    otherId = other.id;
   }
+  const pairKey = pairKeyOf(req.user.id, otherId);
+
+  const existing = pairKey ? await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]) : null;
+  if (existing) {
+    if (text) await appendToThread(existing.id, req.user, text);
+    await syncThreadDoc(existing.id);
+    await mongo.logEvent('thread.reuse', { actorId: req.user.id, threadId: existing.id, pairKey });
+    return res.status(200).json({ success: true, reused: true, thread: await one('SELECT * FROM message_threads WHERE id = ?', [existing.id]) });
+  }
+
   const threadId = crypto.randomUUID();
-  await queryAll(
-    `INSERT INTO message_threads (id, subject, category, routed_to, created_by, participant_a, participant_b)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [threadId, subject, category, routeFor(category), req.user.id, req.user.id, otherId]
-  );
-  if (body.message || body.text) {
-    await queryAll(
-      'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
-      [threadId, req.user.id, req.user.role, String(body.message || body.text).slice(0, 8000)]
-    );
-    await queryAll('UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?', [threadId]);
+  try {
+    await transaction(async (conn) => {
+      await conn.execute(
+        `INSERT INTO message_threads (id, subject, category, routed_to, created_by, participant_a, participant_b, pair_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [threadId, subject, category, routeFor(category), req.user.id, req.user.id, otherId, pairKey]
+      );
+      if (text) {
+        await conn.execute(
+          'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
+          [threadId, req.user.id, req.user.role, text.slice(0, 8000)]
+        );
+        await conn.execute('UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?', [threadId]);
+      }
+    });
+  } catch (err) {
+    /* The other request won the race between the lookup and this insert. Its thread is the
+       conversation; this message belongs in it. */
+    if (pairKey && err && err.code === 'ER_DUP_ENTRY') {
+      const won = await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]);
+      if (won) {
+        if (text) await appendToThread(won.id, req.user, text);
+        await syncThreadDoc(won.id);
+        await mongo.logEvent('thread.reuse', { actorId: req.user.id, threadId: won.id, pairKey, raced: true });
+        return res.status(200).json({ success: true, reused: true, raced: true, thread: await one('SELECT * FROM message_threads WHERE id = ?', [won.id]) });
+      }
+    }
+    throw err;
   }
   await syncThreadDoc(threadId);
   await mongo.logEvent('thread.create', { actorId: req.user.id, threadId, category, routedTo: routeFor(category) });
@@ -139,20 +201,13 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
   if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
 
-  const result = await queryAll(
-    'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
-    [threadId, req.user.id, req.user.role, text.slice(0, 8000)]
-  );
-  await queryAll(
-    'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
-    ['open', threadId]
-  );
+  const messageId = await appendToThread(threadId, req.user, text);
   await syncThreadDoc(threadId);
-  await mongo.logEvent('message.create', { actorId: req.user.id, threadId, messageId: result.insertId });
+  await mongo.logEvent('message.create', { actorId: req.user.id, threadId, messageId });
   res.status(201).json({
     success: true,
     message: {
-      id: result.insertId,
+      id: messageId,
       threadId,
       senderId: req.user.id,
       senderName: req.user.full_name,
