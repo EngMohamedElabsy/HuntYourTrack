@@ -606,12 +606,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return n;
   }
 
+  /* The day the postings were read, from the file's own meta block, set once when the file
+     arrives. The count line is redrawn on every filter and the day does not move with a filter, so
+     it is read here rather than per render. Empty until then, and 'the file records no date' when
+     it carries none: a count with no date is a claim about right now that nobody can check, and
+     the sentence that explains the date sits under the last posting, two thousand cards below the
+     count it dates. */
+  var postingsDated = '';
+
   function countLine() {
     var total = VIEW.length;
     if (!total) return 'No postings match';
     return 'Showing ' + drawnCount().toLocaleString() + ' of ' + total.toLocaleString()
       + ' live ' + (total === 1 ? 'posting' : 'postings')
-      + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections');
+      + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections')
+      + (postingsDated ? ' \u00b7 dated ' + postingsDated : ' \u00b7 the file records no date');
   }
 
   function render() {
@@ -756,8 +765,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ALL.forEach(function (j) { (j.skills || []).forEach(function (s) { skills[s] = (skills[s] || 0) + 1; }); });
       fillSelect(els.skill, Object.keys(skills).sort(function (a, b) { return skills[b] - skills[a] || a.localeCompare(b); }));
       var v = document.getElementById('hyt-job-verified');
-      if (v && data.meta) {
+      if (data.meta) {
         var handCount = ALL.filter(function (j) { return j.source === 'manual'; }).length;
+        /* the status line above the list dates itself from the same field: the count a reader sees
+           first is the one furthest from the sentence that explains the date */
+        postingsDated = data.meta.generated
+          ? new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          : '';
         /* "verified" was one word over two different checks. The file records how each posting was
            seen: one whose own page was opened and read, and the rest read from the employer's
            applicant-tracking feed. The line says which of the two each posting had, because a
@@ -768,7 +782,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? ': ' + byFeed.toLocaleString() + ' from the feed, ' + byPage.toLocaleString()
             + (byPage === 1 ? ' opened and checked on its own page.' : ' opened and checked on their own pages.')
           : '.';
-        v.textContent = (ALL.length - handCount).toLocaleString() + ' live postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' live postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
           + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
