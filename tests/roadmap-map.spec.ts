@@ -229,7 +229,7 @@ test('a saved course the catalogue no longer has is counted, and said out loud',
   // the rail does not claim the saves it cannot draw
   const rail = page.locator('#hyt-map-rail');
   await expect(rail).toContainText('1 saved item is not on this map');
-  await expect(rail).toContainText('no longer in the catalogue');
+  await expect(rail).toContainText(/no longer in the catalog\b/);
   await expect(rail).toContainText('none of the courses on this map is one you saved');
   // and nothing on the canvas pretends to be that save
   await expect(page.locator('.hyt-map-card .hyt-map-chip.is-saved')).toHaveCount(0);
@@ -270,7 +270,7 @@ test('the plan keeps a box whose course left the catalogue, and says so', async 
 
   const notice = page.locator('#hyt-rm-orphans');
   await expect(notice).toBeVisible();
-  await expect(notice).toContainText('no longer in the catalogue');
+  await expect(notice).toContainText(/no longer in the catalog\b/);
   await expect(notice).toContainText('The box is kept');
 
   // kept: the id is still in the saved plan, not silently pruned on the next render
