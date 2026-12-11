@@ -239,12 +239,12 @@ html[data-theme="nebula"]:root:root {
 }
 
 /* accent presets: a chosen accent replaces the brand, it does not add a palette */
-html[data-accent="indigo"]:root:root  { --brand: #6366f1; --brand-strong: #4f46e5; --ring: rgba(99, 102, 241, 0.35); }
-html[data-accent="emerald"]:root:root { --brand: #059669; --brand-strong: #047857; --ring: rgba(5, 150, 105, 0.35); }
-html[data-accent="violet"]:root:root  { --brand: #8b5cf6; --brand-strong: #7c3aed; --ring: rgba(139, 92, 246, 0.35); }
-html[data-accent="amber"]:root:root   { --brand: #b45309; --brand-strong: #92400e; --ring: rgba(180, 83, 9, 0.35); }
+html[data-accent="indigo"]:root:root { --brand: #6366f1; --brand-strong: #4f46e5; --ring: rgba(99, 102, 241, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
+html[data-accent="emerald"]:root:root { --brand: #059669; --brand-strong: #047857; --ring: rgba(5, 150, 105, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
+html[data-accent="violet"]:root:root { --brand: #8b5cf6; --brand-strong: #7c3aed; --ring: rgba(139, 92, 246, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
+html[data-accent="amber"]:root:root { --brand: #b45309; --brand-strong: #92400e; --ring: rgba(180, 83, 9, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
 html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --brand-strong: #b45309; }
-html[data-accent="rose"]:root:root    { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); }
+html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
 
 /* role identity: one hue per workspace, so the student, employer and admin dashboards are told
    apart before a word is read. Fixed, and deliberately not the accent: the accent is the
