@@ -210,3 +210,36 @@ test('a job family is not a skill, and not a gap to close', async () => {
     assert.ok(!gapNames.includes(word), `the gap table offered a course to close "${word}", which is a job family`);
   }
 });
+
+/* A course is offered for a gap only when the skill names a product or a named practice
+ * and the course's own title is about it. Without the second half, a gap for "GitHub
+ * Actions" was answered by a .NET deployment course that mentions the words once; without
+ * the first, a gap for "Scripting" was answered by an Unreal Engine Blueprint course. Both
+ * are on the record in the audit that led to this test. */
+test('a course is offered only for a named skill its title is about', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const finder = engine.analyse.buildIndex(index).courseFinder;
+
+  const named = finder.find('kubernetes');
+  assert.ok(named.course, 'Kubernetes is a product with one meaning, and the catalogue has a CKA course');
+  assert.match(String(named.course.title).toLowerCase(), /kubernetes/, 'the offered course is not about the skill it closes');
+
+  for (const generic of ['scripting', 'automation', 'analytics', 'commissioning']) {
+    const hit = finder.find(generic);
+    assert.strictEqual(hit.course, null, `${generic} is a capability, and a course in one version of it is not a course in ${generic}`);
+    if (hit.refused) {
+      assert.strictEqual(hit.refused, 'generic', `${generic} was refused for the wrong reason`);
+    }
+  }
+
+  /* The title half is checked against the whole catalogue rather than the shipped index:
+   * a course the finder can never offer is pruned from the index, so the shipped file has
+   * no candidate left to refuse. On the full catalogue the .NET deployment course is
+   * there, mentions GitHub Actions in its description, and must be refused on its title. */
+  const catalogue = await loadCatalogue('lite');
+  const fullFinder = analyse.buildIndex(catalogue).courseFinder;
+  const mentioned = fullFinder.find('github actions');
+  assert.strictEqual(mentioned.course, null, 'a course that only mentions GitHub Actions was offered as if it were about it');
+  assert.strictEqual(mentioned.refused, 'title', 'it should be refused because its title is about something else');
+});
