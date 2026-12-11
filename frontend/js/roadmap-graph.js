@@ -88,6 +88,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
 
+  /* Which track the person is on, remembered per account. The plan is stored per track, so
+     without this every page load opened the catalogue's first track: a plan drawn on any other
+     track was gone after a reload, and the dashboard's Roadmap section and pages/roadmap.html
+     read like two different roadmaps. Both surfaces mount this same file, so one memory of the
+     track is what keeps them on the same saved plan. */
+  function trackMemoryKey() { return 'hyt_roadmap_track::' + userKey(); }
+
+  function rememberedTrack() {
+    var t = '';
+    try { t = window.localStorage.getItem(trackMemoryKey()) || ''; } catch (e) { t = ''; }
+    /* Trust it only while this account still holds a plan under that track, so a cleared or
+       renamed track falls back to the catalogue's first track instead of opening empty. */
+    return t && readJson(storeKey(t)) ? t : '';
+  }
+
+  function rememberTrack(track) {
+    try { if (track) window.localStorage.setItem(trackMemoryKey(), track); } catch (e) { /* no store */ }
+  }
+
   /* Where a roadmap built with nobody signed in lives. Once there is a session the page reads the
      account's key instead, so that record is never looked at again unless something adopts it. */
   function guestKey(track) {
@@ -190,6 +209,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function save(opts) {
     state.updatedAt = Date.now();
+    rememberTrack(state.track);
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
     setSaveState(remote);
     if (!opts || !opts.localOnly) queueApiPush();
@@ -2538,6 +2558,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var had = !!readJson(storeKey(next));
     load(next);
     state.track = next;
+    rememberTrack(next);
     if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
@@ -3143,12 +3164,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       CATALOG_INDEX = indexCatalogue(CATALOG);
       LADDERS = res[1] || null;
       layerCountCache = {};
-      var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
+      var track = state.track || rememberedTrack() || (CATALOG[0] && CATALOG[0].track) || '';
       var record = readJson(storeKey(track));
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
+      rememberTrack(track);
       if (!hadRecord) state.layout = 'layers';
       if (!hadRecord && !state.ids.length) seedTrack(track);
       renderRail();
