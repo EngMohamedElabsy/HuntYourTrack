@@ -92,6 +92,11 @@
             <a href="providers.html">← All providers</a>
         </nav>
 
+        <!-- The identity band. Empty and hidden for a visitor; provider-account.js fills it from the
+             session and only a provider account ever sees it, so a public reader of this page is not
+             shown a claim about who they are. -->
+        <div id="hyt-provider-account" class="hyt-prov-account" hidden aria-live="polite"></div>
+
         <header class="hyt-prov-hero" id="hyt-provider-hero">
             <div class="hyt-prov-hero-head">
                 <div class="hyt-prov-hero-mark" id="hyt-provider-mark"></div>
@@ -134,6 +139,9 @@
 <script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
+    <!-- Before provider.js: this resolves the session to a provider account (or to nothing) and
+         provider.js decides which page to draw from that answer. -->
+    <script src="../js/provider-account.js"></script>
     <script src="../js/provider.js"></script>
     
     <script src="../js/mobile-nav.js"></script>

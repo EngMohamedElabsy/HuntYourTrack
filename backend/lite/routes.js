@@ -17,6 +17,7 @@ const { checkSort } = require('../lib/sort-param');
 const shapes = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const { MAX, text: fieldText, profileName } = require('../lib/validate');
+const providerScope = require('../lib/provider-scope');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
@@ -168,7 +169,7 @@ function adminScope(scope) {
   };
 }
 
-function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
+function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [], providerSlug = null }) {
   loadState();
   /* A field is the type it says it is. String() used to do the validating, and String({a:1}) is the
      15-character "[object Object]", which passed the length check and signed in with the same
@@ -219,6 +220,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     faculty: askedFaculty,
     department: askedDepartment,
     country: country === undefined || country === null ? null : String(country).trim(),
+    /* A provider account carries the provider it reads, on the account. Nothing in a request can
+       change it: the guard reads this field and no other. */
+    provider_slug: providerSlug ? String(providerSlug).trim().toLowerCase() : null,
     avatar_url: null,
     bio: null,
     email_verified: 1,
@@ -247,6 +251,11 @@ const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADM
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
+  /* The provider seat. It reads one provider's page and that provider's courses and can do
+     nothing else, so the demo password the repository publishes is the whole of what it protects.
+     A second provider seat (any other provider) is made by an administrator through
+     POST /auth/admin/provision, which is how the real one would be made too. */
+  { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt' , bio: 'Partnerships lead at Coursera, looking after what the catalog carries of ours.'},
   { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
@@ -279,6 +288,7 @@ function ensureDemoAccounts() {
       faculty: account.faculty,
       department: account.department,
       country: account.country,
+      provider_slug: account.provider_slug || null,
       avatar_url: null,
       bio: null,
       email_verified: 1,
@@ -610,6 +620,10 @@ router.post('/auth/register', asyncHandler(async (req, res) => {
      one: the request was understood and refused on authorization, not malformed. */
   const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
   if (askedRole === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
+  /* A provider seat is a claim about a company. Anyone could type "Coursera" into a public form,
+     so the role is refused here exactly as an administrator is refused: a seat is provisioned by
+     an existing administrator (POST /auth/admin/provision) or seeded, never self-registered. */
+  if (askedRole === 'provider') throw new ApiError(403, 'Provider accounts can only be provisioned by an existing admin.');
   if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const user = createUser({
     email: body.email,
@@ -855,17 +869,90 @@ router.post('/auth/admin/provision', adminOnly, adminScope('manage_users'), asyn
   const body = req.body || {};
   // validated before the account exists, so a bad scope cannot leave a half-created admin
   const scopes = adminScopesFrom(body);
+  /* Two seats come out of this route now: an administrator, and a provider. A provider seat is
+     bound to one provider of the directory, and the binding is checked here rather than accepted
+     as typed: a seat pointing at a slug no page answers would be an account that signs in to
+     nothing. */
+  const askedRole = String(body.role === undefined || body.role === null ? 'admin' : body.role).trim().toLowerCase();
+  if (askedRole !== 'admin' && askedRole !== 'provider') {
+    throw new ApiError(400, 'An administrator can provision an admin account or a provider account.');
+  }
+  let providerSlug = null;
+  if (askedRole === 'provider') {
+    providerSlug = String(body.providerSlug === undefined || body.providerSlug === null ? '' : body.providerSlug).trim().toLowerCase();
+    if (!providerSlug) throw new ApiError(400, 'A provider account needs the provider it belongs to (providerSlug).');
+    const known = store().bySlug.get(providerSlug);
+    if (!known) throw new ApiError(404, `No provider in the directory has the slug "${providerSlug}".`);
+  }
   const user = createUser({
     email: body.email,
     password: body.password,
     name: body.name,
-    role: 'admin',
+    role: askedRole,
     faculty: body.faculty || null,
     department: body.department || null,
-    scopes,
+    providerSlug,
+    scopes: askedRole === 'admin' ? scopes : [],
   });
   res.status(201).json({ success: true, user: publicUser(user) });
 }));
+
+// ---------------------------------------------------------------- a provider's own page
+/* A provider account is provisioned (an administrator sets provider_slug on it) and signs in like
+   any other account. What it may read is decided by lib/provider-scope.js and by nothing the
+   request carries: its own provider row and its own courses. A request that names another
+   provider is refused with a 403 that says which provider the account is actually signed in as,
+   because the page, the API and a hand-written request all have to get the same answer.
+
+   Read-only on purpose: this is the seat that lets a provider see what the catalog holds of
+   theirs, and there is no management verb here yet. */
+router.get('/provider/me', requireAuth, (req, res, next) => {
+  try {
+    const own = providerScope.scopeFor(req.user, null);
+    const s = store();
+    const provider = s.bySlug.get(own) || null;
+    if (!provider) {
+      throw new ApiError(404, `This account is bound to "${own}", and no provider in the directory has that slug.`);
+    }
+    const courses = s.byProvider.get(provider.id) || [];
+    const internships = s.internships.filter((i) => i.provider_id === provider.id);
+    res.json({
+      success: true,
+      account: { name: req.user.full_name, email: req.user.email, providerSlug: own },
+      provider: providerOut(provider),
+      // the numbers the page shows: what the catalog holds of theirs, not what it holds in total
+      stats: {
+        courses: courses.length,
+        freeCourses: courses.filter((c) => c.is_free).length,
+        internships: internships.length,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/provider/courses', requireAuth, (req, res, next) => {
+  try {
+    const own = providerScope.scopeFor(req.user, req.query.provider);
+    const s = store();
+    const provider = s.bySlug.get(own) || null;
+    if (!provider) {
+      throw new ApiError(404, `This account is bound to "${own}", and no provider in the directory has that slug.`);
+    }
+    const rows = s.byProvider.get(provider.id) || [];
+    const { page, limit } = pagination(req.query);
+    const start = (page - 1) * limit;
+    const items = rows.slice(start, start + limit).map((c) => courseOut(c, c.skills, provider));
+    res.json(Object.assign(paged(items, rows.length, page, limit, 'courses'), {
+      provider: providerOut(provider),
+      // which provider these rows belong to, read back from the session and not from the request
+      scope: { providerSlug: own, readOnly: true },
+    }));
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ---------------------------------------------------------------- catalogue
 router.get('/courses', (req, res) => {

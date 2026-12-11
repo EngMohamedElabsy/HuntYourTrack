@@ -161,6 +161,9 @@ function userOut(row, scopes = []) {
     email: row.email,
     name: row.full_name,
     role: row.role,
+    // The provider this account reads, when it is a provider account: the page and the guard
+    // both take the binding from here rather than from an address or a stored role.
+    providerSlug: row.provider_slug || null,
     faculty: row.faculty,
     department: row.department,
     avatarUrl: row.avatar_url,
