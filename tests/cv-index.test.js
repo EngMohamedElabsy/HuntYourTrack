@@ -189,6 +189,26 @@ test('the sentence about the report still has the page that makes it true', () =
   assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
 });
 
+/* The one format a CV actually comes in.
+ *
+ * The reader that pulls text out of a PDF was already in the bundle, running in the browser
+ * on the student page and the profile card. This page did not load it, so a visitor on the
+ * deployed link was told a PDF needs npm start - the format every CV arrives in, refused on
+ * the link that gets sent to people. This fails if the page drops the reader again, if the
+ * page script stops calling it, or if the copy sends readers to the local stack for a PDF. */
+test('the page a visitor lands on reads the formats a visitor has', () => {
+  const ROOT = path.join(__dirname, '..');
+  const page = read(path.join(ROOT, 'frontend/pages/cv-match.html'));
+  const script = read(path.join(ROOT, 'frontend/js/cv-match.js'));
+
+  assert.match(page, /js\/cv-text\.js/, 'cv-match.html no longer loads the reader that reads a PDF in the browser');
+  assert.match(script, /window\.hytCvText/, 'cv-match.js no longer calls the in-browser reader');
+  assert.match(script, /function textFromFile/, 'cv-match.js lost the path that reads a dropped file in the tab');
+  assert.ok(!/read on the server/.test(page), 'the page is offering the server as the only reader again');
+  assert.ok(!/A PDF or DOCX is read by the server/.test(page), 'the page is telling readers a PDF needs the local stack again');
+  assert.ok(!/needs the local run/.test(page), 'the page is sending readers to npm start for a CV they could drop here');
+});
+
 /* A CV the catalogue cannot read is an answer, and the page has to give that answer.
  * Before this, a CV with no known skill in it printed "0 Skills found" beside "2,254
  * Postings scored", and the empty match list said no posting came back "for these
