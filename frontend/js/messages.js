@@ -541,9 +541,16 @@
       cache = { viewer: viewer, email: who.email || '', threads: threads };
       render(host, viewer, who, threads);
     }).catch(function (err) {
-      renderNote(host,
-        'The conversation could not be read from the server: ' + esc(reason(err)) +
-        ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
+      /* A refusal that says the job needs the full version of the site cannot come out
+         differently on the next press, so it is printed as the limit it is, with no button under
+         it. "Try again" stays for the failures a second read can fix: a control that looks live
+         and can never work is worse than the honest sentence. */
+      var why = reason(err);
+      var permanent = (err && err.status === 501) || /full version of the site/i.test(why);
+      renderNote(host, permanent
+        ? esc(why)
+        : 'The conversation could not be read from the server: ' + esc(why) +
+          ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
     }).then(function () {
       restoreDrafts(host, entry);
       startPolling(host, opts, viewer, who);
