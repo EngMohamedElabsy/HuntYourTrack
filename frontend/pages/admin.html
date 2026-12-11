@@ -10,6 +10,7 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
     <script src="../js/data-cache.js"></script>
     <script src="../js/labels.js"></script>
+    <script src="../js/counts-date.js"></script>
     <script>
       /* A stored stamp ("2026-12-08T18:09:58.157Z") is not a date a person reads. adminWhen turns the
          stamps the data carries into words, and leaves a value that is already words alone. */
@@ -2726,7 +2727,10 @@
                     value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
                     value: n(marks), basis: 'distinct provider marks on file' })
-            ].join('');
+            ].join('')
+                /* the strip is eight figures off the catalogue, and the date under it is the
+                   catalogue's own: counts.json "generated", the day those figures were computed */
+                + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog · <span data-counts-date></span>.</p>';
             root.removeAttribute('aria-busy');
         }
 
