@@ -177,13 +177,21 @@ router.post('/login', asyncHandler(async (req, res) => {
       : 'This account is suspended. Ask an administrator to restore access.');
   }
 
-  /* A provider seat signs in on the lite stack only for now. The schema carries the role and
-     accounts.provider_slug (030_provider_accounts.sql), so the row can exist here; what this stack
-     does not have is the provider routes in backend/routes, and without them a session minted here
-     would land on a page with no data behind it. Refused by name rather than by a 500 or a silent
-     fall-back to student, which is what the legacy view would do. */
+  /* A provider seat signs in through this same route and the same password check as a student or
+     an employer: the role alone is not a reason to refuse. What it must have is a binding - a
+     provider_slug naming a provider in the directory - because the seat's whole permission is
+     "read that provider's rows". An unbound seat would authenticate and then read nothing, and a
+     slug no page answers would draw an empty page as though the provider had no courses, so both
+     are refused here with the reason instead of minting a session that cannot do its job. */
   if (String(row.role || '') === 'provider') {
-    throw new ApiError(403, 'Provider accounts sign in on the lite stack for now: the schema carries the role and accounts.provider_slug, but this stack has no provider routes in backend/routes, so a session minted here would land on a page with no data behind it.');
+    const slug = String(row.provider_slug || '').trim().toLowerCase();
+    if (!slug) {
+      throw new ApiError(403, 'This provider account is not bound to a provider yet. An administrator sets that when the account is provisioned.');
+    }
+    const bound = await one('SELECT id FROM providers WHERE slug = ?', [slug]);
+    if (!bound) {
+      throw new ApiError(403, `This provider account is bound to "${slug}", and no provider in the directory has that slug.`);
+    }
   }
 
   const session = await issueSession(row.id, req);
@@ -461,15 +469,22 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   const name = String(body.name || '').trim();
-  /* The one seat this route makes on MySQL is an administrator. A provider seat would write
-     cleanly - the role and accounts.provider_slug are both in the schema - but this stack has no
-     provider routes in backend/routes, so the seat could not read its own page. Refused by name
-     rather than made and left useless. */
+  /* Two seats can be made here: an administrator and a provider. A provider seat carries the
+     provider it reads, so the request has to name one that exists in the directory - the seat is
+     provisioned, never self-registrable, and a seat bound to a slug no page answers would be a
+     login that reads nothing. */
   const askedRole = String(body.role === undefined || body.role === null ? 'admin' : body.role).trim().toLowerCase();
+  const askedProvider = String(body.providerSlug || body.provider_slug || '').trim().toLowerCase();
   if (askedRole === 'provider') {
-    throw new ApiError(403, 'A provider seat needs the provider routes in backend/routes, which this stack does not have yet: the schema carries the role and accounts.provider_slug, but a provisioned seat could not read its own page. Lite mode serves the role today.');
+    if (!askedProvider) {
+      throw new ApiError(400, 'A provider seat needs the provider it reads: send providerSlug.');
+    }
+    const boundProvider = await one('SELECT id FROM providers WHERE slug = ?', [askedProvider]);
+    if (!boundProvider) {
+      throw new ApiError(400, `No provider in the directory has the slug "${askedProvider}".`);
+    }
   }
-  if (askedRole !== 'admin') {
+  if (askedRole !== 'admin' && askedRole !== 'provider') {
     throw new ApiError(400, 'An administrator can provision an admin account or a provider account.');
   }
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
@@ -481,20 +496,30 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
     throw new ApiError(409, 'An account with this email already exists.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
+  /* A provider seat carries the provider it reads and no admin scopes: it is read-only, and an
+     admin scope on it would be a permission nobody granted on purpose. */
+  const isProviderSeat = askedRole === 'provider';
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
-     VALUES (?, ?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
-    [crypto.randomUUID(), await uniqueUsername(email), email, hash, name]
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, provider_slug, email_verified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+    [
+      crypto.randomUUID(), await uniqueUsername(email), email, hash, name, askedRole,
+      isProviderSeat ? null : 'administration',
+      isProviderSeat ? 'Partnerships' : 'platform-ops',
+      isProviderSeat ? askedProvider : null,
+    ]
   );
-  await transaction(async (conn) => {
-    for (const scope of scopes) {
-      await conn.execute(
-        'INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)',
-        [result.insertId, scope, req.user.id]
-      );
-    }
-  });
-  await mongo.logEvent('admin.provision', { actorId: req.user.id, targetId: result.insertId, scopes });
+  if (!isProviderSeat) {
+    await transaction(async (conn) => {
+      for (const scope of scopes) {
+        await conn.execute(
+          'INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)',
+          [result.insertId, scope, req.user.id]
+        );
+      }
+    });
+  }
+  await mongo.logEvent('admin.provision', { actorId: req.user.id, targetId: result.insertId, role: askedRole, providerSlug: isProviderSeat ? askedProvider : null, scopes: isProviderSeat ? [] : scopes });
   res.status(201).json({ success: true, user: await userWithScopes(result.insertId) });
 }));
 
