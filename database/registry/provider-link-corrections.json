@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-11",
-  "note": "Provider website corrections from the 2026-12-11 link audit. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit's 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here; the remaining 110 are.",
-  "count": 110,
+  "note": "Provider website corrections from the 2026-12-11 link audit, plus six successor-domain addresses settled on 2026-12-11 (Latvian Maritime Academy, University of Liepāja, Hólar University College, Vilnius University Šiauliai Academy, African Bible University) each fetched and named by its own page. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit’s 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here.",
+  "count": 115,
   "corrections": [
     {
       "id": "king-abdulaziz-university",
@@ -772,6 +772,41 @@
       "from": "http://www.una.mr/",
       "to": "https://www.univ-nkc.mr/",
       "why": "the university domain univ-nkc.mr answers 200 (homepage title is just \"UN\") and the search result for the institution points there; the stored una.mr answers 404"
+    },
+    {
+      "id": "latvian-maritime-academy",
+      "name": "Latvian Maritime Academy",
+      "from": "http://www.latja.lv/",
+      "to": "https://www.rtu.lv/lv/lja",
+      "why": "the academy is now a unit of Riga Technical University and its own page on RTU’s site names it; fetched 2026-12-11, title \"RTU Latvijas Jūras akadēmija | Sākums\""
+    },
+    {
+      "id": "university-of-liep-ja",
+      "name": "University of Liepāja",
+      "from": "http://www.liepu.lv/en/",
+      "to": "https://www.rtu.lv/lv/liepaja",
+      "why": "the university is now RTU Liepāja and its own page on RTU’s site names it; fetched 2026-12-11, title \"RTU Liepāja | Sākums\""
+    },
+    {
+      "id": "h-lar-university-college",
+      "name": "Hólar University College",
+      "from": "http://www.holar.is",
+      "to": "https://hi.is/haskolinn/haskolasamstaeda/haskoli-islands-holum",
+      "why": "the college is now a faculty of the University of Iceland and this is its own page there; fetched 2026-12-11, title \"Háskóli Íslands á Hólum | Háskóli Íslands\""
+    },
+    {
+      "id": "vilnius-university-iauliai-academy",
+      "name": "Vilnius University Šiauliai Academy",
+      "from": "http://www.su.lt",
+      "to": "https://www.sa.vu.lt/",
+      "why": "the academy is part of Vilnius University and its own site names it; fetched 2026-12-11, title \"Pradžia - VU Šiaulių akademija\""
+    },
+    {
+      "id": "african-bible-university",
+      "name": "African Bible University",
+      "from": "http://www.africanbiblecolleges.net/uganda/",
+      "to": "https://www.africanbiblecolleges.org/uganda-campus/",
+      "why": "the Uganda campus page on the colleges’ current domain names it; fetched 2026-12-11, title \"Uganda Campus - African Bible Colleges\""
     }
   ]
 }

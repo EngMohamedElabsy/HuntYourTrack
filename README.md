@@ -42,7 +42,7 @@ course.
 | --- | --- | --- |
 | Courses in the catalogue, free and paid, across 31 track families | 10,066 collected into counts.json + 457 added by an administrator = 10,523 total on the site | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
-| Course providers | 5,346 | same |
+| Course providers | 5,336 | same |
 | Internships and opportunities | 332 | same |
 | Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
@@ -189,7 +189,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 419ms: 5346 providers, 10066 courses, 332 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 419ms: 5336 providers, 10066 courses, 332 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
@@ -348,7 +348,7 @@ same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, wh
 - **The 2,500 postings are capped per board.** 11,433 postings the boards offered are not in the
   catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
-- **Coverage is uneven.** 1,156 of the 5,346 providers have courses mapped to them, and 4,190 do not.
+- **Coverage is uneven.** 1,156 of the 5,336 providers have courses mapped to them, and 4,180 do not.
 - **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
 - **The workspace top bar** (`.hyt-ws-search-form`) hides its search below 1024 pixels
   (`frontend/css/screens.css:3151`). **The catalogue pages’ top bar** keeps its search down to 769 pixels,

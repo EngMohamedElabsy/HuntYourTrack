@@ -158,9 +158,12 @@ const FLOORS = [
   // named them, which took this file from the 1,971 names it shipped with to 1,917. The stale-key
   // sweep then removed six more names, five of them byName keys in title case that the seed's
   // lowercased lookup could never have matched, so the file held 1,924. Ten Egyptian universities
-  // then got the marks their own sites carry, Alexandria included, which is 1,935. The floor is what the site is known to
+  // then got the marks their own sites carry, Alexandria included, which is 1,935. Ten duplicate provider rows were
+  // merged away on 2026-12-11 (database/registry/provider-merges.json) and three of the names this file keyed were
+  // theirs, so it holds 1,934; the marks themselves stay on disk, only the keys to rows that no longer exist went.
+  // The floor is what the site is known to
   // ship; the commit that moves it says why, and this is that commit.
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1935 },
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1934 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways.

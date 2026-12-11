@@ -384,7 +384,7 @@ function build() {
 
     return {
         generated: new Date().toISOString().slice(0, 10),
-        note: 'One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,347 rows for the 5,346 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read "unknown" rather than blank, so a blank always means "not applicable".',
+        note: `One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds ${rows.length.toLocaleString('en-US')} rows for the ${(Array.isArray(providers) ? providers.length : 0).toLocaleString('en-US')} providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read "unknown" rather than blank, so a blank always means "not applicable".`,
         last_catalogue_run: jobsMeta.generated || '',
         connector_state_source: 'unknown until provider_connector_runs is seeded; the columns are present and marked unknown',
         tally,
