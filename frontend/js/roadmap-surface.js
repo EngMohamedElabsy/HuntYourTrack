@@ -14,7 +14,8 @@
   var MARKUP = `
         <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
             <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Map</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Connections</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Done</button>
         </div>
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
@@ -35,7 +36,7 @@
         <section class="hyt-layout-bar" aria-label="Graph layout and canvas controls">
             <span class="hyt-rm-templates-label">Layout</span>
             <div class="hyt-layout-switch" role="group" aria-label="Choose the graph layout">
-                <button type="button" class="hyt-layout-btn" data-layout="tree" aria-pressed="false">Vertical tree</button>
+                <button type="button" class="hyt-layout-btn" data-layout="layers" aria-pressed="false">Layers</button>
                 <button type="button" class="hyt-layout-btn" data-layout="chain" aria-pressed="false">Horizontal chain</button>
                 <button type="button" class="hyt-layout-btn" data-layout="canvas" aria-pressed="true">Free canvas</button>
             </div>
@@ -85,14 +86,15 @@
 
         <details class="hyt-own-bar" aria-label="Your own boxes">
             <summary class="hyt-own-summary">Your own box</summary>
+            <p class="hyt-own-hint">Something you did that is not in the catalog: a workshop, a competition, a project, a job. It is your record, and the site does not check it.</p>
             <div class="hyt-own-row">
-                <input id="hyt-own-label" type="text" maxlength="90" placeholder="Box label, e.g. Learn Figma basics" aria-label="Label for your own box">
-                <input id="hyt-own-url" type="url" placeholder="Link (optional)" aria-label="Link for your own box, optional">
+                <input id="hyt-own-label" type="text" maxlength="90" placeholder="Title, e.g. Built a booking page for a local shop" aria-label="Title for your own box">
+                <textarea id="hyt-own-text" rows="2" maxlength="600" placeholder="What you did, in your own words (optional)" aria-label="What you did, in your own words"></textarea>
+                <input id="hyt-own-url" type="url" maxlength="500" placeholder="Link (optional)" aria-label="Link for your own box, optional">
                 <label class="hyt-own-layer"><span>Layer</span>
                     <select id="hyt-own-layer" aria-label="Layer for the new box"></select>
                 </label>
                 <button type="button" id="hyt-own-add" class="btn btn-primary btn-sm">Add box</button>
-                <button type="button" id="hyt-own-add-layer" class="btn btn-secondary btn-sm">Add a layer</button>
             </div>
         </details>
 
@@ -130,38 +132,56 @@
                 <div id="hyt-map-sheet-body" class="hyt-map-sheet-body"></div>
             </div>
         </div>
+
+        <div id="hyt-done-panel" role="tabpanel" aria-labelledby="hyt-tab-done" hidden>
+            <div id="hyt-done-body" class="hyt-done"></div>
+        </div>
 `;
 
   var state = { tab: 'plan' };
 
   /* The page's one sentence about the roadmap. It follows the tab: the plan's copy over a map
      that does something else was the first wrong thing anyone read on this page. */
+  var TABS = {
+    plan: { panel: 'hyt-plan-panel', lede: 'data-lede-plan', hash: '' },
+    map: { panel: 'hyt-map-panel', lede: 'data-lede-map', hash: '#map' },
+    done: { panel: 'hyt-done-panel', lede: 'data-lede-done', hash: '#done' }
+  };
+
   function showTab(which, opts) {
-    var plan = document.getElementById('hyt-plan-panel');
-    var map = document.getElementById('hyt-map-panel');
-    if (!plan || !map) return;
-    var isMap = which === 'map';
-    plan.hidden = isMap;
-    map.hidden = !isMap;
+    var key = TABS[which] ? which : 'plan';
+    var found = false;
+    Object.keys(TABS).forEach(function (k) {
+      var panel = document.getElementById(TABS[k].panel);
+      if (!panel) return;
+      found = true;
+      panel.hidden = k !== key;
+    });
+    if (!found) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
-      var on = b.getAttribute('data-rm-tab') === (isMap ? 'map' : 'plan');
+      var on = b.getAttribute('data-rm-tab') === key;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
     });
     var lede = document.getElementById('hyt-rm-lede');
     if (lede) {
-      var copy = lede.getAttribute(isMap ? 'data-lede-map' : 'data-lede-plan');
+      var copy = lede.getAttribute(TABS[key].lede);
       if (copy) lede.textContent = copy;
     }
-    state.tab = isMap ? 'map' : 'plan';
+    state.tab = key;
     /* The URL belongs to the roadmap only while the map tab is the thing on screen. Painting the
        plan tab must not clear a section hash that the dock put there: a link to #saved opened the
        roadmap, this line wiped the hash, and the dock then had nothing left to open. */
     if (!opts || opts.writeUrl !== false) {
       try {
-        if (isMap) history.replaceState(null, '', '#map');
-        else if (String(location.hash || '') === '#map') history.replaceState(null, '', location.pathname + location.search);
+        if (key === 'plan') {
+          if (String(location.hash || '') === '#map' || String(location.hash || '') === '#done') {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+        } else {
+          history.replaceState(null, '', TABS[key].hash);
+        }
       } catch (e) { /* file:// */ }
     }
     /* the map module builds on this and on nothing else, so a surface mounted somewhere with no
@@ -175,9 +195,15 @@
       b.setAttribute('data-hyt-wired', '1');
       b.addEventListener('click', function () { showTab(b.getAttribute('data-rm-tab')); });
       b.addEventListener('keydown', function (ev) {
-        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
         ev.preventDefault();
-        showTab(b.getAttribute('data-rm-tab') === 'map' ? 'plan' : 'map');
+        var order = Object.keys(TABS);
+        var at = order.indexOf(b.getAttribute('data-rm-tab'));
+        if (at < 0) at = 0;
+        var nextKey = ev.key === 'Home' ? order[0]
+          : (ev.key === 'End' ? order[order.length - 1]
+            : order[(at + (ev.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length]);
+        showTab(nextKey);
         var next = document.querySelector('[data-rm-tab].is-active');
         if (next) next.focus();
       });
@@ -192,7 +218,8 @@
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
     wireTabs();
-    showTab(/^#map/.test(String(location.hash || '')) ? 'map' : 'plan', { writeUrl: false });
+    showTab(/^#done/.test(String(location.hash || '')) ? 'done'
+      : (/^#map/.test(String(location.hash || '')) ? 'map' : 'plan'), { writeUrl: false });
     /* A surface mounted inside a section that is hidden at boot measures zero, and both modules
        behind it lay themselves out from that measurement. Watch the root instead of guessing when
        it becomes visible: the first time it has width, tell the page to re-measure. */
