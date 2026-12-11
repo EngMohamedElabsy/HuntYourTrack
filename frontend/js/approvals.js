@@ -63,6 +63,10 @@
       seat: p.seat,
       status: p.status,
       submittedAt: p.submittedAt || null,
+      /* carried through because the queue says a different sentence for a row that came back
+         after an employer edited it: an admin reading it is looking at text that changed since it
+         was approved, which is not the same as a row nobody has seen */
+      resubmittedAt: p.resubmittedAt || null,
       approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null, byName: a.byName || null },
       employerId: p.employerId || null,
       source: 'server'
