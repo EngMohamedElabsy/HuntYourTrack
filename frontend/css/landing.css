@@ -641,6 +641,40 @@
     line-height: 1.5;
 }
 
+/* The full breakdown behind the courses sentence. Closed on load: the sentence is what a visitor
+ * reads first, and these figures are for the one who wants to check it. The chevron is drawn rather
+ * than left to the browser marker, because a display reset removes the marker and a disclosure
+ * nobody can tell is a disclosure is just hidden text. */
+.hyt-courses-breakdown {
+    max-width: 650px;
+    margin: 0.6rem auto 0;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--color-muted-foreground);
+}
+.hyt-courses-breakdown summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-foreground);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.hyt-courses-breakdown summary::-webkit-details-marker { display: none; }
+.hyt-courses-breakdown summary::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+}
+.hyt-courses-breakdown[open] summary::before { transform: rotate(45deg); }
+.hyt-courses-breakdown p { margin: 0.6rem 0 0; line-height: 1.55; }
+
 /* Tracks Grid */
 .tracks-grid {
     display: grid;

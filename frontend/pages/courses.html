@@ -92,10 +92,10 @@
         <header class="explore-header">
             <div>
                 <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Courses · Global &amp; Egypt</span>
-                <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
+                <h1 id="courses-heading" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Courses Across Every Discipline
                 </h1>
-                <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
+                <p id="courses-subheading" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
                     Every card opens its own details page.
                 </p>
 
@@ -472,7 +472,7 @@
 
             if (countEl) {
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
-                // the same pool the filters read: the catalog plus its Arabic localizations
+                // the same pool the filters read: the catalogue plus the rows an administrator added
                 const nLocal = pool.filter(c => c && c.compact === true).length;
                 // a course an administrator added by hand is listed here but is not part of the
                 // catalog count: counts.json still describes what the collectors fetched
@@ -486,16 +486,41 @@
                 const catalogueTotal = Math.max(served, nBase);
                 const partial = served > 0 && nBase < served;
                 // The total never travels without its parts: the catalog's courses, the rows an
-                // administrator added by hand, and the Arabic editions when the pool carries them.
+                // administrator added by hand. The Arabic catalogue is its own list (?edition=ar)
+                // and is never part of this pool, so it is not one of the parts printed here.
                 // A reader who met 10,727 on its own had to work out what it counted, and the only
                 // place that said so was a note in smaller type under the row.
-                const recordParts = [`${fmtN(catalogueTotal)} catalogue courses`];
-                if (nLocal) recordParts.push(`${fmtN(nLocal)} Arabic editions`);
-                if (nHandAdded) recordParts.push(`${fmtN(nHandAdded)} added by admin`);
-                const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
-                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}${recordPartsLine}`;
+                const editionView = window.HYT_CATALOG && typeof window.HYT_CATALOG.editionView === 'function' && window.HYT_CATALOG.editionView() === 'ar';
+                const catTotal = (window.__hytCounts && window.__hytCounts.courses) || 0;
+                if (editionView) {
+                    // The Arabic catalogue is its own list: this line states its own total and what
+                    // that total is, and it names the catalogue's figure as a thing these rows are
+                    // NOT counted in - so 1,757 can never be read as 1,757 more English courses.
+                    const editionProviders = new Set(pool.map(c => c.provider).filter(Boolean)).size;
+                    countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} Arabic-language courses`
+                        + ` \u00b7 ${fmtN(total)} courses published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalogue and not counted in`
+                        + (catTotal ? ` the ${fmtN(catTotal)} catalogue courses` : ' the catalogue');
+                } else {
+                    // The parts describe the rows the total counts. They used to be counted over the
+                    // whole pool while `total` was the filtered set, so a filtered line read
+                    // "2,017 records · 10,270 catalogue courses + 457 added by admin": three numbers
+                    // that do not add up, with nothing on the line saying why. Over an unfiltered
+                    // list the parts are the pool's, which is what the served total describes.
+                    const unfiltered = filteredCourses.length === pool.length;
+                    const shownHand = filteredCourses.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
+                    const shownLocal = filteredCourses.filter(c => c && c.compact === true).length;
+                    const shownBase = filteredCourses.length - shownHand - shownLocal;
+                    const recordParts = [`${fmtN(unfiltered ? catalogueTotal : shownBase)} catalogue courses`];
+                    if (shownLocal) recordParts.push(`${fmtN(shownLocal)} Arabic-language courses`);
+                    if (shownHand) recordParts.push(`${fmtN(shownHand)} added by admin`);
+                    const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
+                    countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}${recordPartsLine}`;
+                }
                 const noteEl = document.getElementById('courses-count-note');
-                if (noteEl) {
+                if (noteEl && editionView) {
+                    noteEl.textContent = 'These are not translations of catalogue rows: most of them come from providers the English catalogue does not carry at all, and each card opens its provider\u2019s page. The catalogue itself lists '
+                        + (catTotal ? `${fmtN(catTotal)} courses ` : 'its own courses ') + 'and is one click away.';
+                } else if (noteEl) {
                     // The parts are on the count line now, so this note carries only what that line
                     // cannot say: a mirror that did not load in full, and therefore what the search
                     // box and the filters actually read.
@@ -528,6 +553,28 @@
             }
         }
 
+        /* The Arabic catalogue is its own list, so the page says so where a reader looks first:
+           the heading, the line under it, and the count. A card here opens the provider's own page
+           rather than a details page, because these rows are not catalogue records - so the
+           subtitle stops promising a details page it cannot open. */
+        function showArabicEditionHeader() {
+            const heading = document.getElementById('courses-heading');
+            const sub = document.getElementById('courses-subheading');
+            const pill = document.querySelector('.tag-pill');
+            if (pill) pill.textContent = 'Arabic-language courses \u00b7 their own catalogue';
+            if (heading) heading.textContent = '\u0627\u0644\u062f\u0648\u0631\u0627\u062a \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u2014 Arabic-language courses';
+            if (sub) sub.innerHTML = 'Courses published in Arabic by Almentor, Edraak, Rwaq and others - most of them from providers the '
+                + 'English-language <a href="courses.html">catalogue</a> does not carry at all. Kept as their own catalogue so neither list is '
+                + 'padded with the other. Each card opens the provider\u2019s page.';
+            document.title = 'Arabic-language courses \u00b7 HuntYourTrack';
+            // the facets that would each hold one bucket in this list: a filter that cannot narrow
+            // anything is not shown, because an option list with one option reads as a choice
+            ['filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el && el.closest('.hyt-filter-field, label, div')) (el.closest('.hyt-filter-field') || el.parentElement).style.display = 'none';
+            });
+        }
+
         function resetCoursesFilters() {
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             if (topbarInput) topbarInput.value = '';
@@ -556,14 +603,27 @@
                         onInput: () => applyCoursesFilters(1)
                     });
                 }
+                // Two lists live behind this page and they are named apart: the catalogue (with the
+                // rows an administrator added by hand) and the Arabic catalogue, which is its own
+                // list of 1,757 rows. ?edition=ar shows that list; anything else, and every other
+                // page on the site, shows the catalogue exactly as before.
+                const edition = params.get('edition') === 'ar' ? 'ar' : '';
                 showCoursesSkeleton();
-                // page 1 from one shard, now; the catalogue follows and fills the rest
-                paintFirstPageFromShard();
-                await window.HYT_CATALOG.syncCatalog();
-                if (typeof window.HYT_CATALOG.catalogueLoaded === 'function' && !window.HYT_CATALOG.catalogueLoaded()) {
-                    showCatalogueUnavailable();
-                    return;
+                if (edition === 'ar') {
+                    // counts.json's `courses` is the catalogue's own figure: the edition view names
+                    // it so 1,757 editions are never read as 1,757 more catalogue courses.
+                    window.__hytCounts = await fetch('../data/counts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+                    await window.HYT_CATALOG.loadEditionCourses('ar');
+                } else {
+                    // page 1 from one shard, now; the catalogue follows and fills the rest
+                    paintFirstPageFromShard();
+                    await window.HYT_CATALOG.syncCatalog();
+                    if (typeof window.HYT_CATALOG.catalogueLoaded === 'function' && !window.HYT_CATALOG.catalogueLoaded()) {
+                        showCatalogueUnavailable();
+                        return;
+                    }
                 }
+                if (edition === 'ar') showArabicEditionHeader();
                 const provSel = document.getElementById('filter-provider');
                 if (provSel) {
                     const counts = {};
@@ -603,13 +663,13 @@
                     /* one formatter, in js/labels.js: a page that spells a stored value itself is how
                        two surfaces come to print different words for the same value */
                     const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v == null ? '' : v));
-                    // The empty bucket is not a category a student picks. It holds the Arabic
-                    // localization records and the hand-added rows whose title names no faculty,
-                    // so it is labeled for both: calling it an Arabic catalog described less
-                    // than half of what picking it returns. The sub-track bucket is wider too
-                    // (it also holds catalog courses with a faculty but no sub-track), so it
-                    // says exactly what it holds.
-                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic editions or no faculty');
+                    // The empty bucket is not a category a student picks: it is every row whose
+                    // record names no faculty - 1,500 of the catalogue and 213 of the hand-added
+                    // rows - so it is labeled for exactly that. It does not hold the Arabic
+                    // editions: those are their own list (?edition=ar) and never enter this pool.
+                    // The sub-track bucket is wider too (it also holds catalog courses with a
+                    // faculty but no sub-track), so it says exactly what it holds.
+                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'No faculty recorded');
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
                     build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean

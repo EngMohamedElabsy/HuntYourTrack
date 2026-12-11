@@ -494,7 +494,7 @@ class OpportunitiesManager {
         
 
                 const facultyOptions = [
-            { id: "all", label: "All Tracks (6)" },
+            { id: "all", label: "All disciplines" },
             { id: "computing", label: "Computing & AI" },
             { id: "engineering", label: "Engineering" },
             { id: "business", label: "Business & FinTech" },

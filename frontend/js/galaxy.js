@@ -155,7 +155,7 @@
       fam.items.push(c);
     });
 
-    // Arabic localizations: the compact rows carry no field and no track, so each one is
+    // The Arabic catalogue: the compact rows carry no field and no track, so each one is
     // hung on the catalog course it points at; the rest sit on General, unsaid otherwise
     var urlIndex = {};
     courses.forEach(function (c) {
@@ -237,7 +237,7 @@
     if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
       if (window.console && console.warn) {
         console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
-          ' course entries; the catalog and the localizations add up to ' + model.counts.entries);
+          ' course entries; the catalog and the Arabic catalogue add up to ' + model.counts.entries);
       }
     }
 
@@ -350,7 +350,7 @@
     addCloud(courseRows, 'course');
     addCloud(model.oppRows, 'opp');
 
-    // Arabic localizations: a tight orbit on the course they point at, else the General cloud
+    // The Arabic catalogue: a tight orbit on the course a row points at, else the General cloud
     var generalFieldObj = null;
     fields.forEach(function (f) { if (f.id === '__general') generalFieldObj = f; });
     model.locs.forEach(function (l) {
@@ -853,7 +853,7 @@
           num(providersIn(f.families).length) + ' providers';
         if (isGeneral) {
           sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
-            ' Arabic localizations that match no catalog course';
+            ' Arabic-language courses that match no catalog course';
         } else if (f.courses === 0 && f.opps === 0) {
           sub = 'No courses in the catalog yet';
         }
@@ -907,9 +907,9 @@
         // calling it a course and leaving 161 points wearing a word the data does not use
         var guided = String(r.type || '').trim().toLowerCase() === 'guided project';
         var parts = [(n.family ? n.family.label : ''), fieldName, r.level || '', r.duration || ''].filter(Boolean);
-        if (n.loc) parts = ['Arabic localization', r.language || 'Arabic', fieldName].filter(Boolean);
+        if (n.loc) parts = ['Arabic-language course', r.language || 'Arabic', fieldName].filter(Boolean);
         var localised = r.__locs || 0;
-        if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic localization' : ' Arabic localizations'));
+        if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic-language course' : ' Arabic-language courses'));
         return {
           kind: 'course', title: r.title || '', kindLabel: guided ? 'Guided project' : 'Course',
           sub: r.provider || r.platform || '',
@@ -1173,9 +1173,9 @@
       if (stats) {
         var c = model.counts;
         stats.innerHTML =
-          '<span>' + num(c.fields) + ' disciplines</span>' +
-          '<span>' + num(c.courses) + ' courses</span>' +
-          '<span>' + num(c.providers) + ' providers</span>' +
+          '<span>' + num(c.fields) + ' disciplines in this map</span>' +
+          '<span>' + num(c.courses) + ' catalog courses</span>' +
+          '<span>' + num(c.providers) + ' providers in the catalog</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
@@ -1187,14 +1187,14 @@
         // may not both be called courses, and the strip used to subtract guided projects so that
         // 10,270 in the band and 10,109 here were the same word with different values.
         hint.innerHTML = 'Every point is a catalog row: <b>' + num(cc.courses) +
-          '</b> courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
-          num(cc.localizations) + '</b> Arabic editions, and <b>' +
+          '</b> catalog courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
+          num(cc.localizations) + '</b> Arabic-language courses in their own catalogue, and <b>' +
           num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
-            ' Arabic-language editions (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
+            ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
             ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
         }
       }

@@ -214,6 +214,21 @@
     return bar;
   }
 
+  /* The demo strip belongs to the session, not to a page. Pages that call notice() with their own
+     wording keep that call; this fills in the rest, so a page added later cannot be the one that
+     forgets to say where a save goes. It is demo-only on purpose: with no session at all there is
+     nothing saved to explain, and the account surfaces say their own read-only line instead. */
+  function autoNotice() {
+    if (!demoOn()) return;
+    if (document.getElementById('hyt-api-notice')) return;
+    /* An account surface that is showing the shipped export already says so in its own line
+       ("Preview: shipped data. Sign in to save..."). Two bars saying the same thing is noise. */
+    if (document.getElementById('hyt-readonly-bar') || window.HYT_READ_ONLY) return;
+    notice('Saving anything');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoNotice);
+  else autoNotice();
+
   /* A whole-page panel for a surface that cannot work at all without the API. */
   function gate(what) {
     gated = true;
@@ -326,6 +341,10 @@
       bar.textContent = line;
       document.body.insertBefore(bar, document.body.firstChild);
       document.documentElement.setAttribute('data-read-only', 'true');
+      /* This line is the page's own account of what it is showing, so it supersedes the session
+         strip if that one got there first: one statement at the top, not two. */
+      var dup = document.getElementById('hyt-api-notice');
+      if (dup) dup.remove();
     });
     return true;
   }
