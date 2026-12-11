@@ -72,6 +72,25 @@ test('a drifted document names the rows that are on one side only', () => {
     assert.match(text, /1 only in the file \(c\)/);
 });
 
+test('a row that differs only in key order says so instead of naming no fields', () => {
+    // CI printed "DRIFT courses-catalog.json: row 8:" and then nothing at all: every field on the
+    // row compared equal and the row still serialised differently, because the keys were in a
+    // different order. A row index with no fields after it is a message that costs a session.
+    const want = JSON.stringify([{ id: 'a', title: 'A', url: 'u' }]);
+    const have = JSON.stringify([{ id: 'a', url: 'u', title: 'A' }]);
+    const text = exporter.explain(want, have);
+    assert.match(text, /row 0: the same fields in a different order/);
+    assert.match(text, /database has "title" at position 1, the file has "url"/);
+});
+
+test('a document whose keys are only reordered says so instead of an empty key list', () => {
+    const want = JSON.stringify({ alpha: 1, beta: 2 });
+    const have = JSON.stringify({ beta: 2, alpha: 1 });
+    const text = exporter.explain(want, have);
+    assert.match(text, /keys: /);
+    assert.match(text, /the same keys in a different order/);
+});
+
 test('the jobs document is a registry input, read by the postings and by the board verdicts', () => {
     // frontend/data/jobs-live.json is what the export writes out of the jobs table. If the seed
     // read that file, data:check would compare the database with the file it had just been built
