@@ -22,8 +22,16 @@ Where the two disagree, §6 says so and says which one this page treats as the c
 - **CORS:** the origin is reflected, so a page hosted elsewhere may call the API. When
   `ALLOWED_ORIGINS` is the default `*`, no `Access-Control-Allow-Credentials` header is sent,
   because this API has no cookie to send. Name your origins in `ALLOWED_ORIGINS` to get it.
-- **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on every list. A paged answer is
-  `{ success, page, limit, total, totalPages, count, <collection>: [] }`. `?all=1` returns every
+- **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on the lists that paginate:
+  `/courses`, `/providers`, `/internships`, `/jobs`, `/follows/feed`, `/reports`,
+  `/moderation/queue`, `/admin/users`, `/admin/courses`, `/admin/providers`, `/admin/connectors`,
+  `/admin/applications`. A paged answer is
+  `{ success, page, limit, total, totalPages, count, <collection>: [] }`, and `totalPages` is the
+  page count (`ceil(total / limit)`, never less than 1), not a row count. The other lists -
+  `/saves`, `/notifications`, `/follows`, `/applications`, `/threads`, `/saved-searches`,
+  `/approvals`, `/admin/reports`, `/admin/verifications`, `/admin/sources` - are not paginated in
+  either mode: they answer every row with a `count` and no `totalPages`, so a client reading
+  `totalPages` there reads `undefined`. `?all=1` returns every
   row in one page (`page` is 1 and `limit` is the row count) on `/courses` and `/providers`. The
   other lists ignore it and answer a normal page, so a client that asks for everything must read
   `totalPages` rather than assume one page is all of it.
