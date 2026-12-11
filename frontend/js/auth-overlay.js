@@ -208,7 +208,13 @@
       /* The sign-in page answers with the redirect it was opened with, once it has checked that
          the page exists and that this role may open it. The role's own home is what is left when
          there is no such answer, or when the page the person came from cannot hold them. */
-      var target = typeof data.target === 'string' && data.target ? data.target : pagePrefix() + page;
+      var target = typeof data.target === 'string' && data.target ? data.target : page;
+      /* That answer is relative to pages/ as well, because it is the redirect the card validated
+         against its own location. The line above prefixes the fallback only, so a sign-in started
+         on index.html or 404.html used the answer as it stood and navigated to /student.html,
+         which the host answers 404. Prefix a relative answer the same way; an absolute path or a
+         URL is already unambiguous and is left alone. */
+      if (pagePrefix() && !/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(target)) target = pagePrefix() + target;
       closeOverlay();
       /* the navigation helper owns the API base, so hand it the plain target and let it
          add the query; the assignment below only runs on a page that has no helper */
