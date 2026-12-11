@@ -124,6 +124,17 @@
             </div>
         </header>
 
+        <!-- The page's own search, outside the rail. At phone width the topbar box is collapsed by
+             the layout, so the only search on this catalogue was a control that was not on the
+             screen. It reads and writes the same query the topbar box drives - one filter state,
+             two controls - so either box narrows the same list. The rail and its fold are not
+             touched by this. -->
+        <div class="hyt-rm-bar" id="courses-search-bar">
+            <div class="hyt-rm-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="courses-q" type="search" placeholder="Search courses, skills or providers" autocomplete="off" aria-label="Search courses, skills or providers">
+            </div>
+        </div>
 
         <section class="hyt-filter-toolbar" aria-label="Course Filters">
             <button type="button" class="hyt-filter-toggle" id="hyt-filter-toggle" aria-expanded="false"
@@ -360,6 +371,20 @@
             return r === 'USA' ? 'United States' : r;
         }
 
+        /* A language value as a reader sees it. The catalogue writes "Arabic"; a row an
+           administrator added by hand carried the raw code "ar", so the filter listed the same
+           language twice, once as a code, and picking one missed the other nine courses. The
+           label comes from js/labels.js, which already maps every code this data uses, and it is
+           used to bucket as well as to print, so one language is one option and its number is the
+           number picking it returns. */
+        function languageName(v) {
+            const raw = String(v == null ? '' : v).trim();
+            if (!raw) return '';
+            return (window.HYT_LABELS && typeof window.HYT_LABELS.language === 'function')
+                ? (window.HYT_LABELS.language(raw) || raw)
+                : raw;
+        }
+
         function applyCoursesFilters(page = 1) {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -378,7 +403,7 @@
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
-                if (language !== 'all' && (c.language || '__none') !== language) return false;
+                if (language !== 'all' && (languageName(c.language) || '__none') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
@@ -575,9 +600,23 @@
             });
         }
 
+        /* One query, two controls: the page's own box and the topbar box are the same filter state.
+           Typing in either narrows the list and the other follows, so the page never holds two
+           different answers to the same question. */
+        function syncCoursesQuery(source) {
+            if (!source) return;
+            const pageInput = document.getElementById('courses-q');
+            const topbarInput = document.getElementById('hyt-topbar-search-input');
+            const other = source === pageInput ? topbarInput : pageInput;
+            if (other && other.value !== source.value) other.value = source.value;
+            applyCoursesFilters(1);
+        }
+
         function resetCoursesFilters() {
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             if (topbarInput) topbarInput.value = '';
+            const pageInput = document.getElementById('courses-q');
+            if (pageInput) pageInput.value = '';
             document.getElementById('filter-discipline').value = 'all';
             document.getElementById('filter-subtrack').value = 'all';
             document.getElementById('filter-region').value = 'all';
@@ -600,7 +639,7 @@
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
                         dropdownId: 'hyt-topbar-search-dropdown',
-                        onInput: () => applyCoursesFilters(1)
+                        onInput: () => syncCoursesQuery(document.getElementById('hyt-topbar-search-input'))
                     });
                 }
                 // Two lists live behind this page and they are named apart: the catalogue (with the
@@ -608,6 +647,11 @@
                 // list of 1,757 rows. ?edition=ar shows that list; anything else, and every other
                 // page on the site, shows the catalogue exactly as before.
                 const edition = params.get('edition') === 'ar' ? 'ar' : '';
+                const pageQ = document.getElementById('courses-q');
+                if (pageQ) {
+                    if (topbarInput && topbarInput.value) pageQ.value = topbarInput.value;
+                    pageQ.addEventListener('input', () => syncCoursesQuery(pageQ));
+                }
                 showCoursesSkeleton();
                 if (edition === 'ar') {
                     // counts.json's `courses` is the catalogue's own figure: the edition view names
@@ -675,7 +719,7 @@
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
                     // a row with no language stated is its own bucket, not English: the option's
                     // number has to be the number picking it returns
-                    build('filter-language', (c) => (c.language || NONE), (v) => v, 'All languages', 'Not stated');
+                    build('filter-language', (c) => (languageName(c.language) || NONE), (v) => (v === NONE ? v : languageName(v)), 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 })();
