@@ -1,0 +1,381 @@
+/* CV match report: one CV, the postings it fits, the skills it is missing, and the
+ * catalogue course that teaches each missing skill.
+ *
+ * Only the shapes this page needs. Everything else - buttons, chips, tokens - comes
+ * from system.css, style.css and screens.css, so both themes work without a second
+ * palette here. */
+
+.cvm-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.1rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2rem) 4rem;
+}
+
+.cvm-head { margin-bottom: 1.4rem; }
+.cvm-head h1 {
+  margin: .5rem 0 .35rem;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.cvm-head p {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--color-muted-foreground);
+  font-size: .95rem;
+  line-height: 1.6;
+}
+
+/* The static host has no server behind it. This is the page saying so, in full,
+ * before a visitor picks a file: the feature is a server feature. */
+.cvm-needs-server {
+  margin: 0 0 1.4rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--warn-500);
+  border-left-width: 4px;
+  border-radius: var(--radius-xl);
+  background: var(--state-warn-soft);
+  color: var(--state-warn);
+  font-size: .92rem;
+  line-height: 1.6;
+}
+.cvm-needs-server h2 {
+  margin: 0 0 .4rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.cvm-needs-server code {
+  padding: .1rem .35rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--state-warn) 14%, transparent);
+  font-size: .88em;
+}
+.cvm-needs-server p { margin: .45rem 0 0; }
+
+.cvm-card {
+  padding: clamp(1rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  margin-bottom: 1.2rem;
+}
+
+.cvm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: 1.6rem 1rem;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.cvm-drop:hover, .cvm-drop.is-over {
+  border-color: var(--brand-500);
+  background: color-mix(in srgb, var(--brand-500) 6%, transparent);
+}
+.cvm-drop strong { font-size: 1rem; }
+.cvm-drop span { color: var(--color-muted-foreground); font-size: .85rem; }
+.cvm-drop input[type="file"] { display: none; }
+
+.cvm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+  margin-top: .9rem;
+}
+.cvm-row .cvm-hint {
+  color: var(--color-muted-foreground);
+  font-size: .82rem;
+}
+.cvm-paste {
+  margin-top: .9rem;
+}
+.cvm-paste summary {
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 600;
+}
+.cvm-paste textarea {
+  width: 100%;
+  min-height: 7rem;
+  margin-top: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: inherit;
+  font: inherit;
+  font-size: .88rem;
+  resize: vertical;
+}
+
+/* ---- the run log: one row per stage, created when that stage starts ---- */
+.cvm-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cvm-log:empty { display: none; }
+.cvm-step {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: .65rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: .9rem;
+}
+.cvm-step:last-child { border-bottom: 0; }
+.cvm-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: .32rem;
+  border-radius: var(--radius-circle);
+  border: 2px solid var(--neutral-400);
+}
+.cvm-step[data-state="running"] .cvm-dot {
+  border-color: var(--brand-500);
+  border-top-color: transparent;
+  animation: cvm-spin .8s linear infinite;
+}
+.cvm-step[data-state="done"] .cvm-dot { border-color: var(--state-ok); background: var(--state-ok); }
+.cvm-step[data-state="failed"] .cvm-dot { border-color: var(--state-danger); background: var(--state-danger); }
+@keyframes cvm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cvm-step[data-state="running"] .cvm-dot { animation: none; }
+}
+.cvm-step-title { font-weight: 650; }
+.cvm-step-detail {
+  margin: .15rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+.cvm-step[data-state="failed"] .cvm-step-detail { color: var(--state-danger); }
+.cvm-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .4rem;
+}
+
+/* ---- results ---- */
+.cvm-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .9rem;
+}
+.cvm-summary b { font-variant-numeric: tabular-nums; }
+.cvm-summary span { color: var(--color-muted-foreground); }
+
+.cvm-matches { list-style: none; margin: 0; padding: 0; }
+.cvm-match {
+  padding: .95rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.cvm-match:last-child { border-bottom: 0; }
+.cvm-match-top {
+  display: flex;
+  gap: .8rem;
+  align-items: flex-start;
+}
+.cvm-rank {
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-circle);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+  color: var(--brand);
+  font-weight: 800;
+  font-size: .85rem;
+}
+.cvm-match-main { flex: 1 1 auto; min-width: 0; }
+.cvm-match-title {
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+.cvm-match-title:hover { text-decoration: underline; }
+.cvm-match-meta {
+  margin: .15rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: .84rem;
+}
+.cvm-match-reason {
+  margin: .4rem 0 0;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.cvm-score {
+  flex: 0 0 96px;
+  text-align: right;
+}
+.cvm-score b {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.cvm-bar {
+  display: block;
+  height: 6px;
+  margin-top: .3rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--neutral-400) 35%, transparent);
+  overflow: hidden;
+}
+.cvm-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-600));
+}
+.cvm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin: .55rem 0 0 2.55rem;
+}
+.cvm-chip {
+  padding: .12rem .45rem;
+  border-radius: var(--radius-pill);
+  font-size: .76rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+.cvm-chip.is-have {
+  background: color-mix(in srgb, var(--state-ok) 12%, transparent);
+  color: var(--state-ok);
+  border-color: color-mix(in srgb, var(--state-ok) 30%, transparent);
+}
+.cvm-chip.is-miss {
+  background: color-mix(in srgb, var(--state-danger) 10%, transparent);
+  color: var(--state-danger);
+  border-color: color-mix(in srgb, var(--state-danger) 28%, transparent);
+}
+.cvm-ids {
+  margin: .5rem 0 0 2.55rem;
+  color: var(--color-muted-foreground);
+  font-size: .76rem;
+}
+.cvm-ids code {
+  padding: .05rem .3rem;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--neutral-400) 18%, transparent);
+  font-size: .95em;
+}
+
+.cvm-gaps { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.cvm-gaps th, .cvm-gaps td {
+  padding: .6rem .5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+.cvm-gaps th {
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--color-muted-foreground);
+  font-weight: 700;
+}
+.cvm-gaps td:first-child { font-weight: 650; }
+.cvm-gap-course a { font-weight: 650; color: inherit; }
+.cvm-gap-provider {
+  display: block;
+  color: var(--color-muted-foreground);
+  font-size: .8rem;
+}
+.cvm-gap-none { color: var(--state-warn); font-size: .86rem; }
+.cvm-gap-ids { color: var(--color-muted-foreground); font-size: .76rem; }
+.cvm-gap-ids code {
+  padding: .05rem .3rem;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--neutral-400) 18%, transparent);
+  font-size: .95em;
+}
+.cvm-count { color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.cvm-note {
+  margin: 0 0 1rem;
+  color: var(--color-muted-foreground);
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.cvm-section-title {
+  margin: 0 0 .3rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.cvm-empty {
+  margin: 0;
+  padding: .8rem 0;
+  color: var(--color-muted-foreground);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 620px) {
+  .cvm-match-top { flex-wrap: wrap; }
+  .cvm-score { flex-basis: 100%; text-align: left; padding-left: 2.55rem; }
+  .cvm-chips, .cvm-ids { margin-left: 0; }
+  .cvm-gaps th:nth-child(3), .cvm-gaps td:nth-child(3) { display: none; }
+}
+
+.cvm-gap-basis {
+  display: block;
+  margin-top: .25rem;
+  color: var(--color-muted-foreground);
+  font-size: .78rem;
+  line-height: 1.45;
+  font-style: italic;
+}
+
+/* The static site runs the check in the tab; this line says what that changes. */
+.cvm-local-note {
+  margin: 0 0 1.4rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--brand-500);
+  border-radius: var(--radius-xl);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: .86rem;
+  line-height: 1.6;
+}
+.cvm-local-note code {
+  padding: .1rem .35rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+  font-size: .82rem;
+}
+
+/* The total, under the stage lines: the run's own number, not an animation. */
+.cvm-total {
+  margin: .9rem 0 0;
+  padding-top: .8rem;
+  border-top: 1px dashed var(--color-border);
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+/* The error line under the picker: the system's danger ink, not a page colour. */
+.cvm-error { color: var(--state-danger); margin-top: .9rem; }
+
+/* The one line that says what the check will not do. */
+.cvm-footnote {
+  margin: 1.4rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: .8rem;
+  line-height: 1.6;
+}

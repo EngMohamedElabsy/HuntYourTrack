@@ -8,7 +8,10 @@
 function fromLite() {
   const store = require('../lite/store').store();
   const courses = store.courses.map((c) => ({
-    id: String(c.id),
+    /* The catalogue's own id, which is what the courses table stores as external_id,
+       so a course named here can be looked up in either mode with the same value. */
+    id: String(c.external_id || c.id),
+    rowId: c.id,
     title: c.title,
     provider: c.provider_name,
     platform: c.platform,
@@ -16,11 +19,15 @@ function fromLite() {
     rating: c.rating,
     enrolled: c.enrolled_count,
     skills: c.skills || [],
+    // the course's own page text: the second piece of evidence a gap can rest on
+    description: c.description || null,
   }));
   const postings = [
     ...store.jobs.map((j) => ({
       type: 'job',
       id: `job:${j.id}`,
+      rowId: j.id,
+      externalId: j.external_id,
       title: j.title,
       company: j.company,
       location: j.location,
@@ -30,6 +37,8 @@ function fromLite() {
     ...store.internships.map((i) => ({
       type: 'internship',
       id: `internship:${i.id}`,
+      rowId: i.id,
+      externalId: i.external_id,
       title: i.title,
       company: i.org_name,
       location: i.location,
@@ -43,10 +52,10 @@ function fromLite() {
 async function fromMysql() {
   const { queryAll } = require('../db/mysql');
   const [courseRows, jobRows, jobSkillRows, internRows, internSkillRows] = await Promise.all([
-    queryAll('SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count FROM courses'),
-    queryAll('SELECT id, title, company, location, apply_url FROM jobs WHERE stale = 0'),
+    queryAll('SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count, description FROM courses'),
+    queryAll('SELECT id, external_id, title, company, location, apply_url FROM jobs WHERE stale = 0'),
     queryAll('SELECT job_id, skill FROM job_skills'),
-    queryAll('SELECT id, title, org_name, location, apply_url FROM internships WHERE stale = 0'),
+    queryAll('SELECT id, external_id, title, org_name, location, apply_url FROM internships WHERE stale = 0'),
     queryAll('SELECT internship_id, skill FROM internship_skills'),
   ]);
 
@@ -69,6 +78,7 @@ async function fromMysql() {
 
   const courses = courseRows.map((c) => ({
     id: c.external_id || String(c.id),
+    rowId: c.id,
     title: c.title,
     provider: c.provider_name,
     platform: c.platform,
@@ -76,11 +86,14 @@ async function fromMysql() {
     rating: c.rating,
     enrolled: c.enrolled_count,
     skills: skillsByCourse.get(c.id) || [],
+    description: c.description || null,
   }));
   const postings = [
     ...jobRows.map((j) => ({
       type: 'job',
       id: `job:${j.id}`,
+      rowId: j.id,
+      externalId: j.external_id,
       title: j.title,
       company: j.company,
       location: j.location,
@@ -90,6 +103,8 @@ async function fromMysql() {
     ...internRows.map((i) => ({
       type: 'internship',
       id: `internship:${i.id}`,
+      rowId: i.id,
+      externalId: i.external_id,
       title: i.title,
       company: i.org_name,
       location: i.location,

@@ -270,6 +270,7 @@ const PUBLIC_PAGES = {
   'splash.html': 'the entry splash',
   'roadmap.html': 'draws this browser\'s plan, calls no account endpoint',
   'onboarding.html': 'draws this browser\'s choices and calls the public keyword parser',
+  'cv-match.html': 'the CV check: reads a CV and ranks it against the published catalogue, no account endpoint',
 };
 
 /* The two maps above say what each page is for. The directory says which pages exist, and until

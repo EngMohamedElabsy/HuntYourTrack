@@ -1,0 +1,717 @@
+/* The CV match report: one CV in, the postings it fits and the skills it is missing out.
+ *
+ * What runs, in this order, and each line below is created when its stage starts:
+ *   1. the file is uploaded and the server reads the text out of it;
+ *   2. the catalogue is loaded (cached after the first check);
+ *   3. the skills are found in the text, and each one is printed as it is found;
+ *   4. the postings are scored against those skills;
+ *   5. each missing skill is paired with a course whose own data names it.
+ *
+ * The stages come from the server's /cv/analyze/stream route, one NDJSON line each, so
+ * nothing here is written before it has happened. If that route is not there (an older
+ * server), the page falls back to POST /cv/analyze and prints the same stages from the
+ * response's own record of what it ran.
+ *
+ * On the static site there is no server, so the same check runs here instead: the shipped
+ * catalogue (data/cv-index.json) and the bundled engine (js/cv-engine.js, built from
+ * backend/cv/match.js and backend/cv/analyse.js) produce the same stages, with the times
+ * they actually took. Both paths call one implementation, so they cannot disagree.
+ *
+ * Nothing is invented either way: every number on the page is one the check returned.
+ */
+(function (window, document) {
+  'use strict';
+
+  var MAX_BYTES = 5 * 1024 * 1024;
+  // The static site's catalogue, fetched once. It holds the postings the check ranks and
+  // the courses it can offer, pruned at build time to what the check can actually return.
+  var LOCAL_INDEX_URL = '../data/cv-index.json';
+  var localIndex = null;
+
+  function apiBase() {
+    var b = window.HYT_API_BASE;
+    if (b === undefined || b === null || b === '') b = '/api/v1';
+    return String(b).replace(/\/+$/, '');
+  }
+
+  /* Is there an API behind this page? A demo session in the browser keeps a sign-in, not
+   * a matcher, so the test is the site's own config rather than whether someone is signed in. */
+  function hasServer() {
+    var config = window.HYT_API_CONFIG;
+    return !!(config && config.useServer);
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function num(n) { return Number(n).toLocaleString('en-US'); }
+
+  function bytes(n) {
+    if (!n && n !== 0) return '';
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+
+  function plural(n, one, many) { return n === 1 ? one : many; }
+
+  /* ---- the run log ------------------------------------------------------ */
+
+  var log = null;
+  var steps = {};
+
+  function resetLog() {
+    log = $('cvm-log');
+    steps = {};
+    if (log) log.innerHTML = '';
+  }
+
+  /* A stage row exists only once that stage has started. */
+  function startStep(id, title) {
+    if (!log) return null;
+    var row = document.createElement('li');
+    row.className = 'cvm-step';
+    row.dataset.state = 'running';
+    row.dataset.stage = id;
+    row.innerHTML = '<span class="cvm-dot" aria-hidden="true"></span>'
+      + '<div><div class="cvm-step-title"></div><p class="cvm-step-detail"></p>'
+      + '<div class="cvm-found" hidden></div></div>';
+    row.querySelector('.cvm-step-title').textContent = title;
+    log.appendChild(row);
+    steps[id] = row;
+    return row;
+  }
+
+  /* Every finished stage prints how long it took. The number is the one the stage measured,
+   * so a run that takes 150 ms says 150 ms instead of pretending to be slower. */
+  function finishStep(id, detail, state, ms) {
+    var row = steps[id];
+    if (!row) row = startStep(id, id);
+    if (!row) return;
+    row.dataset.state = state || 'done';
+    var text = detail || '';
+    if (typeof ms === 'number' && isFinite(ms)) text += (text ? ' · ' : '') + Math.round(ms) + ' ms';
+    if (text) row.querySelector('.cvm-step-detail').textContent = text;
+  }
+
+  function addFound(id, text) {
+    var row = steps[id];
+    if (!row) return;
+    var box = row.querySelector('.cvm-found');
+    box.hidden = false;
+    var chip = document.createElement('span');
+    chip.className = 'cvm-chip is-have';
+    chip.textContent = text;
+    box.appendChild(chip);
+  }
+
+  /* ---- the request ------------------------------------------------------ */
+
+  var busy = false;
+
+  function setBusy(on) {
+    busy = on;
+    ['cvm-sample-btn', 'cvm-text-btn'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.disabled = on;
+    });
+    var results = $('cvm-results');
+    if (on && results) results.hidden = true;
+  }
+
+  function describeFile(file) {
+    var bits = [file.name];
+    if (file.size) bits.push(bytes(file.size));
+    if (file.type) bits.push(file.type);
+    return bits.join(' · ');
+  }
+
+  function run(form, meta) {
+    document.documentElement.setAttribute('data-cvm-run', 'called');
+    if (busy) return;
+    setBusy(true);
+    resetLog();
+    var err = $('cvm-error');
+    if (err) { err.hidden = true; err.textContent = ''; }
+
+    startStep('read', 'Uploading the file and reading the text out of it');
+    var readRow = steps.read;
+    if (readRow && meta && meta.label) {
+      readRow.querySelector('.cvm-step-detail').textContent = meta.label;
+    }
+
+    stream(form).catch(function (failure) {
+      if (failure && failure.fallback) {
+        // The streaming route is not on this server: ask for the whole answer at once
+        // and print the stages the response says it ran.
+        return analyzeOnce(form).then(function (result) {
+          renderStages(result);
+          return result;
+        });
+      }
+      throw failure;
+    }).then(function (result) {
+      if (!result) return;
+      render(result, meta);
+    }).catch(function (failure) {
+      var row = steps.read || startStep('read', 'The check');
+      if (row) {
+        row.dataset.state = 'failed';
+        var detail = row.querySelector('.cvm-step-detail');
+        if (detail) detail.textContent = (failure && failure.message) || 'The check did not finish.';
+      }
+      if (err) {
+        err.hidden = false;
+        err.textContent = (failure && failure.message)
+          || 'The check did not finish, so nothing is shown.';
+      }
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  /* Read the NDJSON stream as it arrives. Resolves with the result payload. */
+  function stream(form) {
+    return fetch(apiBase() + '/cv/analyze/stream', { method: 'POST', body: form, credentials: 'omit' })
+      .then(function (res) {
+        if (res.status === 404 || res.status === 405) {
+          var missing = new Error('no stream route');
+          missing.fallback = true;
+          throw missing;
+        }
+        if (!res.ok && res.headers.get('content-type') && res.headers.get('content-type').indexOf('json') >= 0) {
+          // A refusal before the stream started arrives as ordinary JSON.
+          return res.json().then(function (payload) {
+            throw new Error((payload && (payload.error || payload.message)) || ('The service answered ' + res.status + '.'));
+          });
+        }
+        if (!res.ok || !res.body || !res.body.getReader) {
+          var fallback = new Error('no stream body');
+          fallback.fallback = true;
+          throw fallback;
+        }
+        return readLines(res.body.getReader());
+      });
+  }
+
+  function readLines(reader) {
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var result = null;
+
+    function handle(line) {
+      if (!line.trim()) return;
+      var event;
+      try { event = JSON.parse(line); } catch (e) { return; }
+      if (event.stage === 'result') { result = event.result; return; }
+      if (event.stage === 'error') {
+        throw new Error(event.message || 'The service could not analyze this CV.');
+      }
+      onStage(event);
+    }
+
+    function pump() {
+      return reader.read().then(function (chunk) {
+        if (chunk.done) {
+          if (buffer.trim()) handle(buffer);
+          if (!result) throw new Error('The stream ended before the result arrived.');
+          return result;
+        }
+        buffer += decoder.decode(chunk.value, { stream: true });
+        var lines = buffer.split('\n');
+        buffer = lines.pop();
+        lines.forEach(handle);
+        return pump();
+      });
+    }
+    return pump();
+  }
+
+  /* One stage of the stream, printed as it arrives. */
+  function onStage(event) {
+    if (event.stage === 'read' && event.status === 'done') {
+      var file = event.file || {};
+      var bits = [
+        num(event.characters) + ' characters',
+        num(event.words) + ' words',
+        (file.kind || 'text') + ' file',
+      ];
+      if (file.pages) bits.push(num(file.pages) + ' ' + plural(file.pages, 'page', 'pages'));
+      finishStep('read', bits.join(' · '), 'done', event.ms);
+      startStep('index', 'Loading the catalogue the CV is matched against');
+      return;
+    }
+    if (event.stage === 'index' && event.status === 'done') {
+      finishStep('index', num(event.courses) + ' courses and ' + num(event.postings) + ' postings'
+        + (event.ms ? '' : ' (already loaded)'), 'done', event.ms || null);
+      startStep('skills', 'Finding the skills in the text');
+      return;
+    }
+    if (event.stage === 'skill') {
+      if (!steps.skills) startStep('skills', 'Finding the skills in the text');
+      addFound('skills', event.skill);
+      var row = steps.skills;
+      if (row) {
+        row.querySelector('.cvm-step-detail').textContent = num(event.count) + ' ' + plural(event.count, 'skill', 'skills') + ' found so far';
+      }
+      return;
+    }
+    if (event.stage === 'skills' && event.status === 'done') {
+      if (!steps.skills) startStep('skills', 'Finding the skills in the text');
+      if (!event.found) {
+        finishStep('skills', 'No skill from the catalogue appears in this text, so there is nothing to match. That is the answer, not a failure.', 'done', event.ms);
+      } else {
+        finishStep('skills', num(event.found) + ' ' + plural(event.found, 'skill', 'skills') + ' found in the text', 'done', event.ms);
+      }
+      startStep('match', 'Scoring the postings against those skills');
+      return;
+    }
+    if (event.stage === 'match' && event.status === 'done') {
+      var detail = num(event.scored) + ' postings carry skills and were scored; the ' + num(event.shown) + ' closest are shown';
+      if (event.unscored) {
+        detail += '. ' + num(event.unscored) + ' ' + plural(event.unscored, 'posting carries', 'postings carry')
+          + ' no skills data, so ' + plural(event.unscored, 'it is', 'they are') + ' not scored.';
+      }
+      finishStep('match', detail, 'done', event.ms);
+      startStep('gaps', 'Pairing each missing skill with a course from the catalogue');
+      return;
+    }
+    if (event.stage === 'gaps' && event.status === 'done') {
+      var line = num(event.gaps) + ' ' + plural(event.gaps, 'skill', 'skills') + ' the closest postings ask for and the CV does not show';
+      if (event.gaps) {
+        line += '; ' + num(event.withCourse) + ' ' + plural(event.withCourse, 'has', 'have') + ' a course in the catalogue';
+        if (event.withCourse < event.gaps) {
+          line += ' and ' + num(event.gaps - event.withCourse) + ' ' + plural(event.gaps - event.withCourse, 'has', 'have') + ' none';
+        }
+      }
+      finishStep('gaps', line, 'done', event.ms);
+      return;
+    }
+  }
+
+  /* The whole answer in one response, for a server without the stream route. */
+  function analyzeOnce(form) {
+    return fetch(apiBase() + '/cv/analyze', { method: 'POST', body: form, credentials: 'omit' })
+      .then(function (res) {
+        return res.json().then(function (payload) {
+          if (!res.ok) throw new Error((payload && (payload.error || payload.message)) || ('The service answered ' + res.status + '.'));
+          return payload;
+        });
+      });
+  }
+
+  function renderStages(result) {
+    (result.stages || []).forEach(function (stage) {
+      if (stage.id === 'read') {
+        finishStep('read', num(stage.characters) + ' characters · ' + num(stage.words) + ' words', 'done', stage.ms);
+      } else if (stage.id === 'index') {
+        finishStep('index', num(stage.courses) + ' courses and ' + num(stage.postings) + ' postings', 'done', stage.ms);
+      } else if (stage.id === 'skills') {
+        finishStep('skills', num(stage.found) + ' ' + plural(stage.found, 'skill', 'skills') + ' found in the text', 'done', stage.ms);
+      } else if (stage.id === 'match') {
+        finishStep('match', num(stage.scored) + ' postings scored, ' + num(stage.shown) + ' shown, ' + num(stage.unscored) + ' with no skills data', 'done', stage.ms);
+      } else if (stage.id === 'gaps') {
+        finishStep('gaps', num(stage.gaps) + ' gaps, ' + num(stage.withCourse) + ' with a course', 'done', stage.ms);
+      }
+    });
+  }
+
+  /* ---- the report ------------------------------------------------------- */
+
+  function render(result, meta) {
+    var box = $('cvm-results');
+    if (!box) return;
+    box.hidden = false;
+
+    var total = $('cvm-total');
+    if (total) {
+      total.hidden = false;
+      total.textContent = 'Whole check: ' + num(result.tookMs || 0) + ' ms';
+    }
+
+    var skills = result.skills || [];
+    var matches = result.matches || [];
+    var gaps = result.gaps || [];
+    var cat = result.catalogue || {};
+
+    var summary = $('cvm-summary');
+    if (summary) {
+      var items = [
+        ['Skills found', num(skills.length)],
+        ['Postings scored', num(result.postingsWithSkills || 0)],
+        ['Postings with no skills data', num(result.postingsWithoutSkills || 0)],
+        ['Matches shown', num(matches.length)],
+        ['Gaps', num(gaps.length)],
+        ['Took', num(result.tookMs || 0) + ' ms'],
+      ];
+      summary.innerHTML = items.map(function (row) {
+        return '<li><b>' + esc(row[1]) + '</b> <span>' + esc(row[0]) + '</span></li>';
+      }).join('');
+    }
+
+    var fileLine = $('cvm-file-line');
+    if (fileLine) {
+      var f = result.file || {};
+      var label = meta && meta.label ? String(meta.label) : '';
+      var read = result.text ? num(result.text.characters) + ' characters read' : '';
+      fileLine.textContent = [
+        label,
+        f.kind ? f.kind.toUpperCase() : 'text',
+        f.pages ? num(f.pages) + ' ' + plural(f.pages, 'page', 'pages') : '',
+        // the label already says the size for a pasted text or the sample, so it is not said twice
+        label.indexOf('characters') >= 0 ? '' : read,
+      ].filter(Boolean).join(' · ');
+    }
+
+    // skills
+    var skillBox = $('cvm-skills');
+    if (skillBox) {
+      skillBox.innerHTML = '';
+      if (!skills.length) {
+        skillBox.innerHTML = '<p class="cvm-empty">The text was read and none of the skills the catalogue knows appear in it, so nothing is scored against it. Nothing is shown rather than a made-up match.</p>';
+      } else {
+        skills.forEach(function (skill) {
+          var chip = document.createElement('span');
+          chip.className = 'cvm-chip is-have';
+          chip.textContent = skill;
+          skillBox.appendChild(chip);
+        });
+      }
+    }
+
+    // matches
+    var list = $('cvm-matches');
+    if (list) {
+      list.innerHTML = '';
+      if (!matches.length) {
+        list.innerHTML = '<p class="cvm-empty">No posting came back for these skills. That happens when the CV names skills no posting in the catalogue asks for.</p>';
+      }
+      matches.forEach(function (m) {
+        var li = document.createElement('li');
+        li.className = 'cvm-match';
+        var chips = ''
+          + (m.matchedSkills || []).slice(0, 8).map(function (s) { return '<span class="cvm-chip is-have">' + esc(s) + '</span>'; }).join('')
+          + (m.missingSkills || []).slice(0, 8).map(function (s) { return '<span class="cvm-chip is-miss">' + esc(s) + '</span>'; }).join('');
+        var kind = m.type === 'internship' ? 'Internship' : 'Job';
+        // Where to check this row yourself: a job's id is its row in jobs-live.json (and the
+        // jobs.id the seed writes), and an internship carries the catalogue's own id.
+        var where = m.type === 'internship'
+          ? (m.externalId ? 'opportunities id <code>' + esc(m.externalId) + '</code>' : 'internships row ' + esc(m.rowId))
+          : 'jobs-live.json row <code>' + esc(m.rowId) + '</code>';
+        var ids = 'posting <code>' + esc(m.id) + '</code> · ' + where;
+        li.innerHTML = ''
+          + '<div class="cvm-match-top">'
+          + '  <span class="cvm-rank">' + esc(m.rank) + '</span>'
+          + '  <div class="cvm-match-main">'
+          + '    <a class="cvm-match-title" href="' + esc(m.applyUrl || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(m.title) + '</a>'
+          + '    <p class="cvm-match-meta">' + esc([m.company, m.location, kind].filter(Boolean).join(' · ')) + '</p>'
+          + '    <p class="cvm-match-reason">' + esc(m.reason) + '</p>'
+          + '  </div>'
+          + '  <div class="cvm-score"><b>' + esc(m.matchScore) + '%</b>'
+          + '    <span class="cvm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, Number(m.matchScore) || 0)) + '%"></i></span>'
+          + '  </div>'
+          + '</div>'
+          + (chips ? '<div class="cvm-chips">' + chips + '</div>' : '')
+          + '<p class="cvm-ids">' + ids + '</p>';
+        list.appendChild(li);
+      });
+    }
+
+    // gaps
+    var gapBody = $('cvm-gaps');
+    if (gapBody) {
+      gapBody.innerHTML = '';
+      if (!gaps.length) {
+        gapBody.innerHTML = '<tr><td colspan="4"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>';
+      }
+      gaps.forEach(function (gap) {
+        var tr = document.createElement('tr');
+        var course = gap.course;
+        var basis = '';
+        if (course && gap.courseMatch === 'skill') {
+          basis = '<span class="cvm-gap-basis">Its own skill list names this skill'
+            + (gap.courseSkill && gap.courseSkill.toLowerCase() !== String(gap.skill).toLowerCase()
+              ? ' (as "' + esc(gap.courseSkill) + '")' : '')
+            + '.</span>';
+        } else if (course && gap.courseMatch === 'description') {
+          basis = '<span class="cvm-gap-basis">Its description names it: '
+            + (gap.courseEvidence ? '&ldquo;' + esc(gap.courseEvidence) + '&rdquo;' : 'it mentions the skill.')
+            + '</span>';
+        }
+        var courseCell = course
+          ? '<a href="' + esc(course.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(course.title) + '</a>'
+            + '<span class="cvm-gap-provider">' + esc([course.provider, course.platform].filter(Boolean).join(' · ')) + '</span>'
+            + basis
+          : '<span class="cvm-gap-none">No course in the catalogue names this skill, in its skill list or its description.</span>';
+        var idCell = course
+          ? '<code>' + esc(course.id) + '</code>' + (course.rowId !== undefined && course.rowId !== null ? ' · courses.id <code>' + esc(course.rowId) + '</code>' : '')
+          : '—';
+        tr.innerHTML = ''
+          + '<td>' + esc(gap.skill) + '</td>'
+          + '<td class="cvm-count">' + esc(gap.wantedByPostings) + ' of the ' + esc(matches.length) + '</td>'
+          + '<td class="cvm-gap-course">' + courseCell + '</td>'
+          + '<td class="cvm-gap-ids">' + idCell + '</td>';
+        gapBody.appendChild(tr);
+      });
+    }
+
+    var gapNote = $('cvm-gap-note');
+    if (gapNote) {
+      var withCourse = gaps.filter(function (g) { return g.course; }).length;
+      gapNote.textContent = withCourse + ' of ' + gaps.length + ' gaps have a course. '
+        + 'A course is offered only when its own record names the skill, either in the skills it lists or in its own description, '
+        + 'and the line under the course says which. ' + num(cat.coursesWithSkills || 0) + ' of the '
+        + num(cat.courses || 0) + ' course rows carry a skill list at all, so most offers rest on the description.';
+    }
+  }
+
+  /* ---- the same check, run in this tab --------------------------------- */
+
+  function loadLocalIndex() {
+    if (localIndex) return localIndex;
+    localIndex = fetch(LOCAL_INDEX_URL, { credentials: 'omit' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('The catalogue this page runs on (' + LOCAL_INDEX_URL + ') could not be loaded, so nothing can be scored.');
+        return res.json();
+      });
+    return localIndex;
+  }
+
+  /* Runs the shipped engine over the shipped catalogue. Every event below is emitted
+   * after the step it describes has finished, with the time that step took here. */
+  function localAnalyse(text, meta) {
+    var engine = window.CVEngine;
+    if (!engine) return Promise.reject(new Error('The matching engine did not load, so nothing can be scored.'));
+    var started = performance.now();
+    var words = text.split(/\s+/).filter(Boolean).length;
+    var readMs = Math.round(performance.now() - started);
+    onStage({
+      stage: 'read', status: 'done', ms: readMs,
+      characters: text.length, words,
+      file: { name: (meta && meta.name) || 'pasted text', kind: 'text' },
+    });
+    var tIndex = performance.now();
+    return loadLocalIndex().then(function (doc) {
+      var index = engine.analyse.buildIndex(doc);
+      var indexMs = Math.round(performance.now() - tIndex);
+      onStage({ stage: 'index', status: 'done', ms: indexMs, courses: doc.totals.courses, postings: index.postings.length });
+      // The stages are timed with performance.now(), which counts from page load; the run
+      // reports tookMs against the wall clock, so hand it a wall-clock start that keeps
+      // the time already spent in this function.
+      var elapsed = Math.round(performance.now() - started);
+      return engine.analyse.run({
+        text: text,
+        file: { name: (meta && meta.name) || 'pasted text', kind: 'text' },
+        index: index,
+        mode: 'browser',
+        readMs: readMs,
+        indexMs: indexMs,
+        startedAt: Date.now() - elapsed,
+        emit: onStage,
+      });
+    });
+  }
+
+  function runLocal(text, meta) {
+    document.documentElement.setAttribute('data-cvm-run', 'called');
+    if (busy) return;
+    setBusy(true);
+    resetLog();
+    var err = $('cvm-error');
+    if (err) { err.hidden = true; err.textContent = ''; }
+    startStep('read', 'Reading the text of the CV');
+    var readRow = steps.read;
+    if (readRow && meta && meta.label) {
+      readRow.querySelector('.cvm-step-detail').textContent = meta.label;
+    }
+    localAnalyse(text, meta).then(function (result) {
+      render(result, meta);
+    }).catch(function (failure) {
+      var row = steps.read || startStep('read', 'The check');
+      if (row) {
+        row.dataset.state = 'failed';
+        var detail = row.querySelector('.cvm-step-detail');
+        if (detail) detail.textContent = (failure && failure.message) || 'The check did not finish.';
+      }
+      if (err) {
+        err.hidden = false;
+        err.textContent = (failure && failure.message) || 'The check did not finish, so nothing is shown.';
+      }
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  /* ---- the page's own states ------------------------------------------- */
+
+  function showNeedsServer() {
+    var box = $('cvm-needs-server');
+    if (box) box.hidden = false;
+    var form = $('cvm-form');
+    if (form) form.hidden = true;
+  }
+
+  function pickFile(file) {
+    if (!file) return;
+    var err = $('cvm-error');
+    if (file.size > MAX_BYTES) {
+      if (err) {
+        err.hidden = false;
+        err.textContent = 'That file is ' + bytes(file.size) + '. The limit is 5 MB, so it was not sent. Export a smaller PDF and try again.';
+      }
+      return;
+    }
+    if (hasServer()) {
+      var form = new FormData();
+      form.append('file', file, file.name);
+      run(form, { label: describeFile(file) });
+      return;
+    }
+    // In the browser there is no PDF or DOCX reader, and pretending otherwise would fail
+    // on the reader's own file. Text files are read here; anything else points at the run
+    // that can read it.
+    if (!/\.(txt|md|text)$/i.test(file.name) && !/^text\//.test(String(file.type || ''))) {
+      if (err) {
+        err.hidden = false;
+        err.textContent = 'A ' + (file.name.split('.').pop() || 'file').toUpperCase()
+          + ' is read by the server, so it needs the local run: npm start, then localhost:3000/pages/cv-match.html. '
+          + 'Here you can drop a .txt or paste the text of the CV.';
+      }
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      if (!text.trim()) {
+        if (err) { err.hidden = false; err.textContent = 'That file is empty, so there is nothing to read.'; }
+        return;
+      }
+      runLocal(text, { label: describeFile(file), name: file.name });
+    };
+    reader.onerror = function () {
+      if (err) { err.hidden = false; err.textContent = 'That file could not be read in this browser.'; }
+    };
+    reader.readAsText(file);
+  }
+
+  function useSample() {
+    document.documentElement.setAttribute('data-cvm-sample', 'start');
+    var button = $('cvm-sample-btn');
+    if (button) button.disabled = true;
+    if (!hasServer()) {
+      loadLocalIndex().then(function (doc) {
+        var text = doc && doc.sample && doc.sample.text;
+        if (!text) throw new Error('This build did not ship the sample CV.');
+        document.documentElement.setAttribute('data-cvm-sample', 'payload:ok');
+        runLocal(text, { label: 'built-in sample CV (' + num(text.length) + ' characters)', name: doc.sample.name || 'sample.txt' });
+      }).catch(function (e) {
+        var err = $('cvm-error');
+        if (err) { err.hidden = false; err.textContent = (e && e.message) || 'The sample CV could not be loaded.'; }
+      }).then(function () { if (button) button.disabled = false; });
+      return;
+    }
+    fetch(apiBase() + '/cv/sample', { credentials: 'omit' })
+      .then(function (res) { return res.json(); })
+      .then(function (payload) {
+        document.documentElement.setAttribute('data-cvm-sample', 'payload:' + (payload ? 'ok' : 'null'));
+        var text = payload && payload.sample && payload.sample.text;
+        if (!text) throw new Error('This server did not return a sample CV.');
+        var form = new FormData();
+        form.append('text', text);
+        run(form, { label: 'built-in sample CV (' + num(text.length) + ' characters)' });
+      })
+      .catch(function (e) {
+        var err = $('cvm-error');
+        if (err) { err.hidden = false; err.textContent = (e && e.message) || 'The sample CV could not be loaded.'; }
+      })
+      .then(function () { if (button) button.disabled = false; });
+  }
+
+  function usePastedText() {
+    var box = $('cvm-paste-text');
+    var text = box ? String(box.value || '').trim() : '';
+    var err = $('cvm-error');
+    if (!text) {
+      if (err) { err.hidden = false; err.textContent = 'Paste the CV text first, then press this.'; }
+      return;
+    }
+    if (!hasServer()) {
+      runLocal(text, { label: 'pasted text · ' + num(text.length) + ' characters', name: 'pasted text' });
+      return;
+    }
+    var form = new FormData();
+    form.append('text', text);
+    run(form, { label: 'pasted text · ' + num(text.length) + ' characters' });
+  }
+
+  function init() {
+    /* Two ways to run the same check: the server when there is one behind the page, and
+     * the shipped engine in this tab when there is not. With neither, the page says so. */
+    var server = hasServer();
+    var local = !server && !!window.CVEngine;
+    document.documentElement.setAttribute('data-cvm-mode', server ? 'server' : (local ? 'browser' : 'none'));
+    if (!server && !local) {
+      showNeedsServer();
+      return;
+    }
+    if (local) {
+      var note = $('cvm-local-note');
+      if (note) note.hidden = false;
+      var hint = $('cvm-drop-hint');
+      if (hint) hint.textContent = 'TXT · read here in the browser · a PDF or DOCX needs the local run';
+      var fileInput = $('cvm-file');
+      if (fileInput) fileInput.setAttribute('accept', '.txt,.md,.text,text/plain');
+    }
+
+    var drop = $('cvm-drop');
+    var input = $('cvm-file');
+    if (drop && input) {
+      ['dragenter', 'dragover'].forEach(function (type) {
+        drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (type) {
+        drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+      });
+      drop.addEventListener('drop', function (e) {
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) pickFile(file);
+      });
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (file) pickFile(file);
+      });
+    }
+
+    var sample = $('cvm-sample-btn');
+    if (sample) sample.addEventListener('click', useSample);
+
+    var textBtn = $('cvm-text-btn');
+    if (textBtn) textBtn.addEventListener('click', usePastedText);
+
+    /* ?sample=1 runs the built-in sample CV on load. It is the same request the button
+     * makes, and it is what a demo or a screenshot opens, so nothing has to be clicked. */
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('sample') === '1') useSample();
+  }
+
+  function start() {
+    document.documentElement.setAttribute('data-cvm-init', '1');
+    try {
+      init();
+    } catch (err) {
+      // A page that breaks before it draws anything still has to say so.
+      var box = document.getElementById('cvm-error');
+      if (box) {
+        box.hidden = false;
+        box.textContent = 'This page could not set itself up: ' + String((err && err.message) || err);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})(window, document);
