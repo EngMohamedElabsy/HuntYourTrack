@@ -1630,9 +1630,9 @@
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            <button type="button" class="hyt-flip-trigger" title="Flip the card for the other side" aria-label="Flip the card for the other side" onclick="window.HYT_CARDS.toggleFlip(this)">
+                            <button type="button" class="hyt-flip-trigger" title="Show the details on the back of this card" aria-label="Show the details on the back of this card" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
-                                <span class="hyt-flip-label">Flip</span>
+                                <span class="hyt-flip-label">Details</span>
                             </button>
                         </div>
                     </div>
