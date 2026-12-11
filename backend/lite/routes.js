@@ -16,7 +16,7 @@ const http = require('../lib/http');
 const { checkSort } = require('../lib/sort-param');
 const shapes = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
-const { MAX, text: fieldText } = require('../lib/validate');
+const { MAX, text: fieldText, profileName } = require('../lib/validate');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
@@ -687,19 +687,12 @@ router.patch('/auth/profile', requireAuth, (req, res, next) => {
   const user = req.user;
   if (body.avatarUrl !== undefined) checkAvatar(body.avatarUrl);
   /* A name made of spaces is not a name: trimming it to nothing would leave an account with
-     no name on every page that prints one. Refused here, not only in the form. */
+     no name on every page that prints one. Refused here, not only in the form, with the same
+     decision the API router makes (lib/validate.profileName) so the two layers cannot drift. */
   const askedName = body.name !== undefined ? body.name : body.fullName;
-  if (askedName !== undefined) {
-    if (typeof askedName !== 'string') {
-      return next(new ApiError(400, `name must be text, not ${/^[aeiou]/.test(Array.isArray(askedName) ? 'list' : typeof askedName) ? 'an' : 'a'} ${Array.isArray(askedName) ? 'list' : typeof askedName}.`));
-    }
-    if (!askedName.trim()) {
-      return next(new ApiError(400, 'A name is required: it cannot be blank or only spaces.'));
-    }
-  }
   const next_ = {};
   try {
-    if (askedName !== undefined) next_.full_name = fieldText(askedName, 'name');
+    if (askedName !== undefined) next_.full_name = profileName(askedName);
     if (body.faculty !== undefined) next_.faculty = fieldText(body.faculty, 'faculty', { required: false });
     if (body.department !== undefined) next_.department = fieldText(body.department, 'department', { required: false });
     if (body.bio !== undefined) next_.bio = fieldText(body.bio, 'bio', { required: false });
