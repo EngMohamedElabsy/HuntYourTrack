@@ -89,45 +89,45 @@
     /* The strip is a surface like any other, so it takes the theme's own surface and muted ink
        rather than the light hex it used to carry: in dark it was a white band across the top of a
        dark page. The old light values stay as the fallback for a page that has no token table, the
-       same way #hyt-api-gate below already does it. Light is unchanged (#f8fafc with #475569 ink,
-       7.24:1); dark is #090d16 with #94a3b8 ink, 7.61:1. */
+       same way #hyt-api-gate below already does it. Light is unchanged (var(--neutral-50) with var(--neutral-600) ink,
+       7.24:1); dark is var(--neutral-950) with var(--neutral-400) ink, 7.61:1. */
     style.textContent = [
       '#hyt-api-notice{position:relative;z-index:9000;display:flex;gap:.55rem;align-items:center;',
-      'justify-content:space-between;padding:.3rem .7rem;background:var(--color-background,#f8fafc);',
-      'color:var(--color-muted-foreground,#475569);',
-      'border-bottom:1px solid var(--color-border,#e2e8f0);font-family:inherit;font-size:.75rem;line-height:1.2;}',
+      'justify-content:space-between;padding:.3rem .7rem;background:var(--color-background,var(--neutral-50));',
+      'color:var(--color-muted-foreground,var(--neutral-600));',
+      'border-bottom:1px solid var(--color-border,var(--neutral-200));font-family:inherit;font-size:.75rem;line-height:1.2;}',
       '#hyt-api-notice .hyt-api-notice-body{min-width:0;display:flex;align-items:center;gap:.55rem;}',
       '#hyt-api-notice .hyt-api-notice-text{margin:0;white-space:nowrap;font-size:.75rem;line-height:1.2;}',
       '#hyt-api-notice summary{display:block;}',
       '#hyt-api-notice .hyt-api-notice-details{position:relative;flex:0 0 auto;}',
-      '#hyt-api-notice .hyt-api-notice-details summary{cursor:pointer;color:var(--color-muted-foreground,#475569);white-space:nowrap;}',
+      '#hyt-api-notice .hyt-api-notice-details summary{cursor:pointer;color:var(--color-muted-foreground,var(--neutral-600));white-space:nowrap;}',
       '#hyt-api-notice .hyt-api-notice-full-text{position:fixed;z-index:9001;top:2rem;left:1rem;width:min(78ch,calc(100vw - 2rem));',
-      'margin:0;padding:.75rem .9rem;background:var(--color-card,#fff);color:var(--color-foreground,#334155);',
-      'border:1px solid var(--color-border,#cbd5e1);border-radius:6px;',
-      'box-shadow:0 4px 14px rgba(15,23,42,.12);font-size:.82rem;line-height:1.5;white-space:normal;}',
+      'margin:0;padding:.75rem .9rem;background:var(--color-card,var(--neutral-0));color:var(--color-foreground,var(--neutral-700));',
+      'border:1px solid var(--color-border,var(--neutral-300));border-radius:6px;',
+      'box-shadow:var(--shadow-sm);font-size:.82rem;line-height:1.5;white-space:normal;}',
       '#hyt-api-notice .hyt-api-notice-close{flex:0 0 auto;background:none;border:0;',
-      'color:var(--color-muted-foreground,#475569);border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
-      '#hyt-api-notice .hyt-api-notice-close:hover{background:var(--color-muted,#e2e8f0);color:var(--color-foreground,#334155);}',
+      'color:var(--color-muted-foreground,var(--neutral-600));border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
+      '#hyt-api-notice .hyt-api-notice-close:hover{background:var(--color-muted,var(--neutral-200));color:var(--color-foreground,var(--neutral-700));}',
       '@media(max-width:420px){#hyt-api-notice{gap:.35rem;padding:.25rem .45rem;font-size:.7rem;}',
       '#hyt-api-notice .hyt-api-notice-body{gap:.35rem;}#hyt-api-notice .hyt-api-notice-text{font-size:.7rem;}',
       '#hyt-api-notice .hyt-api-notice-full-text{top:2rem;left:1rem;}}',
       'body.hyt-api-gated > *:not(#hyt-api-gate){display:none !important;}',
       '#hyt-api-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;',
-      'padding:clamp(1.25rem,4vw,3rem);background:var(--color-background,#0b1220);}',
+      'padding:clamp(1.25rem,4vw,3rem);background:var(--color-background);}',
       '#hyt-api-gate .hyt-api-gate-card{max-width:640px;width:100%;padding:clamp(1.4rem,3vw,2.25rem);',
-      'border-radius:18px;border:1px solid var(--color-border,#26324a);',
-      'background:var(--color-card,#111a2e);color:var(--color-foreground,#e8eefc);',
-      'box-shadow:0 18px 50px rgba(2,6,23,.35);font-family:inherit;}',
+      'border-radius:18px;border:1px solid var(--color-border);',
+      'background:var(--color-card);color:var(--color-foreground,var(--color-foreground));',
+      'box-shadow:var(--shadow-lg);font-family:inherit;}',
       '#hyt-api-gate .hyt-api-gate-tag{display:inline-block;margin:0 0 .7rem;padding:.15rem .55rem;border-radius:999px;',
-      'background:#facc15;color:#1e293b;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}',
+      'background:var(--warn-500);color:var(--neutral-800);font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}',
       '#hyt-api-gate .hyt-api-gate-title{margin:0 0 .7rem;font-size:clamp(1.25rem,2.4vw,1.6rem);line-height:1.25;}',
       '#hyt-api-gate .hyt-api-gate-text{margin:0 0 .9rem;font-size:.98rem;line-height:1.6;}',
       '#hyt-api-gate .hyt-api-gate-note{margin:0 0 1.2rem;font-size:.9rem;line-height:1.55;opacity:.82;}',
       '#hyt-api-gate .hyt-api-gate-link{display:inline-block;padding:.6rem 1.1rem;border-radius:10px;',
-      'background:#2563eb;color:#fff;font-weight:700;text-decoration:none;}',
+      'background:var(--brand-600);color:var(--neutral-0);font-weight:700;text-decoration:none;}',
       '#hyt-api-say{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:9500;',
-      'max-width:min(680px,calc(100vw - 2rem));padding:.8rem 1rem;border-radius:12px;background:#0f172a;',
-      'color:#e8eefc;border:1px solid rgba(148,163,184,.5);box-shadow:0 12px 30px rgba(2,6,23,.4);',
+      'max-width:min(680px,calc(100vw - 2rem));padding:.8rem 1rem;border-radius:12px;background:var(--neutral-900);',
+      'color:var(--color-foreground);border:1px solid var(--color-border);box-shadow:var(--shadow-lg);',
       'font-size:.88rem;line-height:1.5;}'
     ].join('');
     (document.head || document.documentElement).appendChild(style);
@@ -318,10 +318,10 @@
     var style = document.createElement('style');
     style.id = READ_ONLY_STYLE_ID;
     style.textContent = [
-      '#hyt-readonly-bar{position:sticky;top:0;z-index:9200;padding:.42rem 1rem;background:#0f172a;',
-      'color:#e8eefc;border-bottom:1px solid rgba(148,163,184,.45);font-family:inherit;',
+      '#hyt-readonly-bar{position:sticky;top:0;z-index:9200;padding:.42rem 1rem;background:var(--neutral-900);',
+      'color:var(--color-foreground);border-bottom:1px solid var(--color-border);font-family:inherit;',
       'font-size:.8rem;line-height:1.3;text-align:center;letter-spacing:.01em;}',
-      '.hyt-readonly-reason{margin:.45rem 0 0;font-size:.82rem;line-height:1.45;color:#b45309;font-weight:600;}',
+      '.hyt-readonly-reason{margin:.45rem 0 0;font-size:.82rem;line-height:1.45;color:var(--warn-700);font-weight:600;}',
       '.hyt-readonly-off{opacity:.42 !important;filter:grayscale(.5);cursor:not-allowed;box-shadow:none !important;}',
       '.hyt-readonly-off:hover{transform:none !important;}',
       'button[disabled],input[disabled],select[disabled],textarea[disabled]{cursor:not-allowed;opacity:.62;}'
@@ -433,7 +433,7 @@
   function note(text) {
     var p = document.createElement('p');
     p.className = 'hyt-api-local-note';
-    p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;color:#b45309;';
+    p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;color:var(--warn-700);';
     p.textContent = text;
     return p;
   }
