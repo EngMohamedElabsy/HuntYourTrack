@@ -105,7 +105,7 @@
     "website": "http://www.pearson-ga.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 30,
+    "course_count": 43,
     "site_reachable": true,
     "logo_file": "pearson.svg"
   },
@@ -202,7 +202,7 @@
     "website": "https://learnkarts.com/",
     "logo_url": "../assets/logos/learnkarts-official.png",
     "has_courses": true,
-    "course_count": 40,
+    "course_count": 41,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "learnkarts-official.png"

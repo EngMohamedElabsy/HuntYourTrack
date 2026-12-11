@@ -53,9 +53,9 @@ const UA = 'Mozilla/5.0 (compatible; HuntYourTrack-Report/1.0)';
 // that is not gone, so a dead answer is asked once more from a browser before it is believed.
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
-// Tracks mapDomainToFacultyAndTrack() can return (scripts/ingestion/reverse-api-ingestion.js:389-450),
-// plus the tracks the hand-written seed rows declare. A track outside this list was not written by
-// the code that runs every night.
+// Tracks the ingestion code can return: the Coursera domain table and the board-text inference in
+// scripts/ingestion/reverse-api-ingestion.js, plus the tracks the hand-written seed rows declare. A
+// track outside this list was not written by the code that runs every night.
 // A platform is a site that hosts courses; several of them also sell their own courses, so their
 // name appears in the provider column too. That is not the defect this check looks for: a platform
 // name in the platform field is the field doing its job.
@@ -66,12 +66,12 @@ const PLATFORM_NAMES = new Set([
 ]);
 
 const MAPPER_TRACKS = new Set([
-    'photoshop-illustration', 'ui-ux-design', 'graphic-design', 'video-editing', 'agritech',
-    'sustainable-agriculture', 'public-health', 'medicine-healthcare', 'english-communication',
-    'global-languages', 'cyberlaw', 'corporate-law', 'civil-engineering', 'mechanical-engineering',
-    'electrical-engineering', 'renewable-energy', 'embedded-systems', 'digital-marketing', 'fintech',
-    'bioinformatics', 'cybersecurity', 'cloud-devops', 'fullstack-web', 'ai-deeplearning',
-    'entrepreneurship',
+    'agritech', 'ai-deeplearning', 'bioinformatics', 'business', 'civil-engineering', 'cloud-devops',
+    'corporate-law', 'cyberlaw', 'cybersecurity', 'data-science', 'digital-marketing', 'education',
+    'electrical-engineering', 'embedded-systems', 'engineering', 'english-communication', 'entrepreneurship', 'fintech',
+    'fullstack-web', 'general', 'global-languages', 'graphic-design', 'health', 'humanities',
+    'mechanical-engineering', 'medicine-healthcare', 'networking', 'photoshop-illustration', 'public-health', 'renewable-energy',
+    'science', 'software-engineering', 'sustainable-agriculture', 'ui-ux-design', 'video-editing', 'web-development',
 ]);
 
 const GROUPS = [

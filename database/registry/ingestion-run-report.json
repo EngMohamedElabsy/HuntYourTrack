@@ -1,13 +1,38 @@
 {
-  "generatedAt": "2026-12-08T17:37:58.947Z",
+  "generatedAt": "2026-12-11T00:39:53.524Z",
   "catalogue": {
-    "before": 9353,
-    "after": 10289,
-    "added": 936,
-    "updated": 0,
-    "shards": 256
+    "before": 10272,
+    "after": 10272,
+    "added": 0,
+    "updated": 3523,
+    "publishedBy": "npm run data:export"
   },
   "providers": [
+    {
+      "provider": "mit-learn",
+      "platform": "MIT OpenCourseWare",
+      "status": "ok",
+      "terms": {
+        "reuse": "permitted",
+        "licence": "CC BY-NC-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "source": "https://ocw.mit.edu/terms/",
+        "api": "https://api.learn.mit.edu/api/v1/courses/",
+        "checkedAt": "2026-12-08",
+        "note": "CC BY-NC-SA 4.0: reuse with attribution, non-commercial, share-alike. Attribution is printed on the card and the details page."
+      },
+      "discovered": 2587,
+      "fetched": 2587,
+      "notModified": 0,
+      "accepted": 2587,
+      "rejected": 0,
+      "errors": 0,
+      "retries": 0,
+      "reasons": {},
+      "durationMs": 4326,
+      "added": 0,
+      "updated": 2587
+    },
     {
       "provider": "openlearn-dataset",
       "platform": "OpenLearn",
@@ -31,16 +56,9 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 942,
-      "added": 936,
-      "updated": 0
-    }
-  ],
-  "providerIndex": [
-    {
-      "provider": "The Open University",
-      "slug": "the-open-university",
-      "courses": 937
+      "durationMs": 953,
+      "added": 0,
+      "updated": 936
     }
   ]
 }
