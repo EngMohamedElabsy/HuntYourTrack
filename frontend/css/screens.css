@@ -2338,7 +2338,7 @@ main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
   border-bottom: 0;
   border-radius: var(--radius-md);
   background: var(--color-primary);
-  color: var(--brand-ink, #fff);
+  color: var(--brand-ink);
 }
 main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 0.85; }
 main.explore-shell .hyt-3d-card .hyt-3d-face {
