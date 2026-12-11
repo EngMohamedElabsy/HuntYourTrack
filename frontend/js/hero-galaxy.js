@@ -90,18 +90,56 @@
     } catch (e) { return fallback; }
   }
 
+  /* The globe is part of the page, not a picture beside it. Every colour it draws is read from the
+     palette's own tokens: the sphere is the palette's card, the ocean behind it is the palette's
+     ground, the land is the palette's sunken surface, and the pins and the highlight are the
+     palette's one accent. The literals below are only the fallback for the first frame, before the
+     tokens are painted, and for a page with no palette at all. Before this the sphere carried a blue
+     and an amber of its own on all thirteen palettes, which is why it read as its own colour world. */
+  var GLOBE_FALLBACK = {
+    dark: { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', dot: '251,146,60',
+            label: '#eef4ff', muted: 'rgba(206,226,255,0.62)', hiEdge: '#7dd3fc' },
+    light: { oceanIn: '#eef5fe', oceanOut: '#d5e4f8', land: '#c2d1e3', dot: '194,65,12',
+             label: '#0f172a', muted: 'rgba(15,23,42,0.62)', hiEdge: '#0284c7' }
+  };
+
+  function token(cs, name, fallback) {
+    var v = cs.getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  // '#rrggbb', or an rgb()/rgba() token, to 'r,g,b', which is how the canvas strings want it
+  function rgbTriple(colour, fallback) {
+    var c = String(colour || '').trim();
+    var m = c.match(/^#([0-9a-f]{6})$/i);
+    if (m) {
+      var n = parseInt(m[1], 16);
+      return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+    }
+    m = c.match(/rgba?\(([^)]+)\)/i);
+    if (m) { var p = m[1].split(','); return p[0].trim() + ',' + p[1].trim() + ',' + p[2].trim(); }
+    return fallback;
+  }
+  function alpha(colour, a) {
+    var t = rgbTriple(colour, null);
+    return t ? 'rgba(' + t + ',' + a + ')' : colour;
+  }
   function palette() {
-    return document.documentElement.getAttribute('data-theme') === 'dark'
-      ? { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', landEdge: '#4a6a92',
-          border: 'rgba(150,182,216,0.30)', grat: 'rgba(125,211,252,0.10)', rim: 'rgba(125,211,252,0.34)',
-          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: inkVar('--text', '#eef4ff'),
-          chip: 'rgba(9,18,33,0.92)', chipEdge: 'rgba(125,211,252,0.28)', muted: inkVar('--text-muted', 'rgba(206,226,255,0.62)'),
-          hi: 'rgba(56,189,248,0.58)', hiEdge: '#7dd3fc' }
-      : { oceanIn: '#eef5fe', oceanOut: '#d5e4f8', land: '#c2d1e3', landEdge: '#7f97b4',
-          border: 'rgba(64,89,124,0.34)', grat: 'rgba(37,99,235,0.10)', rim: 'rgba(2,132,199,0.30)',
-          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: inkVar('--text', '#0f172a'),
-          chip: 'rgba(255,255,255,0.95)', chipEdge: 'rgba(37,99,235,0.22)', muted: inkVar('--text-muted', 'rgba(15,23,42,0.62)'),
-          hi: 'rgba(2,132,199,0.42)', hiEdge: '#0284c7' };
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var f = GLOBE_FALLBACK[dark ? 'dark' : 'light'];
+    var cs = getComputedStyle(document.documentElement);
+    var card = token(cs, '--color-card', f.oceanIn);
+    var ground = token(cs, '--color-background', f.oceanOut);
+    var sunken = token(cs, '--surface-sunken', f.land);
+    var accent = token(cs, '--color-primary', f.hiEdge);
+    var ink = token(cs, '--color-foreground', f.label);
+    var quiet = token(cs, '--color-muted-foreground', f.muted);
+    return {
+      oceanIn: card, oceanOut: ground, land: sunken, landEdge: alpha(quiet, 0.75),
+      border: alpha(quiet, 0.34), grat: alpha(accent, 0.10), rim: alpha(accent, 0.30),
+      dot: rgbTriple(accent, f.dot), dotOff: alpha(accent, 0.55), label: ink,
+      chip: alpha(card, 0.95), chipEdge: alpha(quiet, 0.28), muted: alpha(quiet, 0.62),
+      hi: alpha(accent, 0.42), hiEdge: accent
+    };
   }
   var T = palette();
 
@@ -641,7 +679,7 @@
 
     document.addEventListener('hyt:theme', function () { T = palette(); });
     var mo = window.MutationObserver && new MutationObserver(function () { T = palette(); });
-    if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   }
 
   function centroid(c) {
