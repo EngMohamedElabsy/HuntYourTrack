@@ -35,9 +35,17 @@ so the writer and the checker cannot be two opinions.
 | `jobsAtsFeed` | 2,499 | postings whose `verification` says a feed returned them | same |
 | `jobsByCountry` | 64 keys | the same distinct postings, by country; no country is "Remote / global" | same |
 
-`generated` (2026-12-08) is the catalogue's harvest date, written by `backend/lib/dataset-files.js`
-from the dataset's own metadata. `dataGenerated` (2026-12-10) is the jobs file's generated date.
-Neither is a count, and neither is recomputed from a file.
+`generated` is the catalogue's own date: the day the run that wrote the course, provider and
+internship rows finished. `backend/lib/dataset-files.js` reads it from
+`database/registry/ingestion-run-report.json`, the report the publishing run writes beside the data it
+published. It used to be copied out of the `dataset-meta` document, which the seed fills from
+counts.json itself, so the field could only ever repeat the date it already held: a rebuilt catalogue
+carried the previous run's stamp, and a page that read it dated fresh rows with an old day.
+`jobsGenerated` is the jobs feed's own generated date, written from `jobs-live.json`'s meta block and
+recomputed from no file of its own. Neither date is quoted here: read them from
+frontend/data/counts.json, because a date typed into prose goes stale exactly like a number typed into
+an assertion. `tests/date-fields.test.js` fails when counts.json's `generated` and the report's own
+date disagree, and when a page reads a date field its subject does not own.
 
 ## Floors
 
