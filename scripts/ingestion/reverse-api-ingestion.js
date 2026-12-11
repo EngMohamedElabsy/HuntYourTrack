@@ -19,6 +19,7 @@ const { readPages } = require('./lib/page-reader');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
+const { courseLanguage } = require('../../backend/lib/course-language');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -756,10 +757,16 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 
         const partnerMap = new Map();
         for (const p of (payload.linked && payload.linked['partners.v1']) || []) {
-            partnerMap.set(String(p.id), p.name);
+            // the API returns some partner names with a trailing space ("Board Infinity "), which
+            // reaches the card as a label nobody can see and breaks every exact match against the
+            // provider registry: 43 catalogue rows named a provider the registry does not hold.
+            const partnerName = String(p.name === null || p.name === undefined ? '' : p.name).trim();
+            partnerMap.set(String(p.id), partnerName);
             const logoUrl = p.squareLogo || p.logo || p.rectangularLogo || '';
-            if (p.name && logoUrl && !partnerLogoMap.has(p.name)) {
-                partnerLogoMap.set(p.name, logoUrl);
+            // keyed by the trimmed name, because the row's provider is the trimmed one and the
+            // logo lookup is by provider name
+            if (partnerName && logoUrl && !partnerLogoMap.has(partnerName)) {
+                partnerLogoMap.set(partnerName, logoUrl);
             }
         }
 
@@ -1545,6 +1552,28 @@ const KNOWN_PROVIDER_DOMAINS = {
     'Mahara-Tech (ITI)': 'maharatech.gov.eg'
 };
 
+/**
+ * The two labels the catalogue prints on every card, corrected once, where the record is written.
+ *
+ * A partner name can arrive from the source with a trailing space ("Board Infinity "): invisible on
+ * the card and fatal to every exact match against the provider registry, which is how 43 rows came
+ * to name a provider the registry does not hold. A language can arrive as English on a course whose
+ * title is written in Arabic or Chinese. Both are corrected here so the registry copy, the document
+ * the seed reads, and the shipped copy carry the same value; the seed applies the same rule again
+ * as a second line of defence for a checkout whose registry was written before this ran.
+ */
+function normaliseCourseLabels(record) {
+    if (!record || typeof record !== 'object') return record;
+    const provider = String(record.provider === null || record.provider === undefined ? '' : record.provider).trim();
+    const next = provider && provider !== record.provider ? { ...record, provider } : { ...record };
+    // a record with no language key keeps no language key: absent and null are different answers
+    if (Object.prototype.hasOwnProperty.call(record, 'language')) {
+        const language = courseLanguage(record.title, record.language);
+        if (language !== record.language) next.language = language;
+    }
+    return next;
+}
+
 async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
     if (!fs.existsSync(LOGOS_DIR)) fs.mkdirSync(LOGOS_DIR, { recursive: true });
     const existingFiles = fs.readdirSync(LOGOS_DIR).map(f => f.toLowerCase());
@@ -1671,7 +1700,7 @@ async function runIngestionPipeline(options = {}) {
         // Every incoming record passes through keepStoredFields first, so a re-fetch cannot blank a
         // field it does not read. See the note above the helper for which fields may still be cleared.
         const incoming = merged.map((record) => keepStoredFields(record, previousByKey.get(record.enrollmentUrl || record.id)));
-        const keptCourses = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id);
+        const keptCourses = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id).map(normaliseCourseLabels);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by
