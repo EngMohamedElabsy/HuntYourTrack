@@ -443,6 +443,12 @@
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
                 <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
+                <!-- The same sentence the courses page carries, where the cards are. Kept out of the
+                     counted sentence above so the figure stays the first thing read, and small and
+                     muted like the courses page's note rather than a sixth line of the subtitle. -->
+                <p id="home-courses-snapshot-note" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.55rem auto 0; line-height: 1.5;">
+                    The catalog is a snapshot: a card says the collector found that course on the provider's site, not that it is still open for enrollment.
+                </p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
                     <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog, <b data-count="guided">&mdash;</b> of them guided projects, and <b data-count="handadded">&mdash;</b> were added by an administrator, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the directory. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalog is its own list, and the courses page states what it holds.</p>
