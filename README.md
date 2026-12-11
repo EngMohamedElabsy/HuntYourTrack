@@ -29,8 +29,10 @@ job somebody is actually hiring for.
 **A card.** One card is one record, taken from a provider's own page or an employer's own feed, and it
 links back to the page it came from.
 
-**Nothing invented.** A field the record does not carry is left blank, not filled in, and a platform that
-grants no republication licence gets facts with no description and no image.
+**Nothing invented.** A field the record does not carry is left blank, not filled in. The catalog is an
+index of courses published elsewhere: every card links to the provider's own page, which is where the
+course is taught and where its enrollment happens, and that page is the authoritative record of the
+course.
 
 <!-- still: one track drawn as its ordered ladder, with the course it puts at each step | path to come -->
 
@@ -60,7 +62,7 @@ total change by the hand-added rows.
 as of the date in `counts.json`'s `generated` (11 December 2026), and the postings as of the date in
 `jobs-live.json`'s `meta.generated` (11 December 2026). Those are two files and two dates, and a page
 prints the date of the file it describes rather than one date standing for all of them. A row says the
-collector found that course on the provider's site, not that it is still open for enrolment. No course
+collector found that course on the provider's site, not that it is still open for enrollment. No course
 row carries a start date, an end date or any other state - 6,715 rows have `startDate` and `endDate`
 present and empty, 3,354 have no such keys, and none carries a real value - so the site cannot know
 whether a course is still running, and no label on it claims that it is.
@@ -100,7 +102,7 @@ answered 200 and did not carry the title. 167 could not be fetched at all. Five 
 attempts. A source that refused the request, with 403, 429 or 503, or that timed out, is recorded once as a
 refusing source rather than as a missing page, and no row was removed for a refusal or a timeout. The check
 establishes that a page exists and names the course. It does not establish that the course is still open
-for enrolment, that its price is unchanged, or that the rest of the page agrees with the rest of the row.
+for enrollment, that its price is unchanged, or that the rest of the page agrees with the rest of the row.
 
 ## The four surfaces
 
@@ -187,7 +189,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 348ms: 5346 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 357ms: 5346 providers, 10069 courses, 332 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
@@ -248,9 +250,11 @@ curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
   -d '{"email":"student@huntyourtrack.local","password":"HuntYourTrack2026!"}'
 ```
 
-`"status":"ok"` from the first, `"courses":{"total":10241}` and `"jobs":{"total":2500}` from the second,
-and a `token` from the third. `npm run self-test` is the fuller check: one line per database, migration,
-row count, sign-in, CV endpoint and dataset file.
+`"status":"ok"` from the first, `"courses":{"total":10069}` and `"jobs":{"total":2500}` from the second,
+and a `token` from the third. The API's course total is the catalog's own rows; the 457 rows an
+administrator added are merged in the browser, which is why the courses page prints 10,526 over the same
+data. `npm run self-test` is the fuller check: one line per database, migration, row count, sign-in, CV
+endpoint and dataset file.
 
 ### Accounts
 
