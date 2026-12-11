@@ -3485,10 +3485,10 @@
                     return `
                     <div class="hyt-appr-row" data-post="${p.id}">
                         <div class="hyt-appr-main">
-                            <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}
+                            <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}${p.resubmittedAt ? ' <span class="hyt-appr-pill is-wait" title="The employer changed this posting after you approved it, so what is waiting now is not the text you approved">Resubmitted after edit</span>' : ''}
                                 </div>
                             <div class="hyt-appr-meta">Posted by <strong>${A.orgLabel(p)}</strong> · ${p.seat || 'Employer seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
-                            <div class="hyt-appr-meta">${[A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
+                            <div class="hyt-appr-meta">${[p.resubmittedAt ? 'Resubmitted ' + A.when(p.resubmittedAt) : '', A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
                         </div>
                         <div class="hyt-appr-actions">${approvalActions(p.id)}</div>
                     </div>`;

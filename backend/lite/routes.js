@@ -2472,6 +2472,9 @@ router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
     found.row.status = 'pending';
     found.row.decided_by = null;
     found.row.decided_at = null;
+    /* the moment an employer's edit put this posting back in the queue, so the admin reading it
+       knows it is a row that changed rather than a row nobody has seen */
+    found.row.resubmitted_at = new Date().toISOString();
   }
   saveState();
   res.json({ success: true, mode: 'lite', backToReview, posting: postingsLib.toApi(found.row) });
@@ -2647,6 +2650,8 @@ router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res
   row.status = decision;
   row.decided_by = req.user.id;
   row.decided_at = new Date().toISOString();
+  /* decided, so it is no longer waiting again: resubmitted_at means one thing only */
+  row.resubmitted_at = null;
   s.approvalLog.push({ posting_id: row.posting_id, decision, by: req.user.id, at: row.decided_at });
   saveState();
   const api = postingsLib.toApi(row);
