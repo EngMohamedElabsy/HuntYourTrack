@@ -125,13 +125,19 @@ test('no typed count sits in text a reader sees', () => {
 /* The map's summary strip, and the field each label may be read from. */
 const STRIP = {
   // label: the expression the count is read from
-  'disciplines': 'c.fields',                 // tracks-hierarchy.json: the 16 disciplines
+  // the map's own count, and the label says so: the catalogue's rows carry 13 faculties, so a bare
+  // "16 disciplines" beside the catalogue's figures read as a fact about the courses. It is a fact
+  // about tracks-hierarchy.json, which is what the map draws.
+  'disciplines in this map': 'c.fields',
   // the catalogue's course rows, which is what the map plots: every course row is a point, and the
   // 161 guided projects among them are labelled "Guided project" when a point is opened. The strip
   // used to subtract them, which put 10,270 in the band and 10,109 on the same page under the same
   // word; a legend counts what it draws.
-  'courses': 'c.courses',
-  'providers': 'c.providers',                // frontend/data/providers.json, held equal to counts.json by scripts/ci/verify-data-counts.js
+  // "catalog courses", not "courses": the home band counts the browsable list (the catalogue plus the
+  // rows an administrator added) and this strip counts the catalogue rows the map plots, so the two
+  // may not wear the same word.
+  'catalog courses': 'c.courses',
+  'providers in the catalog': 'c.providers', // frontend/data/providers.json, held equal to counts.json by scripts/ci/verify-data-counts.js
   'internships': 'c.opps',                   // frontend/data/opportunities.json, likewise
 };
 
