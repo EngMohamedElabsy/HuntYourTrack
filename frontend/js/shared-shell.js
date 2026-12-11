@@ -165,7 +165,7 @@
                         ${accountChip}
                         <!-- Every destination lives in this menu. Each row carries a pin control that
                              shows it beside the account, and right-click on the row is the same action. -->
-                        <div class="hyt-account-menu" id="hyt-account-menu" role="menu" aria-label="Account" hidden>
+                        <div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>
                             <div class="hyt-account-menu-row" data-menu-key="bell">
                                 <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
                                 <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="false" aria-label="Show bell beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
@@ -216,13 +216,30 @@
         return role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
     }
 
+    /* The account menu, looked up by class: a page that draws two bars (index.html draws one at
+       each width) has two of them, and only one of the two carries the id older code and the
+       audits look for. Reading the class keeps this bar's menu this bar's menu. */
+    function accountMenuIn(root) {
+        return (root || document).querySelector('.hyt-account-menu');
+    }
+
+    /* The id the audits and the older code look for follows the menu that is actually open; see the
+       same rule in js/topbar-account.js, which draws the other bar a page can carry. */
+    function claimMenuId(menu) {
+        if (!menu || menu.id === 'hyt-account-menu') return;
+        var current = document.getElementById('hyt-account-menu');
+        if (current && current !== menu) current.removeAttribute('id');
+        menu.id = 'hyt-account-menu';
+    }
+
     function bindAccountMenu() {
         const chip = document.getElementById('hyt-ws-profile-chip');
-        const menu = document.getElementById('hyt-account-menu');
-        const signOut = document.getElementById('hyt-account-menu-signout');
+        const menu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
+        const signOut = (menu && menu.querySelector('.hyt-account-menu-out')) || document.getElementById('hyt-account-menu-signout');
         if (!chip || !menu) return;
 
         function open() {
+            claimMenuId(menu);
             menu.hidden = false;
             chip.setAttribute('aria-expanded', 'true');
             const first = menu.querySelector('.hyt-account-menu-item');
@@ -281,10 +298,57 @@
                 ws.select(id);
             });
         });
-        if (signOut) signOut.addEventListener('click', function () {
-            close(false);
-            if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
-        });
+        /* The menu's own rows are actions, so they are wired here rather than left to the
+           workspace controller: a page can draw this bar with no workspace behind it (the home
+           page draws exactly this bar), and a row that only asks the controller does nothing
+           there. That is what Log out did on the home page - the menu closed and the reader
+           stayed signed in, with the chip still naming them. */
+        var menuNotif = menu.querySelector('#hyt-account-menu-notif');
+        if (menuNotif && menuNotif.getAttribute('data-hyt-bound') !== '1') {
+            menuNotif.setAttribute('data-hyt-bound', '1');
+            menuNotif.addEventListener('click', function (e) {
+                e.preventDefault();
+                close(false);
+                var barBell = document.querySelector('.hyt-notif-bell-btn');
+                if (barBell && window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.toggleDropdown === 'function') {
+                    barBell.click();
+                    return;
+                }
+                /* This page carries no notification panel (the home page loads no notifications
+                   module), so the row does what the same row does everywhere else: it opens the
+                   workspace, where the bell is. Before this it closed the menu and went nowhere. */
+                var chipEl = document.getElementById('hyt-ws-profile-chip');
+                var dest = (chipEl && chipEl.getAttribute('href')) || 'pages/student.html#overview';
+                if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(dest);
+            });
+        }
+        if (signOut && signOut.getAttribute('data-hyt-bound') !== '1') {
+            signOut.setAttribute('data-hyt-bound', '1');
+            signOut.addEventListener('click', function (e) {
+                e.preventDefault();
+                close(false);
+                if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.signOut === 'function') {
+                    window.HYT_WORKSPACE.signOut();
+                    return;
+                }
+                /* No workspace on this page: end the session here, the way every other surface
+                   ends it, and go to the sign-in form. topbar-account.js carries that routine and
+                   is loaded on the pages that need it; the inline copy is for the ones that are
+                   not. */
+                if (window.HYT_TOPBAR_ACCOUNT && typeof window.HYT_TOPBAR_ACCOUNT.signOut === 'function') {
+                    window.HYT_TOPBAR_ACCOUNT.signOut();
+                    return;
+                }
+                try {
+                    ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
+                        window.sessionStorage.removeItem(k);
+                        window.localStorage.removeItem(k);
+                    });
+                } catch (err) { /* storage blocked: nothing to clear */ }
+                var target = /\/pages\/[^/]*$/.test(window.location.pathname) ? 'auth.html' : 'pages/auth.html';
+                if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(target);
+            });
+        }
     }
 
     // ── Bar pins ─────────────────────────────────────────────────────────────
@@ -1395,7 +1459,7 @@
     window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
 
     function initBarPins() {
-        var menu = document.getElementById('hyt-account-menu');
+        var menu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
         if (menu && menu.getAttribute('data-hyt-pins-bound') === '1') {
             /* Mounted a second time on the same page (the session arrived late and the bar was
                redrawn). The listeners are delegated on the menu element, so they are already
@@ -1569,6 +1633,11 @@
         }
 
         bindAccountMenu();
+        /* The first account menu drawn on a page keeps the id the audits and the older code look
+           for; the second (index.html has a bar at each width) is reachable by its class, and the
+           id follows whichever one is open. */
+        var accountMenu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
+        if (accountMenu && !document.getElementById('hyt-account-menu')) accountMenu.id = 'hyt-account-menu';
 
         const dockToggle = document.getElementById('hyt-dock-mobile-toggle');
         const sideDock = document.getElementById('hyt-side-dock');
@@ -1765,6 +1834,21 @@
     }
 
     window.HYT_DEMO_MARK = { mark: markDemoChip, isDemo: isDemoUser, preview: previewSurface };
+
+    /* A workspace page that comes back from the back/forward cache keeps the bar it was drawn
+     * with. If the session changed while it was parked - signed in on another page, or signed out
+     * in another tab - the bar is then wrong about who is looking at it. Re-drawing the whole
+     * shell is not safe on these pages (it re-runs the workspace's own setup), so the page is
+     * reloaded instead, which draws it from the session that exists now.
+     */
+    function accountBarIsStale() {
+        var chip = document.getElementById('hyt-ws-profile-chip');
+        if (!chip) return false;
+        return !!sessionUser() !== (chip.tagName === 'BUTTON');
+    }
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted && accountBarIsStale()) window.location.reload();
+    });
 
     window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount };
 
