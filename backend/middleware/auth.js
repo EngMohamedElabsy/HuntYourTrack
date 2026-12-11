@@ -19,6 +19,11 @@ async function resolveUser(req) {
     [sha256(token)]
   );
   if (!row) return null;
+  /* A session is only good while its account is active, and a status this server cannot read is
+     refused rather than assumed. The login handler carries the long note; the short version is
+     that defaulting to 'active' here is how a missing column became a way past a suspension. */
+  const status = row.status === undefined || row.status === null ? '' : String(row.status).trim().toLowerCase();
+  if (status !== 'active') return null;
   const scopes = (await query('SELECT scope FROM admin_scopes WHERE user_id = ?', [row.id])).map((r) => r.scope);
   return { ...row, scopes, token };
 }
