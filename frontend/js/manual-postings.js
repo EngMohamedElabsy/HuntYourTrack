@@ -36,7 +36,7 @@
    *
    * A hand-added course is in neither courses-catalog.json nor its shards: it ships here. The detail
    * page asks for it before it reaches for the catalogue, so a course an administrator added costs
-   * this file (28 KB gzipped) instead of the 1.77 MB catalogue and its 10,241-record parse. */
+   * this file (28 KB gzipped) instead of the 1.77 MB catalogue and its whole-catalogue parse. */
   function byId(id) {
     if (id === undefined || id === null || String(id) === '') return Promise.resolve(null);
     var wanted = String(id);

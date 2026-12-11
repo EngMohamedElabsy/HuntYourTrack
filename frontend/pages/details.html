@@ -178,7 +178,7 @@
 
             // This page needs one course row, not the catalogue. Ask the shard for it first: one
             // file of about a hundred kilobytes instead of the 1.77 MB gzipped catalogue and the
-            // 10,241-record parse. Any failure falls through to the full catalogue below, which is
+            // catalog-record parse. Any failure falls through to the full catalogue below, which is
             // exactly the path this page took before the shards existed.
             let shardCourse = null;
             /* An opportunity page reads data/opportunities.json and nothing else: the 11.9 MB

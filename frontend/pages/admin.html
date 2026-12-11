@@ -1536,7 +1536,7 @@
             const oppsLoaded = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
             /* These two cards print what this console has loaded, and on a served build that can be a
                slice while the server serves the whole catalog - the card then reads 3,000 beside a
-               10,241 tile on the same screen. api-data.js publishes what the server holds, so the card
+               catalog tile on the same screen. api-data.js publishes what the server holds, so the card
                shows the larger of the two and keeps the loaded count in its title. Neither figure is
                written down here: both come from the code that measures them. */
             const servedTotals = (window.HYT_SERVED_TOTALS && typeof window.HYT_SERVED_TOTALS === 'object') ? window.HYT_SERVED_TOTALS : {};
