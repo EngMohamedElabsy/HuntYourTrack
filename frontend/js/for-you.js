@@ -244,11 +244,8 @@
         var rawJobs = (jobsFile && Array.isArray(jobsFile.jobs)) ? jobsFile.jobs : (Array.isArray(jobsFile) ? jobsFile : []);
         // the same order and the same filter the jobs page uses, so a details link built
         // here opens the same posting it does there
-        var takenJobIds = new Set();
         DATA.jobs = rawJobs.filter(usableJob).map(function (j) {
-          j.__jid = (window.HYT_CATALOG && window.HYT_CATALOG.jobIdentity)
-            ? window.HYT_CATALOG.jobIdentity(j, takenJobIds)
-            : ('job-' + String(j.landed_url || j.apply_url || '').replace(/[^a-z0-9]+/gi, '-').toLowerCase());
+          j.__jid = window.HYT_CATALOG.jobIdentity(j);
           return j;
         });
 

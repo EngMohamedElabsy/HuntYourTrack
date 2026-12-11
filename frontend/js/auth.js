@@ -498,6 +498,10 @@ async function handleSignupSubmit(e) {
         await pushPendingOnboarding();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
+        /* A new account holds nothing, so there is nothing of theirs to add to it. This tells the
+           next page not to offer it: the guest saves card is for someone who saved things before
+           they had an account, and it asks them rather than moving anything on its own. */
+        try { window.sessionStorage.setItem('hyt_just_signed_up', '1'); } catch (e) { /* private mode */ }
         setAuthStatus('Account created successfully. Redirecting...', 'success');
         setTimeout(() => redirectAfterAuth(userRole), 600);
     } catch (error) {

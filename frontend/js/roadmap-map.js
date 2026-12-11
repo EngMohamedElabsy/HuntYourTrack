@@ -41,7 +41,7 @@
 
   var state = {
     built: false, loading: false, tab: false,
-    catalogue: null, jobs: null, graph: null,
+    catalogue: null, jobs: null, opps: null, graph: null,
     view: { x: 24, y: 24, k: 1 },
     focus: null, tip: null, seeded: false, saves: null, note: ''
   };
@@ -99,6 +99,9 @@
         saves.opportunities = (favs.opportunities || []).map(String);
       }
     } catch (e) { /* the map draws a sample instead */ }
+    /* a posting saved before the browser and the server shared one id rule reads `job-<slug>`;
+       the store translates those once, when the postings are loaded (catalog-store's
+       migrateLegacyJobSaves), so an old save is a save here and not a dead id */
     var jobs = readJson('hyt_job_saved_v1', []);
     if (Array.isArray(jobs)) saves.jobs = jobs.map(String);
     try {
@@ -116,8 +119,11 @@
     return saves;
   }
 
+  /* Everything a person saved that this map could draw something from. An internship or an
+     opportunity was read out of the store and then never counted, so an account whose only saves
+     were internships was told "Nothing is saved in this browser yet" while it held three. */
   function savedCount(saves) {
-    return saves.courses.length + saves.jobs.length + saves.follows.length;
+    return saves.courses.length + saves.opportunities.length + saves.jobs.length + saves.follows.length;
   }
 
   /* ── the two files the map needs ─────────────────────────────────────────── */
@@ -145,15 +151,14 @@
     return fetchJson(DATA_BASE + 'jobs-live.json').then(function (data) {
       var rows = (data && (data.jobs || data)) || [];
       if (!Array.isArray(rows)) rows = [];
-      var byId = {}, bySkill = {}, taken = {};
+      var byId = {}, bySkill = {};
       rows.forEach(function (j) {
         if (!j || !j.title) return;
-        var id = '';
-        try {
-          id = (window.HYT_CATALOG && typeof window.HYT_CATALOG.jobIdentity === 'function')
-            ? window.HYT_CATALOG.jobIdentity(j, { has: function (k) { return !!taken[k]; }, add: function (k) { taken[k] = 1; } })
-            : 'job-' + String(j.landed_url || j.apply_url || j.title).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-        } catch (e) { id = 'job-' + String(j.apply_url || j.title); }
+        /* one id rule for the whole site, and it is the id the account stores the posting under:
+           js/job-identity.js, which the server re-exports. Anything else here and a save made on
+           this page names a posting the server has never heard of. */
+        var id = window.HYT_CATALOG.jobIdentity(j);
+        if (!id) return;
         var row = {
           id: id, title: String(j.title), company: String(j.company || ''),
           location: String(j.location || ''), posted: String(j.posted_date || ''),
@@ -177,6 +182,30 @@
       state.jobs = { rows: rows, byId: byId, bySkill: bySkill };
       return state.jobs;
     });
+  }
+
+  /* The internships and opportunities a person can save live in their own file (332 rows), which
+     the map read nothing from: a saved internship was in the store, was read, and then vanished
+     between readSaves and the canvas. Only the fields a card draws are kept, and a row with no
+     skills teaches the map nothing it can join, so it is counted as unplaceable rather than drawn
+     as a lone card. */
+  function loadOpportunities() {
+    if (state.opps) return Promise.resolve(state.opps);
+    return fetchJson(DATA_BASE + 'opportunities.json').then(function (data) {
+      var rows = Array.isArray(data) ? data : (data && (data.opportunities || data.rows)) || [];
+      var byId = {};
+      rows.forEach(function (o) {
+        if (!o || !o.id || !o.title) return;
+        byId[String(o.id)] = {
+          id: String(o.id), title: String(o.title), company: String(o.orgName || ''),
+          location: String(o.region || ''), posted: String(o.deadline || ''),
+          url: String(o.applyUrl || ''), skills: (o.skills || []).map(String),
+          kind: 'internship'
+        };
+      });
+      state.opps = { rows: rows, byId: byId };
+      return state.opps;
+    }).catch(function () { state.opps = { rows: [], byId: {} }; return state.opps; });
   }
 
   /* ── the graph ───────────────────────────────────────────────────────────── */
@@ -253,11 +282,15 @@
     return { seeded: true, skills: picked.map(function (r) { return r.key; }), courses: courses, postings: picked };
   }
 
-  function buildGraph(saves, cat, jobs) {
+  function buildGraph(saves, cat, jobs, opps) {
     var nodes = [], edges = [], byId = {}, display = {};
     var meta = {
       sample: false, own: savedCount(saves) > 0, skippedCourses: 0, orphanJobs: 0,
-      coursesWithoutSkills: 0, gapSkills: [], jobsShown: 0, jobsMatching: 0
+      coursesWithoutSkills: 0, gapSkills: [], jobsShown: 0, jobsMatching: 0,
+      /* every saved thing the catalogue could not name, by the words a reader understands:
+         the rail says how many and that they are not drawn, instead of claiming the saves it
+         does not have */
+      unmatched: { course: 0, posting: 0, internship: 0 }
     };
 
     function addNode(n) {
@@ -281,11 +314,31 @@
     var ownCourseIds = {}, ownJobIds = {}, ownFollows = {};
     saves.courses.forEach(function (id) {
       var c = cat.byId[String(id)];
-      if (c && c.title) own.courses.push(c); else meta.skippedCourses++;
+      if (c && c.title) own.courses.push(c); else { meta.skippedCourses++; meta.unmatched.course++; }
     });
     saves.jobs.forEach(function (id) {
       var row = jobs.byId[String(id)];
-      if (row) own.postings.push(row);
+      if (row) own.postings.push(row); else meta.unmatched.posting++;
+    });
+    /* A saved internship or opportunity is drawn in the postings column, marked Saved, because
+       what it asks for is the same thing a posting asks for. The store keeps internships and jobs
+       in one bucket (an opportunity id and a posting id are both "a thing you aimed at"), so each
+       id is resolved against the internships file first and then against the postings: that is how
+       a job saved on another device, which arrives from the account in that same bucket, still
+       finds its posting here. */
+    (saves.opportunities || []).forEach(function (id) {
+      var key = String(id);
+      var row = (opps && opps.byId) ? opps.byId[key] : null;
+      if (row) {
+        if (!ownJobIds[row.id]) { own.postings.push(row); ownJobIds[row.id] = 1; }
+        return;
+      }
+      var posting = jobs.byId[key];
+      if (posting) {
+        if (!ownJobIds[posting.id]) { own.postings.push(posting); ownJobIds[posting.id] = 1; }
+        return;
+      }
+      meta.unmatched.internship++;
     });
     own.courses = own.courses.slice(0, MAX_COURSES);
     own.courses.forEach(function (c) { c.__keys = skillKeysOf(c, display); ownCourseIds[c.id] = 1; });
@@ -969,13 +1022,22 @@
     var g = state.graph;
     if (!g) return '';
     var m = g.meta;
+    /* The course line follows the cards, not the store. It said "The courses you saved" whenever
+       the person had saved anything at all, including the case where none of their saves could be
+       drawn: a rail that claims a save the canvas does not hold is the page flattering itself. */
+    var courseWhy;
+    if (m.savedCourseNodes) {
+      courseWhy = m.sample ? 'The courses you saved, and a sample from the catalogue beside them.' : 'The courses you saved.';
+    } else if (m.sample) {
+      courseWhy = 'A sample taken from the catalogue: none of the courses on this map is one you saved.';
+    } else {
+      courseWhy = 'The courses you saved.';
+    }
     var steps = [
-      ['Courses', m.courseNodes, m.own
-        ? (m.sample ? 'The courses you saved, and a sample from the catalogue beside them.' : 'The courses you saved.')
-        : 'A sample taken from the catalogue, because nothing is saved in this browser yet.'],
+      ['Courses', m.courseNodes, courseWhy],
       ['Providers', m.providerNodes, 'Who publishes those courses, plus anyone you follow.'],
       ['Skills', m.skillNodes, 'What those courses teach, and what your saved postings ask for.'],
-      ['Postings', m.jobsShown, 'Live jobs that ask for at least one skill on this map.'],
+      ['Postings', m.jobsShown, 'Live jobs, and the internships you saved, that ask for at least one skill on this map.'],
       ['Lines', g.edges.length, 'Every line carries a sentence. Hover or tap one to read it.']
     ];
     /* the card you pressed comes first: it is the answer to the press, and the rail
@@ -988,10 +1050,18 @@
     });
     html += '</ol>';
 
+    /* whether anything the person saved actually reached the canvas. The sentence below used to
+       say "What you saved is marked Saved" whenever they had saves at all, including the case
+       where every one of them was unplaceable and the canvas is entirely sample: the page
+       describing cards that are not there. */
+    var savedOnMap = (m.savedCourseNodes || 0) + (m.savedJobs || 0) + (m.savedFollows || 0);
     if (m.sample && !m.own) {
       html += '<p class="hyt-map-note"><b>Nothing saved yet.</b> This is a sample built from the catalogue: ' +
         m.courseNodes + ' real courses that share a skill with ' + m.jobsShown + ' live postings, every one of them marked Sample. ' +
         'Save a course, follow a provider or save a job and it joins the map beside them.</p>';
+    } else if (m.sample && !savedOnMap) {
+      html += '<p class="hyt-map-note"><b>A sample from the catalogue.</b> None of the saves on this map could be drawn, ' +
+        'so this is the catalogue\'s own sample and every card on it is marked Sample. The line below says what is missing.</p>';
     } else if (m.sample) {
       /* count the sample beside the saves, not the whole column: the courses he saved are not
          "from the catalogue" and saying eight when two are his is the page miscounting itself */
@@ -1001,6 +1071,24 @@
         ', marked Sample. Save more and the sample gives way.</p>';
     } else if (state.note) {
       html += '<p class="hyt-map-note">' + esc(state.note) + '</p>';
+    }
+
+    /* A save the catalogue cannot name is not drawn and, until this line, was not mentioned
+       either: the count lived in meta and died there. Saying how many, and why, is the difference
+       between a map that is smaller than the person's saves and a map that pretends they are not
+       there. */
+    var un = m.unmatched || { course: 0, posting: 0, internship: 0 };
+    var unTotal = un.course + un.posting + un.internship;
+    if (unTotal) {
+      var parts = [];
+      var is = function (n) { return n === 1 ? ' is' : ' are'; };
+      var s2 = function (n) { return n === 1 ? '' : 's'; };
+      if (un.course) parts.push(un.course + ' course' + s2(un.course) + is(un.course) + ' no longer in the catalogue');
+      if (un.posting) parts.push(un.posting + ' posting' + s2(un.posting) + is(un.posting) + ' no longer in the live postings file');
+      if (un.internship) parts.push(un.internship + ' internship' + s2(un.internship) + is(un.internship) + ' no longer in the opportunities file');
+      html += '<p class="hyt-map-note hyt-map-orphans"><b>' + unTotal + ' saved item' + (unTotal === 1 ? ' is' : 's are') +
+        ' not on this map.</b> ' + esc(parts.join(', and ')) + ', so there is nothing here to join ' +
+        (unTotal === 1 ? 'it' : 'them') + ' to. The save itself is kept.</p>';
     }
 
     if (m.gapSkills.length) {
@@ -1025,8 +1113,11 @@
     /* pinned to en-US: the sentence is English, so a browser locale of ar-EG must not put
        Arabic-Indic digits inside it. The reader this page is for is in Cairo. */
     var line = withSkills + ' of ' + total.toLocaleString('en-US') + ' courses in the catalogue list their skills, and only those can be drawn on this map.';
-    if (g.meta.coursesWithoutSkills) {
-      line += ' ' + g.meta.coursesWithoutSkills + ' of your saved courses list no skills, so they are not here.';
+    var noSkills = g.meta.coursesWithoutSkills;
+    if (noSkills === 1) {
+      line += ' 1 saved course lists no skills, so it is not here.';
+    } else if (noSkills) {
+      line += ' ' + noSkills + ' saved courses list no skills, so they are not here.';
     }
     return line;
   }
@@ -1095,10 +1186,10 @@
     if (state.loading) return Promise.resolve();
     state.loading = true;
     if (!quiet) setStatus('Reading the catalogue and the live postings\u2026');
-    return Promise.all([loadCatalogue(), loadJobs()]).then(function (res) {
-      var cat = res[0], jobs = res[1];
+    return Promise.all([loadCatalogue(), loadJobs(), loadOpportunities()]).then(function (res) {
+      var cat = res[0], jobs = res[1], opps = res[2];
       state.saves = readSaves();
-      state.graph = layout(buildGraph(state.saves, cat, jobs));
+      state.graph = layout(buildGraph(state.saves, cat, jobs, opps));
       state.focus = null;
       state.tip = null;
       state.built = true;
@@ -1109,8 +1200,8 @@
         : '';
       paint();
       setStatus(m.sample && !m.own
-        ? 'Nothing is saved in this browser yet, so this is a sample from the catalogue.'
-        : 'Drawn from ' + (m.savedCourses) + ' saved course' + (m.savedCourses === 1 ? '' : 's') + ' and ' + m.jobsShown + ' live posting' + (m.jobsShown === 1 ? '' : 's') + '.',
+        ? 'Nothing is saved yet, so this is a sample from the catalogue.'
+        : 'Drawn from ' + (m.savedCourses) + ' saved course' + (m.savedCourses === 1 ? '' : 's') + ' and ' + m.jobsShown + ' posting' + (m.jobsShown === 1 ? '' : 's') + '.',
         'Refresh from my saves', refresh);
     }).catch(function () {
       state.loading = false;
@@ -1118,18 +1209,28 @@
     });
   }
 
+  /* The button says "Refresh from my saves", so it asks the account first. It used to re-read
+     the browser mirror and nothing else, which meant a student whose saves lived on the account
+     pressed it and watched the same sample come back. */
   function refresh() {
     if (!state.built) return build();
+    var pulled = (window.HYT_CATALOG && typeof window.HYT_CATALOG.refreshFavorites === 'function')
+      ? Promise.resolve(window.HYT_CATALOG.refreshFavorites()).catch(function () { return null; })
+      : Promise.resolve(null);
+    return pulled.then(redraw);
+  }
+
+  function redraw() {
     var before = {};
     (state.graph ? state.graph.nodes : []).forEach(function (n) { before[n.id] = 1; });
     state.saves = readSaves();
     if (savedCount(state.saves) === 0 && state.graph.meta.sample) {
-      setStatus('Nothing is saved in this browser yet, so the sample stays up. Save a course or follow a provider and it joins the map.');
+      setStatus('Nothing is saved yet, so the sample stays up. Save a course, an internship or a job, or follow a provider, and it joins the map.');
       return;
     }
     state.loading = false;
     var had = state.graph;
-    state.graph = layout(buildGraph(state.saves, state.catalogue, state.jobs));
+    state.graph = layout(buildGraph(state.saves, state.catalogue, state.jobs, state.opps));
     state.focus = null;
     state.tip = null;
     var added = state.graph.nodes.filter(function (n) { return !before[n.id]; }).length;
