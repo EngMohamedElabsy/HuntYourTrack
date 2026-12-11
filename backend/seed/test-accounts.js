@@ -31,37 +31,47 @@ const env = require('../config/env');
    in the interface, and a second password to remember is a second way to get the demo wrong. */
 const TEST_PASSWORD = String(process.env.TEST_ACCOUNT_PASSWORD || 'HuntYourTrack2026!');
 
-const ROOT = 'root@huntyourtrack.local';
+const ROOT = 'youssef.kamal@example.com';
 const STUDENT = 'student@huntyourtrack.local';
 
-/* The one head administrator, four sub-admins under it, three students and three employers. The
-   sub-admins hold different scopes on purpose: a demo that shows four identical accounts shows
-   nothing about the permission model, and the delete rule is easier to see when the subs are not
-   interchangeable. */
+/* The one head administrator, three sub-admins under it, five students and four employers.
+ *
+ * THE ADDRESSES ARE @example.com ON PURPOSE, and it is the one thing about this list that is not
+ * cosmetic. The application does send mail: POST /auth/forgot-password hands a reset link to
+ * backend/lib/mail.js, which logs it in development and POSTs it to a real provider when
+ * MAIL_HTTP_URL and MAIL_HTTP_TOKEN are set. A seeded gmail.com address is therefore somebody's
+ * real mailbox the day that transport is configured, and a demo press of "forgot password" would
+ * send a stranger a reset link to an account they never made. example.com is reserved by RFC 2606
+ * and can never be anybody's inbox, so the addresses read like people (firstname.lastname) and
+ * cannot reach anyone. To use the product's own domain instead, change the six characters after
+ * the @ here and re-run the seeder.
+ *
+ * The sub-admins hold different scopes and none of them holds manage_users: the head hands out
+ * the supervision, and the server refuses a sub-admin provisioning an administrator, changing
+ * permissions, or promoting itself (backend/lib/admin-hierarchy.js and the guards in both route
+ * layers). */
 const TEST_ACCOUNTS = [
-  /* ONE head administrator: every permission the console offers, and the only account that may
-     provision another administrator, change one's permissions, or make one the head over the
-     others. It is the account that hands out the supervision. */
   { email: ROOT, full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
-  /* THREE sub-admins, each scoped to one part of the work and none of them holding manage_users.
-     That is the difference the hierarchy is for: a sub-admin runs the moderation queue, or answers
-     support, or looks after the catalogue - it cannot mint administrators, widen its own
-     permissions, or promote itself, and the server refuses all three (backend/lib/admin-hierarchy.js
-     and the guards in both route layers). */
-  { email: 'sub1@huntyourtrack.local', full_name: 'Mariam Adel', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
-  { email: 'sub2@huntyourtrack.local', full_name: 'Tarek Saleh', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
-  { email: 'sub3@huntyourtrack.local', full_name: 'Dina Farouk', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
-  /* THREE students, for the search work: names that read like people rather than fixtures, so one
-     can be signed in as and searched for by another. */
-  { email: 'student1@huntyourtrack.local', full_name: 'Salma Ibrahim', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
-  { email: 'student2@huntyourtrack.local', full_name: 'Yara Mostafa', role: 'student', faculty: 'engineering', department: 'Software Engineering', country: 'Egypt' },
-  { email: 'student3@huntyourtrack.local', full_name: 'Ziad Ashraf', role: 'student', faculty: 'computers-ai', department: 'Data Science', country: 'Egypt' },
+  { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
+  { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
+  { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
+  /* Five students, for the search work and for talking to each other: names that read like people
+     rather than fixtures, so one can be signed in as and looked up by another. */
+  { email: 'salma.ibrahim@example.com', full_name: 'Salma Ibrahim', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+  { email: 'yara.mostafa@example.com', full_name: 'Yara Mostafa', role: 'student', faculty: 'engineering', department: 'Software Engineering', country: 'Egypt' },
+  { email: 'ziad.ashraf@example.com', full_name: 'Ziad Ashraf', role: 'student', faculty: 'computers-ai', department: 'Data Science', country: 'Egypt' },
+  { email: 'nour.hassan@example.com', full_name: 'Nour Hassan', role: 'student', faculty: 'business', department: 'Business Analytics', country: 'Egypt' },
+  { email: 'omar.fathi@example.com', full_name: 'Omar Fathi', role: 'student', faculty: 'engineering', department: 'Mechatronics', country: 'Egypt' },
+  /* Four employers: the seats that publish postings and read applicants. */
+  { email: 'hana.fathy@example.com', full_name: 'Hana Fathy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+  { email: 'karim.shawky@example.com', full_name: 'Karim Shawky', role: 'employer', faculty: 'engineering', department: 'Hiring', country: 'Egypt' },
+  { email: 'rana.habib@example.com', full_name: 'Rana Habib', role: 'employer', faculty: 'business', department: 'People Operations', country: 'Egypt' },
+  { email: 'adel.mansour@example.com', full_name: 'Adel Mansour', role: 'employer', faculty: 'computers-ai', department: 'Recruiting', country: 'Egypt' },
 ];
 
-/* The three employer seats the first ask named are NOT in this list: the account set he described
-   is four administrators and three students, seven in total, and adding employers would make it
-   ten. The employer seat a demo already has (employer@huntyourtrack.local) still exists, and an
-   employer is one line in the list above if he wants three more. */
+/* Thirteen seats in total: one head administrator, three sub-admins, five students, four
+   employers. The demo seats the ordinary seed creates (student@, employer@, provider@) are
+   separate and stay as they are. */
 
 
 /** The username an address gets, by the same rule lib/accounts.js applies to a registration. */
@@ -157,12 +167,13 @@ function credentialsTable({ password = TEST_PASSWORD } = {}) {
 
 function credentialsText({ password = TEST_PASSWORD } = {}) {
   const rows = credentialsTable({ password });
-  const width = Math.max(...rows.map((r) => r.email.length));
-  return [
-    'email'.padEnd(width) + '  username' + ' '.repeat(4) + 'role      password                reports to',
-    '-'.repeat(width + 78),
-    ...rows.map((r) => `${r.email.padEnd(width)}  ${r.username.padEnd(12)}${r.role.padEnd(10)}${r.password.padEnd(24)}${r.reportsTo}`),
-  ].join('\n');
+  const w = (key) => Math.max(key.length, ...rows.map((r) => String(r[key]).length));
+  const emailW = w('email'), userW = w('username'), roleW = w('role');
+  const head = ['email'.padEnd(emailW), 'username'.padEnd(userW), 'role'.padEnd(roleW), 'password'.padEnd(24), 'reports to'].join('  ');
+  const line = '-'.repeat(head.length);
+  return [head, line]
+    .concat(rows.map((r) => [r.email.padEnd(emailW), r.username.padEnd(userW), r.role.padEnd(roleW), r.password.padEnd(24), r.reportsTo].join('  ')))
+    .join('\n');
 }
 
 module.exports = {
