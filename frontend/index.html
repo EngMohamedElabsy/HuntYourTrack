@@ -429,6 +429,10 @@
         <button type="button" class="hyt-gx-crumb" data-gx-home>Whole map</button>
       </div>
       <div class="hyt-gx-stats" data-gx-stats></div>
+      <!-- What the four counts above are worth: the day the catalogue rows were counted, and the
+           one figure in the row that no file dates. Written by js/galaxy.js from the same read that
+           fills the strip, so the figures and their date appear together or not at all. -->
+      <p class="hyt-gx-counted" data-gx-counted hidden></p>
     </div>
     <div class="hyt-gx-tools">
       <span class="hyt-gx-lod" data-gx-lod>Disciplines</span>
@@ -466,11 +470,16 @@
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
                 <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
-                <!-- The same sentence the courses page carries, where the cards are. Kept out of the
-                     counted sentence above so the figure stays the first thing read, and small and
-                     muted like the courses page's note rather than a sixth line of the subtitle. -->
+                <!-- The same sentence the courses page carries, where the cards are, including the
+                     day the snapshot is: the courses page dates it from counts.json, and this note
+                     said "a snapshot" and left the day out, which left the figure above it a claim
+                     with no expiry. Kept out of the counted sentence above so the figure stays the
+                     first thing read, and small and muted like the courses page's note rather than a
+                     sixth line of the subtitle. The day is filled by the counts pass below; until
+                     then, and if counts.json never arrives, the note says the day is unrecorded
+                     rather than leaving a gap where a date belongs. -->
                 <p id="home-courses-snapshot-note" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.55rem auto 0; line-height: 1.5;">
-                    The catalog is a snapshot: a card says the collector found that course on the provider's site, not that it is still open for enrollment.
+                    The catalog is a snapshot <span data-catalogue-date>as of an unrecorded day</span>: a card says the collector found that course on the provider's site, not that it is still open for enrollment.
                 </p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
@@ -2093,6 +2102,13 @@
                     + (arabicTxt ? ' · Arabic list last checked ' + arabicTxt : '')
                     + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
                     + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
+            });
+            /* The snapshot note under the courses heading is the courses page's sentence, and that
+               page dates it; this one said "a snapshot" and left the day out, so the figure over it
+               could not say when it was counted. The same field, read at render time: a date typed
+               into the note would go stale exactly like a number typed into a test. */
+            document.querySelectorAll('[data-catalogue-date]').forEach(function (el) {
+                el.textContent = genTxt ? 'as of ' + genTxt : 'as of an unrecorded day';
             });
             setCount('marks', logos);
             setCount('provmap', mapped);
