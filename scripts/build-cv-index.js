@@ -41,9 +41,18 @@ function indexDocument(catalogue, analyse) {
     keys.add(match.canonicalSkill(key));
   }
   const keep = new Set();
+  /* A refusal is part of the answer. When the full catalogue has a course that names a
+   * skill but is not about it - the .NET deployment course that mentions GitHub Actions -
+   * the server's gap says so in words: "the closest mentions it, but its title is ...".
+   * That course is pruned here, because it can never be offered, so without this the same
+   * gap on the static build fell back to "no course lists this skill or describes it",
+   * which is not true of the catalogue. So the refusals ship with the index: one short
+   * entry per skill the finder declined, and the browser reads them back. */
+  const refusals = {};
   for (const key of keys) {
     const hit = finder.find(key);
     if (hit && hit.course) keep.add(hit.course);
+    else if (hit && hit.refused) refusals[key] = { refused: hit.refused, why: hit.why || null };
   }
   const courses = catalogue.courses.filter((course) => keep.has(course));
   const slimCourse = (c) => ({
@@ -82,6 +91,7 @@ function indexDocument(catalogue, analyse) {
     },
     courses: courses.map(slimCourse),
     postings: postings.map(slimPosting),
+    refusals,
   };
 }
 
