@@ -1,0 +1,109 @@
+'use strict';
+/**
+ * The browser copy of the CV check has to answer exactly what the server answers.
+ *
+ * Two things can go wrong quietly and neither would fail a page check:
+ *   1. the shipped index falls behind the catalogue, so the static page answers from
+ *      last week's rows;
+ *   2. the bundled engine falls behind backend/cv, so the two surfaces disagree.
+ *
+ * Both are checked here by rebuilding them and by running the bundle in a sandbox
+ * against the same CV the server runs, then comparing the two answers field by field.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+process.env.DATABASE_MODE = 'lite';
+
+const { build, INDEX_FILE, ENGINE_FILE } = require('../scripts/build-cv-index');
+const { loadCatalogue } = require('../backend/cv/source');
+const analyse = require('../backend/cv/analyse');
+const { SAMPLE_TEXT } = require('../backend/cv/sample');
+
+const read = (file) => fs.readFileSync(file, 'utf8');
+
+/* The engine as the browser loads it: one script, one global. */
+function loadEngine() {
+  const sandbox = { window: {}, console };
+  vm.createContext(sandbox);
+  vm.runInContext(read(ENGINE_FILE), sandbox, { filename: 'cv-engine.js' });
+  assert.ok(sandbox.window.CVEngine, 'cv-engine.js did not define window.CVEngine');
+  return sandbox.window.CVEngine;
+}
+
+test('the shipped index matches a fresh build of the catalogue', async () => {
+  const fresh = await build();
+  assert.strictEqual(
+    read(INDEX_FILE),
+    fresh.index,
+    'frontend/data/cv-index.json is stale: run node scripts/build-cv-index.js',
+  );
+});
+
+test('the bundled engine matches backend/cv/match.js and analyse.js', async () => {
+  const fresh = await build();
+  assert.strictEqual(
+    read(ENGINE_FILE),
+    fresh.engine,
+    'frontend/js/cv-engine.js is stale: run node scripts/build-cv-index.js',
+  );
+});
+
+test('the browser engine answers exactly what the server answers', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+
+  // The static page: the shipped index, built in the browser. The result is passed through
+  // JSON because the sandbox has its own Array and Object prototypes, which deepStrictEqual
+  // would otherwise compare against the server's.
+  const browser = JSON.parse(JSON.stringify(engine.analyse.run({
+    text: SAMPLE_TEXT,
+    file: { name: 'sample.txt', kind: 'txt' },
+    index: engine.analyse.buildIndex(index),
+    mode: 'browser',
+    readMs: 0,
+    indexMs: 0,
+    startedAt: Date.now(),
+  })));
+
+  // The server: the whole catalogue, read from the same source the route reads.
+  const catalogue = await loadCatalogue('lite');
+  const server = analyse.run({
+    text: SAMPLE_TEXT,
+    file: { name: 'sample.txt', kind: 'txt' },
+    index: analyse.buildIndex(catalogue),
+    mode: 'lite',
+    readMs: 0,
+    indexMs: 0,
+    startedAt: Date.now(),
+  });
+
+  assert.deepStrictEqual(browser.skills, server.skills, 'the two surfaces found different skills');
+  assert.deepStrictEqual(
+    browser.matches.map((m) => [m.id, m.matchScore, m.reason, m.missingSkills]),
+    server.matches.map((m) => [m.id, m.matchScore, m.reason, m.missingSkills]),
+    'the two surfaces ranked or explained the postings differently',
+  );
+  assert.deepStrictEqual(
+    browser.gaps.map((g) => [g.skill, g.course ? g.course.id : null, g.courseMatch]),
+    server.gaps.map((g) => [g.skill, g.course ? g.course.id : null, g.courseMatch]),
+    'the two surfaces offered different courses for the gaps',
+  );
+  assert.deepStrictEqual(browser.catalogue, server.catalogue, 'the two surfaces report different catalogue totals');
+  assert.strictEqual(browser.postingsWithSkills, server.postingsWithSkills);
+  assert.strictEqual(browser.postingsWithoutSkills, server.postingsWithoutSkills);
+});
+
+test('the shipped index says how much of the catalogue it holds', async () => {
+  const index = JSON.parse(read(INDEX_FILE));
+  assert.ok(index.totals.courses > index.courses.length, 'the totals must describe the whole catalogue, not the shipped subset');
+  assert.ok(index.courses.length > 0, 'the index shipped no courses, so no gap could ever get one');
+  assert.ok(index.postings.length > 0, 'the index shipped no postings, so nothing could be matched');
+  assert.ok(
+    index.courses.length < index.totals.courses / 2,
+    'the index kept most of the catalogue, so the prune is not doing its job',
+  );
+});
