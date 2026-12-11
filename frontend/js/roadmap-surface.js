@@ -47,8 +47,26 @@
             </div>
             <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
             <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-help-btn" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg></button>
-            <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. Press C to start a connection and C again on another box to finish it; Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
+            <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. To join two boxes: use the Join row above the canvas, drag a box's dot onto another box, or press C on one box and C again on the other. Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
             <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
+        </section>
+
+        <!-- Joining two boxes is a control, not a gesture. The dot on a box and the C key still
+             draw an arrow, but a person who has never found either can read this row and use it:
+             pick the box it starts at, the box it points at, and what the line means. -->
+        <section class="hyt-join-bar" aria-label="Join two boxes">
+            <span class="hyt-rm-templates-label">Join</span>
+            <label class="hyt-join-field"><span>From</span>
+                <select id="hyt-join-from" aria-label="The box the arrow starts at"></select>
+            </label>
+            <label class="hyt-join-field"><span>To</span>
+                <select id="hyt-join-to" aria-label="The box the arrow points at"></select>
+            </label>
+            <label class="hyt-join-field"><span>Means</span>
+                <select id="hyt-join-kind" aria-label="What the arrow says about the two boxes"></select>
+            </label>
+            <button type="button" id="hyt-join-add" class="btn btn-primary btn-sm">Add arrow</button>
+            <p id="hyt-join-why" class="hyt-join-why" role="status"></p>
         </section>
 
         <details class="hyt-own-bar" aria-label="Your own boxes">
@@ -66,6 +84,9 @@
 
         <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
         <p id="hyt-rm-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+        <!-- A box whose course left the catalogue is not drawn, and the plan keeps it: this line
+             says how many and offers to remove them, instead of the plan losing them in silence. -->
+        <p id="hyt-rm-orphans" class="hyt-rm-orphans" role="status" hidden></p>
 
         </div>
 

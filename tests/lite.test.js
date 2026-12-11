@@ -570,3 +570,56 @@ test('the administrator lite creates uses the supplied password, not the demo on
   const student = state.users.find((u) => u.email === 'student@huntyourtrack.local');
   assert.equal(bcrypt.compareSync('HuntYourTrack2026!', student.password_hash), true, 'the student demo account keeps the demo password');
 });
+
+/* A posting saved in the browser is saved against the account.
+ *
+ * This is the one flow the two sides had to agree on, and they did not: the browser named a
+ * posting `job-<slug of its url>`, the store keys its rows by the apply url, so every
+ * `POST /saves` for a job was answered "Job not found" and the save stayed in the browser that
+ * made it. The id below is built by the browser's own rule, and the row that comes back has to
+ * name the same posting with the same string.
+ */
+test('a posting saved under the browser id comes back from the account by that id', async () => {
+  const { jobExternalId } = require('../frontend/js/job-identity.js');
+  const posting = (readData('jobs-live.json').jobs || []).find((j) => j.apply_url && (j.skills || []).length);
+  assert.ok(posting, 'the shipped file has no posting with an apply url and skills');
+
+  // exactly what the browser sends: js/job-identity.js, the same function the server re-exports
+  const browserId = jobExternalId(posting);
+  assert.equal(browserId, posting.apply_url.slice(0, 140));
+
+  const login = await json('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'student@huntyourtrack.local', password: 'HuntYourTrack2026!' }),
+  });
+  assert.equal(login.status, 200);
+  const auth = { 'Content-Type': 'application/json', Authorization: `Bearer ${login.body.token}` };
+
+  const saved = await json('/api/v1/saves', {
+    method: 'POST',
+    headers: auth,
+    body: JSON.stringify({ itemType: 'job', id: browserId }),
+  });
+  assert.equal(saved.status, 201, 'the account must accept the id the browser builds');
+
+  const saves = await json('/api/v1/saves', { headers: auth });
+  const row = (saves.body.saved || []).find((s) => s.item_type === 'job');
+  assert.ok(row, 'the posting save is in the account');
+  assert.equal(row.job_external, browserId, 'the row names the posting by the id the browser sent');
+  /* The titles are the join full mode reads out of its tables. Lite mode has the same rows in
+     memory, so it answers with the same fields: a saved row on the dashboard's saved grid reads
+     the same on both data layers instead of going blank on one of them. */
+  assert.equal(row.job_title, posting.title, 'the row carries the posting title, like the full-mode join');
+  assert.equal(row.job_company, posting.company || row.job_company, 'and the employer');
+
+  // the old browser format is still refused, which is what a page that kept its own rule would send
+  const refused = await json('/api/v1/saves', {
+    method: 'POST',
+    headers: auth,
+    body: JSON.stringify({ itemType: 'job', id: 'job-' + String(posting.apply_url).replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 60) }),
+  });
+  assert.equal(refused.status, 404, 'a display slug is not a posting id');
+
+  await json(`/api/v1/saves/${row.id}`, { method: 'DELETE', headers: auth });
+});
