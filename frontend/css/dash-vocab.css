@@ -1,0 +1,488 @@
+/* HuntYourTrack chart vocabulary — the styles for frontend/js/dash-vocab.js.
+ *
+ * Loaded by the admin console only. The categorical ramp (--v1..--v6) and the sequential ramp
+ * (--vh1..--vh5) are the design system's --viz-1..--viz-6 and --viz-seq-1..--viz-seq-5
+ * from css/system.css, aliased here once: every panel in the vocabulary is coloured from the
+ * same six hues in both themes instead of each panel picking its own, and no palette is
+ * defined in the file that paints with it.
+ *
+ * Text is HTML everywhere: a label never scales with its plot, so a 375px phone reads the same
+ * axis as a 1440px desktop.
+ */
+
+/* ── the ramps ─────────────────────────────────────────────────────────────── */
+/* Aliases only. The colours are system.css's chart ramps; the dark set is the
+   design system's, so nothing here needs a dark override. */
+.hyt-vocab {
+  --v1: var(--viz-1);
+  --v2: var(--viz-2);
+  --v3: var(--viz-3);
+  --v4: var(--viz-4);
+  --v5: var(--viz-5);
+  --v6: var(--viz-6);
+  --vh1: var(--viz-seq-1);
+  --vh2: var(--viz-seq-2);
+  --vh3: var(--viz-seq-3);
+  --vh4: var(--viz-seq-4);
+  --vh5: var(--viz-seq-5);
+  --v-ink: var(--color-foreground);
+  --v-muted: var(--color-muted-foreground);
+  --v-line: var(--color-border);
+  --v-surface: var(--color-card);
+  --v-track: var(--viz-track);
+}
+
+/* The dark ramp is pastel where the light one is saturated, so block text is ink there and
+   white here; the ink is a token for the same reason the ramps are. */
+html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
+
+/* ── the panel grid ────────────────────────────────────────────────────────── */
+.hyt-vgrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-3, 1rem);
+  align-items: start;
+}
+
+.hyt-vcard {
+  grid-column: span 4;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 16px);
+  background: var(--color-card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-foreground) 6%, transparent),
+    0 12px 24px -20px color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+.hyt-vcard.is-span-3 { grid-column: span 3; }
+.hyt-vcard.is-span-4 { grid-column: span 4; }
+.hyt-vcard.is-span-5 { grid-column: span 5; }
+.hyt-vcard.is-span-6 { grid-column: span 6; }
+.hyt-vcard.is-span-7 { grid-column: span 7; }
+.hyt-vcard.is-span-8 { grid-column: span 8; }
+.hyt-vcard.is-span-9 { grid-column: span 9; }
+.hyt-vcard.is-span-12 { grid-column: span 12; }
+
+.hyt-vhead h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--v-ink);
+}
+.hyt-vhead p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--v-muted);
+}
+.hyt-vbody { margin-top: 0.85rem; min-width: 0; flex: 1 1 auto; }
+.hyt-vsrc {
+  margin: 0.8rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.71rem;
+  line-height: 1.4;
+  color: var(--v-muted);
+}
+.hyt-vsrc b { color: var(--v-ink); opacity: 0.75; font-weight: 700; }
+.hyt-vempty { margin: 0; font-size: 0.84rem; color: var(--v-muted); }
+.hyt-vfoot { margin: 0.55rem 0 0; font-size: 0.72rem; color: var(--v-muted); }
+.hyt-vaxname { margin: 0.35rem 0 0; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--v-muted); }
+.hyt-vunit { font-size: 0.68rem; color: var(--v-muted); }
+
+/* ── legend ───────────────────────────────────────────────────────────────── */
+.hyt-vlegend {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.3rem 0.9rem;
+  font-size: 0.78rem;
+}
+.hyt-vlegend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 0.45rem; min-width: 0; }
+.hyt-vlegend i { width: 10px; height: 10px; border-radius: var(--radius-2xs); background: var(--c); }
+.hyt-vlegend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--v-ink); }
+.hyt-vlegend b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--v-ink); }
+.hyt-vlegend em { font-style: normal; font-weight: 600; color: var(--v-muted); }
+
+/* ── axes frame ───────────────────────────────────────────────────────────── */
+.hyt-vframe {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: stretch;
+}
+.hyt-vframe.is-pareto { grid-template-columns: auto minmax(0, 1fr) auto; }
+.hyt-vyaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--hyt-vh, 150px);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--v-muted);
+  text-align: right;
+  line-height: 1;
+}
+.hyt-vyaxis.is-right { text-align: left; }
+.hyt-vplot {
+  position: relative;
+  height: var(--hyt-vh, 150px);
+  min-width: 0;
+  border-left: 1px solid var(--v-line);
+  border-bottom: 1px solid var(--v-line);
+}
+.hyt-vgridlines { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.hyt-vgridlines i { display: block; border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }
+.hyt-vxaxis {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin: 0.3rem 0 0 calc(2.1rem + 0.45rem);
+  font-size: 0.66rem;
+  color: var(--v-muted);
+  line-height: 1.2;
+}
+.hyt-vxaxis span { flex: 1 1 0; text-align: center; min-width: 0; hyphens: none; word-break: normal; overflow-wrap: anywhere; line-height: 1.15; }
+.hyt-vxaxis span:first-child { text-align: left; }
+.hyt-vxaxis span:last-child { text-align: right; }
+.hyt-vframe.is-pareto + .hyt-vxaxis { margin-right: 2.1rem; }
+
+/* ── line, area, dots ─────────────────────────────────────────────────────── */
+.hyt-vline, .hyt-varea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hyt-vline.is-overlay { pointer-events: none; }
+.hyt-vdots { position: absolute; inset: 0; }
+.hyt-vdots i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: var(--radius-circle);
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px var(--color-card);
+}
+
+/* ── columns ──────────────────────────────────────────────────────────────── */
+.hyt-vgroups { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; }
+.hyt-vgroup {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+.hyt-vgroup > i {
+  flex: 1 1 0;
+  max-width: 30px;
+  min-width: 2px;
+  height: var(--h, 0%);
+  border-radius: var(--radius-2xs) var(--radius-2xs) 0 0;
+  background: var(--c);
+}
+.hyt-vgroup.is-stacked {
+  height: var(--h, 0%);
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0;
+  align-items: stretch;
+}
+.hyt-vgroup.is-stacked > i { flex: 0 0 auto; width: 100%; border-radius: 0; }
+.hyt-vgroup.is-stacked > i:first-child { border-radius: var(--radius-2xs) var(--radius-2xs) 0 0; }
+
+/* ── horizontal bars with the value at the end of the bar ─────────────────── */
+.hyt-vhbars { display: flex; flex-direction: column; gap: 0.45rem; }
+.hyt-vhbar { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 0.6rem; align-items: center; font-size: 0.8rem; }
+.hyt-vhbar-name { color: var(--v-ink); font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
+.hyt-vhbar-track {
+  position: relative;
+  height: 16px;
+  border-radius: var(--radius-xs);
+  background: var(--v-track);
+  display: flex;
+  align-items: center;
+}
+.hyt-vhbar-track > i {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: var(--radius-xs);
+  background: var(--c);
+  min-width: 2px;
+}
+.hyt-vhbar-track > em {
+  margin-left: 0.4rem;
+  font-style: normal;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--v-ink);
+  white-space: nowrap;
+}
+
+/* ── treemap ──────────────────────────────────────────────────────────────── */
+.hyt-vtreemap {
+  position: relative;
+  height: 220px;
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+  background: var(--v-track);
+}
+.hyt-vtile {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: 0.4rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  color: var(--viz-block-ink);
+  background: var(--c);
+  box-shadow: inset 0 0 0 1.5px var(--color-card);
+  overflow: hidden;
+}
+.hyt-vtile b { font-size: 0.74rem; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-vtile span { font-size: 0.72rem; font-variant-numeric: tabular-nums; opacity: 0.92; }
+.hyt-vtile.is-tight { padding: 0.25rem 0.3rem; }
+/* A tight block has room for two short lines but not for one long one: "Business & Marketing"
+   fits as "Business &" over "Marketing" and does not fit as "Business & Market…". */
+.hyt-vtile.is-tight b { font-size: 0.62rem; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+@media (max-width: 560px) {
+  /* On a phone the blocks are half the width they are on a desk, so a two-word faculty name
+     wraps instead of ending in an ellipsis. */
+  .hyt-vtile b { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+}
+
+/* ── donut ────────────────────────────────────────────────────────────────── */
+.hyt-vdonut { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.hyt-vring { position: relative; width: 132px; height: 132px; flex: 0 0 auto; }
+.hyt-vring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.hyt-vring-bg { fill: none; stroke: var(--v-track); stroke-width: 12; }
+.hyt-varc { fill: none; stroke-width: 12; stroke-linecap: butt; }
+.hyt-vring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hyt-vring-mid b { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--v-ink); }
+.hyt-vring-mid span { font-size: 0.66rem; color: var(--v-muted); }
+
+/* ── one 100% stack ───────────────────────────────────────────────────────── */
+.hyt-vstack { display: flex; height: 18px; border-radius: var(--radius-sm); overflow: hidden; background: var(--v-track); }
+.hyt-vstack i { display: block; width: var(--w); background: var(--c); }
+
+/* ── progress rows ────────────────────────────────────────────────────────── */
+.hyt-vprog { display: flex; flex-direction: column; gap: 0.6rem; }
+.hyt-vprog-row { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.6rem; font-size: 0.78rem; }
+.hyt-vprog-name { color: var(--v-ink); font-weight: 600; text-transform: capitalize; }
+.hyt-vprog-track { height: 10px; border-radius: var(--radius-sm); background: var(--v-track); overflow: hidden; }
+.hyt-vprog-track > i { display: block; height: 100%; width: var(--w); background: var(--c); border-radius: var(--radius-sm); }
+.hyt-vprog-row > b { font-variant-numeric: tabular-nums; color: var(--v-ink); }
+.hyt-vprog-row > em { grid-column: 1 / -1; font-style: normal; font-size: 0.68rem; color: var(--v-muted); margin-top: -0.25rem; }
+
+/* ── funnel ───────────────────────────────────────────────────────────────── */
+.hyt-vfunnel { display: flex; flex-direction: column; gap: 0.5rem; }
+.hyt-vfunnel-row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 0.5rem 0.6rem; align-items: center; font-size: 0.78rem; }
+.hyt-vfunnel-name { color: var(--v-ink); font-weight: 600; line-height: 1.15; }
+.hyt-vfunnel-track { position: relative; height: 26px; display: flex; align-items: center; gap: 0.45rem; }
+.hyt-vfunnel-track > i { display: block; height: 100%; width: var(--w); background: var(--c); border-radius: var(--radius-xs); min-width: 4px; }
+.hyt-vfunnel-track > b { font-variant-numeric: tabular-nums; color: var(--v-ink); font-size: 0.78rem; }
+.hyt-vfunnel-row > em { grid-column: 2; font-style: normal; font-size: 0.68rem; color: var(--v-muted); margin-top: -0.3rem; }
+
+/* ── gauge ────────────────────────────────────────────────────────────────── */
+.hyt-vgauge { position: relative; width: 100%; max-width: 210px; margin: 0 auto; aspect-ratio: 1 / 1; }
+.hyt-vgauge svg { width: 100%; height: 100%; display: block; }
+.hyt-vgauge-bg { fill: none; stroke: var(--v-track); stroke-width: 12; stroke-linecap: round; }
+.hyt-vgauge-fill { fill: none; stroke-width: 12; stroke-linecap: round; }
+.hyt-vgauge-ticks line { stroke: var(--v-line); stroke-width: 1.5; }
+.hyt-vgauge-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hyt-vgauge-mid b { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--v-ink); }
+.hyt-vgauge-mid span { font-size: 0.64rem; color: var(--v-muted); max-width: 5.6rem; line-height: 1.2; }
+
+/* ── radar ────────────────────────────────────────────────────────────────── */
+.hyt-vradar { display: flex; justify-content: center; }
+.hyt-vradar-box { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1 / 1; }
+.hyt-vradar-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hyt-vradar-ring { fill: none; stroke: var(--v-line); stroke-width: 0.7; }
+.hyt-vradar-spoke { stroke: var(--v-line); stroke-width: 0.7; }
+.hyt-vradar-labels { position: absolute; inset: 0; }
+.hyt-vradar-labels span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  font-size: 0.64rem;
+  line-height: 1.1;
+  color: var(--v-muted);
+  text-align: center;
+  white-space: normal;
+  width: 5.6rem;
+  overflow-wrap: break-word;
+}
+
+/* ── scatter ──────────────────────────────────────────────────────────────── */
+.hyt-vscatter { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.45rem; align-items: stretch; }
+.hyt-vscatter { --hyt-vh: 200px; }
+.hyt-vscatter .hyt-vplot { height: var(--hyt-vh); }
+.hyt-vscatter .hyt-vdots i { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--v1); opacity: 0.85; }
+.hyt-vscatter .hyt-vxaxis { margin-left: 2.1rem; }
+
+/* ── heat grid ────────────────────────────────────────────────────────────── */
+.hyt-vheat {
+  display: grid;
+  grid-template-columns: 2.9rem repeat(var(--cols), minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  font-size: 0.68rem;
+}
+.hyt-vheat em { font-style: normal; text-align: center; color: var(--v-muted); font-size: 0.64rem; }
+.hyt-vheat-row { color: var(--v-muted); text-align: right; padding-right: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hyt-vheat-cell {
+  display: block;
+  height: 20px;
+  border-radius: var(--radius-2xs);
+  border: 1px solid color-mix(in srgb, var(--vh5) 12%, transparent);
+  background: color-mix(in srgb, var(--vh5) var(--t), var(--vh1));
+}
+.hyt-vheat-scale { display: flex; align-items: center; gap: 4px; margin-top: 0.5rem; font-size: 0.66rem; color: var(--v-muted); }
+.hyt-vheat-scale i { width: 16px; height: 10px; border-radius: var(--radius-2xs); }
+.hyt-vheat-scale i:nth-of-type(1) { background: var(--vh1); }
+.hyt-vheat-scale i:nth-of-type(2) { background: var(--vh2); }
+.hyt-vheat-scale i:nth-of-type(3) { background: var(--vh3); }
+.hyt-vheat-scale i:nth-of-type(4) { background: var(--vh4); }
+.hyt-vheat-scale i:nth-of-type(5) { background: var(--vh5); }
+
+/* ── sparkline in a KPI card ──────────────────────────────────────────────── */
+.hyt-vspark { display: block; width: 100%; height: 100%; }
+.hyt-vspark svg { width: 100%; height: 100%; display: block; }
+
+/* ── the eight KPI cards ──────────────────────────────────────────────────── */
+/* These are cards, not cells in one band. aae6b109 turned them into a divided table on the
+   argument that "a console reads as a row of instruments, not as eight cards"; the owner looked
+   at the result on 2026-12-11 and asked for the eight cards back. The cards win. A later lane
+   that wants them flat again has to argue with his words, not with that comment. */
+.hyt-kpi8 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* cards in one row share that row's height, so a two-line basis cannot make one card taller
+     than its neighbours (the band this replaced had exactly that defect); rows size to content */
+  grid-auto-rows: auto;
+  gap: var(--space-3, 1rem);
+  margin: 0;
+}
+.hyt-kpi8-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 16px);
+  background: var(--color-card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-foreground) 6%, transparent),
+    0 10px 22px -20px color-mix(in srgb, var(--color-foreground) 50%, transparent);
+  overflow: hidden;
+  min-width: 0;
+}
+.hyt-kpi8-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--kpi-accent, var(--v1));
+}
+.hyt-kpi8-top { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.hyt-kpi8-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--kpi-accent, var(--v1)) 14%, var(--color-card));
+  color: var(--kpi-accent, var(--v1));
+}
+.hyt-kpi8-icon svg { width: 22px; height: 22px; display: block; }
+.hyt-kpi8-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-muted-foreground);
+  letter-spacing: 0.01em;
+}
+.hyt-kpi8-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+  margin-top: 0.1rem;
+}
+.hyt-kpi8-value small { font-size: 0.85rem; font-weight: 700; color: var(--color-muted-foreground); margin-left: 0.2rem; }
+.hyt-kpi8-basis { font-size: 0.71rem; line-height: 1.35; color: var(--color-muted-foreground); }
+.hyt-kpi8-spark { margin-left: auto; width: 74px; height: 26px; flex: 0 0 auto; }
+.hyt-kpi8-card.is-loading .hyt-kpi8-value { color: transparent; background: var(--v-track); border-radius: var(--radius-sm); width: 60%; }
+
+/* ── widths ───────────────────────────────────────────────────────────────── */
+@media (min-width: 1700px) {
+  .hyt-kpi8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .hyt-kpi8-card { padding: 0.9rem 0.95rem 0.85rem; }
+  .hyt-kpi8-value { font-size: 1.45rem; }
+}
+@media (max-width: 1180px) {
+  .hyt-kpi8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hyt-vcard, .hyt-vcard.is-span-3, .hyt-vcard.is-span-4, .hyt-vcard.is-span-5 { grid-column: span 6; }
+  .hyt-vcard.is-span-6, .hyt-vcard.is-span-7, .hyt-vcard.is-span-8, .hyt-vcard.is-span-9 { grid-column: span 12; }
+}
+@media (max-width: 860px) {
+  .hyt-vcard, .hyt-vcard.is-span-3, .hyt-vcard.is-span-4, .hyt-vcard.is-span-5,
+  .hyt-vcard.is-span-6, .hyt-vcard.is-span-7, .hyt-vcard.is-span-8, .hyt-vcard.is-span-9 { grid-column: span 12; }
+  .hyt-vtreemap { height: 200px; }
+}
+@media (max-width: 560px) {
+  .hyt-kpi8 { grid-template-columns: minmax(0, 1fr); }
+  .hyt-vhbar { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); font-size: 0.76rem; }
+  .hyt-vprog-row { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr) auto; }
+  .hyt-vheat { grid-template-columns: 2.4rem repeat(var(--cols), minmax(0, 1fr)); gap: 2px; }
+  .hyt-vheat-cell { height: 16px; }
+  .hyt-vlegend { grid-template-columns: minmax(0, 1fr); }
+  /* A twelve-column axis at 375px has about 18px a column, where "May" wraps into "Ma" and "y".
+     The labels turn instead of wrapping: rotated from their column's left edge they never break a
+     word and never sit on top of each other. */
+  .hyt-vxaxis { height: 2.9rem; align-items: flex-start; font-size: 0.62rem; }
+  .hyt-vxaxis span {
+    transform: rotate(52deg);
+    transform-origin: left top;
+    text-align: left;
+    white-space: nowrap;
+    overflow: visible;
+    padding-top: 0.3rem;
+  }
+  /* The last label turns in the same direction as the rest, into padding the axis keeps for it.
+     Flipping it back over the column to its left made the seventh and eighth names land on
+     each other on the eight-country axis. */
+  .hyt-vxaxis[data-many] { padding-right: 2.4rem; }
+  .hyt-vxaxis[data-many] span:last-child { transform: rotate(52deg); }
+  /* Six labels or fewer fit flat: four group names tilted into each other read worse than
+     four short names on one line, and a five-tick scatter axis has room to stand up. */
+  .hyt-vxaxis:not([data-many]) span,
+  .hyt-vxaxis:not([data-many]) span:last-child { transform: none; text-align: center; padding-top: 0.1rem; }
+  .hyt-vxaxis:not([data-many]) { height: auto; }
+  .hyt-vfunnel-row { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); }
+  .hyt-vradar-labels span { font-size: 0.58rem; max-width: 4.6rem; }
+}
+
+/* A reader who asked for less motion gets none of the growth, and every shape at its real size. */
+@media (prefers-reduced-motion: reduce) {
+  .hyt-vhbar-track > i, .hyt-vprog-track > i { transition: none; }
+}
