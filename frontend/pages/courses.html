@@ -487,6 +487,17 @@
             // function scope, not the count line's block: the empty-state copy below formats
             // numbers too, and when the mirror is partial it threw ReferenceError instead
             const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            /* A count followed by its noun: "1 catalogue course" is a sentence and "1 catalogue
+               courses" is a tell that nobody read the line. */
+            const countOf = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
+            /* A range that covers one row is one number, not two: "Showing 1-1 of 1 record" reads
+               like a mistake even when it is arithmetically right. */
+            const rangeText = (total, start, shown) => {
+                if (!total) return '0';
+                const first = start + 1;
+                const last = Math.min(start + shown, total);
+                return first === last ? fmtN(first) : `${fmtN(first)}-${fmtN(last)}`;
+            };
 
             const total = filteredCourses.length;
             const totalPages = Math.max(1, Math.ceil(total / COURSES_PAGE_SIZE));
@@ -522,9 +533,9 @@
                     // that total is, and it names the catalogue's figure as a thing these rows are
                     // NOT counted in - so 1,757 can never be read as 1,757 more English courses.
                     const editionProviders = new Set(pool.map(c => c.provider).filter(Boolean)).size;
-                    countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} Arabic-language courses`
-                        + ` \u00b7 ${fmtN(total)} courses published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalogue and not counted in`
-                        + (catTotal ? ` the ${fmtN(catTotal)} catalogue courses` : ' the catalogue');
+                    countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
+                        + ` \u00b7 ${countOf(total, 'course', 'courses')} published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalogue and not counted in`
+                        + (catTotal ? ` the ${countOf(catTotal, 'catalogue course', 'catalogue courses')}` : ' the catalogue');
                 } else {
                     // The parts describe the rows the total counts. They used to be counted over the
                     // whole pool while `total` was the filtered set, so a filtered line read
@@ -535,11 +546,11 @@
                     const shownHand = filteredCourses.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                     const shownLocal = filteredCourses.filter(c => c && c.compact === true).length;
                     const shownBase = filteredCourses.length - shownHand - shownLocal;
-                    const recordParts = [`${fmtN(unfiltered ? catalogueTotal : shownBase)} catalogue courses`];
-                    if (shownLocal) recordParts.push(`${fmtN(shownLocal)} Arabic-language courses`);
-                    if (shownHand) recordParts.push(`${fmtN(shownHand)} added by admin`);
+                    const recordParts = [countOf(unfiltered ? catalogueTotal : shownBase, 'catalogue course', 'catalogue courses')];
+                    if (shownLocal) recordParts.push(countOf(shownLocal, 'Arabic-language course', 'Arabic-language courses'));
+                    if (shownHand) recordParts.push(countOf(shownHand, 'added by admin', 'added by admin'));
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
-                    countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}${recordPartsLine}`;
+                    countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`;
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && editionView) {
