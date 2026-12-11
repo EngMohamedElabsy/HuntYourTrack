@@ -91,6 +91,18 @@ async function launchBrowser() {
   }
 }
 
+/* Elements this page only draws at run time, so no pass over the served page can ever see them.
+   The account area is a Sign In link until someone is signed in: the chip, its menu and the pins
+   beside it are built after that, from a stored session. A rule for an element that is not in the
+   page is dropped by the match below, so every one of the account area's rules was cut - which is
+   why this page, the one page that may not link a stylesheet, drew its chip as bare text as soon
+   as the chip rendered at all. These are kept by selector instead of by match. */
+const RUNTIME = [
+  '.hyt-account-mount', '.hyt-account-chip', '.hyt-account-menu', '.hyt-menu-pin',
+  '.hyt-bar-pin-slot', '.hyt-notif-', '.nav-user-pill', '.user-avatar-circle',
+  '.user-name-text', '.hyt-demo-mark'
+];
+
 /* The rules the page uses, read out of the stylesheets the page no longer links. */
 async function collectStyles(page) {
   const sources = await page.evaluate(async (sheets) => {
@@ -118,6 +130,10 @@ async function collectStyles(page) {
     const PSEUDO_CLASS = /:(hover|focus-visible|focus-within|focus|active|visited|link|target|disabled|enabled|checked|indeterminate|invalid|valid|required|optional|read-only|read-write|empty|first-child|last-child|only-child|first-of-type|last-of-type|only-of-type|nth-child|nth-last-child|nth-of-type|nth-last-of-type|not|is|where)\b(\([^()]*\))?/g;
 
     function used(selectorText) {
+      /* kept by name: the element is drawn at run time, so nothing here can match it */
+      for (const mark of payload.runtime) {
+        if (String(selectorText).indexOf(mark) >= 0) return true;
+      }
       const variants = [selectorText, selectorText.replace(PSEUDO_ELEMENT, '').replace(PSEUDO_CLASS, '')];
       for (const variant of variants) {
         for (const part of String(variant).split(',')) {
@@ -200,7 +216,7 @@ async function collectStyles(page) {
        that climb would leave the site, so the leading ../ is dropped. Trailing spaces are
        trimmed too, so a diff of this block only ever shows rules that actually changed. */
     return out.join('\n').replace(/url\((['"]?)\.\.\//g, 'url($1').replace(/[ \t]+$/gm, '');
-  }, { hrefs: sources, authored: AUTHORED });
+  }, { hrefs: sources, authored: AUTHORED, runtime: RUNTIME });
 
   return css;
 }
