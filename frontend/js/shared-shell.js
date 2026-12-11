@@ -89,6 +89,17 @@
         const publicMode = !!opts.public;
         const roadmapsHref = navPrefix + 'roadmap.html';
         const savedHref = publicMode ? (opts.accountHref || navPrefix + 'student.html#saved') : (role === 'student' ? '#saved' : 'courses.html');
+        /* The workspace page for this role, so the dashboard and settings rows have somewhere to
+           go from a page that does not carry those sections. */
+        /* The page's own config knows the role on a workspace page; on a public page it does not, so
+           the signed-in person's role is the better answer and it is the one that decides where
+           their dashboard actually is. */
+        let sessionRole = '';
+        try { sessionRole = String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { sessionRole = ''; }
+        const effectiveRole = sessionRole || role;
+        const rolePage = effectiveRole === 'admin' ? 'admin.html' : (effectiveRole === 'employer' ? 'employer.html' : 'student.html');
+        const dashHref = publicMode ? navPrefix + rolePage + '#overview' : '#overview';
+        const settingsHref = publicMode ? navPrefix + rolePage + '#settings' : '#settings';
         const navHref = (page) => navPrefix + page;
         /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
            Signed in it is the account menu's handle, like the workspace chip, so the marker
@@ -149,7 +160,7 @@
                                 <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="false" aria-label="Show bell beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="dashboard">
-                                <a class="hyt-account-menu-item" role="menuitem" href="#overview" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
+                                <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
                                 <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show dashboard beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="saved">
@@ -157,7 +168,7 @@
                                 <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="false" aria-label="Show saved beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="settings">
-                                <a class="hyt-account-menu-item" role="menuitem" href="#settings" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
+                                <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
                                 <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Show settings beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="logout">
@@ -230,12 +241,19 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); }
         });
+        /* A section row only takes over the click when this page actually has that section and a
+           workspace controller to open it. Before this, the handler cancelled the click every time:
+           on a page without the section - the home page, or any public page - the menu closed and
+           the person went nowhere, which is exactly the report that the dashboard and settings
+           rows do nothing. Now the anchor's own href does the work when the section is not here. */
         menu.querySelectorAll('[data-hyt-section]').forEach(function (item) {
             item.addEventListener('click', function (e) {
+                const id = item.getAttribute('data-hyt-section');
+                const ws = window.HYT_WORKSPACE;
+                if (!ws || typeof ws.select !== 'function' || !document.getElementById(id)) return;
                 e.preventDefault();
                 close(false);
-                const id = item.getAttribute('data-hyt-section');
-                if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') window.HYT_WORKSPACE.select(id);
+                ws.select(id);
             });
         });
         if (signOut) signOut.addEventListener('click', function () {
