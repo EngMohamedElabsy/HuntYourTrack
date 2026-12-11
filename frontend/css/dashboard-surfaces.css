@@ -450,8 +450,8 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
 }
 .hyt-ws-body .hyt-ws-section table thead th {
     background: var(--color-primary);
-    color: var(--brand-ink, #fff);
-    border-color: color-mix(in srgb, var(--brand-ink, #fff) 24%, transparent);
+    color: var(--brand-ink);
+    border-color: color-mix(in srgb, var(--brand-ink) 24%, transparent);
 }
 .hyt-ws-body .hyt-kpi-value,
 .hyt-ws-body .hyt-ws-kpi-value,
