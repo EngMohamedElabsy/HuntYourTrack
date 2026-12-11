@@ -81,7 +81,7 @@
 /* horizontal bars */
 .hyt-hbars { display: flex; flex-direction: column; gap: .62rem; }
 .hyt-hbar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) auto; align-items: center; gap: .7rem; font-size: .82rem; }
-.hyt-hbar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-transform: capitalize; }
+.hyt-hbar-name { font-weight: 600; text-transform: capitalize; white-space: normal; overflow-wrap: break-word; line-height: 1.15; }
 .hyt-hbar-track { height: 12px; border-radius: var(--radius-pill); background: var(--color-muted); overflow: hidden; }
 .hyt-hbar-track > i {
   display: block; height: 100%; width: var(--w, 0%); border-radius: var(--radius-pill);
@@ -101,7 +101,7 @@
 }
 .hyt-col.is-zero > i { height: 3px; background: var(--color-border); }
 .hyt-cols-axis { display: flex; gap: 5px; margin-top: .35rem; font-size: .66rem; color: var(--color-muted-foreground); }
-.hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
+.hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.15; hyphens: none; }
 
 /* ring and donut */
 .hyt-ring-wrap { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }

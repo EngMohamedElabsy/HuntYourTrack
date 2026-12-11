@@ -963,18 +963,23 @@
           delete levels[''];
           const levelAll = Object.keys(levels).map((k) => ({ label: k, value: levels[k] })).sort((a, b) => b.value - a.value);
           const withLevel = levelAll.reduce((n, r) => n + r.value, 0);
-          /* the tail of the level field is one-course labels ("Undergraduate & Graduate & Non-Credit"),
-             so the ring keeps the five that carry the shape and says how many labels it folded up */
-          const levelSegs = levelAll.slice(0, 5);
-          const restLevels = levelAll.slice(5);
-          if (restLevels.length) levelSegs.push({ label: 'Other (' + restLevels.length + ' labels)', value: restLevels.reduce((n, r) => n + r.value, 0), color: 'var(--chart-5)' });
-          cards.push(C.card({ title: 'Courses by level', sub: withLevel.toLocaleString() + ' of ' + catalog.length.toLocaleString() + ' state a level',
-            body: C.donut(levelSegs, { big: withLevel.toLocaleString(), small: 'state a level' }),
+          /* Six level labels with two of them at a third of the whole is a list, not a whole, and a
+             ring paints the two largest in whatever hues it happens to hand out - which was the same
+             green twice. Bars let length do the work and colour only label, and every label keeps its
+             full name. The tail of the field is one-course labels, so the eight largest are drawn and
+             the sub-line says how many the rest are. */
+          const levelRows = levelAll.slice(0, 8).map((r) => ({ label: r.label, value: r.value }));
+          cards.push(C.card({ title: 'Courses by level', sub: withLevel.toLocaleString() + ' of ' + catalog.length.toLocaleString() + ' state a level · eight largest of ' + levelAll.length + ' labels',
+            body: C.bars(levelRows),
             source: 'the level field on every course, counting only the ' + withLevel.toLocaleString() + ' that name one. The rest state nothing and are not guessed at.' }));
 
           const regions = tally('region', 'Other / not recorded');
+          /* An axis label cut mid-word ("United King…") is a decision nobody made. These six are
+             named in the short form a person reads, the full name stays in the tooltip and the
+             source line, and the axis wraps to a second line rather than clipping. */
+          const AXIS_SHORT = { 'United States': 'US', 'United Kingdom': 'UK', 'Other / not recorded': 'Not recorded', 'United Arab Emirates': 'UAE' };
           const regionRows = Object.keys(regions).map((k) => ({ label: k, value: regions[k] })).sort((a, b) => b.value - a.value).slice(0, 6)
-            .map((r) => ({ label: r.label, value: r.value, axis: r.label.length > 13 ? r.label.slice(0, 12) + '…' : r.label, tip: r.label + ': ' + r.value.toLocaleString() }));
+            .map((r) => ({ label: r.label, value: r.value, axis: AXIS_SHORT[r.label] || r.label, tip: r.label + ': ' + r.value.toLocaleString() }));
           cards.push(C.card({ title: 'Where the courses come from', sub: 'The six largest of ' + Object.keys(regions).length + ' regions',
             body: C.columns(regionRows),
             source: 'the region recorded on each course. "Other / not recorded" is a value the catalogue itself carries, not a bucket this page invented.' }));
@@ -985,7 +990,7 @@
           const withLang = Object.keys(langs).reduce((n, k) => n + langs[k], 0);
           cards.push(C.card({ title: 'Taught in English', sub: 'Of the courses that name a language',
             body: '<div class="hyt-ring-wrap">' + C.ring({ value: inEnglish, total: withLang, small: 'of ' + withLang.toLocaleString() }) +
-              C.legend([{ label: 'English', value: inEnglish }, { label: 'another language', value: Math.max(0, withLang - inEnglish), color: 'var(--chart-2)' }]) + '</div>',
+              C.legend([{ label: 'English', value: inEnglish }, { label: 'another language', value: Math.max(0, withLang - inEnglish), color: (C.swatch ? C.swatch(1) : 'var(--chart-3)') }]) + '</div>',
             source: 'the language field on every course, counting only the ' + withLang.toLocaleString() + ' that name one. A course that states no language is not counted either way.' }));
 
           host.style.display = '';
