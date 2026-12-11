@@ -26,6 +26,7 @@ const path = require('path');
 const providers = require('./providers');
 const { validateRecord, inventedFields } = require('./providers/lib/validate');
 const { plainText } = require('./providers/lib/text');
+const { courseTitle } = require('../../backend/lib/course-text');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const REGISTRY_CATALOGUE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
@@ -252,9 +253,22 @@ function publishCatalogue(inputRows, paths = {}) {
     const registry = paths.registry || REGISTRY_CATALOGUE;
     const nosql = paths.nosql || NOSQL_CATALOGUE;
     const rows = inputRows.map((row) => {
-        if (!row || typeof row.description !== 'string' || !row.description) return row;
-        const clean = plainText(row.description);
-        return clean === row.description ? row : Object.assign({}, row, { description: clean });
+        if (!row || typeof row !== 'object') return row;
+        const next = Object.assign({}, row);
+        let changed = false;
+        if (typeof row.description === 'string' && row.description) {
+            const clean = plainText(row.description);
+            if (clean !== row.description) { next.description = clean; changed = true; }
+        }
+        /* A title that opens with the separator its source page used ("— INHA University in
+           Tashkent") is the first thing a card shows and the clearest sign of a scrape. Same
+           boundary as the description, for the same reason: every row passes here, whoever
+           produced it. */
+        if (typeof row.title === 'string') {
+            const cleanTitle = courseTitle(row.title);
+            if (cleanTitle !== row.title) { next.title = cleanTitle; changed = true; }
+        }
+        return changed ? next : row;
     });
     // Written the way the committed files are written: 2-space, one row per line. A compact write
     // here turned every run into a half-million-line rewrite of both files, so the next person to
