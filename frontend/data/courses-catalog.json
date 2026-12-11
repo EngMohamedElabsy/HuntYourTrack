@@ -133572,44 +133572,6 @@
     "descriptionSource": "excerpt"
   },
   {
-    "id": "course-massachusetts-institute--344b4e",
-    "title": "Project Management",
-    "provider": "Massachusetts Institute of Technology",
-    "platform": "MIT OpenCourseWare",
-    "track": "business",
-    "faculty": "business",
-    "duration": "",
-    "level": "Undergraduate",
-    "isFree": true,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
-    "skills": [],
-    "description": "1.040 Project Management focuses on the management and implementation of construction projects, primarily infrastructure projects. A project refers to a temporary piece of work undertaken to create a unique product or service. Whereas operations are continuous and repeating, projects are finite and…",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/2ee32d068981d65519c8c094c5c11c03_1-040s09.jpg",
-    "verifiedAt": "",
-    "source_url": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
-    "topics": [
-      "Business",
-      "Civil Engineering",
-      "Construction Management",
-      "Engineering",
-      "Project Management"
-    ],
-    "courseNumber": "1.040",
-    "asTaughtIn": "Spring 2009",
-    "license": "CC BY-NC-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "feedUrl": "https://api.learn.mit.edu/api/v1/courses/3563/",
-    "descriptionSource": "excerpt"
-  },
-  {
     "id": "course-massachusetts-institute--adf79e",
     "title": "Ecology II: Engineering for Sustainability",
     "provider": "Massachusetts Institute of Technology",
@@ -230702,7 +230664,9 @@
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "licenseSource": "https://ocw.mit.edu/terms/",
-    "descriptionSource": "excerpt"
+    "descriptionSource": "excerpt",
+    "track": "business",
+    "language": "English"
   },
   {
     "id": "mit-learn-5317",

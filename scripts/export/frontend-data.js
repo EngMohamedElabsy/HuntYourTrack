@@ -165,13 +165,17 @@ const FLOORS = [
 
 /** the description shards are the one output that is a directory, so they are counted both ways.
  *  Entries: a shard is a map of course id to that course's description, so it is counted by its
- *  keys. 5,576 of the 10,069 catalogued courses carry a description from their own source; the
+ *  keys. 5,575 of the 10,068 catalogued courses carry a description from their own source; the
  *  rest publish none, which is a fact about the sources and not a hole in the export. The floor is
  *  the count the site is known to ship, so a run that loses a description fails here. It was 5,750
  *  until the catalogue merge took 201 MIT term variants down to their newest term and removed 174
  *  ids that still had a description in the shards: the export, which builds from the merged
  *  catalogue, produced 5,576 and the floor caught the 174 rows the merge left behind. */
-const DESCRIPTIONS_FLOOR = { shards: 256, entries: 5576 };
+// The entry floor is database/registry/data-floor.json's descriptionEntries entry, not a second
+// copy kept here. It was a copy, and the copy went stale the moment one duplicate course was
+// collapsed: the shards dropped to 5,575 and this line still said 5,576, so the export would have
+// failed on a tree the floor file had already blessed. One number, one owner.
+const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descriptionEntries.floor) };
 
 /** one shard's entry count, whichever shape it was written in */
 function shardEntries(body) {

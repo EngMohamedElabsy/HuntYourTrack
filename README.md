@@ -38,7 +38,7 @@ grants no republication licence gets facts with no description and no image.
 
 | What | Count | Where the number comes from |
 | --- | --- | --- |
-| Courses in the catalogue, free and paid, across 31 track families | 10,069 | `frontend/data/counts.json` |
+| Courses in the catalogue, free and paid, across 31 track families | 10,068 | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
 | Internships and opportunities | 332 | same |
@@ -52,7 +52,7 @@ disagrees with it. The table above is a copy of that file, not a second source: 
 table to be read carefully.
 
 The courses page pages over the catalogue and the hand-added rows as one list, so its total is the two
-added: 10,526 today. The home page prints the same total under the same word, and names the two parts
+added: 10,525 today. The home page prints the same total under the same word, and names the two parts
 in the sentence under it, because a reader who goes from one page to the other should not watch the
 total change by the hand-added rows.
 
@@ -61,7 +61,7 @@ as of the date in `counts.json`'s `generated` (11 December 2026), and the postin
 `jobs-live.json`'s `meta.generated` (11 December 2026). Those are two files and two dates, and a page
 prints the date of the file it describes rather than one date standing for all of them. A row says the
 collector found that course on the provider's site, not that it is still open for enrolment. No course
-row carries a start date, an end date or any other state - 6,715 rows have `startDate` and `endDate`
+row carries a start date, an end date or any other state - 6,714 rows have `startDate` and `endDate`
 present and empty, 3,354 have no such keys, and none carries a real value - so the site cannot know
 whether a course is still running, and no label on it claims that it is.
 
@@ -81,7 +81,7 @@ the rows dropped per board, so the number is auditable rather than asserted.
 
 ### The rows that no connector explains
 
-1,713 of the catalogue's 10,069 rows have no named connector: neither the ingestion map nor the connector
+1,713 of the catalogue's 10,068 rows have no named connector: neither the ingestion map nor the connector
 registry names the platform the row came from, so nothing in this repository can re-read them. A row whose
 platform either map names is sourced even when no collector is enabled for it today.
 
