@@ -1183,6 +1183,28 @@ html[data-palette="charcoal"]:root:root {
   --ring: color-mix(in srgb, #FFB23F 35%, transparent);
 }
 
+/* data-typeface is written on <html> by appearance-boot, which runs on every page, but the rules
+   that turn it into a font stack lived in workspace-dock.css, which only the workspace pages load,
+   so the row worked there and nowhere else. */
+html[data-typeface="sora"]:root:root {
+  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 600;
+  --tracking-display: -0.01em;
+  --size-body: 1.01rem;
+}
+html[data-typeface="inter"]:root:root {
+  --font-display: 'Inter', 'Cairo', sans-serif;
+  --weight-display: 650;
+  --tracking-display: -0.02em;
+  --size-body: 1rem;
+}
+html[data-typeface="jakarta"]:root:root {
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.015em;
+  --size-body: 0.98rem;
+}
+
 /* The palette cards: a stacked bar per study, its widths the share of the page each colour covers,
    a corner chip drawn at that palette's radius, and the numbers under it so the picture can be
    checked against them. */

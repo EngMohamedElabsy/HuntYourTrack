@@ -1807,24 +1807,8 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
    still the system's Sora. Matching the system's specificity and adding the element gives 0,2,1,
    so the choice reaches the token. The Type scale row carries the same shape for the same reason,
    and sits below these three so its --size-body wins for whichever face is chosen. */
-html[data-typeface="sora"]:root:root {
-  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
-  --weight-display: 600;
-  --tracking-display: -0.01em;
-  --size-body: 1.01rem;
-}
-html[data-typeface="inter"]:root:root {
-  --font-display: 'Inter', 'Cairo', sans-serif;
-  --weight-display: 650;
-  --tracking-display: -0.02em;
-  --size-body: 1rem;
-}
-html[data-typeface="jakarta"]:root:root {
-  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
-  --weight-display: 700;
-  --tracking-display: -0.015em;
-  --size-body: 0.98rem;
-}
+/* The three typeface rules moved to system.css: this file is loaded by the workspace pages only,
+   so on every public page data-typeface was written and the face never changed. */
 /* Type scale is the root size, not one token: the pages pin their paragraphs in rem
    (.95rem in the workspace, .84rem in the panel), so raising --size-body alone moved the body
    element and left every line of copy where it was. 106.25% is 17px on a 16px root: every rem
