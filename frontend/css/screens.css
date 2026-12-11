@@ -3812,15 +3812,12 @@ body { overflow-x: clip; }
 .hyt-menu-pin {
   flex: 0 0 auto; margin-inline-start: auto; width: 28px; height: 28px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  color: var(--color-muted-foreground, var(--neutral-500));
-  background: transparent; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
-.hyt-menu-pin:hover { color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 8.0%, transparent); }
-.hyt-menu-pin[aria-pressed="true"] {
-  color: var(--color-primary, var(--brand-600)); border-color: var(--color-primary, var(--brand-600));
-  background: color-mix(in srgb, var(--brand-600) 10.0%, transparent);
-}
+/* Hover is a quiet state too, and it must not paint over the pinned mark: only an unpinned pin
+   answers the pointer with the accent. */
+.hyt-menu-pin[aria-pressed="false"]:hover { color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 8.0%, transparent); }
 .hyt-menu-pin[aria-pressed="true"] svg path { fill: currentColor; }
 .hyt-menu-pin:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
 /* A row whose text grew the word "pinned" shortens with an ellipsis instead of pushing the pin out. */
