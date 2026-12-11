@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-role="student">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -384,7 +384,7 @@
         </div>
       </div>
 
-      <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Your activity charts"></div>
+      <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Catalogue and activity charts"></div>
 
       <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
@@ -940,6 +940,57 @@
         const C = window.HYT_CHARTS;
         if (!host || !C) return;
         const cards = [];
+
+        /* The catalogue is on this page whatever the account holds, so these four cards are drawn
+           from the rows it ships and each one names the field it counts. A visitor who has saved
+           nothing still gets a dashboard that describes the supply they are choosing from, and a
+           card that cannot be drawn from a real field is not drawn at all. */
+        const catalog = (window.HYT_CATALOG.getAllCourses() || []).filter((c) => c && !c.compact);
+        if (catalog.length) {
+          const label = (v) => (window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(v) || v : v);
+          const tally = (key, whenEmpty) => {
+            const m = {};
+            catalog.forEach((c) => { const k = String(c[key] == null ? '' : c[key]).trim() || whenEmpty; m[k] = (m[k] || 0) + 1; });
+            return m;
+          };
+          const tracks = tally('track', 'No track set');
+          const trackRows = Object.keys(tracks).map((k) => ({ label: label(k), value: tracks[k] })).sort((a, b) => b.value - a.value).slice(0, 8);
+          cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + Object.keys(tracks).length + ' tracks in the catalogue',
+            body: C.bars(trackRows),
+            source: 'the track recorded on each of the ' + catalog.length.toLocaleString() + ' courses in the catalogue this page loads. ' + tracks['No track set'].toLocaleString() + ' carry no track and are counted under "No track set".' }));
+
+          const levels = tally('level', '');
+          delete levels[''];
+          const levelAll = Object.keys(levels).map((k) => ({ label: k, value: levels[k] })).sort((a, b) => b.value - a.value);
+          const withLevel = levelAll.reduce((n, r) => n + r.value, 0);
+          /* the tail of the level field is one-course labels ("Undergraduate & Graduate & Non-Credit"),
+             so the ring keeps the five that carry the shape and says how many labels it folded up */
+          const levelSegs = levelAll.slice(0, 5);
+          const restLevels = levelAll.slice(5);
+          if (restLevels.length) levelSegs.push({ label: 'Other (' + restLevels.length + ' labels)', value: restLevels.reduce((n, r) => n + r.value, 0), color: 'var(--chart-5)' });
+          cards.push(C.card({ title: 'Courses by level', sub: withLevel.toLocaleString() + ' of ' + catalog.length.toLocaleString() + ' state a level',
+            body: C.donut(levelSegs, { big: withLevel.toLocaleString(), small: 'state a level' }),
+            source: 'the level field on every course, counting only the ' + withLevel.toLocaleString() + ' that name one. The rest state nothing and are not guessed at.' }));
+
+          const regions = tally('region', 'Other / not recorded');
+          const regionRows = Object.keys(regions).map((k) => ({ label: k, value: regions[k] })).sort((a, b) => b.value - a.value).slice(0, 6)
+            .map((r) => ({ label: r.label, value: r.value, axis: r.label.length > 13 ? r.label.slice(0, 12) + '…' : r.label, tip: r.label + ': ' + r.value.toLocaleString() }));
+          cards.push(C.card({ title: 'Where the courses come from', sub: 'The six largest of ' + Object.keys(regions).length + ' regions',
+            body: C.columns(regionRows),
+            source: 'the region recorded on each course. "Other / not recorded" is a value the catalogue itself carries, not a bucket this page invented.' }));
+
+          const langs = tally('language', '');
+          delete langs[''];
+          const inEnglish = langs['English'] || 0;
+          const withLang = Object.keys(langs).reduce((n, k) => n + langs[k], 0);
+          cards.push(C.card({ title: 'Taught in English', sub: 'Of the courses that name a language',
+            body: '<div class="hyt-ring-wrap">' + C.ring({ value: inEnglish, total: withLang, small: 'of ' + withLang.toLocaleString() }) +
+              C.legend([{ label: 'English', value: inEnglish }, { label: 'another language', value: Math.max(0, withLang - inEnglish), color: 'var(--chart-2)' }]) + '</div>',
+            source: 'the language field on every course, counting only the ' + withLang.toLocaleString() + ' that name one. A course that states no language is not counted either way.' }));
+
+          host.style.display = '';
+        }
+
         const saves = serverLists.saves;
         if (saves && saves.length) {
           const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
