@@ -2780,6 +2780,25 @@
         followSay.timer = window.setTimeout(() => { if (box.parentElement) box.remove(); }, 9000);
     }
 
+    var PENDING_FOLLOW_KEY = 'hyt_pending_follow';
+    function rememberPendingFollow(target, type) {
+        try { window.sessionStorage.setItem(PENDING_FOLLOW_KEY, JSON.stringify({ target: target, type: type || 'provider', at: Date.now() })); } catch (e) {}
+    }
+    function readPendingFollow() {
+        try {
+            var raw = window.sessionStorage.getItem(PENDING_FOLLOW_KEY);
+            if (!raw) return null;
+            var v = JSON.parse(raw);
+            if (!v || !v.target) return null;
+            /* a press older than this tab's session is not an intent any more */
+            if (v.at && (Date.now() - v.at) > 30 * 60 * 1000) return null;
+            return v;
+        } catch (e) { return null; }
+    }
+    function clearPendingFollow() {
+        try { window.sessionStorage.removeItem(PENDING_FOLLOW_KEY); } catch (e) {}
+    }
+
     function followSignInHref() {
         const here = window.location.pathname.split('/').pop() + window.location.search + window.location.hash;
         const prefix = window.location.pathname.indexOf('/pages/') >= 0 ? '' : 'pages/';
@@ -2903,9 +2922,18 @@
             }
             const clean = String(targetName || '').trim();
             if (!clean) return false;
-            /* No session: a request now would only be refused, so the button says what to do. */
+            /* No session: the press is kept, and the reader is signed in where they stand. The
+               overlay is the same one every other control on the site opens; the follow is
+               applied by finishPendingFollow once the session exists, so the press is not a
+               prompt that throws the intent away. */
             if (!followToken()) {
-                followSay('Sign in to follow ' + clean + '.', { href: followSignInHref(), label: 'Sign in' });
+                rememberPendingFollow(clean, targetType);
+                const href = followSignInHref();
+                if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
+                    window.HYT_AUTH_OVERLAY.open(href, btn || null);
+                } else {
+                    followSay('Sign in to follow ' + clean + '.', { href: href, label: 'Sign in' });
+                }
                 return false;
             }
             const following = this.isFollowing(clean);
@@ -3325,7 +3353,21 @@
             window.HYT_NOTIFICATIONS.refreshBadges();
         }
     };
-    const bootFollowFeed = () => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} };
+    /* A press on Follow made while signed out is finished here, once there is a session: the
+       reader signed in and the thing they asked for happens, instead of asking them to press it
+       again. Silent when there is nothing pending or no session yet. */
+    const finishPendingFollow = () => {
+        try {
+            const pending = readPendingFollow();
+            if (!pending || !followToken()) return;
+            clearPendingFollow();
+            if (window.HYT_FOLLOWS && typeof window.HYT_FOLLOWS.toggle === 'function') {
+                const already = window.HYT_FOLLOWS.isFollowing(pending.target);
+                if (!already) window.HYT_FOLLOWS.toggle(pending.target, pending.type || 'provider', null);
+            }
+        } catch (e) {}
+    };
+    const bootFollowFeed = () => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} finishPendingFollow(); };
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         window.setTimeout(bootFollowFeed, 900);
     } else {
