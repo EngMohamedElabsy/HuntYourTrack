@@ -15,6 +15,7 @@ const env = require('../config/env');
 const http = require('../lib/http');
 const shapes = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
+const { MAX, text: fieldText } = require('../lib/validate');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
@@ -168,12 +169,25 @@ function adminScope(scope) {
 
 function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
   loadState();
-  const lower = String(email || '').trim().toLowerCase();
-  const secret = password === undefined || password === null ? '' : String(password);
-  const fullName = String(name === undefined || name === null ? '' : name).trim();
+  /* A field is the type it says it is. String() used to do the validating, and String({a:1}) is the
+     15-character "[object Object]", which passed the length check and signed in with the same
+     object. A number is not an email either. */
+  if (email === undefined || email === null || password === undefined || password === null) {
+    throw new ApiError(400, 'Email and password are required.');
+  }
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    throw new ApiError(400, 'email and password must be text.');
+  }
+  if (name !== undefined && name !== null && typeof name !== 'string') {
+    const kind = Array.isArray(name) ? 'list' : typeof name;
+    throw new ApiError(400, `name must be text, not ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind}.`);
+  }
   /* The API router's two sentences, not a combined one of our own: an empty address and a short
      password are two different refusals, and the words have to be the same in both modes or a
      client matching the sentence can tell which layer it reached. */
+  const lower = email.trim().toLowerCase();
+  const secret = password;
+  const fullName = String(name === undefined || name === null ? '' : name).trim();
   /* The same two rules the API router and the original controller apply, in the same words.
      Without them this layer created an account for "not-an-email" with a 1-character password:
      the page checks the form, but the API is the boundary, and anything that is not the page
@@ -344,10 +358,26 @@ const startedAt = Date.now();
 const ROADMAP_MAX_TRACK = 120;
 const ROADMAP_MAX_BYTES = 64 * 1024;
 
+/* The tracks this application actually has: the ones the CV matcher names, plus the ones the
+   catalogue files its courses under. A track is not a free-text field, and storing a roadmap under
+   "not-a-track" made a row no page can ever show. */
+/* A track is a key in the roadmap table, so it has to be a bounded name rather than whatever text
+ * arrived: the old route stored any string under a key of its own, so one account could create
+ * unlimited rows and a 200,000-character key. The shape below is the shape the page already mints
+ * - catalogue tracks ("web-development"), and "layer-N" for the layers a visitor builds by hand -
+ * so it refuses junk without refusing a real roadmap. */
+const TRACK_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
 function roadmapTrack(value) {
-  const track = String(value === undefined || value === null ? '' : value).trim();
+  if (value !== undefined && value !== null && typeof value !== 'string') {
+    throw new ApiError(400, `track must be text, not ${/^[aeiou]/.test(Array.isArray(value) ? 'list' : typeof value) ? 'an' : 'a'} ${Array.isArray(value) ? 'list' : typeof value}.`);
+  }
+  const track = (value === undefined || value === null ? '' : value).trim();
   if (!track) throw new ApiError(400, 'track is required.');
   if (track.length > ROADMAP_MAX_TRACK) throw new ApiError(400, `track must be ${ROADMAP_MAX_TRACK} characters or fewer.`);
+  if (!TRACK_PATTERN.test(track)) {
+    throw new ApiError(400, 'track must be a short name of letters, digits, dots, dashes or underscores.');
+  }
   return track;
 }
 
@@ -365,7 +395,9 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const track = roadmapTrack(body.track);
   const roadmap = body.roadmap;
-  if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
+  if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
+    throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
+  }
   if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
     throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
   }
@@ -390,7 +422,7 @@ function applicationTarget(body) {
   }
   const id = body.id || body.targetId || body.courseId || body.internshipId || body.jobId;
   if (!id) throw new ApiError(400, 'id is required.');
-  return { targetType, id: String(id) };
+  return { targetType, id: fieldText(id, 'id') };
 }
 
 /* Does the target this write names actually exist?
@@ -577,8 +609,14 @@ router.post('/auth/register', asyncHandler(async (req, res) => {
 
 router.post('/auth/login', asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  if (body.email === undefined || body.email === null || body.password === undefined || body.password === null) {
+    throw new ApiError(400, 'Email and password are required.');
+  }
+  if (typeof body.email !== 'string' || typeof body.password !== 'string') {
+    throw new ApiError(400, 'email and password must be text.');
+  }
+  const email = body.email.trim().toLowerCase();
+  const password = body.password;
   if (!email || !password) throw new ApiError(400, 'Email and password are required.');
   const user = loadState().users.find((u) => u.email === email);
   /* Always one comparison: against the account's hash when there is one, otherwise against
@@ -635,12 +673,26 @@ router.patch('/auth/profile', requireAuth, (req, res, next) => {
   /* A name made of spaces is not a name: trimming it to nothing would leave an account with
      no name on every page that prints one. Refused here, not only in the form. */
   const askedName = body.name !== undefined ? body.name : body.fullName;
-  if (askedName !== undefined && !String(askedName).trim()) {
-    return next(new ApiError(400, 'A name is required: it cannot be blank or only spaces.'));
+  if (askedName !== undefined) {
+    if (typeof askedName !== 'string') {
+      return next(new ApiError(400, `name must be text, not ${/^[aeiou]/.test(Array.isArray(askedName) ? 'list' : typeof askedName) ? 'an' : 'a'} ${Array.isArray(askedName) ? 'list' : typeof askedName}.`));
+    }
+    if (!askedName.trim()) {
+      return next(new ApiError(400, 'A name is required: it cannot be blank or only spaces.'));
+    }
   }
-  for (const [key, value] of Object.entries({ full_name: askedName === undefined ? undefined : String(askedName).trim(), faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
-    if (value !== undefined) user[key] = value;
+  const next_ = {};
+  try {
+    if (askedName !== undefined) next_.full_name = fieldText(askedName, 'name');
+    if (body.faculty !== undefined) next_.faculty = fieldText(body.faculty, 'faculty', { required: false });
+    if (body.department !== undefined) next_.department = fieldText(body.department, 'department', { required: false });
+    if (body.bio !== undefined) next_.bio = fieldText(body.bio, 'bio', { required: false });
+    if (body.country !== undefined) next_.country = fieldText(body.country, 'country', { required: false });
+  } catch (err) {
+    return next(err);
   }
+  if (body.avatarUrl !== undefined) next_.avatar_url = body.avatarUrl;
+  for (const [key, value] of Object.entries(next_)) user[key] = value;
   saveState();
   res.json({ success: true, user: publicUser(user) });
 });
@@ -1018,8 +1070,9 @@ router.post('/follows', requireAuth, (req, res) => {
      `employer` and `company` are the same target (backend/lib/follows.js). */
   const targetType = normalizeFollowType(body);
   if (!isFollowType(targetType)) throw new ApiError(400, `targetType must be ${FOLLOW_TYPES.join(', ')}.`);
-  const targetId = followTargetId(body);
-  if (!targetId) throw new ApiError(400, 'targetId is required.');
+  const rawTarget = body.targetId || body.id || body.target || body.providerId || body.providerSlug
+    || body.providerName || body.trackSlug || body.track || '';
+  const targetId = fieldText(rawTarget, 'targetId');
   loadState();
   const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
   if (existing) return res.json({ success: true, follow: existing, alreadyFollowing: true });
@@ -1075,8 +1128,12 @@ router.post('/saves', requireAuth, (req, res, next) => {
   if (!['course', 'internship', 'job', 'provider'].includes(itemType)) {
     return next(new ApiError(400, 'itemType must be course, internship, job or provider.'));
   }
-  const targetId = String(body.id || body.itemId || body.targetId || body.externalId || '');
-  if (!targetId) return next(new ApiError(400, 'id is required.'));
+  let targetId;
+  try {
+    targetId = fieldText(body.id || body.itemId || body.targetId || body.externalId || '', 'id');
+  } catch (err) {
+    return next(err);
+  }
   if (!targetExists(itemType, targetId)) return next(targetMissing(itemType));
   const existing = loadState().saves.find(
     (s) => s.userId === req.user.id && (s.item_type || s.targetType) === itemType && String(s.targetId) === targetId
@@ -1192,8 +1249,16 @@ const REPORT_ENTITY_TYPES = ['course', 'provider', 'internship', 'job', 'message
 router.post('/reports', requireAuth, (req, res, next) => {
   const body = req.body || {};
   const entityType = String(body.entityType || body.type || body.itemType || '').toLowerCase();
-  const entityId = String(body.entityId || body.targetId || body.courseId || body.id || '').trim();
-  const reason = String(body.reason || '').trim() || 'other';
+  let entityId;
+  let reason;
+  let details;
+  try {
+    entityId = fieldText(body.entityId || body.targetId || body.courseId || body.id || '', 'entityId', { max: MAX.targetId });
+    reason = fieldText(body.reason === undefined || body.reason === null || body.reason === '' ? 'other' : body.reason, 'reason');
+    details = fieldText(body.details !== undefined ? body.details : (body.message !== undefined ? body.message : ''), 'details', { required: false });
+  } catch (err) {
+    return next(err);
+  }
   if (!REPORT_ENTITY_TYPES.includes(entityType)) {
     return next(new ApiError(400, `entityType must be one of ${REPORT_ENTITY_TYPES.join(', ')}`));
   }
@@ -1206,7 +1271,7 @@ router.post('/reports', requireAuth, (req, res, next) => {
     targetType: entityType,
     targetId: entityId.slice(0, 140),
     reason: reason.slice(0, 120),
-    details: body.details || body.message || null,
+    details: details || null,
     status: 'open',
     createdAt: new Date().toISOString(),
   };
@@ -1281,7 +1346,13 @@ router.get('/threads', requireAuth, (req, res) => {
 
 router.post('/threads', requireAuth, (req, res, next) => {
   const body = req.body || {};
-  const text = String(body.message || body.text || '').trim();
+  let text;
+  try {
+    const rawText = body.message !== undefined ? body.message : (body.text !== undefined ? body.text : '');
+    text = rawText === '' ? '' : fieldText(rawText, 'message');
+  } catch (err) {
+    return next(err);
+  }
   const category = THREAD_CATEGORIES.has(body.category) ? body.category : 'support';
   const state = loadState();
   let participant = null;
@@ -1291,7 +1362,7 @@ router.post('/threads', requireAuth, (req, res, next) => {
   }
   const thread = {
     id: nextId(),
-    subject: String(body.subject || 'New conversation').slice(0, 255),
+    subject: fieldText(body.subject === undefined || body.subject === null || body.subject === '' ? 'New conversation' : body.subject, 'subject'),
     category,
     status: 'open',
     userId: req.user.id,
@@ -1338,10 +1409,14 @@ router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
 
 router.post('/messages', requireAuth, (req, res, next) => {
   const body = req.body || {};
-  const threadId = String(body.threadId || body.thread_id || '');
-  const text = String(body.text || body.body || body.message || '').trim();
-  if (!threadId) return next(new ApiError(400, 'threadId is required.'));
-  if (!text) return next(new ApiError(400, 'Message text is required.'));
+  let threadId;
+  let text;
+  try {
+    threadId = fieldText(body.threadId !== undefined ? body.threadId : (body.thread_id !== undefined ? body.thread_id : ''), 'threadId', { max: 100 });
+    text = fieldText(body.text !== undefined ? body.text : (body.body !== undefined ? body.body : (body.message !== undefined ? body.message : '')), 'message');
+  } catch (err) {
+    return next(err);
+  }
   const thread = loadState().threads.find((t) => String(t.id) === threadId);
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
   if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
