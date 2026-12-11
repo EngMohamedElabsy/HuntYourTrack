@@ -1550,6 +1550,10 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   transition: background 0.14s ease;
 }
 
+/* A course under a provider row: indented so the row it belongs to still reads as the parent,
+   which is the whole reason the count is followed by three of them. */
+.hyt-sd-item.hyt-sd-item--under { padding-left: 2.4rem; }
+
 .hyt-sd-badge {
   font-size: 0.66rem;
   font-weight: 800;
@@ -1566,6 +1570,11 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 .hyt-sd-badge.is-opp {
   background: color-mix(in srgb, var(--brand-500) 14.0%, transparent);
   color: var(--brand-500);
+}
+
+.hyt-sd-badge.is-provider {
+  background: color-mix(in srgb, var(--color-foreground) 12.0%, transparent);
+  color: var(--color-foreground);
 }
 
 .hyt-sd-badge.is-track {
@@ -3881,6 +3890,40 @@ body { overflow-x: clip; }
    the dock leads to. Measured at 390: brand 42, wordmark 146, theme 38, sign-in 97, menu 44,
    which is 367 plus gaps inside 390 - so the wordmark gives way first, at 430 and below, the
    way a lockup does on a phone. */
+/* The phone bar's search. Below 768 the field cannot sit in the bar - brand, theme, sign-in and
+   menu already fill a 390 viewport - so a button in that row opens the same field over the bar.
+   One control in two states: the same input, the same dropdown, the same ranking. */
+.hyt-mobile-search-btn { display: none; }
+
+@media (max-width: 768px) {
+  .landing-nav .hyt-mobile-search-btn { display: inline-flex; align-items: center; justify-content: center; }
+  #nav-search-bar.hyt-search-open,
+  .hyt-ws-search-form.hyt-search-open,
+  .landing-nav.hyt-search-open #nav-search-bar,
+  .landing-nav.hyt-search-open .hyt-ws-search-form,
+  nav.hyt-search-open .hyt-ws-search-form {
+    display: flex !important;
+    position: absolute;
+    left: 0.35rem;
+    right: 0.35rem;
+    top: calc(100% + 0.35rem);
+    z-index: 1001;
+    min-width: 0;
+    max-width: none;
+    padding: 0.4rem;
+    background: var(--glass-strong);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  #nav-search-bar.hyt-search-open input,
+  .hyt-ws-search-form.hyt-search-open input,
+  .landing-nav.hyt-search-open #nav-search-bar input,
+  .landing-nav.hyt-search-open .hyt-ws-search-form input,
+  nav.hyt-search-open .hyt-ws-search-form input { width: 100%; }
+}
+
 @media (max-width: 768px) {
   .landing-nav .nav-cta-group { display: flex; align-items: center; gap: 0.35rem; }
   .landing-nav #nav-search-bar,
