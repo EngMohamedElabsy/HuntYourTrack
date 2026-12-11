@@ -4,6 +4,14 @@
 (function (window) {
     'use strict';
 
+    /* The hash the document was loaded with, captured as this file runs. A section link has to
+       survive anything that rewrites the address bar before the dock mounts (the roadmap surface
+       clears the hash when it paints its plan tab, and it is not the only early writer), so the
+       dock reads this if the live hash is empty by the time it looks. */
+    var HASH_AT_LOAD = (function () {
+        try { return String(window.location.hash || ''); } catch (e) { return ''; }
+    })();
+
     function escapeHtml(s) {
         return String(s || '')
             .replace(/&/g, '&amp;')
@@ -138,7 +146,7 @@
         document.querySelectorAll('.hyt-ws-section[data-ws-section]').forEach((sec) => {
             validIds.add(sec.getAttribute('data-ws-section'));
         });
-        const initialHash = String(window.location.hash || '').replace(/^#/, '');
+        const initialHash = String(window.location.hash || HASH_AT_LOAD || '').replace(/^#/, '');
         let activeId = validIds.has(initialHash)
             ? initialHash
             : (config.defaultSection || (sectionItems[0] && sectionItems[0].id) || 'overview');
@@ -173,6 +181,11 @@
             const nextId = String(window.location.hash || '').replace(/^#/, '');
             if (validIds.has(nextId) && nextId !== activeId) {
                 selectSection(nextId, { updateHash: false });
+            } else if (!nextId) {
+                /* the hash was cleared (Back out of the first section, or a writer that strips it):
+                   the panel follows the URL to the default rather than staying on a section the
+                   address no longer names */
+                selectSection(config.defaultSection || (sectionItems[0] && sectionItems[0].id) || 'overview', { updateHash: false });
             }
         });
 
@@ -322,7 +335,16 @@
         };
         window.HYT_UI_PREFS.apply();
 
-        selectSection(activeId, { replace: true });
+        /* The first selection paints the panel the address asks for and writes nothing: the URL
+           already names the section, and pushing #overview over an incoming #saved is what turned
+           a shared link into the overview with the address bar quietly rewritten to match. */
+        selectSection(activeId, { replace: true, updateHash: false });
+        /* A page opened with no section at all gets #overview in the address, replaced rather than
+           pushed so it adds no history entry: the first Back still leaves the page, as it did
+           before, and a link that did name a section is never overwritten. */
+        if (!initialHash && window.history && typeof window.history.replaceState === 'function') {
+            try { window.history.replaceState(null, '', '#' + activeId); } catch (e) { /* file:// */ }
+        }
     }
 
     window.HYT_WORKSPACE_INIT = initWorkspace;
