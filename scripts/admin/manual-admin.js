@@ -325,7 +325,7 @@ function page() {
 
     <h2 style="margin-top:22px;">Provider and connector picture</h2>
     <p class="muted" style="margin:0 0 10px;font-size:13px;">
-      One row per provider: what it is, how it is reached, which board or endpoint that is, whether a credential is
+      One row per connector: what the provider is, how it is reached, which board or endpoint that is, whether a credential is
       registered (by name only), and what the last check said. Built from the same registry the backend seed reads;
       the CSV is written beside the JSON, so the file he downloads and the site show one picture.
     </p>
