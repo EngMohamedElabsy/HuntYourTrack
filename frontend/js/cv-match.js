@@ -63,10 +63,16 @@
 
   var log = null;
   var steps = {};
+  /* How many skills the run that is on screen found. The stages after the skill pass read
+   * it, because a run that found none did not score anything and must not say it did. */
+  var foundSkills = null;
 
   function resetLog() {
     log = $('cvm-log');
     steps = {};
+    /* A second CV on the same page starts from nothing known: the skill count belongs to
+     * the run that found it, not to the page. */
+    foundSkills = null;
     if (log) log.innerHTML = '';
   }
 
@@ -231,6 +237,28 @@
     return pump();
   }
 
+  /* What the scoring stage did, in one line. A run that found no skill had nothing to
+   * compare a posting with, so it says that instead of a count of postings "scored":
+   * "2,254 postings carry a skill list and were scored" beside "0 skills found" is the
+   * page claiming work it did not do. */
+  function matchLine(event) {
+    if (foundSkills === 0) {
+      return 'No skill from the catalog appears in the CV, so no posting could be compared with it. '
+        + num(event.scored) + ' postings carry a skill list and ' + num(event.unscored) + ' carry none.';
+    }
+    var detail = num(event.scored) + ' postings carry a skill list and were scored';
+    if (event.eligible != null) {
+      detail += '; ' + num(event.eligible) + ' of them asked for five or more skills and shared at least two with the CV, and the ' + num(event.shown) + ' shown are the best of those';
+    } else {
+      detail += '; the ' + num(event.shown) + ' closest are shown';
+    }
+    if (event.unscored) {
+      detail += '. ' + num(event.unscored) + ' ' + plural(event.unscored, 'posting carries', 'postings carry')
+        + ' no skills data, so ' + plural(event.unscored, 'it is', 'they are') + ' not scored.';
+    }
+    return detail;
+  }
+
   /* One stage of the stream, printed as it arrives. */
   function onStage(event) {
     if (event.stage === 'read' && event.status === 'done') {
@@ -261,6 +289,7 @@
       return;
     }
     if (event.stage === 'skills' && event.status === 'done') {
+      foundSkills = Number(event.found) || 0;
       if (!steps.skills) startStep('skills', 'Finding the skills in the text');
       if (!event.found) {
         finishStep('skills', 'No skill from the catalog appears in this text, so there is nothing to match. That is the answer, not a failure.', 'done', event.ms);
@@ -274,23 +303,16 @@
       /* How many postings were actually in the running, not just how many were read:
        * "10 matches" over a catalogue of 2,832 reads as a thin site unless the page
        * says that 324 asked for a real skill list and these ten are the best of them. */
-      var detail = num(event.scored) + ' postings carry a skill list and were scored';
-      if (event.eligible != null) {
-        detail += '; ' + num(event.eligible) + ' of them asked for five or more skills and shared at least two with the CV, and the ' + num(event.shown) + ' shown are the best of those';
-      } else {
-        detail += '; the ' + num(event.shown) + ' closest are shown';
-      }
-      if (event.unscored) {
-        detail += '. ' + num(event.unscored) + ' ' + plural(event.unscored, 'posting carries', 'postings carry')
-          + ' no skills data, so ' + plural(event.unscored, 'it is', 'they are') + ' not scored.';
-      }
-      finishStep('match', detail, 'done', event.ms);
+      finishStep('match', matchLine(event), 'done', event.ms);
       startStep('gaps', 'Pairing each missing skill with a course from the catalog');
       return;
     }
     if (event.stage === 'gaps' && event.status === 'done') {
       var line = num(event.gaps) + ' ' + plural(event.gaps, 'skill', 'skills') + ' the closest postings ask for and the CV does not show';
-      if (event.gaps) {
+      if (foundSkills === 0) {
+        /* With nothing compared there is no "closest posting" to have asked for anything. */
+        line = 'No posting could be compared with this CV, so there is no gap to name and no course to offer.';
+      } else if (event.gaps) {
         line += '; ' + num(event.withCourse) + ' ' + plural(event.withCourse, 'has', 'have') + ' a course in the catalog';
         if (event.withCourse < event.gaps) {
           line += ' and ' + num(event.gaps - event.withCourse) + ' ' + plural(event.gaps - event.withCourse, 'has', 'have') + ' none';
@@ -319,9 +341,10 @@
       } else if (stage.id === 'index') {
         finishStep('index', num(stage.courses) + ' courses and ' + num(stage.postings) + ' postings', 'done', stage.ms);
       } else if (stage.id === 'skills') {
+        foundSkills = Number(stage.found) || 0;
         finishStep('skills', num(stage.found) + ' ' + plural(stage.found, 'skill', 'skills') + ' found in the text', 'done', stage.ms);
       } else if (stage.id === 'match') {
-        finishStep('match', num(stage.scored) + ' postings carry a skill list, ' + num(stage.eligible) + ' were eligible, ' + num(stage.shown) + ' shown, ' + num(stage.unscored) + ' with no skills data', 'done', stage.ms);
+        finishStep('match', matchLine(stage), 'done', stage.ms);
       } else if (stage.id === 'gaps') {
         finishStep('gaps', num(stage.gaps) + ' gaps, ' + num(stage.withCourse) + ' with a course', 'done', stage.ms);
       }
@@ -350,7 +373,12 @@
     if (summary) {
       var items = [
         ['Skills found', num(skills.length)],
-        ['Postings scored', num(result.postingsWithSkills || 0)],
+        /* With no skill found, the number of postings that carry a skill list is still a
+         * fact about the catalogue, and it is still worth printing. What it is not is a
+         * count of postings scored, because nothing was scored. */
+        skills.length
+          ? ['Postings scored', num(result.postingsWithSkills || 0)]
+          : ['Postings with a skill list', num(result.postingsWithSkills || 0)],
         ['Postings with no skills data', num(result.postingsWithoutSkills || 0)],
         ['Matches shown', num(matches.length)],
         ['Gaps', num(gaps.length)],
@@ -396,7 +424,9 @@
     if (list) {
       list.innerHTML = '';
       if (!matches.length) {
-        list.innerHTML = '<p class="cvm-empty">No posting came back for these skills. That happens when the CV names skills no posting in the catalog asks for.</p>';
+        list.innerHTML = skills.length
+          ? '<p class="cvm-empty">No posting came back for these skills. That happens when the CV names skills no posting in the catalog asks for.</p>'
+          : '<p class="cvm-empty">No skill the catalog knows appears in this CV, so there was no posting to compare it with. A CV in another language, or one that describes its work in prose, reads this way.</p>';
       }
       matches.forEach(function (m) {
         var li = document.createElement('li');
@@ -434,7 +464,11 @@
     if (gapBody) {
       gapBody.innerHTML = '';
       if (!gaps.length) {
-        gapBody.innerHTML = '<tr><td colspan="4"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>';
+        /* "The closest postings ask for nothing the CV is missing" is only true when there
+         * are postings. With none, the table said something about rows that do not exist. */
+        gapBody.innerHTML = matches.length
+          ? '<tr><td colspan="4"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>'
+          : '<tr><td colspan="4"><p class="cvm-empty">No posting could be compared with this CV, so there is no gap to name and no course to offer.</p></td></tr>';
       }
       gaps.forEach(function (gap) {
         var shownAskers = matches.filter(function (m) {
