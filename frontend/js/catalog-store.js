@@ -770,6 +770,20 @@
                         return row ? window.HYT_SERVER.saves.remove(row.id) : null;
                     });
                 call.catch((err) => {
+                    /* The account refused the save, so the page must not keep saying it was saved.
+                       The local write above happens before the server answers, and this handler
+                       used to only say why: the button stayed filled and the saved grid kept the
+                       id, which is a save the student can see and the server never heard of.
+                       Undo the local write, repaint, and then say why. */
+                    const now = this.getFavorites();
+                    const local = isOpp ? now.opportunities : now.courses;
+                    const at = local.indexOf(id);
+                    if (added && at >= 0) local.splice(at, 1);
+                    else if (!added && at < 0) local.push(id);
+                    else return;
+                    safeWriteJson(getUserScopedKey(FAVORITES_KEY), now);
+                    if (isOpp) safeWriteJson('hyt_saved_bookmarks', now.opportunities);
+                    window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type, id, added: !added, favs: now } }));
                     window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
                         detail: { type: itemType, id: id, added: added, message: String((err && err.message) || err) }
                     }));
