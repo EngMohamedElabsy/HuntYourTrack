@@ -1,0 +1,571 @@
+/* Achievements: what a student finished, and how much of it this browser can show for them.
+ *
+ * The hole this fills: a student with no CV has nowhere to say what they have done. The CV
+ * reader starts from a file that may not exist, and the "Record a Course Completion" card asks
+ * the server to check a URL - on the static build there is no server, so that card answers 501
+ * and the student is left with nothing at all.
+ *
+ * Three things this file refuses to do.
+ *
+ *   1. Pretend a file was uploaded. There is no server behind the static build and nothing here
+ *      leaves the machine, so a certificate is copied into this browser's own storage as a data
+ *      URL. If it does not fit, the file is NOT kept, the record keeps its name, size and date,
+ *      and the card says so in a sentence. It never says "uploaded" about a file it dropped.
+ *
+ *   2. Call a claim proof. Every record carries one of three states and the card always says
+ *      which, in words and in colour:
+ *        checked  - the link is on the issuer's own verification page. We checked the ADDRESS,
+ *                   not that the person finished anything.
+ *        attached - a certificate file is kept in this browser and nobody has checked it.
+ *        claimed  - the student's word, with nothing behind it.
+ *
+ *   3. Invent a check we cannot perform. The only verification available without a server is a
+ *      URL pattern match against issuers whose certificate pages this file knows. That list is
+ *      the server's own list (backend/lib/completion-verification.js, CERTIFICATE_PATTERNS), and
+ *      tests/achievements.test.js fails when the two drift apart.
+ *
+ * Where it shows: this section of the student dashboard, and the roadmap canvas, where every
+ * record with evidence is drawn as a done box (js/roadmap-graph.js reads roadmapItems()).
+ */
+(function (window) {
+  'use strict';
+
+  var KEY_PREFIX = 'hyt_achievements_v1';
+  var VERSION = 1;
+  /* localStorage is about five million characters for the whole origin and the site keeps its
+     other keys there too, so one file is capped well below that and the whole set below the
+     rest. A file over the cap is not kept; it is never silently truncated into a broken file. */
+  var MAX_FILE_CHARS = 1800000;
+  var MAX_TOTAL_CHARS = 4000000;
+
+  /* The issuers whose certificate pages can be recognised from the URL alone. `page` is what
+     the card calls the address in its sentence, so the sentence stays true if the list grows. */
+  var ISSUERS = [
+    {
+      name: 'Coursera',
+      aliases: ['coursera', 'coursera project network'],
+      test: /^https:\/\/(www\.)?coursera\.org\/(verify|account\/accomplishments)\/[A-Za-z0-9_-]+/i,
+      page: 'a Coursera verification page'
+    },
+    {
+      name: 'edX',
+      aliases: ['edx'],
+      test: /^https:\/\/courses\.edx\.org\/certificates\/[A-Za-z0-9_-]+/i,
+      page: 'an edX certificate page'
+    },
+    {
+      name: 'CS50',
+      aliases: ['cs50', 'harvard', 'harvard university', 'harvardx'],
+      test: /^https:\/\/cs50\.harvard\.edu\/certificates\/[A-Za-z0-9_-]+/i,
+      page: 'a CS50 certificate page'
+    },
+    {
+      name: 'Credly',
+      aliases: ['credly'],
+      test: /^https:\/\/(www\.)?credly\.com\/badges\/[A-Za-z0-9-]+/i,
+      page: 'a Credly badge page'
+    },
+    {
+      name: 'freeCodeCamp',
+      aliases: ['freecodecamp', 'free code camp'],
+      test: /^https:\/\/(www\.)?freecodecamp\.org\/certification\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_-]+/i,
+      page: 'a freeCodeCamp certification page'
+    }
+  ];
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function storage() {
+    try { return window.localStorage || null; } catch (err) { return null; }
+  }
+
+  /* One record set per account, keyed the way the roadmap keys its plans: an account that signs
+     out on a shared machine leaves its achievements behind it, and a visitor with no session
+     writes under 'guest' rather than into the next person's list. */
+  function userKey() {
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+    } catch (e) { raw = null; }
+    if (!raw) return 'guest';
+    var id = raw;
+    try {
+      var u = JSON.parse(raw);
+      if (u && typeof u === 'object') id = u.id || u.userId || u.email || u.username || 'guest';
+      else if (typeof u === 'string') id = u;
+    } catch (e) { /* a plain string id */ }
+    return String(id || 'guest').replace(/[^A-Za-z0-9._@-]/g, '_').slice(0, 80) || 'guest';
+  }
+
+  function storeKey() { return KEY_PREFIX + '::' + userKey(); }
+
+  function blank() { return { version: VERSION, items: [] }; }
+
+  function read() {
+    var store = storage();
+    if (!store) return blank();
+    var raw = null;
+    try { raw = store.getItem(storeKey()); } catch (e) { return blank(); }
+    if (!raw) return blank();
+    var doc = null;
+    try { doc = JSON.parse(raw); } catch (e) { return blank(); }
+    if (!doc || typeof doc !== 'object' || !Array.isArray(doc.items)) return blank();
+    return { version: VERSION, items: doc.items.filter(function (r) { return r && typeof r === 'object' && r.id; }) };
+  }
+
+  /* A write that does not fit is not a write. The caller is told, so the card can say what
+     happened instead of drawing a list that is gone on the next reload. */
+  function write(doc) {
+    var store = storage();
+    if (!store) return { ok: false, reason: 'blocked' };
+    try {
+      store.setItem(storeKey(), JSON.stringify(doc));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: 'full' };
+    }
+  }
+
+  function fileChars(doc) {
+    return doc.items.reduce(function (n, r) {
+      return n + (r.file && r.file.kept && r.file.data ? String(r.file.data).length : 0);
+    }, 0);
+  }
+
+  function normalizeIssuer(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function matchesIssuer(entry, typed) {
+    var name = normalizeIssuer(typed);
+    if (!name) return true; /* no issuer typed: the link itself names the issuer */
+    for (var i = 0; i < entry.aliases.length; i++) {
+      var alias = normalizeIssuer(entry.aliases[i]);
+      if (!alias) continue;
+      if (name === alias) return true;
+      if (name.indexOf(alias) >= 0) return true;
+    }
+    return false;
+  }
+
+  /* What the product can actually check about a link: that it is a full web address, that it
+     matches a known issuer's certificate-page shape, and that the issuer it names is the one
+     the student typed. It cannot open the page (no server, and a cross-origin read is blocked
+     in the browser), so this is an address check and every sentence says so. */
+  function checkLink(url, issuerName) {
+    var raw = String(url || '').trim();
+    if (!raw) return { checked: false, reason: 'empty' };
+    var parsed = null;
+    try { parsed = new URL(raw); } catch (err) { parsed = null; }
+    if (!parsed || !/^https?:$/.test(parsed.protocol)) return { checked: false, reason: 'not-a-url' };
+    var hit = null;
+    for (var i = 0; i < ISSUERS.length; i++) {
+      if (ISSUERS[i].test.test(raw)) { hit = ISSUERS[i]; break; }
+    }
+    if (!hit) return { checked: false, reason: 'unknown' };
+    if (!matchesIssuer(hit, issuerName)) {
+      return { checked: false, reason: 'mismatch', issuer: hit.name, page: hit.page };
+    }
+    return { checked: true, issuer: hit.name, page: hit.page };
+  }
+
+  function stateOf(record) {
+    if (!record) return 'claimed';
+    if (record.link && checkLink(record.link, record.issuer).checked) return 'checked';
+    if (record.file && record.file.kept) return 'attached';
+    return 'claimed';
+  }
+
+  /* The sentence under each row. Three states, three sentences, and each one says what it does
+     and does not prove - a badge nobody can read is a badge nobody can trust. */
+  function whyOf(record) {
+    var state = stateOf(record);
+    if (state === 'checked') {
+      var hit = checkLink(record.link, record.issuer);
+      return 'The link is ' + hit.page + '. We checked the address, not that you finished.';
+    }
+    if (state === 'attached') {
+      return 'The certificate is kept in this browser. Nobody has checked it.';
+    }
+    if (record.link) {
+      var miss = checkLink(record.link, record.issuer);
+      if (miss.reason === 'mismatch') {
+        return 'The link is ' + miss.page + ', which belongs to ' + miss.issuer + ', not ' + record.issuer + '.';
+      }
+      if (miss.reason === 'unknown') return 'The link is not on an issuer verification page we know, so it stays a claim.';
+      if (miss.reason === 'not-a-url') return 'The link is not a full web address, so it stays a claim.';
+    }
+    if (record.file && record.file.kept === false) {
+      return record.file.why === 'too-large'
+        ? 'The file was too large to keep here, so only its name and date are saved. Add a link or a smaller file.'
+        : 'This browser had no room for the file, so only its name and date are saved.';
+    }
+    return 'Your word only. Add the certificate or the issuer link and this stops being a claim.';
+  }
+
+  /* ── the store ─────────────────────────────────────────────────────────── */
+
+  function list() { return read().items; }
+
+  function newId() {
+    return 'ach-' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  }
+
+  function bytes(n) {
+    var size = Number(n) || 0;
+    if (size >= 1048576) return (size / 1048576).toFixed(1) + ' MB';
+    if (size >= 1024) return Math.round(size / 1024) + ' KB';
+    return size + ' bytes';
+  }
+
+  function monthLabel(value) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(value || ''));
+    if (!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    } catch (err) {
+      return m[1] + '-' + m[2];
+    }
+  }
+
+  function readFile(file) {
+    return new Promise(function (resolve) {
+      if (!file) return resolve('');
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { resolve(''); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* Add one record. Resolves with { ok, record, notes } and never rejects: a file that could not
+     be read, kept or fitted is a note on a record that still exists, which is the honest outcome
+     for a student who typed a real achievement and attached something this browser cannot hold. */
+  function add(input) {
+    input = input || {};
+    var title = String(input.title || '').trim().slice(0, 120);
+    if (!title) return Promise.resolve({ ok: false, message: 'Give the achievement a name first.' });
+
+    /* Only http and https links are kept. The form checks this too, but a link reaches an href
+       and an href is a place a page can navigate to, so the store refuses anything else rather
+       than relying on the one control that happened to ask. */
+    var rawLink = String(input.link || '').trim().slice(0, 500);
+    var safeLink = /^https?:\/\//i.test(rawLink) ? rawLink : '';
+    var record = {
+      id: newId(),
+      title: title,
+      issuer: String(input.issuer || '').trim().slice(0, 80),
+      finished: /^\d{4}-\d{2}$/.test(String(input.finished || '')) ? input.finished : '',
+      link: safeLink,
+      file: null,
+      createdAt: new Date().toISOString()
+    };
+    var notes = [];
+    if (rawLink && !safeLink) notes.push('That link was not saved: only http and https addresses are kept.');
+    var file = input.file || null;
+    if (!file) return Promise.resolve(finish());
+
+    return readFile(file).then(function (dataUrl) {
+      var meta = { name: String(file.name || 'certificate').slice(0, 140), type: String(file.type || ''), size: Number(file.size) || 0 };
+      if (!dataUrl) {
+        record.file = Object.assign(meta, { kept: false, why: 'unreadable' });
+        notes.push('The file could not be read, so only its name and date are saved.');
+        return finish();
+      }
+      if (dataUrl.length > MAX_FILE_CHARS) {
+        record.file = Object.assign(meta, { kept: false, why: 'too-large' });
+        notes.push('The file is ' + bytes(meta.size) + ', too large to keep in this browser, so only its name and date are saved.');
+        return finish();
+      }
+      record.file = Object.assign(meta, { kept: true, data: dataUrl });
+      return finish();
+    });
+
+    function finish() {
+      var doc = read();
+      if (record.file && record.file.kept) {
+        var used = fileChars(doc);
+        if (used + record.file.data.length > MAX_TOTAL_CHARS) {
+          record.file = Object.assign({}, record.file, { kept: false, why: 'full' });
+          delete record.file.data;
+          notes.push('This browser is out of room for another certificate file, so only its name and date are saved.');
+        }
+      }
+      doc.items.push(record);
+      var saved = write(doc);
+      if (!saved.ok && record.file && record.file.kept) {
+        /* One more try without the bytes: the record is worth keeping, the file is what did not
+           fit. Saying so is better than a save button that appears to work and does nothing. */
+        record.file = Object.assign({}, record.file, { kept: false, why: 'full' });
+        delete record.file.data;
+        notes.push(saved.reason === 'blocked'
+          ? 'This browser is not letting the site store anything, so this list will be gone when you close the tab.'
+          : 'This browser had no room for the certificate file, so only its name and date are saved.');
+        write(doc);
+      }
+      if (!saved.ok && saved.reason === 'blocked' && !notes.length) {
+        notes.push('This browser is not letting the site store anything, so this list will be gone when you close the tab.');
+      }
+      announce();
+      return { ok: true, record: record, notes: notes };
+    }
+  }
+
+  function remove(id) {
+    var doc = read();
+    var before = doc.items.length;
+    doc.items = doc.items.filter(function (r) { return r.id !== id; });
+    if (doc.items.length === before) return false;
+    write(doc);
+    announce();
+    return true;
+  }
+
+  function announce() {
+    try { window.dispatchEvent(new CustomEvent('hyt:achievements-changed')); } catch (err) { /* older browser */ }
+  }
+
+  /* What the roadmap draws. A claim with nothing behind it is not a completion and is not drawn
+     as one: only a record with evidence (a checked issuer address, or a certificate on file)
+     becomes a box, and the box carries which of the two it is. */
+  function roadmapItems() {
+    return list().map(function (record) {
+      var state = stateOf(record);
+      if (state === 'claimed') return null;
+      return {
+        id: 'ach:' + record.id,
+        ach: true,
+        proof: state,
+        title: record.title,
+        provider: record.issuer || 'Achievement',
+        finished: record.finished,
+        url: record.link || '',
+        track: 'achievement'
+      };
+    }).filter(Boolean);
+  }
+
+  /* ── the card ──────────────────────────────────────────────────────────── */
+
+  var STATE_LABEL = {
+    checked: 'Checked at the issuer',
+    attached: 'Certificate on file',
+    claimed: 'Not proven'
+  };
+
+  function pill(state) {
+    return '<span class="hyt-ach-pill" data-state="' + esc(state) + '">' + esc(STATE_LABEL[state] || state) + '</span>';
+  }
+
+  function metaLine(record) {
+    var bits = [];
+    if (record.issuer) bits.push(esc(record.issuer));
+    var when = monthLabel(record.finished);
+    if (when) bits.push('finished ' + esc(when));
+    else if (record.createdAt) bits.push('added ' + esc(String(record.createdAt).slice(0, 10)));
+    return bits.join(' &middot; ');
+  }
+
+  function evidenceLine(record) {
+    var out = [];
+    if (record.file) {
+      var kept = record.file.kept;
+      out.push('<span class="hyt-ach-file">' + esc(record.file.name) + ' &middot; ' + esc(bytes(record.file.size)) +
+        (kept ? '' : ' &middot; not kept') + '</span>');
+      if (kept) out.push('<button type="button" class="hyt-ach-link" data-open="' + esc(record.id) + '">Open the certificate</button>');
+    }
+    if (record.link) {
+      out.push('<a class="hyt-ach-link" href="' + esc(record.link) + '" target="_blank" rel="noopener noreferrer">Open the link</a>');
+    }
+    return out.length ? '<div class="hyt-ach-evidence">' + out.join('') + '</div>' : '';
+  }
+
+  function rowHtml(record) {
+    var state = stateOf(record);
+    return '<li class="hyt-ach-row" data-state="' + esc(state) + '" data-id="' + esc(record.id) + '">' +
+        '<span class="hyt-ach-mark" aria-hidden="true"></span>' +
+        '<div class="hyt-ach-body">' +
+          '<div class="hyt-ach-head"><h3 class="hyt-ach-title">' + esc(record.title) + '</h3>' + pill(state) + '</div>' +
+          (metaLine(record) ? '<p class="hyt-ach-meta">' + metaLine(record) + '</p>' : '') +
+          '<p class="hyt-ach-why">' + esc(whyOf(record)) + '</p>' +
+          evidenceLine(record) +
+        '</div>' +
+        '<button type="button" class="hyt-ach-remove" data-remove="' + esc(record.id) + '" aria-label="Remove ' + esc(record.title) + '">Remove</button>' +
+      '</li>';
+  }
+
+  function legendHtml() {
+    return '<ul class="hyt-ach-legend" aria-label="What the three states mean">' +
+        '<li data-state="checked"><b>Checked at the issuer</b> the link is on the issuer\'s own verification page. We checked the address, not your completion.</li>' +
+        '<li data-state="attached"><b>Certificate on file</b> a file is kept in this browser. Nobody has checked it.</li>' +
+        '<li data-state="claimed"><b>Not proven</b> your word only, with nothing behind it.</li>' +
+      '</ul>';
+  }
+
+  function render() {
+    var host = document.getElementById('ach-list');
+    if (!host) return;
+    var items = list().slice().sort(function (a, b) {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    var counts = { checked: 0, attached: 0, claimed: 0 };
+    items.forEach(function (r) { counts[stateOf(r)] += 1; });
+
+    if (!items.length) {
+      host.innerHTML = '<div class="hyt-ach-empty"><p><strong>Nothing yet.</strong> Add the first thing you finished &mdash; a course, a certificate, a competition &mdash; and it appears here, and on your roadmap as a done box.</p></div>' +
+        legendHtml();
+    } else {
+      host.innerHTML = '<ul class="hyt-ach-list">' + items.map(rowHtml).join('') + '</ul>' +
+        (counts.claimed ? '<p class="hyt-ach-foot">' + counts.claimed + (counts.claimed === 1 ? ' claim has' : ' claims have') +
+          ' nothing behind ' + (counts.claimed === 1 ? 'it' : 'them') + ', so ' + (counts.claimed === 1 ? 'it stays' : 'they stay') +
+          ' off your roadmap. A done box on a plan has to have something to show.</p>' : '') +
+        legendHtml();
+    }
+    fillStrip(counts);
+  }
+
+  function fillStrip(counts) {
+    var C = window.HYT_CHARTS;
+    var host = document.getElementById('student-strip-achievements');
+    if (!host || !C || typeof C.strip !== 'function') return;
+    host.innerHTML = C.strip([
+      { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', basis: 'the address is the issuer\'s own', goto: 'ach-list', empty: 'None checked' },
+      { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept in this browser, not checked', goto: 'ach-list', empty: 'No certificate files' },
+      { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No bare claims' }
+    ]);
+  }
+
+  /* A certificate is a data URL in this browser's storage. Chrome will not navigate to a data:
+     URL from a link, so the bytes are turned into a blob URL at the moment the student asks to
+     see it - the file opens in a tab, and nothing about it left the machine. */
+  function openFile(id) {
+    var record = list().filter(function (r) { return r.id === id; })[0];
+    if (!record || !record.file || !record.file.kept || !record.file.data) return;
+    var parts = String(record.file.data).split(',');
+    var meta = /^data:([^;,]*)/.exec(parts[0]);
+    var type = (meta && meta[1]) || record.file.type || 'application/octet-stream';
+    var binary = window.atob(parts[1] || '');
+    var bytesOut = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytesOut[i] = binary.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytesOut], { type: type }));
+    var opened = window.open(url, '_blank', 'noopener');
+    if (!opened) {
+      /* a blocked popup is not a failure of the file: offer the same bytes as a download */
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = record.file.name || 'certificate';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  }
+
+  function status(text, kind) {
+    var el = document.getElementById('ach-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.setAttribute('data-kind', kind || 'info');
+  }
+
+  function submit(form) {
+    var button = document.getElementById('ach-save');
+    var title = (document.getElementById('ach-title') || {}).value || '';
+    var issuer = (document.getElementById('ach-issuer') || {}).value || '';
+    var finished = (document.getElementById('ach-finished') || {}).value || '';
+    var link = (document.getElementById('ach-link') || {}).value || '';
+    var picker = document.getElementById('ach-file');
+    var file = picker && picker.files && picker.files[0] ? picker.files[0] : null;
+
+    if (!String(title).trim()) {
+      status('Give the achievement a name first.', 'warn');
+      var field = document.getElementById('ach-title');
+      if (field && field.focus) field.focus();
+      return;
+    }
+    if (link && !/^https?:\/\//i.test(String(link).trim())) {
+      status('The link has to start with http:// or https://.', 'warn');
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Saving...'; }
+    status('Saving in this browser...', 'info');
+
+    add({ title: title, issuer: issuer, finished: finished, link: link, file: file }).then(function (result) {
+      if (button) { button.disabled = false; button.textContent = 'Save this achievement'; }
+      if (!result.ok) { status(result.message || 'That could not be saved.', 'warn'); return; }
+      if (form && form.reset) form.reset();
+      render();
+      var state = stateOf(result.record);
+      var line = state === 'checked'
+        ? 'Saved, checked at the issuer: the link is on ' + (checkLink(result.record.link, result.record.issuer).issuer || 'the issuer') + '\'s own page.'
+        : state === 'attached'
+          ? 'Saved. The certificate is kept in this browser, and the roadmap now shows this as done.'
+          : 'Saved as a claim. Add the certificate or the issuer link to raise it.';
+      if (result.notes && result.notes.length) line += ' ' + result.notes.join(' ');
+      status(line, state === 'claimed' ? 'warn' : 'ok');
+      var row = document.querySelector('.hyt-ach-row[data-id="' + result.record.id + '"]');
+      if (row && row.scrollIntoView) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  function mount() {
+    var form = document.getElementById('ach-form');
+    if (!form || form.getAttribute('data-mounted') === '1') return;
+    form.setAttribute('data-mounted', '1');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submit(form);
+    });
+    var list = document.getElementById('ach-list');
+    if (list) {
+      list.addEventListener('click', function (e) {
+        var target = e.target && e.target.closest ? e.target.closest('[data-remove],[data-open]') : null;
+        if (!target) return;
+        var removeId = target.getAttribute('data-remove');
+        if (removeId) {
+          if (remove(removeId)) {
+            render();
+            status('Removed. It is off your roadmap too.', 'info');
+          }
+          return;
+        }
+        var openId = target.getAttribute('data-open');
+        if (openId) openFile(openId);
+      });
+    }
+    window.addEventListener('hyt:achievements-changed', render);
+    render();
+  }
+
+  window.HYT_ACHIEVEMENTS = {
+    list: list,
+    add: add,
+    remove: remove,
+    stateOf: stateOf,
+    whyOf: whyOf,
+    checkLink: checkLink,
+    roadmapItems: roadmapItems,
+    monthLabel: monthLabel,
+    mount: mount,
+    render: render,
+    ISSUERS: ISSUERS,
+    KEY_PREFIX: KEY_PREFIX,
+    MAX_FILE_CHARS: MAX_FILE_CHARS,
+    MAX_TOTAL_CHARS: MAX_TOTAL_CHARS,
+    storeKey: storeKey
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else {
+    mount();
+  }
+})(window);

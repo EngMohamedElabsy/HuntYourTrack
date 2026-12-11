@@ -23,6 +23,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var CATALOG = [];
   var CATALOG_INDEX = null;
   var LADDERS = null;
+  /* achievements with evidence, read from js/achievements.js at boot and on every change */
+  var ACH = [];
   var layerCountCache = {};
   var openSteps = {};
   var openRail = null;
@@ -355,6 +357,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         track: 'step-' + L.id
       };
     }
+    if (id.indexOf('ach:') === 0) {
+      var hit = null;
+      for (var k = 0; k < ACH.length; k++) if (ACH[k].id === id) hit = ACH[k];
+      return hit;
+    }
     var own = state.custom[id];
     if (!own) return null;
     return {
@@ -367,7 +374,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
   }
 
-  function items() { return state.ids.map(itemFor).filter(Boolean); }
+  /* The plan is state.ids. The achievements are not part of it and are never written into it:
+     they are read from their own store and drawn beside the plan, so clearing a roadmap cannot
+     delete a student's achievements and an achievement cannot be saved into a plan record. */
+  function items() { return state.ids.map(itemFor).filter(Boolean).concat(ACH); }
+
+  function readAchievements() {
+    try {
+      ACH = (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.roadmapItems === 'function')
+        ? window.HYT_ACHIEVEMENTS.roadmapItems()
+        : [];
+    } catch (err) { ACH = []; }
+  }
 
   /* The boxes on this plan that cannot be drawn: the course they name is not in the catalogue
      any more (or the step's ladder is gone). They are not a hole in the canvas to be tidied away,
@@ -418,6 +436,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
   function colorOf(item) {
     if (item.step) return CURRENT_COLOR;
+    /* an achievement box is green when its issuer address was checked and blue when a
+       certificate is only on file, so the colour on the canvas says the same thing as the
+       chip inside the box and the pill in the achievements card */
+    if (item.ach) return item.proof === 'checked' ? 'var(--state-ok)' : 'var(--state-info)';
     return colorFor(item.track || 'other', !item.own && item.track === state.track);
   }
 
@@ -597,7 +619,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
   }
 
+  /* An achievement box. It is drawn as done, and the chip inside it says which evidence put it
+     there, because a green box with nothing else on it would be this page claiming a
+     verification nobody performed. */
+  function achBodyHtml(c) {
+    var checked = c.proof === 'checked';
+    var when = (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.monthLabel === 'function')
+      ? window.HYT_ACHIEVEMENTS.monthLabel(c.finished)
+      : '';
+    var meta = [c.provider || 'Achievement', when ? 'finished ' + when : ''].filter(Boolean).join(' \u00b7 ');
+    return '<span class="hyt-node-track">Achievement</span>' +
+      '<h2 class="hyt-node-title">' + (c.url
+        ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>'
+        : esc(c.title)) + '</h2>' +
+      '<span class="hyt-node-meta hyt-node-prov"><span class="hyt-node-prov-name">' + esc(meta) + '</span></span>' +
+      '<span class="hyt-ach-proof" data-proof="' + esc(c.proof) + '">' +
+        (checked ? 'Done \u00b7 checked at the issuer' : 'Done \u00b7 certificate on file') + '</span>' +
+      '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + colorOf(c) + '"></span>';
+  }
+
   function bodyHtml(c) {
+    if (c.ach) return achBodyHtml(c);
     if (c.step) return stepBodyHtml(c);
     var color = colorOf(c);
     var note = state.notes[c.id];
@@ -651,7 +693,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       Array.prototype.forEach.call(article.querySelectorAll('a'), function (a) { a.setAttribute('draggable', 'false'); });
       wireNodeActions(node);
     }
-    article.classList.toggle('current', !c.own && c.track === state.track);
+    article.classList.toggle('current', !c.own && !c.ach && c.track === state.track);
+    article.classList.toggle('ach', !!c.ach);
+    if (c.ach) article.setAttribute('data-proof', c.proof || 'attached');
     article.classList.toggle('own', !!c.own);
     article.classList.toggle('step', !!c.step);
     node.classList.toggle('step', !!c.step);
@@ -2256,6 +2300,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function nodeLabel(c) {
+    if (c.ach) {
+      return c.title + ', achievement, ' + (c.proof === 'checked'
+        ? 'checked at the issuer' : 'certificate on file, not checked');
+    }
     if (!c.step) return c.title + ', ' + (c.provider || 'no provider') + (c.own ? ', your own box' : '');
     var n = numOf(c.id);
     return c.title + (n ? ', step ' + n : '') + (c.provider ? ', ' + c.provider : '') +
@@ -2392,6 +2440,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function boot() {
+    readAchievements();
+    /* the achievements card is a section of the same page, so a record added there must reach
+       this canvas without a reload */
+    window.addEventListener('hyt:achievements-changed', function () {
+      var before = ACH.length;
+      readAchievements();
+      if (ACH.length !== before) { nodeHtmlCache = {}; render(); }
+    });
     wireToolbar();
     Promise.all([fetchCatalog(), fetchLadders()]).then(function (res) {
       CATALOG = res[0] || [];
