@@ -389,21 +389,21 @@
           <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="kpi-saved-count">0</div>
+          <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
           <div class="hyt-kpi-label">Saved Items</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="kpi-applied-count">0</div>
+          <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
           <div class="hyt-kpi-label">Applied Internships</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge green" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="kpi-verified-count">0</div>
+          <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
           <div class="hyt-kpi-label">Completed Certificates</div>
         </div>
         <div class="hyt-kpi-card">
@@ -1394,10 +1394,27 @@
            counted every saved row, so a saved provider made the band and the chart disagree on
            the same screen - 6 above, 7 below, both saying "saved". A saved provider is a saved
            item, and the chart's own breakdown names it, so the band counts it too. */
-        const savedTotal = serverLists.saves ? serverLists.saves.length : (favCourses.length + favOpps.length);
-        if (savedCountEl) savedCountEl.textContent = String(savedTotal);
-        /* A count is a claim too: an unread or failed read is a dash, never a zero. */
-        if (appCountEl) appCountEl.textContent = apps ? String(apps.length) : (appState === 'loading' || appState === 'failed' ? '—' : '0');
+        /* Three states, and the page has to know which one it is in before it prints anything:
+           - no session to read (the static preview, a demo, a signed-out visitor): the account
+             holds nothing here and the page says why, so the number is a known 0, not a dash;
+           - a session whose read has not answered yet, or a page that cannot yet tell whether one
+             is coming: a dash;
+           - a session whose read answered: its rows, and an empty list is a real 0.
+           A dash that survives a successful read of an empty list is the product refusing to state
+           a fact it has, which is the same fault as a zero it never measured. */
+        const serverReady = typeof window.HYT_SERVER === 'object' && !!window.HYT_SERVER;
+        const sessionPending = !serverReady
+          || !!(window.HYT_SERVER.on() && window.HYT_SERVER.token && window.HYT_SERVER.token());
+        const savedTotal = serverLists.saves
+          ? serverLists.saves.length
+          : (sessionPending ? null : (favCourses.length + favOpps.length));
+        if (savedCountEl) savedCountEl.textContent = savedTotal === null ? '\u2014' : String(savedTotal);
+        /* A count is a claim too, and it has three honest states: rows, a dash while the read has
+           not answered (idle, loading or failed), and nothing else. The old line let 'idle' fall
+           through to '0', and 'idle' is what the page holds until the session resolves - so a
+           student with one application read "0 applied" for three seconds before it flipped to
+           "1". A zero is only ever printed from a list that came back. */
+        if (appCountEl) appCountEl.textContent = apps ? String(apps.length) : (sessionPending ? '\u2014' : '0');
         /* A chart is decoration; the account's rows are the page. A throw in here used to take
          * the rest of this function, and the caller's sync block, down with it. */
         try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
@@ -1416,7 +1433,10 @@
           const atsEmpty = !ats || /^(\s*—\s*|\s*-\s*)?$/.test(ats.textContent);
           /* A pending or failed read is not an empty account: four zeros with a "could not be
              read" line under them would be one more claim nobody made. */
-          const unread = ['saves', 'applications'].some((k) => serverLists.state[k] === 'loading' || serverLists.state[k] === 'failed');
+          /* In server mode the account is empty only once its rows have been read: 'idle' is a
+             page that has not asked yet, and calling that empty is the same zero in words. In demo
+             mode the browser holds the rows, so there is nothing to wait for. */
+          const unread = sessionPending && ['saves', 'applications'].some((k) => serverLists.state[k] !== 'ready');
           const empty = !unread && nums.every((n) => n === 0) && atsEmpty;
           // display, not the hidden attribute: .hyt-kpi-grid sets display:grid, which beats
           // the user agent's [hidden] rule and would leave four zero cards on screen
