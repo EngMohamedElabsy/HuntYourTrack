@@ -146,6 +146,16 @@ html[data-theme="light"]:root:root {
   --color-primary:          var(--brand-600);
   --color-primary-dark:     var(--brand-700);
   --color-accent:           var(--brand);
+  /* The second accent. One palette is allowed a colour that is neither its ground nor its
+     action colour, for the one line of emphasis on a page; everywhere else it is the brand, so
+     this changes nothing until a palette sets it. Without it a palette whose ink was its accent
+     has only one colour to spend, and every surface ends up the same hue. */
+  --accent-2-500:           var(--brand-500);
+  --accent-2-600:           var(--brand-600);
+  --accent-2-900:           var(--brand-900);
+  /* A card that has to stand off the page rather than melt into it. Kept here because a shadow
+     is a token decision; the surface that uses it only names it. */
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 48px -12px rgba(0, 0, 0, 0.45), 0 48px 90px -40px rgba(0, 0, 0, 0.55);
   --color-secondary:        var(--surface-sunken);
   --color-glow-2:           var(--brand-500);
   --color-glow-3:           var(--brand-600);
@@ -230,6 +240,7 @@ html[data-theme="dark"]:root:root {
   --glass-tint:        color-mix(in srgb, #131b2e 58%, transparent);
   --glass-tint-strong: color-mix(in srgb, #131b2e 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
 }
 
 /* accent presets: a chosen accent replaces the brand, it does not add a palette */
@@ -921,12 +932,13 @@ html[data-palette="volt"]:root:root {
    with a rendered reference frame behind it. */
 html[data-palette="pearl"]:root:root {
   --surface: #3B1FA8; --surface-raised: #472BA5; --surface-sunken: #361D9B;
-  --text: #FFE07A; --text-muted: #BAA3A8; --text-subtle: #9980A8;
+  --text: #F4F1FC; --text-muted: #C6BEDD; --text-subtle: #A79EC4;
+  --accent-2-500: #FFE07A; --accent-2-600: #E8C64F; --accent-2-900: #B39628;
   --border: rgba(255, 224, 122, 0.14); --border-strong: rgba(255, 224, 122, 0.26);
   --brand: #CDB8FF; --brand-strong: #AC9BD6; --brand-soft: rgba(205, 184, 255, 0.16);
-  --color-primary: #CDB8FF; --color-background: #3B1FA8; --color-foreground: #FFE07A;
+  --color-primary: #CDB8FF; --color-background: #3B1FA8; --color-foreground: #F4F1FC;
   --color-card: #472BA5; --color-card-solid: #472BA5; --color-border: rgba(255, 224, 122, 0.14);
-  --color-muted-foreground: #BAA3A8; --color-secondary: #CDB8FF;
+  --color-muted-foreground: #C6BEDD; --color-secondary: #CDB8FF;
   --glass: rgba(59, 31, 168, 0.82); --glass-strong: rgba(59, 31, 168, 0.96); --glass-tint: color-mix(in srgb, #3B1FA8 62%, transparent);
   --surface-overlay: #472BA5; --scrim: rgba(59, 31, 168, 0.96);
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
@@ -1158,12 +1170,12 @@ html[data-palette="oat"]:root:root {
 }
 html[data-palette="charcoal"]:root:root {
   --surface: #0C0906; --surface-raised: #1B1309; --surface-sunken: #0A0705;
-  --text: #FFB23F; --text-muted: #9B7236; --text-subtle: #74582E;
+  --text: #F2EBDD; --text-muted: #B5A793; --text-subtle: #8C8171;
   --border: rgba(255, 178, 63, 0.14); --border-strong: rgba(255, 178, 63, 0.26);
   --brand: #FFB23F; --brand-strong: #D69635; --brand-soft: rgba(255, 178, 63, 0.16);
-  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #FFB23F;
+  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #F2EBDD;
   --color-card: #1B1309; --color-card-solid: #1B1309; --color-border: rgba(255, 178, 63, 0.14);
-  --color-muted-foreground: #9B7236; --color-secondary: #FFB23F;
+  --color-muted-foreground: #B5A793; --color-secondary: #FFB23F;
   --glass: rgba(12, 9, 6, 0.82); --glass-strong: rgba(12, 9, 6, 0.96); --glass-tint: color-mix(in srgb, #0C0906 62%, transparent);
   --surface-overlay: #1B1309; --scrim: rgba(12, 9, 6, 0.96);
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
