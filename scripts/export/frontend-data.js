@@ -165,10 +165,13 @@ const FLOORS = [
 
 /** the description shards are the one output that is a directory, so they are counted both ways.
  *  Entries: a shard is a map of course id to that course's description, so it is counted by its
- *  keys. 5,750 of the 10,069 catalogued courses carry a description from their own source; the
+ *  keys. 5,576 of the 10,069 catalogued courses carry a description from their own source; the
  *  rest publish none, which is a fact about the sources and not a hole in the export. The floor is
- *  the count the site is known to ship, so a run that loses a description fails here. */
-const DESCRIPTIONS_FLOOR = { shards: 256, entries: 5750 };
+ *  the count the site is known to ship, so a run that loses a description fails here. It was 5,750
+ *  until the catalogue merge took 201 MIT term variants down to their newest term and removed 174
+ *  ids that still had a description in the shards: the export, which builds from the merged
+ *  catalogue, produced 5,576 and the floor caught the 174 rows the merge left behind. */
+const DESCRIPTIONS_FLOOR = { shards: 256, entries: 5576 };
 
 /** one shard's entry count, whichever shape it was written in */
 function shardEntries(body) {
