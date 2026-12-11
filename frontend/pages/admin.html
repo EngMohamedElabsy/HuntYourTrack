@@ -416,7 +416,7 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
                     </span>
                 </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the shipped file above. One row per connector, with the ATS board it also runs on that row: a provider reached two ways has two rows, so this list can hold more rows than the directory holds providers. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
                 <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
@@ -3152,7 +3152,7 @@
                     var name = k === 'unknown' ? 'no connector recorded' : HYT_LABELS.text(k);
                     return name + ': ' + tally[k].toLocaleString();
                 });
-                el.textContent = doc.rows.length.toLocaleString() + ' provider rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
+                el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
             });
         fetch('../data/manual-postings.json', { cache: 'no-cache' })
             .then(function (r) { return r.ok ? r.json() : { rows: [] }; })

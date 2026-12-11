@@ -1181,13 +1181,17 @@
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
-        hint.innerHTML = 'Every point is a catalog entry: <b>' + num(cc.courses) +
-          '</b> courses, plus <b>' + num(cc.localisations) + '</b> Arabic editions, and <b>' +
+        // The strip above counts courses the way the home card does, guided projects excluded. This
+        // sentence counts catalogue rows, so it says rows and names the split: two numbers on one
+        // surface may differ, but they may not both be called courses.
+        hint.innerHTML = 'Every point is a catalog row: <b>' + num(cc.courses) +
+          '</b> courses, <b>' + num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' +
+          num(cc.localizations) + '</b> Arabic editions, and <b>' +
           num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
         if (window.console && console.info) {
-          console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localisations +
+          console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
             ' Arabic-language editions (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
             ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
         }
