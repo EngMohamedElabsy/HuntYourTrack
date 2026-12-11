@@ -246,6 +246,23 @@ html[data-accent="amber"]:root:root   { --brand: #b45309; --brand-strong: #92400
 html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --brand-strong: #b45309; }
 html[data-accent="rose"]:root:root    { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); }
 
+/* role identity: one hue per workspace, so the student, employer and admin dashboards are told
+   apart before a word is read. Fixed, and deliberately not the accent: the accent is the
+   person's taste, the role is the job in front of them. Read by css/role-boards.css only. */
+:root:root {
+  --hyt-role-student:  #4f46e5;
+  --hyt-role-employer: #0f766e;
+  --hyt-role-admin:    #334155;
+}
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root,
+html[data-theme="reef"]:root:root,
+html[data-theme="nebula"]:root:root {
+  --hyt-role-student:  #a5b4fc;
+  --hyt-role-employer: #5eead4;
+  --hyt-role-admin:    #cbd5e1;
+}
+
 /* ── 4. Type ───────────────────────────────────────────────────────────────
    Two families and one mono. The pages used to load eight.                    */
 :root:root {
