@@ -558,7 +558,7 @@
           <div class="hyt-form-grid">
             <div class="hyt-field">
               <label for="settings-name">Full Name</label>
-              <input type="text" id="settings-name" required />
+              <input type="text" id="settings-name" maxlength="120" required />
             </div>
             <div class="hyt-field">
               <label for="settings-email">Email Address</label>
@@ -567,20 +567,28 @@
             <div class="hyt-field">
               <label for="settings-faculty">Faculty</label>
               <select id="settings-faculty">
+                <option value="">Not set</option>
                 <option value="computers">Faculty of Computers & Artificial Intelligence</option>
                 <option value="engineering">Faculty of Engineering</option>
                 <option value="commerce">Faculty of Commerce & Business Administration</option>
                 <option value="law">Faculty of Law</option>
+                <option value="other">Other / General Discipline</option>
+                <!-- Written by the onboarding wizard and by the seed, not only by signup: a value
+                     the system stores has to be one this select can show, or the next save
+                     rewrites the discipline to something the person never chose. -->
+                <option value="computers-ai">Computing & AI</option>
+                <option value="business">Business & FinTech</option>
+                <option value="science">Science & Biotech</option>
               </select>
             </div>
             <div class="hyt-field">
               <label for="settings-department">Major / Department</label>
-              <input type="text" id="settings-department" placeholder="e.g. Computer Science" />
+              <input type="text" id="settings-department" maxlength="80" placeholder="e.g. Computer Science" />
             </div>
           </div>
           <div class="hyt-field" style="margin-top:1rem;">
             <label for="settings-bio">Short Bio & Career Goal</label>
-            <textarea id="settings-bio" rows="3" placeholder="Tell employers and mentors what track you are pursuing..."></textarea>
+            <textarea id="settings-bio" rows="3" maxlength="2000" placeholder="Tell employers and mentors what track you are pursuing..."></textarea>
           </div>
           <div style="margin-top:1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary" id="save-student-settings-btn">Save Profile Changes</button>
@@ -679,6 +687,9 @@
     (function () {
       let currentUser = null;
       let pendingAvatarUrl = '';
+      /* What the account held when this page loaded. The faculty is only posted when the select no
+         longer matches it, so saving a bio cannot rewrite a discipline. */
+      let loadedFacultyValue = null;
 
       function cvDismissKey(email) {
         return `hyt_cv_dismissed_${String(email || 'guest').trim().toLowerCase()}`;
@@ -1083,19 +1094,30 @@
         if (!el) return;
         const raw = String(value || '').trim();
         const low = raw.toLowerCase();
+        /* Spelling variants only. This used to translate whole disciplines (computers-ai and
+           business) and then fall back to 'computers' for anything else it did not know, so a
+           student whose faculty came from the onboarding wizard opened this page showing
+           "Faculty of Computers" and had the discipline rewritten the next time they saved a bio.
+           An unrecognised value is now kept as it is, with its own option. */
         const alias = {
-          'computers-ai': 'computers',
-          'computers & ai': 'computers',
-          'computers and ai': 'computers',
-          'ai': 'computers',
-          'business': 'commerce',
+          'computers & ai': 'computers-ai',
+          'computers and ai': 'computers-ai',
+          'ai': 'computers-ai',
           'administration': 'commerce'
         };
         const want = alias[low] || low;
         const match = Array.from(el.options).find(
           (o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === low
         );
-        el.value = match ? match.value : 'computers';
+        if (match) { el.value = match.value; return; }
+        if (!raw) { el.value = ''; return; }
+        const extra = document.createElement('option');
+        extra.value = raw;
+        extra.textContent = (window.HYT_LABELS && typeof window.HYT_LABELS.facultyLabel === 'function')
+          ? window.HYT_LABELS.facultyLabel(raw)
+          : raw;
+        el.appendChild(extra);
+        el.value = raw;
       }
 
       /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
@@ -1170,6 +1192,7 @@
         document.getElementById('settings-name').value = user.name || '';
         document.getElementById('settings-email').value = user.email || '';
         setFacultySelect('settings-faculty', user.faculty);
+        loadedFacultyValue = document.getElementById('settings-faculty').value;
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
         renderOnboardingAnswers(user);
@@ -1450,13 +1473,17 @@
           }
           let updated;
           try {
-            updated = await window.HYT_API.updateProfile({
+            const facultyEl = document.getElementById('settings-faculty');
+            const profilePayload = {
               name: document.getElementById('settings-name').value.trim(),
-              faculty: document.getElementById('settings-faculty').value,
               department: document.getElementById('settings-department').value.trim(),
               bio: document.getElementById('settings-bio').value.trim(),
               avatarUrl: pendingAvatarUrl
-            });
+            };
+            /* Only when the person changed it. The form used to post the select on every save, so
+               editing a bio rewrote a faculty the select could not represent. */
+            if (facultyEl && facultyEl.value !== loadedFacultyValue) profilePayload.faculty = facultyEl.value;
+            updated = await window.HYT_API.updateProfile(profilePayload);
 
           } catch (error) {
             // A save that did not happen must not look like one. The old code let this throw,
