@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-role="admin">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -2709,6 +2709,7 @@
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog.</p>`;
                 root.removeAttribute('aria-busy');
                 renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes);
+                if (window.HYT_CHARTS && window.HYT_CHARTS.countUp) window.HYT_CHARTS.countUp(root);
                 /* The rebuild above replaced the tile that carries the account figure, so it is
                    filled again here from the same source the role panel reads. Without this the
                    loaded panel showed a dash next to a role panel that already knew the number. */
@@ -2746,10 +2747,10 @@
                 const have = (hist || []).length;
                 const total = counts && counts.courses != null ? counts.courses : d.courses.length;
                 const body = have >= 7
-                    ? '<p style="margin:0 0 .5rem;"><b style="font-size:1.8rem;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
+                    ? C.bigNum(total, 'courses today', '1.8rem') +
                       C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
                       '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ' (' + have + ' days).</p>'
-                    : '<p style="margin:0 0 .9rem;"><b style="font-size:3.4rem;line-height:1;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
+                    : C.bigNum(total, 'courses today', '3.4rem') +
                       C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
                       '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
                 return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalog', sub: 'The running total',
@@ -2760,7 +2761,7 @@
                 coursesCard(null),
                 monthsCard(null, 'Reading the posting dates…'),
                 C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
-                    body: C.stack(typeSegs) + C.legend(typeSegs), source: 'the type recorded on every provider in the registry, counted across all of them.' }),
+                    body: C.donut(typeSegs, { big: provTotal.toLocaleString(), small: 'providers' }), source: 'the type recorded on every provider in the registry, counted across all of them.' }),
                 C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
                     body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
                     source: 'live postings per country, taken from the country each posting names.' }),

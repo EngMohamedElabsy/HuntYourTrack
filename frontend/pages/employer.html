@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-role="employer">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -247,7 +247,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <div class="hyt-kpi-value" id="emp-kpi-applicants" hidden>0</div>
-          <div class="hyt-kpi-note" id="emp-kpi-applicants-note">Applicant tracking is not connected to the server yet.</div>
+          <div class="hyt-kpi-note" id="emp-kpi-applicants-note" hidden></div>
           <div class="hyt-kpi-label">Total Applicants</div>
         </div>
         <div class="hyt-kpi-card">
@@ -801,7 +801,9 @@
         submitted: 'Pending', in_review: 'Shortlisted', accepted: 'Accepted', rejected: 'Rejected', withdrawn: 'Withdrawn'
       };
       const APPLICANT_DECISION_STATUS = { Shortlisted: 'in_review', Accepted: 'accepted', Rejected: 'rejected' };
-      const applicantState = { rows: [], counts: null, error: '', loaded: false, busy: false, newIds: new Set() };
+      const APPLICANT_PREVIEW_NOTE = 'Applicant tracking lives on the server, so this preview has no candidates to list.';
+      const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
+      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, newIds: new Set() };
       /* True once this visit has read the employer's postings from the server. The applicants
          table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
       let postingsSynced = false;
@@ -886,10 +888,17 @@
            number to put in it, and an empty card in the strip is a heading over an empty box. */
         const pendingCard = pendingEl ? pendingEl.closest('.hyt-kpi-card') : null;
         if (!c) {
-          show(valueEl, false);
+          /* A number cell holds a number or a state, never a paragraph. The sentence that explains
+             why there is no number is printed once, in the Pending Applicant Reviews panel, which
+             is the panel that is about this queue; the card says the state in a word. */
+          if (valueEl) {
+            valueEl.textContent = applicantState.needsSignIn ? 'Sign in' : (applicantState.preview ? 'Preview' : '—');
+            valueEl.classList.add('is-state');
+            show(valueEl, true);
+          }
           show(pendingEl, false);
           show(pendingCard, false);
-          if (noteEl) { noteEl.textContent = applicantState.error || APPLICANT_TRACKING_NOTE; show(noteEl, true); }
+          if (noteEl) { noteEl.textContent = ''; show(noteEl, false); }
           return;
         }
         if (valueEl) valueEl.textContent = String(c.total);
@@ -957,14 +966,39 @@
         renderApprovalHistory();
       }
 
+      /* One place decides what this page says about a queue it cannot count, so the KPI card, the
+         Pending Applicant Reviews panel and the activity feed cannot tell three stories. The card
+         prints the state in a word ("Preview", "Sign in"); these sentences are the explanation and
+         are printed only where there is room for one. */
+      function applicantReason() {
+        if (applicantState.error) return applicantState.error;
+        if (applicantState.needsSignIn) return APPLICANT_SIGNIN_NOTE;
+        if (applicantState.preview) return APPLICANT_PREVIEW_NOTE;
+        return APPLICANT_TRACKING_NOTE;
+      }
+
       async function loadApplicants() {
         applicantState.loaded = false;
         applicantState.error = '';
+        applicantState.preview = false;
+        applicantState.needsSignIn = false;
         renderApplicants();
-        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
+        /* An applicant list is a server-only collection. The demo session answers saves and
+           applications from this browser, so HYT_SERVER.on() is true in a build with no server
+           behind it; asking live() is what keeps this page on its preview branch instead of
+           putting the refusal from the request into the number cell. */
+        if (!(window.HYT_SERVER && window.HYT_SERVER.live())) {
           applicantState.rows = [];
           applicantState.counts = null;
-          applicantState.error = 'Applicant tracking lives on the server, so this preview has no candidates to list.';
+          applicantState.preview = true;
+          applicantState.loaded = true;
+          renderApplicants();
+          return;
+        }
+        if (!(window.HYT_SERVER.token && window.HYT_SERVER.token())) {
+          applicantState.rows = [];
+          applicantState.counts = null;
+          applicantState.needsSignIn = true;
           applicantState.loaded = true;
           renderApplicants();
           return;
@@ -996,8 +1030,7 @@
              the screening matrix cannot report different numbers for the same queue. */
           const c = applicantState.counts;
           if (!c) {
-            pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">'
-              + escHtml(applicantState.error || APPLICANT_TRACKING_NOTE) + '</p>';
+            pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(applicantReason()) + '</p>';
           } else {
             const pending = c.submitted;
             const shortlisted = c.in_review;
@@ -1055,9 +1088,11 @@
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
             : [
                 { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: '#10B981' },
-                { text: applicantState.counts
-                    ? `${applicantState.counts.total} application${applicantState.counts.total === 1 ? '' : 's'} to your postings`
-                    : APPLICANT_TRACKING_NOTE, time: 'Now', color: '#0284C7' },
+                // an application count with no number behind it says nothing here either: the Pending
+                // Applicant Reviews panel is the one place that explains why there is no count.
+                ...(applicantState.counts
+                  ? [{ text: `${applicantState.counts.total} application${applicantState.counts.total === 1 ? '' : 's'} to your postings`, time: 'Now', color: '#0284C7' }]
+                  : []),
                 // an empty follower list says nothing rather than printing 0 followers
               ];
           actEl.innerHTML = feed.map((f) => `
