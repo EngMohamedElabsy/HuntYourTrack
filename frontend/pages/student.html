@@ -1493,7 +1493,7 @@
         const el = document.getElementById('verify-status-msg');
         if (!el) return;
         el.textContent = text;
-        el.style.color = ok ? '#059669' : '#DC2626';
+        el.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
       }
 
       function setVerifyMethod(method) {
@@ -1560,7 +1560,7 @@
           const out = document.getElementById('verify-status-msg');
           if (out) {
             out.textContent = 'Not recorded: saving a completion needs an account.';
-            out.style.color = '#dc2626';
+            out.style.color = 'var(--danger-600)';
           }
           return;
         }
@@ -1625,7 +1625,7 @@
           const say = (text, ok) => {
             if (!status) return;
             status.textContent = text;
-            status.style.color = ok ? '#059669' : '#dc2626';
+            status.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
           };
           const when = (value) => {
             const d = value ? new Date(value) : null;
@@ -1652,7 +1652,7 @@
               if (s.current) {
                 const chip = document.createElement('span');
                 chip.textContent = 'This device';
-                chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:var(--radius-pill);background:#dcfce7;color:#166534;';
+                chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:var(--radius-pill);background:var(--success-100);color:var(--success-700);';
                 title.appendChild(chip);
               }
               const meta = document.createElement('div');
@@ -1736,7 +1736,7 @@
           if (window.HYT_READ_ONLY) {
             if (status) {
               status.textContent = 'Not saved: this preview has no server behind it.';
-              status.style.color = '#dc2626';
+              status.style.color = 'var(--danger-600)';
             }
             return;
           }
@@ -1759,7 +1759,7 @@
             // so a page with no server behind it showed nothing at all.
             if (status) {
               status.textContent = 'Not saved: ' + String((error && error.message) || error);
-              status.style.color = '#dc2626';
+              status.style.color = 'var(--danger-600)';
             }
             return;
           }
@@ -1769,7 +1769,7 @@
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
           status.textContent = 'Profile saved.';
-          status.style.color = '#059669';
+          status.style.color = 'var(--success-600)';
         });
 
         // Without the API there is no session to show: the guard has already put the
@@ -2069,7 +2069,7 @@
           const say = (text, ok) => {
             if (!status) return;
             status.textContent = text;
-            status.style.color = ok ? '#059669' : '#dc2626';
+            status.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
           };
           const current = document.getElementById('settings-current-password').value;
           const next = document.getElementById('settings-new-password').value;

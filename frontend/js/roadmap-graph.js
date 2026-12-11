@@ -17,8 +17,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var MIN_K = 0.35, MAX_K = 2.2, NODE_W = 232;
   // desktop boxes are wider so a step's sub-line reads in full at 1:1
   function syncNodeW() { NODE_W = window.innerWidth > 720 ? 360 : 288; }
-  var COLORS = ['#1F5FE0', '#7C3AED', '#0EA5E9', '#F0A020', '#DB2777', '#0D9488', '#9333EA', '#DC2626'];
-  var CURRENT_COLOR = '#0E9F6E';
+  var COLORS = ['var(--viz-1)', 'var(--viz-3)', 'var(--brand-500)', 'var(--viz-4)', 'var(--viz-5)', 'var(--viz-2)', 'var(--viz-3)', 'var(--danger-600)'];
+  var CURRENT_COLOR = 'var(--success-600)';
 
   var CATALOG = [];
   var CATALOG_INDEX = null;
