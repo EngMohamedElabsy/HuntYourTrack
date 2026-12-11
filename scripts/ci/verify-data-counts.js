@@ -125,18 +125,26 @@ console.log('ok pairs: every file that ships in two places is declared, and the 
 const CATALOGUE_COPIES = [
   'frontend/data/courses-catalog.json',
   'database/registry/courses-catalog.json',
+  'database/nosql/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
 /*
  * The shipped copy is the registry copy with two documents applied to it, and the comparison has
  * to read them or it reports the corrections themselves as drift:
  *
- *   course-corrections.json  five rows whose facts a page check corrected, and two rows that are
- *                            not courses at all. The registry keeps all seven, because it is the
- *                            harvest's own record and nothing is deleted from it.
+ *   course-corrections.json  rows whose facts a page check corrected. The corrections are applied
+ *                            to the harvest copies here before comparing fields, because the
+ *                            registry keeps the values the harvest found and the shipped copy
+ *                            carries the measured ones.
  *   descriptionSource        a field only the shipped copy carries: how the excerpt was measured.
  *                            The harvest has nothing to say about it, and neither has description,
  *                            which is an excerpt here and the full text there.
+ *
+ * What is NOT applied any more is the removal list. A row a page check showed is not a course, and
+ * the copies used to keep it anyway - "the registry is the harvest's own record" - while the seed
+ * filtered it out. One run of one seed then put 10,272 documents in the document store beside
+ * 10,270 rows in MySQL, and this check read the removal list, so it agreed with both. The removal
+ * is now a failure: if a copy holds a row the corrections removed, the build stops.
  *
  * A correction overwrites only fields the registry row already has, so a note kept for a person
  * reading the file (the evidence line, the removal reason) can never reach the comparison.
@@ -146,7 +154,7 @@ const CORRECTIONS = new Map(((correctionsDoc && correctionsDoc.corrections) || [
 const REMOVED = new Set(((correctionsDoc && correctionsDoc.removed) || []).map((row) => String(row.id)));
 const SHIPPED_ONLY = ['description', 'descriptionSource'];
 const applyCorrections = (rows) => rows
-  .filter((row) => row && !REMOVED.has(String(row.id)))
+  .filter((row) => row)
   .map((row) => {
     const fix = CORRECTIONS.get(String(row.id));
     if (!fix) return row;
@@ -163,6 +171,17 @@ const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => 
   for (const field of SHIPPED_ONLY) delete body[field];
   return [row.id, JSON.stringify(body)];
 }));
+/*
+ * A removed row must not sit in any copy. This is the check that would have caught the two ids the
+ * seed deleted on its way to the table: the shipped file never held them, the harvest copies did,
+ * and the seed's document store read the harvest copy directly.
+ */
+for (const file of CATALOGUE_COPIES) {
+  const stillThere = [...idsOf(rowsOf(file))].filter((id) => REMOVED.has(String(id)));
+  if (!stillThere.length) continue;
+  failures += 1;
+  console.error(`REMOVED-ROW ${file}: ${stillThere.length} row(s) a page check removed are still in this copy (${stillThere.join(', ')})`);
+}
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
 const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {
@@ -174,6 +193,112 @@ for (const file of CATALOGUE_COPIES.slice(1)) {
   if (missing.length === 0 && extra.length === 0 && differing.length === 0) continue;
   failures += 1;
   console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not, ${differing.length} that differ in content (e.g. ${missing[0] || extra[0] || differing[0] || ''})`);
+}
+
+/*
+ * How many providers have at least one course.
+ *
+ * counts.json takes this from provider-courses.json, which is an export of the seed's grouping, so
+ * nothing compared it to the catalogue itself. The two read 1,156 while the catalogue carries 1,179
+ * distinct provider NAMES, which looks like a 23-provider disagreement and is not one: 22 providers
+ * are named two ways in the catalogue - "Microsoft Learn" beside "Microsoft", "Google Cloud
+ * Platform" beside "Google Cloud" - and the alias map in backend/lib/provider-names.js is what folds
+ * them. This recomputes the figure with that same rule, so a real drift and a second name can never
+ * be read as each other again, and a name that resolves to no provider at all fails here.
+ */
+const pwcRules = require('../../backend/lib/provider-names');
+const pwcProviderRows = rowsOf('frontend/data/providers.json');
+const pwcByName = new Map();
+const pwcSlugs = new Set();
+for (const row of pwcProviderRows) {
+  if (!row) continue;
+  if (row.slug) pwcSlugs.add(String(row.slug));
+  if (row.name) pwcByName.set(String(row.name).trim().toLowerCase(), String(row.slug || ''));
+}
+const pwcCatalogue = rowsOf('frontend/data/courses-catalog.json');
+const pwcBySlug = new Map();
+const pwcNamesSeen = new Set();
+const pwcUnresolved = new Set();
+for (const row of pwcCatalogue) {
+  if (!row || !row.provider) continue;
+  const name = String(row.provider).trim();
+  pwcNamesSeen.add(name);
+  const slug = pwcRules.providerSlugForName(name, pwcByName, pwcSlugs);
+  if (!slug) { pwcUnresolved.add(name); continue; }
+  pwcBySlug.set(slug, (pwcBySlug.get(slug) || 0) + 1);
+}
+if (pwcBySlug.size !== counts.providersWithCourses) {
+  failures += 1;
+  console.error(`PROVIDERS-WITH-COURSES counts.json says ${counts.providersWithCourses}, the catalogue's own rows name ${pwcBySlug.size} provider(s) holding at least one course`);
+} else {
+  console.log(`ok providersWithCourses: ${pwcBySlug.size} provider(s) hold at least one of the ${pwcCatalogue.length} catalogue rows, under ${pwcNamesSeen.size} distinct provider name(s)`);
+}
+if (pwcUnresolved.size) {
+  failures += 1;
+  console.error(`PROVIDER-UNRESOLVED ${pwcUnresolved.size} catalogue provider name(s) resolve to no provider in frontend/data/providers.json (${[...pwcUnresolved].slice(0, 5).join(', ')})`);
+}
+
+/*
+ * Whitespace a name should never have carried.
+ *
+ * ae5536a3 found seven provider names with a trailing space - "IBM ", "Yad Vashem ", "Board
+ * Infinity " - and stripping them took the catalogue's distinct name count from 1,184 to 1,179
+ * without changing one row's provider. Nothing objected for as long as they were there, because
+ * the seed trims a name before it looks the provider up, so the only place the space was ever
+ * visible was the count nobody was comparing. A string that ships to a page with a space on the
+ * end is a value two spellings of one thing, and every count of "how many" then depends on which
+ * spelling the counter happened to use.
+ *
+ * Two rules, both exact: no shipped catalogue string carries leading or trailing whitespace, and
+ * no two provider names differ only by case or by surrounding space. The second is what the
+ * first cannot see - "NVIDIA" beside "Nvidia" is a trailing space's cousin and reads as one
+ * provider to a reader and two to a Set.
+ */
+const cwcFiles = ['database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/courses-catalog.json'];
+const cwcWhitespace = [];
+const cwcNameVariants = new Map();
+for (const file of cwcFiles) {
+  let cwcRows = [];
+  try {
+    const doc = readJson(file);
+    cwcRows = Array.isArray(doc) ? doc : doc.courses || doc.records || [];
+  } catch (err) {
+    continue;
+  }
+  for (const row of cwcRows) {
+    if (!row || typeof row !== 'object') continue;
+    for (const [field, value] of Object.entries(row)) {
+      if (typeof value === 'string' && value !== value.trim()) {
+        cwcWhitespace.push({ file, id: String(row.id || ''), field, value });
+      }
+    }
+    const name = row.provider;
+    if (typeof name === 'string' && name) {
+      const key = name.trim().toLowerCase();
+      if (!cwcNameVariants.has(key)) cwcNameVariants.set(key, new Map());
+      const spellings = cwcNameVariants.get(key);
+      spellings.set(name, (spellings.get(name) || 0) + 1);
+    }
+  }
+}
+if (cwcWhitespace.length) {
+  failures += 1;
+  for (const hit of cwcWhitespace.slice(0, 10)) {
+    console.error(`CATALOGUE-WHITESPACE ${hit.file}: ${hit.id} field "${hit.field}" is ${JSON.stringify(hit.value.slice(0, 40))}`);
+  }
+  if (cwcWhitespace.length > 10) console.error(`  ... ${cwcWhitespace.length - 10} more`);
+  console.error('A catalogue string ships to a page exactly as written: strip it, then reseed and run npm run data:export.');
+}
+const cwcVariants = [...cwcNameVariants.values()].filter((spellings) => spellings.size > 1);
+if (cwcVariants.length) {
+  failures += 1;
+  for (const spellings of cwcVariants.slice(0, 10)) {
+    console.error(`PROVIDER-NAME-VARIANT ${[...spellings.keys()].map((name) => JSON.stringify(name)).join(' / ')} are one provider spelled ${spellings.size} ways (${[...spellings.values()].join(' and ')} row(s))`);
+  }
+  console.error('One provider has one spelling: take the registry\'s, from frontend/data/providers.json, then reseed and run npm run data:export.');
+}
+if (!cwcWhitespace.length && !cwcVariants.length) {
+  console.log(`ok catalogue strings: ${cwcFiles.length} shipped copies carry no leading or trailing whitespace, and ${cwcNameVariants.size} distinct provider name(s) are each spelled one way`);
 }
 
 /*
