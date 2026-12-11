@@ -17,10 +17,33 @@
 (function (window, document) {
   'use strict';
 
-  var MIX = [100, 74, 52, 36, 24];
+  /* Five series hues from the palette's own steps (system.css section 10). The first is the
+     role's accent, so a single-series chart is painted in the room's colour and a second series
+     is a different hue rather than a lighter one. */
+  /* The hues a multi-series chart may use, resolved at paint time and de-duplicated. The accent IS
+     one of the ramp steps - student's accent is --chart-2, employer's is --chart-3 - so a fixed
+     list of ['accent','chart-2','chart-3',...] hands the same colour to two different series, and a
+     ring with two identical greens reads as one arc. Reading the resolved values and skipping any
+     that repeat the accent keeps every series its own hue whichever role is on the page. */
+  var _hueKey = '', _hueList = null;
+  function hues() {
+    var root = document.documentElement;
+    var cs = getComputedStyle(root);
+    var accent = (cs.getPropertyValue('--role-accent') || '').trim();
+    var key = [accent, root.getAttribute('data-theme'), root.getAttribute('data-role'), root.className].join('|');
+    if (_hueList && _hueKey === key) return _hueList;
+    var list = [accent || 'var(--role-accent)'];
+    ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].forEach(function (t) {
+      var v = (cs.getPropertyValue(t) || '').trim();
+      if (!v || list.indexOf(v) !== -1) return;
+      list.push(v);
+    });
+    _hueKey = key; _hueList = list;
+    return list;
+  }
   function swatch(i) {
-    var p = MIX[Math.min(i, MIX.length - 1)];
-    return p === 100 ? 'var(--color-primary)' : 'color-mix(in srgb, var(--color-primary) ' + p + '%, var(--color-card))';
+    var l = hues();
+    return l[Math.min(Math.max(0, Number(i) || 0), l.length - 1)];
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
@@ -28,6 +51,17 @@
     });
   }
   function n(v) { return Number(v || 0).toLocaleString('en-US'); }
+
+  /* A numeral that counts up to its figure once, on the same beat as the bars. The final text is
+     in the markup, so a reader with no JavaScript, a screenshot and a reduced-motion reader all
+     see the real number and never a zero. */
+  function bigNum(value, caption, size) {
+    var v = Number(value);
+    if (!isFinite(v)) return empty('Nothing to show yet.');
+    return '<p class="hyt-bignum">' +
+      '<b class="hyt-count" data-count-to="' + v + '"' + (size ? ' style="font-size:' + size + '"' : '') + '>' + n(v) + '</b>' +
+      (caption ? ' <span class="text-muted">' + esc(caption) + '</span>' : '') + '</p>';
+  }
   function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0; }
 
   function card(o) {
@@ -91,7 +125,7 @@
     var p = Math.round(pct(value, total));
     return '<div class="hyt-ring" role="img" aria-label="' + esc(o.aria || (n(value) + ' of ' + n(total))) + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="hyt-ring-bg" cx="50" cy="50" r="42"/>' +
-      arcs([{ value: value, color: 'var(--color-primary)' }], total, false) + '</svg>' +
+      arcs([{ value: value, color: 'var(--role-accent)' }], total, false) + '</svg>' +
       '<div class="hyt-ring-mid"><b>' + esc(o.big == null ? p + '%' : o.big) + '</b>' + (o.small ? '<span>' + esc(o.small) + '</span>' : '') + '</div></div>';
   }
 
@@ -139,7 +173,7 @@
     var dir = last > prev ? 'up' : last < prev ? 'down' : 'level';
     return '<div class="hyt-trend" role="img" aria-label="' + esc(rows.map(function (r) { return r.label + ' ' + r.value; }).join(', ') + '. Last step ' + dir) + '">' +
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="hyt-trend-area" d="' + area + '"/><path class="hyt-trend-line" d="' + line + '"/>' +
+      '<path class="hyt-trend-area" d="' + area + '"/><path class="hyt-trend-line" pathLength="1" d="' + line + '"/>' +
       '<path class="hyt-trend-head" d="M-7 -5 L3 0 L-7 5 Z" transform="translate(' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"/></svg>' +
       '<div class="hyt-trend-axis"><span>' + esc(rows[0].label) + '</span><span>' + esc(rows[rows.length - 1].label) + '</span></div></div>';
   }
@@ -232,7 +266,7 @@
       var left = pct(run, total), w = pct(Number(p.value), total); run += Number(p.value);
       return '<div class="hyt-fall-row" title="' + esc(p.label + ': ' + n(p.value)) + '"><span>' + esc(p.label) + '</span>' +
         '<span class="hyt-fall-rail"><i style="--l:' + left.toFixed(2) + '%;--w:' + w.toFixed(2) + '%;--sw:' + swatch(Math.min(i, 3)) + '"></i></span><b>' + n(p.value) + '</b></div>';
-    }).join('') + '<div class="hyt-fall-row is-total"><span>' + esc((o && o.totalLabel) || 'Total') + '</span><span class="hyt-fall-rail"><i style="--l:0%;--w:100%;--sw:var(--color-primary)"></i></span><b>' + n(total) + '</b></div></div>';
+    }).join('') + '<div class="hyt-fall-row is-total"><span>' + esc((o && o.totalLabel) || 'Total') + '</span><span class="hyt-fall-rail"><i style="--l:0%;--w:100%;--sw:var(--role-accent)"></i></span><b>' + n(total) + '</b></div></div>';
   }
 
   /* a tiny bar per bucket, side by side, all on one scale: for a distribution. rows: [{ label, value }] */
@@ -295,8 +329,32 @@
     return Boolean(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced());
   }
 
+  /* Count a numeral up to the figure it already carries. The text is the real number from the
+     first frame, so this is the only animation here that rewrites text; reduced motion skips it
+     and the number never leaves its final value. */
+  function countUp(root) {
+    if (reduced()) return;
+    (root || document).querySelectorAll('.hyt-count[data-count-to]').forEach(function (el) {
+      if (el.getAttribute('data-counting') === '1') return;
+      var to = Number(el.getAttribute('data-count-to'));
+      if (!isFinite(to) || to === 0) return;
+      el.setAttribute('data-counting', '1');
+      var t0 = 0, dur = 900;
+      function frame(now) {
+        if (!t0) t0 = now;
+        var k = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - k, 3);
+        el.textContent = n(Math.round(to * eased));
+        if (k < 1) window.requestAnimationFrame(frame);
+        else { el.textContent = n(to); el.removeAttribute('data-counting'); }
+      }
+      window.requestAnimationFrame(frame);
+    });
+  }
+
   /* bars and columns start at zero (class is-arming) and grow once; reduced motion shows them as they are */
   function arm(root) {
+    countUp(root);
     (root || document).querySelectorAll('.is-arming').forEach(function (el) {
       var segs = el.querySelectorAll('.hyt-ring-seg');
       if (reduced()) { el.classList.remove('is-arming'); return; }
@@ -310,5 +368,5 @@
     });
   }
 
-  window.HYT_CHARTS = { panel: panel, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, esc: esc, n: n };
 })(window, document);
