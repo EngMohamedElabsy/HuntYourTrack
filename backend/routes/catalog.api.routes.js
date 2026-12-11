@@ -125,6 +125,13 @@ router.get('/courses/:id', asyncHandler(async (req, res) => {
 }));
 
 router.get('/providers', asyncHandler(async (req, res) => {
+  // all=1 asks for the whole set in one page, the same way /courses answers it. The guard in
+  // app.js names both lists as supporting it and prints that sentence to any caller who asks
+  // elsewhere, so a caller who follows it here must get every row: the directory loads the set
+  // once and filters locally. This parameter was accepted and silently ignored, so asking for
+  // everything returned twenty rows and a total that said 5,346 - the guard's promise, broken by
+  // the handler it endorsed.
+  const wantAll = String(req.query.all || '') === '1';
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
   const params = [];
@@ -145,10 +152,13 @@ router.get('/providers', asyncHandler(async (req, res) => {
 
   const countRow = await one(`SELECT COUNT(*) AS total FROM providers p WHERE ${whereSql}`, params);
   const rows = await queryAll(
-    `SELECT p.* FROM providers p WHERE ${whereSql} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`,
+    `SELECT p.* FROM providers p WHERE ${whereSql} ORDER BY ${sort} LIMIT ${wantAll ? countRow.total : limit} OFFSET ${wantAll ? 0 : offset}`,
     params
   );
-  res.json(paged(rows.map(providerOut), countRow.total, page, limit, 'providers'));
+  const providers = rows.map(providerOut);
+  // One page holding everything, the same shape /courses?all=1 answers: page 1, a limit equal to
+  // what was returned, and totalPages 1, so a client cannot read the answer as a first page.
+  res.json(paged(providers, countRow.total, wantAll ? 1 : page, wantAll ? providers.length : limit, 'providers'));
 }));
 
 router.get('/providers/:slug', asyncHandler(async (req, res) => {
