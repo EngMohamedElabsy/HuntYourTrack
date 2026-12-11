@@ -305,4 +305,32 @@ body.hyt-dock-names-off .hyt-dock-tile { min-width: 42px; padding: calc(var(--sp
 }
 .hyt-dock-pin:focus-visible { outline: var(--border-w-strong) solid var(--ring); outline-offset: 2px; }
 
+/* Remove and restore are the same shape as the pin they sit beside: one row, two small controls, so
+   the row reads as "this destination, and what I can do about it" rather than as a list of buttons. */
+.hyt-dock-remove,
+.hyt-dock-restore {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: var(--space-1);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+}
+.hyt-dock-remove:hover { color: var(--color-destructive, var(--color-primary)); }
+.hyt-dock-restore { color: var(--color-accent); border-color: var(--color-accent); }
+.hyt-dock-remove svg,
+.hyt-dock-restore svg { width: 15px; height: 15px; display: block; }
+.hyt-dock-remove:focus-visible,
+.hyt-dock-restore:focus-visible { outline: var(--border-w-strong) solid var(--ring); outline-offset: 2px; }
+
+/* The Removed group says what it is: the label is the destination, dimmed, and the control beside it
+   is the way back. It is not drawn when nothing has been removed. */
+.hyt-dock-sheet-group.is-removed .hyt-dock-sheet-label { opacity: 0.72; }
+
 body.hyt-dock-sheet-open { overflow: hidden; }
