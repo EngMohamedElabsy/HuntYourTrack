@@ -164,3 +164,32 @@ test('a payload over the cap is refused', async () => {
   assert.equal(status, 413);
   assert.match(String(body.message), /64 KB/);
 });
+
+/* A request that is too deep is a bad request, not a crash.
+ *
+ * The route measured the payload with JSON.stringify, which recurses, so a plan nested a few
+ * thousand levels deep threw RangeError inside the measurement and answered 500 "Maximum call
+ * stack size exceeded". The limit is eight: a real plan is three containers deep (the plan, a
+ * collection, an entry) and eight leaves room for a field to be added inside an entry.
+ */
+test('a plan nested past the limit is refused in a sentence, and the limit itself is accepted', async () => {
+  const token = await register(`depth-${Date.now()}@example.com`);
+  /* built as text: JSON.stringify on the client runs out of stack before the server sees it */
+  const bodyAt = (n) => '{"track":"web","roadmap":{"ids":["x"],"deep":'
+    + '{"a":'.repeat(n) + '{"leaf":true}' + '}'.repeat(n) + '}}';
+
+  // 2 + 6 = 8 levels: the limit, and still a storable plan
+  const atLimit = await call('/api/v1/roadmap', { method: 'PUT', headers: auth(token), body: bodyAt(6) });
+  assert.equal(atLimit.status, 200, JSON.stringify(atLimit.body));
+
+  // 2 + 7 = 9 levels: one past it
+  const past = await call('/api/v1/roadmap', { method: 'PUT', headers: auth(token), body: bodyAt(7) });
+  assert.equal(past.status, 400, JSON.stringify(past.body));
+  assert.match(String(past.body.message), /nested 9 levels deep/);
+  assert.match(String(past.body.message), /at most 8/);
+
+  // and the depth that used to crash the request now gets the same 400
+  const crash = await call('/api/v1/roadmap', { method: 'PUT', headers: auth(token), body: bodyAt(4998) });
+  assert.equal(crash.status, 400, JSON.stringify(crash.body));
+  assert.match(String(crash.body.message), /is not a plan/);
+});

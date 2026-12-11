@@ -13,6 +13,7 @@
 const express = require('express');
 const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
+const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -60,6 +61,10 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   const track = trackOf(body.track);
   const roadmap = body.roadmap;
   if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
+  /* before the size check, which stringifies: stringifying a deeply nested payload is what used
+     to throw the stack error and answer 500 where a 400 belongs */
+  const depth = depthOf(roadmap);
+  if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
   const serialised = JSON.stringify(roadmap);
   if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) {
     throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
