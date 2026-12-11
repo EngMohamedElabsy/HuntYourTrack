@@ -157,3 +157,25 @@ test('a word that names who a course is for is not a skill', async () => {
   assert.ok(!names.includes('Associate'), 'the extractor read "Associate" as a skill');
   assert.ok(names.includes('Python') && names.includes('SQL'), 'the extractor stopped finding real skills');
 });
+
+/* The card says the report "reads the file in this browser and matches it against the
+ * catalogue that ships with the site". That sentence was true, then stopped being true,
+ * and nothing failed - no test, no guard, no error. It just quietly became a lie that
+ * told a reader not to click a working link.
+ *
+ * This is the cheap half of a guard against the same rot: if the page loses the engine or
+ * the index, or the copy goes back to saying the report needs the local stack, the build
+ * fails. It cannot check that the claim is still the best description of the page - only
+ * that the parts which make it true are still there. */
+test('the sentence about the report still has the page that makes it true', () => {
+  const ROOT = path.join(__dirname, '..');
+  const page = read(path.join(ROOT, 'frontend/pages/cv-match.html'));
+  const card = read(path.join(ROOT, 'frontend/pages/student.html'));
+
+  assert.match(page, /js\/cv-engine\.js/, 'cv-match.html no longer loads the engine that runs the check in the browser');
+  assert.match(page, /js\/cv-match\.js/, 'cv-match.html no longer loads its own page script');
+  assert.ok(fs.existsSync(INDEX_FILE), 'the shipped catalogue is gone, so the browser run cannot work');
+  assert.ok(fs.existsSync(ENGINE_FILE), 'the bundled engine is gone, so the browser run cannot work');
+  assert.match(card, /It reads the file in this browser/, 'the card no longer says the report runs in the browser');
+  assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
+});

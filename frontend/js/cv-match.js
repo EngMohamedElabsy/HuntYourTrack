@@ -488,11 +488,27 @@
     fetch('../data/counts.json', { credentials: 'omit' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (counts) {
-        var stamp = counts && (counts.dataGenerated || counts.generated);
-        if (!stamp) return;
-        var when = new Date(stamp + 'T12:00:00');
-        el.textContent = 'Catalogue: the rows that ship with this site, a snapshot generated '
-          + when.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+        if (!counts) return;
+        /* Two dates, and they are not the same date: counts.json is written from the
+         * database and records the date of the data it counted, not when the export ran
+         * (backend/lib/data-pipeline.js says so in its own words). The export labels
+         * counts.generated "data dated" - the catalogue rows - and counts.dataGenerated
+         * "jobs dated" - the postings. Reading one field and calling it the snapshot is how
+         * a page ends up printing the newest-looking date instead of the measured one, so
+         * both are named and each is labelled with what it dates. */
+        var coursesStamp = counts.generated || null;
+        var jobsStamp = counts.dataGenerated || null;
+        var day = function (stamp) {
+          if (!stamp) return null;
+          try {
+            return new Date(stamp + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+          } catch (err) { return null; }
+        };
+        var parts = [];
+        if (day(coursesStamp)) parts.push('the courses are dated ' + day(coursesStamp));
+        if (day(jobsStamp)) parts.push('the postings ' + day(jobsStamp));
+        if (!parts.length) return;
+        el.textContent = 'Catalogue: the rows that ship with this site - ' + parts.join(', and ')
           + '. The check compares your CV with those rows and nothing newer.';
         el.hidden = false;
       })
