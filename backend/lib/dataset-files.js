@@ -20,6 +20,8 @@
  * here: they have no table behind them, and scripts/export/frontend-data.js
  * lists them with the reason they are left alone.
  */
+const fs = require('fs');
+const path = require('path');
 const { queryAll, one } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const {
@@ -44,6 +46,33 @@ async function skillsByOwner(table, column) {
 async function datasetMeta() {
   const doc = await mongo.collections().taxonomies.findOne({ _id: 'dataset-meta' });
   return doc || { generated: null, jobsMeta: null };
+}
+
+const root = path.join(__dirname, '..', '..');
+
+/**
+ * The date the catalogue was last written.
+ *
+ * `generated` used to come from the `dataset-meta` document, and the seed fills that document from
+ * counts.json itself: the export read back the date it had written the run before. The field could
+ * not advance on its own, so it still said 8 December while the catalogue had been rebuilt on the
+ * 11th, and the courses page, which preferred the jobs date, printed 11 December for a catalogue
+ * that had no date of its own. A field fed from its own output is not a measurement.
+ *
+ * The catalogue's producer records when it wrote the rows: the ingestion run's report names the
+ * export that published them, and that report is committed beside the data it describes. So the
+ * date is read from there. dataset-meta stays as the fallback for a tree that carries no report,
+ * which is the only case where nothing better is available.
+ */
+function catalogueWriteDate() {
+  try {
+    const report = JSON.parse(fs.readFileSync(path.join(root, 'database/registry/ingestion-run-report.json'), 'utf-8'));
+    const at = report && report.generatedAt ? String(report.generatedAt).slice(0, 10) : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(at)) return at;
+  } catch (err) {
+    // a tree without the report: fall through to the document, and say nothing about it
+  }
+  return '';
 }
 
 /* ------------------------------------------------------------------ entity files */
@@ -258,9 +287,9 @@ async function buildCounts(built) {
   const meta = await datasetMeta();
 
   return {
-    generated: meta.generated || '',
+    generated: catalogueWriteDate() || meta.generated || '',
     ...countsFromFiles({ courses, providers, listings, opportunities, arabic, logos, jobsFile }),
-    dataGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
+    jobsGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
   };
 }
 

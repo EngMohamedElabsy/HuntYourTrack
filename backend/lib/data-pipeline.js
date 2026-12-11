@@ -379,7 +379,7 @@ const STAGES = {
           { label: 'internships written', value: counts.internships },
           { label: 'jobs written', value: counts.jobs },
           { label: 'data dated', value: counts.generated || null },
-          { label: 'jobs dated', value: counts.dataGenerated || null },
+          { label: 'jobs dated', value: counts.jobsGenerated || null },
         ].filter((row) => row.value !== null && row.value !== undefined && row.value !== ''),
         countsFrom: `${DATA_DIR}/counts.json (written by this stage from the database)`,
         verdict: {
