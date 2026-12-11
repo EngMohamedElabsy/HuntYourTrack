@@ -909,14 +909,30 @@ router.get('/search', (req, res) => {
   const s = store();
   const q = String(req.query.q || req.query.query || '').trim();
   if (!q) throw new ApiError(400, 'A search query is required.');
-  const courses = s.courses.filter((c) => has(c.title, q) || has(c.provider_name, q) || has(c.track, q)).slice(0, 20);
-  const providers = s.providers.filter((p) => has(p.name, q)).slice(0, 20);
-  const internships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q)).slice(0, 20);
-  const jobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q)).slice(0, 20);
+  // One page of each kind, and the match count over all of them. These used to be one field: the
+  // route sliced the list and then reported the slice, so q=python answered counts.courses = 20
+  // against 192 matching rows, and the same field meant 10 in full mode because that page is
+  // smaller. counts is now the number of rows that matched; returned is the size of this page.
+  const PAGE = 20;
+  const matchedCourses = s.courses.filter((c) => has(c.title, q) || has(c.provider_name, q) || has(c.track, q));
+  const matchedProviders = s.providers.filter((p) => has(p.name, q));
+  const matchedInternships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q));
+  const matchedJobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q));
+  const courses = matchedCourses.slice(0, PAGE);
+  const providers = matchedProviders.slice(0, PAGE);
+  const internships = matchedInternships.slice(0, PAGE);
+  const jobs = matchedJobs.slice(0, PAGE);
   res.json({
     success: true,
     query: q,
-    counts: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    counts: {
+      courses: matchedCourses.length,
+      providers: matchedProviders.length,
+      internships: matchedInternships.length,
+      jobs: matchedJobs.length,
+    },
+    returned: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    pageSize: PAGE,
     courses: courses.map((c) => courseOut(c, c.skills, providerFor(c))),
     providers: providers.map(providerOut),
     internships: internships.map((i) => internshipOut(i, i.skills)),

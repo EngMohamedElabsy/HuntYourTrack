@@ -16,10 +16,22 @@ const rules = require('../scripts/ci/manual-checks');
 
 const ROOT = path.join(__dirname, '..');
 
-function tempRoot() {
+function tempRoot(courses) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-manual-'));
-    fs.mkdirSync(path.join(dir, 'frontend', 'data'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'frontend', 'data', 'manual-postings.json'), JSON.stringify({ generated: '2026-12-08', rows: [] }));
+    const data = path.join(dir, 'frontend', 'data');
+    fs.mkdirSync(data, { recursive: true });
+    fs.writeFileSync(path.join(data, 'manual-postings.json'), JSON.stringify({ generated: '2026-12-08', rows: [] }));
+    /* save() runs the build guard, and the guard reads the collected files so it can refuse a manual
+     * row that shadows one. A temp root holding only the manual file made save() throw ENOENT
+     * before it could check anything, which is how this suite came to be red on main for a reason
+     * that had nothing to do with the row under test. These are the smallest files the guard runs
+     * against, and the shadow test below proves it really reads them. */
+    const catalogue = Array.isArray(courses) ? courses : [];
+    fs.writeFileSync(path.join(data, 'courses-catalog.json'), JSON.stringify(catalogue));
+    fs.writeFileSync(path.join(data, 'opportunities.json'), JSON.stringify([]));
+    fs.writeFileSync(path.join(data, 'jobs-live.json'), JSON.stringify({ meta: {}, jobs: [] }));
+    fs.writeFileSync(path.join(data, 'providers.json'), JSON.stringify([]));
+    fs.writeFileSync(path.join(data, 'counts.json'), JSON.stringify({ courses: catalogue.length, internships: 0, jobs: 0, providers: 0 }));
     return dir;
 }
 
@@ -76,8 +88,12 @@ test('the row carries the collector shape, the manual marker and its provenance'
         assert.equal(row.title, 'Data Analyst');
         assert.equal(row.company, 'Acme');
         assert.equal(row.country, 'Egypt');
-        // the skills come from the collector's own vocabulary scan of the posting's words
-        assert.deepEqual(row.skills, ['Python']);
+        // the skills come from the collector's own vocabulary scan of the posting's words: the
+        // description below says SQL, Python and dashboards, and the scan found all three. The
+        // expectation used to be ['Python'] alone, which stopped being the collector's answer when
+        // its vocabulary grew; the fixture never reached this line, because the missing catalogue
+        // made save() throw first.
+        assert.deepEqual(row.skills, ['Python', 'SQL', 'Dashboards']);
         assert.equal(row.remote, false);
         // and the manual marker is on it
         assert.equal(row.source, 'manual');
@@ -95,6 +111,33 @@ test('the row carries the collector shape, the manual marker and its provenance'
     } finally {
         server.close();
     }
+});
+
+test('the guard reads the collected catalogue: a manual row that repeats a collected course is refused', async () => {
+    const server = await serve({ '/course/1': 'Fixture Course' });
+    const port = server.address().port;
+    const url = `http://127.0.0.1:${port}/course/1`;
+    // the fixture catalogue holds this same course, so the row below is a second copy of it
+    const root = tempRoot([{ id: 'course-fixture-1', title: 'Fixture Course', provider: 'Acme', enrollmentUrl: url }]);
+    try {
+        const result = await manual.save(root, {
+            kind: 'course',
+            title: 'Fixture Course',
+            provider: 'Acme',
+            url,
+        }, { actor: 'admin@huntyourtrack.local' });
+        assert.equal(result.ok, false, 'the guard must refuse a row the catalogue already holds');
+        assert.match(result.errors.join(' '), /MANUAL-COLLISION/);
+        assert.equal(manual.readDoc(root).rows.length, 0);
+    } finally {
+        server.close();
+    }
+});
+
+test('a missing catalogue fails the guard instead of passing every row', () => {
+    const root = tempRoot();
+    fs.unlinkSync(path.join(root, 'frontend', 'data', 'courses-catalog.json'));
+    assert.throws(() => manual.guard(root), /cannot read frontend\/data\/courses-catalog\.json/);
 });
 
 test('a URL that does not resolve is refused, and nothing is written', async () => {
