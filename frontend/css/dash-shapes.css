@@ -212,3 +212,13 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-panel-tint { border-radius: var(--radius-3xl); padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--role-accent)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--role-accent)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--role-accent)) 30%, var(--color-border)); }
 .hyt-panel-tint b { display: block; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .hyt-panel-tint span { display: block; margin-top: .25rem; font-size: .82rem; color: var(--color-muted-foreground); }
+
+/* A KPI cell that holds a state instead of a figure: "Preview", "Sign in". The word sits at the
+   size a label reads at, in the room's accent, so the cell still looks filled and never pretends
+   to be a number. */
+.hyt-ws-body .hyt-kpi-value.is-state {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--role-accent);
+}
