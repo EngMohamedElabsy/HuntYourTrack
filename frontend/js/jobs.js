@@ -275,22 +275,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
     /* The title travels with the save so the dashboard can name the posting. A server that holds
        the job row joins the title itself; the demo store keeps what the page knew. */
-    if (!authed) return;
+    /* Signed out there is no account to record it against, so the save stops here in this
+       browser. That is still an outcome the person pressed for, and it used to be the one
+       outcome with no words at all: the bookmark filled and nothing said the save was local.
+       js/save-notice.js says it beside the control. */
+    if (!authed) {
+      window.dispatchEvent(new CustomEvent('hyt:saveLocal', {
+        detail: { type: 'job', id: id, added: added }
+      }));
+      return;
+    }
     var call = added
       ? window.HYT_SERVER.saves.add('job', id, { label: (btn && btn.getAttribute('data-job-title')) || null })
       : window.HYT_SERVER.saves.list('job').then(function (rows) {
           var row = (rows || []).filter(function (r) { return String(r.job_external || '') === String(id); })[0];
           return row ? window.HYT_SERVER.saves.remove(row.id) : null;
         });
-    Promise.resolve(call).catch(function (err) {
+    /* Both outcomes are announced: a save the server took is confirmed beside the bookmark,
+       and a save it refused says so there too, instead of the bookmark silently flicking back. */
+    Promise.resolve(call).then(function () {
+      window.dispatchEvent(new CustomEvent('hyt:serverSaveOk', {
+        detail: { type: 'job', id: id, added: added }
+      }));
+    }).catch(function (err) {
       /* The account refused the save, so it must not stay saved here either: undo the local
          write, repaint the control, and then say why. */
       var now = savedJobs();
       if (added) now.delete(id); else now.add(id);
       localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(now)));
       paintSave(btn, !added);
+
+
       window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
-        detail: { type: 'job', id: id, added: added, message: String((err && err.message) || err) }
+        detail: { type: 'job', id: id, added: added, status: (err && err.status) || 0, message: String((err && err.message) || err) }
       }));
     });
   }
