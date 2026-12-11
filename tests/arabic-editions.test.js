@@ -61,6 +61,36 @@ test('the edition view states its own count and its own meaning', () => {
   assert.match(page, /Each card opens the provider/, 'the subtitle stops promising a details page');
 });
 
+test('the edition view says what its rows hold, and why four facets are missing', () => {
+  const page = read('frontend/pages/courses.html');
+  /* The rows carry nine fields and nothing else: id, title, provider, platform, language, compact,
+     enrollmentUrl, source and verifiedAt. No description, level, duration, discipline or region.
+     The thinner card is the honest shape of that data, so the page says so rather than leaving a
+     reader to decide the grid is broken. */
+  assert.match(page, /A row here carries the course title, its provider, its language/,
+    'the page says what a row in this list carries');
+  assert.match(page, /The fuller description is on that page/,
+    'and says where the fuller description is, rather than claiming the providers have none');
+  /* Four facets are not drawn here. Two of them would be empty and the language one would hold a
+     single bucket, so a reader who meets a filter panel with two controls is told which four are
+     missing and why, instead of meeting an absence. */
+  assert.match(page, /Discipline, sub-track, region and language are not filters on this list/,
+    'the four missing facets are explained, not only hidden');
+  assert.match(page, /id="courses-edition-rows-note" hidden/, 'the row note is for this list, and starts hidden');
+  assert.match(page, /id="courses-edition-filter-note" hidden/, 'the filter note is for this list, and starts hidden');
+  /* And the date above the list is the list's own. counts.json's `generated` is the English
+     catalogue's harvest run (2026-12-11) while these rows were last checked on 2026-12-07, so
+     printing that date here dated 1,757 rows by another list's run. The page derives the most
+     recent verifiedAt across the rows it loaded instead, which cannot drift. */
+  assert.match(page, /This list was last checked on /, 'the edition snapshot line carries its own date');
+  assert.match(page, /row\.verifiedAt/, 'and derives it from the rows the page loads');
+  const snapshotScript = page.slice(page.indexOf('courses-snapshot-note'), page.indexOf('</script>', page.indexOf('courses-snapshot-note')));
+  assert.match(snapshotScript, /get\('edition'\) === 'ar'\) return/,
+    'the English harvest date is not written over the edition list');
+  // the per-card date is the same fact at row level, and stays as it was
+  assert.match(read('frontend/js/catalog-store.js'), /return `Verified /, 'the card still names the day the row was checked');
+});
+
 test('the Arabic catalogue is never called an edition, a localisation or a translation', () => {
   // the wrong word is what let 1,757 rows from Almentor, Edraak and Rwaq sit behind a count nobody
   // could click. The rows are not translations: 1,731 of them come from providers the English

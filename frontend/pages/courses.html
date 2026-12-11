@@ -106,8 +106,18 @@
                 <p id="courses-snapshot-note" style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
                     The catalog is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrollment.
                 </p>
+                <!-- What a row in this list holds, so the thinner card reads as the shape of the data
+                     rather than a fault in the page. The rows are the provider's own listing: a title,
+                     who publishes it, the language, the link, and the day the collector last looked. -->
+                <p id="courses-edition-rows-note" hidden style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
+                    A row here carries the course title, its provider, its language, the date it was last checked and a link to the provider's own page. The fuller description is on that page: this list does not collect or republish it, and it carries no level, duration, discipline or region either, so a card here shows what the row holds and nothing more.
+                </p>
                 <script>
                   (function () {
+                    // The edition list dates itself from its own rows (showArabicEditionHeader): the
+                    // generated date in counts.json is the English catalogue's harvest run, and
+                    // printing it here dated 1,757 rows by another list's run.
+                    if (new URLSearchParams(window.location.search).get('edition') === 'ar') return;
                     fetch('../data/counts.json')
                       .then(function (r) { return r.json(); })
                       .then(function (c) {
@@ -226,6 +236,12 @@
             </div>
             <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetCoursesFilters()">Reset Filters</button>
         </section>
+
+        <!-- Four facets are not drawn on this list. Said here, because a filter that is simply
+             absent reads as a page that failed to load one. -->
+        <p id="courses-edition-filter-note" hidden style="margin: 0.5rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
+            Discipline, sub-track, region and language are not filters on this list: these rows carry no discipline and no region, and every row here is Arabic, so none of the four could narrow anything.
+        </p>
 
         <style>
           .hyt-filter-toggle { display: none; }
@@ -613,6 +629,24 @@
             document.title = 'Arabic-language courses \u00b7 HuntYourTrack';
             // the facets that would each hold one bucket in this list: a filter that cannot narrow
             // anything is not shown, because an option list with one option reads as a choice
+            // This list's date, from the rows themselves: the most recent check across them. Derived,
+            // so a re-harvest moves it without anyone editing a sentence.
+            const snap = document.getElementById('courses-snapshot-note');
+            const rows = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') ? window.HYT_CATALOG.getAllCourses() : [];
+            const newest = rows.reduce(function (latest, row) {
+                const day = row && row.verifiedAt ? String(row.verifiedAt).slice(0, 10) : '';
+                const t = day ? Date.parse(day + 'T12:00:00') : NaN;
+                return isFinite(t) && (!latest || t > latest) ? t : latest;
+            }, 0);
+            if (snap && newest) {
+                snap.textContent = 'This list was last checked on '
+                    + new Date(newest).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+                    + ": a row says the collector found that course on the provider's site, not that it is still open for enrollment.";
+            }
+            ['courses-edition-rows-note', 'courses-edition-filter-note'].forEach(function (id) {
+                const note = document.getElementById(id);
+                if (note) note.hidden = false;
+            });
             ['filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el && el.closest('.hyt-filter-field, label, div')) (el.closest('.hyt-filter-field') || el.parentElement).style.display = 'none';
