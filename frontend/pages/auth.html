@@ -221,7 +221,17 @@
       and offers the one account that is not created for you. README publishes the two below, and
       before this block existed nothing on this host created them, so the table was wrong exactly
       where it is most likely to be tried. -->
- <div class="auth-demo" id="auth-demo" hidden>
+ <!-- A disclosure, not a paragraph: below 851px the full note was 256px of the card's tail, all of
+      it under the form, so a phone reader had to scroll past the sign-in button to find the accounts
+      and the password. The summary names both accounts and says they live in this browser, so nothing
+      is hidden that a judge needs to know exists; the paragraph, the password and the administrator
+      button are one tap away. At 851px and up the summary is not drawn and the note is always open,
+      because the hero beside the form has the room for the whole paragraph. The script below sets
+      `open` from the same breakpoint, so a resize does not leave it shut. -->
+ <details class="auth-demo" id="auth-demo" hidden>
+  <summary class="auth-demo-summary">Demo accounts live in this browser:
+   <strong>student@huntyourtrack.local</strong> and <strong>employer@huntyourtrack.local</strong>. Tap to open.</summary>
+  <div class="auth-demo-body">
   <p style="margin:0 0 .6rem;">This site runs without a server, so the accounts live in this browser.
    <strong>student@huntyourtrack.local</strong> and <strong>employer@huntyourtrack.local</strong>, password
    <strong>HuntYourTrack2026!</strong>, are created the first time you sign in as them. An account you
@@ -229,7 +239,8 @@
    and the account and everything saved to it are gone - nothing leaves this browser.</p>
   <button type="button" class="btn btn-secondary btn-sm" id="demo-admin-create">Create the demo administrator for this browser</button>
   <p id="demo-admin-note" hidden style="margin:.55rem 0 0;"></p>
- </div>
+  </div>
+ </details>
 
  </section>
  </div>
@@ -273,8 +284,13 @@
       var wideViewport = window.matchMedia('(min-width: 851px)');
       function placeDemoNote() {
         if (!box || !heroPanel || !noteHome) return;
-        var target = wideViewport.matches ? heroPanel : noteHome;
+        var wide = wideViewport.matches;
+        var target = wide ? heroPanel : noteHome;
         if (box.parentNode !== target) target.appendChild(box);
+        /* The note is a disclosure on a phone and always open at 851px and up. Below 851 it starts
+           shut so the card ends just after the form instead of 256px past it; above 851 the summary
+           is not drawn and the hero has the room for the whole paragraph, so it stays open. */
+        box.open = wide;
       }
       placeDemoNote();
       if (wideViewport.addEventListener) wideViewport.addEventListener('change', placeDemoNote);
