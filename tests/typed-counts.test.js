@@ -218,3 +218,30 @@ test('the Arabic figure on the front door is labelled as its own catalogue', () 
   assert.deepStrictEqual(silent, [],
     'the Arabic count is printed without saying it is a catalogue:\n  ' + silent.join('\n  '));
 });
+
+test('a count on the results line agrees with its noun, and a one-row range prints one number', () => {
+  /* The line read "1 catalogue courses" and "Showing 1-1 of 1 records" on a filtered view. Both
+   * come from two pure helpers in the courses page, so they are lifted out of the page and run
+   * against a table here rather than pinned as a sentence: the wording of the line is meant to
+   * change, the agreement between a number and its noun is not. */
+  const page = fs.readFileSync(path.join(root, 'pages', 'courses.html'), 'utf-8');
+  const fmtLine = page.match(/const fmtN = \(v\) => [^\n]+/);
+  assert.ok(fmtLine, 'the page still formats a count with fmtN');
+  const from = page.indexOf('const countOf');
+  const to = page.indexOf('};', page.indexOf('const rangeText')) + 2;
+  assert.ok(from !== -1 && to > from, 'the two helpers are still defined in the page');
+  const build = new Function(fmtLine[0] + '\n' + page.slice(from, to) + '\nreturn { countOf, rangeText };');
+  const { countOf, rangeText } = build();
+
+  assert.strictEqual(countOf(0, 'catalogue course', 'catalogue courses'), '0 catalogue courses');
+  assert.strictEqual(countOf(1, 'catalogue course', 'catalogue courses'), '1 catalogue course');
+  assert.strictEqual(countOf(2, 'catalogue course', 'catalogue courses'), '2 catalogue courses');
+  assert.strictEqual(countOf(10069, 'catalogue course', 'catalogue courses'), '10,069 catalogue courses');
+  assert.strictEqual(countOf(1, 'added by admin', 'added by admin'), '1 added by admin');
+  assert.strictEqual(countOf(1, 'record', 'records'), '1 record');
+
+  assert.strictEqual(rangeText(1, 0, 1), '1', 'one row is one number, not "1-1"');
+  assert.strictEqual(rangeText(340, 0, 24), '1-24');
+  assert.strictEqual(rangeText(340, 336, 24), '337-340', 'the last page ends at the total, not past it');
+  assert.strictEqual(rangeText(0, 0, 0), '0');
+});
