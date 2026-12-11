@@ -22,11 +22,12 @@ test('a query only a job posting matches returns that posting, and its link open
   await expect(page.locator('#details-root')).toContainText(cardTitle, { timeout: 25000 });
 });
 
-test('the All tab counts the postings with the courses and internships', async ({ page }) => {
+test('the All tab names no count, because its old number counted the providers twice', async ({ page }) => {
   await page.goto('/pages/search.html?q=' + encodeURIComponent('Cost Control Engineer'));
   await expect(page.locator('#tab-count-jobs')).not.toHaveText('0', { timeout: 25000 });
-  const num = async (sel: string) => Number((await page.locator(sel).textContent() || '0').replace(/[^0-9]/g, ''));
-  const all = await num('#tab-count-all');
-  const parts = (await num('#tab-count-courses')) + (await num('#tab-count-internships')) + (await num('#tab-count-jobs')) + (await num('#tab-count-orgs'));
-  expect(all).toBe(parts);
+  /* It used to print courses + internships + jobs + providers, and every provider in that tab is
+     already inside the course rows above it, so the total counted the same rows twice while
+     reading as "results". The tab keeps its name and loses the number. */
+  await expect(page.locator('#tab-count-all')).toHaveCount(0);
+  await expect(page.locator('[data-search-tab="all"]')).toHaveText(/^All$/);
 });

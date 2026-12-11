@@ -2763,7 +2763,12 @@
                     /* the registry stores "other" as a type. The note says "other types" rather than
                        printing the stored word, and a single unanticipated type is named the way every
                        other stored value is named */
-                    if (restTotal > 0) parts.push(restTotal.toLocaleString() + ' ' + (restTypes.length === 1 ? HYT_LABELS.providerType(restTypes[0]) + ' type' : 'other types'));
+                    /* a label that already ends in "type" ("Other type") keeps its own name; appending
+                       the word again printed "22 Other type type" */
+                    if (restTotal > 0) {
+                        var onlyRest = restTypes.length === 1 ? HYT_LABELS.providerType(restTypes[0]) : '';
+                        parts.push(restTotal.toLocaleString() + ' ' + (onlyRest ? onlyRest + (/\btype$/i.test(onlyRest) ? '' : ' type') : 'other types'));
+                    }
                     return { parts, total: parts.length ? TYPE_BUCKETS.reduce((n, b) => n + inBucket(b), 0) + restTotal : 0 };
                 })();
                 const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
@@ -2781,7 +2786,7 @@
                 root.innerHTML = `<div class="hyt-num-grid">
                     <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">${window.HYT_READ_ONLY ? 'Seats on this device' : 'Registered accounts'}</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
                     ${tile('Courses in the catalog', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' rows with the Arabic-language catalog (' + counts.localisations.toLocaleString() + ' Arabic-language courses)' : d.catalog.length.toLocaleString() + ' English · ' + d.arabic.length.toLocaleString() + ' Arabic-language'), 'courses', 'is-blue')}
-                    ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
+                    ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses per provider with courses', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
                     ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalog', 'tags', 'is-slate')}
                     ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalog', 'internships', 'is-amber')}
