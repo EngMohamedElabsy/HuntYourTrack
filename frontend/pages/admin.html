@@ -280,6 +280,11 @@
                  arithmetic did not change, it moved. Filled by renderAdminCatalogStrip(). -->
             <div id="admin-catalog-strip"></div>
 
+            <!-- The registry's own shapes, on the page that holds the registry's own figures.
+                 Three cards that used to sit on the overview, two pages from the rows they plot.
+                 Filled by renderAdminCharts() from the same export, into their own board. -->
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-catalog-charts" aria-label="Registry charts"></div>
+
             <div class="panel-card" style="margin-bottom:1rem;">
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
                     <input type="search" id="admin-shared-q" class="form-control" style="flex:1;min-width:260px;" placeholder="Search items and providers..." oninput="applyAdminCatalogSharedSearch(this.value)">
@@ -2901,13 +2906,17 @@
             const opps = d.opportunities || [];
             const jobsByCountry = (c.jobsByCountry && typeof c.jobsByCountry === 'object') ? c.jobsByCountry : {};
             const panels = [];
+            /* The registry's shapes go to their own board, built in this same pass: one
+               computation, two hosts. A card is not copied - it is pushed to the board that
+               holds its subject. */
+            const catalogPanels = [];
 
             /* 1. Donut — the provider registry by the type each record carries. */
             const typeCount = providers.reduce((acc, p) => { const k = p.type || 'unknown'; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
             const typeLabels = { university: 'Universities', company: 'Companies', individual_publisher: 'Individual publishers', other: 'Other types', unknown: 'Type not recorded' };
             const typeSegs = Object.keys(typeCount).sort((a, b) => typeCount[b] - typeCount[a])
                 .map((k) => ({ label: typeLabels[k] || k, value: typeCount[k] }));
-            panels.push(V.card({
+            catalogPanels.push(V.card({
                 span: 4, id: 'admin-v-type', title: 'Providers by type',
                 sub: 'Every record in the provider registry, split by the type it carries',
                 /* The card's answer is its largest part, so that is the subject: universities carry
@@ -3132,7 +3141,7 @@
             /* 8. Gauge — how much of the registry the catalog reaches. */
             const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
             if (providers.length && withCourses > 0) {
-                panels.push(V.card({
+                catalogPanels.push(V.card({
                     span: 4, id: 'admin-v-gauge', title: 'Registry coverage',
                     sub: 'Providers with at least one course mapped against the whole registry',
                     body: V.gauge({ value: withCourses, total: providers.length, unit: 'providers', label: 'of the registry has a course' }),
@@ -3151,7 +3160,7 @@
                    are the field, so the ranking is read from the length and the accent says which
                    row the figure is about. */
                 const progTop = progRows.reduce((m, r) => (V.pct(r.value, r.total) > V.pct(m.value, m.total) ? r : m), progRows[0]);
-                panels.push(V.card({
+                catalogPanels.push(V.card({
                     span: 4, id: 'admin-v-progress', title: 'Share of each provider type with courses',
                     sub: 'How far the catalog reaches into each kind of provider',
                     figure: { value: Math.round(V.pct(progTop.value, progTop.total)) + '%', label: 'of ' + progTop.label.toLowerCase() + ' have a course, the highest of the ' + progRows.length + ' types' },
@@ -3170,7 +3179,7 @@
             }));
             if (pairRows.length) {
                 const withCountry = providers.filter((p) => p.country).length;
-                panels.push(V.card({
+                catalogPanels.push(V.card({
                     span: 6, id: 'admin-v-paired', title: 'Providers with a country, and with courses',
                     figure: { value: V.share(withCountry, providers.length) + '%', label: 'of the registry has a country recorded (' + n(withCountry) + ' of ' + n(providers.length) + ')' },
                     sub: 'Two readings per provider type on one scale. Universities ('
@@ -3218,7 +3227,7 @@
                 .filter((k) => provByCountry[k] && Number(jobsByCountry[k]) > 0)
                 .map((k) => ({ label: k, x: provByCountry[k], y: Number(jobsByCountry[k]) }));
             if (points.length >= 8) {
-                panels.push(V.card({
+                catalogPanels.push(V.card({
                     span: 6, id: 'admin-v-scatter', title: 'Providers against postings, by country',
                     sub: 'One dot per country that appears in both boards',
                     figure: { value: n(points.length), label: 'countries appear in both boards, one dot each' },
@@ -3238,7 +3247,7 @@
             ].filter((s) => s.value > 0);
             if (stages.length >= 2) {
                 const lastStage = stages[stages.length - 1];
-                panels.push(V.card({
+                catalogPanels.push(V.card({
                     span: 6, id: 'admin-v-funnel', title: 'How far the registry reaches',
                     sub: 'Each stage is a share of the registry it starts from',
                     figure: { value: n(lastStage.value), label: 'providers reach ' + lastStage.label.toLowerCase() + ', ' + V.share(lastStage.value, stages[0].value) + '% of the ' + n(stages[0].value) + ' in the registry' },
@@ -3270,14 +3279,26 @@
                fifteen. A figure that does not say how old it is is a claim about right now that
                nobody can check, and counts.json carries the day these were counted. One head,
                once, spanning the board's twelve columns. */
-            host.innerHTML = '<div class="hyt-board-head">'
+            const boardHead = (title, sub) => '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
-                + '<h2 class="hyt-board-title">The export, charted</h2>'
-                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures above are counted from. Every card names the file and the field it plots.</p>'
+                + '<h2 class="hyt-board-title">' + title + '</h2>'
+                + '<p class="hyt-board-sub">' + sub + '</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
-                + '</div>'
+                + '</div>';
+            host.innerHTML = boardHead('The export, charted',
+                'Nine readings from the same export the figures above are counted from. Every card names the file and the field it plots.')
                 + panels.join('');
+            /* The registry board. An empty array draws no board at all rather than a head over
+               nothing, and each board carries the day its numbers were counted. */
+            const catalogChartHost = document.getElementById('admin-catalog-charts');
+            if (catalogChartHost) {
+                catalogChartHost.innerHTML = catalogPanels.length
+                    ? boardHead('The registry, charted',
+                        'Six readings about the provider registry, counted from the same export as the figures above. Every card names the file and the field it plots.')
+                        + catalogPanels.join('')
+                    : '';
+            }
         }
 
         /* The board's own loading pass: the export first, then the posting dates, then the panels.
@@ -3288,6 +3309,11 @@
             if (kpiRoot && !kpiRoot.querySelector('.hyt-kpi8-card')) {
                 kpiRoot.setAttribute('aria-busy', 'true');
                 kpiRoot.innerHTML = Array.from({ length: 5 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
+            }
+            const catalogChartHost = document.getElementById('admin-catalog-charts');
+            if (catalogChartHost && !catalogChartHost.querySelector('.hyt-vcard')) {
+                catalogChartHost.setAttribute('aria-busy', 'true');
+                catalogChartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the registry…</p>';
             }
             if (chartHost && !chartHost.querySelector('.hyt-vcard')) {
                 chartHost.setAttribute('aria-busy', 'true');
@@ -3318,6 +3344,7 @@
                 renderAdminCatalogStrip(d, counts);
                 renderAdminCharts(d, counts, jobs);
                 if (chartHost) chartHost.removeAttribute('aria-busy');
+                if (catalogChartHost) catalogChartHost.removeAttribute('aria-busy');
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             }).catch(() => {
                 if (chartHost) {

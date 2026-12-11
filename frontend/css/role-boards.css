@@ -358,6 +358,15 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     align-self: start;
 }
 
+/* The registry board on Catalog & Providers holds three cards whose own spans are 4, 6 and 6 -
+   sixteen columns in a twelve-column grid, which leaves a two-column hole beside the first card
+   and puts the third on a row of its own. Three cards, one row: on this board they take four
+   columns each, and the shared narrow rules stack them below 1181px exactly as they do on the
+   overview. Scoped to this board so no other chart grid changes. */
+@media (min-width: 1181px) {
+    #admin-catalog-charts > .hyt-vcard { grid-column: span 4; }
+}
+
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
     grid-column: 10 / span 3;
     display: grid;
