@@ -59,6 +59,14 @@ jobs:
           console.log('✓ All modular frontend entry points & assets verified.');
           "
 
+      # The colour, font, radius and shadow rules live in frontend/css/system.css, and
+      # scripts/ci/style-guard.js is the only thing that keeps a raw value out of every
+      # other stylesheet. It has had a --check since it was written, but nothing ran it:
+      # every green was a person remembering to type the command, so a hardcoded hex could
+      # land and stay. A check nothing runs is not a gate.
+      - name: Stylesheet rules are enforced
+        run: node scripts/ci/style-guard.js
+
       # The ERD is generated from the migrations, and the generator's own --check
       # mode fails when the committed diagram no longer matches the schema. It went
       # stale once already (two connector tables missing, title still saying 31).
