@@ -90,11 +90,16 @@
       var zero = !(it.value === 0 || it.value === '0' || it.value == null || it.value === '');
       zero = !zero;
       var big = zero ? (it.empty || 'None yet') : String(it.value);
+      /* One of a thing is not "1 saved items". A figure that counts something a person can hold
+         carries the singular in `one`, and only an exact 1 uses it: 0 prints the empty sentence,
+         2 and up keep the plural. Guessing the singular from the label would turn "applications
+         sent" into "applications sent" and "conversations" into "conversation" only by luck. */
+      var label = (!zero && String(it.value) === '1' && it.one) ? it.one : it.label;
       var tag = it.goto ? 'button' : 'div';
       var attrs = it.goto ? ' type="button" data-goto="' + esc(it.goto) + '"' : '';
       return '<' + tag + ' class="hyt-strip-item' + (zero ? ' is-empty' : '') + '"' + attrs + '>'
         + '<b>' + esc(big) + '</b>'
-        + '<span>' + esc(it.label)
+        + '<span>' + esc(label)
         + (it.basis ? '<em>' + esc(it.basis) + '</em>' : '') + '</span>'
         + '</' + tag + '>';
     }).join('') + '</div>';
