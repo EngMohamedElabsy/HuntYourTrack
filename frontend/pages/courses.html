@@ -621,6 +621,11 @@
             const other = source === pageInput ? topbarInput : pageInput;
             if (other && other.value !== source.value) other.value = source.value;
             applyCoursesFilters(1);
+            /* the answer to the query is printed right here: on a phone the dock covers the bottom
+               of the viewport, so the line is brought clear of it rather than left half under it */
+            if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') {
+                window.HYT_DOCK.keepClear(document.getElementById('courses-results-count'));
+            }
         }
 
         function resetCoursesFilters() {

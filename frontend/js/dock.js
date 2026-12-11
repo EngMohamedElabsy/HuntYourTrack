@@ -697,6 +697,22 @@
     window.addEventListener('focus', check);
   }
 
+  /* A page that prints an answer to a query - the count line saying what its list is showing - can
+     have that line land under the dock at phone width, because the dock is fixed over the bottom of
+     the viewport and the content scrolls beneath it. Such a surface calls this right after it
+     repaints: the page scrolls just enough for the line to sit clear of the dock, and no more. On a
+     screen with no dock, or a page that carries none, it does nothing at all. */
+  function keepClear(el, gap) {
+    var dock = document.getElementById('hyt-dock');
+    if (!dock || !el) return;
+    var d = dock.getBoundingClientRect();
+    if (d.height <= 0) return;                       /* no dock at this width */
+    var r = el.getBoundingClientRect();
+    if (r.height <= 0 || r.top >= window.innerHeight) return;  /* not on screen: not this call's job */
+    var hidden = r.bottom - d.top + (gap == null ? 12 : gap);
+    if (hidden > 0) window.scrollBy(0, Math.ceil(hidden));
+  }
+
   function boot() {
     mount();
     watchRole();
@@ -710,6 +726,7 @@
     rerender: rerender,
     open: openSheet,
     close: closeSheet,
-    pins: pins
+    pins: pins,
+    keepClear: keepClear
   };
 })(window, document);
