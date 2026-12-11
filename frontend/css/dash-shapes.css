@@ -222,3 +222,28 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
   letter-spacing: -.01em;
   color: var(--role-accent);
 }
+
+/* A panel's strip of figures. Each figure is a value and the line that says what it counts, side
+   by side, so the number never stands alone. At 390 they go two-up as a compact row rather than
+   three cards, because three cards here would push the panel's own content off the first screen. */
+.hyt-strip { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; }
+.hyt-strip-item {
+  display: flex; align-items: baseline; gap: .5rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  font: inherit; text-align: left; color: inherit;
+}
+button.hyt-strip-item { cursor: pointer; }
+button.hyt-strip-item:hover { border-color: var(--role-accent); }
+.hyt-strip-item b { font-size: 1.3rem; font-weight: 800; line-height: 1.1; color: var(--role-accent); }
+.hyt-strip-item span { font-size: .8rem; color: var(--color-muted-foreground); display: flex; flex-direction: column; }
+.hyt-strip-item em { font-style: normal; font-size: .72rem; opacity: .85; }
+.hyt-strip-item.is-empty b { font-size: .92rem; font-weight: 700; color: var(--color-muted-foreground); }
+@media (max-width: 480px) {
+  .hyt-strip { gap: .4rem; }
+  .hyt-strip-item { flex: 1 1 calc(50% - .2rem); padding: .4rem .55rem; gap: .35rem; }
+  .hyt-strip-item b { font-size: 1.05rem; }
+  .hyt-strip-item span { font-size: .72rem; }
+}
