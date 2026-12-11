@@ -162,7 +162,6 @@
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="logout">
                                 <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Log out</span></button>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="logout" aria-pressed="false" aria-label="Show logout beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                         </div>
                     </div>
@@ -250,7 +249,9 @@
     // beside the account instead, and that choice persists with the other UI preferences under
     // the same key, so a pinned bell survives a reload the way a pinned accent does.
     var PIN_STORE_KEY = 'hyt_ui_prefs_v1';
-    var PIN_ORDER = ['bell', 'saved', 'dashboard', 'settings', 'logout'];
+    /* Log out is an action, not a place. Pinning it put a permanent sign-out button in the bar
+       and a pin control on the one menu row where a pin means nothing. */
+    var PIN_ORDER = ['bell', 'saved', 'dashboard', 'settings'];
     var PIN_ICONS = {
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
         saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
@@ -263,7 +264,7 @@
     };
     var PIN_LABELS = {
         bell: 'Notifications', saved: 'Saved items', dashboard: 'My dashboard',
-        settings: 'Settings', logout: 'Log out'
+        settings: 'Settings'
     };
 
     function readPrefsRaw() {
