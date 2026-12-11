@@ -502,12 +502,16 @@
     else list.splice(at, 1);
     writePins(list);
     rerender(true);
-    /* a pin lands at the right end of the row: bring that end into view so the arrival
-       is on screen rather than scrolled past */
-    if (list.indexOf(key) !== -1) {
-      var nav = document.getElementById('hyt-dock');
-      var track = nav && nav.querySelector('.hyt-dock-track');
-      if (track) window.setTimeout(function () { track.scrollLeft = track.scrollWidth; }, 60);
+    /* A control that changes the row's contents decides where the row is looking. A pin lands at
+       the right end, so that end is brought into view - the arrival is what the person asked to
+       see. An unpin leaves a row that is shorter than it was, and it used to stay scrolled to
+       where the pin had put it, with the first destinations off the left edge; it goes back to
+       its start. */
+    var nav = document.getElementById('hyt-dock');
+    var track = nav && nav.querySelector('.hyt-dock-track');
+    if (track) {
+      var toEnd = list.indexOf(key) !== -1;
+      window.setTimeout(function () { track.scrollLeft = toEnd ? track.scrollWidth : 0; }, 60);
     }
     var row = state.sheet && state.sheet.querySelector('.hyt-dock-sheet-row[data-key="' + key + '"] .hyt-dock-pin');
     if (row) {
