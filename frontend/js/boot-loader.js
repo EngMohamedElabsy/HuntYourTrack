@@ -14,19 +14,23 @@
 (function (window, document) {
     'use strict';
 
-    /* Short enough not to feel like waiting, long enough that a local load does not flash
-       the overlay on and off. The lap is what decides when the arrow may go home: see
-       whenLapDone(). Then a 240ms fade. */
-    var MIN_VISIBLE_MS = 500;
+    /* What the floor is for: the theme block runs before the first paint and the stylesheet
+       lands just after it, so a load that is already cached would otherwise flash a bare
+       overlay for a few milliseconds. 240ms covers that and nothing else - first contentful
+       paint is ~280-320ms on the deployed link, so the veil is gone within a frame or two of
+       the page being drawn. It used to be 500ms, and on top of that the exit waited for the
+       arrow's 1.4s orbit to finish: that wait, not this floor, is what held the page for two
+       seconds while the reader looked at a finished page through a white wash. */
+    var MIN_VISIBLE_MS = 240;
     /* The entry. It is the last quarter of the same revolution, at the speed the lap was
        already traveling: the last 90deg of the same spiral, 200ms against the orbit's
        0.45deg/ms, radius closing to zero. No beat and no change of speed at the handover. */
-    var SNAP_MS = 260;
+    var SNAP_MS = 140;
     /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps
        moving instead of standing still at the far side waiting for us. */
     var WAIT_TURN_MS = 800;
     var MAX_VISIBLE_MS = 8000;
-    var FADE_MS = 240;
+    var FADE_MS = 160;
 
     /* Deterministic hold for recording, documented in the loader's report:
        ?bootloader=1 keeps the overlay up for 4s, ?bootloader=2500 for that many ms
@@ -339,10 +343,13 @@
         window.setTimeout(fire, 5000);
     }
 
-    /* Called by the load event, by the hard cap, or by anything that wants the page back.
-       If the page is ready early we wait for the revolution to come to rest, then snap home
-       and fade. If the page is late, the arrow has been resting at the end of the lap and the
-       snap starts immediately. */
+    /* Called by the first paint, by the load event, by the hard cap, or by anything that wants
+       the page back. The page is ready the moment this runs, so the overlay goes in the same
+       task: no fade, no snap, no timer. A timer here is what made the hold: on the deployed
+       link the landing page's own scripts hold the main thread, so the fade timer and the
+       removal timer that followed it were each pushed out by hundreds of milliseconds while
+       the veil sat at full opacity over a page the reader could already see. The arrow's
+       landing is kept for ?bootloader=, where the whole gesture is the point of the recording. */
     function hide() {
         if (state === 'leaving' || state === 'gone' || !overlay) return;
         state = 'leaving';
@@ -357,12 +364,18 @@
         } catch (e) {}
         var waited = now() - startedAt;
         var wait = waited < MIN_VISIBLE_MS ? MIN_VISIBLE_MS - waited : 0;
-        window.setTimeout(function () {
-            whenLapDone(function () {
+        var finish = function () {
+            /* The recording path keeps the choreography: the arrow goes home and the overlay
+               fades. Waiting for the lap to come round (whenLapDone) is not part of it - that
+               was 1.4s of animation on top of the floor, none of it readiness. */
+            if (holdFromQuery() > 0) {
                 snapHome();
                 window.setTimeout(fade, SNAP_MS);
-            });
-        }, wait);
+                return;
+            }
+            remove();
+        };
+        if (wait > 0) window.setTimeout(finish, wait); else finish();
     }
 
     function show() {
@@ -382,11 +395,38 @@
 
     /* ---- what takes it away ------------------------------------------------------- */
     function arm() {
-        if (document.readyState === 'complete') {
-            hide();
-        } else {
-            window.addEventListener('load', hide, { once: true });
-        }
+        /* Ready is the document parsed and one frame painted, not every image and font
+           fetched. The overlay is here to cover the first paint - the theme tokens on <html>
+           and the stylesheet landing - and `load` waits for subresources that have nothing to
+           do with that: on the deployed link the document was drawn at ~0.3s and `load` fired
+           later, so the veil outlived the page it was covering. */
+        /* No requestAnimationFrame here: the paint entry says the frame was painted, and a
+           callback queued behind the page's own scripts waits for a frame that a busy main
+           thread may not produce for a second - which is exactly the hold this is fixing. */
+        var ready = function () { hide(); };
+        /* First contentful paint is the readiness signal: it is 280-320ms on the deployed link
+           while the document's own scripts run for longer, and a veil that waits for them covers
+           a page the reader can already see. Read by polling the paint entries, which appear the
+           moment the browser paints - an observer registered from <head> can miss the entry it
+           was created for, and the fallbacks below would then hold the veil until
+           DOMContentLoaded. */
+        var paintSeen = function () {
+            try {
+                return (performance.getEntriesByType ? performance.getEntriesByType('paint') : [])
+                    .some(function (entry) { return entry.name === 'first-contentful-paint'; });
+            } catch (e) { return false; }
+        };
+        var tries = 0;
+        var waitForPaint = function () {
+            if (paintSeen()) { ready(); return; }
+            tries += 1;
+            if (tries > 40) { ready(); return; }  /* 2s: a page that paints nothing still hands off */
+            window.setTimeout(waitForPaint, 50);
+        };
+        if (paintSeen()) ready(); else waitForPaint();
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        /* If a slow script holds the parser, the load event still takes the overlay away. */
+        window.addEventListener('load', hide, { once: true });
         /* A resource that never settles must not leave the overlay up. */
         window.setTimeout(hide, Math.max(MAX_VISIBLE_MS, MIN_VISIBLE_MS + 2000));
         watchOrbit();
