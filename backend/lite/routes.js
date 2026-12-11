@@ -2295,7 +2295,10 @@ router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res
      in the decision record until the page was reloaded - the panel whose whole purpose is saying
      who decided. */
   const decider = s.users.find((u) => String(u.id) === String(row.decided_by));
-  if (api.approval) api.approval.byName = decider ? (decider.name || decider.email || null) : null;
+  /* Lite accounts carry full_name, not name: reading only `name` fell through to the email, so the
+     row the page redrew from this response read "decided by admin@huntyourtrack.local" until a
+     reload. Same column rule as the two reads. */
+  if (api.approval) api.approval.byName = decider ? (decider.full_name || decider.name || decider.email || null) : null;
   res.json({ success: true, mode: 'lite', posting: api });
 });
 
