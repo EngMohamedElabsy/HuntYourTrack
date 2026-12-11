@@ -367,8 +367,9 @@
               <label for="post-kind">Listing Type</label>
               <select id="post-kind">
                 <option value="internship">Internship / Training Program</option>
-                <option value="course">Free Certified Course</option>
+                <option value="course" id="post-kind-course">Free Certified Course</option>
               </select>
+              <p class="text-muted" id="post-kind-note" style="margin:.4rem 0 0;font-size:.82rem;" hidden></p>
             </div>
             <div class="hyt-field">
               <label for="post-faculty">Target Faculty</label>
@@ -1303,6 +1304,27 @@
             renderEmployerStrips();
           }
         });
+
+        /* The kind selector offers two things and this browser can only publish one of them: a
+           free course is drawn from the course catalog, which no employer write reaches. The
+           refusal belongs next to the choice, before the form is filled, not in a 501 after it -
+           so the option says what it needs while it is still visible. */
+        (function explainKinds() {
+          var localOnly = window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active();
+          if (!localOnly) return;
+          var option = document.getElementById('post-kind-course');
+          var note = document.getElementById('post-kind-note');
+          var select = document.getElementById('post-kind');
+          if (option) {
+            option.disabled = true;
+            option.textContent = 'Free Certified Course - needs the full version of the site';
+          }
+          if (select) select.setAttribute('aria-describedby', 'post-kind-note');
+          if (note) {
+            note.hidden = false;
+            note.textContent = 'With no server behind this page only an internship can be published, and it appears in this browser\'s catalog. A free course needs the full version of the site.';
+          }
+        })();
 
         // Without the API there is no session to show: the guard has already put the
         // one sentence on the page, so nothing below runs.
