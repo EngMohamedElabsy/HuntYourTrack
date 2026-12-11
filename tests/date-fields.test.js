@@ -118,9 +118,14 @@ test('a line that names two datasets dates both of them', () => {
   assert.match(block, /job boards dated/, 'the jobs date is attached to the job boards, not to the whole set');
 });
 
-test('the jobs page still prints its own verified date', () => {
+test('the jobs page still prints its own verified date, and the count above the list carries it', () => {
   const jobs = read('frontend/js/jobs.js');
   assert.match(jobs, /data\.meta\.generated/, 'the postings-verified sentence reads the jobs file it describes');
+  // the sentence that explains the date sits under the last posting, two thousand cards below the
+  // count a reader sees first, so the status line dates itself from the same field
+  assert.match(jobs, /postingsDated = data\.meta\.generated/, 'the status line reads the same date');
+  assert.match(jobs, /' \\u00b7 dated ' \+ postingsDated/, 'the status line prints it beside the count');
+  assert.match(jobs, /the file records no date/, 'a file with no date says so instead of printing a bare count');
 });
 
 test('the catalogue date is the date the catalogue was written, not the date it was last read back', () => {
@@ -202,4 +207,41 @@ test('every catalogue file dates itself from the producer, not from the document
     counts.generated,
     `skill-courses.json says the catalogue is ${skills.generated}, counts.json says ${counts.generated}: one catalogue, one date`
   );
+});
+
+test('the home page dates the snapshot note its courses figure sits over', () => {
+  // The courses section states "10,523 courses you can browse" and, under it, "The catalog is a
+  // snapshot" - the same sentence the courses page carries, minus the day. The figure could not say
+  // when it was counted, so the note now carries the day from the same field the courses page reads,
+  // filled at render time, with a fallback that says the day is unrecorded rather than leaving a
+  // sentence that dates nothing.
+  const home = read('frontend/index.html');
+  assert.match(home, /data-catalogue-date/, 'the snapshot note carries a date node');
+  assert.match(home, /querySelectorAll\('\[data-catalogue-date\]'\)/, 'the counts pass fills that node');
+  assert.match(home, /genTxt \? 'as of ' \+ genTxt : 'as of an unrecorded day'/, 'the day is counts.json `generated`, and an unread file is named as unrecorded');
+  assert.match(home, /snapshot <span data-catalogue-date>/, 'the date sits inside the sentence, not beside it');
+});
+
+test('the map strip dates the figures it prints and names the one no file dates', () => {
+  // The strip prints four counts from three files. counts.json dates the catalogue rows the export
+  // wrote, which is what three of them count; the discipline count is tracks-hierarchy.json's own
+  // structure, and that file records no day. Dating all four from the catalogue's stamp would put a
+  // measured-looking date on the one figure it does not cover, so the strip says which is which.
+  const galaxy = read('frontend/js/galaxy.js');
+  assert.match(galaxy, /\[data-gx-counted\]/, 'the strip has a date node');
+  assert.match(galaxy, /res\[4\] && res\[4\]\.generated/, "the date is the catalogue file's, read in the pass that fills the strip");
+  assert.match(galaxy, /carries no date/, 'the discipline count is named as undated instead of being dated from a neighbour');
+  assert.match(galaxy, /the file that dates the catalogue did not load/, 'a file that does not answer is said to be missing, not silently skipped');
+  assert.match(read('frontend/index.html'), /data-gx-counted/, 'the node the strip writes into is in the page');
+});
+
+test('the provider page dates the two counts it prints', () => {
+  // "337 courses" and "N internships" are rows of the shipped catalogue, and the page carried the
+  // snapshot sentence without the day it was taken. Both sections now state it, from the one field,
+  // through the same filler the providers page uses.
+  const page = read('frontend/pages/provider.html');
+  assert.match(page, /counts-date\.js/, 'the page loads the shared date filler');
+  const nodes = page.match(/data-counts-date/g) || [];
+  assert.strictEqual(nodes.length, 2, 'the courses count and the internships count each sit over a dated sentence');
+  assert.match(page, /as of an unrecorded day/, 'a file that does not answer leaves a sentence that says so');
 });
