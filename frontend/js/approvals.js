@@ -90,6 +90,10 @@
       status: a.status || 'pending',
       at: a.at || post.submittedAt || null,
       by: a.by || null,
+      /* The stored decision carries the admin's id; the server also resolves the name for it.
+         The record is read by a person, so the name travels with the state and the page shows it
+         in place of the id. */
+      byName: a.byName || null,
       label: LABELS[a.status || 'pending'] || 'Awaiting review'
     };
   }

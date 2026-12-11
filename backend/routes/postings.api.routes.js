@@ -120,6 +120,15 @@ router.get('/opportunities/mine', requireAuth, asyncHandler(async (req, res) => 
 router.get('/approvals', requireAuth, requireRole('admin'), requireScope('approve_posts'), asyncHandler(async (req, res) => {
   const rows = await queryAll('SELECT * FROM employer_postings ORDER BY created_at DESC');
   const api = rows.map(postings.toApi);
+  /* The decision record has to name the admin who decided, not the id they were stored under:
+     "decided by 5" is the slot showing what sits behind it, on the one panel whose purpose is
+     saying who decided. Same resolution as /employer/approvals below. */
+  const deciderIds = [...new Set(api.map((p) => p.approval && p.approval.by).filter(Boolean).map(String))];
+  const deciders = deciderIds.length
+    ? await queryAll(`SELECT id, full_name, email FROM users WHERE id IN (${deciderIds.map(() => '?').join(',')})`, deciderIds)
+    : [];
+  const nameOfDecider = new Map(deciders.map((u) => [String(u.id), u.full_name || u.email || null]));
+  api.forEach((p) => { if (p.approval && p.approval.by) p.approval.byName = nameOfDecider.get(String(p.approval.by)) || null; });
   const pending = api.filter((p) => p.approval.status === 'pending');
   const decided = api.filter((p) => p.approval.status !== 'pending');
   res.json({
@@ -263,7 +272,11 @@ router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('
     [decision, req.user.id, req.params.id]
   );
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
-  res.json({ success: true, posting: postings.toApi(updated) });
+  const api = postings.toApi(updated);
+  /* The page redraws this row from the response, so the name has to come back with it: a name
+     added only on the next read leaves "decided by 5" on screen until a reload. */
+  if (api.approval) api.approval.byName = req.user.full_name || req.user.name || req.user.email || null;
+  res.json({ success: true, posting: api });
 }));
 
 module.exports = router;
