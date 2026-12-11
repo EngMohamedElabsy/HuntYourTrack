@@ -177,13 +177,13 @@ router.post('/login', asyncHandler(async (req, res) => {
       : 'This account is suspended. Ask an administrator to restore access.');
   }
 
-  /* A provider seat signs in on the lite stack only for now. MySQL refuses the role at the column
-     (accounts.role is an ENUM of three), so a provider row cannot exist there until
-     database/sql/core/030_provider_accounts.sql runs; and until the provider routes exist in this
-     router, a session minted here would land on a page with no data behind it. Refused by name
-     rather than by a 500 or a silent fall-back to student, which is what the view would do. */
+  /* A provider seat signs in on the lite stack only for now. The schema carries the role and
+     accounts.provider_slug (030_provider_accounts.sql), so the row can exist here; what this stack
+     does not have is the provider routes in backend/routes, and without them a session minted here
+     would land on a page with no data behind it. Refused by name rather than by a 500 or a silent
+     fall-back to student, which is what the legacy view would do. */
   if (String(row.role || '') === 'provider') {
-    throw new ApiError(403, 'Provider accounts sign in on the lite stack for now: this database needs database/sql/core/030_provider_accounts.sql and the provider routes in backend/routes before the MySQL stack can serve one.');
+    throw new ApiError(403, 'Provider accounts sign in on the lite stack for now: the schema carries the role and accounts.provider_slug, but this stack has no provider routes in backend/routes, so a session minted here would land on a page with no data behind it.');
   }
 
   const session = await issueSession(row.id, req);
@@ -461,12 +461,13 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   const name = String(body.name || '').trim();
-  /* The one seat this route makes on MySQL is an administrator. A provider seat needs
-     accounts.provider_slug and the role in the enum (030_provider_accounts.sql), which this stack
-     has not run, so the request is refused by name instead of failing on the column. */
+  /* The one seat this route makes on MySQL is an administrator. A provider seat would write
+     cleanly - the role and accounts.provider_slug are both in the schema - but this stack has no
+     provider routes in backend/routes, so the seat could not read its own page. Refused by name
+     rather than made and left useless. */
   const askedRole = String(body.role === undefined || body.role === null ? 'admin' : body.role).trim().toLowerCase();
   if (askedRole === 'provider') {
-    throw new ApiError(403, 'A provider seat needs database/sql/core/030_provider_accounts.sql, which this database has not run. Lite mode serves the role today.');
+    throw new ApiError(403, 'A provider seat needs the provider routes in backend/routes, which this stack does not have yet: the schema carries the role and accounts.provider_slug, but a provisioned seat could not read its own page. Lite mode serves the role today.');
   }
   if (askedRole !== 'admin') {
     throw new ApiError(400, 'An administrator can provision an admin account or a provider account.');
