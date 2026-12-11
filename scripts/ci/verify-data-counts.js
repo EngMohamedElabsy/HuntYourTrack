@@ -196,6 +196,49 @@ for (const file of CATALOGUE_COPIES.slice(1)) {
 }
 
 /*
+ * How many providers have at least one course.
+ *
+ * counts.json takes this from provider-courses.json, which is an export of the seed's grouping, so
+ * nothing compared it to the catalogue itself. The two read 1,156 while the catalogue carries 1,179
+ * distinct provider NAMES, which looks like a 23-provider disagreement and is not one: 22 providers
+ * are named two ways in the catalogue - "Microsoft Learn" beside "Microsoft", "Google Cloud
+ * Platform" beside "Google Cloud" - and the alias map in backend/lib/provider-names.js is what folds
+ * them. This recomputes the figure with that same rule, so a real drift and a second name can never
+ * be read as each other again, and a name that resolves to no provider at all fails here.
+ */
+const pwcRules = require('../../backend/lib/provider-names');
+const pwcProviderRows = rowsOf('frontend/data/providers.json');
+const pwcByName = new Map();
+const pwcSlugs = new Set();
+for (const row of pwcProviderRows) {
+  if (!row) continue;
+  if (row.slug) pwcSlugs.add(String(row.slug));
+  if (row.name) pwcByName.set(String(row.name).trim().toLowerCase(), String(row.slug || ''));
+}
+const pwcCatalogue = rowsOf('frontend/data/courses-catalog.json');
+const pwcBySlug = new Map();
+const pwcNamesSeen = new Set();
+const pwcUnresolved = new Set();
+for (const row of pwcCatalogue) {
+  if (!row || !row.provider) continue;
+  const name = String(row.provider).trim();
+  pwcNamesSeen.add(name);
+  const slug = pwcRules.providerSlugForName(name, pwcByName, pwcSlugs);
+  if (!slug) { pwcUnresolved.add(name); continue; }
+  pwcBySlug.set(slug, (pwcBySlug.get(slug) || 0) + 1);
+}
+if (pwcBySlug.size !== counts.providersWithCourses) {
+  failures += 1;
+  console.error(`PROVIDERS-WITH-COURSES counts.json says ${counts.providersWithCourses}, the catalogue's own rows name ${pwcBySlug.size} provider(s) holding at least one course`);
+} else {
+  console.log(`ok providersWithCourses: ${pwcBySlug.size} provider(s) hold at least one of the ${pwcCatalogue.length} catalogue rows, under ${pwcNamesSeen.size} distinct provider name(s)`);
+}
+if (pwcUnresolved.size) {
+  failures += 1;
+  console.error(`PROVIDER-UNRESOLVED ${pwcUnresolved.size} catalogue provider name(s) resolve to no provider in frontend/data/providers.json (${[...pwcUnresolved].slice(0, 5).join(', ')})`);
+}
+
+/*
  * Descriptions ship twice: frontend/data holds a 300 character excerpt because the card never shows
  * more, and the full text lives in frontend/data/descriptions/<shard>.json, keyed by a hash of the
  * course id so a detail page fetches one small file instead of the whole catalogue. An excerpt that
