@@ -259,6 +259,26 @@ html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; 
 :root:root { --sweep-end: var(--success-600); }
 html[data-accent]:not([data-accent="blue"]):root:root { --sweep-end: var(--brand-800); }
 
+/* the custom accent: the picker lets someone pick a hex, so the brand cannot come from a
+   preset block. js/appearance-boot.js and js/shared-shell.js put that hex on --brand before
+   the first paint, and this derives the same ramp the presets hardcode, with the same steps,
+   so the custom path cannot drift from them the next time the ramp is touched. */
+html[data-accent="custom"]:root:root {
+  --brand-strong: color-mix(in srgb, var(--brand) 84%, #000);
+  --ring:         color-mix(in srgb, var(--brand) 35%, transparent);
+  --brand-200:    color-mix(in srgb, var(--brand) 40%, #fff);
+  --brand-300:    color-mix(in srgb, var(--brand) 55%, #fff);
+  --brand-400:    color-mix(in srgb, var(--brand) 62%, #fff);
+  --brand-500:    var(--brand);
+  --brand-600:    color-mix(in srgb, var(--brand) 88%, #000);
+  --brand-700:    color-mix(in srgb, var(--brand) 78%, #000);
+  --brand-800:    color-mix(in srgb, var(--brand) 66%, #000);
+  --brand-900:    color-mix(in srgb, var(--brand) 54%, #000);
+  --brand-950:    color-mix(in srgb, var(--brand) 42%, #000);
+  --btn-grad-end: var(--brand-900);
+  --edge-grad-end: var(--brand-900);
+}
+
 /* role identity: one hue per workspace, so the student, employer and admin dashboards are told
    apart before a word is read. Fixed, and deliberately not the accent: the accent is the
    person's taste, the role is the job in front of them. Read by css/role-boards.css only. */
