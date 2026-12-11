@@ -254,16 +254,15 @@
           <div class="hyt-kpi-icon-badge green" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-highmatch" hidden>0</div>
-          <div class="hyt-kpi-note" id="emp-kpi-highmatch-note">No applicant has been scored yet.</div>
-          <div class="hyt-kpi-label">High-Match Candidates</div>
+          <div class="hyt-kpi-value" id="emp-kpi-pending" hidden>0</div>
+          <div class="hyt-kpi-label">Applicants to review</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           </div>
-          <div class="hyt-kpi-note" id="emp-kpi-followers">No follower count is kept on the server yet.</div>
-          <div class="hyt-kpi-label">Followers</div>
+          <div class="hyt-kpi-value" id="emp-kpi-awaiting" hidden>0</div>
+          <div class="hyt-kpi-label">Postings in review</div>
         </div>
       </div>
 
@@ -753,6 +752,13 @@
         const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
         const activeCount = list.filter((p) => p.status === 'Active').length;
         document.getElementById('emp-kpi-active').textContent = String(activeCount);
+        /* The strip's fourth cell: what is waiting on the platform, not on the employer. Same
+           postings list, so it cannot disagree with the Manage Postings section. */
+        const awaitingEl = document.getElementById('emp-kpi-awaiting');
+        if (awaitingEl) {
+          awaitingEl.textContent = String(list.filter((p) => p.status === 'Pending review').length);
+          awaitingEl.hidden = false;
+        }
 
         const rowHtml = (p) => `
           <div class="hyt-list-row" data-posting-id="${p.id}">
@@ -872,28 +878,29 @@
       function renderApplicantKpis() {
         const valueEl = document.getElementById('emp-kpi-applicants');
         const noteEl = document.getElementById('emp-kpi-applicants-note');
-        const scoreValueEl = document.getElementById('emp-kpi-highmatch');
-        const scoreNoteEl = document.getElementById('emp-kpi-highmatch-note');
         const show = (el, visible) => { if (el) el.hidden = !visible; };
         const c = applicantState.counts;
+        const pendingEl = document.getElementById('emp-kpi-pending');
+        /* The cell goes with the figure. On a host that cannot answer the applicant read there is no
+           number to put in it, and an empty card in the strip is a heading over an empty box. */
+        const pendingCard = pendingEl ? pendingEl.closest('.hyt-kpi-card') : null;
         if (!c) {
           show(valueEl, false);
-          show(scoreValueEl, false);
+          show(pendingEl, false);
+          show(pendingCard, false);
           if (noteEl) { noteEl.textContent = applicantState.error || APPLICANT_TRACKING_NOTE; show(noteEl, true); }
-          if (scoreNoteEl) { scoreNoteEl.textContent = applicantState.error || APPLICANT_TRACKING_NOTE; show(scoreNoteEl, true); }
           return;
         }
         if (valueEl) valueEl.textContent = String(c.total);
-        if (scoreValueEl) scoreValueEl.textContent = String(c.highMatch);
-        show(valueEl, true);
-        show(scoreValueEl, true);
-        if (noteEl) { noteEl.textContent = ''; show(noteEl, false); }
-        if (scoreNoteEl) {
-          /* The count is real either way. When nothing has been scored it would read as "no strong
-             candidates", which is a different claim, so the card says which one it is. */
-          scoreNoteEl.textContent = c.scored === 0 ? 'No applicant has been scored yet.' : '';
-          show(scoreNoteEl, c.scored === 0);
+        /* The strip's third cell: applications nobody has decided yet. Counted from the same
+           rows the table draws, so the strip and the table cannot disagree. */
+        if (pendingEl) {
+          pendingEl.textContent = String(applicantState.rows.filter((a) => String(a.status) === 'submitted').length);
+          show(pendingEl, true);
+          show(pendingCard, true);
         }
+        show(valueEl, true);
+        if (noteEl) { noteEl.textContent = ''; show(noteEl, false); }
       }
 
       function renderApplicants() {
