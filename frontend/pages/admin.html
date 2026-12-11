@@ -2230,7 +2230,7 @@
             const byOrg = {};
             posts.forEach((p) => {
                 const key = p.org || 'Unassigned seat';
-                byOrg[key] = byOrg[key] || { org: key, seat: p.seat || 'Provider seat', total: 0, live: 0, waiting: 0, revoked: 0 };
+                byOrg[key] = byOrg[key] || { org: key, seat: p.seat || 'Employer seat', total: 0, live: 0, waiting: 0, revoked: 0 };
                 byOrg[key].total += 1;
                 const st = A ? A.stateOf(p).status : 'pending';
                 if (st === 'pending') byOrg[key].waiting += 1;
@@ -2854,7 +2854,7 @@
                         <div class="hyt-appr-main">
                             <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}
                                 </div>
-                            <div class="hyt-appr-meta">Posted by <strong>${p.org || (p.org || 'Partner Organization')}</strong> · ${p.seat || 'Provider seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
+                            <div class="hyt-appr-meta">Posted by <strong>${p.org || (p.org || 'Partner Organization')}</strong> · ${p.seat || 'Employer seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
                             <div class="hyt-appr-meta">${[A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
                         </div>
                         <div class="hyt-appr-actions">${approvalActions(p.id)}</div>
@@ -2873,7 +2873,7 @@
                     <div class="hyt-appr-row is-decided">
                         <div class="hyt-appr-main">
                             <div class="hyt-appr-title">${p.title || 'Untitled post'} ${approvalPill(st.status)}</div>
-                            <div class="hyt-appr-meta">${p.org || (p.org || 'Partner Organization')} · ${p.seat || 'Provider seat'} · decided ${A.when(st.at)} by ${st.by || 'Admin'}</div>
+                            <div class="hyt-appr-meta">${p.org || (p.org || 'Partner Organization')} · ${p.seat || 'Employer seat'} · decided ${A.when(st.at)} by ${st.by || 'Admin'}</div>
                         </div>
                         <div class="hyt-appr-actions">${approvalActions(p.id, true)}</div>
                     </div>`;

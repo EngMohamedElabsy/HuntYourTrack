@@ -116,7 +116,7 @@
     log.unshift({
       id: 'dec-' + now.replace(/[^0-9]/g, '') + '-' + Math.floor(Math.random() * 1000),
       postId: post.id, title: post.title || 'Untitled post', org: post.org || 'Partner Organization',
-      seat: post.seat || 'Provider seat', kind: post.kind || 'internship',
+      seat: post.seat || 'Employer seat', kind: post.kind || 'internship',
       action: action, at: now, by: by || 'Admin'
     });
     localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(0, 200)));
