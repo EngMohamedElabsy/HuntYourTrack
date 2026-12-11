@@ -2976,7 +2976,7 @@
 
         // Server mode: the queue lives on the server, so read it once and redraw the
         // panels that show it. With the server off this block does nothing.
-        if (window.HYT_APPROVALS && window.HYT_APPROVALS.serverMode && window.HYT_APPROVALS.serverMode()) {
+        if (window.HYT_APPROVALS && window.HYT_APPROVALS.queueMode && window.HYT_APPROVALS.queueMode()) {
             document.addEventListener('hyt:approvalsSynced', () => {
                 try { renderAdminApprovals(); } catch (e) { /* section not on screen yet */ }
                 try { renderAdminEmployees(); } catch (e) { /* section not on screen yet */ }

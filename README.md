@@ -239,7 +239,10 @@ row count, sign-in, CV endpoint and dataset file.
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | a demo employer, created on first run |
 | `admin@huntyourtrack.local` | none by default | not created unless you ask for it |
 
-The demo accounts carry a published password, so no administrator is seeded by default.
+Both published accounts exist in every mode. On a server the seed creates them; on the GitHub Pages site,
+which has no server, they are created in that browser the first time someone signs in as them, and registering
+either address is refused. The demo accounts carry a published password, so no administrator is seeded by
+default.
 `npm run demo:admin` creates one with a random password and all seven console permissions, signs in once
 to prove it works, and prints the address and the password; `npm run create-admin -- --email
 you@example.com` does the same for any address in the database-backed modes.

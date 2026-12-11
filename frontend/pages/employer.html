@@ -1217,11 +1217,14 @@
         let mine = A.readLog();
         if (window.HYT_SERVER && window.HYT_SERVER.on && window.HYT_SERVER.on()) {
           try {
-            await A.sync();
-            mine = A.decided().map((p) => {
+            /* decidedFromQueue, not sync(): the listener at the bottom of this page redraws the
+               history whenever hyt:approvalsSynced fires, and sync() fires it, so sync() here
+               called itself forever and the page never finished loading. */
+            const rows = (typeof A.decidedFromQueue === 'function') ? await A.decidedFromQueue() : await A.sync().then(function () { return A.decided(); });
+            mine = rows.map((p) => {
               const st = A.stateOf(p);
               return { action: st.status, title: p.title, seat: p.org || p.seat || 'Employer seat', at: st.at,
-                       by: (p.approval && p.approval.byName) || (st.by ? 'admin #' + st.by : 'Admin') };
+                       by: (p.approval && p.approval.byName) || (st.by ? (/@/.test(String(st.by)) ? String(st.by) : 'admin #' + st.by) : 'Admin') };
             });
           } catch (e) { mine = A.readLog(); }
         }

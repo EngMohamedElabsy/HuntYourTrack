@@ -30,6 +30,21 @@
     return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer && window.HYT_SERVER);
   }
 
+  /* Where the queue actually lives, which is not the same question as serverMode() above.
+   * server-mode.js hands every call to local-api.js when the page has a demo session, so on the
+   * static host the postings and the decisions are in this browser - but this file asked only
+   * about useServer and so never read them: the console said "0 Awaiting review" while a posting
+   * sat waiting in the store, and a decision would have written a list nothing else reads.
+   *
+   * Only the queue sync and the decision consult this. The employer page keeps serverMode(), so
+   * nothing it renders changes - the first attempt at this fix changed that predicate itself and
+   * the employer page stopped loading. */
+  function queueMode() {
+    if (!window.HYT_SERVER) return false;
+    if (typeof window.HYT_SERVER.on === 'function') return !!window.HYT_SERVER.on();
+    return serverMode();
+  }
+
   function fromServer(p) {
     var a = p.approval || {};
     return {
@@ -54,7 +69,7 @@
   /* Read the queue from the server once, then hand it to the page. Resolves to the
      list it cached; rejects only when the server itself refused. */
   function sync() {
-    if (!serverMode()) return Promise.resolve(readPosts());
+    if (!queueMode()) return Promise.resolve(readPosts());
     return window.HYT_SERVER.approvals.list().then(function (res) {
       cache = res.pending.concat(res.decided).map(fromServer);
       document.dispatchEvent(new CustomEvent('hyt:approvalsSynced', { detail: { counts: res.counts } }));
@@ -62,8 +77,20 @@
     });
   }
 
+  /* The employer's own history: the same rows the console reads, read without announcing it.
+   * sync() dispatches hyt:approvalsSynced, and the employer page redraws its history when that
+   * event fires - so a read that fired it would call itself forever and the page would never
+   * finish loading. This is the read that page uses instead. */
+  function decidedFromQueue() {
+    if (!queueMode()) return Promise.resolve(decided());
+    return window.HYT_SERVER.approvals.list().then(function (res) {
+      cache = res.pending.concat(res.decided).map(fromServer);
+      return decided();
+    });
+  }
+
   function readPosts() {
-    if (serverMode() && cache) return cache;
+    if (queueMode() && cache) return cache;
     try {
       var p = JSON.parse(localStorage.getItem(POSTINGS_KEY) || '[]');
       return Array.isArray(p) ? p : [];
@@ -131,9 +158,9 @@
      decision is only real once the server has it. */
   function decide(postId, action, by) {
     if (['approved_permanent', 'approved_once', 'revoked'].indexOf(action) < 0) {
-      return serverMode() ? Promise.resolve(null) : null;
+      return queueMode() ? Promise.resolve(null) : null;
     }
-    if (serverMode()) {
+    if (queueMode()) {
       return window.HYT_SERVER.approvals.decide(postId, action).then(function (post) {
         var mapped = fromServer(post);
         cache = (cache || []).map(function (p) { return p.id === mapped.id ? mapped : p; });
@@ -169,7 +196,7 @@
   }
 
   window.HYT_APPROVALS = {
-    POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, sync: sync,
+    POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, queueMode: queueMode, sync: sync, decidedFromQueue: decidedFromQueue,
     readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };
