@@ -145,6 +145,15 @@ html[data-theme="light"]:root:root {
   /* the old names, kept as aliases so 600KB of existing rules keep working
      while the pages are moved over. Same value, one source. */
   --color-primary:          var(--brand-600);
+  /* The accent as INK, for small text on a themed surface, as opposed to the accent as a FILL.
+     --color-primary is the fill: #0284c7 in the default theme, which is right behind white
+     lettering and wrong as 11-14px text, where it measured 3.74 on --color-muted, 3.91 on
+     --color-card, 4.10 on white and 4.19 on the dark card - below 4.5 in both themes, never far
+     off, never passing. Mixing the accent toward the theme's own foreground pulls it toward
+     readable ink in every theme, including the five fun palettes below that set --color-primary
+     directly: a fixed darker blue would be invisible on a dark palette and a fixed lighter one
+     invisible on a light one. */
+  --accent-ink:             color-mix(in srgb, var(--color-primary) 72%, var(--color-foreground));
   --color-primary-dark:     var(--brand-700);
   --color-accent:           var(--brand);
   /* The second accent: a palette is allowed one colour that is neither its ground nor its action
