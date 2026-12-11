@@ -1145,7 +1145,12 @@
                     byEmail[key] = { key, email, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo, ...(stateMap[key] || stateMap[email] || {}) };
                 });
             }
-            Object.values(regUsers).forEach(u => {
+            /* A registration this browser remembers is not an account the server holds. Merged
+               into a served list it counted accounts the server had already deleted, and it could
+               overwrite a server row's role and status with this browser's copy (every local
+               registration carries status 'active'). On a served page the list is the server's
+               answer; this store is read only where there is no server to answer. */
+            if (!apiOn) Object.values(regUsers).forEach(u => {
                 if (!u || !u.email) return;
                 const key = u.email.toLowerCase();
                 const prior = byEmail[key];
