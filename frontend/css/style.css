@@ -391,7 +391,13 @@ button:focus-visible {
 [data-theme="dark"] .btn-primary,
 [data-theme="ember"] .btn-primary {
     background-color: var(--brand-700);
-    color: var(--brand-ink);
+    /* --brand-ink is the palette's ink for text on a BRAND fill, and in the dark theme that token
+       is --neutral-950 because --brand itself is a light blue there. This button is not filled
+       with --brand: it is filled with --brand-700, a mid-dark blue, so the palette's dark ink on
+       it measured 2.69 at the gradient's blue end and 3.45 at its green end. White is what the
+       same button already uses in the light theme and it measures 7.21 and 5.61 here, so the
+       button reads the same in both themes instead of inverting with the palette. */
+    color: var(--neutral-0);
     border: 1px solid color-mix(in srgb, var(--neutral-0) 14.0%, transparent);
     box-shadow: var(--shadow-md);
 }
@@ -400,7 +406,7 @@ button:focus-visible {
 [data-theme="ember"] .btn-primary:hover {
     background-color: var(--brand-800);
     border-color: color-mix(in srgb, var(--neutral-0) 28.0%, transparent);
-    color: var(--brand-ink);
+    color: var(--neutral-0);
     box-shadow: var(--shadow-md);
 }
 
@@ -1396,7 +1402,7 @@ select.form-control option {
 .hunter-quick-chip.active {
     background: color-mix(in srgb, var(--color-primary) 15%, transparent);
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--accent-ink);
     transform: translateY(-1px);
 }
 
@@ -2977,7 +2983,10 @@ html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
   padding: 0.06rem 0.4rem;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--brand-500) 15.0%, transparent);
-  color: var(--brand-700);
+  /* this mark sits on its own brand tint, not on the page, and at 10.56px it needs the full 4.5:
+     the shared ink mix measured 5.00 on the light tint but 4.17 on the dark one, so the chip pulls
+     further toward the theme's foreground than body-sized accent text does */
+  color: color-mix(in srgb, var(--color-primary) 60%, var(--color-foreground));
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
