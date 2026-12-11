@@ -90,6 +90,29 @@
       background: none;
       font-weight: 500;
     }
+    /* The platform board below 560px: one card per posting, each field on its own line with the
+       label that says what it is. The table is not squeezed, it is not drawn. */
+    .hyt-board-cards { display: none; }
+    .hyt-board-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 0.6rem;
+      background: var(--color-background);
+    }
+    .hyt-board-card:last-child { margin-bottom: 0; }
+    .hyt-board-card-title { font-weight: 700; font-size: 0.95rem; line-height: 1.3; margin-bottom: 0.4rem; }
+    .hyt-board-card dl { margin: 0; display: grid; gap: 0.2rem; }
+    .hyt-board-card dl > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; }
+    .hyt-board-card dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+    .hyt-board-card dd { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+    @media (max-width: 560px) {
+      .hyt-board-table { display: none; }
+      /* The table it replaces was a 46vh box with its own scroll, so twelve postings did not
+         push the panels under the board off the screen. The cards keep that: same panel height,
+         same promise about how many rows are shown, on a phone. */
+      .hyt-board-cards { display: block; max-height: 60vh; overflow-y: auto; }
+    }
     /* The line under a strip of figures that says where the numbers came from. Same weight and
        colour as the chart source lines, so a figure and its provenance read as one object. */
     .hyt-figure-src {
@@ -310,7 +333,11 @@
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings &#8594;</button>
         </div>
-        <div class="table-responsive" style="overflow:auto;max-height:46vh;">
+        <!-- A five-column table cannot hold five fields in a 375px card: it becomes a sideways
+             scroll where the title wraps to four lines and the type is cut mid-word at the edge.
+             Below 560px the same rows are drawn as one card per posting, each field on its own
+             line with its label, from the same data the table is built from. -->
+        <div class="table-responsive hyt-board-table" style="overflow:auto;max-height:46vh;">
           <table class="data-table">
             <thead>
               <tr><th>Title</th><th>Organization</th><th>Type</th><th>Location</th><th>Deadline or posted</th></tr>
@@ -318,6 +345,7 @@
             <tbody id="emp-board-tbody"></tbody>
           </table>
         </div>
+        <div class="hyt-board-cards" id="emp-board-cards"></div>
         <p class="text-muted" id="emp-board-note" style="margin:.6rem 0 0;font-size:.82rem;"></p>
       </div>
 
@@ -968,12 +996,42 @@
            posting's posted date under the same heading, so a 2016 posting date and a 2027 deadline
            read as the same kind of fact. */
         const day = (v) => (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(v) : String(v || '');
-        const rows = [];
         const shownOpps = opportunities.slice(0, 6);
         const shownJobs = jobs.slice(0, 6);
-        shownOpps.forEach((o) => rows.push([o.title, o.orgName || '', o.type || 'internship', o.location || o.region || '', o.deadline ? 'Deadline ' + day(o.deadline) : '']));
-        shownJobs.forEach((j) => rows.push([j.title, j.company || '', j.employment_type || 'Job', j.location || '', j.posted_date ? 'Posted ' + day(j.posted_date) : '']));
-        tbody.innerHTML = rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+        /* One list, drawn twice: as table cells on a wide screen, and as a card of labelled
+           fields on a phone. The date keeps its own label ("Deadline" or "Posted") because a row
+           from one file carries a deadline and a row from the other carries a posted date. */
+        const rows = [];
+        shownOpps.forEach((o) => rows.push({
+          title: o.title || '',
+          fields: [
+            ['Organization', o.orgName || ''],
+            ['Type', o.type || 'internship'],
+            ['Location', o.location || o.region || ''],
+            ['Deadline', o.deadline ? day(o.deadline) : '']
+          ]
+        }));
+        shownJobs.forEach((j) => rows.push({
+          title: j.title || '',
+          fields: [
+            ['Organization', j.company || ''],
+            ['Type', j.employment_type || 'Job'],
+            ['Location', j.location || ''],
+            ['Posted', j.posted_date ? day(j.posted_date) : '']
+          ]
+        }));
+        tbody.innerHTML = rows.map((r) => '<tr><td>' + esc(r.title) + '</td>'
+          + r.fields.map(([, value]) => '<td>' + esc(value) + '</td>').join('') + '</tr>').join('');
+        const cardList = document.getElementById('emp-board-cards');
+        if (cardList) {
+          /* A field the row does not carry is left out, not printed as an empty label: the
+             posting has no location, and "LOCATION" over nothing reads as a location we know. */
+          cardList.innerHTML = rows.map((r) => '<div class="hyt-board-card">'
+            + '<div class="hyt-board-card-title">' + esc(r.title) + '</div>'
+            + '<dl>' + r.fields.filter(([, value]) => String(value).trim().length)
+              .map(([label, value]) => '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('')
+            + '</dl></div>').join('');
+        }
         const summary = document.getElementById('emp-board-summary');
         if (summary) {
           /* Two kinds of row, two files, two dates, each named beside the half it dates. "Live
