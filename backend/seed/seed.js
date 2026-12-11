@@ -13,6 +13,7 @@ const env = require('../config/env');
 const { queryAll, one, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
+const { courseTitle } = require('../lib/course-text');
 const { text } = require('../lib/dataset-shapes');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
@@ -257,6 +258,10 @@ async function seedCourses(providers) {
     if (fix.description) c.description = fix.description;
     if (fix.enrollmentUrl) c.enrollmentUrl = fix.enrollmentUrl;
   }
+  /* The separator a harvest left at the front of a title is dropped here as well as at the
+     ingestion boundary, because the registry already holds rows written before that rule existed
+     and a re-seed is what puts them right. A title that is nothing but a separator keeps it. */
+  for (const c of courses) c.title = courseTitle(c.title);
   // the key list of the row the site ships: the registry copy carries more keys than
   // the file published, and the export reproduces the file's own keys, so the shipped
   // row's key order is what gets stored

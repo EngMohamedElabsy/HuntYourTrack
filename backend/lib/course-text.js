@@ -41,4 +41,23 @@ function sourceAttributes(record) {
   return out;
 }
 
-module.exports = { EXCERPT_LENGTH, excerptOf, COURSE_COLUMNS, sourceAttributes };
+/* A harvested title sometimes opens with the separator its source page used between the
+   institution and the course - "— INHA University in Tashkent", ": Chiang Mai University,
+   THAILAND", "| American University of Armenia" - and that is the first thing a reader sees on a
+   card, the clearest sign that the catalogue was scraped.
+
+   The rule strips the separator, not words. "Course: Disruptive Innovation" is the course's own
+   name and keeps it, so only leading punctuation goes. A single leading dot belongs to the name
+   (".NET Core AppSettings From Start to Finish"), so a dot is a separator only when there are two
+   or more of them, which is how ".. ( 4 ) ( .. 2562)" is read. A title that is nothing but a
+   separator keeps what it had - a colon is better than a name nobody wrote - and the guard in
+   tests/course-title.test.js names that row rather than inventing one for it. */
+const LEADING_SEPARATOR = /^(?:[\s\u00a0]*[-\u2013\u2014:|\u2022\u00b7\u00bb>]+[\s\u00a0]*)+|^[\s\u00a0]*\.{2,}[\s\u00a0]*/;
+
+function courseTitle(value) {
+  const raw = String(value === null || value === undefined ? '' : value);
+  const stripped = raw.replace(LEADING_SEPARATOR, '').trim();
+  return stripped || raw.trim();
+}
+
+module.exports = { EXCERPT_LENGTH, excerptOf, courseTitle, COURSE_COLUMNS, sourceAttributes };
