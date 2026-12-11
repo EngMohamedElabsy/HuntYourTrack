@@ -944,7 +944,13 @@
 
         const savedCountEl = document.getElementById('kpi-saved-count');
         const appCountEl = document.getElementById('kpi-applied-count');
-        if (savedCountEl) savedCountEl.textContent = String(favCourses.length + favOpps.length);
+        /* One number, one source: every row the account holds as saved. This counted only the
+           saves that map to a catalogue card (courses, internships, jobs) while the chart below
+           counted every saved row, so a saved provider made the band and the chart disagree on
+           the same screen - 6 above, 7 below, both saying "saved". A saved provider is a saved
+           item, and the chart's own breakdown names it, so the band counts it too. */
+        const savedTotal = serverLists.saves ? serverLists.saves.length : (favCourses.length + favOpps.length);
+        if (savedCountEl) savedCountEl.textContent = String(savedTotal);
         if (appCountEl) appCountEl.textContent = String(apps.length);
         renderStudentCharts();
 
