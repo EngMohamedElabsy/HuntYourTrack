@@ -19,7 +19,7 @@ const { seedProviderConnectors, projectConnectorHealth } = require('./connectors
 const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
 const inputs = require('../lib/data-inputs');
-const { canonicalProviderName } = require('../lib/provider-names');
+const { canonicalProviderName, providerSlugForName } = require('../lib/provider-names');
 const { courseLanguage } = require('../lib/course-language');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../lib/opportunity-type');
@@ -275,13 +275,9 @@ async function seedCourses(providers) {
    * counted by neither. provider-courses.json is an export like the rest now, and the catalogue is
    * the single input.
    */
-  const slugForName = (name) => {
-    const canonical = canonicalProviderName(name);
-    const byName = byNameLower.get(canonical.toLowerCase());
-    if (byName) return byName;
-    const slugified = slugify(canonical);
-    return providerSlugs.has(slugified) ? slugified : null;
-  };
+  // the rule itself lives in backend/lib/provider-names.js, so the guard that counts these
+  // listings resolves a name exactly the way the seed does instead of carrying a second copy
+  const slugForName = (name) => providerSlugForName(name, byNameLower, providerSlugs);
   const listingBySlug = new Map();
   const listingPosition = new Map();
   const listingCount = new Map();
