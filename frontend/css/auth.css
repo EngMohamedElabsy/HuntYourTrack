@@ -367,6 +367,73 @@ body.auth-page {
     line-height: 1.5;
 }
 
+/* Below 851px the note is a disclosure. The summary is the line a judge reads without touching
+   anything: both accounts, and the honest sentence that they live in this browser. The paragraph,
+   the password and the administrator button are behind the tap, which is what takes the 256px tail
+   off the card without removing a word or changing a type size. */
+@media (max-width: 850px) {
+    .auth-demo {
+        margin-top: 1.1rem;
+        padding-top: 0;
+        border-top: 0;
+    }
+    .auth-demo > .auth-demo-summary {
+        /* system.css gives every details>summary inline-flex, which shrank this one to its widest
+           word. A block summary wraps as a sentence, and the chevron is drawn here so it matches
+           the disclosure the rest of the site uses. */
+        display: block;
+        font-size: inherit;
+        color: var(--color-foreground, var(--neutral-800));
+        padding: .7rem .85rem;
+        border: 1px solid rgba(148, 163, 184, .35);
+        border-radius: var(--radius-lg);
+        background: var(--color-background, var(--neutral-50));
+        cursor: pointer;
+    }
+    .auth-demo > .auth-demo-summary::before {
+        content: "";
+        display: inline-block;
+        width: 0;
+        height: 0;
+        border-left: 5px solid currentColor;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        margin-right: .5rem;
+        vertical-align: middle;
+        transition: transform 180ms ease;
+    }
+    .auth-demo[open] > .auth-demo-summary::before { transform: rotate(90deg); }
+    /* The chevron points at the text's start, so it flips with the page direction. */
+    [dir="rtl"] .auth-demo > .auth-demo-summary::before {
+        border-left: 0;
+        border-right: 5px solid currentColor;
+        margin-right: 0;
+        margin-left: .5rem;
+    }
+    [dir="rtl"] .auth-demo[open] > .auth-demo-summary::before { transform: rotate(-90deg); }
+    .auth-demo[open] > .auth-demo-summary {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    /* The status line is a live region that is empty when the card opens, and its reserved 34.4px
+       (a 1.4rem min-height plus a .75rem margin) is what put the note's summary under the fixed dock
+       at 360x800. It keeps its line as soon as it has something to say. */
+    .auth-form-panel > .auth-status-line:empty {
+        min-height: 0;
+        margin-top: 0;
+    }
+    .auth-demo > .auth-demo-body {
+        padding: .8rem .85rem .9rem;
+        border: 1px solid rgba(148, 163, 184, .35);
+        border-top: 0;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        background: var(--color-background, var(--neutral-50));
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .auth-demo > .auth-demo-summary::before { transition: none; }
+    }
+}
+
 @media (min-width: 851px) {
     /* The note moves into the hero column at desktop widths. The hero has the room - its own content
        is 129.8px in an 878.7px panel - and the form column does not: the note was 235.7px of the
@@ -390,6 +457,9 @@ body.auth-page {
         background: var(--neutral-900);
         color: var(--neutral-50);
     }
+    /* At desktop the whole note is shown, so the disclosure line is not drawn at all. placeDemoNote()
+       in auth.html keeps `open` true at this breakpoint, so the body is never hidden here. */
+    .auth-demo > .auth-demo-summary { display: none; }
 }
 
 /* Responsive Mobile & Tablet Rules */
