@@ -98,7 +98,7 @@
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
                 </div>
             </div>
 
@@ -143,14 +143,14 @@
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Needs your attention</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-review-btn" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
                     </div>
                     <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
                 </div>
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Accounts by role</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Manage →</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage →</button>
                     </div>
                     <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                 </div>
@@ -1584,6 +1584,25 @@
                    not exist. It is gone; what is left says only where these counts came from. */
                 if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
             }
+            /* The two buttons in the overview's header both need manage_users: provisioning creates
+               an account, and Manage Users opens the table that changes them. An account without
+               that scope saw them anyway, and pressing either landed on the access card - honest,
+               but a control that invites an action the account cannot take is the same lie as a
+               hidden control pointing the other way. They are removed here, not just refused. */
+            const can = (scope) => !window.HYT_PERMS || !window.HYT_PERMS.can ? true : window.HYT_PERMS.can(scope);
+            [['provision-admin-btn', 'manage_users'], ['manage-users-btn', 'manage_users'],
+             ['admin-review-btn', 'approve_posts'], ['admin-manage-btn', 'manage_users']].forEach(([id, scope]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                const allowed = can(scope);
+                btn.hidden = !allowed;
+                btn.disabled = !allowed;
+                /* .btn sets display:inline-flex, which beats the [hidden] attribute's
+                   display:none, so the attribute alone left the button on screen. */
+                btn.style.display = allowed ? '' : 'none';
+                if (allowed) btn.removeAttribute('aria-hidden');
+                else btn.setAttribute('aria-hidden', 'true');
+            });
             // with no server there is no account count: a zero here would state a fact that is
             // not true, so the figure reads as unavailable instead
             const figAccEl = document.getElementById('fig-accounts');
