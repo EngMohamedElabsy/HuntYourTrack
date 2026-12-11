@@ -11,6 +11,7 @@ const { extract, normalise, MAX_BYTES } = require('./text');
 const { loadCatalogue } = require('./source');
 const { SAMPLE_TEXT, SAMPLE_FILENAME } = require('./sample');
 const match = require('./match');
+const analyse = require('./analyse');
 
 const fs = require('fs');
 const path = require('path');
@@ -51,21 +52,9 @@ async function getIndex(mode) {
   const catalogue = await loadCatalogue(mode);
   const stamp = `${mode}:${catalogue.courses.length}:${catalogue.postings.length}:${catalogue.postings[0] ? catalogue.postings[0].id : ''}`;
   if (indexCache && indexCache.stamp === stamp) return indexCache;
-  const postings = match
-    .normalisePostings(catalogue.postings)
-    .filter((p) => /^https?:\/\//i.test(String(p.applyUrl || '')));
-  const vocab = match.buildVocabulary([
-    ...catalogue.courses.map((c) => c.skills),
-    ...postings.map((p) => p.skills.map((s) => s.display)),
-  ]);
-  const index = {
-    stamp,
-    catalogue,
-    postings,
-    vocab,
-    idf: match.buildIdf(postings),
-    courseIndex: match.buildCourseIndex(catalogue.courses),
-  };
+  // The index and the run live in ./analyse, which has no server dependencies: the same
+  // two functions run in the browser against data/cv-index.json.
+  const index = Object.assign({ stamp }, analyse.buildIndex(catalogue));
   indexCache = index;
   return index;
 }
@@ -116,108 +105,84 @@ function createCvRouter({ mode = 'full' } = {}) {
     throw httpError(400, 'No CV received. Upload a PDF, DOCX or TXT as the "file" form field, post JSON {"text": "..."}, or call /api/v1/cv/analyze?sample=1 for the built-in sample.');
   }
 
-  router.post('/cv/analyze', receiveUpload, async (req, res, next) => {
+  /* One analysis, two ways to receive it.
+   *
+   * runAnalysis does the work and returns the same payload for both routes. The
+   * stream route passes an emit function, so every stage is reported the moment it
+   * has run - the file read, each skill as it is found, the match, the gaps - and
+   * the page can show the machine working instead of a spinner. The JSON route
+   * passes nothing and answers once, which is what a script wants.
+   */
+  async function runAnalysis(req, emit = null) {
     const started = Date.now();
-    try {
-      const input = await readInput(req);
-      const index = await getIndex(mode);
-      const { catalogue, postings, vocab, idf, courseIndex } = index;
-      const found = match.findSkills(input.text, vocab);
-      const tiebreak = (a, b) => {
-        const at = String(a.posting.title || '');
-        const bt = String(b.posting.title || '');
-        if (at !== bt) return at.localeCompare(bt);
-        return String(a.posting.id).localeCompare(String(b.posting.id));
-      };
-      // Which ten postings are shown: the highest weighted fit, so a posting that
-      // lists one skill cannot take a place from one that lists ten.
-      const ranked = match.rankPostings(postings, found, idf)
-        .sort((a, b) => {
-          if (b.fit !== a.fit) return b.fit - a.fit;
-          if (b.score !== a.score) return b.score - a.score;
-          return tiebreak(a, b);
-        });
-      // One row per posting: the same title at the same company is one row, so
-      // ten matches still render as ten rows on the page.
-      const seenPosting = new Set();
-      const uniquePostings = ranked.filter((row) => {
-        const key = `${String(row.posting.title || '').trim().toLowerCase()}|${String(row.posting.company || '').trim().toLowerCase()}`;
-        if (seenPosting.has(key)) return false;
-        seenPosting.add(key);
-        return true;
-      });
-      // The order they are shown in is the order the page sorts by, so the API
-      // and the card never disagree: the plain share of each posting's skills.
-      const shown = uniquePostings.slice(0, 10).sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        if (b.fit !== a.fit) return b.fit - a.fit;
-        return tiebreak(a, b);
-      });
-      const matches = shown.map((row, i) => ({
-        rank: i + 1,
-        type: row.posting.type,
-        id: row.posting.id,
-        title: row.posting.title,
-        company: row.posting.company,
-        location: row.posting.location,
-        applyUrl: row.posting.applyUrl,
-        matchScore: Math.round(row.score * 100),
-        score: Math.round(row.score * 100),
-        fitScore: Math.round(row.fit * 100),
-        weightedScore: Math.round((row.weighted === undefined ? row.score : row.weighted) * 100),
-        matchedSkills: row.matched,
-        missingSkills: row.missing,
-        scoredOn: row.basis,
-        reason: match.reasonFor(row),
-      }));
+    const say = (event) => { if (emit) { try { emit(event); } catch (err) { /* a dead client must not fail the run */ } } };
 
-      const words = input.text.split(/\s+/).filter(Boolean).length;
-      const gaps = match.buildGaps(ranked, idf, courseIndex, catalogue.courses, 8);
-      const skills = [...found.values()].sort((a, b) => a.localeCompare(b));
-      // The headline figure for the overview tile and the card: the mean of the
-      // percentages printed on the rows beside it. atsScoreBasis says so in
-      // words, so the number can be explained from the page itself.
-      const atsScore = matches.length
-        ? Math.round(matches.reduce((sum, m) => sum + m.matchScore, 0) / matches.length)
-        : null;
-      const atsScoreBasis = matches.length
-        ? `average of the match percentages across the ${matches.length} posting${matches.length === 1 ? '' : 's'} shown`
-        : 'no posting in the catalogue came back with a working apply link, so there is no average to show';
-      res.json({
-        success: true,
-        mode,
-        engine: 'deterministic skill overlap with idf weighting; no model calls',
-        ranking: 'the ten postings shown are the ones with the highest fitScore, which is the share of a posting\'s skill weight the CV covers, smoothed by the weight of a typical posting so a posting that lists one skill cannot outrank one that lists ten; the rows are then ordered by matchScore, the plain share of the skills that posting lists that the CV shows, so every percentage equals the skills printed beside it; weightedScore is the same overlap weighted by how rare each skill is',
-        file: input.file,
-        text: { characters: input.text.length, words, preview: input.text.slice(0, 600) },
-        skills,
-        profile: {
-          skills,
-          skillCount: found.size,
-          yearsExperience: match.extractYears(input.text),
-          education: match.extractEducation(input.text),
-        },
-        matches,
-        gaps,
-        learnNext: gaps.map((gap) => ({ skill: gap.skill, course: gap.course, note: gap.note })),
-        scanned: postings.length,
-        postings: postings.length,
-        totalMatches: matches.length,
-        atsScore,
-        atsScoreMax: 100,
-        atsScoreBasis,
-        catalogue: {
-          courses: catalogue.courses.length,
-          postings: postings.length,
-          jobs: postings.filter((p) => p.type === 'job').length,
-          internships: postings.filter((p) => p.type === 'internship').length,
-          skills: vocab.size,
-        },
-        tookMs: Date.now() - started,
-      });
+    const tRead = Date.now();
+    const input = await readInput(req);
+    const readMs = Date.now() - tRead;
+    const words = input.text.split(/\s+/).filter(Boolean).length;
+    say({ stage: 'read', status: 'done', ms: readMs, characters: input.text.length, words, file: input.file });
+
+    const tIndex = Date.now();
+    const index = await getIndex(mode);
+    const indexMs = Date.now() - tIndex;
+    const { catalogue, postings } = index;
+    say({
+      stage: 'index', status: 'done', ms: indexMs,
+      courses: catalogue.courses.length, postings: postings.length,
+    });
+
+    // Everything below is analyse.run: the skills, the ranking, the gaps and the course
+    // for each gap. It is the same function the static page calls with the shipped index,
+    // so the two surfaces cannot answer differently.
+    return analyse.run({
+      text: input.text,
+      file: input.file,
+      index,
+      mode,
+      readMs,
+      indexMs,
+      startedAt: started,
+      emit,
+    });
+  }
+
+  router.post('/cv/analyze', receiveUpload, async (req, res, next) => {
+    try {
+      res.json(await runAnalysis(req));
     } catch (err) {
       next(err);
     }
+  });
+
+  /* The same analysis, reported stage by stage as NDJSON: one JSON object per line.
+   * The page reads the body as it arrives, so each line is a step that has already
+   * run by the time it is printed. */
+  router.post('/cv/analyze/stream', receiveUpload, async (req, res) => {
+    res.status(200);
+    res.set({
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Accel-Buffering': 'no',
+    });
+    res.flushHeaders();
+    const send = (event) => {
+      res.write(`${JSON.stringify(event)}\n`);
+      if (typeof res.flush === 'function') res.flush();
+    };
+    try {
+      const result = await runAnalysis(req, send);
+      send({ stage: 'result', status: 'done', result });
+    } catch (err) {
+      // The status line is already sent, so the failure travels as an event.
+      send({
+        stage: 'error',
+        status: 'failed',
+        code: err.status || 500,
+        message: err.message || 'The CV could not be analyzed.',
+      });
+    }
+    res.end();
   });
 
   router.get('/cv/sample', (req, res) => {
