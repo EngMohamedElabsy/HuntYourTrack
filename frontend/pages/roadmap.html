@@ -127,6 +127,99 @@
             .hyt-save-state { margin-left: 0; }
         }
     </style>
+
+    <style>
+        /* ── The connection map: the second surface on this page, with its own
+              composition. A canvas that fills the width, and the rail that says what
+              you are looking at beside it. Same tokens, same two themes. ─────────── */
+        .hyt-rm-tabs { display: inline-flex; gap: .25rem; padding: .25rem; margin: .75rem 0 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-card); }
+        .hyt-rm-tab { border: 0; background: transparent; color: var(--color-muted-foreground); font: inherit; font-size: .85rem; font-weight: 700; padding: .4rem 1.1rem; border-radius: var(--radius-pill); cursor: pointer; }
+        .hyt-rm-tab.is-active { background: var(--color-primary); color: var(--color-card-solid); }
+        .hyt-rm-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        .hyt-map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
+        .hyt-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 1rem; align-items: start; }
+        @media (max-width: 1024px) { .hyt-map-layout { grid-template-columns: minmax(0, 1fr); } }
+
+        .hyt-map-canvas { position: relative; height: clamp(460px, calc(100vh - 380px), 720px); border: 1px solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; touch-action: none; cursor: grab;
+            background-color: color-mix(in srgb, var(--color-muted-foreground) 5%, transparent);
+            background-image: radial-gradient(circle, color-mix(in srgb, var(--color-muted-foreground) 24%, transparent) 1px, transparent 1.2px);
+            background-size: 24px 24px; }
+        .hyt-map-canvas.is-panning { cursor: grabbing; }
+        .hyt-map-cv { position: absolute; inset: 0; }
+        .hyt-map-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+        .hyt-map-edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+        .hyt-map-edge-hit { fill: none; stroke: transparent; stroke-width: 18; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+        .hyt-map-edge-line { fill: none; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; opacity: .5; }
+        .hyt-map-edge-head { stroke: none; opacity: .6; }
+        .hyt-map-edge.is-offers .hyt-map-edge-line { stroke: var(--neutral-400); }
+        .hyt-map-edge.is-offers .hyt-map-edge-head { fill: var(--neutral-400); }
+        .hyt-map-edge.is-teaches .hyt-map-edge-line { stroke: var(--brand-500); }
+        .hyt-map-edge.is-teaches .hyt-map-edge-head { fill: var(--brand-500); }
+        .hyt-map-edge.is-asks .hyt-map-edge-line { stroke: var(--success-600); }
+        .hyt-map-edge.is-asks .hyt-map-edge-head { fill: var(--success-600); }
+        .hyt-map-edge.is-lit .hyt-map-edge-line { stroke-width: 3; opacity: 1; }
+        .hyt-map-edge.is-dim { opacity: .1; }
+        .hyt-map-edge-hit:focus-visible + .hyt-map-edge-line { stroke-width: 3; opacity: 1; stroke-dasharray: 8 5; }
+
+        .hyt-map-nodes { position: absolute; top: 0; left: 0; }
+        .hyt-map-node { position: absolute; top: 0; left: 0; transition: opacity .15s; }
+        .hyt-map-card { box-sizing: border-box; height: 100%; padding: .55rem .7rem .55rem .8rem; display: flex; flex-direction: column; gap: .18rem; border: 1px solid var(--color-border); border-left-width: 3px; border-radius: var(--radius-lg); background: var(--color-card); box-shadow: var(--shadow-xs); overflow: hidden; cursor: pointer; }
+        .hyt-map-card.is-provider { border-left-color: var(--neutral-400); }
+        .hyt-map-card.is-course { border-left-color: var(--brand-500); }
+        .hyt-map-card.is-skill { border-left-color: var(--success-600); }
+        .hyt-map-card.is-job { border-left-color: var(--brand-900); }
+        .hyt-map-node:focus-visible .hyt-map-card { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        .hyt-map-node.is-dim { opacity: .26; }
+        .hyt-map-node.is-focus .hyt-map-card { border-color: var(--color-primary); box-shadow: var(--shadow-md); }
+        .hyt-map-card-head { display: flex; align-items: center; gap: .28rem; flex-wrap: wrap; }
+        .hyt-map-kind { font-size: .6rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-map-chip { font-size: .58rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: .02rem .34rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-muted-foreground); }
+        .hyt-map-chip.is-saved { color: var(--success-600); border-color: color-mix(in srgb, var(--success-600) 42%, transparent); }
+        .hyt-map-chip.is-sample { color: var(--brand-700); border-color: color-mix(in srgb, var(--brand-700) 38%, transparent); }
+        .hyt-map-chip.is-followed { color: var(--brand-700); border-color: color-mix(in srgb, var(--brand-700) 38%, transparent); }
+        .hyt-map-chip.is-gap { color: var(--danger-600); border-color: color-mix(in srgb, var(--danger-600) 40%, transparent); }
+        .hyt-map-title { margin: 0; font-size: .82rem; font-weight: 700; line-height: 1.3; color: var(--color-foreground); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .hyt-map-title a { color: inherit; text-decoration: none; }
+        .hyt-map-title a:hover { text-decoration: underline; }
+        .hyt-map-meta { margin: auto 0 0; font-size: .67rem; line-height: 1.3; color: var(--color-muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .hyt-map-tip { position: absolute; z-index: 6; max-width: 260px; padding: .45rem .6rem; border-radius: var(--radius-md); background: var(--neutral-900); color: var(--neutral-0); font-size: .72rem; line-height: 1.4; box-shadow: var(--shadow-lg); transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; }
+        .hyt-map-tip.is-below { transform: translate(-50%, 14px); }
+
+        .hyt-map-rail { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); padding: .9rem 1rem 1rem; max-height: clamp(460px, calc(100vh - 380px), 720px); overflow: auto; }
+        .hyt-map-rail-title { margin: 0 0 .6rem; font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-map-steps { list-style: none; counter-reset: hyt-map-step; margin: 0; padding: 0; display: grid; gap: .5rem; }
+        .hyt-map-steps li { counter-increment: hyt-map-step; position: relative; padding-left: 2.1rem; display: grid; gap: .06rem; }
+        .hyt-map-steps li::before { content: counter(hyt-map-step); position: absolute; left: 0; top: .05rem; width: 1.45rem; height: 1.45rem; display: grid; place-items: center; border-radius: var(--radius-circle); background: var(--color-muted); color: var(--color-foreground); font-size: .7rem; font-weight: 800; }
+        .hyt-map-step-n { font-size: .95rem; font-weight: 800; line-height: 1.1; color: var(--color-foreground); font-variant-numeric: tabular-nums; }
+        .hyt-map-step-name { font-size: .76rem; font-weight: 700; color: var(--color-foreground); }
+        .hyt-map-step-why { font-size: .71rem; line-height: 1.4; color: var(--color-muted-foreground); }
+        .hyt-map-note { margin: .8rem 0 0; padding: .55rem .65rem; border-radius: var(--radius-md); background: var(--color-muted); font-size: .73rem; line-height: 1.45; color: var(--color-foreground); }
+        .hyt-map-thin { margin: .6rem 0 0; font-size: .68rem; line-height: 1.4; color: var(--color-muted-foreground); }
+        .hyt-map-focus { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--color-border); }
+        .hyt-map-focus h3 { margin: 0 0 .5rem; font-size: .84rem; }
+        .hyt-map-why { list-style: none; counter-reset: hyt-why; margin: 0; padding: 0; display: grid; gap: .45rem; }
+        .hyt-map-why li { counter-increment: hyt-why; position: relative; padding-left: 1.6rem; display: grid; gap: .12rem; font-size: .72rem; line-height: 1.4; }
+        .hyt-map-why li::before { content: counter(hyt-why); position: absolute; left: 0; top: 0; font-size: .64rem; font-weight: 800; color: var(--color-muted-foreground); }
+        .hyt-map-why-kind { font-size: .58rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-700); }
+        .hyt-map-why-kind.is-asks { color: var(--success-600); }
+        .hyt-map-why-kind.is-offers { color: var(--neutral-500); }
+        .hyt-map-why em { font-style: normal; color: var(--color-muted-foreground); }
+        .hyt-map-clear { margin-top: .65rem; padding: .25rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .73rem; font-weight: 700; cursor: pointer; }
+        .hyt-map-sheet { display: none; }
+        .hyt-map-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+        .hyt-map-sheet-head .hyt-map-rail-title { margin: 0; }
+        .hyt-map-sheet-body { margin-top: .6rem; }
+        .hyt-map-sheet-body .hyt-map-focus { margin: 0; padding: 0; border: 0; }
+        @media (max-width: 720px) {
+            .hyt-map-canvas { height: clamp(420px, 58vh, 560px); }
+            .hyt-map-rail { max-height: none; }
+            .hyt-map-sheet.is-open { display: block; position: fixed; left: .5rem; right: .5rem; bottom: .5rem; z-index: 70; max-height: 55vh; overflow: auto; padding: .9rem 1rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); box-shadow: var(--shadow-lg); }
+            /* the sentence already names the other card; in the sheet the repeat under it
+               only costs a line of thumb-scrolling */
+            .hyt-map-sheet-body .hyt-map-why em { display: none; }
+        }
+    </style>
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
@@ -189,9 +282,18 @@
         <header class="explore-header">
             <div>
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">Your roadmap</h1>
-                <p class="hyt-rm-lede">Plan the order you will take these courses in. Search for a course to add it, drag the boxes to reorder them, and the numbers follow.</p>
+                <p class="hyt-rm-lede" id="hyt-rm-lede"
+                   data-lede-plan="Plan the order you will take these courses in. Search for a course to add it, drag the boxes to reorder them, and the numbers follow."
+                   data-lede-map="Every line on this map says why it is there: your saved courses, the providers behind them, the skills those courses teach, and the live postings that ask for those skills.">Plan the order you will take these courses in. Search for a course to add it, drag the boxes to reorder them, and the numbers follow.</p>
             </div>
         </header>
+
+        <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
+            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Map</button>
+        </div>
+
+        <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
 
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
@@ -241,6 +343,35 @@
         <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
         <p id="hyt-rm-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
 
+        </div>
+
+        <div id="hyt-map-panel" role="tabpanel" aria-labelledby="hyt-tab-map" hidden>
+            <div class="hyt-map-bar">
+                <div class="hyt-zoom-group" role="group" aria-label="Zoom the map">
+                    <button type="button" id="hyt-map-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
+                    <output id="hyt-map-zoom-level" class="hyt-zoom-level" aria-label="Zoom level">100%</output>
+                    <button type="button" id="hyt-map-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
+                    <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
+                </div>
+                <button type="button" id="hyt-map-add-saved" class="btn btn-outline hyt-rm-clear">Refresh from my saves</button>
+            </div>
+            <div class="hyt-map-layout">
+                <section id="hyt-map" class="hyt-map-canvas" aria-label="Connection map"></section>
+                <aside id="hyt-map-rail" class="hyt-map-rail" aria-label="What this map shows"></aside>
+            </div>
+            <p id="hyt-map-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+            <!-- On a phone the rail sits below a 58vh canvas, which is further than a thumb
+                 reaches. Pressing a card opens this instead: the same reasons, pinned to the
+                 bottom of the screen, one tap to close. It is the rail's block, not a copy. -->
+            <div id="hyt-map-sheet" class="hyt-map-sheet" role="dialog" aria-label="What this card is joined to">
+                <div class="hyt-map-sheet-head">
+                    <h2 class="hyt-map-rail-title">What this is joined to</h2>
+                    <button type="button" id="hyt-map-sheet-close" class="hyt-map-clear" style="margin: 0;">Close</button>
+                </div>
+                <div id="hyt-map-sheet-body" class="hyt-map-sheet-body"></div>
+            </div>
+        </div>
+
     </main>
 
     <script src="../js/api-data.js"></script>
@@ -255,6 +386,7 @@
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/roadmap-graph.js"></script>
+    <script src="../js/roadmap-map.js"></script>
     
     <script src="../js/mobile-nav.js"></script>
   <script>
