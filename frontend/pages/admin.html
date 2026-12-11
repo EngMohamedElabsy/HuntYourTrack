@@ -2873,7 +2873,7 @@
                     <div class="hyt-appr-row is-decided">
                         <div class="hyt-appr-main">
                             <div class="hyt-appr-title">${p.title || 'Untitled post'} ${approvalPill(st.status)}</div>
-                            <div class="hyt-appr-meta">${p.org || (p.org || 'Partner Organization')} · ${p.seat || 'Employer seat'} · decided ${A.when(st.at)} by ${st.by || 'Admin'}</div>
+                            <div class="hyt-appr-meta">${p.org || (p.org || 'Partner Organization')} · ${p.seat || 'Employer seat'} · decided ${A.when(st.at)} by ${st.byName || st.by || 'Admin'}</div>
                         </div>
                         <div class="hyt-appr-actions">${approvalActions(p.id, true)}</div>
                     </div>`;
