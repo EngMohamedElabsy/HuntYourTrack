@@ -37,6 +37,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var pan = null;
   var drag = null;
   var link = null;
+  var pendingDraw = {};
   var pointers = {};
   var pinch = null;
   var apiTimer = null;
@@ -47,7 +48,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
-      nums: {}, seq: 0,
+      nums: {}, seq: 0, showNums: true,
       layers: 1, edges: [], view: { x: 28, y: 18, k: 1 }, updatedAt: 0
     };
   }
@@ -117,6 +118,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
     }
     s.seq = Math.max(0, Math.round(Number(raw.seq) || 0));
+    /* a plan saved before this setting existed has numbers on, which is what it was drawn with */
+    s.showNums = raw.showNums !== false;
     s.layers = Math.max(1, Math.min(24, Number(raw.layers) || 1));
     s.layout = ['tree', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas';
     s.track = typeof raw.track === 'string' ? raw.track : '';
@@ -392,6 +395,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return colorFor(item.track || 'other', !item.own && item.track === state.track);
   }
 
+  /* Every transition on this canvas asks the same question the other canvases ask: HYT_MOTION
+     answers for the in-app switch and the device preference together, so nothing here animates
+     for someone who asked for less motion. */
+  function motionOff() {
+    if (window.HYT_MOTION && typeof window.HYT_MOTION.reduced === 'function') return window.HYT_MOTION.reduced();
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* a card that has just joined the plan settles into the spot it landed in */
+  function arrive(id) {
+    if (motionOff()) return;
+    var node = nodeEls[id];
+    if (!node) return;
+    node.classList.remove('is-arriving');
+    void node.offsetWidth;
+    node.classList.add('is-arriving');
+    setTimeout(function () { if (node) node.classList.remove('is-arriving'); }, 420);
+  }
+
+  /* boxes moving to new places in one motion, rather than jumping there */
+  function withMove(fn) {
+    var world = el.world;
+    if (!motionOff() && world) {
+      world.classList.add('hyt-moving');
+      setTimeout(function () { world.classList.remove('hyt-moving'); }, 320);
+    }
+    fn();
+  }
+
   function announce(text, actionLabel, action) {
     var status = document.getElementById('hyt-rm-status');
     if (!status) return;
@@ -522,7 +554,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var color = colorOf(c);
     var open = !!openSteps[c.id];
     var shown = open ? c.courses.slice(0, 5) : [];
-    return '<div class="hyt-node-head"><span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>' +
+    return '<div class="hyt-node-head">' + (state.showNums === false ? '' :
+          '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
@@ -604,7 +637,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     Array.prototype.forEach.call(node.querySelectorAll('img.hyt-step-img'), wireLogoImg);
     var port = node.querySelector('.hyt-port');
-    if (port) port.setAttribute('aria-label', 'Draw an arrow from ' + c.title);
+    if (port) {
+      /* the dot is a control with no words on it, so it says what it does on hover as well as to
+         a screen reader: an unlabelled circle on the card someone is looking at is a mystery */
+      port.setAttribute('aria-label', 'Draw an arrow from ' + c.title);
+      port.setAttribute('title', 'Draw an arrow from this box');
+    }
   }
 
   function wireNodeActions(node) {
@@ -779,7 +817,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function round(n) { return Math.round(n * 10) / 10; }
 
-  function anchorPair(a, b) {
+  function anchorPair(a, b, tIn) {
+    var f = (typeof tIn === 'number' && isFinite(tIn)) ? Math.max(0.12, Math.min(0.88, tIn)) : 0.5;
     var ma = measure(a.id), mb = measure(b.id);
     var pa = state.pos[a.id] || { x: 0, y: 0 }, pb = state.pos[b.id] || { x: 0, y: 0 };
     var acx = pa.x + ma.w / 2, acy = pa.y + ma.h / 2;
@@ -789,17 +828,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (Math.abs(dx) >= Math.abs(dy)) {
       if (dx >= 0) {
         p1 = { x: pa.x + ma.w, y: acy };
-        p2 = { x: pb.x, y: bcy };
+        p2 = { x: pb.x, y: pb.y + mb.h * f };
       } else {
         p1 = { x: pa.x, y: acy };
-        p2 = { x: pb.x + mb.w, y: bcy };
+        p2 = { x: pb.x + mb.w, y: pb.y + mb.h * f };
       }
     } else if (dy >= 0) {
       p1 = { x: acx, y: pa.y + ma.h };
-      p2 = { x: bcx, y: pb.y };
+      p2 = { x: pb.x + mb.w * f, y: pb.y };
     } else {
       p1 = { x: acx, y: pa.y };
-      p2 = { x: bcx, y: pb.y + mb.h };
+      p2 = { x: pb.x + mb.w * f, y: pb.y + mb.h };
     }
     return { a: p1, b: p2 };
   }
@@ -840,11 +879,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { x: p.x, y: p.y, w: m.w, h: m.h };
   }
 
-  function anchorOf(r, side, gap) {
-    if (side === 'r') return { x: r.x + r.w + gap, y: r.y + r.h / 2, dx: 1, dy: 0 };
-    if (side === 'l') return { x: r.x - gap, y: r.y + r.h / 2, dx: -1, dy: 0 };
-    if (side === 'b') return { x: r.x + r.w / 2, y: r.y + r.h + gap, dx: 0, dy: 1 };
-    return { x: r.x + r.w / 2, y: r.y - gap, dx: 0, dy: -1 };
+  /* t is where along that side the line lands, 0 to 1, so three arrows arriving at one card can
+     each have their own point on it instead of stacking on the middle and reading as one line */
+  function anchorOf(r, side, gap, t) {
+    var f = (typeof t === 'number' && isFinite(t)) ? Math.max(0.12, Math.min(0.88, t)) : 0.5;
+    if (side === 'r') return { x: r.x + r.w + gap, y: r.y + r.h * f, dx: 1, dy: 0 };
+    if (side === 'l') return { x: r.x - gap, y: r.y + r.h * f, dx: -1, dy: 0 };
+    if (side === 'b') return { x: r.x + r.w * f, y: r.y + r.h + gap, dx: 0, dy: 1 };
+    return { x: r.x + r.w * f, y: r.y - gap, dx: 0, dy: -1 };
   }
 
   function cubicAt(a, c1, c2, b, t) {
@@ -897,7 +939,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { d: d, samples: dense };
   }
 
-  function routeEdge(fromId, toId) {
+  function routeEdge(fromId, toId, tIn) {
     var A = rectOfId(fromId), B = rectOfId(toId);
     var others = [];
     items().forEach(function (c) {
@@ -910,7 +952,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad };
     }
     pairs.forEach(function (pair) {
-      var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP);
+      var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP, tIn);
       var dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       var tx = -(b.y - a.y) / dist, ty = (b.x - a.x) / dist;
       var bowBase = Math.max(0, Math.min(26, dist * 0.22));
@@ -1047,9 +1089,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function syncEdges() {
     var seen = {};
+    /* how many lines arrive at each card, and which of them this one is: three cards pointing at
+       one card get three different landing points on it, so the fan-in reads as three lines and
+       the card does not look like it has a single connection */
+    var arrivals = {};
+    state.edges.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
+    var arrivalAt = {};
     state.edges.forEach(function (edge) {
       var from = itemFor(edge.from), to = itemFor(edge.to);
       if (!from || !to) return;
+      var into = arrivals[edge.to] || 1;
+      var nth = (arrivalAt[edge.to] = (arrivalAt[edge.to] || 0) + 1) - 1;
+      var tIn = into > 1 ? 0.5 + (nth - (into - 1) / 2) * (0.66 / into) : 0.5;
       seen[edge.id] = 1;
       var color = colorOf(from);
       var rec = edgeEls[edge.id];
@@ -1083,10 +1134,29 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           g.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
         })(edge.id);
       }
-      var pair = anchorPair(from, to);
-      var d = (fastEdges ? '' : routeEdge(from.id, to.id)) || curvePath(pair.a, pair.b);
+      var pair = anchorPair(from, to, tIn);
+      var d = (fastEdges ? '' : routeEdge(from.id, to.id, tIn)) || curvePath(pair.a, pair.b);
       rec.hit.setAttribute('d', d);
       rec.line.setAttribute('d', d);
+      /* a new arrow draws itself from its source to its target; an arrow that was already there
+         just follows the boxes. Nothing is animated when motion is off. */
+      if (pendingDraw[edge.id]) {
+        delete pendingDraw[edge.id];
+        if (!motionOff() && typeof rec.line.getTotalLength === 'function') {
+          var len = rec.line.getTotalLength();
+          rec.line.style.transition = 'none';
+          rec.line.style.strokeDasharray = len + ' ' + len;
+          rec.line.style.strokeDashoffset = String(len);
+          void rec.line.getBoundingClientRect();
+          rec.line.style.transition = 'stroke-dashoffset .34s ease-out';
+          rec.line.style.strokeDashoffset = '0';
+          setTimeout(function () {
+            rec.line.style.transition = '';
+            rec.line.style.strokeDasharray = '';
+            rec.line.style.strokeDashoffset = '';
+          }, 460);
+        }
+      }
       rec.line.setAttribute('stroke', color);
       rec.line.setAttribute('marker-end', 'url(#' + markerFor(color) + ')');
       rec.hit.setAttribute('aria-label', edgeLabel(edge) + '. Delete removes it.');
@@ -1115,6 +1185,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!allowed) rel = '';
     pushUndo();
     var edge = { id: newEdgeId(), from: from, to: to, rel: rel };
+    pendingDraw[edge.id] = 1;
     state.edges.push(edge);
     save();
     syncEdges();
@@ -1202,7 +1273,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.pos = {};
     render();
     ensurePositions();
-    items().forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    withMove(function () { items().forEach(function (c) { placeNode(nodeEls[c.id], c.id); }); });
     syncEdges();
     fitView();
     save();
@@ -1647,6 +1718,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     stepSkillCache = {};
     skillDisplay = {};
     syncJoin();
+    syncSettings();
     syncLayoutButtons();
     renderRail();
     var list = items();
@@ -1695,6 +1767,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.pos[id] = at || freeSpot();
     if (!state.track) state.track = c.track;
     save(); render();
+    arrive(id);
     announce('Added ' + c.title + '.');
   }
 
@@ -1708,6 +1781,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.pos[id] = freeSpot();
     if (!state.track) state.track = 'layer-' + (layer || 1);
     save(); render();
+    arrive(id);
     return id;
   }
 
@@ -1751,6 +1825,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.pos[id] = at || freeSpot();
     state.layers = Math.max(state.layers, item.layers || 1);
     save(); render();
+    arrive(id);
     announce('Added step ' + item.layer + ', ' + item.title + '.');
   }
 
@@ -2030,14 +2105,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  function wireSettings() {
+    var box = document.getElementById('hyt-setting-numbers');
+    if (!box) return;
+    box.addEventListener('change', function () {
+      pushUndo();
+      state.showNums = !!box.checked;
+      nodeHtmlCache = {};
+      save();
+      render();
+      announce(state.showNums ? 'Numbers shown on cards.' : 'Numbers hidden on cards.');
+    });
+  }
+
+  function syncSettings() {
+    var box = document.getElementById('hyt-setting-numbers');
+    if (box) box.checked = state.showNums !== false;
+  }
+
   function wireToolbar() {
     wireJoin();
+    wireSettings();
     Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
       b.addEventListener('click', function () {
         var next = b.getAttribute('data-layout');
         if (next === state.layout) return;
         state.layout = next;
-        save(); render();
+        withMove(function () { save(); render(); });
         if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
         else announce(next === 'tree' ? 'Vertical tree layout.' : 'Horizontal chain layout.');
       });
@@ -2126,18 +2220,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return changed;
   }
 
-  // where a box sits in the ladder right now: 1 at the top. This is read, never written.
-  function placeOf(id) {
-    var n = 0;
-    for (var i = 0; i < state.ids.length; i++) {
-      var c = itemFor(state.ids[i]);
-      if (!c || !c.step) continue;
-      n++;
-      if (state.ids[i] === id) return n;
-    }
-    return 0;
-  }
-
   function nodeLabel(c) {
     if (!c.step) return c.title + ', ' + (c.provider || 'no provider') + (c.own ? ', your own box' : '');
     var n = numOf(c.id);
@@ -2149,81 +2231,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return state.ids.filter(function (x) { var c = itemFor(x); return c && c.step; });
   }
 
-  function rebuildChain() {
-    var steps = stepIds();
-    state.edges = state.edges.filter(function (e) { return !e.chain; });
-    for (var i = 1; i < steps.length; i++) {
-      state.edges.push({ id: newEdgeId(), chain: true, from: steps[i - 1], to: steps[i] });
-    }
-  }
-
-  function restackSteps() {
-    var y = 36, x = 36;
-    stepIds().forEach(function (id) {
-      state.pos[id] = { x: x, y: y };
-      y += measure(id).h + 36;
-      placeNode(nodeEls[id], id);
-    });
-  }
-
-  function boxesOverlap(a, b, m, n) {
-    var g = 10;
-    return a.x < b.x + n.w + g && a.x + m.w + g > b.x && a.y < b.y + n.h + g && a.y + m.h + g > b.y;
-  }
-
-  // a free box may not sit on top of anything either
-  function nudgeFree(id) {
-    var me = measure(id), p = state.pos[id];
-    if (!p) return;
-    for (var guard = 0; guard < 60; guard++) {
-      var hit = null;
-      state.ids.forEach(function (x) {
-        if (hit || x === id) return;
-        var q = state.pos[x];
-        if (!q) return;
-        if (boxesOverlap(p, q, me, measure(x))) hit = { q: q, m: measure(x) };
-      });
-      if (!hit) break;
-      p.x = Math.round(hit.q.x + hit.m.w + 24);
-    }
-    placeNode(nodeEls[id], id);
-  }
-
-  /* A dropped step snaps into the ladder: it takes the slot nearest where it was let
-     go, the boxes it passed move up or down one, and the chain is redrawn in that
-     order. Free placement stays while the pointer is down; this only runs on release. */
+  /* Where a card is let go is where it stays.
+     This used to snap a dropped step back into the ladder - it took the slot nearest where it was
+     released and every box it passed moved up or down one - so a person who dragged a card to
+     open space around it watched it slide back to the column. The plan is the person's
+     arrangement, not ours: the drop is the position, it is saved as the position, and the space
+     around it survives a reload. The ladder order is untouched, so the numbers and the chain are
+     what they were; only where the card sits changed. Nothing is nudged off a card it was put on
+     top of either - if two cards overlap, that is a placement the person made and can undo by
+     dragging one of them. */
   function settleDrop(id) {
     var c = itemFor(id);
     if (!c) return;
-    if (!c.step) { nudgeFree(id); syncEdges(); save(); return; }
-    var order = stepIds();
-    var me = state.pos[id] || { x: 0, y: 0 };
-    var mid = me.y + measure(id).h / 2;
-    var rest = order.filter(function (x) { return x !== id; });
-    var at = 0;
-    rest.forEach(function (x) {
-      var p = state.pos[x] || { x: 0, y: 0 };
-      if (p.y + measure(x).h / 2 < mid) at++;
-    });
-    var next = rest.slice(0, at).concat([id], rest.slice(at));
-    var changed = next.join('|') !== order.join('|');
-    if (changed) {
-      var free = state.ids.filter(function (x) { return next.indexOf(x) < 0; });
-      state.ids = next.concat(free);
-      rebuildChain();
-    }
-    restackSteps();
-    /* the boxes keep the numbers they were given; only where they sit changed */
-    var total = stepIds().length;
-    stepIds().forEach(function (sid) {
-      var node = nodeEls[sid];
-      var item = itemFor(sid);
-      if (!node || !item) return;
-      node.setAttribute('aria-label', nodeLabel(item));
-    });
+    var p = state.pos[id];
+    if (!p) return;
+    p.x = Math.round(p.x);
+    p.y = Math.round(p.y);
+    placeNode(nodeEls[id], id);
+    var node = nodeEls[id];
+    if (node) node.setAttribute('aria-label', nodeLabel(c));
     syncEdges();
     save();
-    if (changed) announce('Moved ' + c.title + ' to place ' + placeOf(id) + ' of ' + total + '.');
   }
 
   function stackChain() {
@@ -2321,7 +2349,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (clear) clear.addEventListener('click', function () {
         pushUndo();
         state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.edges = []; state.layers = 1;
-        state.nums = {}; state.seq = 0;
+        state.nums = {}; state.seq = 0; state.showNums = true;
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
