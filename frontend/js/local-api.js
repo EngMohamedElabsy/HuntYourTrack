@@ -816,8 +816,21 @@
         return res.json();
       })
       .then(function (doc) {
-        cvReadyState = { doc: doc, index: window.CVEngine.analyse.buildIndex(doc) };
-        return cvReadyState;
+        cvReadyState = { doc: doc, index: window.CVEngine.analyse.buildIndex(doc), stamp: null };
+        /* The data's own date, the same counts.json the courses page prints, so the
+         * sentence on the card says how old the rows are instead of implying they are live. */
+        return fetch(base + 'data/counts.json', { credentials: 'omit' })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .catch(function () { return null; })
+          .then(function (counts) {
+            var stamp = counts && (counts.dataGenerated || counts.generated);
+            if (stamp) {
+              try {
+                cvReadyState.stamp = new Date(stamp + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+              } catch (err) { cvReadyState.stamp = null; }
+            }
+            return cvReadyState;
+          });
       })
       .catch(function (err) {
         cvLoading = null; /* a second press tries again rather than keeping the failure */
@@ -846,7 +859,8 @@
       /* One sentence, and it says what is different rather than that something is: the score
          is computed the same way over the same postings, and only the course lookup is smaller. */
       result.narrowed = 'Scored in this browser against the ' + count(ready.doc.totals.postings)
-        + ' postings that ship with the demo, by the same rule the full site uses; the course lookup here searches the '
+        + ' postings that ship with the demo' + (ready.stamp ? ', a snapshot generated ' + ready.stamp : '')
+        + ', by the same rule the full site uses; the course lookup here searches the '
         + count(ready.doc.courses.length) + ' courses shipped with the demo, where the full site searches all '
         + count(ready.doc.totals.courses) + ', so a gap marked "no course" here may have one there.';
       return reply(200, result);
