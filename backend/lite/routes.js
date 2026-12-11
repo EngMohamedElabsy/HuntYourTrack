@@ -199,7 +199,13 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
      person's behalf is still a field that is wrong. The API router already refuses this request
      with the same 400, so lite answers it the same way. */
   if (!fullName) throw new ApiError(400, 'Your name is required.');
-  if (fullName.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
+  if (fullName.length > MAX.name) throw new ApiError(400, `Name must be ${MAX.name} characters or fewer.`);
+  /* The same two column limits the SQL router applies, so a value that saves in one mode saves in
+     the other and a value that fails says the same sentence in both. */
+  const askedFaculty = faculty === undefined || faculty === null ? null : String(faculty).trim();
+  const askedDepartment = department === undefined || department === null ? null : String(department).trim();
+  if (askedFaculty && askedFaculty.length > MAX.faculty) throw new ApiError(400, `Faculty must be ${MAX.faculty} characters or fewer.`);
+  if (askedDepartment && askedDepartment.length > MAX.department) throw new ApiError(400, `Department must be ${MAX.department} characters or fewer.`);
   if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with this email already exists.');
   const id = nextId();
   const row = {
@@ -209,9 +215,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     full_name: fullName,
     password_hash: bcrypt.hashSync(secret, 10),
     role,
-    faculty,
-    department,
-    country,
+    faculty: askedFaculty,
+    department: askedDepartment,
+    country: country === undefined || country === null ? null : String(country).trim(),
     avatar_url: null,
     bio: null,
     email_verified: 1,
@@ -740,6 +746,12 @@ router.post('/auth/password', requireAuth, (req, res) => {
   if (!bcrypt.compareSync(current, user.password_hash)) throw new ApiError(400, 'That is not your current password.');
   if (bcrypt.compareSync(next, user.password_hash)) throw new ApiError(400, 'The new password must be different from the current one.');
   user.password_hash = bcrypt.hashSync(next, 10);
+  /* Every other session ends with the change, the way /auth/reset ends them: a password changed
+     because somebody else had it is not a change while their session keeps working. The token
+     making this request is kept, so the tab in use stays signed in. */
+  const state = loadState();
+  const mine = bearer(req);
+  state.sessions = state.sessions.filter((s) => s.userId !== user.id || s.token === mine);
   saveState();
   res.json({ success: true, changed: true });
 });
