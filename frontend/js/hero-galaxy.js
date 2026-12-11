@@ -78,17 +78,29 @@
   function shortName(n) { return SHORT[n] || n; }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
 
+  /* The rail and the card labels are text, so they read the ink the page is actually painting with
+     rather than a colour chosen for a light card. The card behind them is a palette surface now,
+     and a dark palette under the old fixed #0f172a put dark navy labels on a saturated blue card.
+     The artwork itself (ocean, land, dots) stays the light illustration it is: a globe is a
+     picture, and the palette has no ocean in it. */
+  function inkVar(name, fallback) {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+
   function palette() {
     return document.documentElement.getAttribute('data-theme') === 'dark'
       ? { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', landEdge: '#4a6a92',
           border: 'rgba(150,182,216,0.30)', grat: 'rgba(125,211,252,0.10)', rim: 'rgba(125,211,252,0.34)',
-          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: '#eef4ff',
-          chip: 'rgba(9,18,33,0.92)', chipEdge: 'rgba(125,211,252,0.28)', muted: 'rgba(206,226,255,0.62)',
+          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: inkVar('--text', '#eef4ff'),
+          chip: 'rgba(9,18,33,0.92)', chipEdge: 'rgba(125,211,252,0.28)', muted: inkVar('--text-muted', 'rgba(206,226,255,0.62)'),
           hi: 'rgba(56,189,248,0.58)', hiEdge: '#7dd3fc' }
       : { oceanIn: '#eef5fe', oceanOut: '#d5e4f8', land: '#c2d1e3', landEdge: '#7f97b4',
           border: 'rgba(64,89,124,0.34)', grat: 'rgba(37,99,235,0.10)', rim: 'rgba(2,132,199,0.30)',
-          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: '#0f172a',
-          chip: 'rgba(255,255,255,0.95)', chipEdge: 'rgba(37,99,235,0.22)', muted: 'rgba(15,23,42,0.62)',
+          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: inkVar('--text', '#0f172a'),
+          chip: 'rgba(255,255,255,0.95)', chipEdge: 'rgba(37,99,235,0.22)', muted: inkVar('--text-muted', 'rgba(15,23,42,0.62)'),
           hi: 'rgba(2,132,199,0.42)', hiEdge: '#0284c7' };
   }
   var T = palette();
