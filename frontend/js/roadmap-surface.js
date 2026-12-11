@@ -223,11 +223,46 @@
     return host;
   }
 
+  /* ── the summary contract ────────────────────────────────────────────────────
+     A dashboard needs three or four figures above the surface, and this module is the only thing
+     that knows what is on the plan. summary() answers with at most four { label, value, basis }
+     and returns [] when there is no plan at all - absence, never a row of zeros, and never a
+     figure it had to guess.
+
+     What it deliberately does NOT report: progress. A plan's steps carry no completion record
+     (nothing marks a box done), so "3 of 8 done" would be a number this product cannot produce.
+     Track, how many steps, and which step the plan starts at are what the records hold. */
+  function summary() {
+    var R = window.HYT_ROADMAP;
+    var st = R && R.state;
+    if (!st || !st.ids || !st.ids.length) return [];
+    var host = document.getElementById('hyt-roadmap-surface');
+    var first = host ? host.querySelector('.hyt-cv-node') : null;
+    var firstLabel = first ? String(first.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var out = [];
+    if (st.track) out.push({ label: 'track', value: st.track, basis: 'the track this plan was built on' });
+    out.push({ label: 'steps in the plan', one: 'step in the plan', value: st.ids.length, basis: 'boxes on the canvas' });
+    /* the first box is where the plan starts, which is the next thing to do; a box whose label
+       cannot be read is left out rather than printed as an empty figure */
+    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: 'the first box on the canvas' });
+    return out.slice(0, 4);
+  }
+
   window.HYT_ROADMAP_SURFACE = {
     mount: mount,
     showTab: showTab,
     tab: function () { return state.tab; },
-    markup: function () { return MARKUP; }
+    markup: function () { return MARKUP; },
+    /* the contract, in the shape the page calls it with */
+    summary: summary,
+    update: function () {
+      if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.render === 'function') window.HYT_ROADMAP.render();
+      return summary();
+    },
+    destroy: function () {
+      var host = document.getElementById('hyt-roadmap-surface');
+      if (host) host.innerHTML = '';
+    }
   };
 
   if (document.getElementById('hyt-roadmap-surface')) mount();
