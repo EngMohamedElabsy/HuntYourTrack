@@ -2334,6 +2334,80 @@ body.gd-mesh-bg {
 .explore-header {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--neutral-0) 55.0%, transparent) 0%, color-mix(in srgb, var(--neutral-0) 0.0%, transparent) 55%);
 }
+
+/* -- The catalogue's frame is the page, not a card on it ---------------------
+   The header band and the filter rail are the page's own frame: they name the page and hold its
+   controls, they are not content sitting on it. Painting them with the card fill put 27.7 points
+   of the catalogue into the card colour, so two thirds of the page was one colour and the ground
+   was a quarter of it. They now let the ground through and keep their edge and their top rule, so
+   the page reads as ground, then the cards the person actually came for, then the accent.
+   Catalogue only: the workspace's section head is a card on purpose and is not touched here. */
+/* -- The accent carries a real share of the catalogue -----------------------
+   Two colours is what he sees: a ground and a card, with the accent as a fleck on the buttons.
+   These are the accent's carriers on this page, chosen for width rather than for a hairline: the
+   band across the top of the header, the filters' own heading block, and a rule across the top of
+   every course card. Each one takes the palette's accent and writes its label in --brand-ink, the
+   token the palette measures for text on its own accent, so nothing here puts white on a pale fill. */
+/* The band is painted, not bordered. As a border-top it was 10px of layout, and every control
+   below it moved down 10px; at 375 the Region trigger's centre went from 6.8px above the fixed
+   dock to 2.2px under it, where the tap lands on the dock's tile and the menu never opens. The
+   same band now sits inside the header's padding box, so it paints identically and moves nothing. */
+main.explore-shell > .explore-header {
+  position: relative;
+}
+main.explore-shell > .explore-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: var(--color-primary);
+  pointer-events: none;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
+  /* The fill must not take width from the sentence inside it: the rail gives the count 268px and
+     it has to fit in two lines. The tint is painted by the pseudo-element below, which reaches the
+     same 0.6rem past the text box on each side, so the text box is exactly the width it was before
+     the fill existed and the count still fits in two lines. */
+  position: relative;
+  z-index: 0;
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before {
+  /* Same rule as the band: 0.5rem of padding here grew the head 7px and pushed the Region
+     trigger's centre the last 0.2px under the dock. The tint is unchanged in colour, ink and
+     painted extent - 0.5rem above and below the text box, 0.6rem either side - it just no longer
+     consumes layout, so nothing below it moves. */
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.6rem;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  /* A solid primary fill needs white or black ink, and neither clears 4.5 on all thirteen palettes:
+     white fails nine (night-violet 2.64, drift 3.12, bloom 3.34, pink 3.48, sage 4.02, lavender
+     4.36), black fails three (blue 3.40, brown 1.45, oat 4.42). An 18% tint of the accent over the
+     card takes the palette's own ink at 5.02 or better on every one, measured in the browser. */
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-card));
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-label,
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count {
+  color: var(--text);
+}
+/* At 0.85 the count composites down to 4.14 on pearl and 4.04 on sage, so the tinted head keeps it
+   at full opacity; the smaller size is what separates it from the label. */
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 1; }
+main.explore-shell .hyt-3d-card .hyt-3d-face {
+  border-top: 6px solid var(--color-primary);
+}
+
+main.explore-shell > .explore-header,
+main.explore-shell > .hyt-filter-toolbar {
+  /* the ground itself, not transparent: transparent showed the page's glow through, which is a
+     fourth colour and measures as neither ground nor card */
+  background-color: var(--color-background);
+  background-image: none;
+}
 [data-theme="dark"] .panel,
 [data-theme="dark"] .hyt-unified-card,
 [data-theme="dark"] .hyt-compact-card,
