@@ -45,10 +45,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var pinch = null;
   var apiTimer = null;
   var remote = 'local';   // 'local' | 'server'
+  /* the Layers view's coordinates, computed from the bands on every render and never saved:
+     a box in Layers has no position of its own, and the free canvas keeps the ones it has */
+  var flowPos = {};
+  var flowBox = null;
 
   function blank() {
     return {
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
+      /* done is the student's own record that a box is finished, with the day they said so.
+         placed is the layer a student put a searched-for course in: the catalogue carries no
+         layer for a course, so putting one somewhere is a decision, and it is kept as one. */
+      done: {}, placed: {},
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
       nums: {}, seq: 0, showNums: true,
@@ -113,6 +121,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.pos = (raw.pos && typeof raw.pos === 'object') ? raw.pos : {};
     s.notes = (raw.notes && typeof raw.notes === 'object') ? raw.notes : {};
     s.custom = (raw.custom && typeof raw.custom === 'object') ? raw.custom : {};
+    /* an own box is a title and the words the student typed, and both are theirs: they are
+       kept as written, trimmed of nothing but length. */
+    Object.keys(s.custom).forEach(function (id) {
+      var c = s.custom[id];
+      if (!c || typeof c !== 'object') { delete s.custom[id]; return; }
+      s.custom[id] = {
+        label: String(c.label || '').slice(0, 90),
+        text: String(c.text || '').slice(0, 600),
+        url: String(c.url || '').slice(0, 500),
+        layer: Math.max(1, Math.min(24, Math.round(Number(c.layer) || 1)))
+      };
+    });
+    s.done = {};
+    if (raw.done && typeof raw.done === 'object') {
+      Object.keys(raw.done).forEach(function (id) {
+        var d = raw.done[id];
+        if (!d || typeof d !== 'object') return;
+        var at = String(d.at || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return;
+        s.done[id] = { at: at, proof: String(d.proof || '').slice(0, 500) };
+      });
+    }
+    s.placed = {};
+    if (raw.placed && typeof raw.placed === 'object') {
+      Object.keys(raw.placed).forEach(function (id) {
+        var n = Math.round(Number(raw.placed[id]));
+        if (n > 0 && n <= 24) s.placed[id] = n;
+      });
+    }
     s.nums = {};
     if (raw.nums && typeof raw.nums === 'object') {
       Object.keys(raw.nums).forEach(function (id) {
@@ -124,7 +161,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a plan saved before this setting existed has numbers on, which is what it was drawn with */
     s.showNums = raw.showNums !== false;
     s.layers = Math.max(1, Math.min(24, Number(raw.layers) || 1));
-    s.layout = ['tree', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas';
+    /* Layers replaced the old vertical tree, which grouped boxes by course track and called
+       that a tree. A plan saved as 'tree' opens in Layers: it is the same plan, drawn by
+       layer instead of by track. */
+    s.layout = raw.layout === 'tree' ? 'layers'
+      : (['layers', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas');
     s.track = typeof raw.track === 'string' ? raw.track : '';
     s.updatedAt = Number(raw.updatedAt) || 0;
     if (raw.view && isFinite(raw.view.k)) {
@@ -367,6 +408,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return {
       id: id, own: true,
       title: own.label || 'Your box',
+      text: own.text || '',
       url: own.url || '',
       layer: own.layer || 1,
       track: 'layer-' + (own.layer || 1),
@@ -385,6 +427,145 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? window.HYT_ACHIEVEMENTS.roadmapItems()
         : [];
     } catch (err) { ACH = []; }
+  }
+
+  /* ── layers: the authored path, and what the catalogue does not say ─────────
+     The layer model comes from the authored ladder file through roadmap-layers.js, which is
+     the only place that decides what a layer is. Nothing here invents a layer for a course:
+     a course box is in a layer only because its student put it there. */
+
+  function layerModel() {
+    var api = window.HYT_ROADMAP_LAYERS;
+    if (!api) return { authored: false, family: { id: '', name: '', tagline: '' }, layers: [], authoredFamilies: 0 };
+    return api.layersFor(LADDERS, state.track);
+  }
+
+  function layerOf(c) {
+    if (!c) return null;
+    if (c.step || c.own) {
+      var n = Number(c.layer);
+      return isFinite(n) && n > 0 ? n : null;
+    }
+    return state.placed[c.id] || null;
+  }
+
+  /* How many of the catalogue's track families an authored ladder answers for, counted from
+     the data rather than typed: the number the empty state quotes has to be able to change
+     when a ladder is written or a track is retired. */
+  function ladderCoverage() {
+    var api = window.HYT_ROADMAP_LAYERS;
+    var values = {};
+    CATALOG.forEach(function (c) {
+      var t = String((c && c.track) || '').trim();
+      if (t) values[t] = 1;
+    });
+    var keys = Object.keys(values);
+    var reached = 0;
+    keys.forEach(function (t) { if (api && api.ladderFor(LADDERS, t)) reached += 1; });
+    return { reached: reached, total: keys.length };
+  }
+
+  function familyLabel() {
+    var m = layerModel();
+    if (m.authored && m.family.name) return m.family.name;
+    return window.HYT_LABELS ? window.HYT_LABELS.trackLabel(state.track) : (state.track || 'This track');
+  }
+
+  /* ── done: the student's own record, with the day and whatever they have to show ──── */
+
+  function today() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function toggleDone(id) {
+    var c = itemFor(id);
+    if (!c) return;
+    if (c.ach) {
+      announce('An achievement is finished in the achievements section. This plan cannot reopen it.');
+      return;
+    }
+    pushUndo();
+    if (state.done[id]) {
+      delete state.done[id];
+      announce('Reopened: ' + c.title + ' is a plan again.', 'Undo', undo);
+    } else {
+      state.done[id] = { at: today(), proof: String(c.url || '').slice(0, 500) };
+      announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
+    }
+    save();
+    render();
+  }
+
+  function doneList() {
+    var rows = items().filter(function (c) { return !!state.done[c.id]; }).map(function (c) {
+      return {
+        id: c.id, title: c.title, own: !!c.own, step: !!c.step,
+        layer: layerOf(c),
+        layerName: (function () {
+          var n = layerOf(c);
+          if (!n) return '';
+          var m = layerModel();
+          for (var i = 0; i < m.layers.length; i++) if (m.layers[i].n === n) return m.layers[i].name;
+          return 'Layer ' + n;
+        })(),
+        at: state.done[c.id].at,
+        proof: state.done[c.id].proof || c.url || '',
+        text: c.text || state.notes[c.id] || '',
+        provider: c.provider || ''
+      };
+    });
+    /* An achievement is finished by definition: it is a record the achievements section holds,
+       with the evidence that put it there. It is listed here too, so the canvas and this panel
+       say the same thing about the same record, and it is never reopened from here - its
+       evidence belongs to that section, not to this plan. */
+    ACH.forEach(function (c) {
+      rows.push({
+        id: c.id, title: c.title, own: false, step: false, record: true,
+        layer: null, layerName: '',
+        at: String(c.finished || '').slice(0, 10),
+        proof: c.url || '', proofKind: c.proof || 'attached',
+        text: '', provider: c.provider || ''
+      });
+    });
+    return rows.sort(function (a, b) {
+      if (a.at !== b.at) return a.at < b.at ? 1 : -1;
+      return String(a.title).localeCompare(String(b.title));
+    });
+  }
+
+  function doneChip(c) {
+    var d = state.done[c.id];
+    if (!d) return '';
+    return '<span class="hyt-node-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Done</span>' +
+      (d.at ? '<time datetime="' + esc(d.at) + '">' + esc(d.at) + '</time>' : '') + '</span>';
+  }
+
+  function doneButton(c) {
+    if (c.ach) return '';
+    var done = !!state.done[c.id];
+    return '<button type="button" class="hyt-node-btn hyt-node-done-btn' + (done ? ' is-done' : '') + '" data-done="' + esc(c.id) +
+      '" title="' + (done ? 'Mark this box not done' : 'Mark this box done') + '" aria-label="' +
+      (done ? 'Mark ' + esc(c.title) + ' not done' : 'Mark ' + esc(c.title) + ' done') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
+      (done ? '&#8634;' : '&#10003;') + '</button>';
+  }
+
+  /* A course box can be put in a layer by hand because the catalogue has no layer to read.
+     The select says "Not in a layer" until someone decides, and it never guesses. */
+  function layerSelect(c) {
+    if (c.step || c.ach) return '';
+    var model = layerModel();
+    if (!model.layers.length) return '';
+    var cur = layerOf(c) || 0;
+    var html = '<label class="hyt-node-layer"><span>Layer</span>' +
+      '<select data-layer="' + esc(c.id) + '" aria-label="Layer for ' + esc(c.title) + '">' +
+      '<option value="0"' + (cur ? '' : ' selected') + '>Not in a layer</option>';
+    model.layers.forEach(function (l) {
+      html += '<option value="' + l.n + '"' + (cur === l.n ? ' selected' : '') + '>' + l.n + '. ' + esc(l.name) + '</option>';
+    });
+    return html + '</select></label>';
   }
 
   /* The boxes on this plan that cannot be drawn: the course they name is not in the catalogue
@@ -492,7 +673,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* ── undo: one snapshot per change, the last 20 kept ─────────────────────── */
 
   function snapshot() {
-    return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes, custom: state.custom, layers: state.layers });
+    return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
+      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers });
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -505,6 +687,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { snap = JSON.parse(raw); } catch (e) { return; }
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
+    state.done = snap.done || {}; state.placed = snap.placed || {};
     save(); render();
     announce('Undone.');
   }
@@ -605,6 +788,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<div class="hyt-node-head">' + (state.showNums === false ? '' :
           '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
+      doneChip(c) +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
@@ -614,6 +798,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }).join('') + '</ul>' +
         (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') + '</div>' : '') +
       '<div class="hyt-node-actions">' +
+        doneButton(c) +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove this block" aria-label="Remove ' + esc(c.title) + '">&times;</button>' +
       '</div>' +
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
@@ -648,10 +833,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ? (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>' : esc(c.title))
       : '<a href="details.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>';
     var actions = c.own
-      ? '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Edit this box" aria-label="Edit ' + esc(c.title) + '">&#9998;</button>' +
+      ? doneButton(c) +
+        '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Edit this box" aria-label="Edit ' + esc(c.title) + '">&#9998;</button>' +
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>'
-      : '<a class="hyt-node-btn" href="details.html?id=' + encodeURIComponent(c.id) + '" title="Details" aria-label="Details for ' + esc(c.title) + '">i</a>' +
+      : doneButton(c) +
+        '<a class="hyt-node-btn" href="details.html?id=' + encodeURIComponent(c.id) + '" title="Details" aria-label="Details for ' + esc(c.title) + '">i</a>' +
         '<a class="hyt-node-btn" href="' + esc(c.enrollmentUrl || '#') + '" target="_blank" rel="noopener noreferrer" title="Enroll free" aria-label="Enroll free in ' + esc(c.title) + '">&#8599;</a>' +
         '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Add a note to this step" aria-label="Add a note to ' + esc(c.title) + '">&#9998;</button>' +
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
@@ -660,7 +847,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<h2 class="hyt-node-title">' + titleHtml + '</h2>' +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
+      (c.text ? '<p class="hyt-node-text">' + esc(c.text) + '</p>' : '') +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
+      doneChip(c) +
+      layerSelect(c) +
       '<div class="hyt-node-actions">' + actions + '</div>' +
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
   }
@@ -695,6 +885,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     article.classList.toggle('current', !c.own && !c.ach && c.track === state.track);
     article.classList.toggle('ach', !!c.ach);
+    node.classList.toggle('is-done', !!state.done[c.id] || !!c.ach);
     if (c.ach) article.setAttribute('data-proof', c.proof || 'attached');
     article.classList.toggle('own', !!c.own);
     article.classList.toggle('step', !!c.step);
@@ -707,7 +898,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     Array.prototype.forEach.call(node.querySelectorAll('img.hyt-step-img'), wireLogoImg);
     var port = node.querySelector('.hyt-port');
-    if (port) {
+    if (port && c.ach) port.remove();
+    if (port && !c.ach) {
       /* the dot is a control with no words on it, so it says what it does on hover as well as to
          a screen reader: an unlabelled circle on the card someone is looking at is a mystery */
       port.setAttribute('aria-label', 'Draw an arrow from ' + c.title);
@@ -723,22 +915,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         var target = b.getAttribute('data-edit');
-        if (state.custom[target]) {
-          var own = state.custom[target];
-          var label = window.prompt('Your box label:', own.label || '');
-          if (label === null) return;
-          if (String(label).trim()) {
-            pushUndo();
-            own.label = String(label).trim().slice(0, 90);
-            save(); render();
-          }
-          return;
-        }
+        if (state.custom[target]) { startEdit(target); return; }
         var next = window.prompt('A note on this step (kept in your roadmap, not on the course):', state.notes[target] || '');
         if (next === null) return;
         pushUndo();
         if (String(next).trim()) state.notes[target] = String(next).trim(); else delete state.notes[target];
         save(); render();
+      });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-done]'), function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); toggleDone(b.getAttribute('data-done')); });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-layer]'), function (sel) {
+      sel.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      sel.addEventListener('change', function () {
+        var id = sel.getAttribute('data-layer');
+        var n = Math.round(Number(sel.value) || 0);
+        pushUndo();
+        if (state.custom[id]) state.custom[id].layer = n || 1;
+        else if (n > 0) state.placed[id] = n;
+        else delete state.placed[id];
+        save(); render();
+        announce(n ? 'Moved to layer ' + n + '.' : 'Taken out of its layer.');
       });
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-chain]'), function (b) {
@@ -754,6 +952,57 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* The own box is a box its student writes. Editing happens in the card, where the words
+     will be read, instead of in a browser prompt that hides the plan and cannot say what the
+     field is for. Nothing typed here is checked by the site, and the placeholder says so. */
+  function startEdit(id) {
+    var own = state.custom[id];
+    var node = nodeEls[id];
+    if (!own || !node) return;
+    var model = layerModel();
+    var article = node.querySelector('.hyt-node');
+    if (!article) return;
+    var layerField = '';
+    if (model.layers.length) {
+      layerField = '<label><span>Layer</span><select name="layer">' + model.layers.map(function (l) {
+        return '<option value="' + l.n + '"' + (l.n === own.layer ? ' selected' : '') + '>' + l.n + '. ' + esc(l.name) + '</option>';
+      }).join('') + '</select></label>';
+    }
+    article.innerHTML = '<form class="hyt-node-edit" novalidate>' +
+      '<label><span>Title</span><input name="label" type="text" maxlength="90" value="' + esc(own.label) + '"></label>' +
+      '<label><span>What you did</span><textarea name="text" rows="3" maxlength="600" placeholder="In your own words. This is your record; the site does not check it.">' + esc(own.text || '') + '</textarea></label>' +
+      '<label><span>Link (optional)</span><input name="url" type="url" maxlength="500" value="' + esc(own.url || '') + '" placeholder="https://"></label>' +
+      layerField +
+      '<div class="hyt-node-edit-actions"><button type="submit" class="btn btn-primary btn-sm">Save</button>' +
+      '<button type="button" class="hyt-node-edit-cancel">Cancel</button></div></form>';
+    var form = article.querySelector('form');
+    var first = form.querySelector('input[name="label"]');
+    if (first) { try { first.focus(); first.select(); } catch (e) { first.focus(); } }
+    form.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    form.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var labelEl = form.querySelector('input[name="label"]');
+      var textEl = form.querySelector('textarea[name="text"]');
+      var urlEl = form.querySelector('input[name="url"]');
+      var layerEl = form.querySelector('select[name="layer"]');
+      var label = String(labelEl ? labelEl.value : '').trim();
+      if (!label) { announce('Give the box a title first.'); if (labelEl) labelEl.focus(); return; }
+      pushUndo();
+      own.label = label.slice(0, 90);
+      own.text = String(textEl ? textEl.value : '').trim().slice(0, 600);
+      own.url = String(urlEl ? urlEl.value : '').trim().slice(0, 500);
+      if (layerEl) own.layer = Math.max(1, Math.min(24, Math.round(Number(layerEl.value) || 1)));
+      delete nodeHtmlCache[id];
+      save(); render();
+      announce('Box saved: ' + own.label + '.');
+    });
+    var cancel = form.querySelector('.hyt-node-edit-cancel');
+    if (cancel) cancel.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation(); delete nodeHtmlCache[id]; render();
+    });
+  }
+
   /* ── canvas skeleton ─────────────────────────────────────────────────────── */
 
   function ensureCanvas(host) {
@@ -765,14 +1014,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     cv.innerHTML =
       '<p id="hyt-cv-help" class="hyt-sr-only">Roadmap canvas. Tab to a box, arrow keys move it, C starts a connection, C again on another box finishes it, Delete removes a selected arrow. Drag empty space to pan.</p>' +
       '<div class="hyt-cv-world">' +
+        '<svg class="hyt-cv-bands" width="10" height="10" aria-hidden="true" focusable="false"></svg>' +
         '<svg class="hyt-cv-edges" width="10" height="10" role="group" aria-label="Arrows between boxes"><defs></defs><g class="hyt-edge-layer"></g></svg>' +
         '<div class="hyt-cv-nodes"></div>' +
+        '<div class="hyt-cv-band-cta"></div>' +
       '</div>';
     host.appendChild(cv);
     el.cv = cv;
     el.svg = cv.querySelector('.hyt-cv-edges');
     el.defs = cv.querySelector('defs');
     el.edgeLayer = cv.querySelector('.hyt-edge-layer');
+    el.bands = cv.querySelector('.hyt-cv-bands');
+    el.bandCta = cv.querySelector('.hyt-cv-band-cta');
     el.world = cv.querySelector('.hyt-cv-world');
     el.nodes = cv.querySelector('.hyt-cv-nodes');
     nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {};
@@ -799,8 +1052,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* Where a box is drawn. The free canvas reads the position the student set; Layers is
+     computed from the bands every render, so its boxes have no stored position at all. */
+  function posFor(id) {
+    if (state.layout === 'layers' && flowPos[id]) return flowPos[id];
+    return state.pos[id];
+  }
+
   function placeNode(node, id) {
-    var p = state.pos[id];
+    var p = posFor(id);
     if (!p) return;
     node.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)';
   }
@@ -821,7 +1081,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function defaultPositions() {
-    var list = items();
+    var list = items().filter(function (c) { return !c.ach; });
     var groups = {}, order = [];
     list.forEach(function (c) {
       var t = c.track || 'other';
@@ -848,7 +1108,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function ensurePositions() {
-    var list = items();
+    var list = items().filter(function (c) { return !c.ach; });
     var missing = list.filter(function (c) {
       var p = state.pos[c.id];
       return !p || !isFinite(p.x) || !isFinite(p.y);
@@ -871,6 +1131,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function bounds() {
+    if (state.layout === 'layers' && flowBox) return { x: flowBox.x, y: flowBox.y, w: flowBox.w, h: flowBox.h };
     var list = items();
     if (!list.length) return { x: 0, y: 0, w: 1, h: 1 };
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
@@ -944,7 +1205,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var fastEdges = false;
 
   function rectOfId(id) {
-    var p = state.pos[id] || { x: 0, y: 0 };
+    var p = posFor(id) || { x: 0, y: 0 };
     var m = measure(id);
     return { x: p.x, y: p.y, w: m.w, h: m.h };
   }
@@ -1244,7 +1505,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function addEdge(from, to, opts) {
     var quiet = !!(opts && opts.quiet);
     if (!from || !to || from === to) return false;
-    if (!itemFor(from) || !itemFor(to)) return false;
+    var a = itemFor(from), b = itemFor(to);
+    if (!a || !b) return false;
+    if (a.ach || b.ach) {
+      if (!quiet) announce('An achievement is a record, not a plan box, so it cannot be joined from this canvas.');
+      return false;
+    }
     if (hasEdge(from, to)) {
       if (!quiet) announce('Those two boxes are already joined.');
       return false;
@@ -1385,6 +1651,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function wireViewport(cv) {
     cv.addEventListener('pointerdown', function (e) {
+      if (state.layout === 'layers') return;
       if (e.target.closest('.hyt-cnode')) return;
       if (e.target.closest('.hyt-edge-hit')) return;
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
@@ -1419,6 +1686,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     cv.addEventListener('pointerup', endPointer);
     cv.addEventListener('pointercancel', endPointer);
     cv.addEventListener('wheel', function (e) {
+      if (state.layout === 'layers') return;
       e.preventDefault();
       zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
     }, { passive: false });
@@ -1473,6 +1741,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     // pointer capture here: capture would retarget the click and eat that link.
     node.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.hyt-node-actions')) return;
+      if (e.target.closest('.hyt-node-edit') || e.target.closest('select')) return;
+      /* Layers places a box by its layer, not by a hand: there is nothing to drag there, and
+         a drag that fought the bands would put a box where the next render cannot keep it. */
+      if (state.layout === 'layers') return;
       var p = state.pos[id];
       if (!p) return;
       drag = { id: e.pointerId, node: node, sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, moved: false };
@@ -1559,6 +1831,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
     node.addEventListener('keydown', function (e) {
       if (e.target !== node) return;
+      if (state.layout === 'layers' && /^Arrow/.test(e.key)) return;
       var step = e.shiftKey ? 40 : 10;
       var p = state.pos[id];
       var handled = true;
@@ -1686,6 +1959,244 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!quiet) announce('Connection canceled.');
   }
 
+  /* ── Layers: the plan drawn as the path it is ──────────────────────────────
+     One band per authored layer, the family at the root, the ladder's own order down the
+     trunk, and the student's arrows between the boxes. Drawn rather than nested: the bands
+     are an SVG under the cards, the cards are the same ones the free canvas draws, and every
+     connection is a path between two anchors. A family with no authored ladder gets one band
+     that says so and no invented steps. */
+
+  function svgEl(name, attrs) {
+    var n = document.createElementNS(NS, name);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    return n;
+  }
+
+  /* SVG text does not wrap, so a sentence that has to fit a phone is broken here, by words,
+     at a width the caller knows. Nothing measures the glyphs: this is a reading line, not a
+     layout engine. */
+  function wrapText(text, max) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var line = '';
+    words.forEach(function (w) {
+      if (line && (line + ' ' + w).length > max) { lines.push(line); line = w; }
+      else line = line ? line + ' ' + w : w;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function svgText(cls, x, y, text, anchor) {
+    var t = svgEl('text', { 'class': cls, x: x, y: y });
+    if (anchor) t.setAttribute('text-anchor', anchor);
+    t.textContent = text;
+    return t;
+  }
+
+  function drawBands(res, model) {
+    if (!el.bands) return;
+    el.bands.innerHTML = '';
+    el.bands.setAttribute('width', res.width);
+    el.bands.setAttribute('height', res.height);
+    el.bands.setAttribute('viewBox', '0 0 ' + res.width + ' ' + res.height);
+    if (el.bandCta) el.bandCta.innerHTML = '';
+    var coverage = ladderCoverage();
+    var counts = {};
+    items().forEach(function (c) { var n = layerOf(c); if (n) counts[n] = (counts[n] || 0) + 1; });
+
+    res.bands.forEach(function (b) {
+      var g = svgEl('g', { 'class': 'hyt-band hyt-band-' + b.kind });
+      g.appendChild(svgEl('rect', {
+        'class': 'hyt-band-face', x: b.x + 0.5, y: b.y + 0.5,
+        width: Math.max(1, b.w - 1), height: Math.max(1, b.h - 1), rx: 18
+      }));
+      var trunkX = res.gutter / 2;
+      var cy = b.y + (b.kind === 'root' ? 48 : 32);
+      g.appendChild(svgEl('path', { 'class': 'hyt-band-arm', d: 'M' + trunkX + ' ' + cy + ' H' + b.x }));
+      g.appendChild(svgEl('circle', { 'class': 'hyt-band-knot', cx: trunkX, cy: cy, r: 4.5 }));
+
+      var inset = res.pad;
+      var roomy = b.w >= 620;
+      if (b.kind === 'root') {
+        g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, 'TRACK FAMILY'));
+        g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 52, familyLabel()));
+        if (model.family.tagline) {
+          var tagline = model.family.tagline;
+          if (!roomy && tagline.length > 46) tagline = tagline.slice(0, 45).replace(/[ ,.]+$/, '') + '\u2026';
+          g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74, tagline));
+        }
+        if (roomy) {
+          var rootNote = model.layers.length
+            ? model.layers.length + ' layers, authored by HuntYourTrack'
+            : 'No authored ladder for this family';
+          g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootNote, 'end'));
+        }
+      } else if (b.kind === 'plan') {
+        g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, 'YOUR PLAN'));
+        g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 52, b.name));
+        /* the sentence is the point of this band, so on a phone it is broken into lines
+           rather than clipped */
+        var sentence = 'HuntYourTrack has written a ladder for ' + coverage.reached + ' of the ' + coverage.total +
+          ' track families in the catalog, and this is not one of them. So this roadmap is what you put in it.';
+        var lines = roomy ? [sentence] : wrapText(sentence, 44);
+        lines.forEach(function (line, i) {
+          g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74 + i * 17, line));
+        });
+        if (!items().length) {
+          g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 74 + lines.length * 17 + 22,
+            'Nothing here yet. Add a box of your own, or search a course above.'));
+          if (el.bandCta) {
+            var cta = document.createElement('div');
+            cta.className = 'hyt-band-cta-btn';
+            cta.style.left = (b.x + inset) + 'px';
+            cta.style.top = (b.y + 74 + lines.length * 17 + 44) + 'px';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-primary btn-sm';
+            btn.textContent = 'Add your first box';
+            btn.addEventListener('click', function () {
+              var input = document.getElementById('hyt-own-label');
+              var bar = document.querySelector('.hyt-own-bar');
+              if (bar) bar.open = true;
+              if (input) { try { input.focus(); input.scrollIntoView({ block: 'center' }); } catch (e) { input.focus(); } }
+            });
+            cta.appendChild(btn);
+            el.bandCta.appendChild(cta);
+          }
+        }
+      } else {
+        /* A layer whose step box is on the canvas does not name itself twice: the card below
+           is that layer, and it already carries the name and the blurb. A layer with no box
+           yet is named by its header, because nothing else on the canvas would name it. */
+        var hasStep = (b.boxes || []).some(function (x) { return x.step; });
+        var label = b.kind === 'loose' ? 'NOT IN A LAYER' : 'LAYER ' + b.n;
+        g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, label));
+        if (!hasStep) {
+          g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 48, b.name));
+          if (b.blurb) g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 66, b.blurb));
+        }
+        var n = counts[b.n] || 0;
+        if (b.kind === 'layer') {
+          g.appendChild(svgText('hyt-band-count', b.x + b.w - (roomy ? 148 : inset), hasStep ? b.y + 24 : b.y + 48,
+            n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet', 'end'));
+          /* a layer with room in it says so: the button opens the own-box form with this
+             layer already chosen, so adding to a layer is one click and not a hunt */
+          if (el.bandCta && roomy) {
+            var add = document.createElement('button');
+            add.type = 'button';
+            add.className = 'hyt-band-add';
+            add.style.left = (b.x + b.w - 132) + 'px';
+            add.style.top = (b.y + 8) + 'px';
+            add.textContent = 'Add a box';
+            add.setAttribute('aria-label', 'Add a box to layer ' + b.n + ', ' + b.name);
+            (function (layerN, layerName) {
+              add.addEventListener('click', function () {
+                var bar = document.querySelector('.hyt-own-bar');
+                var input = document.getElementById('hyt-own-label');
+                var sel = document.getElementById('hyt-own-layer');
+                if (bar) bar.open = true;
+                if (sel) sel.value = String(layerN);
+                if (input) { try { input.focus(); input.scrollIntoView({ block: 'center' }); } catch (e) { input.focus(); } }
+                announce('New box for layer ' + layerN + ', ' + layerName + '. Type what you did.');
+              });
+            })(b.n, b.name);
+            el.bandCta.appendChild(add);
+          }
+        }
+        if (!b.boxes.length) {
+          g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 92,
+            b.kind === 'loose' ? 'Every course box you add by search starts here until you give it a layer.'
+              : 'Put a box in this layer with the Layer menu on any course card, or add one of your own.'));
+        }
+      }
+      el.bands.appendChild(g);
+    });
+
+    var first = res.bands[0];
+    var last = res.bands[res.bands.length - 1];
+    if (first && last && last !== first) {
+      el.bands.appendChild(svgEl('path', {
+        'class': 'hyt-band-trunk',
+        d: 'M' + (res.gutter / 2) + ' ' + (first.y + (first.kind === 'root' ? 48 : 32)) + ' V' + (last.y + 32)
+      }));
+    }
+  }
+
+  /* the bands belong to Layers and to nothing else: a canvas that switched away from it must
+     not keep yesterday's paper under its boxes */
+  function clearBands() {
+    if (el.bands) { el.bands.innerHTML = ''; el.bands.setAttribute('width', '10'); el.bands.setAttribute('height', '10'); }
+    if (el.bandCta) el.bandCta.innerHTML = '';
+    if (el.world) el.world.style.removeProperty('--hyt-node-w');
+  }
+
+  /* the tree is laid out from the canvas width, so a phone that rotates, a window that is
+     resized, or a dashboard section that becomes visible has to lay it out again */
+  var layersWidth = 0;
+  function watchLayersWidth() {
+    if (watchLayersWidth.done) return;
+    watchLayersWidth.done = true;
+    var timer = null;
+    window.addEventListener('resize', function () {
+      if (state.layout !== 'layers') return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        var w = el.cv ? Math.round(el.cv.getBoundingClientRect().width) : 0;
+        if (w && Math.abs(w - layersWidth) > 12) render();
+      }, 180);
+    });
+  }
+
+  function renderLayers(host, list) {
+    ensureCanvas(host);
+    host.style.minHeight = '';
+    var model = layerModel();
+    /* the cards must exist before their heights can be measured, and their heights decide
+       how tall each band is */
+    syncNodes();
+    var boxes = list.map(function (c) {
+      var m = measure(c.id);
+      return { id: c.id, layer: layerOf(c), h: m.h || 150, step: !!c.step };
+    });
+    var width = Math.max(340, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
+    layersWidth = width;
+    watchLayersWidth();
+    var narrow = width < 520;
+    var gutter = narrow ? 24 : 48;
+    var pad = narrow ? 10 : 20;
+    /* a phone cannot hold a 360px card beside a trunk: the card narrows to the room the band
+       has, and the band is laid out at the same width, so nothing runs off the canvas */
+    var nodeW = Math.min(NODE_W, Math.max(200, width - gutter - pad * 2));
+    if (el.world) el.world.style.setProperty('--hyt-node-w', nodeW + 'px');
+    var res = window.HYT_ROADMAP_LAYERS.layout({
+      width: width, nodeW: nodeW, layers: model.layers, boxes: boxes,
+      gutter: gutter, pad: pad,
+      authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline
+    });
+    flowPos = res.pos;
+    flowBox = { x: 0, y: 0, w: res.width, h: res.height };
+    drawBands(res, model);
+    list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    syncEdges();
+    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail */
+    el.cv.style.height = Math.round(Math.max(320, Math.min(2800, res.height + 24))) + 'px';
+    /* A page that is still settling - the phone dock measuring itself, a dashboard section
+       opening - can hand this function a width the canvas does not keep. Laying the tree out
+       again once, at the width it actually has, is cheaper and truer than a band that runs off
+       the side of its own canvas. One retry, never a loop. */
+    var settled = Math.round(el.cv.getBoundingClientRect().width);
+    if (Math.abs(settled - width) > 8 && !renderLayers.retried) {
+      renderLayers.retried = true;
+      window.requestAnimationFrame(function () { renderLayers.retried = false; render(); });
+    }
+    if (el.world) el.world.style.transform = 'translate(0px,0px) scale(1)';
+    if (el.cv) {
+      el.cv.style.backgroundSize = '22px 22px';
+      el.cv.style.backgroundPosition = '0px 0px';
+    }
+  }
+
   /* ── the two flow layouts he already had: vertical tree, horizontal chain ── */
 
   function cardHtml(c) {
@@ -1784,6 +2295,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* ── render ─────────────────────────────────────────────────────────────── */
 
   function render() {
+    renderNow();
+    /* Done reads the same state this just drew. One event rather than a second copy of the
+       rule for what is done, so a box marked on the canvas appears there without a reload. */
+    try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+  }
+
+  function renderNow() {
     var host = document.getElementById('hyt-graph');
     if (!host) return;
     /* every box has its own number before it is drawn, and a plan that arrived without one
@@ -1797,6 +2315,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     renderRail();
     var list = items();
     syncUndrawn(undrawnIds());
+    if (state.layout === 'layers') { renderLayers(host, list); syncControls(); return; }
+    clearBands();
     if (state.layout !== 'canvas') { renderFlow(host, list); syncControls(); return; }
     host.style.minHeight = '';
     if (!list.length) {
@@ -1845,12 +2365,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce('Added ' + c.title + '.');
   }
 
-  function addOwn(label, url, layer) {
+  function addOwn(label, url, layer, text) {
     var clean = String(label || '').trim();
     if (!clean) return null;
     var id = 'own-' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
     pushUndo();
-    state.custom[id] = { label: clean.slice(0, 90), url: String(url || '').trim(), layer: layer || 1 };
+    state.custom[id] = {
+      label: clean.slice(0, 90),
+      text: String(text || '').trim().slice(0, 600),
+      url: String(url || '').trim().slice(0, 500),
+      layer: layer || 1
+    };
     state.ids.push(id);
     state.pos[id] = freeSpot();
     if (!state.track) state.track = 'layer-' + (layer || 1);
@@ -1999,6 +2524,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var had = !!readJson(storeKey(next));
     load(next);
     state.track = next;
+    if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
@@ -2006,43 +2532,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
+  /* The layer menu lists the layers the authored ladder names, and nothing else: a student
+     cannot author a layer, and a menu that offered "Layer 6" for a five-layer path would be
+     offering a band the tree cannot draw. A family with no ladder gets no menu at all. */
   function ownLayerOptions() {
     var sel = document.getElementById('hyt-own-layer');
     if (!sel) return;
+    var model = layerModel();
+    var wrap = sel.closest ? sel.closest('.hyt-own-layer') : null;
+    if (!model.layers.length) {
+      sel.innerHTML = '<option value="1">Your plan</option>';
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+    if (wrap) wrap.hidden = false;
     var cur = Number(sel.value) || 1;
-    var html = '';
-    for (var i = 1; i <= state.layers; i++) html += '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>Layer ' + i + '</option>';
-    sel.innerHTML = html;
-    if (Number(sel.value) > state.layers) sel.value = String(state.layers);
+    sel.innerHTML = model.layers.map(function (l) {
+      return '<option value="' + l.n + '"' + (l.n === cur ? ' selected' : '') + '>' + l.n + '. ' + esc(l.name) + '</option>';
+    }).join('');
+    if (!model.layers.some(function (l) { return l.n === cur; })) sel.value = String(model.layers[0].n);
   }
 
   function wireOwn() {
     var label = document.getElementById('hyt-own-label');
+    var text = document.getElementById('hyt-own-text');
     var url = document.getElementById('hyt-own-url');
     var layer = document.getElementById('hyt-own-layer');
     var addBtn = document.getElementById('hyt-own-add');
-    var addLayer = document.getElementById('hyt-own-add-layer');
     if (!addBtn) return;
     ownLayerOptions();
     function submit() {
-      var id = addOwn(label.value, url.value, Number(layer.value) || 1);
+      var id = addOwn(label.value, url.value, Number(layer.value) || 1, text.value);
       if (id) {
-        label.value = ''; url.value = '';
-        announce('Box added. Drag it anywhere, or drag its dot onto another box to join them.');
+        label.value = ''; text.value = ''; url.value = '';
+        announce('Box added. Drag it anywhere on the free canvas, or drag its dot onto another box to join them.');
       } else {
-        announce('Type a label for the box first.');
+        announce('Give the box a title first.');
       }
     }
     addBtn.addEventListener('click', submit);
     [label, url].forEach(function (input) {
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-    });
-    if (addLayer) addLayer.addEventListener('click', function () {
-      state.layers += 1;
-      save(); ownLayerOptions();
-      if (layer) layer.value = String(state.layers);
-      announce('Layer ' + state.layers + ' added. Boxes in a layer are grouped together in the tree and chain layouts.');
-      render();
     });
   }
 
@@ -2125,7 +2655,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function syncJoin() {
     var el2 = joinSelects();
     if (!el2.from || !el2.to) return;
-    var list = items();
+    /* An achievement is a record read beside the plan, not a plan box: an arrow from one would
+       store an achievement id in the plan's edges, and the plan would then reference a record it
+       does not own. So the join row offers plan boxes only. */
+    var list = items().filter(function (c) { return !c.ach; });
     var key = list.map(function (c) { return c.id; }).join('|');
     if (el2.from.getAttribute('data-boxes') !== key) {
       var keepFrom = el2.from.value, keepTo = el2.to.value;
@@ -2208,7 +2741,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         state.layout = next;
         withMove(function () { save(); render(); });
         if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
-        else announce(next === 'tree' ? 'Vertical tree layout.' : 'Horizontal chain layout.');
+        else announce(next === 'layers' ? 'Layers: the plan drawn as its path.'
+          : (next === 'chain' ? 'Horizontal chain layout.' : 'Free canvas.'));
       });
     });
     var zin = document.getElementById('hyt-zoom-in');
@@ -2345,7 +2879,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function keepNodeInView(id) {
     if (!el.cv) return false;
     var node = nodeEls[id];
-    var p = state.pos[id];
+    var p = posFor(id);
     if (!node || !p) return false;
     var rect = el.cv.getBoundingClientRect();
     var w = node.offsetWidth || NODE_W;
@@ -2368,11 +2902,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function stackChain() {
     var y = 36, x = 36;
-    items().forEach(function (c) {
+    items().filter(function (c) { return !c.ach; }).forEach(function (c) {
       state.pos[c.id] = { x: x, y: y };
       y += measure(c.id).h + 36;
     });
-    items().forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    items().filter(function (c) { return !c.ach; }).forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
     save();
   }
@@ -2460,6 +2994,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
+      if (!hadRecord) state.layout = 'layers';
       if (!hadRecord && !state.ids.length) seedTrack(track);
       renderRail();
       syncTrackSelect();
@@ -2493,7 +3028,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (clear) clear.addEventListener('click', function () {
         pushUndo();
         state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.edges = []; state.layers = 1;
-        state.nums = {}; state.seq = 0; state.showNums = true;
+        state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
@@ -2521,6 +3056,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    items: items,
+    toggleDone: toggleDone,
+    doneList: doneList,
+    layers: function () { return layerModel(); },
+    layerOf: layerOf,
+    family: familyLabel,
+    coverage: ladderCoverage,
     /* read-only: the kinds of line a pair of boxes can carry, so a test can hold the Join row
        to the data instead of to a hard-coded list */
     relationsFor: relationsFor,
