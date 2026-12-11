@@ -1173,9 +1173,9 @@
       if (stats) {
         var c = model.counts;
         stats.innerHTML =
-          '<span>' + num(c.fields) + ' disciplines</span>' +
-          '<span>' + num(c.courses) + ' courses</span>' +
-          '<span>' + num(c.providers) + ' providers</span>' +
+          '<span>' + num(c.fields) + ' disciplines in this map</span>' +
+          '<span>' + num(c.courses) + ' catalog courses</span>' +
+          '<span>' + num(c.providers) + ' providers in the catalog</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
