@@ -595,10 +595,29 @@
       // Nothing is seeded here: a posting exists because this seat posted it (stored on
       // the account when the server is on, in this browser when it is off) and an
       // applicant exists because someone applied. An empty list is the truth.
+      /* One vocabulary for a posting's state, whichever store wrote it. The demo server and the
+         API keep "live", "pending" and "revoked"; this page's own rows use "Active", "Pending
+         review" and "Revoked". The approval record wins over the status field, because that field
+         is written when the posting is submitted and admin decides afterwards: a posting approved
+         permanently still read "Awaiting review" here, and the strip above it still counted it as
+         waiting, while the Approvals page on the same screen already said "Approved permanently". */
+      function normalizePosting(p) {
+        if (!p || typeof p !== 'object') return p;
+        const raw = String(p.status || '').trim().toLowerCase();
+        const appr = String((p.approval && p.approval.status) || '').trim().toLowerCase();
+        const approved = appr === 'approved_permanent' || appr === 'approved_once';
+        const revoked = appr === 'revoked';
+        const status = (approved || raw === 'active' || raw === 'live') ? 'Active'
+          : (revoked || raw === 'revoked') ? 'Revoked'
+          : raw === 'closed' ? 'Closed'
+          : 'Pending review';
+        return Object.assign({}, p, { status });
+      }
+
       function readPostings() {
         try {
           const parsed = JSON.parse(localStorage.getItem(POSTINGS_KEY) || '[]');
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return parsed.map(normalizePosting);
         } catch { /* unreadable: treat as none */ }
         return [];
       }
@@ -898,13 +917,21 @@
              why there is no number is printed once, in the Pending Applicant Reviews panel, which
              is the panel that is about this queue; the card says the state in a word. */
           if (valueEl) {
-            valueEl.textContent = applicantState.needsSignIn ? 'Sign in' : (applicantState.preview ? 'Preview' : '—');
+            /* A figure cell holds a figure or nothing, never a word: "Preview" printed where the
+               number goes reads as a broken card, not as a state. The state belongs in the note
+               under the cell, which is where a sentence goes. */
+            valueEl.textContent = '—';
             valueEl.classList.add('is-state');
             show(valueEl, true);
           }
           show(pendingEl, false);
           show(pendingCard, false);
-          if (noteEl) { noteEl.textContent = ''; show(noteEl, false); }
+          if (noteEl) {
+            noteEl.textContent = applicantState.needsSignIn
+              ? 'Sign in to count applications.'
+              : 'Not counted in this demo.';
+            show(noteEl, true);
+          }
           return;
         }
         if (valueEl) valueEl.textContent = String(c.total);
@@ -1422,7 +1449,15 @@
         document.getElementById('quick-applicants-btn').addEventListener('click', () => {
           window.HYT_WORKSPACE.select('applicants');
         });
-        document.getElementById('emp-cancel-edit-btn').addEventListener('click', resetPostForm);
+        /* Cancel came from the posting list, so it goes back there, with the form's message
+           cleared. It used to leave the employer on a blank "Post New Opportunity" form with the
+           red "Not saved" line still under it, which reads as the cancel having failed too. */
+        document.getElementById('emp-cancel-edit-btn').addEventListener('click', () => {
+          resetPostForm();
+          const cancelStatus = document.getElementById('emp-post-status');
+          if (cancelStatus) { cancelStatus.textContent = ''; cancelStatus.style.color = ''; }
+          window.HYT_WORKSPACE.select('postings');
+        });
 
         const postSearch = document.getElementById('emp-postings-search');
         const postFilter = document.getElementById('emp-postings-filter');
@@ -1480,14 +1515,22 @@
 
           if (action === 'edit') {
             const p = row;
+            /* A field the stored row does not carry is left empty, never filled with the word
+               "undefined": the apply URL was read from a key this store does not write, so the
+               form opened with the literal "undefined" in it and read as a crash. */
             document.getElementById('post-edit-id').value = p.id;
-            document.getElementById('post-title').value = p.title;
-            document.getElementById('post-kind').value = p.kind;
-            document.getElementById('post-faculty').value = p.faculty;
-            document.getElementById('post-location').value = p.location;
-            document.getElementById('post-deadline').value = p.deadline;
-            document.getElementById('post-url').value = p.url;
-            document.getElementById('post-description').value = p.description;
+            document.getElementById('post-title').value = p.title || '';
+            document.getElementById('post-kind').value = p.kind || 'internship';
+            document.getElementById('post-faculty').value = p.faculty || '';
+            document.getElementById('post-location').value = p.location || '';
+            document.getElementById('post-deadline').value = p.deadline || '';
+            document.getElementById('post-url').value = p.url || '';
+            document.getElementById('post-description').value = p.description || '';
+            /* The form's own status line: an edit screen that opens with the green "Sent to admin
+               for approval" still on it from the last publish claims something that has not
+               happened. */
+            const editStatus = document.getElementById('emp-post-status');
+            if (editStatus) { editStatus.textContent = ''; editStatus.style.color = ''; }
             document.getElementById('post-form-heading').textContent = 'Edit Opportunity';
             document.getElementById('emp-publish-btn').textContent = 'Save Changes';
             document.getElementById('emp-cancel-edit-btn').style.display = 'inline-flex';
