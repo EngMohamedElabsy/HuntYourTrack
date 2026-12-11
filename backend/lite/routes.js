@@ -1108,9 +1108,21 @@ router.delete('/follows/:targetType/:targetId', requireAuth, (req, res) => {
 
 // Same shape as GET /saves in full mode: one row per save, the saved item's own id
 // in the column for its type, so a page can read either data layer the same way.
+//
+// The titles are the join full mode gets from its LEFT JOIN. Without them a saved row on the
+// dashboard's saved grid read as a blank line in lite mode while the same row had a name against
+// a real database: two data layers answering the same request with different information. The
+// store already holds the rows the ids name, so the join is a lookup here, not a column on the
+// save: nothing about the save changes, and an id the store no longer holds still answers null
+// rather than pretending.
 function saveOut(row) {
   const itemType = row.item_type || row.targetType || 'course';
   const id = String(row.targetId || '');
+  const s = store();
+  const course = itemType === 'course' ? s.courseById.get(id) || null : null;
+  const internship = itemType === 'internship' ? s.internshipById.get(id) || null : null;
+  const job = itemType === 'job' ? s.jobById.get(id) || null : null;
+  const provider = itemType === 'provider' ? s.bySlug.get(id) || s.providers.find((p) => String(p.id) === id) || null : null;
   return {
     id: row.id,
     item_type: itemType,
@@ -1121,6 +1133,12 @@ function saveOut(row) {
     internship_external: itemType === 'internship' ? id : null,
     job_external: itemType === 'job' ? id : null,
     provider_external: itemType === 'provider' ? id : null,
+    course_title: course ? course.title : null,
+    internship_title: internship ? internship.title : null,
+    job_title: job ? job.title : null,
+    job_company: job ? job.company : null,
+    provider_name: provider ? provider.name : null,
+    provider_slug: provider ? provider.slug : null,
     targetType: row.targetType || itemType,
     targetId: row.targetId || null,
   };

@@ -328,6 +328,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function items() { return state.ids.map(itemFor).filter(Boolean); }
 
+  /* The boxes on this plan that cannot be drawn: the course they name is not in the catalogue
+     any more (or the step's ladder is gone). They are not a hole in the canvas to be tidied away,
+     they are a save the person made that this page can no longer open. */
+  function undrawnIds() {
+    return state.ids.filter(function (id) {
+      if (itemFor(id)) return false;
+      var key = String(id);
+      return key.indexOf('step:') !== 0 && key.indexOf('own-') !== 0;
+    });
+  }
+
+  /* Says so, under the canvas, and lets the person decide. Before this, render() deleted those
+     ids from the plan on its own next pass and saved the plan without them: a course that left
+     the catalogue took the box with it, and nothing on the page ever mentioned it. */
+  function syncUndrawn(undrawn) {
+    var host = document.getElementById('hyt-rm-orphans');
+    if (!host) return;
+    host.textContent = '';
+    if (!undrawn || !undrawn.length) { host.hidden = true; return; }
+    host.hidden = false;
+    var span = document.createElement('span');
+    span.textContent = undrawn.length + (undrawn.length === 1
+      ? ' box on this plan points at a course that is no longer in the catalogue, so it is not drawn. The box is kept.'
+      : ' boxes on this plan point at courses that are no longer in the catalogue, so they are not drawn. The boxes are kept.');
+    host.appendChild(span);
+    var drop = document.createElement('button');
+    drop.type = 'button';
+    drop.className = 'hyt-status-action';
+    drop.textContent = undrawn.length === 1 ? 'Remove it' : 'Remove them';
+    drop.addEventListener('click', function () {
+      var gone = undrawn.slice();
+      pushUndo();
+      state.ids = state.ids.filter(function (id) { return gone.indexOf(id) < 0; });
+      gone.forEach(function (id) { delete state.pos[id]; });
+      save();
+      render();
+      announce((gone.length === 1 ? 'Box removed from the plan.' : gone.length + ' boxes removed from the plan.'));
+    });
+    host.appendChild(drop);
+  }
+
   function colorFor(track, isCurrent) {
     if (isCurrent) return CURRENT_COLOR;
     var h = 0;
@@ -1524,7 +1565,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncLayoutButtons();
     renderRail();
     var list = items();
-    if (list.length !== state.ids.length) state.ids = list.map(function (c) { return c.id; });
+    syncUndrawn(undrawnIds());
     if (state.layout !== 'canvas') { renderFlow(host, list); syncControls(); return; }
     host.style.minHeight = '';
     if (!list.length) {
