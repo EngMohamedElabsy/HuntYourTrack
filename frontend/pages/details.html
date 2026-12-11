@@ -528,23 +528,19 @@
                     ${(() => {
                         /* A heading must never promise something the section does not carry, and it is
                            built from what is in it: skills when the row has skills, the track when the
-                           row has a track, related searches when a search applies. The track chip is a
-                           real track and links to the catalogue filtered by it; the searches are named
-                           as searches, carry no arrow, and are never offered as the course's tracks.
-                           Rows with neither (and there are thousands) get no section at all rather
-                           than two chips that say nothing. See frontend/js/track-chips.js. */
+                           row has a track. The track chip is a real track and links to the catalogue
+                           filtered by it. Rows with neither (and there are thousands) get no section at
+                           all rather than chips that say nothing.
+                           The related-searches block that used to sit here is gone, not renamed: it was
+                           three canned chip sets picked by a keyword in the title, so on 926 rows it
+                           said which template the row matched. See frontend/js/track-chips.js. */
                         const pills = (Array.isArray(item.skills) ? item.skills.filter(Boolean) : []);
                         const chips = (window.HYT_TRACK_CHIPS && !isJob) ? window.HYT_TRACK_CHIPS : null;
                         const track = chips ? chips.trackOf(item) : null;
-                        /* a search that repeats the track chip's own label adds nothing: the chip above it
-                           already opens that track */
-                        const searches = (chips ? chips.relatedSearches(item) : [])
-                            .filter((s) => !track || s.label.toLowerCase() !== track.label.toLowerCase());
-                        if (!pills.length && !track && !searches.length) return '';
+                        if (!pills.length && !track) return '';
                         const parts = [];
                         if (pills.length) parts.push(isJob ? 'Skills This Role Asks For' : 'Skills You Will Gain');
                         if (track) parts.push('Track');
-                        if (searches.length) parts.push('Related Searches');
                         const heading = parts.join(' &amp; ');
                         // the heading already names the groups unless the skills line pushed it out
                         const subLabel = (text) => pills.length
@@ -559,19 +555,10 @@
                             <a href="${track.href}" class="opp-filter-chip" style="text-decoration:none;" aria-label="See every course on the ${track.label} track">${track.label}</a>
                         </div>`
                             : '';
-                        const searchBlock = searches.length
-                            ? `<div id="related-searches" style="${pills.length || track ? 'border-top: 1px solid var(--color-border); padding-top: 0.9rem; margin-top: 0.9rem;' : ''}">
-                            ${subLabel('Related searches')}
-                            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
-                                ${searches.map(p => `<a href="${p.href}" class="opp-filter-chip" style="text-decoration:none;">${p.label}</a>`).join('')}
-                            </div>
-                        </div>`
-                            : '';
                         return `<section class="details-section-card ms-fade-up">
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${heading}</h2>
                         ${skillRow}
                         ${trackBlock}
-                        ${searchBlock}
                     </section>`;
                     })()}
                 </div>
