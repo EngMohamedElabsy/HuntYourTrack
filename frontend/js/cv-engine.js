@@ -79,6 +79,29 @@ const ROLE_NOUNS = new Map([
   ['operations', 'a function; "business operations" stays as the named capability'],
   ['operation', 'the catalogue writes the singular too'],
 ]);
+/* Capabilities, not subjects. A course can be about Kubernetes, because there is only one
+ * thing that word means; a course cannot be about "Scripting", because there are as many
+ * scriptings as there are things to script, and the catalogue's only course naming it
+ * teaches Unreal Engine Blueprints. A gap that says "no course teaches this specifically"
+ * is a finding a student can act on; a gap filled with one vendor's version of a general
+ * capability sends them to spend two hours on the wrong thing.
+ *
+ * So a course is offered only when the skill names a product or a named practice AND the
+ * course's own title names it. These are the words that are never offered a course, with
+ * the reason each is here rather than in the catalogue. */
+const GENERIC_CAPABILITIES = new Map([
+  ['scripting', 'bash, PowerShell, Lua and Blueprint are all scripting; a course in one is not a course in the other'],
+  ['automation', 'automation of what, with which tool; the tools are the skill'],
+  ['analytics', 'a practice, not a subject: business analytics, web analytics and log analytics share a word'],
+  ['commissioning', 'a construction stage, taught inside a discipline rather than on its own'],
+  ['evaluations', 'every discipline evaluates something; the something is the skill'],
+  ['incident response', 'a process; the tools it uses (SIEM, Splunk) are the skills'],
+  ['networking', 'a field with a dozen specialisms inside it'],
+  ['debugging', 'a habit every developer has, not a subject with a course'],
+  ['dashboards', 'a format; the tool that draws them (Tableau, Power BI) is the skill'],
+  ['data pipelines', 'a pattern; the tools that run them (Airflow, dbt, Kafka) are the skills'],
+]);
+
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */
@@ -433,7 +456,13 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
       courseTitleNamesSkill: course ? titleNamesSkill(course.title, canon) : false,
       note: found.basis === 'description'
         ? 'No course lists this skill in its skill list; this one names it in its own description.'
-        : (found.basis === 'skill' ? null : 'No course in the catalogue lists this skill or describes it.'),
+        : (found.basis === 'skill'
+          ? null
+          : (found.refused === 'generic'
+            ? 'No course in the catalog teaches this specifically: ' + found.why + '.'
+            : (found.refused === 'title'
+              ? 'No course in the catalog is about this: the closest mentions it, but ' + found.why + '.'
+              : 'No course in the catalogue lists this skill or describes it.'))),
     };
   });
 }
@@ -523,6 +552,25 @@ function buildCourseIndex(courses) {
  *
  * The lookup is memoised per skill, so a page that asks about the same gap twice pays once.
  */
+/* Why a course that names a skill is still not the answer to the gap, or null when it is.
+ * Two refusals, both returned as a result with no course so the gap says so in words:
+ *   generic - the skill is a capability, and the course teaches one version of it
+ *   title   - the course only mentions the skill; its own title is about something else
+ * The title test is what turns "a course whose description contains the word" into "a
+ * course that is about the thing", and it is the half that would have caught a .NET
+ * deployment course being offered to close a GitHub Actions gap. */
+function refusal(course, skillKey, canon) {
+  const generic = GENERIC_CAPABILITIES.get(skillKey) || GENERIC_CAPABILITIES.get(canon);
+  if (generic) {
+    return { course: null, basis: null, refused: 'generic', why: generic };
+  }
+  const named = titleNamesSkill(course.title, canon) || titleNamesSkill(course.title, skillKey);
+  if (!named) {
+    return { course: null, basis: null, refused: 'title', why: `its title is "${String(course.title || '').trim()}"` };
+  }
+  return null;
+}
+
 function createCourseFinder(courses) {
   const bySkill = buildCourseIndex(courses);
   const withDescription = courses.filter((c) => String(c.description || '').length > 40);
@@ -551,6 +599,8 @@ function createCourseFinder(courses) {
     for (const lookup of lookups) {
       const hit = bySkill.get(lookup);
       if (hit && hit.length) {
+        const refused = refusal(hit[0], skillKey, canon);
+        if (refused) { cache.set(skillKey, refused); return refused; }
         const result = { course: hit[0], basis: 'skill' };
         cache.set(skillKey, result);
         return result;
@@ -578,6 +628,8 @@ function createCourseFinder(courses) {
           if (byTitle !== 0) return byTitle;
           return b.mentions - a.mentions;
         });
+        const refused = refusal(hits[0].course, skillKey, canon);
+        if (refused) { cache.set(skillKey, refused); return refused; }
         const result = {
           course: hits[0].course,
           basis: 'description',

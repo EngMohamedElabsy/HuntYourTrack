@@ -437,6 +437,9 @@
         gapBody.innerHTML = '<tr><td colspan="4"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>';
       }
       gaps.forEach(function (gap) {
+        var shownAskers = matches.filter(function (m) {
+          return (m.missingSkills || []).indexOf(gap.skill) >= 0;
+        }).length;
         var tr = document.createElement('tr');
         var course = gap.course;
         var basis = '';
@@ -454,7 +457,7 @@
           ? '<a href="' + esc(course.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(course.title) + '</a>'
             + '<span class="cvm-gap-provider">' + esc([course.provider, course.platform].filter(Boolean).join(' · ')) + '</span>'
             + basis
-          : '<span class="cvm-gap-none">No course in the catalog names this skill, in its skill list or its description.</span>';
+          : '<span class="cvm-gap-none">' + esc(gap.note || 'No course in the catalog teaches this specifically.') + '</span>';
         var idCell = course
           ? '<code>' + esc(course.id) + '</code>' + (course.rowId !== undefined && course.rowId !== null ? ' · courses.id <code>' + esc(course.rowId) + '</code>' : '')
           : '—';
@@ -464,7 +467,14 @@
            * not a share of the ten on this page - 29 postings asked for Frontend while ten
            * were shown - so the cell says the number and what it counts rather than printing
            * "29 of the 10", which was the page stating something false about its own run. */
-          + '<td class="cvm-count">' + esc(gap.wantedByPostings) + ' posting' + (Number(gap.wantedByPostings) === 1 ? '' : 's') + ' near the top</td>'
+          /* Which postings ask for it, exactly: how many in the near set, and how many of
+           * those are among the ten on this page. "29 postings near the top" was true and
+           * left a reader wondering where a gap came from when none of the ten named it. */
+          + '<td class="cvm-count">' + esc(gap.wantedByPostings) + ' posting' + (Number(gap.wantedByPostings) === 1 ? '' : 's')
+          + (shownAskers > 0
+            ? ', ' + shownAskers + ' in the ten shown'
+            : ', none in the ten shown')
+          + '</td>'
           + '<td class="cvm-gap-course">' + courseCell + '</td>'
           + '<td class="cvm-gap-ids">' + idCell + '</td>';
         gapBody.appendChild(tr);
@@ -473,11 +483,15 @@
 
     var gapNote = $('cvm-gap-note');
     if (gapNote) {
+      /* With no gaps there is nothing to explain: "0 of 0 gaps have a course" above the
+       * sentence that already says there is no gap was the page stating a fact about
+       * nothing. */
       var withCourse = gaps.filter(function (g) { return g.course; }).length;
-      gapNote.textContent = withCourse + ' of ' + gaps.length + ' gaps have a course. '
-        + 'A course is offered only when its own record names the skill, either in the skills it lists or in its own description, '
-        + 'and the line under the course says which. ' + num(cat.coursesWithSkills || 0) + ' of the '
-        + num(cat.courses || 0) + ' course rows carry a skill list at all, so most offers rest on the description.';
+      gapNote.hidden = !gaps.length;
+      gapNote.textContent = !gaps.length ? '' : withCourse + ' of ' + gaps.length + ' gaps have a course. '
+        + 'A course is offered only when its own record names the skill and its title is about it - a product or a named practice, '
+        + 'not a general capability - and the line under the course says what the offer rests on. ' + num(cat.coursesWithSkills || 0)
+        + ' of the ' + num(cat.courses || 0) + ' course rows carry a skill list at all, so most offers rest on the description.';
     }
   }
 
