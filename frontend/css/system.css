@@ -1487,3 +1487,24 @@ html[lang="en"] .hyt-chart-src, html[lang="en"] .hyt-appear-caption {
 html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   line-height: var(--reading-leading, 1.6);
 }
+
+/* ── The pin's two states, defined once ──────────────────────────────────────
+   Two surfaces carry a pin: the dock sheet's row on a phone, and the account menu's row in the
+   bar. They had drifted into two different pinned treatments - a tinted ring in the bar, a solid
+   disc in the sheet - so one state looked like two different things. Both read this block now;
+   each stylesheet keeps only its own geometry, size and radius.
+
+   Pinned wears the destructive colour as a ring, a tint and a glyph: unmistakably red and
+   unmistakably on, without turning a list of pinned rows into a list of errors. Unpinned is
+   quiet - the muted ink on nothing - so only the pinned ones call attention. */
+.hyt-dock-pin,
+.hyt-menu-pin {
+  color: var(--color-muted-foreground, var(--neutral-500));
+  background: transparent;
+}
+.hyt-dock-pin[aria-pressed="true"],
+.hyt-menu-pin[aria-pressed="true"] {
+  color: var(--danger-600);
+  border-color: var(--danger-600);
+  background: color-mix(in srgb, var(--danger-600) 12%, transparent);
+}
