@@ -238,6 +238,29 @@
 
         </header>
 
+        <!-- What fits you, signed out. The one surface that filters courses, internships and jobs
+             together lives on the dashboard, so a visitor who never signs in never learns the
+             product can do it. This says what the feature is, what it needs before it can show
+             anything, and opens the sign-in card; it is hidden the moment a session exists. -->
+        <section class="section-wrapper" id="what-fits-you" aria-labelledby="what-fits-you-title">
+            <div class="section-head">
+                <span class="section-badge">For you</span>
+                <h2 class="section-title" id="what-fits-you-title">What fits you</h2>
+                <p class="section-subtitle">One place for courses, internships and jobs, filtered to one profile: the role you are aiming at, the skills you already have, and where you are. Every result carries a fit score, and the list sorts best fit first.</p>
+            </div>
+            <ul class="wfy-kinds" aria-label="The three kinds of result it holds">
+                <li>Courses</li>
+                <li>Internships</li>
+                <li>Jobs</li>
+            </ul>
+            <p class="wfy-need">It needs a target role, a few skills, or a CV before it can show you anything. All of it stays in this browser, and nothing is uploaded.</p>
+            <div class="wfy-actions">
+                <a class="btn btn-primary" href="pages/auth.html">Sign in to see what fits you &rarr;</a>
+                <a class="btn btn-secondary" href="pages/courses.html">Browse the catalog first</a>
+            </div>
+        </section>
+
+
         
 
         <section class="hyt-provider-strip" aria-label="Providers in the catalog">
@@ -2138,6 +2161,22 @@
             <span>Providers</span>
         </a>
     </nav>
+    <script>
+      /* The signed-out view of What fits you is for visitors only: a session means the real
+         section is on the dashboard, so this copy steps aside rather than repeating it. Reads the
+         same session keys the header does, and never writes anything. */
+      (function () {
+        try {
+          var keys = ['hyt_token', 'hyt_session_user', 'hyt_mock_user'];
+          for (var i = 0; i < keys.length; i++) {
+            if (localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i])) {
+              document.body.classList.add('hyt-has-session');
+              return;
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script src="js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
