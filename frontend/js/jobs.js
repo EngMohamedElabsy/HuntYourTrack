@@ -629,6 +629,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        between */
     els.index.hidden = SECTIONS.length < 2;
     els.count.textContent = countLine();
+    keepAnswerVisible();
+  }
+
+  /* The count line is the answer to whatever just changed the list - the first paint, a filter, a
+     query - and on a phone the dock is fixed over the bottom of the viewport. One call here covers
+     every path, and the frame is because the line has just been given its text and its height is
+     what decides whether the dock covers it. */
+  function keepAnswerVisible() {
+    if (!els || !els.count) return;
+    if (!window.HYT_DOCK || typeof window.HYT_DOCK.keepClear !== 'function') return;
+    var line = els.count;
+    requestAnimationFrame(function () { window.HYT_DOCK.keepClear(line); });
   }
 
   /* re-render one section in place, so the reader keeps their place in the page and the
@@ -644,6 +656,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (again) { again.focus({ preventScroll: true }); }
     else if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
     els.count.textContent = countLine();
+    keepAnswerVisible();
   }
 
   /* Approved partner posts live in the posting store that the employer workspace writes
@@ -758,14 +771,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
-      /* the count line is the answer to what was just typed or picked, and on a phone the dock sits
-         over the bottom of the viewport: bring the line clear of it after the list repaints */
-      var keepAnswerVisible = function () {
-        if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') window.HYT_DOCK.keepClear(els.count);
-      };
       [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
-        el.addEventListener('input', function () { shownCount = {}; render(); keepAnswerVisible(); });
-        el.addEventListener('change', function () { shownCount = {}; render(); keepAnswerVisible(); });
+        el.addEventListener('input', function () { shownCount = {}; render(); });
+        el.addEventListener('change', function () { shownCount = {}; render(); });
       });
       /* the axis and the order are a different view of the same postings, so they redraw the
          sections from the top instead of leaving a half-expanded section behind */
