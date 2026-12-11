@@ -361,6 +361,7 @@ const startedAt = Date.now();
 // ---------------------------------------------------------------- saved roadmap
 // One roadmap per account per track, in the same state file as follows and saves.
 // Same paths and same shapes as backend/routes/roadmap.api.routes.js in full mode.
+const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const ROADMAP_MAX_TRACK = 120;
 const ROADMAP_MAX_BYTES = 64 * 1024;
 
@@ -404,6 +405,9 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
     throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
   }
+  /* before the size check, which stringifies: see backend/lib/json-depth.js */
+  const depth = depthOf(roadmap);
+  if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
   if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
     throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
   }
