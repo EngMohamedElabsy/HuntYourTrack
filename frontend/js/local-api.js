@@ -997,10 +997,10 @@
           .then(function (res) { return res.ok ? res.json() : null; })
           .catch(function () { return null; })
           .then(function (counts) {
-            /* dataGenerated is the postings' own date - the pipeline labels it "jobs
+            /* jobsGenerated is the postings' own date - the pipeline labels it "jobs
              * dated" - and the sentence below is about the postings, so this is the field
              * that measures what the sentence claims. */
-            var stamp = counts && (counts.dataGenerated || null);
+            var stamp = counts && (counts.jobsGenerated || null);
             if (stamp) {
               try {
                 cvReadyState.stamp = new Date(stamp + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });

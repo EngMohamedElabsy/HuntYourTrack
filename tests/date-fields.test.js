@@ -66,8 +66,15 @@ test('no page reads a date field its subject does not own', () => {
     },
     {
       pattern: /\.jobsGenerated/,
-      allowed: ['backend/lib/data-pipeline.js', 'frontend/index.html'],
-      why: "the jobs date belongs to the jobs feed: the admin pipeline prints it as 'jobs dated', and the home sources line attaches it to the job boards. No catalogue figure may carry it.",
+      // every entry here is a place where the label is known to be true, and the reason is written
+      // down so a reader can check whether it still holds. These are not exemptions.
+      allowed: [
+        'backend/lib/data-pipeline.js',   // prints it as "jobs dated", which is what it is
+        'frontend/index.html',            // the home sources line attaches it to the job boards
+        'frontend/js/cv-match.js',        // prints "the postings are dated ..." beside a sentence about postings
+        'frontend/js/local-api.js',       // the CV ready-state sentence is about the postings
+      ],
+      why: "the jobs date belongs to the jobs feed: the admin pipeline prints it as 'jobs dated', the home sources line attaches it to the job boards, and the CV surfaces date the postings they describe. No catalogue figure may carry it.",
     },
     {
       pattern: /\.meta\.generated/,
@@ -130,6 +137,24 @@ test('the catalogue date is the date the catalogue was written, not the date it 
   const builder = read('backend/lib/dataset-files.js');
   assert.match(builder, /catalogueWriteDate\(\)/, 'the export dates the catalogue from its producer');
   assert.match(builder, /ingestion-run-report\.json/, "the producer's own report is where the date is read from");
+});
+
+test('a file allowed to read the jobs date says whose date it is', () => {
+  // The allow-list is a list of places where the label is known to be true. That claim is checked
+  // rather than trusted: within the text around each read, the file has to name the postings or the
+  // job boards, because that is the only way the date it prints is the date of the thing beside it.
+  const allowed = ['backend/lib/data-pipeline.js', 'frontend/index.html', 'frontend/js/cv-match.js', 'frontend/js/local-api.js'];
+  const silent = [];
+  for (const file of allowed) {
+    const text = read(file);
+    const at = text.search(/\.jobsGenerated/);
+    if (at === -1) { silent.push(`${file} no longer reads the jobs date; drop it from the allow-list`); continue; }
+    const around = text.slice(Math.max(0, at - 500), at + 900);
+    if (!/postings|job boards|jobs dated/i.test(around)) {
+      silent.push(`${file} reads the jobs date without naming the postings near it`);
+    }
+  }
+  assert.deepStrictEqual(silent, [], silent.join('\n'));
 });
 
 test('a date on a page names the set it dates', () => {
