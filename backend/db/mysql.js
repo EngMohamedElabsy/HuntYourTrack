@@ -34,19 +34,60 @@ async function one(sql, params = []) {
   return rows.length ? rows[0] : null;
 }
 
-async function transaction(fn) {
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-    const result = await fn(conn);
-    await conn.commit();
-    return result;
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
+/* A deadlock is the database telling the CLIENT to try again.
+ *
+ * MySQL picks one of two transactions as the victim, rolls it back, and expects it to be re-run.
+ * Nothing here did, so the transaction simply failed: eight simultaneous messages produced five
+ * HTTP 500s with "Deadlock found when trying to get lock; try restarting transaction" (errno 1213),
+ * and two people replying at the same moment ended with one of them reading "Internal server error"
+ * and their message gone from their side. A deadlock is transient by design; a 500 is not.
+ *
+ * 1213 ER_LOCK_DEADLOCK and 1205 ER_LOCK_WAIT_TIMEOUT are both transient and both retried here.
+ * Everything else is thrown untouched, immediately.
+ *
+ * The retry belongs in this function rather than at each call site: every transaction gets it,
+ * including the ones written after this comment, and no caller has to know the database can do this.
+ *
+ * Why re-running is safe: the failed attempt is fully rolled back BEFORE the loop decides to try
+ * again, so the second attempt starts from the state the database restored, never from half of the
+ * first. Each attempt takes its own pooled connection and releases it before the backoff, so a
+ * retry does not hold a connection while it waits. The body must therefore be safe to run twice,
+ * which these are: they read and write inside one transaction and leave nothing behind on rollback.
+ *
+ * The backoff is short and jittered, because the two transactions that deadlocked each other would
+ * otherwise wake at the same instant and do it again. */
+const RETRYABLE_DB_ERRORS = new Set([1213, 1205]);
+const RETRY_ATTEMPTS = 3;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isRetryableDbError(err) {
+  return !!err && RETRYABLE_DB_ERRORS.has(Number(err.errno));
+}
+
+async function transaction(fn, options = {}) {
+  const attempts = Number.isFinite(options.attempts) ? Number(options.attempts) : RETRY_ATTEMPTS;
+  const getConnection = options.getConnection || (() => pool.getConnection());
+  let lastError = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const conn = await getConnection();
+    let result;
+    let failure = null;
+    try {
+      await conn.beginTransaction();
+      result = await fn(conn);
+      await conn.commit();
+    } catch (err) {
+      failure = err;
+      try { await conn.rollback(); } catch (rollbackErr) { /* released either way; the first error is the one that matters */ }
+    } finally {
+      conn.release();
+    }
+    if (!failure) return result;
+    lastError = failure;
+    if (!isRetryableDbError(failure) || attempt === attempts) throw failure;
+    await sleep(10 * attempt + Math.floor(Math.random() * 20));
   }
+  throw lastError;
 }
 
 async function health() {
@@ -65,4 +106,4 @@ async function health() {
   };
 }
 
-module.exports = { pool, query, queryAll, one, transaction, health, mysql };
+module.exports = { pool, query, queryAll, one, transaction, health, mysql, isRetryableDbError };
