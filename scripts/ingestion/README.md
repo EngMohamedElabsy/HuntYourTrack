@@ -116,6 +116,23 @@ feed. What they publish beside the text is a category (Ashby `department`/`team`
 `job_category`/`job_family`, Lever `categories.team`), and a category is not a skill the role wants.
 The one board that publishes tags is Recruitee, in `tags`.
 
+### Salary, and what is not one
+
+A figure in a posting is not pay by being a figure. The same blurb carries the company's funding
+round, its revenue, how many clients it has and how much it has under management, and taking the
+first currency figure in the text made all of them salaries: a Series B amount shipped as `$67.5`
+and a Fortune 500 firm's revenue shipped as `$16.1`, printed under "Salary" on the card, the
+details page and the comparison table. `salaryFromText` now takes a figure only when the figure
+carries a pay period or a salary word sits within 140 characters of it, and never when a magnitude
+suffix (`M`, `B`, `K`, `million`, `billion`) sits against it.
+
+The rows already shipped were cleaned by that rule on 2026-12-11: 169 of the 747 postings that
+stated a figure had it cleared, in `frontend/data/jobs-live.json` and in the registry copy, and
+`meta.with_salary_stated` was recomputed with `scripts/ci/recompute-jobs-meta.js`, so the block now
+says 578. `docs/DATA_RUN_REPORT.md` still prints 747 in its jobs field table, because that page is
+written by `npm run report` and no harvest has run since. The next run corrects it; nothing else
+should, since the page's own note says it is not written by hand.
+
 ### Run it
 
 ```bash
