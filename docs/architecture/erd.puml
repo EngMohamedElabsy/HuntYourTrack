@@ -422,6 +422,7 @@ package "Opportunities" {
       decided_at : datetime
       created_at : datetime
       updated_at : datetime
+      resubmitted_at : datetime
   }
   entity "opportunity_applications" as opportunity_applications {
       id : varchar(64)

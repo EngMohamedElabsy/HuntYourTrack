@@ -93,6 +93,10 @@ function toApi(row) {
       by: row.decided_by ? String(row.decided_by) : null,
     },
     submittedAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    /* set only when an employer's edit put this posting back in the queue: the admin reading it is
+       looking at something that changed since it was approved, which is a different row from one
+       nobody has seen yet */
+    resubmittedAt: row.resubmitted_at ? new Date(row.resubmitted_at).toISOString() : null,
     employerId: row.employer_user_id,
     source: 'employer',
   };
