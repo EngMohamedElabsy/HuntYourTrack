@@ -597,9 +597,9 @@
                             ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
                             : '';
                     })()}
-                    ${(isJob ? String(item.salary || '').trim() : true) ? `<p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
+                    <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
                         ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
-                    </p>` : ''}
+                    </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
                         Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}, and the link was checked${(item.verification && item.verification.checkedAt) ? ' on ' + item.verification.checkedAt : ''}.
                     </p>` : ''}

@@ -319,8 +319,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var facts = [
       ['Type', typeText(j.employment_type)],
       ['Workplace', workplaceOf(j)],
-      /* no posting in the live feed states a salary (0 of 512, and 0 of the hand-added rows),
-         so the row is left out rather than printed as "Not stated" on every card in the feed */
+      /* the back carries what every posting has. Salary sits on the front, where it is printed
+         only when the record states one: most postings state none, and a card that said "Not
+         stated" on every flip would be noise, not honesty */
       ['Posted', j.posted_date ? postedOf(j) : 'Not stated'],
       ['Location', j.location || 'Not stated'],
       ['Country', countryOf(j)]
