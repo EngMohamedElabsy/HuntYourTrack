@@ -2539,6 +2539,8 @@ html[data-transparency="solid"] {
     --glass-strong: var(--color-card-solid);
 }
 html[data-transparency="solid"] .hyt-panel-card,
+html[data-transparency="solid"] .hyt-unified-card,
+html[data-transparency="solid"] .cc-card,
 html[data-transparency="solid"] .hyt-notif-dropdown,
 html[data-transparency="solid"] .hyt-account-menu,
 html[data-transparency="solid"] .hyt-ws-topbar,
@@ -2570,7 +2572,11 @@ html[data-shimmer="off"] .skeleton-line {
 /* Content width. The workspace column is capped at 1440px; Contained takes 80px off that cap,
    which is the widest the column can go before the admin role cards' captions reflow from two
    lines to three. Measured at 1440 and 390: below 1360 the captions wrap, at 390 nothing moves. */
-html[data-width="contained"] .hyt-workspace-main { max-width: 1360px; }
+html[data-width="contained"] .hyt-workspace-main,
+html[data-width="contained"] main.explore-shell {
+    max-width: 1360px;
+    margin-inline: auto;
+}
 
 /* The toasts are bottom-right today, so Top right is the change. */
 html[data-toast="top"] .toast-container {
@@ -2681,9 +2687,22 @@ html[data-shadow="flat"] {
     --shadow-xl: none;
     --shadow-lg: none;
 }
+/* Flat is the whole page sitting down, not one card: the public pages draw their depth on the
+   buttons (48), the two faces of every card (24 each), the logo boxes, the menus and the topbar,
+   and none of those carry .hyt-panel-card. Focus rings are left alone on purpose - they are not
+   depth, and taking them off would cost a keyboard user the only mark of where they are. */
 html[data-shadow="flat"] .toast,
 html[data-shadow="flat"] .modal,
-html[data-shadow="flat"] .hyt-panel-card {
+html[data-shadow="flat"] .hyt-panel-card,
+html[data-shadow="flat"] .hyt-unified-card,
+html[data-shadow="flat"] .cc-card,
+html[data-shadow="flat"] .hyt-3d-face,
+html[data-shadow="flat"] .btn,
+html[data-shadow="flat"] .hyt-menu-panel,
+html[data-shadow="flat"] .hyt-search-dropdown,
+html[data-shadow="flat"] .landing-nav,
+html[data-shadow="flat"] .hyt-logo-box,
+html[data-shadow="flat"] .hyt-gold-emblem {
     box-shadow: none !important;
 }
 

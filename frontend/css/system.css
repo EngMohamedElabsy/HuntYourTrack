@@ -821,3 +821,62 @@ html[data-theme="dark"]:root:root {
 html[data-role="admin"]:root:root { --role-accent: var(--chart-1); --role-accent-soft: var(--chart-soft-1); }
 html[data-role="student"]:root:root { --role-accent: var(--chart-2); --role-accent-soft: var(--chart-soft-2); }
 html[data-role="employer"]:root:root { --role-accent: var(--chart-3); --role-accent-soft: var(--chart-soft-3); }
+
+/* ── Appearance: the shape rows, on every page ───────────────────────────────
+   These three blocks used to live in css/workspace-dock.css, which only the workspace shell
+   loads: index.html and pages/student.html carry it, and courses, jobs, providers, internships
+   and details do not. So Corners, Card edge and Line height changed nothing on any page a
+   visitor opens, and the settings panel sits on a workspace page, which is why the effect was
+   real there and invisible everywhere else. They are here, in the sheet every page loads.
+   Each block is driven by one attribute js/shared-shell.js writes on <html>. The token block
+   uses :root:root for the reason the typeface and palette blocks do: system.css owns the shape
+   tokens at that specificity, and a bare attribute selector never beats it. */
+
+/* Corners. One shape ramp, so a card, a button and a field round together. */
+html[data-radius="sharp"]:root:root {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
+  /* The pills go with the rest: a sharp page with pill buttons is not a corner preference,
+     it is one card that ignored it. */
+  --radius-pill: 6px;
+  --hyt-pill-follow: 1;
+  --hyt-tile-radius: var(--radius-xl);
+  --hyt-panel-radius: var(--radius-xl);
+}
+
+/* Card edge. Every card already has a hairline; Strong doubles it, None takes it off. The
+   classes are the ones the workspace renders, not a card shape invented here. */
+html[data-card-edge="strong"] .hyt-panel-card,
+html[data-card-edge="strong"] .hyt-unified-card,
+html[data-card-edge="strong"] .cc-card,
+html[data-card-edge="strong"] .course-card,
+html[data-card-edge="strong"] .hyt-3d-card,
+html[data-card-edge="strong"] .hyt-kpi-card {
+  /* A width without a style draws nothing: the public cards compute border-style: none, so
+     Strong used to change the colour of an edge that was never painted. */
+  border-style: solid !important;
+  border-width: 2px !important;
+  border-color: color-mix(in srgb, var(--color-foreground) 30%, transparent) !important;
+}
+html[data-card-edge="none"] .hyt-panel-card,
+html[data-card-edge="none"] .hyt-unified-card,
+html[data-card-edge="none"] .cc-card,
+html[data-card-edge="none"] .course-card,
+html[data-card-edge="none"] .hyt-3d-card,
+html[data-card-edge="none"] .hyt-kpi-card {
+  border-style: solid !important;
+  border-width: 1px !important;
+  border-color: transparent !important;
+}
+
+/* Line height. Body copy only: headings keep the leading their own rules set. */
+html[data-line-height="airy"] p,
+html[data-line-height="airy"] li,
+html[data-line-height="airy"] .hyt-appear-caption,
+html[data-line-height="airy"] .text-muted {
+  line-height: 1.85 !important;
+}

@@ -3086,44 +3086,6 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
    token blocks use `:root:root` for the reason the typeface and palette blocks do: system.css
    owns the shape tokens at that specificity, and a bare attribute selector never beats it. */
 
-/* Corners. One shape ramp, so a card, a button and a field round together. */
-html[data-radius="sharp"]:root:root {
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-3xl: 10px;
-  /* The pills go with the rest: a sharp page with pill buttons is not a corner preference,
-     it is one card that ignored it. */
-  --radius-pill: 6px;
-  --hyt-pill-follow: 1;
-  --hyt-tile-radius: var(--radius-xl);
-  --hyt-panel-radius: var(--radius-xl);
-}
-
-/* Card edge. Every card already has a hairline; Strong doubles it, None takes it off. The
-   classes are the ones the workspace renders, not a card shape invented here. */
-html[data-card-edge="strong"] .hyt-panel-card,
-html[data-card-edge="strong"] .hyt-3d-card,
-html[data-card-edge="strong"] .hyt-kpi-card {
-  border-width: 2px !important;
-  border-color: color-mix(in srgb, var(--color-foreground) 30%, transparent) !important;
-}
-html[data-card-edge="none"] .hyt-panel-card,
-html[data-card-edge="none"] .hyt-3d-card,
-html[data-card-edge="none"] .hyt-kpi-card {
-  border-color: transparent !important;
-}
-
-/* Line height. Body copy only: headings keep the leading their own rules set. */
-html[data-line-height="airy"] .hyt-ws-body p,
-html[data-line-height="airy"] .hyt-ws-body li,
-html[data-line-height="airy"] .hyt-ws-body .hyt-appear-caption,
-html[data-line-height="airy"] .hyt-ws-body .text-muted {
-  line-height: 1.85 !important;
-}
-
 /* Heading size and heading ink. Both write the headings that are already on the page. */
 html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h1,
 html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h2,
