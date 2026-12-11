@@ -15,11 +15,11 @@
 A catalog of real courses, internships and job postings for students in Egypt and the wider region.
 
 **Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>. It is `frontend/` served by GitHub
-Pages with no API behind it, so what you do stays in the browser you did it in. Signing in, saving,
-applying and building a roadmap all work on the demo, and everything you do there persists across a
-reload. Two things do not leave the browser: an application is recorded and shown to you but never sent
-to the employer, and a job posting needs a server. [Run it locally](#run-it) to use it rather than look
-at it. The other limits are in [What is not built yet](#what-is-not-built-yet).
+Pages with no API behind it. Signing in, saving, applying and building a roadmap work on the demo;
+accounts and saves live in this browser and persist across reloads on this device. Clearing this site's
+data or opening the site on another device removes them. An application is recorded and shown to you
+but never sent to the employer, and posting a job needs a server. [Run it locally](#run-it) to use it
+rather than look at it. The other limits are in [What is not built yet](#what-is-not-built-yet).
 
 ## The idea
 
@@ -40,7 +40,7 @@ course.
 
 | What | Count | Where the number comes from |
 | --- | --- | --- |
-| Courses in the catalogue, free and paid, across 31 track families | 10,066 | `frontend/data/counts.json` |
+| Courses in the catalogue, free and paid, across 31 track families | 10,066 collected into counts.json + 457 added by an administrator = 10,523 total on the site | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
 | Internships and opportunities | 332 | same |
@@ -146,7 +146,7 @@ Twenty units, each with one job.
 | 14 | Student workspace | saved courses, applications, the CV check, the roadmap | `frontend/pages/student.html`, `backend/cv/` |
 | 15 | Employer workspace | postings, applicants, the approval queue | `frontend/pages/employer.html`, `backend/routes/postings.api.routes.js` |
 | 16 | Admin console | accounts, catalog, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
-| 17 | The static site | 18 pages, 58 modules, 17 stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
+| 17 | The static site | 18 application pages, 58 application modules, 17 application stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
 | 18 | Tests | the Node suites and the Playwright specs | `tests/` |
 | 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
 | 20 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
@@ -337,21 +337,22 @@ same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, wh
 
 ## What is not built yet
 
-- **The hosted site has no API, so it cannot write.** The dashboards are read-only there and every action
-  that changes something needs a local run. That is the first thing this file says after the
-  introduction, so a judge does not discover it on the day.
+- **The hosted site runs without a server.** Accounts and saved data live in the browser and persist
+  across reloads on that device. Clearing this site's data or opening it on another device removes
+  them. Applications are recorded for you but are not sent to employers; posting a job needs a server.
 - **The nightly refresh is paused.** `daily-catalog-sync.yml` keeps its schedule commented out and runs
   only when someone starts it, because the run commits the same files the site reads. The catalog here
-  is the data of 10 December 2026.
+  is the data of 11 December 2026.
 - **The Kubernetes manifests in `k8s/` have not been applied to a cluster.** They describe the same stack
   as `docker compose`; `k8s/README.md` gives the apply order and says so.
-- **The 2,500 postings are capped per board.** 11,417 postings the boards offered are not in the
+- **The 2,500 postings are capped per board.** 11,433 postings the boards offered are not in the
   catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
 - **Coverage is uneven.** 1,156 of the 5,346 providers have courses mapped to them, and 4,190 do not.
 - **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
-- **The workspace top bar drops its search field below 1024 pixels wide.** It is there on a desktop and
-  not on a phone; `frontend/css/screens.css` removes it on purpose.
+- **The workspace top bar** (`.hyt-ws-search-form`) hides its search below 1024 pixels
+  (`frontend/css/screens.css:3151`). **The catalogue pages’ top bar** keeps its search down to 769 pixels,
+  then hides it at 768 (`.hyt-topbar-search-wrap` in `frontend/css/screens.css`).
 - **Nothing is scraped behind a login, and no source is read through a browser.** If a board starts
   requiring authentication, its postings stop arriving rather than being worked around.
 
