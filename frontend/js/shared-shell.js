@@ -97,9 +97,15 @@
             try { return String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { return ''; }
         })();
         const savedRole = sessionRoleForSaved || String(role || '').toLowerCase();
+        /* The bookmark goes to the saved list for a student and for a visitor with no session at
+           all, and to the catalogue only for a seat that has no saved section to open (employer,
+           admin, provider). It used to depend on the page as well as on the reader: the landing
+           page opened the catalogue while the same control one click inside opened the saved
+           list, so one bookmark meant two things. Which page draws it no longer decides. */
+        const savedIsSavedList = !savedRole || savedRole === 'student';
         const savedHref = publicMode
-            ? (savedRole === 'student' ? navPrefix + 'student.html#saved' : navPrefix + 'courses.html')
-            : (role === 'student' ? '#saved' : 'courses.html');
+            ? (savedIsSavedList ? navPrefix + 'student.html#saved' : navPrefix + 'courses.html')
+            : (savedIsSavedList ? '#saved' : 'courses.html');
         /* The workspace page for this role, so the dashboard and settings rows have somewhere to
            go from a page that does not carry those sections. */
         /* The page's own config knows the role on a workspace page; on a public page it does not, so
