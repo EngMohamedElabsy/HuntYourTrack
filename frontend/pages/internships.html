@@ -127,6 +127,16 @@
             </div>
         </header>
 
+        <!-- The page's own search, outside the fold. At phone width the topbar box is collapsed by
+             the layout and this rail folds, so without it the only search on 332 internships was a
+             control that was not on the screen. It reads and writes the same query the topbar box
+             drives - one filter state, two controls - so either box narrows the same list. -->
+        <div class="hyt-rm-bar" id="opp-search-bar">
+            <div class="hyt-rm-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="opp-q" type="search" placeholder="Search internships, companies, or tracks..." autocomplete="off" aria-label="Search internships, companies, or tracks">
+            </div>
+        </div>
 
         <button type="button" class="hyt-filters-toggle" id="opp-filters-toggle" aria-expanded="false" aria-controls="opp-filters" onclick="toggleOppFilters()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
@@ -422,9 +432,23 @@
             updateOppFilterCount();
         }
 
+        /* One query, two controls. The page's own box and the topbar box are the same filter state:
+           typing in either narrows the list and the other follows, so the page never holds two
+           different answers to the same question. */
+        function syncOppQuery(source) {
+            const pageInput = document.getElementById('opp-q');
+            const topbarInput = document.getElementById('hyt-topbar-search-input');
+            if (!source) return;
+            const other = source === pageInput ? topbarInput : pageInput;
+            if (other && other.value !== source.value) other.value = source.value;
+            applyOppFilters(1);
+        }
+
         function resetOppFilters() {
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             if (topbarInput) topbarInput.value = '';
+            const pageInput = document.getElementById('opp-q');
+            if (pageInput) pageInput.value = '';
             document.getElementById('opp-discipline').value = 'all';
             document.getElementById('opp-region').value = 'all';
             document.getElementById('opp-type').value = 'all';
@@ -450,8 +474,13 @@
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
                         dropdownId: 'hyt-topbar-search-dropdown',
-                        onInput: () => applyOppFilters(1)
+                        onInput: () => syncOppQuery(document.getElementById('hyt-topbar-search-input'))
                     });
+                }
+                const pageQ = document.getElementById('opp-q');
+                if (pageQ) {
+                    if (topbarInput && topbarInput.value) pageQ.value = topbarInput.value;
+                    pageQ.addEventListener('input', () => syncOppQuery(pageQ));
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     await window.hytOpportunities.syncFromBackend();
