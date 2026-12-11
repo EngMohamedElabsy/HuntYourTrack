@@ -45,8 +45,11 @@ test('a track chip is only ever the row\'s own track, and only when the row has 
   });
   assert.deepStrictEqual(wrong.slice(0, 5), [], 'a chip claimed a track the catalogue does not give');
   assert.strictEqual(withChip, specific, 'a row with a specific track must get exactly one chip');
-  // the number the fix was measured against
-  assert.strictEqual(withChip, 5883, 'the count of rows with a track chip changed');
+  /* No literal count here on purpose. This number moves whenever the catalogue merges rows, and a
+     count typed into an assertion goes stale exactly like a count typed into a page: the merge of
+     201 MIT term variants took it from 5883 to 5831 while the invariant above held throughout. The
+     size of the catalogue is counts.json's job; what this file owns is that every specific track
+     gets exactly one chip and every chip is the row's own track. */
 });
 
 test('"general" is a bucket, not a track', () => {
