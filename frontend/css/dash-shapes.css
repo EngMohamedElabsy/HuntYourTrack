@@ -78,6 +78,30 @@
 .hyt-chart-src b { font-weight: 700; color: var(--color-foreground); opacity: .8; }
 .hyt-chart-empty { margin: .4rem 0 0; font-size: .88rem; color: var(--color-muted-foreground); }
 
+/* R1: the card's answer, printed above its shape. The number is the largest thing in the card;
+   the line beside it says what the number counts, at the size of the card's small print. A card
+   that already prints its figure in the middle of a ring or a gauge passes none. */
+.hyt-vfigure {
+  margin: .6rem 0 .1rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .05rem .5rem;
+  min-width: 0;
+}
+.hyt-vfigure b {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+.hyt-vfigure span { font-size: .78rem; line-height: 1.32; color: var(--color-muted-foreground); min-width: 0; }
+@media (max-width: 480px) {
+  .hyt-vfigure b { font-size: 1.45rem; }
+}
+
 /* horizontal bars */
 .hyt-hbars { display: flex; flex-direction: column; gap: .62rem; }
 .hyt-hbar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) auto; align-items: center; gap: .7rem; font-size: .82rem; }
@@ -85,9 +109,12 @@
 .hyt-hbar-track { height: 12px; border-radius: var(--radius-pill); background: var(--color-muted); overflow: hidden; }
 .hyt-hbar-track > i {
   display: block; height: 100%; width: var(--w, 0%); border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--role-accent) 70%, var(--color-card)), var(--role-accent));
+  background: var(--viz-quiet-3);
   transform-origin: left center;
 }
+/* R2: the one row the card's figure names. Every other bar is the field in one tone, because a
+   second tone on a ranked list implies a grouping the list does not have. */
+.hyt-hbar.is-subject .hyt-hbar-track > i { background: var(--viz-accent); }
 .hyt-hbar b { font-variant-numeric: tabular-nums; font-weight: 700; }
 .hyt-hbar.is-muted .hyt-hbar-track > i { background: color-mix(in srgb, var(--color-muted-foreground) 55%, var(--color-card)); }
 
@@ -96,9 +123,10 @@
 .hyt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
 .hyt-col > i {
   display: block; width: 100%; height: var(--h, 0%); min-height: 0; border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-xs);
-  background: linear-gradient(180deg, var(--role-accent), color-mix(in srgb, var(--role-accent) 55%, var(--color-card)));
+  background: var(--viz-quiet-3);
   transform-origin: bottom center;
 }
+.hyt-col.is-subject > i { background: var(--viz-accent); }
 .hyt-col.is-zero > i { height: 3px; background: var(--color-border); }
 .hyt-cols-axis { display: flex; gap: 5px; margin-top: .35rem; font-size: .66rem; color: var(--color-muted-foreground); }
 .hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.15; hyphens: none; }
@@ -186,7 +214,7 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 /* vocabulary: heat row, waterfall, small multiples, bullet, dumbbell */
 .hyt-trend.is-spark svg { height: 56px; }
 .hyt-heat { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-.hyt-heat > i { height: 34px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--role-accent) var(--t), var(--color-muted)); }
+.hyt-heat > i { height: 34px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--viz-quiet-5) var(--t), var(--color-muted)); }
 .hyt-fall { display: flex; flex-direction: column; gap: .5rem; }
 .hyt-fall-row { display: grid; grid-template-columns: minmax(4rem, 7.5rem) 1fr auto; gap: .7rem; align-items: center; font-size: .82rem; }
 .hyt-fall-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -195,7 +223,7 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-fall-row.is-total { border-top: 1px solid var(--color-border); padding-top: .5rem; font-weight: 600; }
 .hyt-smalls { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; align-items: end; height: 110px; }
 .hyt-small { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: .3rem; font-size: .7rem; text-align: center; color: var(--color-muted-foreground); }
-.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: var(--hyt-squircle) var(--hyt-squircle) var(--radius-xl) var(--radius-xl); background: var(--role-accent); }
+.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: var(--hyt-squircle) var(--hyt-squircle) var(--radius-xl) var(--radius-xl); background: var(--viz-quiet-3); }
 .hyt-bullet { position: relative; height: 18px; border-radius: var(--radius-pill); background: var(--color-muted); }
 .hyt-bullet-fill { position: absolute; inset: 4px auto 4px 0; width: var(--w); border-radius: var(--radius-pill); background: var(--role-accent); }
 .hyt-bullet-mark { position: absolute; top: -3px; bottom: -3px; left: var(--x); width: 3px; border-radius: var(--radius-xs); background: var(--color-foreground, currentColor); }
@@ -204,7 +232,7 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-hg { display: grid; grid-template-columns: 2.6rem repeat(var(--cols), 1fr); gap: 3px; align-items: center; font-size: .66rem; color: var(--color-muted-foreground); }
 .hyt-hg em { font-style: normal; text-align: center; }
 .hyt-hg-y { font-variant-numeric: tabular-nums; }
-.hyt-hg > i { height: 13px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--role-accent) var(--t), var(--color-muted)); }
+.hyt-hg > i { height: 13px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--viz-quiet-5) var(--t), var(--color-muted)); }
 
 /* KPI numerals keep one width per digit, so a figure that changes does not shift the tile */
 .hyt-num-tile strong, .hyt-num-tile .hyt-num-value, .hyt-kpi-value, .hyt-ws-kpi-card b { font-variant-numeric: tabular-nums; }

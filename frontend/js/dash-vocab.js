@@ -81,7 +81,28 @@
     return { top: top, values: out };
   }
 
-  function hue(i) { return 'var(--v' + ((Math.abs(Number(i) || 0) % 6) + 1) + ')'; }
+  /* The colour a series takes when the caller names none. It used to cycle --v1..--v6, so the
+     same hue meant "other faculties" in one card and "with a country recorded" in the next.
+     Now it is the rule set in js/dash-viz.js: a composition takes the quiet ramp in the order it
+     is given (callers sort by size, so index is rank), and the subject of a card takes the
+     accent through V.subject() at the call site, where the reason for it is visible. */
+  function hue(i) {
+    var V = window.HYT_VIZ;
+    return V ? V.ramp(i) : 'var(--viz-quiet-3)';
+  }
+
+  /* R2/R3 at the call site: hand this the segments and the index of the one the card's figure
+     names, and it returns the same segments with .color filled in — accent on the subject, the
+     quiet ramp on the rest. opts.ramp false is a labelled comparison, which takes one tone. */
+  function subject(segs, opts) {
+    var V = window.HYT_VIZ;
+    return V ? V.subject(segs, opts) : segs;
+  }
+
+  function field() {
+    var V = window.HYT_VIZ;
+    return V ? V.field() : 'var(--viz-quiet-3)';
+  }
 
   function unitLine(unit) { return unit ? '<span class="hyt-vunit">' + esc(unit) + '</span>' : ''; }
 
@@ -104,6 +125,7 @@
       + '<div class="hyt-vhead"><h3>' + esc(o.title) + '</h3>'
       + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '')
       + '</div>'
+      + figure(o.figure)
       + (o.legend || '')
       + '<div class="hyt-vbody">' + o.body + '</div>'
       + (o.source ? '<p class="hyt-vsrc"><b>Plots</b> ' + esc(o.source) + '</p>' : '')
@@ -127,6 +149,16 @@
         + (hasValue ? '<b>' + num(it.value) + (o.share ? ' <em>' + share(it.value, total) + '%</em>' : '') + '</b>' : '<b aria-hidden="true"></b>')
         + '</li>';
     }).join('') + '</ul>';
+  }
+
+  /* R1. o.figure is { value, label }: the card's answer, and the line that says what it counts.
+     A figure with no label is not printed — an unexplained number is the thing this rule is for.
+     A card whose shape prints its own figure in the middle (donut, gauge, ring) passes none. */
+  function figure(f) {
+    if (!f || !f.label) return '';
+    var V = window.HYT_VIZ;
+    if (V) return V.figure(f.value, f.label);
+    return '<p class="hyt-vfigure"><b>' + esc(f.value) + '</b><span>' + esc(f.label) + '</span></p>';
   }
 
   function empty(text) { return '<p class="hyt-vempty">' + esc(text) + '</p>'; }
@@ -235,7 +267,12 @@
         var area = b.w * b.h;
         var showLabel = area >= 120 && b.h >= 9 && b.w >= 11;
         var showValue = area >= 260 && b.h >= 13 && b.w >= 13;
-        return '<div class="hyt-vtile' + (area < 260 ? ' is-tight' : '') + '" style="--x:' + b.x.toFixed(2) + '%;--y:' + b.y.toFixed(2) + '%;--w:' + b.w.toFixed(2) + '%;--h:' + b.h.toFixed(2) + '%;--c:' + hue(i) + '" title="' + esc((b.item.full || b.item.label) + ': ' + num(b.item.value) + ' ' + (o.unit || '')) + '">'
+        /* The ink follows the block's own weight: the accent takes the palette's ink for a
+           filled surface, the heaviest quiet step still carries white, and everything lighter
+           carries the card's own foreground. A white label on a 22%-ink block is invisible. */
+        var tone = b.item.color || hue(i);
+        var ink = i === 0 ? ' is-accent' : (i >= 2 ? ' is-soft' : '');
+        return '<div class="hyt-vtile' + (area < 260 ? ' is-tight' : '') + ink + '" style="--x:' + b.x.toFixed(2) + '%;--y:' + b.y.toFixed(2) + '%;--w:' + b.w.toFixed(2) + '%;--h:' + b.h.toFixed(2) + '%;--c:' + tone + '" title="' + esc((b.item.full || b.item.label) + ': ' + num(b.item.value) + ' ' + (o.unit || '')) + '">'
           + (showLabel ? '<b>' + esc(b.item.label) + '</b>' : '')
           + (showValue ? '<span>' + num(b.item.value) + '</span>' : '')
           + '</div>';
@@ -377,8 +414,8 @@
     var pts = rows.map(function (v, i) { return [i * 100 / (len - 1), 100 - (Number(v) / y.top) * 100]; });
     var d = pathFor(pts, 100, 100);
     var inner = '<svg class="hyt-varea" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path d="' + d + ' L100 100 L0 100 Z" fill="' + (o.color || 'var(--v1)') + '" fill-opacity="0.18"/>'
-      + '<path d="' + d + '" fill="none" stroke="' + (o.color || 'var(--v1)') + '" vector-effect="non-scaling-stroke" stroke-width="2"/>'
+      + '<path d="' + d + ' L100 100 L0 100 Z" fill="' + (o.color || 'var(--viz-accent)') + '" fill-opacity="0.18"/>'
+      + '<path d="' + d + '" fill="none" stroke="' + (o.color || 'var(--viz-accent)') + '" vector-effect="non-scaling-stroke" stroke-width="2"/>'
       + '</svg>';
     return frame({ max: max, steps: o.steps, inner: inner, xLabels: o.xLabels, yUnit: o.unit, height: o.height || 160 });
   }
@@ -394,8 +431,8 @@
     var pts = rows.map(function (v, i) { return [i * 100 / (len - 1), 100 - (Number(v) / max) * 88 - 6]; });
     return '<span class="hyt-vspark" role="img" aria-label="' + esc(o.label || 'Last ' + len + ' readings') + '">'
       + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path d="' + pathFor(pts, 100, 100) + ' L100 100 L0 100 Z" fill="' + (o.color || 'var(--v1)') + '" fill-opacity="0.16"/>'
-      + '<path d="' + pathFor(pts, 100, 100) + '" fill="none" stroke="' + (o.color || 'var(--v1)') + '" vector-effect="non-scaling-stroke" stroke-width="2"/>'
+      + '<path d="' + pathFor(pts, 100, 100) + ' L100 100 L0 100 Z" fill="' + (o.color || 'var(--viz-accent)') + '" fill-opacity="0.16"/>'
+      + '<path d="' + pathFor(pts, 100, 100) + '" fill="none" stroke="' + (o.color || 'var(--viz-accent)') + '" vector-effect="non-scaling-stroke" stroke-width="2"/>'
       + '</svg></span>';
   }
 
@@ -421,10 +458,10 @@
       + '<div class="hyt-vyaxis" aria-hidden="true">' + y.values.slice().reverse().map(function (v) { return '<span>' + tick(v) + '</span>'; }).join('') + '</div>'
       + '<div class="hyt-vplot"><div class="hyt-vgridlines" aria-hidden="true">' + y.values.map(function () { return '<i></i>'; }).join('') + '</div>'
       + '<div class="hyt-vgroups">' + rows.map(function (r, i) {
-        return '<div class="hyt-vgroup"><i style="--h:' + pct(r.value, y.top).toFixed(1) + '%;--c:' + hue(i) + '" title="' + esc(r.label + ': ' + num(r.value)) + '"></i></div>';
+        return '<div class="hyt-vgroup"><i style="--h:' + pct(r.value, y.top).toFixed(1) + '%;--c:' + (r.color || hue(i)) + '" title="' + esc(r.label + ': ' + num(r.value)) + '"></i></div>';
       }).join('') + '</div>'
       + '<svg class="hyt-vline is-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path d="' + pathFor(pts, 100, 100) + '" fill="none" stroke="var(--v3)" vector-effect="non-scaling-stroke" stroke-width="2"/>'
+      + '<path d="' + pathFor(pts, 100, 100) + '" fill="none" stroke="' + (o.lineColor || 'var(--viz-quiet-5)') + '" vector-effect="non-scaling-stroke" stroke-width="2"/>'
       + '</svg></div>'
       + '<div class="hyt-vyaxis is-right" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>'
       + '</div>'
@@ -445,7 +482,7 @@
       + '<div class="hyt-vplot">'
       + '<div class="hyt-vgridlines" aria-hidden="true">' + y.values.map(function () { return '<i></i>'; }).join('') + '</div>'
       + '<div class="hyt-vdots">' + points.map(function (p) {
-        return '<i style="--x:' + pct(p.x, x.top).toFixed(2) + '%;--y:' + (100 - pct(p.y, y.top)).toFixed(2) + '%;--c:var(--v1)" title="' + esc(p.label + ': ' + num(p.x) + ' ' + (o.xUnit || '') + ', ' + num(p.y) + ' ' + (o.yUnit || '')) + '"></i>';
+        return '<i style="--x:' + pct(p.x, x.top).toFixed(2) + '%;--y:' + (100 - pct(p.y, y.top)).toFixed(2) + '%;--c:var(--viz-quiet-4)" title="' + esc(p.label + ': ' + num(p.x) + ' ' + (o.xUnit || '') + ', ' + num(p.y) + ' ' + (o.yUnit || '')) + '"></i>';
       }).join('') + '</div></div></div>'
       + xaxis(x.values.map(tick))
       + '<p class="hyt-vaxname">' + esc(o.yLabel || '') + ' (up) against ' + esc(o.xLabel || '') + ' (across) · ' + points.length + ' countries</p>';
@@ -483,7 +520,7 @@
       var p = pct(s.value, top);
       return '<div class="hyt-vfunnel-row">'
         + '<span class="hyt-vfunnel-name">' + esc(s.label) + '</span>'
-        + '<span class="hyt-vfunnel-track"><i style="--w:' + Math.max(3, p).toFixed(1) + '%;--c:' + hue(i) + '"></i>'
+        + '<span class="hyt-vfunnel-track"><i style="--w:' + Math.max(3, p).toFixed(1) + '%;--c:' + (s.color || hue(i)) + '"></i>'
         + '<b>' + num(s.value) + '</b></span>'
         + '<em>' + Math.round(p) + '% of ' + esc(o.from || 'the first step') + '</em>'
         + '</div>';
@@ -511,7 +548,7 @@
       + '<svg viewBox="0 0 100 100" aria-hidden="true">'
       + '<g class="hyt-vgauge-ticks">' + ticks.join('') + '</g>'
       + '<circle class="hyt-vgauge-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + arc.toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(135 50 50)"/>'
-      + '<circle class="hyt-vgauge-fill" cx="50" cy="50" r="' + r + '" stroke="' + (o.color || 'var(--v2)') + '" stroke-dasharray="' + (arc * p / 100).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(135 50 50)"/>'
+      + '<circle class="hyt-vgauge-fill" cx="50" cy="50" r="' + r + '" stroke="' + (o.color || 'var(--viz-accent)') + '" stroke-dasharray="' + (arc * p / 100).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(135 50 50)"/>'
       + '</svg>'
       + '<div class="hyt-vgauge-mid"><b>' + (o.big == null ? Math.round(p) + '%' : esc(o.big)) + '</b>'
       + (o.label ? '<span>' + esc(o.label) + '</span>' : '') + '</div>'
@@ -567,6 +604,7 @@
     donut: donut, stack: stack, treemap: treemap, hbar: hbar, pairedCols: pairedCols, stackCols: stackCols,
     progress: progress, line: line, area: area, spark: spark, pareto: pareto, scatter: scatter,
     heat: heat, funnel: funnel, gauge: gauge, radar: radar,
-    esc: esc, num: num, pct: pct, share: share, tick: tick, hue: hue, niceMax: niceMax, axisTicks: axisTicks
+    esc: esc, num: num, pct: pct, share: share, tick: tick, niceMax: niceMax, axisTicks: axisTicks,
+    hue: hue, subject: subject, field: field, figure: figure
   };
 })(window, document);
