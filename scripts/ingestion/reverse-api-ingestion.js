@@ -99,6 +99,32 @@ function mergeRecords(existing, incoming, keyOf) {
     }
     return out;
 }
+
+/*
+ * A re-fetch rebuilds a stored row out of what the current derivation reads. A field the derivation
+ * does not populate is not evidence that the field is gone: the stored row holds what an earlier
+ * step read from the source. Replacing the whole row is how 1,925 rows lost their duration and
+ * their language between 22b4d4d5 and b60a55fa, while the source still states both - the Coursera
+ * feed's own workload and primaryLanguages fields. Keep every stored value the incoming record has
+ * nothing for.
+ *
+ * Two fields are exempt, because clearing them is the point of the change that shipped them as
+ * null: isFree and certificate carried a claim ("Free Audit / Verified Option") no source states and
+ * the code no longer derives, and a stored copy of it must be able to go. Nothing else may be
+ * cleared by omission.
+ */
+const DERIVATION_OWNS = new Set(['isFree', 'certificate']);
+function keepStoredFields(record, previous) {
+    if (!previous || typeof previous !== 'object') return record;
+    const out = { ...record };
+    for (const [field, value] of Object.entries(previous)) {
+        if (DERIVATION_OWNS.has(field)) continue;
+        if (value === undefined || value === null || value === '') continue;
+        const incoming = out[field];
+        if (incoming === undefined || incoming === null || incoming === '') out[field] = value;
+    }
+    return out;
+}
 const LOGOS_DIR = path.join(ROOT_DIR, 'frontend', 'assets', 'logos');
 const PROVIDERS_REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'providers', 'providers.json');
 const TRACKS_HIERARCHY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'tracks', 'tracks-hierarchy.json');
@@ -189,6 +215,34 @@ function providerRegionMap() {
 }
 function regionForProvider(name) {
     return providerRegionMap().get(name) || '';
+}
+
+// The source states a course's languages in primaryLanguages, and the row names what it states and
+// nothing else. No stated language means no language claim. A code with no name here is written as
+// the code: a card reading "it" is honest, a card reading "English" is a claim the source never
+// made, and it is the claim the previous rule made for every language that was not Arabic.
+const LANGUAGE_NAMES = new Map([
+    ['ar', 'Arabic'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'],
+    ['pt', 'Portuguese'], ['it', 'Italian'], ['nl', 'Dutch'], ['ru', 'Russian'], ['uk', 'Ukrainian'],
+    ['pl', 'Polish'], ['tr', 'Turkish'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ko', 'Korean'],
+    ['hi', 'Hindi'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['ur', 'Urdu'], ['fa', 'Persian'],
+    ['he', 'Hebrew'], ['el', 'Greek'], ['ro', 'Romanian'], ['cs', 'Czech'], ['sk', 'Slovak'],
+    ['hu', 'Hungarian'], ['sv', 'Swedish'], ['da', 'Danish'], ['fi', 'Finnish'], ['no', 'Norwegian'],
+    ['id', 'Indonesian'], ['ms', 'Malay'], ['vi', 'Vietnamese'], ['th', 'Thai'], ['tl', 'Tagalog'],
+    ['sw', 'Swahili'], ['am', 'Amharic'], ['sr', 'Serbian'], ['hr', 'Croatian'], ['bg', 'Bulgarian'],
+    ['sl', 'Slovenian'], ['lt', 'Lithuanian'], ['lv', 'Latvian'], ['et', 'Estonian'], ['ca', 'Catalan'],
+    ['az', 'Azerbaijani'], ['kk', 'Kazakh'], ['uz', 'Uzbek'], ['ka', 'Georgian'], ['hy', 'Armenian'],
+    ['mn', 'Mongolian'], ['ne', 'Nepali'], ['si', 'Sinhala'], ['km', 'Khmer'], ['my', 'Burmese'],
+    ['sq', 'Albanian'], ['af', 'Afrikaans'], ['zu', 'Zulu']
+]);
+function languageLabel(languages) {
+    const langs = (Array.isArray(languages) ? languages : [])
+        .filter(Boolean)
+        .map((code) => String(code).trim().toLowerCase().split(/[-_]/)[0])
+        .filter(Boolean);
+    if (langs.length === 0) return '';
+    if (langs.length > 1) return 'Multilingual';
+    return LANGUAGE_NAMES.get(langs[0]) || langs[0];
 }
 
 const CANONICAL_OPEN_COURSES = [
@@ -714,7 +768,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             const primaryLangs = Array.isArray(item.primaryLanguages) ? item.primaryLanguages : [];
             // Language is only what the source states. No stated languages means no language claim:
             // defaulting to English is what labelled non-Latin courses English.
-            const langLabel = primaryLangs.length === 0 ? '' : (primaryLangs.includes('ar') ? 'Arabic' : (primaryLangs.length > 1 ? 'Multilingual' : 'English'));
+            const langLabel = languageLabel(primaryLangs);
             const region = regionForProvider(provider);
             // Free status is only what the feed states. A row with no audit or free option stated
             // carries null, which means "the source said neither", not "probably paid".
@@ -739,6 +793,11 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 faculty,
                 isFree: certificate ? true : null,
                 certificate,
+                // The feed states both on every record it returns: workload is the duration the
+                // card prints, primaryLanguages is the language. Neither was carried onto the row,
+                // so a re-fetch replaced a stored duration and language with nothing.
+                duration: String(item.workload || '').trim(),
+                language: langLabel,
                 region,
                 enrollmentUrl,
                 thumbnail: item.photoUrl,
@@ -770,11 +829,13 @@ async function reclassifyStoredCoursera(existing) {
     const rows = (Array.isArray(existing) ? existing : [])
         .filter((row) => row && row.platform === 'Coursera' && /^coursera-/.test(String(row.id || '')));
     if (rows.length === 0) return { corrected: [], resolved: 0, unresolved: 0, unknown: 0, requests: 0 };
-    const domainsById = new Map();
+    const recordsById = new Map();
     let requests = 0;
     for (let i = 0; i < rows.length; i += 50) {
         const batch = rows.slice(i, i + 50).map((row) => String(row.id).slice('coursera-'.length));
-        const apiUrl = `https://api.coursera.org/api/courses.v1?ids=${batch.map(encodeURIComponent).join(',')}&fields=domainTypes`;
+        // The same request already reads every stored row's category; workload and primaryLanguages
+        // ride along in the same response, so the duration and the language cost no extra request.
+        const apiUrl = `https://api.coursera.org/api/courses.v1?ids=${batch.map(encodeURIComponent).join(',')}&fields=domainTypes,workload,primaryLanguages`;
         requests += 1;
         const res = await fetchUrl(apiUrl);
         if (res.status !== 200 || !res.body) {
@@ -790,7 +851,12 @@ async function reclassifyStoredCoursera(existing) {
             break;
         }
         for (const element of (payload.elements || [])) {
-            if (element && element.id) domainsById.set(String(element.id), element.domainTypes || []);
+            if (!element || !element.id) continue;
+            recordsById.set(String(element.id), {
+                domains: element.domainTypes || [],
+                workload: String(element.workload || '').trim(),
+                languages: element.primaryLanguages || []
+            });
         }
         await sleep(RATE_LIMIT_DELAY_MS);
     }
@@ -799,16 +865,35 @@ async function reclassifyStoredCoursera(existing) {
     let unknown = 0;
     for (const row of rows) {
         const apiId = String(row.id).slice('coursera-'.length);
-        // The source does not list this course any more, so it states no category for it either. The
-        // row is left exactly as it is: a delisted course is not evidence for a different category.
-        if (!domainsById.has(apiId)) continue;
+        // The source does not list this course any more, so it states no category, duration or
+        // language for it either. The row is left exactly as it is: a delisted course is not
+        // evidence for a different category, and not evidence that its duration is gone.
+        const record = recordsById.get(apiId);
+        if (!record) continue;
         resolved += 1;
-        const { faculty, track } = categoryFromDomainTypes(domainsById.get(apiId));
+        const { faculty, track } = categoryFromDomainTypes(record.domains);
         if (!faculty) unknown += 1;
-        if ((row.faculty || '') === faculty && (row.track || '') === track) continue;
-        corrected.push({ ...row, faculty, track });
+        const next = { ...row };
+        let changed = false;
+        if (faculty && ((row.faculty || '') !== faculty || (row.track || '') !== track)) {
+            next.faculty = faculty;
+            next.track = track;
+            changed = true;
+        }
+        // Only what the source states is written; a record with no workload leaves the stored
+        // duration alone rather than blanking it.
+        if (record.workload && (row.duration || '') !== record.workload) {
+            next.duration = record.workload;
+            changed = true;
+        }
+        const language = languageLabel(record.languages);
+        if (language && (row.language || '') !== language) {
+            next.language = language;
+            changed = true;
+        }
+        if (changed) corrected.push(next);
     }
-    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, ${corrected.length} corrected, ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
+    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, workload and primaryLanguages, ${corrected.length} corrected (category, duration or language), ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
     return { corrected, resolved, unresolved: rows.length - resolved, unknown, requests };
 }
 
@@ -1552,7 +1637,10 @@ async function runIngestionPipeline(options = {}) {
         // corrected here whether or not this run re-fetched it.
         const reclassified = await reclassifyStoredCoursera(existingCatalogue);
         if (reclassified.corrected.length > 0) merged.push(...reclassified.corrected);
-        const keptCourses = mergeRecords(live, merged, (c) => c.enrollmentUrl || c.id);
+        // Every incoming record passes through keepStoredFields first, so a re-fetch cannot blank a
+        // field it does not read. See the note above the helper for which fields may still be cleared.
+        const incoming = merged.map((record) => keepStoredFields(record, previousByKey.get(record.enrollmentUrl || record.id)));
+        const keptCourses = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by

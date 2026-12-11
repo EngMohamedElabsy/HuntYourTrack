@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-11T00:42:47.852Z",
- "probeCursor": 1320,
+ "generatedAt": "2026-12-11T01:34:12.191Z",
+ "probeCursor": 1720,
  "groups": {
   "courses": {
    "count": 10270,
@@ -10,12 +10,12 @@
     "platform": 1706,
     "description": 3731,
     "thumbnail": 1912,
-    "language": 3507,
+    "language": 1553,
     "region": 1085,
     "skills": 9453,
     "rating": 9575,
     "level": 6488,
-    "duration": 8913,
+    "duration": 7874,
     "certificate": 10245,
     "isFree": 7652
    }
@@ -41,12 +41,12 @@
     "title": 0,
     "company": 0,
     "location": 0,
-    "country": 812,
-    "employment_type": 1001,
+    "country": 809,
+    "employment_type": 999,
     "salary_range": 1753,
     "posted_date": 0,
     "description": 0,
-    "skills": 339
+    "skills": 337
    }
   },
   "localisations": {
@@ -77,9 +77,9 @@
    "detail": "1 of 880 answered as gone: Summer 2027 Internship - Software Engineering Intern (https://jobs.ashbyhq.com/dandy/d43558e9-8e51-4980-b00d-39275063f099) HTTP 404"
   },
   {
-   "state": "WARN",
+   "state": "PASS",
    "name": "Coursera rows carry language and duration",
-   "detail": "4207 Coursera rows, 1954 with no language, 2850 with no duration"
+   "detail": "4207 Coursera rows, 0 with no language, 1811 with no duration"
   },
   {
    "state": "WARN",
@@ -94,12 +94,12 @@
   {
    "state": "PASS",
    "name": "Jobs carry the fields the card shows",
-   "detail": "2500 rows: 339 with no skills, 1753 with no salary, 0 with no description"
+   "detail": "2500 rows: 337 with no skills, 1753 with no salary, 0 with no description"
   },
   {
    "state": "PASS",
    "name": "No record appears twice under two identities",
-   "detail": "internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 183 repeated titles"
+   "detail": "internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 184 repeated titles"
   },
   {
    "state": "WARN",
@@ -110,7 +110,7 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-11T00:42:48.677Z",
+  "readAt": "2026-12-11T01:34:13.181Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -209,11 +209,11 @@
     "counts": [
      {
       "label": "courses kept",
-      "value": 1963
+      "value": 2222
      },
      {
       "label": "internships kept",
-      "value": 36
+      "value": 37
      },
      {
       "label": "sources asked",
@@ -221,9 +221,9 @@
      }
     ],
     "countsFrom": "database/registry/ingestion-run.json",
-    "lastRanAt": "2026-12-11T00:39:33.374Z",
+    "lastRanAt": "2026-12-11T01:28:13.853Z",
     "lastRanFrom": "database/registry/ingestion-run.json",
-    "lastWrittenAt": "2026-12-11T00:40:05.983Z",
+    "lastWrittenAt": "2026-12-11T01:28:45.824Z",
     "lastWrittenFrom": "frontend/data/courses-catalog.json",
     "verdict": {
      "state": "warn",
@@ -254,13 +254,13 @@
      },
      {
       "label": "left out by the per-board cap",
-      "value": 11433
+      "value": 11430
      }
     ],
     "countsFrom": "frontend/data/jobs-live.json (meta block)",
     "lastRanAt": "2026-12-11",
     "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-11T00:39:47.999Z",
+    "lastWrittenAt": "2026-12-11T01:28:28.680Z",
     "lastWrittenFrom": "frontend/data/jobs-live.json",
     "verdict": {
      "state": "pass",
@@ -299,7 +299,7 @@
      }
     ],
     "countsFrom": "database/registry/ingestion-run-report.json",
-    "lastRanAt": "2026-12-11T00:39:53.524Z",
+    "lastRanAt": "2026-12-11T01:28:33.124Z",
     "lastRanFrom": "database/registry/ingestion-run-report.json",
     "lastWrittenAt": "2026-12-11T00:34:08.563Z",
     "lastWrittenFrom": "frontend/data/provider-courses.json",
@@ -448,7 +448,7 @@
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-11T00:42:47.847Z",
+    "lastWrittenAt": "2026-12-11T01:34:12.184Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -528,11 +528,11 @@
      },
      {
       "label": "checks PASS",
-      "value": 3
+      "value": 4
      },
      {
       "label": "checks WARN",
-      "value": 5
+      "value": 4
      },
      {
       "label": "checks FAIL",
@@ -540,9 +540,9 @@
      }
     ],
     "countsFrom": "frontend/data/run-report.json",
-    "lastRanAt": "2026-12-11T00:42:47.852Z",
+    "lastRanAt": "2026-12-11T01:34:12.191Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-11T00:42:47.847Z",
+    "lastWrittenAt": "2026-12-11T01:34:12.184Z",
     "lastWrittenFrom": "frontend/data/run-report.json",
     "verdict": {
      "state": "fail",
@@ -918,7 +918,7 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-11T00:42:49.441Z",
+  "readAt": "2026-12-11T01:34:13.990Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -1019,9 +1019,9 @@
        "state": "warn",
        "note": "muse: HTTP 404; greenhouse-internships: answered with something that is not JSON"
       },
-      "lastRanAt": "2026-12-11T00:39:33.374Z",
+      "lastRanAt": "2026-12-11T01:28:13.853Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-11T00:40:05.983Z",
+      "lastWrittenAt": "2026-12-11T01:28:45.824Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20"
      },
      {
@@ -1034,7 +1034,7 @@
       },
       "lastRanAt": "2026-12-11",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-11T00:39:47.999Z",
+      "lastWrittenAt": "2026-12-11T01:28:28.680Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1066,7 +1066,7 @@
      },
      {
       "label": "left out by the board cap",
-      "value": 11433,
+      "value": 11430,
       "note": "the boards returned more than the run ships"
      },
      {
@@ -1091,7 +1091,7 @@
       "rows": [
        {
         "name": "greenhouse",
-        "detail": "942 postings"
+        "detail": "941 postings"
        },
        {
         "name": "lever",
@@ -1099,11 +1099,11 @@
        },
        {
         "name": "smartrecruiters",
-        "detail": "361 postings"
+        "detail": "360 postings"
        },
        {
         "name": "ashby",
-        "detail": "350 postings"
+        "detail": "352 postings"
        },
        {
         "name": "workable",
@@ -1142,7 +1142,7 @@
        "state": "pass",
        "note": "2 provider module(s) reported ok"
       },
-      "lastRanAt": "2026-12-11T00:39:53.524Z",
+      "lastRanAt": "2026-12-11T01:28:33.124Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
       "lastWrittenAt": "2026-12-11T00:34:08.563Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
@@ -1335,7 +1335,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-11T00:42:47.847Z",
+      "lastWrittenAt": "2026-12-11T01:34:12.184Z",
       "command": "npm run data:export"
      }
     ],
@@ -1589,9 +1589,9 @@
        "state": "fail",
        "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which."
       },
-      "lastRanAt": "2026-12-11T00:42:47.852Z",
+      "lastRanAt": "2026-12-11T01:34:12.191Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-11T00:42:47.847Z",
+      "lastWrittenAt": "2026-12-11T01:34:12.184Z",
       "command": "node scripts/ci/run-report.js"
      }
     ],
@@ -1602,7 +1602,7 @@
     "figures": [
      {
       "label": "the report was written",
-      "value": "2026-12-11 00:42",
+      "value": "2026-12-11 01:34",
       "note": ""
      },
      {
@@ -1612,12 +1612,12 @@
      },
      {
       "label": "passed",
-      "value": 3,
+      "value": 4,
       "note": ""
      },
      {
       "label": "warned",
-      "value": 5,
+      "value": 4,
       "note": ""
      }
     ],
@@ -1769,7 +1769,7 @@
     "figures": [
      {
       "label": "the report in this checkout was written",
-      "value": "2026-12-11 00:42",
+      "value": "2026-12-11 01:34",
       "note": ""
      },
      {
