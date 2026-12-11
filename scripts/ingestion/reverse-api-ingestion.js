@@ -1509,15 +1509,43 @@ async function verifyAndPruneOpportunities() {
     }
 
     const db = await getMongoDb();
+    let prunedDeadlines = 0;
     if (db && verified.length > 0) {
         const todayIso = new Date().toISOString().slice(0, 10);
-        await db.collection('opportunities').deleteMany({ deadline: { $lt: todayIso } }).catch(() => {});
+        prunedDeadlines = await pruneExpiredOpportunities(db, todayIso);
+        if (prunedDeadlines > 0) console.log(`[Opportunities] ${prunedDeadlines} row(s) dropped: the deadline they published has passed.`);
         for (const opp of verified) {
             await db.collection('opportunities').updateOne({ id: opp.id }, { $set: opp }, { upsert: true }).catch(() => {});
         }
     }
 
-    return { kept: verified.length, pruned: Math.max(0, VERIFIED_INTERNSHIP_SOURCES.length - verified.length) };
+    // `pruned` is what the database deleted, so the run report cannot disagree with the delete.
+    // The seed rows that were dropped before reaching the catalogue are a different number and keep
+    // their own name rather than sharing one with it.
+    return {
+        kept: verified.length,
+        pruned: prunedDeadlines,
+        seedRejected: Math.max(0, VERIFIED_INTERNSHIP_SOURCES.length - verified.length)
+    };
+}
+
+/* A deadline is a date the source published, or nothing at all.
+ *
+ * The prune used to be `deadline < today`, and an empty string sorts before every date string,
+ * so the 287 rows whose source published no deadline were deleted as expired on 10 Dec 2026 -
+ * while the run logged 0, because the number it logged was computed from the seed-source list
+ * and not from the delete. Both halves are fixed here: the predicate can only match a real
+ * YYYY-MM-DD earlier than today (the regex excludes "" and null; a BSON date is not a string and
+ * Mongo compares it in its own type bracket), and the count returned is the delete's own
+ * deletedCount, so a caller cannot report a number the database did not produce.
+ */
+const DEADLINE_IS_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+async function pruneExpiredOpportunities(db, todayIso) {
+    const result = await db.collection('opportunities')
+        .deleteMany({ deadline: { $regex: DEADLINE_IS_DATE, $lt: todayIso } })
+        .catch(() => null);
+    return result ? result.deletedCount : 0;
 }
 
 const KNOWN_PROVIDER_DOMAINS = {
@@ -1774,6 +1802,7 @@ if (require.main === module) {
 
 module.exports = {
     runIngestionPipeline,
+    pruneExpiredOpportunities,
     verifyCanonicalOpenCourses,
     verifyAndPruneOpportunities,
     fetchMissingOfficialLogos,
