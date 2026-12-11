@@ -131,3 +131,60 @@ test('the cover rule finds nothing rather than inventing one', () => {
     'https://x.example/p/1');
     assert.equal(chooseCover(record, { orgNames: ['Acme'] }), null);
 });
+
+test('every image is labelled with what it is, and the employer mark is told from the board mark', () => {
+    const html = '<html><head><title>Job Application for Analyst at Acme</title>'
+        + '<meta property="og:image" content="/social/acme-card.png"></head><body>'
+        + '<main>'
+        + '<img src="https://boards.example/logos/400/1/original/Acme_Logo.png" alt="Acme Logo">'
+        + '<img src="https://jobs.example/img/board-logo-refresh.svg" alt="Board logo">'
+        + '<img src="https://boards.example/banners/400/2/original/band.png" alt="Banner">'
+        + '<img src="/photos/workshop.jpg" alt="Engineers at a workbench" width="1200" height="800">'
+        + '<img src="/icon-arrow.png" alt="Next" width="800" height="800">'
+        + '<img src="/pixel.gif" width="1" height="1">'
+        + '<img src="/data:image/gif;base64,R0lGOD" alt="">'
+        + '</main></body></html>';
+    const record = parsePage(html, 'https://boards.example/j/1', { orgNames: ['Acme'] });
+    const bySrc = Object.fromEntries(record.images.map((i) => [i.src.split('/').pop(), i.role]));
+    assert.equal(bySrc['Acme_Logo.png'], 'logo');
+    assert.equal(bySrc['board-logo-refresh.svg'], 'boardMark');
+    assert.equal(bySrc['band.png'], 'banner');
+    assert.equal(bySrc['workshop.jpg'], 'cover');
+    assert.equal(bySrc['icon-arrow.png'], 'icon');
+    assert.equal(bySrc['pixel.gif'], 'tracking');
+    assert.equal(bySrc['acme-card.png'], 'socialCard');
+    assert.equal(record.employerMark.src, 'https://boards.example/logos/400/1/original/Acme_Logo.png');
+    assert.equal(record.imageRoles.logo, 1);
+    assert.equal(record.imageRoles.boardMark, 1);
+    assert.match(record.images.find((i) => i.role === 'logo').rule, /names the employer/);
+});
+
+test('a page with no employer mark reports none rather than the board\'s logo', () => {
+    const record = parsePage('<html><body><main>'
+        + '<img src="https://jobs.example/img/lever-logo-refresh.svg" alt="Lever logo"></main></body></html>',
+    'https://jobs.example/j/2', { orgNames: ['Klivvr'] });
+    assert.equal(record.employerMark, null);
+    assert.equal(record.images[0].role, 'boardMark');
+});
+
+test('a refusal is recorded as a refusal and is not sent to the browser tier', () => {
+    const { settleRefusal } = require('../scripts/ingestion/lib/page-reader');
+    const shell = parsePage('<html><body><div id="app"></div></body></html>', 'https://x.example/p/1');
+    assert.equal(shell.needsBrowser, true, 'an empty shell on its own does need the browser');
+    const refused = settleRefusal(parsePage('<html><body><div id="app"></div></body></html>', 'https://x.example/p/1'), 403);
+    assert.equal(refused.needsBrowser, false);
+    assert.equal(refused.refused, true);
+    assert.equal(settleRefusal(parsePage('<html><body><div id="app"></div></body></html>', 'https://x.example/p/1'), 200).refused, false);
+});
+
+test('the identity check says whether the page still shows the posting the row claims', () => {
+    const { postingIdentity } = require('../scripts/ingestion/lib/page-reader');
+    const record = parsePage('<html><head><title>Job Application for Senior Analyst at Acme</title></head>'
+        + '<body><main><h1>Senior Analyst</h1><p>Acme is hiring.</p></main></body></html>', 'https://x.example/p/1');
+    const match = postingIdentity(record, { title: 'Senior Analyst', company: 'Acme' });
+    assert.equal(match.showsRole, true);
+    assert.equal(match.showsCompany, true);
+    const other = postingIdentity(record, { title: 'Staff Engineer', company: 'Globex' });
+    assert.equal(other.showsRole, false);
+    assert.equal(other.showsCompany, false);
+});
