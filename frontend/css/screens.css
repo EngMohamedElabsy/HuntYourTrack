@@ -1951,8 +1951,16 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 /* a 340px minimum track inside a 280px list made every row 340px wide at 320: the right 40px
    of each row sat past the viewport with nothing to scroll, so long names and the course chip
    were cut. min(340px, 100%) keeps the 340px track from 360px up and fits the list below it. */
-.hyt-prov-row { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); background: var(--color-card, var(--neutral-0)); min-height: 62px; }
-.hyt-prov-row:hover { border-color: var(--color-primary, var(--brand-700)); }
+/* The directory is a list, not a stack of white sheets. Each row used to be its own card: a white
+   panel, a rounded corner and a shadow, cut to the height of the provider's name and the two lines
+   under it. That is the white paper a reader saw behind the words. The row keeps its height, its
+   logo plate and its count pill, and takes a hairline under it instead of a panel around it; the
+   tint on hover and on keyboard focus is what says the row is there to be used. */
+.hyt-prov-row { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border: 0; border-bottom: 1px solid var(--color-border, var(--neutral-200)); border-radius: 0; background: transparent; min-height: 62px; }
+.hyt-prov-row:hover { background: color-mix(in srgb, var(--brand-600) 7.0%, transparent); border-bottom-color: var(--color-primary, var(--brand-700)); }
+.hyt-prov-row:focus-within { background: color-mix(in srgb, var(--brand-600) 7.0%, transparent); }
+/* the row opens the provider, so the whole row shows the pointer, not only the name */
+.hyt-prov-row:has(.hyt-prov-name a) { cursor: pointer; }
 .hyt-prov-logo { width: 28px; height: 28px; object-fit: contain; flex: none; border-radius: var(--radius-sm); background: var(--neutral-0); }
 .hyt-prov-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: .12rem; }
 .hyt-prov-name { margin: 0; font-size: .88rem; font-weight: 700; line-height: 1.25; }
@@ -2294,7 +2302,6 @@ body.gd-mesh-bg {
 .hyt-unified-card,
 .hyt-compact-card,
 .hyt-prov-hero,
-.hyt-prov-row,
 .story-photo-card,
 .hyt-filter-toolbar,
 .explore-header {
@@ -2304,12 +2311,11 @@ body.gd-mesh-bg {
 [data-theme="dark"] .hyt-unified-card,
 [data-theme="dark"] .hyt-compact-card,
 [data-theme="dark"] .hyt-prov-hero,
-[data-theme="dark"] .hyt-prov-row,
 [data-theme="dark"] .story-photo-card,
 [data-theme="dark"] .hyt-filter-toolbar {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--neutral-0) 5.0%, transparent) 0%, color-mix(in srgb, var(--neutral-0) 0.0%, transparent) 60%);
 }
-.panel, .hyt-unified-card, .hyt-prov-hero, .hyt-prov-row, .story-photo-card {
+.panel, .hyt-unified-card, .hyt-prov-hero, .story-photo-card {
   box-shadow: var(--depth-shadow-sm), var(--depth-shadow-md);
   border-color: color-mix(in srgb, var(--color-border) 78%, var(--color-primary));
 }
