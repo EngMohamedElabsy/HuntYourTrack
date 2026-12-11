@@ -660,6 +660,8 @@
         // Density is not projected onto a boolean any more: it has one field, one attribute and
         // one control, and the compactDensity key it used to write is retired.
         if (key === 'motion') prefs.reducedMotion = value !== 'full';
+        // a palette opens in the mode it was built for; the theme row still overrides it afterwards
+        if (key === 'palette' && PALETTE_MODE[value]) prefs.theme = PALETTE_MODE[value];
         // A preset and a custom color are two ways to set the same thing, so choosing the preset
         // removes the stored custom value rather than leaving a stale hex behind it.
         if (clearKey) delete prefs[clearKey];
@@ -715,8 +717,26 @@
     // Every attribute write on <html> invalidates style for the whole document, and a toggle used to
     // re-set all twenty of them whether or not they changed. Writing only the ones that differ keeps
     // the panel's blurred surface on its existing layer.
+    /* A theme or palette change swaps values; it is not a journey. body carries a 250ms
+       background/colour transition and every pressed surface carries its own, so without this the
+       browser interpolates each surface from one palette's hue to the next and the page sweeps
+       through colours that belong to neither palette. For the frames in which the new values are
+       painted the transitions are off, so the change lands at once. Motion is untouched: only
+       transition-property is suppressed, and only while the class is on. */
+    var themeSwapTimer = null;
+    function markThemeSwap() {
+        var root = document.documentElement;
+        root.classList.add('hyt-theme-swap');
+        if (themeSwapTimer) clearTimeout(themeSwapTimer);
+        themeSwapTimer = setTimeout(function () {
+            themeSwapTimer = null;
+            root.classList.remove('hyt-theme-swap');
+        }, 60);
+    }
+
     function setRootAttr(name, value) {
         var root = document.documentElement;
+        if (name === 'data-theme' || name === 'data-palette') markThemeSwap();
         if (value === null || value === undefined) {
             if (root.hasAttribute(name)) root.removeAttribute(name);
             return;
@@ -894,6 +914,16 @@
         'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.2], ['var(--pal-2)', 8.5], ['var(--pal-3)', 1.0], ['var(--pal-4)', 1.3]], swatch: null },
         'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 80.7], ['var(--pal-2)', 10.4], ['var(--pal-3)', 8.9]], swatch: null },
     };
+    /* A palette is judged in the mode it was drawn for. Eight of the thirteen are dark grounds and
+       five are light, and a palette opened in the wrong mode is the palette not working at all, so
+       choosing one opens its own mode instead of leaving the visitor to find out. The theme row
+       still works afterwards: this only writes the mode at the moment of choosing. */
+    var PALETTE_MODE = {
+        'volt': 'dark', 'pearl': 'dark', 'bloom': 'dark', 'drift': 'dark', 'pink': 'dark',
+        'lime': 'dark', 'night-violet': 'dark', 'charcoal': 'dark',
+        'blue': 'light', 'sage': 'light', 'brown': 'light', 'lavender': 'light', 'oat': 'light'
+    };
+
     var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];
 
     function paletteCard(id, label, current, groupLabel) {
