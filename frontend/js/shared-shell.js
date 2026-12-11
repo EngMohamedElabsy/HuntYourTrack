@@ -292,9 +292,12 @@
             item.addEventListener('click', function (e) {
                 const id = item.getAttribute('data-hyt-section');
                 const ws = window.HYT_WORKSPACE;
+                /* Close on activation, not only on the workspace-controller path below. The
+                   native anchor path is often a same-document hash change, which does not load a
+                   document and otherwise leaves the menu open over the destination section. */
+                close(false);
                 if (!ws || typeof ws.select !== 'function' || !document.getElementById(id)) return;
                 e.preventDefault();
-                close(false);
                 ws.select(id);
             });
         });
