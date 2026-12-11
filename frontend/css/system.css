@@ -328,6 +328,10 @@ html[data-theme="nebula"]:root:root {
   --viz-block-ink: var(--neutral-0);
   /* the unfilled part of a bar, a stack or a heat cell */
   --viz-track: color-mix(in srgb, var(--color-muted-foreground) 14%, var(--color-card));
+  /* the glass tints the appearance panel offers: a surface decision, so it lives here */
+  --glass-tint-neutral: color-mix(in srgb, var(--neutral-0) 62%, transparent);
+  --glass-tint-cool: color-mix(in srgb, var(--brand-100) 62%, transparent);
+  --glass-tint-warm: color-mix(in srgb, #f6e3c5 62%, transparent);
 }
 html[data-theme="dark"]:root:root,
 html[data-theme="abyss"]:root:root,
@@ -347,6 +351,9 @@ html[data-theme="nebula"]:root:root {
   --viz-block-ink: #0b1424;
   /* a track on a dark card needs more of the muted colour to stay visible */
   --viz-track: color-mix(in srgb, var(--color-muted-foreground) 26%, var(--color-card));
+  --glass-tint-neutral: color-mix(in srgb, #131b2e 58%, transparent);
+  --glass-tint-cool: color-mix(in srgb, #101d33 58%, transparent);
+  --glass-tint-warm: color-mix(in srgb, #2b1f14 58%, transparent);
 }
 
 /* ── 4. Type ───────────────────────────────────────────────────────────────

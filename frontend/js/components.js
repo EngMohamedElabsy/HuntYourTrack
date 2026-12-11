@@ -516,9 +516,9 @@ function toggleBookmarkOpportunity(oppId, btn) {
 
     if (btn) {
         btn.classList.toggle('active', added);
-        btn.style.color = added ? '#F59E0B' : '';
+        btn.style.color = added ? 'var(--warn-500)' : '';
         const svg = btn.querySelector('svg');
-        if (svg) svg.setAttribute('fill', added ? '#F59E0B' : 'none');
+        if (svg) svg.setAttribute('fill', added ? 'var(--warn-500)' : 'none');
         const lbl = btn.querySelector('.bookmark-label');
         if (lbl) lbl.textContent = added ? 'Saved' : 'Save';
         btn.title = added ? 'Saved to Bookmarks' : 'Save Opportunity';
