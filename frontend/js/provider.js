@@ -368,7 +368,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       root.innerHTML = mine.slice(0, 60).map(function (o) {
         var href = o.url || ('details.html?type=internship&id=' + encodeURIComponent(o.id));
-        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener" style="display:block;padding:1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface,#fff);text-decoration:none;color:inherit;">'
+        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener" style="display:block;padding:1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface,var(--neutral-0));text-decoration:none;color:inherit;">'
           + '<strong style="display:block;font-size:.98rem;margin-bottom:.35rem;">' + esc(o.title || o.titleEn || 'Internship') + '</strong>'
           + '<span style="font-size:.82rem;color:var(--color-muted-foreground);">' + esc(o.location || o.region || 'Location not set') + (o.deadline ? ' · deadline ' + esc(o.deadline) : '') + '</span>'
           + '</a>';
