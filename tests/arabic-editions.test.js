@@ -53,7 +53,7 @@ test('the default pool is the catalogue plus the hand-added rows, and nothing el
 
 test('the edition view states its own count and its own meaning', () => {
   const page = read('frontend/pages/courses.html');
-  assert.match(page, /of \$\{fmtN\(total\)\} Arabic-language courses/, 'the count line names the list it counts');
+  assert.match(page, /countOf\(total, 'Arabic-language course', 'Arabic-language courses'\)/, 'the count line names the list it counts');
   assert.match(page, /not counted in/, "the line says the editions are not counted in the catalogue's figure");
   assert.match(page, /These are not translations of catalogue rows/, 'the note says what the rows are');
   assert.match(page, /courses\.html\?edition=ar|href="courses\.html"/, 'the view offers the way back to the catalogue');
