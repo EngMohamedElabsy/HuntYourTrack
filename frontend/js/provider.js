@@ -443,6 +443,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var oppsRoot = document.getElementById('hyt-provider-opps');
       if (oppsTitle) oppsTitle.textContent = '';
       if (oppsCount) oppsCount.textContent = '';
+      // the section is emptied, so the sentence that dates its count goes with it: a snapshot line
+      // under no heading dates nothing
+      var oppsNote = document.getElementById('hyt-provider-opps-note');
+      if (oppsNote) oppsNote.hidden = true;
       if (oppsRoot) oppsRoot.innerHTML = '';
       grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Asking the server for that page...</p>';
       window.HYT_PROVIDER_CALL('/provider/courses?provider=' + encodeURIComponent(asked) + '&limit=1').then(function (r) {
@@ -554,6 +558,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
       title.textContent = 'Internships & opportunities from ' + provider.name;
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
+      // no rows, no count: the sentence that dates the count would be dating an empty section
+      var oppsNote = document.getElementById('hyt-provider-opps-note');
+      if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
         root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
           (courseIds && courseIds.length ? 'It publishes ' + courseIds.length.toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
