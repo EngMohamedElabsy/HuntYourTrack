@@ -49,6 +49,11 @@ const NOT_A_SKILL = new Set([
   'associate', 'associates', 'early career',
 ]);
 
+/* Known defect, kept out of this patch on purpose: the same class of word is still in
+ * the vocabulary - engineering, development, strategy, corporate, tech - because course
+ * rows list them as skills. A CV that says "software engineering" is credited with
+ * Engineering. Removing them changes many results at once, so it is its own patch with
+ * its own before-and-after rather than a silent change here. */
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */
