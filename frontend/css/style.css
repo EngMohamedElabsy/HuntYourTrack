@@ -7,8 +7,7 @@
    serialised every page behind a second round trip and delayed first paint */
 
 :root,
-[data-theme="light"],
-[data-theme="daylight"] {
+[data-theme="light"] {
     /* #0284C7 sat at 4.10 to 4.49 as text on the light surfaces: 148 runs. One step darker clears
        4.5 for the default state, and the hover pairing moves with it so hover still reads darker. */
     --color-primary: var(--brand-700);
@@ -33,8 +32,7 @@
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
 }
 
-[data-theme="dark"],
-[data-theme="abyss"] {
+[data-theme="dark"] {
     --color-primary: var(--brand-500);
     --color-primary-dark: var(--brand-600);
     --color-secondary: var(--neutral-900);
@@ -50,43 +48,6 @@
     --color-muted-foreground: var(--neutral-400);
     --glass: rgba(19, 27, 46, 0.78);
     --glass-strong: rgba(11, 15, 25, 0.95);
-}
-
-/* Backwards compatibility for test suite with monochrome tint */
-[data-theme="reef"] {
-    --color-primary: var(--brand-600);
-    --color-primary-dark: var(--brand-600);
-    --color-secondary: var(--brand-300);
-    --color-accent: var(--success-500);
-    --color-glow-2: var(--success-500);
-    --color-glow-3: var(--brand-300);
-    --color-background: var(--neutral-900);
-    --color-foreground: var(--brand-100);
-    --color-card: var(--neutral-800);
-    --color-card-solid: var(--neutral-800);
-    --color-border: rgba(227, 242, 236, 0.14);
-    --color-muted: color-mix(in srgb, var(--neutral-0) 6.0%, transparent);
-    --color-muted-foreground: var(--neutral-400);
-    --glass: rgba(19, 46, 37, 0.7);
-    --glass-strong: rgba(11, 24, 22, 0.95);
-}
-
-[data-theme="nebula"] {
-    --color-primary: var(--neutral-0);
-    --color-primary-dark: var(--neutral-200);
-    --color-secondary: var(--neutral-900);
-    --color-accent: var(--neutral-50);
-    --color-glow-2: color-mix(in srgb, var(--neutral-0) 20.0%, transparent);
-    --color-glow-3: color-mix(in srgb, var(--neutral-0) 10.0%, transparent);
-    --color-background: var(--neutral-950);
-    --color-foreground: var(--neutral-200);
-    --color-card: var(--neutral-900);
-    --color-card-solid: var(--neutral-900);
-    --color-border: rgba(236, 232, 247, 0.14);
-    --color-muted: color-mix(in srgb, var(--neutral-0) 6.0%, transparent);
-    --color-muted-foreground: var(--neutral-400);
-    --glass: rgba(29, 25, 59, 0.7);
-    --glass-strong: rgba(17, 15, 37, 0.95);
 }
 
 [data-theme="ember"] {
@@ -428,8 +389,6 @@ button:focus-visible {
 }
 
 [data-theme="dark"] .btn-primary,
-[data-theme="abyss"] .btn-primary,
-[data-theme="nebula"] .btn-primary,
 [data-theme="ember"] .btn-primary {
     background-color: var(--brand-700);
     color: var(--neutral-0);
@@ -438,8 +397,6 @@ button:focus-visible {
 }
 
 [data-theme="dark"] .btn-primary:hover,
-[data-theme="abyss"] .btn-primary:hover,
-[data-theme="nebula"] .btn-primary:hover,
 [data-theme="ember"] .btn-primary:hover {
     background-color: var(--brand-800);
     border-color: color-mix(in srgb, var(--neutral-0) 28.0%, transparent);
@@ -455,8 +412,6 @@ button:focus-visible {
 .btn-accent:hover { background: var(--brand-600); color: var(--neutral-0); }
 
 [data-theme="dark"] .btn-accent,
-[data-theme="abyss"] .btn-accent,
-[data-theme="nebula"] .btn-accent,
 [data-theme="ember"] .btn-accent {
     /* the accent is a light sky in the dark themes, so white on it measured 2.14:1; the label
        goes dark instead and the fill stays the brand accent */
@@ -479,8 +434,6 @@ button:focus-visible {
 }
 
 [data-theme="dark"] .btn-secondary,
-[data-theme="abyss"] .btn-secondary,
-[data-theme="nebula"] .btn-secondary,
 [data-theme="ember"] .btn-secondary {
     background: var(--neutral-900);
     color: var(--neutral-100);
