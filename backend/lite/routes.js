@@ -1766,7 +1766,11 @@ router.get('/admin/reports', adminOnly, adminScope('moderate_reports'), (req, re
     .slice()
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
     .map((r) => {
-      const who = users.get(r.userId) || null;
+      const found = users.get(r.userId) || null;
+      /* A removed account is a tombstone here too (routes.js delete /admin/users/:id): the report
+         keeps pointing at the row, and the row is not a person. admin.html:3460 prints "an account
+         that is no longer listed" when there is no name. */
+      const who = found && found.status !== 'deleted' ? found : null;
       return {
         ...r,
         reporter: who ? who.full_name : null,
@@ -2315,7 +2319,11 @@ function employerApplicantRows(s, user) {
       && a.status !== 'draft')
     .map((a) => {
       const posting = byPosting.get(String(a.target_id));
-      const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)) || null;
+      /* A removed account is a tombstone (routes.js:1708): the row stays so the applications it
+         owns keep pointing at a real account, and it is not a candidate any more. Printing its
+         name and email in the employer's queue showed a person who has left. */
+      const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)
+        && (!u.status || u.status !== 'deleted')) || null;
       return {
         id: a.id,
         name: (student && (student.full_name || student.name)) || 'Candidate',

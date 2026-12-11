@@ -215,6 +215,11 @@ async function employerApplicantRows(user) {
        JOIN app_users u ON u.id = a.user_id
       WHERE p.employer_user_id = ?
         AND a.status <> 'draft'
+        /* A removed account is a tombstone (database/sql/core/025_account_status.sql): the row
+           stays so the applications it owns keep pointing at a real account, and that account is
+           not a candidate any more. Printing its name and email in a reader queue showed an
+           employer a person who has left. */
+        AND (u.status IS NULL OR u.status <> 'deleted')
       ORDER BY a.submitted_at DESC, a.id DESC`,
     [user.id]
   );

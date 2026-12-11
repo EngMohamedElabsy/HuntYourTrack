@@ -111,12 +111,19 @@ on a clean state it is 0 until step 5 below).
 
 ## 5. Apply to the employer's posting (3:05)
 
-`internships.html`, search **Demo - AI Engineering** (2 results), open the card, press **Apply through
-HuntYourTrack**, write one line of cover note, **Confirm & Submit** (3.8 s for the whole beat).
-The dialog answers: **"Application sent. The server recorded the application. It is also listed in your
-student workspace."**
+`internships.html`, search **Demo - AI Engineering** (2 results), open the card, press **Keep this
+application in my list**, write one line of cover note, **Confirm & Submit** (3.8 s for the whole beat).
+The dialog answers: **"Application recorded. Recorded on your account and listed in your student
+workspace. The employer who published this posting can read it in their applicant queue."**
 
 This is the half of the loop a judge can watch: a student action that reaches a server.
+
+Why the words changed, if a judge asks: the dialog used to answer "Application sent" over every
+application. That is true for a posting an employer published - the employer reads it in Applicant
+Screening on the next screen - and it was not true for a catalogue internship, where the provider that
+owns the listing has no seat in HuntYourTrack yet, so nobody but the student can read the application.
+The dialog now names which of the two happened, and the control is named for what it does: it keeps the
+application in the student's list. The partner's own apply link stays the primary button.
 
 ## 6. The employer decides (3:50)
 

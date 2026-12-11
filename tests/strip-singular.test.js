@@ -70,7 +70,7 @@ test('the figures that count a thing carry its singular', () => {
   const student = fs.readFileSync(path.join(ROOT, 'frontend/pages/student.html'), 'utf8');
   for (const [label, one] of [
     ['saved items', 'saved item'],
-    ['applications sent', 'application sent'],
+    ['applications recorded', 'application recorded'],
     ['completions recorded', 'completion recorded'],
     ['conversations', 'conversation'],
   ]) {

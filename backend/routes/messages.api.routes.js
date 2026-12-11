@@ -27,13 +27,21 @@ async function syncThreadDoc(threadId) {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   if (!thread) return;
   const messages = await queryAll(
-    `SELECT m.id, m.sender_id, m.sender_role, m.body, m.created_at, u.full_name AS sender_name
+    /* A removed account keeps its messages so the thread stays whole, and stops being a name.
+       messages.js:241 falls back to "Account" when the name is absent. */
+    `SELECT m.id, m.sender_id, m.sender_role, m.body, m.created_at,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.full_name END AS sender_name
        FROM messages m LEFT JOIN app_users u ON u.id = m.sender_id
       WHERE m.thread_id = ? ORDER BY m.created_at ASC`,
     [threadId]
   );
   const participants = await queryAll(
-    `SELECT id, uuid, full_name, role, email FROM app_users WHERE id IN (?, ?)`,
+    /* The document copy of a thread is the second place a removed name survives: nulling it here
+       is what stops the Mongo mirror from being the hiding place the row is not. */
+    `SELECT id, uuid, role,
+            CASE WHEN status = 'deleted' THEN NULL ELSE full_name END AS full_name,
+            CASE WHEN status = 'deleted' THEN NULL ELSE email END AS email
+       FROM app_users WHERE id IN (?, ?)`,
     [thread.participant_a || 0, thread.participant_b || 0]
   );
   await threads.updateOne(
@@ -96,8 +104,13 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
 router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
   const isAdmin = req.user.role === 'admin';
   const rows = await queryAll(
-    `SELECT t.*, ua.full_name AS participant_a_name, ub.full_name AS participant_b_name,
-            ua.email AS participant_a_email, ub.email AS participant_b_email
+    /* Four columns, one rule: a removed participant is not a name on a thread row either.
+       messages.js:259 falls back to "Account". */
+    `SELECT t.*,
+            CASE WHEN ua.status = 'deleted' THEN NULL ELSE ua.full_name END AS participant_a_name,
+            CASE WHEN ub.status = 'deleted' THEN NULL ELSE ub.full_name END AS participant_b_name,
+            CASE WHEN ua.status = 'deleted' THEN NULL ELSE ua.email END AS participant_a_email,
+            CASE WHEN ub.status = 'deleted' THEN NULL ELSE ub.email END AS participant_b_email
        FROM message_threads t
        LEFT JOIN app_users ua ON ua.id = t.participant_a
        LEFT JOIN app_users ub ON ub.id = t.participant_b
@@ -114,7 +127,8 @@ router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
   if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
   const messages = await queryAll(
-    `SELECT m.*, u.full_name AS sender_name FROM messages m LEFT JOIN app_users u ON u.id = m.sender_id
+    `SELECT m.*, CASE WHEN u.status = 'deleted' THEN NULL ELSE u.full_name END AS sender_name
+       FROM messages m LEFT JOIN app_users u ON u.id = m.sender_id
       WHERE m.thread_id = ? ORDER BY m.created_at ASC`,
     [thread.id]
   );

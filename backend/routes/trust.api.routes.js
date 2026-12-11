@@ -60,7 +60,15 @@ router.get('/reports', requireAuth, requireRole('admin'), asyncHandler(async (re
   const whereSql = where.join(' AND ');
   const countRow = await one(`SELECT COUNT(*) AS total FROM reports r WHERE ${whereSql}`, params);
   const rows = await queryAll(
-    `SELECT r.*, u.full_name AS reporter_name, u.email AS reporter_email
+    /* A removed account is a tombstone (database/sql/core/025_account_status.sql): the report keeps
+       pointing at a real account, and that account is not a person any more. The row still prints,
+       because the report is a record somebody filed and moderating it needs the report, not the
+       reporter's name. The identity goes: the admin page falls back to "an account that is no
+       longer listed" (frontend/pages/admin.html:3460). NULL status is a database that has not run
+       025, and it prints the name as before. */
+    `SELECT r.*,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.full_name END AS reporter_name,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.email END AS reporter_email
        FROM reports r LEFT JOIN app_users u ON u.id = r.reporter_id
       WHERE ${whereSql} ORDER BY r.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
     params
@@ -124,7 +132,8 @@ router.get('/moderation/queue', requireAuth, requireRole('admin'), asyncHandler(
   const whereSql = where.join(' AND ');
   const countRow = await one(`SELECT COUNT(*) AS total FROM moderation_queue m WHERE ${whereSql}`, params);
   const rows = await queryAll(
-    `SELECT m.*, r.reason, r.details, r.status AS report_status, u.full_name AS reporter_name
+    `SELECT m.*, r.reason, r.details, r.status AS report_status,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.full_name END AS reporter_name
        FROM moderation_queue m
        LEFT JOIN reports r ON r.id = m.report_id
        LEFT JOIN app_users u ON u.id = r.reporter_id
