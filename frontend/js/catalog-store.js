@@ -1333,17 +1333,16 @@
         const url = item.enrollmentUrl || '#';
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
         const isFav = CatalogStore.isFavorite('course', item.id);
-        // A compact record can carry a cover too. Without one the tile keeps the initials on the
-        // organization's own hue, so a compact card is the same shape whether or not it has a
-        // photograph, and a row that mixes both never steps in height.
-        // No photograph on a course tile. The catalogue's images are the ones a provider's page
-        // declares for itself (og:image, twitter:image, the largest in-article picture), and a
-        // page's own picture is a banner for the page, not a picture of the course: a marketing
-        // campus shot, a stock portrait, whatever the site last redesigned. A course tile shows
-        // the initials on the organisation's own hue instead, which is true of every record and
-        // needs no review. A photograph returns when a cover has been reviewed by hand and
-        // carries a description of what it shows (data/home-covers.json).
-        let compactThumb = '';
+        // A compact record carries the picture its own provider publishes for the course, and the
+        // tile paints it from that URL: the reader's browser fetches the image from the provider's
+        // own server and nothing is copied into this repository. The plate underneath - the
+        // provider's initials on the organisation's own hue - is drawn first and stays there, so a
+        // card with no picture, and a card whose request is refused, blocked or offline, is the
+        // same designed tile rather than a hole in the grid. A row that mixes both never steps in
+        // height, and a failed image removes itself instead of leaving a broken-image icon.
+        // This is the Arabic catalogue's shape only: the English rows' cover rule is decided in
+        // renderUnifiedCard below, where a provider's og:image is not treated as a course picture.
+        let compactThumb = String(item.thumbnail || '').trim();
         if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
             compactThumb = `${prefix}${compactThumb.replace(/^\/+/, '')}`;
         }
