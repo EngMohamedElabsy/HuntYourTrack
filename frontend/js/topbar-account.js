@@ -190,7 +190,7 @@
            base() is the one place that knows the depth (it also honours HYT_SITE_ROOT on the 404
            page), so the link is built from it instead of from a filename that is only correct one
            directory down. shared-shell.js builds the same row the same way. */
-        var href = base() + (role === 'student' ? 'student.html#saved' : 'courses.html');
+        var href = base() + (role === 'student' || !role ? 'student.html#saved' : 'courses.html');
         var links = document.querySelectorAll('a[aria-label="Saved Favorites"], a[title="Saved Favorites"]');
         for (var i = 0; i < links.length; i++) {
             if (links[i].getAttribute('href') !== href) links[i].setAttribute('href', href);
