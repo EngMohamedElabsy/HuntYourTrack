@@ -4041,9 +4041,10 @@
       ]);
     }
     window.renderAdminPeopleStrip = renderPeopleStrip;
-    document.addEventListener('DOMContentLoaded', renderPeopleStrip);
-    /* the account list arrives after the table's first paint, so the strip asks again */
-    [400, 1200, 2600].forEach(function (ms) { setTimeout(renderPeopleStrip, ms); });
+    /* No draw of its own: no DOMContentLoaded, no timers. The strip is drawn from
+       renderAdminUsersTable, from the same list that draws the chips beside it. A timer drew it
+       from whatever the list held at that moment - on a slow account read that was this browser's
+       demo seats, one admin and no employer - and left it there until the table next rendered. */
   })();
 </script>
     <!-- People & access: the confirmation in front of a delete, and the admin team's shape on the
