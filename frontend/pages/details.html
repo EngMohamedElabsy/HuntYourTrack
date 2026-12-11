@@ -31,6 +31,8 @@
     <link rel="stylesheet" href="../css/screens.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
+  <!-- the course page's track and search chips: one rule, checkable against the catalogue -->
+  <script src="../js/track-chips.js"></script>
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
@@ -524,22 +526,33 @@
                     </section>` : ''}
 
                     ${(() => {
-                        // a heading must never promise something the section does not carry
+                        /* A heading must never promise something the section does not carry, and it is
+                           built from what is in it: skills when the row has skills, the track when the
+                           row has a track. The track chip is a real track and links to the catalogue
+                           filtered by it. Rows with neither (and there are thousands) get no section at
+                           all rather than chips that say nothing.
+                           The related-searches block that used to sit here is gone, not renamed: it was
+                           three canned chip sets picked by a keyword in the title, so on 926 rows it
+                           said which template the row matched. See frontend/js/track-chips.js. */
                         const pills = (Array.isArray(item.skills) ? item.skills.filter(Boolean) : []);
-                        const tracks = isJob ? [] : getCrossDomainPaths(item);
-                        if (!pills.length && !tracks.length) return '';
-                        const heading = pills.length
-                            ? (isJob ? 'Skills This Role Asks For' : (isCourse ? 'Skills You Will Gain &amp; Tracks Unlocked' : 'Skills &amp; Related Tracks'))
-                            : (isCourse ? 'Tracks Unlocked' : 'Related Tracks');
+                        const chips = (window.HYT_TRACK_CHIPS && !isJob) ? window.HYT_TRACK_CHIPS : null;
+                        const track = chips ? chips.trackOf(item) : null;
+                        if (!pills.length && !track) return '';
+                        const parts = [];
+                        if (pills.length) parts.push(isJob ? 'Skills This Role Asks For' : 'Skills You Will Gain');
+                        if (track) parts.push('Track');
+                        const heading = parts.join(' &amp; ');
+                        // the heading already names the groups unless the skills line pushed it out
+                        const subLabel = (text) => pills.length
+                            ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); margin: 0 0 0.45rem; text-transform: uppercase; letter-spacing: 0.04em;">${text}</div>`
+                            : '';
                         const skillRow = pills.length
                             ? `<div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">${pills.map(s => `<span class="skill-pill">${s}</span>`).join('')}</div>`
                             : '';
-                        const trackBlock = tracks.length
-                            ? `<div id="cross-domain-links"${pills.length ? ' style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;"' : ''}>
-                            <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Cross-domain career paths unlocked</div>
-                            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
-                                ${tracks.map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} \u2192</a>`).join('')}
-                            </div>
+                        const trackBlock = track
+                            ? `<div id="course-track"${pills.length ? ' style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;"' : ''}>
+                            ${subLabel('Track')}
+                            <a href="${track.href}" class="opp-filter-chip" style="text-decoration:none;" aria-label="See every course on the ${track.label} track">${track.label}</a>
                         </div>`
                             : '';
                         return `<section class="details-section-card ms-fade-up">
@@ -691,39 +704,6 @@
                 ['Location', item.locationEn || item.location || ''],
                 ['Term', item.termEn || item.term || '']
             ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
-        }
-
-        function getCrossDomainPaths(item) {
-            const text = [item.title, item.titleEn, item.track, item.faculty, ...(item.skills || [])].join(' ').toLowerCase();
-            const paths = [];
-            if (/\bpython\b/.test(text)) {
-                paths.push(
-                    { label: 'AI & Deep Learning', query: 'AI' },
-                    { label: 'Full-Stack Web (Django/FastAPI)', query: 'Web' },
-                    { label: 'Data Science & Analytics', query: 'Data Science' },
-                    { label: 'Math & Scientific Graphing', query: 'Mathematics' },
-                    { label: 'Game Dev & Simulation', query: 'Game' },
-                    { label: 'Automation & Scripting', query: 'Automation' }
-                );
-            } else if (/(javascript|typescript|react|node)/.test(text)) {
-                paths.push(
-                    { label: 'Full-Stack Web', query: 'Full-Stack' },
-                    { label: 'Mobile Apps (React Native)', query: 'Mobile' },
-                    { label: 'Cloud & Serverless APIs', query: 'Cloud' }
-                );
-            } else if (/(sql|data|excel|power bi)/.test(text)) {
-                paths.push(
-                    { label: 'Business Intelligence', query: 'Business Intelligence' },
-                    { label: 'Data Engineering', query: 'Data Engineering' },
-                    { label: 'FinTech & Analytics', query: 'FinTech' }
-                );
-            } else {
-                paths.push(
-                    { label: 'Core Track Foundations', query: item.track || 'Fundamentals' },
-                    { label: 'Applied Industry Projects', query: item.faculty || 'Engineering' }
-                );
-            }
-            return paths;
         }
 
         function openReportIssueModal(type, id, title, url) {
