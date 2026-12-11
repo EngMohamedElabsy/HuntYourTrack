@@ -169,7 +169,14 @@
        while I am signed in". The destination is the signed-in role's own, and a role with no saved
        section gets the catalogue, which is where saving happens. */
     function fixSavedLink(role) {
-        var href = role === 'student' ? 'student.html#saved' : 'courses.html';
+        /* The destination is relative to the page that draws it, and this bar is drawn at two
+           depths: the content pages live in /pages/, where a bare filename is right, and the home
+           page is the site root, where the same bare filename resolved to /HuntYourTrack/student.html
+           and 404'd - a dead bookmark in the top bar of the one page every visitor starts on.
+           base() is the one place that knows the depth (it also honours HYT_SITE_ROOT on the 404
+           page), so the link is built from it instead of from a filename that is only correct one
+           directory down. shared-shell.js builds the same row the same way. */
+        var href = base() + (role === 'student' ? 'student.html#saved' : 'courses.html');
         var links = document.querySelectorAll('a[aria-label="Saved Favorites"], a[title="Saved Favorites"]');
         for (var i = 0; i < links.length; i++) {
             if (links[i].getAttribute('href') !== href) links[i].setAttribute('href', href);
