@@ -1,0 +1,543 @@
+/* Role boards — one composition per workspace, not one dashboard in three hues.
+ *
+ * Before this file the student, employer and admin overviews were the same page: a row of
+ * KPI cards, then a board of panels at the same widths, the same gaps, the same tile. What a
+ * person could tell apart was the heading. The reference material the account owner sent
+ * (a Power BI flight board, a personal-finance board in two palettes, a node canvas with a
+ * guide rail) and the catalogues we compare against (Class Central, openlearning, UNESCO
+ * OpenLearning) all agree on the grammar: a summary band on top, then a grid of tiles where
+ * every tile is its own card with its own title and its own numbers in the legend.
+ *
+ * So each role gets the grammar in the shape its own work has:
+ *
+ *   student   a band, then a board with a guide rail down the right side — what to do next
+ *             sits beside the charts, not under them.
+ *   employer  a pipeline strip, then tables. An employer reads rows and stages, so there is no
+ *             chart grid here at all.
+ *   admin     a console: a dense count strip first, the chart grid beside a sticky attention
+ *             rail, activity underneath.
+ *
+ * Colour comes from the role, fixed, not from the accent the person chose: the accent is their
+ * taste, the role is the job in front of them. Three tokens, defined once in system.css
+ * (--hyt-role-student, --hyt-role-employer, --hyt-role-admin) with a dark-theme ramp there too,
+ * so every rule below is a token or a color-mix of one and nothing here is a new palette.
+ *
+ * Loaded after dashboard-surfaces.css, so these rules only have to out-rank that file and each
+ * page's own <style> block; they do not fight workspace-dock.css, which owns the dock itself.
+ */
+
+/* ── the role accent, wired to the body attribute each page carries ───────── */
+body[data-hyt-role="student"]  { --hyt-role: var(--hyt-role-student); }
+body[data-hyt-role="employer"] { --hyt-role: var(--hyt-role-employer); }
+body[data-hyt-role="admin"]    { --hyt-role: var(--hyt-role-admin); }
+
+body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active {
+    /* every composition below reads --hyt-role-soft for washes and dividers */
+    --hyt-role-soft: color-mix(in srgb, var(--hyt-role) 14%, transparent);
+    --hyt-role-line: color-mix(in srgb, var(--hyt-role) 38%, var(--color-border));
+}
+
+/* the section's own header carries the role's colour, so the surface is named before the
+   title is read: one rule along the top edge, and the kicker chip in the same hue */
+body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head,
+body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header {
+    border-top: 3px solid var(--hyt-role);
+}
+
+body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head .hyt-ws-kicker,
+body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header .hyt-ws-kicker {
+    color: var(--hyt-role);
+    border-color: var(--hyt-role-line);
+    background: var(--hyt-role-soft);
+}
+
+/* ══ STUDENT: band on top, board and shelf on the left, guide rail down the right ══
+   The rail is what a student comes back for — what changed, what is waiting, the CV nudge —
+   so it sits beside the board and stays there while the board scrolls.
+
+   Rows are named rather than left to auto-placement, because auto-placement is what let the
+   rail set the height of a row on its own: signed out, the chart grid is an empty div the page
+   hides, the rail dropped into column 2 by itself, and column 1 was a 419px band of nothing.
+   Here the rail spans the board's row and the shelf's row together, so it is never the tallest
+   thing in a row that has nothing beside it, and when there is no board at all the section
+   becomes one column (see the :has rule below). */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    column-gap: var(--space-4);
+    row-gap: var(--space-4);
+    align-content: start;
+    align-items: start;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-student-empty,
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-dash-skeleton {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid {
+    grid-column: 1 / -1;
+    grid-row: 3;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card {
+    grid-column: 1;
+    grid-row: 5;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+    grid-column: 2;
+    grid-row: 4 / span 2;
+    position: sticky;
+    top: var(--space-4);
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+}
+
+/* the rail is narrower than the board, so a heading and its action share the row only when
+   they fit: let them wrap instead of squeezing the title into four lines */
+body[data-hyt-role="student"] .hyt-role-rail > .hyt-panel-card > div:first-child {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: flex-start;
+}
+
+/* the rail's own panels lose the outer margin the stacked layout gave them */
+body[data-hyt-role="student"] .hyt-role-rail > .hyt-panel-card,
+body[data-hyt-role="student"] .hyt-role-rail > .hyt-dismiss-banner {
+    margin-bottom: 0;
+}
+
+/* Nothing to chart: there is no board for the rail to sit beside, so the section is one column,
+   the shelf takes the board's row and follows the banner at one gap, and the rail follows the
+   shelf with its two prompts side by side. Nothing here can leave a band of empty page. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) > .hyt-panel-card {
+    grid-column: 1 / -1;
+    grid-row: 4;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) > .hyt-role-rail {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* the band: four numbers on one surface, divided, instead of four cards in a row. A band reads
+   as one statement about the account; four cards read as four unrelated things. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    border-left: 1px solid var(--color-border);
+    padding: var(--space-4) var(--space-5);
+    min-height: 0;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card:first-child {
+    border-left: 0;
+}
+
+/* the numeral leads in the band: figure above its label, the label small and quiet underneath */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid .hyt-kpi-value {
+    order: 1;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid .hyt-kpi-label {
+    order: 3;
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    letter-spacing: .02em;
+    color: var(--color-muted-foreground);
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid .hyt-kpi-icon-badge {
+    order: 2;
+    margin-top: var(--space-2);
+    width: 1.7rem;
+    height: 1.7rem;
+}
+
+/* ══ EMPLOYER: a pipeline strip, then rows ═══════════════════════════════════
+   Hiring is a sequence of stages and a queue of people, so this surface is a strip with
+   numbered stages and then tables. No chart grid: an employer does not read six bar charts,
+   they read who is waiting and what is live. */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+    row-gap: var(--space-4);
+    align-content: start;
+    align-items: start;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-readonly-reason,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > #emp-board-card,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+    grid-column: 1 / -1;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card:has(#emp-approval-card) {
+    grid-column: 1;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card:has(#emp-deadlines) {
+    grid-column: 2;
+}
+
+/* a stated status, not a paragraph of apology: the read-only reason becomes a chip that sits
+   with the header instead of a line of text between the header and the numbers */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-readonly-reason:not([hidden]) {
+    justify-self: start;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+    border: 1px solid var(--hyt-role-line);
+    border-radius: var(--radius-pill);
+    background: var(--hyt-role-soft);
+    color: var(--color-foreground);
+}
+
+/* the strip: four stages, numbered, joined by a hairline, each stage a cell of one surface */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid {
+    counter-reset: hyt-stage;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card {
+    counter-increment: hyt-stage;
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    border-left: 1px solid var(--color-border);
+    padding: var(--space-4) var(--space-5);
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card:first-child {
+    border-left: 0;
+}
+
+/* the stage number, small, in the role's hue, in the corner of the cell */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card::after {
+    content: counter(hyt-stage, decimal-leading-zero);
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--hyt-role);
+    opacity: .75;
+}
+
+/* the strip's cells are wider than they are tall, so the figure and its label share a line */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid .hyt-kpi-value {
+    font-size: 1.7rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid .hyt-kpi-label {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+}
+
+/* the board and the two-up panels under it are tables and lists: they keep full width, and the
+   gap between them is the section's gap rather than a margin each panel carries */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > #emp-board-card,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2,
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card {
+    margin-bottom: 0;
+}
+
+/* ══ ADMIN: a console ════════════════════════════════════════════════════════
+   The count strip comes first because it is the question an admin opens the page with, then
+   the chart grid, with the attention list held beside it so a problem stays in view while the
+   charts scroll. Twelve columns so the rail can be a fixed 3 and the board 9 at any width. */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-3);
+    row-gap: var(--space-3);
+    align-content: start;
+    align-items: start;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header,
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
+    grid-column: 1 / -1;
+}
+
+/* the count strip spans the console. It keeps its place after the headline row rather than
+   being lifted above the header: the heading stays the first thing in reading order, and a
+   visual order that disagrees with the DOM is how a page loses its screen-reader sequence. */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-numbers) {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
+    grid-column: 1 / span 9;
+    align-self: start;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+    grid-column: 10 / span 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    position: sticky;
+    top: var(--space-4);
+    align-content: start;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-recent-activity) {
+    grid-column: 1 / span 9;
+    margin: 0;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 > .panel-card {
+    margin: 0;
+}
+
+/* the strip: eight counts in one band, divided, with the figure set in tabular numerals and the
+   label above it in small caps. A console reads as a row of instruments, not as eight cards. */
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--color-background);
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "icon label" "value value" "note note";
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-3) var(--space-4);
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+4) {
+    border-top: 0;
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(4n+1) {
+    border-left: 0;
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-icon {
+    grid-area: icon;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-md);
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-label {
+    grid-area: label;
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-value {
+    grid-area: value;
+    margin-top: var(--space-1);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile em {
+    grid-area: note;
+    margin-top: 0;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--color-muted-foreground);
+}
+
+/* the four headline numbers under the strip: one row, compact, with the role's hue on the edge
+   so they read as the same surface as the header rather than as four more tiles */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid > .hyt-ws-kpi-card {
+    border-left: 3px solid var(--hyt-role);
+    padding: var(--space-3) var(--space-4);
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid .hyt-ws-kpi-value {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* the chart grid is the console's working area: two across at this width, each tile keeping its
+   own title and its own numbers, and the whole board one gap from the rail */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+body[data-hyt-role="admin"] #admin-charts > .hyt-chart-card {
+    margin: 0;
+}
+
+/* ── narrower screens: the compositions fold, they do not change role ─────── */
+@media (max-width: 1100px) {
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-student-empty,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-dash-skeleton,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts,
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-recent-activity) {
+        grid-column: 1 / -1;
+    }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+        grid-column: 1 / -1;
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid,
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card:nth-child(odd),
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card:nth-child(odd) {
+        border-left: 0;
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card:nth-child(n+3),
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card:nth-child(n+3) {
+        border-top: 1px solid var(--color-border);
+    }
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card:has(#emp-approval-card),
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card:has(#emp-deadlines) {
+        grid-column: 1 / -1;
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+4) {
+        border-top: 1px solid var(--color-border);
+    }
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+2) {
+        border-top: 0;
+    }
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(4n+1) {
+        border-left: 1px solid var(--color-border);
+    }
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(odd) {
+        border-left: 0;
+    }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid,
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid,
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid,
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card,
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card,
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile {
+        border-left: 0;
+    }
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card,
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card,
+    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile + .hyt-num-tile {
+        border-top: 1px solid var(--color-border);
+    }
+}
