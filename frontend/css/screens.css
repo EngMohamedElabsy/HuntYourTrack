@@ -3690,13 +3690,17 @@ body { overflow-x: clip; }
 /* ---------- Mobile card rail and back face (US125) ----------
    A phone shows one card at a time in a grid, so nothing told a visitor the catalogue
    continues. Below 560px the grid becomes a snapping rail whose cards are narrower than
-   the track: the next card is cut off at the right edge by roughly 28px after the gap.
+   the track: the next card's own edge shows at the right, so the reader can see there is
+   another card without any of its text being cut. The width is the track minus the gap and
+   the peek, so the cut lands on the next card's margin and not through its title - at
+   calc(100% - 50px) the peek was 48px in this container, wide enough to slice the next
+   card's name mid-word, which read as a broken card rather than as a rail.
    List view keeps its own layout. */
 @media (max-width: 560px) {
   .hyt-unified-grid:not(.hyt-list-view) {
     grid-auto-flow: column;
     grid-template-columns: none;
-    grid-auto-columns: calc(100% - 50px);
+    grid-auto-columns: calc(100% - 16px);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
