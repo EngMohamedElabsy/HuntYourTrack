@@ -114,6 +114,27 @@ test('the employer workspace shows the shipped board and invents no postings', a
   await expect(summary).toContainText('None of them belong to this seat.');
   await expect(page.locator('#emp-board-note')).toContainText('Showing the first 6 of ' + n(opportunities.length) + ' internship rows and 6 of ' + n(liveJobs.length) + ' job rows.');
 
+  /* The board is a five-column table, which is the right component on a desktop and the wrong one
+     on a phone: at 375 the table is 611px inside a 301px box, so it scrolls sideways and the type
+     column is cut mid-word at the edge. Below 560px the same rows are drawn as one card per
+     posting, each field on its own line with its label, and the table is not drawn at all. */
+  const width = page.viewportSize()!.width;
+  const cards = page.locator('#emp-board-cards .hyt-board-card');
+  const table = page.locator('.hyt-board-table');
+  if (width <= 560) {
+    await expect(cards.first()).toBeVisible();
+    await expect(table).toBeHidden();
+    const firstCard = await cards.first().innerText();
+    for (const label of ['ORGANIZATION', 'TYPE', 'DEADLINE']) {
+      expect(firstCard, 'a phone card labels every field it prints').toContain(label);
+    }
+    // The same rows, not a shorter list: the table's rows are all there.
+    expect(await cards.count()).toBe(await page.locator('#emp-board-tbody tr').count());
+  } else {
+    await expect(table).toBeVisible();
+    await expect(cards.first()).toBeHidden();
+  }
+
   // This seat's own postings are empty, and the page says where they live.
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));
   await expect(page.locator('#emp-manage-postings-list')).toContainText('held on the server');
