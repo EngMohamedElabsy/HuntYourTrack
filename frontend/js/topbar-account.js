@@ -208,6 +208,7 @@
         function applyPinsToBar() {
             var bar = document.querySelector('.landing-nav');
             if (!bar) return;
+            ensureBell(bar);
             var pinned = pinnedList();
             // The bar has room for one extra control at these widths. When two rows are pinned
             // the first in BAR_ORDER is the one the bar shows; the other stays in the menu.
@@ -381,6 +382,37 @@
         svg.setAttribute('data-hyt-fit', '1');
     }
 
+/* The notification control is a permanent member of the bar, not a control that appears
+   when something happens. Below 768 the sheet hides .hyt-notif-wrap unless it carries an
+   unread or a pin, so the row is set visible inline here; the content pages never had the
+   wrap at all, so it is built here from the same markup the workspace bar uses. */
+var BELL_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+function ensureBell(bar) {
+    if (!bar) return;
+    var wrap = bar.querySelector('.hyt-notif-wrap');
+    if (!wrap) {
+        var host = bar.querySelector('.nav-auth-actions') || bar.querySelector('#nav-auth-actions') ||
+            bar.querySelector('#subpage-auth-actions') || bar.querySelector('.nav-cta-group');
+        if (!host) return;
+        wrap = document.createElement('div');
+        wrap.className = 'hyt-notif-wrap';
+        wrap.style.position = 'relative';
+        wrap.innerHTML = '<button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications">' +
+            BELL_SVG + '<span class="hyt-notif-badge" style="display:none;">0</span></button><div class="hyt-notif-dropdown" hidden></div>';
+        host.insertBefore(wrap, host.firstChild);
+    }
+    var btn = wrap.querySelector('.hyt-notif-bell-btn');
+    if (btn && !btn.getAttribute('data-hyt-bell-wired')) {
+        btn.setAttribute('data-hyt-bell-wired', '1');
+        btn.addEventListener('click', function () {
+            if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown) {
+                window.HYT_NOTIFICATIONS.toggleDropdown(btn);
+            }
+        });
+    }
+    wrap.style.display = 'inline-flex';
+}
+
     function fitNavIcons(root) {
         var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg, .mobile-bottom-nav .mobile-bottom-link > svg, #hyt-mnav-bar .mnav-tab > svg');
         for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
@@ -392,7 +424,19 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fitNavIcons(); });
     window.addEventListener('load', function () { fitNavIcons(); });
 
-    window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser };
+    window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser, ensureBell: ensureBell };
+    /* the content pages draw their bar from their own markup and never reach the account mount,
+       so the notification control is put in place here on a first load as well */
+    function ensureBarBellNow() {
+        var bar = document.querySelector('.landing-nav');
+        if (!bar) return;
+        var signedIn = false;
+        try { signedIn = !!sessionStorage.getItem('hyt_token'); } catch (e) {}
+        if (signedIn) ensureBell(bar);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureBarBellNow);
+    else ensureBarBellNow();
+    window.addEventListener('load', ensureBarBellNow);
 
     var auto = document.querySelector('[data-hyt-account-auto]');
     if (auto) {
