@@ -173,7 +173,7 @@ function renderUsersTable() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #94A3B8;">No users found matching your search.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--neutral-400);">No users found matching your search.</td></tr>`;
         return;
     }
 
@@ -186,8 +186,8 @@ function renderUsersTable() {
             <tr>
                 <td><strong>#${user.id}</strong></td>
                 <td>
-                    <div style="font-weight: 600; color: #1E293B;">${user.name}</div>
-                    <div style="font-size: 0.8rem; color: #64748B;">${user.email}</div>
+                    <div style="font-weight: 600; color: var(--neutral-800);">${user.name}</div>
+                    <div style="font-size: 0.8rem; color: var(--neutral-500);">${user.email}</div>
                 </td>
                 <td><span class="role-tag">${user.role}</span></td>
                 <td>${user.faculty}</td>
@@ -217,9 +217,9 @@ function renderVerificationQueue() {
 
     if (pendingEmployers.length === 0) {
         grid.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: 16px;">
-                <h3 style="font-size: 1.1rem; color: #15803D; margin-bottom: 0.5rem;">All Caught Up!</h3>
-                <p style="color: #64748B; font-size: 0.9rem;">There are no pending employer registrations awaiting review.</p>
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--neutral-50); border: 2px dashed var(--neutral-300); border-radius: 16px;">
+                <h3 style="font-size: 1.1rem; color: var(--success-700); margin-bottom: 0.5rem;">All Caught Up!</h3>
+                <p style="color: var(--neutral-500); font-size: 0.9rem;">There are no pending employer registrations awaiting review.</p>
             </div>
         `;
         renderKPIs();
@@ -239,7 +239,7 @@ function renderVerificationQueue() {
                 <div class="queue-details">
                     <div><strong>Tax Card:</strong> ${emp.taxId}</div>
                     <div><strong>CR No:</strong> ${emp.crNumber}</div>
-                    <div><strong>Official Domain:</strong> <a href="https://${emp.domain}" target="_blank" style="color: #6366F1;">${emp.domain}</a></div>
+                    <div><strong>Official Domain:</strong> <a href="https://${emp.domain}" target="_blank" style="color: var(--brand);">${emp.domain}</a></div>
                     <div><strong>Submitted:</strong> ${emp.submittedDate}</div>
                 </div>
                 <button class="doc-link-btn" onclick="viewEmployerDocs('${emp.id}')">
@@ -263,14 +263,14 @@ function viewEmployerDocs(empId) {
 
     document.getElementById('doc-modal-title').textContent = `${emp.name} · Credentials`;
     document.getElementById('doc-modal-body').innerHTML = `
-        <div style="font-size: 0.9rem; line-height: 1.6; color: #334155;">
+        <div style="font-size: 0.9rem; line-height: 1.6; color: var(--neutral-700);">
             <p><strong>Official Entity:</strong> ${emp.name}</p>
             <p><strong>Commercial Registration:</strong> ${emp.crNumber}</p>
             <p><strong>Tax Card ID:</strong> ${emp.taxId}</p>
             <p><strong>Corporate Domain:</strong> ${emp.domain} (DNS verified)</p>
             <p><strong>Uploaded Files:</strong> ${emp.docs}</p>
-            <div style="background: #F1F5F9; border-radius: 8px; padding: 1rem; margin-top: 1rem; border: 1px dashed #CBD5E1;">
-                <span style="color: #16A34A; font-weight: 700;">✓ Automated Pre-check Passed:</span> Corporate domain matches applicant email domain.
+            <div style="background: var(--neutral-100); border-radius: 8px; padding: 1rem; margin-top: 1rem; border: 1px dashed var(--neutral-300);">
+                <span style="color: var(--success-600); font-weight: 700;">✓ Automated Pre-check Passed:</span> Corporate domain matches applicant email domain.
             </div>
         </div>
     `;

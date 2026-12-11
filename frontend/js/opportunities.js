@@ -693,8 +693,8 @@ class OpportunitiesManager {
                                         <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn ${isFav ? 'active' : ''}" onclick="window.toggleBookmarkOpportunity('${opp.id}', this)" title="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" aria-label="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; ${isFav ? 'color: #F59E0B;' : ''}">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#F59E0B' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bookmark-icon">
+                                <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn ${isFav ? 'active' : ''}" onclick="window.toggleBookmarkOpportunity('${opp.id}', this)" title="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" aria-label="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; ${isFav ? 'color: var(--warn-500);' : ''}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'var(--warn-500)' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bookmark-icon">
                                         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
                                     </svg>
                                 </button>
