@@ -532,9 +532,29 @@ class I18nManager {
     window.dispatchEvent(new CustomEvent("hyt:themeChanged", { detail: { theme } }));
   }
 
+  /* The light/dark control is the way back to the site's own colours: press it and the page
+     returns to the original look, and the palette you built is remembered rather than destroyed,
+     so the panel can put it back with one press. This lives in toggleTheme and not in applyTheme,
+     because applyTheme also runs on page load to restore a stored theme and would have wiped the
+     stored palette on every visit. */
+  clearPalette() {
+    try {
+      var root = document.documentElement;
+      if (!root.getAttribute("data-palette")) return;
+      root.removeAttribute("data-palette");
+      var prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
+      if (prefs.palette && prefs.palette !== "none") prefs.paletteLast = prefs.palette;
+      prefs.palette = "none";
+      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: "" } }));
+    } catch (e) {}
+  }
+
   toggleTheme() {
     const isCurrentDark = this.theme === "dark";
     const nextTheme = isCurrentDark ? "light" : "dark";
+    this.clearPalette();
     this.applyTheme(nextTheme);
   }
 
