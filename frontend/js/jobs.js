@@ -281,6 +281,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           return row ? window.HYT_SERVER.saves.remove(row.id) : null;
         });
     Promise.resolve(call).catch(function (err) {
+      /* The account refused the save, so it must not stay saved here either: undo the local
+         write, repaint the control, and then say why. */
+      var now = savedJobs();
+      if (added) now.delete(id); else now.add(id);
+      localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(now)));
+      paintSave(btn, !added);
       window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
         detail: { type: 'job', id: id, added: added, message: String((err && err.message) || err) }
       }));
