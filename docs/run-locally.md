@@ -16,9 +16,17 @@ and the directory pages merge them into the shipped catalog as they read it, so 
 one sitting - register as an employer, publish, sign in as the demo administrator and approve it, sign in as
 a student and open it - works on the static host.
 
-The demo administrator is a fixture created on first use: `admin@demo.huntyourtrack.local`, password
-`DemoAdmin2026!`, labelled as a demo account, and holding the console's seven permissions so every section
-opens. It exists so the approval queue can answer at all; it is not an account anyone registered.
+The two published accounts work here as well as on a server: signing in as `student@huntyourtrack.local` or
+`employer@huntyourtrack.local` with `HuntYourTrack2026!` creates that account in this browser on the first
+attempt, so the table in the README is true on the deployed site and not only where the seed runs. Registering
+one of those addresses is refused, because an account registered at a published address with a chosen password
+is how the table stops being true.
+
+The demo administrator is not created that way. `admin@demo.huntyourtrack.local` with `DemoAdmin2026!` exists
+only after someone asks for it with the **Create the demo administrator for this browser** button on the sign-in
+page; typing the address into the form before that answers 401 and says which button to use. It is a fixture
+holding the console's seven permissions, so the approval queue can answer at all, and it is labelled as a demo
+account - not an account anyone registered, and not an administrator that appears because a form field matched.
 
 Two limits are worth knowing before relying on it. A posting published in one browser is visible in that
 browser: it lives in `localStorage` under `hyt_demo_v1`, it does not travel to another device, and clearing
