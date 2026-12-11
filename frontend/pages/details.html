@@ -29,6 +29,25 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <!-- The header save control exists only where the action panel stacks below the article.
+         screens.css turns .details-grid into one column at 960px and narrower, and below that
+         point the panel's button sat 2.7 screens down at 375x812: a visitor who opened a course
+         on a phone saw text and no action until they scrolled nearly three screens. Above 960px
+         the panel is in the first screen already, so the control stands down there and the wide
+         layout is untouched. Tokens only, because style:guard reads this block like a stylesheet. -->
+    <style>
+      .details-fav-compact { display: none; }
+      @media (max-width: 960px) {
+        .details-fav-compact {
+          display: inline-flex;
+          width: auto;
+          max-width: 100%;
+          margin: 0 0 1.15rem;
+          padding: 0.6rem 1rem;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
   <!-- the course page's track and search chips: one rule, checkable against the catalogue -->
@@ -172,6 +191,10 @@
                 cost: (item) => (L && L.cost ? L.cost(item) : '')
             };
         })();
+
+        /* The record this page is showing, kept so a save made anywhere on it can move every
+           control that prints the save state, not only the one that was pressed. */
+        const currentDetail = { type: null, id: null };
 
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
@@ -340,6 +363,9 @@
                 return;
             }
 
+            currentDetail.type = type;
+            currentDetail.id = item.id;
+
             const isCourse = type === 'course';
             const isJob = type === 'job';
             const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
@@ -505,6 +531,14 @@
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
+                        ${/* The same action in the header, for the widths where the panel is below the
+                              article: measured 2198px of an 812px viewport at 375 before this control
+                              existed, against 393px of 900 at 1440. It calls the same handler as the
+                              panel's button and reads the same state, so the two can never disagree,
+                              and it is display:none above 960px, where the panel is already in view. */
+                          `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
+                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
+                        </button>`}
                         ${isJob
                             ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
                             : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
@@ -653,7 +687,7 @@
                                     : `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);"><a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> to apply through HuntYourTrack.</p>`))
                             : ''}
 
-                        <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
+                        <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
                             ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
                         </button>
 
@@ -831,15 +865,32 @@
             }
         }
 
-        function handleDetailsFav(type, id, btn) {
+        /* One save, every control. Both save controls read the label from the store rather than
+           from the press, so neither can print "Saved" for a course that is not saved, and a
+           save that lands anywhere on this page moves both of them. */
+        function syncDetailsFav(added) {
+            document.querySelectorAll('[data-details-fav]').forEach((b) => {
+                b.textContent = added ? 'Saved in Favorites ✓' : 'Save to Favorites';
+                b.classList.toggle('btn-accent', added);
+                b.classList.toggle('btn-secondary', !added);
+                b.setAttribute('aria-pressed', added ? 'true' : 'false');
+            });
+        }
+
+        function handleDetailsFav(type, id) {
             if (!window.HYT_CATALOG) return;
             const added = window.HYT_CATALOG.toggleFavorite(type, id);
             // null: no API, nothing was saved, and the page already said why
             if (added === null) return;
-            btn.textContent = added ? 'Saved in Favorites ✓' : 'Save to Favorites';
-            btn.classList.toggle('btn-accent', added);
-            btn.classList.toggle('btn-secondary', !added);
+            syncDetailsFav(added);
         }
+
+        /* The store announces every save it makes, so a control that did not do the saving still
+           tells the truth: an undo, or a save from another control, lands on both labels. */
+        window.addEventListener('hyt:favoritesChanged', () => {
+            if (!currentDetail.type || !window.HYT_CATALOG) return;
+            syncDetailsFav(window.HYT_CATALOG.isFavorite(currentDetail.type, currentDetail.id));
+        });
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (window.HYT_CATALOG) window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
