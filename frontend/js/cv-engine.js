@@ -49,11 +49,59 @@ const NOT_A_SKILL = new Set([
   'associate', 'associates', 'early career',
 ]);
 
-/* Known defect, kept out of this patch on purpose: the same class of word is still in
- * the vocabulary - engineering, development, strategy, corporate, tech - because course
- * rows list them as skills. A CV that says "software engineering" is credited with
- * Engineering. Removing them changes many results at once, so it is its own patch with
- * its own before-and-after rather than a silent change here. */
+/* Job families and org functions, which the catalogue lists as course skills and which a
+ * CV therefore came back credited with: a CV that said "software engineering" in a
+ * sentence was shown Engineering as a skill it had. The test is not "does a course tag
+ * itself with it" - a Backend Development course tags itself Backend - it is "would a
+ * person write it under Skills on a CV": React yes, Backend no.
+ *
+ * Each entry carries its reason, so the next person sees why it is out rather than adding
+ * it back. Named capabilities that merely contain one of these words stay: "portfolio
+ * management", "risk management", "ui design", "circuit design", "business operations"
+ * and "equity research" are all still skills, because they name what the person can do.
+ *
+ * This is one list, not a display filter: the vocabulary it removes a word from is the
+ * same one findSkills reads, so a word here cannot be found in a CV or credited against a
+ * posting that lists it. That is deliberate - the alternative is a word that counts for
+ * the score but is hidden from the reader, which is the invisible arithmetic this page is
+ * built not to do. What it changes on a real CV is measured in the patch that added it. */
+const ROLE_NOUNS = new Map([
+  ['engineering', 'a discipline; the CV says it in a sentence, not under Skills'],
+  ['backend', 'a tier of a system and a job family; the capabilities behind it are the skills'],
+  ['frontend', 'the same, on the other side of the request'],
+  ['development', 'a function; the languages and frameworks are the skills'],
+  ['design', 'a function; "ui design" and "circuit design" stay, because they name what is designed'],
+  ['management', 'a function; "portfolio management" and "risk management" stay'],
+  ['research', 'a function; "equity research" stays'],
+  ['strategy', 'a function of the business, not a capability of the person'],
+  ['corporate', 'an adjective describing who the work is for'],
+  ['tech', 'the industry, shortened; not a skill'],
+  ['operations', 'a function; "business operations" stays as the named capability'],
+  ['operation', 'the catalogue writes the singular too'],
+]);
+/* Capabilities, not subjects. A course can be about Kubernetes, because there is only one
+ * thing that word means; a course cannot be about "Scripting", because there are as many
+ * scriptings as there are things to script, and the catalogue's only course naming it
+ * teaches Unreal Engine Blueprints. A gap that says "no course teaches this specifically"
+ * is a finding a student can act on; a gap filled with one vendor's version of a general
+ * capability sends them to spend two hours on the wrong thing.
+ *
+ * So a course is offered only when the skill names a product or a named practice AND the
+ * course's own title names it. These are the words that are never offered a course, with
+ * the reason each is here rather than in the catalogue. */
+const GENERIC_CAPABILITIES = new Map([
+  ['scripting', 'bash, PowerShell, Lua and Blueprint are all scripting; a course in one is not a course in the other'],
+  ['automation', 'automation of what, with which tool; the tools are the skill'],
+  ['analytics', 'a practice, not a subject: business analytics, web analytics and log analytics share a word'],
+  ['commissioning', 'a construction stage, taught inside a discipline rather than on its own'],
+  ['evaluations', 'every discipline evaluates something; the something is the skill'],
+  ['incident response', 'a process; the tools it uses (SIEM, Splunk) are the skills'],
+  ['networking', 'a field with a dozen specialisms inside it'],
+  ['debugging', 'a habit every developer has, not a subject with a course'],
+  ['dashboards', 'a format; the tool that draws them (Tableau, Power BI) is the skill'],
+  ['data pipelines', 'a pattern; the tools that run them (Airflow, dbt, Kafka) are the skills'],
+]);
+
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */
@@ -145,7 +193,7 @@ function buildVocabulary(skillLists) {
   for (const list of skillLists) {
     for (const skill of list || []) {
       const key = normSkill(skill);
-      if (!key || key.length > 60 || NOT_A_SKILL.has(key)) continue;
+      if (!key || key.length > 60 || NOT_A_SKILL.has(key) || ROLE_NOUNS.has(key)) continue;
       const entry = counts.get(key) || { display: String(skill).trim(), n: 0 };
       entry.n += 1;
       counts.set(key, entry);
@@ -356,6 +404,12 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
   for (const row of near) {
     for (const skill of row.posting.skills) {
       if (!row.missing.includes(skill.display)) continue;
+      /* A word that is not a skill is not a gap to close either. Without this, dropping
+       * Backend from the vocabulary made it the top gap on a real CV and had the page
+       * offer a course for it - the same category error, one row lower down. The posting
+       * still lists it, so the row above still says the CV is missing it; the gap table
+       * only carries things a person could learn. */
+      if (ROLE_NOUNS.has(skill.key) || NOT_A_SKILL.has(skill.key)) continue;
       const entry = wanted.get(skill.key) || { key: skill.key, display: skill.display, postings: 0, weight: 0 };
       entry.postings += 1;
       entry.weight += idf(skill.key);
@@ -402,7 +456,13 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
       courseTitleNamesSkill: course ? titleNamesSkill(course.title, canon) : false,
       note: found.basis === 'description'
         ? 'No course lists this skill in its skill list; this one names it in its own description.'
-        : (found.basis === 'skill' ? null : 'No course in the catalogue lists this skill or describes it.'),
+        : (found.basis === 'skill'
+          ? null
+          : (found.refused === 'generic'
+            ? 'No course in the catalog teaches this specifically: ' + found.why + '.'
+            : (found.refused === 'title'
+              ? 'No course in the catalog is about this: the closest mentions it, but ' + found.why + '.'
+              : 'No course in the catalogue lists this skill or describes it.'))),
     };
   });
 }
@@ -492,6 +552,25 @@ function buildCourseIndex(courses) {
  *
  * The lookup is memoised per skill, so a page that asks about the same gap twice pays once.
  */
+/* Why a course that names a skill is still not the answer to the gap, or null when it is.
+ * Two refusals, both returned as a result with no course so the gap says so in words:
+ *   generic - the skill is a capability, and the course teaches one version of it
+ *   title   - the course only mentions the skill; its own title is about something else
+ * The title test is what turns "a course whose description contains the word" into "a
+ * course that is about the thing", and it is the half that would have caught a .NET
+ * deployment course being offered to close a GitHub Actions gap. */
+function refusal(course, skillKey, canon) {
+  const generic = GENERIC_CAPABILITIES.get(skillKey) || GENERIC_CAPABILITIES.get(canon);
+  if (generic) {
+    return { course: null, basis: null, refused: 'generic', why: generic };
+  }
+  const named = titleNamesSkill(course.title, canon) || titleNamesSkill(course.title, skillKey);
+  if (!named) {
+    return { course: null, basis: null, refused: 'title', why: `its title is "${String(course.title || '').trim()}"` };
+  }
+  return null;
+}
+
 function createCourseFinder(courses) {
   const bySkill = buildCourseIndex(courses);
   const withDescription = courses.filter((c) => String(c.description || '').length > 40);
@@ -520,6 +599,8 @@ function createCourseFinder(courses) {
     for (const lookup of lookups) {
       const hit = bySkill.get(lookup);
       if (hit && hit.length) {
+        const refused = refusal(hit[0], skillKey, canon);
+        if (refused) { cache.set(skillKey, refused); return refused; }
         const result = { course: hit[0], basis: 'skill' };
         cache.set(skillKey, result);
         return result;
@@ -547,6 +628,8 @@ function createCourseFinder(courses) {
           if (byTitle !== 0) return byTitle;
           return b.mentions - a.mentions;
         });
+        const refused = refusal(hits[0].course, skillKey, canon);
+        if (refused) { cache.set(skillKey, refused); return refused; }
         const result = {
           course: hits[0].course,
           basis: 'description',
@@ -626,13 +709,32 @@ function buildIndex(catalogue) {
     scanned: catalogue.postings.length,
     skills: vocab.size,
   };
+  /* The shipped index carries the refusals it could not carry as courses: a skill whose
+   * only candidate names it but is not about it, or names it only in a way the rule
+   * refuses. The course itself is pruned (it can never be offered), so without this the
+   * static build answered the same gap with "no course lists this skill or describes it",
+   * which is a different and less true sentence than the server's. Reading them back here
+   * keeps the two surfaces saying the same thing in the same words. */
+  const finder = match.createCourseFinder(catalogue.courses);
+  const refusals = (catalogue && catalogue.refusals) || null;
+  const courseFinder = refusals
+    ? Object.assign({}, finder, {
+      find(key) {
+        const hit = finder.find(key);
+        if (hit && (hit.course || hit.refused)) return hit;
+        const shipped = refusals[key] || refusals[match.canonicalSkill(key)];
+        return shipped ? { course: null, basis: null, refused: shipped.refused, why: shipped.why } : hit;
+      },
+    })
+    : finder;
+
   return {
     catalogue,
     postings,
     vocab,
     totals,
     idf: match.buildIdf(postings),
-    courseFinder: match.createCourseFinder(catalogue.courses),
+    courseFinder,
   };
 }
 
