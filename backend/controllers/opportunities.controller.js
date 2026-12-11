@@ -50,14 +50,21 @@ async function getOpportunitiesList(req, res, query = {}) {
             }
         }
 
-        // Approved employer postings join the same list in this legacy path too.
+        // Approved employer postings join the same list in this legacy path too, and they join it
+        // at the front rather than after the catalogue. Appended, a posting an administrator
+        // approved a minute ago came back last: measured on the real stack 2026-12-12 00:47 EET,
+        // /opportunities page 1 did not contain it and page 4 carried it at index 333 of 334, while
+        // /internships showed it first only because that page sorts the rows it was given. An
+        // approved posting is the freshest row in the list, so it leads the list before the window
+        // is cut, not after it. The lite route has ordered them this way since it was written
+        // (backend/lite/routes.js, livePostingOpportunities); this is the same rule here.
         try {
             const pool = await getMysqlPool();
             if (pool) {
                 const [approved] = await pool.query(
-                    "SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once')"
+                    "SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY created_at DESC"
                 );
-                opportunities = opportunities.concat(approved.map(postingsLib.toOpportunity));
+                opportunities = approved.map(postingsLib.toOpportunity).concat(opportunities);
             }
         } catch (err) {
             /* no MySQL in this mode, or the migration has not run yet */
