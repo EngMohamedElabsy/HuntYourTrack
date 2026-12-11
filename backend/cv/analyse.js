@@ -37,13 +37,32 @@ function buildIndex(catalogue) {
     scanned: catalogue.postings.length,
     skills: vocab.size,
   };
+  /* The shipped index carries the refusals it could not carry as courses: a skill whose
+   * only candidate names it but is not about it, or names it only in a way the rule
+   * refuses. The course itself is pruned (it can never be offered), so without this the
+   * static build answered the same gap with "no course lists this skill or describes it",
+   * which is a different and less true sentence than the server's. Reading them back here
+   * keeps the two surfaces saying the same thing in the same words. */
+  const finder = match.createCourseFinder(catalogue.courses);
+  const refusals = (catalogue && catalogue.refusals) || null;
+  const courseFinder = refusals
+    ? Object.assign({}, finder, {
+      find(key) {
+        const hit = finder.find(key);
+        if (hit && (hit.course || hit.refused)) return hit;
+        const shipped = refusals[key] || refusals[match.canonicalSkill(key)];
+        return shipped ? { course: null, basis: null, refused: shipped.refused, why: shipped.why } : hit;
+      },
+    })
+    : finder;
+
   return {
     catalogue,
     postings,
     vocab,
     totals,
     idf: match.buildIdf(postings),
-    courseFinder: match.createCourseFinder(catalogue.courses),
+    courseFinder,
   };
 }
 

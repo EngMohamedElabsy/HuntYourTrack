@@ -92,6 +92,15 @@ test('the browser engine answers exactly what the server answers', async () => {
     server.gaps.map((g) => [g.skill, g.course ? g.course.id : null, g.courseMatch]),
     'the two surfaces offered different courses for the gaps',
   );
+  /* And the same words when neither offers one. A course the rule declines is pruned from
+   * the shipped index, so without the refusals travelling with it the static build said
+   * "no course lists this skill or describes it" where the server said "the closest
+   * mentions it, but its title is ..." - two answers to one question, one of them wrong. */
+  assert.deepStrictEqual(
+    browser.gaps.map((g) => g.note || null),
+    server.gaps.map((g) => g.note || null),
+    'the two surfaces explained an unclosed gap differently',
+  );
   assert.deepStrictEqual(browser.catalogue, server.catalogue, 'the two surfaces report different catalogue totals');
   assert.strictEqual(browser.postingsWithSkills, server.postingsWithSkills);
   assert.strictEqual(browser.postingsWithoutSkills, server.postingsWithoutSkills);
