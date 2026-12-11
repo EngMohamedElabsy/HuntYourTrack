@@ -656,6 +656,15 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* The card opens on a click anywhere on it (js/catalog-store.js holds that rule), so the whole
+   card says so under the pointer instead of only the picture and the title. A row that can be
+   dragged says grab instead: those rules name the row's own classes, so they are more specific
+   and still win wherever a card is also a drag surface. */
+.hyt-unified-card,
+.hyt-job-card {
+  cursor: pointer;
+}
+
 .hyt-card-media {
   width: 100%;
   aspect-ratio: 16 / 9;
