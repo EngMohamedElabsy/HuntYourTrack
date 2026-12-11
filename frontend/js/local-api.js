@@ -565,9 +565,16 @@
        with this sentence; the demo skipped the field and answered 200, so the settings form said
        it had saved a name it had not saved, and the account kept the old one. The same request
        cannot mean "refused" on the server and "saved" here. Refused before anything is written,
-       so a save that trips the name does not half-apply the other fields either. */
-    if (body && Object.prototype.hasOwnProperty.call(body, 'name') && !String(body.name === undefined || body.name === null ? '' : body.name).trim()) {
-      return fail(400, 'A name is required: it cannot be blank or only spaces.');
+       so a save that trips the name does not half-apply the other fields either. `fullName` is the
+       API's other spelling of the same column and used to be dropped here without a word. */
+    if (body && Object.prototype.hasOwnProperty.call(body, 'fullName') && !Object.prototype.hasOwnProperty.call(body, 'name')) {
+      body.name = body.fullName;
+    }
+    if (body && Object.prototype.hasOwnProperty.call(body, 'name')) {
+      var askedName = body.name;
+      if (askedName === null || typeof askedName !== 'string') return fail(400, 'name must be text.');
+      if (!askedName.trim()) return fail(400, 'A name is required: it cannot be blank or only spaces.');
+      body.name = askedName.trim();
     }
     ['name', 'faculty', 'department', 'bio', 'avatarUrl', 'country'].forEach(function (field) {
       if (body && Object.prototype.hasOwnProperty.call(body, field)) {
