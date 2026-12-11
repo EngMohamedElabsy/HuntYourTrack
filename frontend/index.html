@@ -2039,6 +2039,20 @@
                 var dt = new Date(value + 'T00:00:00');
                 return isNaN(dt.getTime()) ? value : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
             };
+            /* The Arabic list is a fourth set with a fourth date, and it is not the catalogue's:
+               its rows were last checked on the day the newest of them records, which today is four
+               days before the catalogue was written. One date over both would be true of neither,
+               so the line names the Arabic list and dates it from its own rows. */
+            var arabicChecked = (function () {
+                var newest = 0;
+                (arabic || []).forEach(function (row) {
+                    var day = row && row.verifiedAt ? String(row.verifiedAt).slice(0, 10) : '';
+                    var t = day ? Date.parse(day + 'T12:00:00') : NaN;
+                    if (isFinite(t) && t > newest) newest = t;
+                });
+                return newest ? new Date(newest).toISOString().slice(0, 10) : '';
+            })();
+            var arabicTxt = fmtDate(arabicChecked);
             var gen = res[7] && res[7].generated ? res[7].generated : '';
             var genTxt = fmtDate(gen);
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
@@ -2046,6 +2060,7 @@
                 if (!gen) { el.style.display = 'none'; return; }
                 if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalog, providers and internships dated ' + genTxt; return; }
                 el.textContent = 'Catalog, providers and internships dated ' + genTxt
+                    + (arabicTxt ? ' · Arabic list last checked ' + arabicTxt : '')
                     + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
                     + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
             });
