@@ -1084,7 +1084,7 @@ router.get('/search', (req, res) => {
   const matchedCourses = s.courses.filter((c) => has(c.title, q) || has(c.provider_name, q) || has(c.track, q));
   const matchedProviders = s.providers.filter((p) => has(p.name, q));
   const matchedInternships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q));
-  const matchedJobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q));
+  const matchedJobs = s.jobs.filter((j) => !j.stale && (has(j.title, q) || has(j.company, q)));
   const courses = matchedCourses.slice(0, PAGE);
   const providers = matchedProviders.slice(0, PAGE);
   const internships = matchedInternships.slice(0, PAGE);
@@ -1150,7 +1150,10 @@ router.get('/internships/:id', (req, res, next) => {
 router.get('/jobs', (req, res) => {
   const s = store();
   const q = req.query;
-  let rows = s.jobs;
+  /* the list the catalog offers: a posting the collector marked stale answered 404 or 410 on its
+     own page, and the full-mode API answers only `stale = 0` rows. It stays resolvable by id
+     (/jobs/:id below), because that is the address a save or a shared link points at. */
+  let rows = s.jobs.filter((j) => !j.stale);
   if (q.q) rows = rows.filter((j) => has(j.title, q.q) || has(j.company, q.q) || has(j.description, q.q));
   if (q.country && q.country !== 'all') rows = rows.filter((j) => lower(j.country) === lower(q.country));
   if (q.location && q.location !== 'all') rows = rows.filter((j) => has(j.location, q.location));

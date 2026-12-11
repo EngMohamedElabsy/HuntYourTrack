@@ -291,7 +291,18 @@
                         for (let k = rows.length; k < merged.length; k++) rows.push(merged[k]);
                     } catch (e) {}
                     rows.forEach((row) => { row.__jid = window.HYT_CATALOG.jobIdentity(row); });
-                    const j = rows.find((row) => row.__jid === String(id)) || null;
+                    let j = rows.find((row) => row.__jid === String(id)) || null;
+                    /* A posting the collector marked stale is offered by no list, and it is the
+                       record a saved link, a bookmark or an application made yesterday points at.
+                       "Not in the catalog" is a different claim from "the employer closed it", so
+                       the row is still resolved here and the page says which of the two it is. */
+                    let closed = false;
+                    if (!j) {
+                        const staleRows = (jd.jobs || jd || []).filter((row) => row && row.stale);
+                        staleRows.forEach((row) => { row.__jid = window.HYT_CATALOG.jobIdentity(row); });
+                        j = staleRows.find((row) => row.__jid === String(id)) || null;
+                        closed = !!j;
+                    }
                     if (j) {
                         item = {
                             id: j.__jid,
@@ -313,6 +324,8 @@
                             experience: j.experience_level || '',
                             source: j.source || '',
                             manual: j.manual || null,
+                            closed: closed,
+                            closedOn: j.stale_since || null,
                             verification: j.checked || j.verification || null,
                             sourceLabel: (function (v) {
                                 const m = { greenhouse: 'Greenhouse', lever: 'Lever', workable: 'Workable',
@@ -429,7 +442,9 @@
             const thumb = isJob ? '' : (isCourse ? '' : item.imageUrl);
             /* A link an employer typed is not a link we can trust: type=url accepts javascript:.
                Only http(s) reaches an href. */
-            const rawActionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
+            /* a closed posting's own address is dead: the board it landed on is where a reader can
+               still look, so that is what the button opens */
+            const rawActionUrl = isJob ? (item.closed && item.landedUrl ? item.landedUrl : item.applyUrl) : (isCourse ? item.enrollmentUrl : item.applyUrl);
             const actionUrl = /^https?:\/\//i.test(String(rawActionUrl || '')) ? rawActionUrl : '';
             const fmtDate = (v) => {
                 if (!v) return '';
@@ -483,7 +498,9 @@
                     item.industry ? `Industry: ${item.industry}` : '',
                     LBL.experience(item.experience) ? `Experience: ${LBL.experience(item.experience)}` : '',
                     item.posted ? `Posted: ${fmtDate(item.posted)}` : '',
-                    item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
+                    item.sourceLabel ? (item.closed
+                        ? `Posted on ${item.sourceLabel}; closed by the employer`
+                        : `Posted on ${item.sourceLabel}, confirmed live`) : ''
                 ]
                 : isCourse
                 ? [
@@ -525,7 +542,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            <span class="section-badge">${isJob ? 'Live job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
+                            <span class="section-badge">${item.closed ? 'Posting closed' : (isJob ? 'Live job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship')))}</span>
                             <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                         </div>
@@ -632,7 +649,9 @@
                             : '';
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider)
+                        ${isJob ? (item.closed
+                            ? 'Closed posting, kept here because a link or a save points at it' + (item.closedOn ? ': the employer\'s own page was last read on ' + fmtDate(item.closedOn) + ' and the posting was gone' : '') + '.'
+                            : 'Live posting from ' + provider + "'s own job board") : (isCourse ? 'Course details from ' + (item.platform || provider)
                             // A course opened on its own is still one row of a snapshot, and this page is
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
@@ -660,7 +679,7 @@
                                 // it in the cover and the back head. "Apply on Virtua Advanced
                                 // Solution ↗" measured 246px in the 241px button at 320, so the
                                 // button keeps the verb and the arrow that says it leaves the site.
-                                const label = isJob ? 'Apply on their site ↗'
+                                const label = isJob ? (item.closed ? "See the employer's job board ↗" : 'Apply on their site ↗')
                                     : (isProject ? 'View project →'
                                         : (isCourse ? `${item.isFree === true ? 'Enroll free' : 'View course'} →`
                                             : 'Apply on partner site →'));

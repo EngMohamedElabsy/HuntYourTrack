@@ -29,7 +29,8 @@ const DATA_DIR = path.join(__dirname, '..', 'frontend', 'data');
 const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
 function datasetCounts() {
   const providers = readData('providers.json');
-  const jobs = readData('jobs-live.json').jobs || [];
+  const jobs = (readData('jobs-live.json').jobs || []).filter((j) => !j.stale);
+  // a posting the collector marked stale is still in the file and is not a posting the API lists
   const uniqueJobs = new Set(jobs.map((j) => String(j.apply_url || j.title || '').trim())).size;
   return {
     courses: readData('courses-catalog.json').length,

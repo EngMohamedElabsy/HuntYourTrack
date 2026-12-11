@@ -16022,9 +16022,11 @@
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4824955101",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware?error=true",
+      "verification": "page landed on https://job-boards.eu.greenhouse.io/veeamsoftware?error=true on 2026-12-11, off the posting",
       "description_shard": "job-descriptions/1b.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -16050,9 +16052,11 @@
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4846282101",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware?error=true",
+      "verification": "page landed on https://job-boards.eu.greenhouse.io/veeamsoftware?error=true on 2026-12-11, off the posting",
       "description_shard": "job-descriptions/04.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -16448,8 +16452,10 @@
       "experience_level": "",
       "remote": false,
       "landed_url": "https://jobs.lever.co/ajax/03d00c01-5c09-43ee-835b-df71ee456bc6",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "verification": "page answered HTTP 404 on 2026-12-11",
       "description_shard": "job-descriptions/21.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -16843,8 +16849,10 @@
       "experience_level": "",
       "remote": false,
       "landed_url": "https://jobs.lever.co/ajax/8ca74fe0-1461-4d1c-8df8-0be33bc3fb49",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "verification": "page answered HTTP 404 on 2026-12-11",
       "description_shard": "job-descriptions/3a.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -24088,8 +24096,10 @@
       "experience_level": "",
       "remote": true,
       "landed_url": "https://jobs.ashbyhq.com/cohere/859e2e47-02fb-4afe-bb8a-e83bf4d8c265",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "verification": "page answered HTTP 404 on 2026-12-11",
       "description_shard": "job-descriptions/31.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -43268,9 +43278,11 @@
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://job-boards.eu.greenhouse.io/binance/jobs/5002445101",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "landed_url": "https://job-boards.eu.greenhouse.io/binance?error=true",
+      "verification": "page landed on https://job-boards.eu.greenhouse.io/binance?error=true on 2026-12-11, off the posting",
       "description_shard": "job-descriptions/1d.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -45001,9 +45013,11 @@
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4907091101",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "landed_url": "https://job-boards.eu.greenhouse.io/veeamsoftware?error=true",
+      "verification": "page landed on https://job-boards.eu.greenhouse.io/veeamsoftware?error=true on 2026-12-11, off the posting",
       "description_shard": "job-descriptions/22.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -54589,8 +54603,10 @@
       "experience_level": "",
       "remote": false,
       "landed_url": "https://jobs.ashbyhq.com/applied/c5c53293-959b-46a7-b4f0-275d801dc54d",
-      "verification": "ATS feed returned this posting on 2026-12-11",
+      "verification": "page answered HTTP 404 on 2026-12-11",
       "description_shard": "job-descriptions/1b.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-11",
         "how": "feed"
@@ -57052,8 +57068,10 @@
       "experience_level": "",
       "remote": false,
       "landed_url": "https://jobs.ashbyhq.com/mistral.ai/735e45b5-91f7-4c2e-a519-06c43245d711",
-      "verification": "ATS feed returned this posting on 2026-12-10",
+      "verification": "page answered HTTP 404 on 2026-12-11",
       "description_shard": "job-descriptions/0e.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-10",
         "how": "feed"
@@ -63316,9 +63334,11 @@
       "industry": "Financial Services",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://apply.workable.com/j/4C25327286",
-      "verification": "ATS feed returned this posting on 2026-12-10",
+      "landed_url": "https://apply.workable.com/oops",
+      "verification": "page landed on https://apply.workable.com/oops on 2026-12-11, off the posting",
       "description_shard": "job-descriptions/1a.json",
+      "stale": true,
+      "stale_since": "2026-12-11",
       "last_seen": {
         "date": "2026-12-10",
         "how": "feed"

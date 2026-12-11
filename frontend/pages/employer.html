@@ -990,6 +990,7 @@
         const [opps, jobsDoc, countsDoc] = await Promise.all([load('opportunities.json'), load('jobs-live.json'), load('counts.json')]);
         const opportunities = Array.isArray(opps) ? opps : [];
         const jobs = (jobsDoc && Array.isArray(jobsDoc.jobs)) ? jobsDoc.jobs : [];
+        const openJobs = jobs.filter((job) => !job.stale).length;
         if (!opportunities.length && !jobs.length) return;
         const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         /* A date cell says which date it is. One column carried an internship's deadline and a
@@ -1041,7 +1042,11 @@
           const jobsDate = (jobsDoc && jobsDoc.meta && jobsDoc.meta.generated) ? jobsDoc.meta.generated : '';
           summary.textContent = opportunities.length.toLocaleString('en-US') + ' internships and opportunities'
             + (catalogueDate ? ' (counts.json, ' + day(catalogueDate) + ')' : '')
-            + ' and ' + jobs.length.toLocaleString('en-US') + ' job postings'
+            /* the board holds every collected posting; the ones whose own apply page has closed are
+               still rows here and are not postings a visitor can open, so the count says which is
+               which rather than printing one number that reads as the other */
+            + ' and ' + jobs.length.toLocaleString('en-US') + ' job postings in the catalogue'
+            + (openJobs < jobs.length ? ', ' + openJobs.toLocaleString('en-US') + ' of them open' : '')
             + (jobsDate ? ' (jobs-live.json, ' + day(jobsDate) + ')' : '')
             + ' ship with the site. None of them belong to this seat.';
         }

@@ -243,7 +243,12 @@ function build() {
       experience_level: j.experience_level || null,
       skills: Array.isArray(j.skills) ? j.skills : [],
       provider_slug: provider ? provider.slug : null,
-      stale: 0,
+      /* The shipped row's own mark, not a constant. The collector marks a posting stale when its
+         own page answered 404 or 410 (scripts/ingestion/ats-jobs-ingestion.js), the full-mode API
+         answers only `stale = 0` rows, and this store used to answer 0 for every row - so the
+         demo server listed and counted postings the site had already dropped. */
+      stale: j.stale ? 1 : 0,
+      stale_since: j.stale_since || null,
     };
     jobs.push(row);
     jobById.set(row.id, row);
@@ -269,8 +274,8 @@ function build() {
     byProvider.get(c.provider_id).push(c);
   }
 
-  const pageChecked = jobs.filter((j) => String(j.verification || '').includes('page loaded')).length;
-  const atsFeed = jobs.filter((j) => String(j.verification || '').includes('ATS feed')).length;
+  const pageChecked = jobs.filter((j) => !j.stale && String(j.verification || '').includes('page loaded')).length;
+  const atsFeed = jobs.filter((j) => !j.stale && String(j.verification || '').includes('ATS feed')).length;
   const verifiedProviders = providers.filter((p) => p.has_courses).length;
 
   cache = {
@@ -294,7 +299,9 @@ function build() {
       courses: courses.length,
       providers: providers.length,
       internships: internships.length,
-      jobs: jobs.length,
+      /* what the catalog offers: a row the collector marked stale is still in the file and is not
+         a posting this build lists, which is the same rule the full-mode API applies (`stale = 0`) */
+      jobs: jobs.filter((row) => !row.stale).length,
       localizations: arabic.length,
       pageChecked,
       atsFeed,
