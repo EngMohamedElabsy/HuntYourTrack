@@ -1969,6 +1969,25 @@
         } catch (e) {}
       })();
 
+      /* A required field that is empty stops the submit before the handler below ever runs, and
+         until now the page said nothing at all: the click produced no request, no message, and a
+         form that sat there. The browser fires `invalid` on the field it refused; catch that and
+         name the field, so "nothing happened" becomes "Nothing was sent: Apply link is required." */
+      (function () {
+        const LABELS = { 'post-title': 'Title', 'post-location': 'Location', 'post-deadline': 'Deadline', 'post-url': 'Apply link', 'post-description': 'Description' };
+        const form = document.getElementById('emp-post-form');
+        if (!form) return;
+        form.addEventListener('invalid', (e) => {
+          const el = e.target || {};
+          const label = LABELS[el.id] || el.id || 'a required field';
+          const st = document.getElementById('emp-post-status');
+          if (st) {
+            st.textContent = 'Nothing was sent: ' + label + ' is required.';
+            st.style.color = 'var(--danger-600)';
+          }
+        }, true);
+      })();
+
       document.getElementById('emp-post-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (window.HYT_READ_ONLY) {

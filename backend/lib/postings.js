@@ -39,15 +39,55 @@ function refuse(message) {
   return err;
 }
 
+/* The keys this route stores and the names a caller may use for them. A key that is not here is
+   refused rather than dropped: apply_url is the column's name and url is the name the pages send,
+   and a caller who used the column's name used to get a NULL with no error at all. */
+const FIELD_ALIASES = {
+  title: ['title'],
+  org: ['org', 'company'],
+  kind: ['kind'],
+  faculty: ['faculty', 'track'],
+  location: ['location'],
+  deadline: ['deadline'],
+  apply_url: ['url', 'applyUrl', 'apply_url'],
+  description: ['description', 'desc'],
+  seat: ['seat'],
+};
+
+/* The employer page posts its own row shape to this same route (id, status, submittedAt,
+   approval). Those are the client's fields: recognised, so the page keeps working, and ignored,
+   because the server owns the status. Anything else is a 400 that names the key. */
+const CLIENT_ONLY = ['id', 'status', 'submittedAt', 'approval'];
+const KNOWN_KEYS = new Set([].concat(...Object.values(FIELD_ALIASES), CLIENT_ONLY));
+
+function firstOf(body, names) {
+  for (const name of names) {
+    if (body[name] !== undefined && body[name] !== null) return body[name];
+  }
+  return undefined;
+}
+
+function refuseUnknown(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw refuse('A posting must be a JSON object.');
+  }
+  const unknown = Object.keys(body).filter((key) => !KNOWN_KEYS.has(key));
+  if (unknown.length) {
+    const named = unknown.map((key) => `"${key}"`).join(', ');
+    throw refuse(`${unknown.length === 1 ? 'field' : 'fields'} ${named} ${unknown.length === 1 ? 'is' : 'are'} not a posting field. A posting takes ${[...KNOWN_KEYS].sort().join(', ')}.`);
+  }
+}
+
 /** Validate what an employer submitted. Throws ApiError-shaped objects. */
 function normalize(body) {
   const b = body || {};
+  refuseUnknown(b);
   /* A title and a description are text with a maximum, not a value to coerce and cut: a 200,000
      character description used to be silently truncated to 4,000 and stored as if that were what
      the employer wrote. */
   for (const [name, value, limit] of [
     ['title', b.title, MAX_TITLE],
-    ['description', b.description !== undefined ? b.description : b.desc, MAX_TEXT],
+    ['description', firstOf(b, FIELD_ALIASES.description), MAX_TEXT],
   ]) {
     if (value === undefined || value === null) continue;
     if (typeof value !== 'string') throw refuse(`${name} must be text, not a ${Array.isArray(value) ? 'list' : typeof value}.`);
@@ -62,13 +102,13 @@ function normalize(body) {
   const deadline = text(b.deadline, 10);
   return {
     title,
-    org: text(b.org || b.company, 160),
+    org: text(firstOf(b, FIELD_ALIASES.org), 160),
     kind: text(b.kind, 40) || 'internship',
-    faculty: text(b.faculty || b.track, 120),
+    faculty: text(firstOf(b, FIELD_ALIASES.faculty), 120),
     location: text(b.location, 160),
     deadline: deadline && /^\d{4}-\d{2}-\d{2}$/.test(deadline) ? deadline : null,
-    apply_url: text(b.url || b.applyUrl, 1024),
-    description: text(b.description || b.desc, MAX_TEXT),
+    apply_url: text(firstOf(b, FIELD_ALIASES.apply_url), 1024),
+    description: text(firstOf(b, FIELD_ALIASES.description), MAX_TEXT),
     seat: text(b.seat, 120),
   };
 }
