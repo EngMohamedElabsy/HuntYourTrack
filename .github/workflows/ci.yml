@@ -91,7 +91,7 @@ jobs:
           distribution: temurin
           java-version: '11'
 
-      - name: Advisory: how this runner renders the committed images
+      - name: "Advisory: how this runner renders the committed images"
         continue-on-error: true
         run: |
           bash docs/architecture/tools/render-diagrams.sh --check --advisory-bytes --out rendered-diagrams
