@@ -312,7 +312,7 @@ async function buildSkillCourses() {
     };
   }
   const meta = await datasetMeta();
-  return { generated: meta.generated || '', skills };
+  return { generated: catalogueWriteDate() || meta.generated || '', skills };
 }
 
 /**
