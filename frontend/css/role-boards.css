@@ -329,12 +329,28 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     grid-column: 1 / -1;
 }
 
-/* the eight KPI cards span the console. They keep their place after the headline row rather
+/* the overview's five KPI cards span the console. They keep their place after the headline row rather
    than being lifted above the header: the heading stays the first thing in reading order, and a
    visual order that disagrees with the DOM is how a page loses its screen-reader sequence. */
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis {
     grid-column: 1 / -1;
     margin: 0;
+}
+
+/* Five figures, not eight. The three registry cards moved to Catalog & Providers, and the
+   four-column grid left the fifth card alone on a row of its own with the counts date set beside
+   it - which read as a mistake rather than as a strip. The count follows the number of cards this
+   page actually has, scoped to this one strip so every other .hyt-kpi8 row keeps the rhythm it was
+   built with. */
+@media (min-width: 1181px) {
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
@@ -422,7 +438,7 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
     /* Stacked, the page is one column, so DOM order is the whole reading order. It put the
        fifteen charts before the five queues that can need a decision: on a 375px phone
        "Needs your attention" sat at 8,562px of a 9,739px page. The rail moves up to just
-       after the eight figures, which is where it already sits on a desktop - beside the
+       after the five figures, which is where it already sits on a desktop - beside the
        board. Only the narrow layout's order changes; the markup keeps its sequence, so the
        wide layout and the screen-reader sequence are untouched. */
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header { order: 1; }

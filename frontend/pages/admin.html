@@ -104,11 +104,13 @@
                 </div>
             </div>
 
-            <!-- The eight figures. The four-card grid that lived here was hidden with an inline
+            <!-- The overview's figures. The four-card grid that lived here was hidden with an inline
                  display:none in 406eec27 and never shown again; the eight tiles that replaced it
                  were flattened into a divided band by aae6b109. Both are gone: the owner asked for
-                 the eight cards back on 2026-12-11, and this is the row of cards the console opens
-                 with. Every figure is filled by renderAdminKpis() from the export. -->
+                 the cards back on 2026-12-11, and this is the row of cards the console opens with.
+                 Five, not eight: the three figures about the provider registry moved to Catalog &
+                 Providers, the page that holds the records they count. Filled by
+                 renderAdminKpis() from the export. -->
             <div class="hyt-kpi8 hyt-vocab" id="admin-kpis" aria-label="Headline figures"></div>
 
             <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
@@ -272,6 +274,11 @@
                     <p>Audit the courses and internships in the catalog, manage the provider registry, and watch the catalog sync.</p>
                 </div>
             </div>
+
+            <!-- The registry's own three figures, on the page that holds the registry. They were
+                 three cards in the overview's row, two pages away from the rows they count; the
+                 arithmetic did not change, it moved. Filled by renderAdminCatalogStrip(). -->
+            <div id="admin-catalog-strip"></div>
 
             <div class="panel-card" style="margin-bottom:1rem;">
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
@@ -1660,7 +1667,7 @@
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
 
-            /* The eight cards are filled from the export by renderAdminKpis(); the figures the
+            /* The five cards are filled from the export by renderAdminKpis(); the figures the
                export cannot know are the accounts on this console, written below. coursesCount,
                oppsCount and usersCount are still read here because the attention rows and the
                account card use them; nothing writes over a card that already holds an export figure. */
@@ -2736,13 +2743,14 @@
             });
         }
 
-        /* ── the overview: eight KPI cards, then the chart board ─────────────────────────────
+        /* ── the overview: five KPI cards, then the chart board ──────────────────────────────
          *
          * The eight cards are cards. aae6b109 (2026-12-11 02:35) turned them into one band of
          * divided cells with the note "A console reads as a row of instruments, not as eight
          * cards"; the owner looked at the result that morning and asked for the eight cards back.
          * His words overrule that note, so the note is gone and the cards are cards, with the
-         * icon and the label at a size a person reads.
+         * icon and the label at a size a person reads. Five of them, from 2026-12-11: the three
+         * registry figures moved to Catalog & Providers, the page that holds the rows they count.
          *
          * Every figure on this board is counted in the browser from the export the page already
          * loads (data/counts.json, providers.json, courses-catalog.json, courses-arabic.json,
@@ -2773,13 +2781,67 @@
                 + '</article>';
         }
 
-        /* The eight figures. Every basis line names the field it counts, so a card cannot be read
-           as a different figure from the one behind it.
+        /* The registry's three figures, computed once, for the page that holds the registry.
+           They were three cards in the overview's row, printed from expressions written there.
+           The expressions moved here rather than being copied, so the registry total cannot be
+           stated on two pages with two different answers - the defect this console spent a night
+           removing. */
+        function adminCatalogueFigures(d, counts) {
+            const c = counts || {};
+            const providers = (d && d.providers) || [];
+            const providerCourses = (d && d.providerCourses) || {};
+            const byType = providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
+            const typeParts = [
+                { n: byType.university || 0, label: 'universities' },
+                { n: byType.company || 0, label: 'companies' },
+                { n: (byType.individual_publisher || 0) + (byType.individual || 0), label: 'individuals' },
+                { n: (byType.other || 0) + (byType.unknown || 0), label: 'other types' }
+            ].filter((p) => p.n > 0).map((p) => Number(p.n).toLocaleString() + ' ' + p.label).join(' · ');
+            return {
+                total: c.providers != null ? c.providers : providers.length,
+                withCourses: c.providersWithCourses != null ? c.providersWithCourses : Object.keys(providerCourses).length,
+                mapped: Object.values(providerCourses).reduce((t, ids) => t + (ids ? ids.length : 0), 0),
+                marks: c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length,
+                typeParts: typeParts
+            };
+        }
+
+        /* The strip on Catalog & Providers. Painted only when counts.json answered, because the
+           three figures ARE that file's count of the catalogue: the registry fallbacks in
+           adminCatalogueFigures() would print a 0 over a failed fetch, and a zero nobody counted
+           is the one thing this console must not print. A zero counts.json really carries is a
+           reading, so every item says so with `zero: true`. */
+        function renderAdminCatalogStrip(d, counts) {
+            const host = document.getElementById('admin-catalog-strip');
+            const C = window.HYT_CHARTS;
+            if (!host || !C || !C.strip) return;
+            if (!counts || counts.providers == null) { host.innerHTML = ''; return; }
+            const f = adminCatalogueFigures(d, counts);
+            const n = (v) => Number(v || 0).toLocaleString();
+            const pct = Math.round((f.withCourses / Math.max(1, f.total)) * 100);
+            /* Values go in formatted so the figure reads exactly as it did on the overview
+               (5,346 rather than 5346); the strip only adds the words around it. */
+            const html = C.strip([
+                { value: n(f.total), label: 'providers', one: 'provider',
+                    basis: f.typeParts || 'the provider registry', zero: true },
+                { value: n(f.withCourses), label: 'providers with courses', one: 'provider with courses',
+                    basis: n(f.mapped) + ' course links mapped · ' + pct + '% of the registry', zero: true },
+                { value: n(f.marks), label: 'provider marks on file', one: 'provider mark on file',
+                    basis: 'distinct provider marks on file', zero: true }
+            ]);
+            /* the day these were counted travels with them, not with the page they came from */
+            host.innerHTML = html
+                ? html + '<p class="text-muted" style="margin:-.35rem 0 1rem;font-size:.84rem;">Figures refresh from the current catalog · <span data-counts-date></span>.</p>'
+                : '';
+        }
+
+        /* The overview's figures. Every basis line names the field it counts, so a card cannot be
+           read as a different figure from the one behind it.
            The accent is the subject, not the position. Six hues in rotation said nothing: two cards
            about different things could share a colour, and the same subject could change colour
-           between neighbours. One hue per subject - blue for what the catalog carries, teal for
-           the provider registry, rose for the jobs board, violet for the people who use it - so
-           the strip reads as four families instead of eight unrelated numbers. */
+           between neighbours. One hue per subject - blue for what the catalog carries, rose for
+           the jobs board, violet for the people who use it - so the strip reads as three families
+           instead of five unrelated numbers. */
         function renderAdminKpis(d, counts, postingsByDay) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
@@ -2787,17 +2849,7 @@
             const n = (v) => Number(v || 0).toLocaleString();
             const c = counts || {};
             const providers = d.providers || [];
-            const byType = providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
-            const typeParts = [
-                { n: byType.university || 0, label: 'universities' },
-                { n: byType.company || 0, label: 'companies' },
-                { n: (byType.individual_publisher || 0) + (byType.individual || 0), label: 'individuals' },
-                { n: (byType.other || 0) + (byType.unknown || 0), label: 'other types' }
-            ].filter((p) => p.n > 0).map((p) => n(p.n) + ' ' + p.label).join(' · ');
-            const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
-            const mapped = Object.values(d.providerCourses || {}).reduce((t, ids) => t + (ids ? ids.length : 0), 0);
             const countries = new Set(providers.map((p) => p.country).filter(Boolean));
-            const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
             const courses = c.courses != null ? c.courses : (d.catalog || []).length;
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const rowsWithArabic = c.coursesWithLocalisations != null ? c.coursesWithLocalisations : courses + arabic;
@@ -2812,20 +2864,14 @@
                     value: '—', basis: 'admins, students and employers this console can count' }),
                 kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
                     value: n(courses), basis: n(rowsWithArabic) + ' rows with an Arabic-language edition (' + n(arabic) + ' Arabic-language courses)' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
-                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
-                    value: n(withCourses), basis: n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry' }),
                 kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
                     value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
                 kpiCard({ accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
                     value: n(opps), basis: 'listed in the opportunities catalog' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
-                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
-                    value: n(marks), basis: 'distinct provider marks on file' })
+                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' })
             ].join('')
-                /* the strip is eight figures off the catalogue, and the date under it is the
+                /* the strip is five figures off the catalogue, and the date under it is the
                    catalogue's own: counts.json "generated", the day those figures were computed */
                 + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog · <span data-counts-date></span>.</p>';
             root.removeAttribute('aria-busy');
@@ -3241,7 +3287,7 @@
             const chartHost = document.getElementById('admin-charts');
             if (kpiRoot && !kpiRoot.querySelector('.hyt-kpi8-card')) {
                 kpiRoot.setAttribute('aria-busy', 'true');
-                kpiRoot.innerHTML = Array.from({ length: 8 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
+                kpiRoot.innerHTML = Array.from({ length: 5 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
             }
             if (chartHost && !chartHost.querySelector('.hyt-vcard')) {
                 chartHost.setAttribute('aria-busy', 'true');
@@ -3269,6 +3315,7 @@
                     }
                 }
                 renderAdminKpis(d, counts, { total: jobs.length, last14: last14 });
+                renderAdminCatalogStrip(d, counts);
                 renderAdminCharts(d, counts, jobs);
                 if (chartHost) chartHost.removeAttribute('aria-busy');
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();

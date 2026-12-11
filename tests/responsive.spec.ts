@@ -79,7 +79,7 @@ async function overflowReport(page: Page): Promise<OverflowReport> {
  * correct and taken too early.
  *
  * So the portal is measured once it has settled, and settling is observed rather than slept
- * through: the eight cards present and laid out, the chart grid present with a panel in it,
+ * through: the overview's cards present and laid out, the chart grid present with a panel in it,
  * and then two consecutive animation frames in which the page's scrollWidth did not change.
  * A sleep would be a guess about this machine; this is a fact about the page. If the settled
  * page really does overflow, the assertion below still fails, and it now says what overflowed.
@@ -89,7 +89,9 @@ async function waitUntilSettled(page: Page, path: string) {
     await page.waitForFunction(
       () => {
         const tiles = Array.from(document.querySelectorAll('#admin-kpis .hyt-kpi8-card'));
-        if (tiles.length < 8) return false;
+        /* five, not eight: the three registry cards moved to Catalog & Providers, and a
+           gate still waiting for eight would hold this spec until its 20s timeout. */
+        if (tiles.length < 5) return false;
         if (tiles.some((t) => t.getBoundingClientRect().height < 1)) return false;
         const charts = document.getElementById('admin-charts');
         if (!charts || charts.children.length === 0) return false;

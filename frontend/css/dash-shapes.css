@@ -275,3 +275,13 @@ button.hyt-strip-item:hover { border-color: var(--role-accent); }
   .hyt-strip-item b { font-size: 1.05rem; }
   .hyt-strip-item span { font-size: .72rem; }
 }
+/* One strip outgrew the rule above. Half width is right for four short numbers; it is wrong for a
+   figure whose basis line names four provider types, because the strip then draws two cards at
+   170px and a third at 346px in the same row - three cards in two sizes, which reads as a
+   mistake. Below 640 this strip puts one figure per row at full width. Scoped by id so every
+   other strip keeps the layout it was built with: an override per strip, not a shared rule bent
+   to fit one case. */
+@media (max-width: 640px) {
+  #admin-catalog-strip .hyt-strip { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #admin-catalog-strip .hyt-strip-item { width: 100%; }
+}
