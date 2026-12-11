@@ -136,10 +136,10 @@ const NOT_EXPORTED = {
  */
 const dataFloor = require('../../database/registry/data-floor.json');
 const FLOORS = [
-  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
+  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
-  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
   // The ingest holds jobs-live.json to MAX_FILE_ROWS (2,500) and never writes more, so the cap bounds
   // the file above and this bounds it below. The gap between them, a fifth of the cap, is the room a
@@ -149,7 +149,7 @@ const FLOORS = [
   // which the old floor of 512 let through.
   { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 2000 },
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
-  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: 10241 },
+  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
@@ -163,8 +163,23 @@ const FLOORS = [
   { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1935 },
 ];
 
-/** the description shards are the one output that is a directory, so they are counted both ways */
-const DESCRIPTIONS_FLOOR = { shards: 256, entries: 10241 };
+/** the description shards are the one output that is a directory, so they are counted both ways.
+ *  Entries: a shard is a map of course id to that course's description, so it is counted by its
+ *  keys. 5,576 of the 10,069 catalogued courses carry a description from their own source; the
+ *  rest publish none, which is a fact about the sources and not a hole in the export. The floor is
+ *  the count the site is known to ship, so a run that loses a description fails here. It was 5,750
+ *  until the catalogue merge took 201 MIT term variants down to their newest term and removed 174
+ *  ids that still had a description in the shards: the export, which builds from the merged
+ *  catalogue, produced 5,576 and the floor caught the 174 rows the merge left behind. */
+const DESCRIPTIONS_FLOOR = { shards: 256, entries: 5576 };
+
+/** one shard's entry count, whichever shape it was written in */
+function shardEntries(body) {
+  const parsed = JSON.parse(body);
+  if (Array.isArray(parsed)) return parsed.length;
+  if (parsed && typeof parsed === 'object') return Object.keys(parsed).length;
+  return NaN;
+}
 
 /** every reason the database is too thin to be compared against the files, one line each */
 function floorFailures(built, names) {
@@ -196,13 +211,17 @@ function floorFailures(built, names) {
     let entries = 0;
     for (const body of shards.values()) {
       try {
-        entries += JSON.parse(body).length;
+        entries += shardEntries(body);
       } catch (err) {
-        entries += 0;
+        // a shard that will not parse is a failure, not a zero: it must not slip under the floor
+        entries = NaN;
+        break;
       }
     }
     if (shards.size < DESCRIPTIONS_FLOOR.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${DESCRIPTIONS_FLOOR.shards}`);
-    if (entries < DESCRIPTIONS_FLOOR.entries) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
+    // written as "not at least" rather than "below" so a count that came out NaN fails too: the
+    // previous form compared NaN with the floor, which is false, so this floor could never fire
+    if (!(entries >= DESCRIPTIONS_FLOOR.entries)) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
   }
   return out;
 }
@@ -242,6 +261,17 @@ function readIfPresent(file) {
 }
 
 /** where two JSON documents first differ, in terms a person can act on */
+/** where two objects with the same fields part company: the first key at a different position */
+function keyOrderHint(want, have) {
+  const a = Object.keys(want || {});
+  const b = Object.keys(have || {});
+  const limit = Math.min(a.length, b.length);
+  for (let i = 0; i < limit; i += 1) {
+    if (a[i] !== b[i]) return `database has "${a[i]}" at position ${i}, the file has "${b[i]}"`;
+  }
+  return a.length === b.length ? 'the same key list' : `${a.length} key(s) against ${b.length}`;
+}
+
 function explain(expected, actual) {
   if (expected === actual) return null;
   let want;
@@ -260,6 +290,13 @@ function explain(expected, actual) {
       if (JSON.stringify(want[i]) === JSON.stringify(have[i])) continue;
       const keys = new Set([...Object.keys(want[i] || {}), ...Object.keys(have[i] || {})]);
       const differing = [...keys].filter((k) => JSON.stringify(want[i] && want[i][k]) !== JSON.stringify(have[i] && have[i][k]));
+      if (!differing.length) {
+        // every field on the row compares equal and the row still serialises differently, which
+        // means the keys sit in a different order. Say that: CI printed "row 8:" and then nothing,
+        // and a row index with no fields after it cost a session to read.
+        lines.push(`row ${i}: the same fields in a different order (${keyOrderHint(want[i], have[i])})`);
+        break;
+      }
       lines.push(`row ${i}: ${differing.slice(0, 6).join(', ')}${differing.length > 6 ? ', ...' : ''}`);
       break;
     }
@@ -267,6 +304,7 @@ function explain(expected, actual) {
     const keys = new Set([...Object.keys(want), ...Object.keys(have)]);
     const differing = [...keys].filter((k) => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
     lines.push(`keys: ${differing.slice(0, 8).join(', ')}${differing.length > 8 ? ', ...' : ''}`);
+    if (!differing.length) lines.push(`the same keys in a different order (${keyOrderHint(want, have)})`);
     // A document whose rows differ says nothing useful with only the key name. Compare the rows by
     // their own identity rather than by position, then name the counts, the rows that are on one
     // side only and the fields the shared rows disagree on. "keys: meta, jobs" cost a second

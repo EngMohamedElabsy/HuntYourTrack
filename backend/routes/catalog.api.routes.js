@@ -7,6 +7,7 @@
 const express = require('express');
 const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
+const { checkSort } = require('../lib/sort-param');
 const { courseOut, providerOut } = require('../lib/shapes');
 const mongo = require('../db/mongo');
 
@@ -69,7 +70,10 @@ router.get('/courses', asyncHandler(async (req, res) => {
   const wantAll = String(req.query.all || '') === '1';
   const { page, limit, offset } = pagination(req.query);
   const { where, params, filters } = courseFilters(req.query);
-  const sort = COURSE_SORTS[req.query.sort] || COURSE_SORTS.rating;
+  // A sort this route does not have is refused here, not answered with the rating order under the
+  // caller's own label. The list comes from COURSE_SORTS, so the sentence cannot drift from the code.
+  const sortKey = checkSort(req.query.sort, Object.keys(COURSE_SORTS), 'GET /api/v1/courses', 'rating');
+  const sort = COURSE_SORTS[sortKey || 'rating'];
   const whereSql = where.join(' AND ');
   const countRow = await one(
     `SELECT COUNT(*) AS total FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE ${whereSql}`,
@@ -86,7 +90,7 @@ router.get('/courses', asyncHandler(async (req, res) => {
   const skills = await skillsFor(rows.map((r) => r.id));
   const courses = rows.map((row) => courseOut(row, skills.get(row.id) || [], { slug: row.provider_slug, logo_url: row.provider_logo }));
   const held = wantAll ? courses.length : limit;
-  res.json({ ...paged(courses, countRow.total, wantAll ? 1 : page, held, 'courses'), filters, sort: req.query.sort || 'rating' });
+  res.json({ ...paged(courses, countRow.total, wantAll ? 1 : page, held, 'courses'), filters, sort: sortKey || 'rating' });
 }));
 
 router.get('/courses/:id', asyncHandler(async (req, res) => {
