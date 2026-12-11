@@ -27,6 +27,10 @@
     <link rel="stylesheet" href="../css/fonts.css">
     
     <link rel="stylesheet" href="../css/style.css">
+    <!-- The bar's layout rules: the catalogue pages load this for the same reason. Without it the
+         account area drew as a bordered box hard against the edge, because the padding, gaps and
+         the pill's own surface all live here. -->
+    <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/motion.css">
 </head>
@@ -55,7 +59,14 @@
                 <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                 </button>
-                <a href="auth.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                <!-- The account area every content page carries. Without this host the bar kept the
+                     static Sign In link below it: a student who opened the wizard from their own
+                     Settings read a signed-out header on a page they were signed in on. The link
+                     stays as the no-JavaScript fallback, and renderHeaderAuth replaces it with the
+                     account chip when there is a session. -->
+                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="auth.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                </div>
             </div>
         </div>
     </header>
@@ -226,6 +237,17 @@
         }
     </script>
     <script src="../js/mobile-nav.js"></script>
+    <script>
+        /* The same call every content page makes: draw the account area from the session the rest of
+           the site is already using. This page draws its own bar rather than mounting the shared
+           shell, so it has to ask for the account area the way courses.html and the catalogue do,
+           or the bar keeps the static Sign In link for a reader who is signed in. */
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.HYT_CATALOG && typeof window.HYT_CATALOG.renderHeaderAuth === 'function') {
+                window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+            }
+        });
+    </script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
