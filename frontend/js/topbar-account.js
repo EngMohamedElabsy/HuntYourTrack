@@ -15,8 +15,8 @@
     'use strict';
 
     var SESSION_KEYS = ['hyt_session_user', 'hyt_mock_user', 'hyt_user'];
-    var PORTALS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html' };
-    var BADGES = { student: 'Student', employer: 'Partner', admin: 'Admin' };
+    var PORTALS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html', provider: 'provider.html' };
+    var BADGES = { student: 'Student', employer: 'Partner', admin: 'Admin', provider: 'Provider' };
 
     var ICONS = {
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
@@ -106,8 +106,11 @@
         else window.location.href = base() + 'auth.html' + apiQuery(); /* 404.html loads this file without api-config.js: HYT_NAV.go(base() + 'auth.html' + apiQuery()) is not an option there and there is no server base to preserve */
     }
 
+    /* data-row-label is the row's own name, kept on the row so a seat whose destination is called
+       something else (a provider's "My page" rather than "My dashboard") is not renamed by the
+       pin painter below, which otherwise writes the shared label back over it. */
     function linkRow(key, label, href, danger) {
-        return '<div class="hyt-account-menu-row" data-menu-key="' + key + '">'
+        return '<div class="hyt-account-menu-row" data-menu-key="' + key + '" data-row-label="' + esc(label) + '">'
             + '<a class="hyt-account-menu-item' + (danger ? ' hyt-account-menu-out' : '') + '" role="menuitem" href="'
             + href + '">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></a>'
             + pinButton(key) + '</div>';
@@ -122,6 +125,17 @@
 
     function menuHtml(role, portal) {
         var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
+        /* A provider seat has one page, and this menu links to it and to nothing that page does not
+           have: a "Saved items" row would open the student dashboard, which a provider account is
+           not allowed to read, and a settings row would open a section provider.html does not
+           carry. Notifications and Log out are the same two rows every seat has. */
+        if (role === 'provider') {
+            return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
+                + buttonRow('bell', 'Notifications', false)
+                + linkRow('dashboard', 'My page', portal, false)
+                + buttonRow('logout', 'Log out', true)
+                + '</div>';
+        }
         return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
             + buttonRow('bell', 'Notifications', false)
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
@@ -231,7 +245,8 @@
                 var key = PINNABLE[i];
                 var label = menu.querySelector('[data-menu-key="' + key + '"] .hyt-account-menu-item span');
                 if (!label) continue;
-                var text = ROW_LABELS[key];
+                var row = menu.querySelector('[data-menu-key="' + key + '"]');
+                var text = (row && row.getAttribute('data-row-label')) || ROW_LABELS[key];
                 if (key === 'bell') {
                     var n = unreadCount();
                     if (n > 0) text += ' (' + n + ')';
@@ -384,7 +399,10 @@
             return null;
         }
         var role = roleOf(user);
-        var portal = base() + PORTALS[role];
+        /* The provider's own page is addressed by the provider the account is bound to, so the
+           menu cannot send it to an address that names somebody else. */
+        var portal = base() + PORTALS[role]
+            + (role === 'provider' && user.providerSlug ? '?id=' + encodeURIComponent(user.providerSlug) : '');
         fixSavedLink(role);
         host.innerHTML = chipHtml(user, role) + menuHtml(role, portal);
         /* One menu per page carries the id older code and the audits look for. The first menu drawn

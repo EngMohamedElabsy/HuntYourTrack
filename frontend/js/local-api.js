@@ -401,6 +401,12 @@
     if (askedRole === 'admin') {
       return Promise.resolve(fail(403, 'Admin accounts can only be provisioned by an existing admin.'));
     }
+    /* A provider seat is a claim about a company, so the demo refuses it exactly as both backends
+       do. There is no provider page here to open either: the static build has no server holding a
+       provider's own rows. */
+    if (askedRole === 'provider') {
+      return Promise.resolve(fail(403, 'Provider accounts can only be provisioned by an existing admin.'));
+    }
     if (askedRole && askedRole !== 'student' && askedRole !== 'employer') {
       return Promise.resolve(fail(400, 'Invalid role specified.'));
     }
