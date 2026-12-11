@@ -823,7 +823,10 @@
           .then(function (res) { return res.ok ? res.json() : null; })
           .catch(function () { return null; })
           .then(function (counts) {
-            var stamp = counts && (counts.dataGenerated || counts.generated);
+            /* dataGenerated is the postings' own date - the pipeline labels it "jobs
+             * dated" - and the sentence below is about the postings, so this is the field
+             * that measures what the sentence claims. */
+            var stamp = counts && (counts.dataGenerated || null);
             if (stamp) {
               try {
                 cvReadyState.stamp = new Date(stamp + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -859,7 +862,7 @@
       /* One sentence, and it says what is different rather than that something is: the score
          is computed the same way over the same postings, and only the course lookup is smaller. */
       result.narrowed = 'Scored in this browser against the ' + count(ready.doc.totals.postings)
-        + ' postings that ship with the demo' + (ready.stamp ? ', a snapshot generated ' + ready.stamp : '')
+        + ' postings that ship with the demo' + (ready.stamp ? ', dated ' + ready.stamp : '')
         + ', by the same rule the full site uses; the course lookup here searches the '
         + count(ready.doc.courses.length) + ' courses shipped with the demo, where the full site searches all '
         + count(ready.doc.totals.courses) + ', so a gap marked "no course" here may have one there.';
