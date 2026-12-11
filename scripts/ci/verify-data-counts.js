@@ -166,10 +166,27 @@ const applyCorrections = (rows) => rows
   });
 // Everything else has to match, so the comparison drops the fields the two copies carry for
 // different reasons and keeps the rest.
+/** every object's keys in one order at every level, so a comparison can be about values */
+function sortedDeep(value) {
+  if (Array.isArray(value)) return value.map(sortedDeep);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const key of Object.keys(value).sort()) out[key] = sortedDeep(value[key]);
+    return out;
+  }
+  return value;
+}
+
 const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => {
   const body = Object.assign({}, row);
   for (const field of SHIPPED_ONLY) delete body[field];
-  return [row.id, JSON.stringify(body)];
+  // The same fields in a different order are the same row. JSON.stringify keeps insertion order,
+  // so comparing the rows raw made this a check on key order: shipping the export's catalogue
+  // against a registry copy the merge had written in another order reported 174 rows as differing
+  // in content when not one value had moved. It is sorted away at every level, because the rows
+  // that first tripped this differed only inside a nested mergedFrom entry - a top-level sort left
+  // them reported as content drift, which is the same false alarm one level down.
+  return [row.id, JSON.stringify(sortedDeep(body))];
 }));
 /*
  * A removed row must not sit in any copy. This is the check that would have caught the two ids the
