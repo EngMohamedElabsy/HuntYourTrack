@@ -175,6 +175,16 @@
     }
   }
 
+  function decodeHits(hex, map1, map2) {
+    var width = Object.keys(map2).length > Object.keys(map1).length ? 2 : 1;
+    var map = width === 2 ? map2 : map1;
+    var hits = 0;
+    for (var i = 0; i + width * 2 <= hex.length; i += width * 2) {
+      if (map[parseInt(hex.substr(i, width * 2), 16)]) hits++;
+    }
+    return hits;
+  }
+
   function decodeHex(hex, map1, map2) {
     hex = hex.replace(/[^0-9A-Fa-f]/g, '');
     if (!hex.length) return '';
@@ -196,6 +206,104 @@
     return one.out;
   }
 
+  /* One code -> character table per font object.
+   *
+   * A PDF that bolds a heading embeds a second font, and each embedded subset numbers its
+   * glyphs from 1 again. One table for the whole file therefore decodes the body with the
+   * last font's characters: a CV exported from Word or LibreOffice came back as
+   * "PRUD yEsSQLEsXGcOA" for "Python, SQL, Excel" and scored nothing, while the same text
+   * with no bold read perfectly. So read each font's own /ToUnicode table, and follow the
+   * Tf operator, which names the font the next run of text is drawn in.
+   *
+   * The merged table is kept as the fallback: a file whose fonts cannot be resolved still
+   * decodes the way it did before, rather than losing its text entirely. */
+  function objectRanges(raw) {
+    var out = [];
+    var re = /(\d+)\s+0\s+obj/g;
+    var m;
+    while ((m = re.exec(raw))) out.push({ id: m[1], at: m.index });
+    return out;
+  }
+
+  function rangeOf(starts, id) {
+    for (var i = 0; i < starts.length; i++) {
+      if (starts[i].id !== id) continue;
+      return { from: starts[i].at, to: i + 1 < starts.length ? starts[i + 1].at : Infinity };
+    }
+    return null;
+  }
+
+  function fontTables(raw, streams, texts) {
+    var merged = { map1: {}, map2: {} };
+    var byName = new Map();
+    var byObject = {};
+    var starts = objectRanges(raw);
+    var dicts = {};
+    var resourceDicts = [];
+    for (var i = 0; i < starts.length; i++) {
+      var body = raw.slice(starts[i].at, i + 1 < starts.length ? starts[i + 1].at : raw.length);
+      // a resources object names the font dictionary indirectly: /Font 20 0 R
+      var ind = /\/Font\s+(\d+)\s+0\s+R/.exec(body);
+      if (ind) resourceDicts.push(ind[1]);
+      // the font dictionary itself: <</F1 14 0 R/F2 9 0 R/F3 19 0 R>>
+      var inner = /^[\s\S]*?<<([\s\S]*?)>>/.exec(body);
+      if (inner && /^\s*(\/[^\s\/<>\[\]()]+\s+\d+\s+0\s+R\s*)+$/.test(inner[1])) {
+        var names = {};
+        var refs = /\/([^\s\/<>\[\]()]+)\s+(\d+)\s+0\s+R/g;
+        var r;
+        while ((r = refs.exec(inner[1]))) names[r[1]] = r[2];
+        dicts[starts[i].id] = names;
+      }
+      if (!/\/Type\s*\/Font/.test(body)) continue;
+      var uni = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body);
+      if (uni) byObject[starts[i].id] = uni[1];
+    }
+    var sources = resourceDicts.length ? resourceDicts : Object.keys(dicts);
+    sources.forEach(function (id) {
+      var names = dicts[id];
+      if (!names) return;
+      Object.keys(names).forEach(function (name) { byName.set(name, names[name]); });
+    });
+    Object.keys(byObject).forEach(function (fontId) {
+      var range = rangeOf(starts, byObject[fontId]);
+      if (!range) { delete byObject[fontId]; return; }
+      var table = { map1: {}, map2: {} };
+      for (var s = 0; s < streams.length; s++) {
+        if (!texts[s] || streams[s].at < range.from || streams[s].at >= range.to) continue;
+        parseCMaps(texts[s], table.map1, table.map2);
+      }
+      if (Object.keys(table.map1).length || Object.keys(table.map2).length) byObject[fontId] = table;
+      else delete byObject[fontId];
+    });
+    // the whole file's tables, merged: what this reader used before, kept as the fallback
+    texts.forEach(function (t) { if (t) parseCMaps(t, merged.map1, merged.map2); });
+    return { merged: merged, byName: byName, byObject: byObject };
+  }
+
+  /* A run of text is drawn in one font, so the table that explains most of its codes is
+   * the font it was drawn in. That is the answer even when the resource names could not be
+   * resolved, which is why it is tried before the merged table. */
+  function bestFontText(hex, tables) {
+    var best = null;
+    var bestHits = 0;
+    Object.keys(tables.byObject).forEach(function (id) {
+      var table = tables.byObject[id];
+      var hits = decodeHits(hex, table.map1, table.map2);
+      if (hits > bestHits) { bestHits = hits; best = decodeHex(hex, table.map1, table.map2); }
+    });
+    return bestHits ? best : null;
+  }
+
+  function decodeWith(hex, table, tables) {
+    if (table) {
+      var own = decodeHex(hex, table.map1, table.map2);
+      if (own) return own;
+    }
+    var best = bestFontText(hex, tables);
+    if (best) return best;
+    return tables.merged ? decodeHex(hex, tables.merged.map1, tables.merged.map2) : '';
+  }
+
   function unescapePdf(s) {
     return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (m, g) {
       if (g === 'n') return '\n';
@@ -209,7 +317,11 @@
   }
 
   // walk a content stream and take the text out, in the order it is drawn
-  function textFromContent(txt, map1, map2) {
+  function textFromContent(txt, tables) {
+    // a caller that hands over one map for the file (the old shape) still works
+    if (tables && tables.map1 && !tables.merged) tables = { merged: tables, byName: new Map(), byObject: {} };
+    var active = null;
+    var pendingFont = null;
     var out = '';
     var i = 0;
     var n = txt.length;
@@ -236,9 +348,14 @@
       if (ch === '<' && txt[i + 1] !== '<') {
         var close = txt.indexOf('>', i);
         if (close < 0) break;
-        out += decodeHex(txt.slice(i + 1, close), map1, map2);
+        out += decodeWith(txt.slice(i + 1, close), active, tables);
         i = close + 1;
         continue;
+      }
+      if (ch === '/') {
+        // a name token: the font a following Tf selects
+        var name = /^\/([^\s\/<>\[\]()]+)/.exec(txt.substr(i, 64));
+        if (name) { pendingFont = name[1]; i += name[0].length; continue; }
       }
       if (ch === '[') { inArray = true; i++; continue; }
       if (ch === ']') { inArray = false; i++; continue; }
@@ -267,6 +384,14 @@
         i += 2;
         continue;
       }
+      if (op === 'Tf') {
+        // /F2 11 Tf: everything drawn from here is in that font, with that font's table
+        var fontId = pendingFont ? tables.byName.get(pendingFont) : null;
+        active = fontId && tables.byObject[fontId] ? tables.byObject[fontId] : null;
+        nums = [];
+        i += 2;
+        continue;
+      }
       if (ch === "'" || ch === '"') { newline(); nums = []; i++; continue; }
       i++;
     }
@@ -276,7 +401,6 @@
   function pdfText(file) {
     return readAsBytes(file).then(function (bytes) {
       var raw = latin1(bytes);
-      var map1 = {}, map2 = {};
       var jobs = [];
       var idx = 0;
       var streams = [];
@@ -291,7 +415,7 @@
         if (raw[dataStart] === '\n') dataStart++;
         var chunk = bytes.subarray(dataStart, end);
         var flate = /\/FlateDecode/.test(head);
-        streams.push({ flate: flate, data: chunk, head: head });
+        streams.push({ flate: flate, data: chunk, head: head, at: start });
         idx = end + 9;
       }
       if (!streams.length) return '';
@@ -299,12 +423,12 @@
         if (!s.flate) return Promise.resolve(latin1(s.data));
         return inflate(s.data, 'deflate').then(function (b) { return latin1(b); }, function () { return null; });
       })).then(function (texts) {
-        texts.forEach(function (t) { if (t) parseCMaps(t, map1, map2); });
+        var tables = fontTables(raw, streams, texts);
         var pieces = [];
         texts.forEach(function (t) {
           if (!t) return;
           if (t.indexOf('Tj') < 0 && t.indexOf('TJ') < 0) return;
-          pieces.push(textFromContent(t, map1, map2));
+          pieces.push(textFromContent(t, tables));
         });
         return pieces.join('\n')
           .replace(/[ \t]+/g, ' ')
