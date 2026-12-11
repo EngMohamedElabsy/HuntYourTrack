@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
+const { countsFromFiles } = require('../../backend/lib/counts-from-files');
 
 const root = path.join(__dirname, '..', '..');
 
@@ -29,22 +30,67 @@ function lengthOf(value) {
   return 0;
 }
 
+/*
+ * Every count in counts.json is checked here, not only the three a page happened to read. Each one
+ * is recomputed from the files the site serves with the export's own function, so a figure cannot
+ * drift from the data it describes without failing the build. This used to compare courses,
+ * internships and providers and leave the other eleven unguarded, which is how a provider floor of
+ * 5,304, a shipped count of 5,297 and a second floor of 5,277 could all ship at once.
+ */
 const counts = readJson('frontend/data/counts.json');
-const checks = [
-  ['courses', counts.courses, 'frontend/data/courses-catalog.json'],
-  ['internships', counts.internships, 'frontend/data/opportunities.json'],
-  ['providers', counts.providers, 'frontend/data/providers.json'],
-];
+const measured = countsFromFiles({
+  courses: readJson('frontend/data/courses-catalog.json'),
+  providers: readJson('frontend/data/providers.json'),
+  listings: readJson('frontend/data/provider-courses.json'),
+  opportunities: readJson('frontend/data/opportunities.json'),
+  arabic: readJson('frontend/data/courses-arabic.json'),
+  logos: readJson('frontend/data/provider-logos.json'),
+  jobsFile: readJson('frontend/data/jobs-live.json'),
+});
+
+/** counts.json is JSON: two objects hold the same count when they say the same thing, in any order */
+function sameCount(a, b) {
+  if (a === b) return true;
+  const canon = (value) => {
+    if (Array.isArray(value)) return value.map(canon);
+    if (value && typeof value === 'object') {
+      return Object.keys(value).sort().map((key) => [key, canon(value[key])]);
+    }
+    return value;
+  };
+  return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+}
+
+/** what a figure is, for a message a person reads */
+function describeCount(value) {
+  if (Array.isArray(value)) return `${value.length} entries`;
+  if (value && typeof value === 'object') return `${Object.keys(value).length} keys`;
+  return String(value);
+}
+
+/** for a map of counts, the entries that disagree rather than the whole map */
+function countDiff(stated, actual) {
+  const a = stated && typeof stated === 'object' ? stated : {};
+  const b = actual && typeof actual === 'object' ? actual : {};
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter((key) => Number(a[key] || 0) !== Number(b[key] || 0))
+    .slice(0, 8)
+    .map((key) => `${key} ${Number(a[key] || 0)} vs ${Number(b[key] || 0)}`)
+    .join(', ');
+}
 
 let failures = 0;
-for (const [name, expected, file] of checks) {
-  const actual = lengthOf(readJson(file));
-  if (expected !== actual) {
-    failures += 1;
-    console.error(`MISMATCH ${name}: counts.json says ${expected}, ${file} holds ${actual}`);
-  } else {
-    console.log(`ok ${name}: ${actual}`);
+for (const [name, actual] of Object.entries(measured)) {
+  const stated = counts[name];
+  if (sameCount(stated, actual)) {
+    console.log(`ok ${name}: ${describeCount(actual)}`);
+    continue;
   }
+  failures += 1;
+  const detail = stated && typeof stated === 'object' && actual && typeof actual === 'object'
+    ? countDiff(stated, actual)
+    : `${describeCount(stated)} vs ${describeCount(actual)}`;
+  console.error(`MISMATCH ${name}: counts.json and the files it counts disagree (${detail})`);
 }
 
 /*
@@ -940,9 +986,33 @@ if (connectorDoc) {
     connectorFailures += 1;
     console.error(`MISSING ${CONNECTOR_CSV}: ${err.message}`);
   }
+  /*
+   * The tally is a second copy of the row counts, written into the file the admin screen prints its
+   * sentence from. Nothing compared it with the rows, so a tally could disagree with the file it
+   * describes and the screen would still read as if it had been counted. The four connector kinds
+   * are the only buckets, and each one's number is the rows of that kind: a provider reached two
+   * ways is two rows, which is why this file can hold more rows than the directory holds
+   * providers (5,347 against 5,346 today, Anthropic being the provider with two).
+   */
+  const tally = connectorDoc.tally || {};
+  const byType = {};
+  for (const row of rows) byType[row.connector_type] = (byType[row.connector_type] || 0) + 1;
+  for (const type of CONNECTOR_TYPES) {
+    const said = Number(tally[type] || 0);
+    const held = Number(byType[type] || 0);
+    if (said !== held) {
+      connectorFailures += 1;
+      console.error(`CONNECTOR-TALLY ${type}: the file's tally says ${said}, its rows hold ${held}`);
+    }
+  }
+  for (const key of Object.keys(tally)) {
+    if (!CONNECTOR_TYPES.includes(key)) {
+      connectorFailures += 1;
+      console.error(`CONNECTOR-TALLY ${key}: the tally names a connector kind the rows cannot carry`);
+    }
+  }
   if (connectorFailures === 0) {
-    const tally = connectorDoc.tally || {};
-    console.log(`ok connectors: ${rows.length} provider row(s), ${Object.keys(tally).sort().map((k) => `${k} ${tally[k]}`).join(', ')}, no credential-shaped value in either file`);
+    console.log(`ok connectors: ${rows.length} connector row(s) for the ${counts.providers} providers in the directory, ${Object.keys(tally).sort().map((k) => `${k} ${tally[k]}`).join(', ')}, no credential-shaped value in either file`);
   }
 }
 if (connectorFailures > 0) {

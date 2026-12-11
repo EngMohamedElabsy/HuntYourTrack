@@ -121,17 +121,23 @@ const NOT_EXPORTED = {
  * The floor every shipped file has to clear before it may be compared or written.
  *
  * The numbers are what the database held on 2026-12-08, measured after the seed this export was
- * verified against: 10,241 courses, 5,277 providers (27 absorbed into 26), 10,241 provider listing entries (one per course), 80 skills,
+ * verified against: 10,241 courses, 10,241 provider listing entries (one per course), 80 skills,
  * 256 description shards, 2,536 tracks, 1,917 logos.
  *
  * A floor is not a target. It exists because an empty database compares equal to a file that is
  * empty for the same reason, which is how a comparison can pass while a page ships blank. When
  * rows are legitimately removed, lower the number in the same commit that removes them and say
  * why in the message. A file in FILES with no floor here is itself a failure.
+ *
+ * providers.json has no number here on purpose: its floor is database/registry/data-floor.json's
+ * providers entry, the same one the nightly is held to. This file used to carry its own copy and
+ * the copy stopped at 5,277 while the site shipped 5,297 and the floor file said 5,304, so the
+ * export would have blessed a list 20 rows shorter than the one already published.
  */
+const dataFloor = require('../../database/registry/data-floor.json');
 const FLOORS = [
   { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
-  { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 5277 },
+  { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
   { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
