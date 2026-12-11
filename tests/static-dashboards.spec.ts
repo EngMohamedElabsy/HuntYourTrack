@@ -69,8 +69,10 @@ test('the admin console counts the export and labels the seats it lists', async 
   expect(body).toContain(n(counts.providers));
   expect(body).toContain(n(counts.internships));
 
-  // The user list is this browser's seats, and the line that says so is above the table.
-  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('users'));
+  // The user list is this browser's seats, and the line that says so is above the table. It lives
+  // on the People & Access page now: the users, seats and provisioning blocks that used to be
+  // three destinations are one section, and 'users' is no longer a section id.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
   const note = page.locator('#admin-users-tbody-source-note');
   await expect(note).toBeVisible();
   await expect(note).toHaveText("These are this browser's demo seats. The server account list needs npm start.");
@@ -79,8 +81,9 @@ test('the admin console counts the export and labels the seats it lists', async 
   const tableBox = await page.locator('.hyt-users-table-wrap').boundingBox();
   expect(noteBox && tableBox && noteBox.y + noteBox.height <= tableBox.y + 1).toBe(true);
 
-  // Provisioning an admin is a write, so it is disabled with its reason on the page.
-  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('provision'));
+  // Provisioning an admin is a write, so it is disabled with its reason on the page. It sits on
+  // the same People & Access page, so the same selection shows it.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
   const provision = page.locator('#prov-admin-submit');
   await expect(provision).toBeVisible();
   await expect(provision).toBeDisabled();

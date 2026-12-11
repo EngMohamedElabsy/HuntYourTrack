@@ -373,7 +373,7 @@
               : 'Write the first one above. It opens a thread with the platform admin and stays here, with every reply in order, so nothing gets lost between sessions.'}</p>
           </div>
           ${viewer === 'admin' ? `<div class="hyt-empty-actions">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
             </div>` : ''}
         </div>`;
