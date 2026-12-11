@@ -239,6 +239,69 @@ if (pwcUnresolved.size) {
 }
 
 /*
+ * Whitespace a name should never have carried.
+ *
+ * ae5536a3 found seven provider names with a trailing space - "IBM ", "Yad Vashem ", "Board
+ * Infinity " - and stripping them took the catalogue's distinct name count from 1,184 to 1,179
+ * without changing one row's provider. Nothing objected for as long as they were there, because
+ * the seed trims a name before it looks the provider up, so the only place the space was ever
+ * visible was the count nobody was comparing. A string that ships to a page with a space on the
+ * end is a value two spellings of one thing, and every count of "how many" then depends on which
+ * spelling the counter happened to use.
+ *
+ * Two rules, both exact: no shipped catalogue string carries leading or trailing whitespace, and
+ * no two provider names differ only by case or by surrounding space. The second is what the
+ * first cannot see - "NVIDIA" beside "Nvidia" is a trailing space's cousin and reads as one
+ * provider to a reader and two to a Set.
+ */
+const cwcFiles = ['database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/courses-catalog.json'];
+const cwcWhitespace = [];
+const cwcNameVariants = new Map();
+for (const file of cwcFiles) {
+  let cwcRows = [];
+  try {
+    const doc = readJson(file);
+    cwcRows = Array.isArray(doc) ? doc : doc.courses || doc.records || [];
+  } catch (err) {
+    continue;
+  }
+  for (const row of cwcRows) {
+    if (!row || typeof row !== 'object') continue;
+    for (const [field, value] of Object.entries(row)) {
+      if (typeof value === 'string' && value !== value.trim()) {
+        cwcWhitespace.push({ file, id: String(row.id || ''), field, value });
+      }
+    }
+    const name = row.provider;
+    if (typeof name === 'string' && name) {
+      const key = name.trim().toLowerCase();
+      if (!cwcNameVariants.has(key)) cwcNameVariants.set(key, new Map());
+      const spellings = cwcNameVariants.get(key);
+      spellings.set(name, (spellings.get(name) || 0) + 1);
+    }
+  }
+}
+if (cwcWhitespace.length) {
+  failures += 1;
+  for (const hit of cwcWhitespace.slice(0, 10)) {
+    console.error(`CATALOGUE-WHITESPACE ${hit.file}: ${hit.id} field "${hit.field}" is ${JSON.stringify(hit.value.slice(0, 40))}`);
+  }
+  if (cwcWhitespace.length > 10) console.error(`  ... ${cwcWhitespace.length - 10} more`);
+  console.error('A catalogue string ships to a page exactly as written: strip it, then reseed and run npm run data:export.');
+}
+const cwcVariants = [...cwcNameVariants.values()].filter((spellings) => spellings.size > 1);
+if (cwcVariants.length) {
+  failures += 1;
+  for (const spellings of cwcVariants.slice(0, 10)) {
+    console.error(`PROVIDER-NAME-VARIANT ${[...spellings.keys()].map((name) => JSON.stringify(name)).join(' / ')} are one provider spelled ${spellings.size} ways (${[...spellings.values()].join(' and ')} row(s))`);
+  }
+  console.error('One provider has one spelling: take the registry\'s, from frontend/data/providers.json, then reseed and run npm run data:export.');
+}
+if (!cwcWhitespace.length && !cwcVariants.length) {
+  console.log(`ok catalogue strings: ${cwcFiles.length} shipped copies carry no leading or trailing whitespace, and ${cwcNameVariants.size} distinct provider name(s) are each spelled one way`);
+}
+
+/*
  * Descriptions ship twice: frontend/data holds a 300 character excerpt because the card never shows
  * more, and the full text lives in frontend/data/descriptions/<shard>.json, keyed by a hash of the
  * course id so a detail page fetches one small file instead of the whole catalogue. An excerpt that
