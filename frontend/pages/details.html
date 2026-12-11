@@ -160,7 +160,11 @@
                 workplace: (v) => (L ? L.workplace(v) : (v ? 'Remote' : 'On site')),
                 experience: (v) => (L ? L.experience(v) : plain(v)),
                 language: (v) => (L ? L.language(v) : plain(v)),
-                text: (v) => (L && L.text ? L.text(v) : plain(v))
+                text: (v) => (L && L.text ? L.text(v) : plain(v)),
+                /* The price words come from the formatter or from nowhere: a page that invents its
+                   own "Free" is the defect this exists to stop, so a missing formatter prints no
+                   price rather than a guessed one. */
+                cost: (item) => (L && L.cost ? L.cost(item) : '')
             };
         })();
 
@@ -448,7 +452,7 @@
                 : isCourse
                 ? [
                     item.platform ? `Platform: ${item.platform}` : '',
-                    item.isFree === true ? 'Cost: free to audit' : '',
+                    LBL.cost(item) ? `Cost: ${LBL.cost(item)}` : '',
                     item.certificate ? `Certificate: ${LBL.text(item.certificate)}` : ''
                 ]
                 : [
@@ -566,7 +570,7 @@
                         const priceLine = isJob
                             ? String(item.salary || '').trim()
                             : (isCourse
-                                ? (item.isFree === true ? 'Free to audit' : (item.isFree === false ? 'Paid' : ''))
+                                ? LBL.cost(item)
                                 : (item.stipendEn || item.stipend || ''));
                         return priceLine
                             ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
@@ -664,8 +668,7 @@
             if (kind === 'course') {
                 const t = [];
                 // a pricing tile exists only when the record states one; an empty field is not "Paid"
-                if (item.isFree === true) t.push(['Pricing', 'Free to audit']);
-                else if (item.isFree === false) t.push(['Pricing', 'Paid']);
+                if (LBL.cost(item)) t.push(['Pricing', LBL.cost(item)]);
                 // a fact the record does not state is absent, not announced
                 if (LBL.language(item.language)) t.push(['Language', LBL.language(item.language)]);
                 if (item.duration) t.push(['Duration', item.duration]);
