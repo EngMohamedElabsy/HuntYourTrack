@@ -130,6 +130,28 @@ function createApp(options = {}) {
   });
 
   const api = express.Router();
+
+  /* ?all=1 means "every row in one page", and only two lists answer it: /courses and /providers,
+     where a catalogue load needs the whole set and the page paginates locally after that. The other
+     lists ignored the parameter and answered a normal twenty-row page, so a client that asked for
+     everything got a page and no way to tell - the same silent-ignore shape that cost the admin
+     console fifty-six requests on /providers. Refused instead, with a sentence that names where it
+     works and what to do here, because a limit a caller learns by hitting it is a limit they will
+     hit twice.
+     Not implemented on the other lists on purpose: an unbounded /jobs answer is 2,500 rows in one
+     response, and the admin lists have no size anyone has reasoned about. Paging is the answer
+     there, and the answer's totalPages already says how many pages there are. */
+  const ALL_SUPPORTED = new Set(['/courses', '/providers']);
+  api.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    if (String(req.query.all || '') !== '1') return next();
+    if (ALL_SUPPORTED.has(req.path)) return next();
+    return next(new ApiError(400,
+      `?all=1 is not supported on GET /api/v1${req.path}. It is supported on /api/v1/courses and `
+      + '/api/v1/providers, where it returns every row in one page. Page this list with ?page= and '
+      + '?limit= (1-200, default 20); the answer\'s totalPages says how many pages there are.'));
+  });
+
   if (mode === 'lite') {
     // No MySQL, no MongoDB. Every route comes from the dataset in frontend/data.
     api.use(createCvRouter({ mode }));  // /cv/* (works without a database)
