@@ -793,6 +793,9 @@ const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || process.env.LITE_ADM
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+  /* A provider seat, provisioned here exactly as an administrator would provision one: bound to a
+     provider in the directory by slug, read-only, and never reachable from a registration form. */
+  { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt', provider_slug: 'coursera' },
   { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
 ];
 
@@ -809,19 +812,22 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'skipped (set SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to seed an admin)' });
       continue;
     }
-    const existing = await one('SELECT id, role FROM app_users WHERE email = ?', [account.email]);
+    const existing = await one('SELECT id, role, provider_slug FROM app_users WHERE email = ?', [account.email]);
     if (existing) {
       if (existing.role !== account.role) {
         await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+      }
+      if (account.provider_slug && existing.provider_slug !== account.provider_slug) {
+        await queryAll('UPDATE app_users SET provider_slug = ? WHERE id = ?', [account.provider_slug, existing.id]);
       }
       out.push({ email: account.email, role: account.role, status: 'already present' });
       continue;
     }
     const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country, account.provider_slug || null]
     );
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {
