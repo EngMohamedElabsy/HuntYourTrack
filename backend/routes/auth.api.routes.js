@@ -16,6 +16,11 @@ const reset = require('../lib/reset');
 
 const router = express.Router();
 
+/* Compared against when no account matches the address. Login for an unknown address then costs
+   the same as a wrong password, so response time cannot be used to find which addresses exist.
+   A hash of a value nothing can supply, built once when this module loads. */
+const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRounds);
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function issueSession(userId, req) {
@@ -119,7 +124,12 @@ router.post('/login', asyncHandler(async (req, res) => {
   if (!email || !password) throw new ApiError(400, 'Email and password are required.');
 
   const row = await one('SELECT * FROM app_users WHERE email = ?', [email]);
-  if (!row) throw new ApiError(401, 'Invalid email or password.');
+  if (!row) {
+    /* One comparison against a hash no password matches, so an address with no account takes the
+       same time as a wrong password. Same 401 either way. */
+    await bcrypt.compare(password, NO_ACCOUNT_HASH);
+    throw new ApiError(401, 'Invalid email or password.');
+  }
   const ok = await bcrypt.compare(password, row.password_hash);
   if (!ok) throw new ApiError(401, 'Invalid email or password.');
 
