@@ -395,7 +395,11 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'MIT OpenCourseWare',
         track: 'civil-engineering',
         faculty: 'engineering',
-        isFree: null,
+        // OCW states this course is free, and the MIT Learn connector that owns the row maps that
+        // to true. This curated entry carries the same enrollmentUrl and is merged in after the
+        // stored row, so a null here replaced the sourced value on every run whose connector did
+        // not re-fetch the record.
+        isFree: true,
         enrollmentUrl: 'https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/',
         description: 'Foundational civil and structural engineering mechanics covering stress, strain, trusses, and material behavior.'
     },
