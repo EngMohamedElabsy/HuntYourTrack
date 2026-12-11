@@ -272,8 +272,11 @@ test('the page, the role map and the menu know the fourth role', () => {
   assert.ok(accountAt > 0, 'the page loads the account resolver');
   assert.ok(accountAt < providerAt, 'the resolver runs before the page decides which view to draw');
 
-  const topbar = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'topbar-account.js'), 'utf8');
-  assert.match(topbar, /provider:\s*'provider\.html'/, 'the account menu has somewhere to send a provider');
+  /* The account menu is drawn by the one bar now. The role-to-page mapping is an inline branch in
+     that module rather than a PORTALS table, so the assertion names the page the provider seat
+     lands on rather than the shape of the table it used to sit in; what it checks is unchanged. */
+  const topbar = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'shell.js'), 'utf8');
+  assert.match(topbar, /effectiveRole === 'provider'\s*\?\s*'provider\.html'/, 'the account menu has somewhere to send a provider');
   assert.match(topbar, /providerSlug/, 'and it addresses the page by the provider the account owns');
 
   /* The role the page acts on comes from the server, never from a value the browser stores. */

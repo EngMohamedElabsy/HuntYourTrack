@@ -381,11 +381,13 @@ ${middleRows}
                 window.localStorage.removeItem(k);
             });
         } catch (e) {}
+        /* One route out, through the helper. Every page that mounts this bar loads
+           js/api-config.js first, which is what defines window.HYT_NAV, so the helper is there and
+           the navigation keeps the API base. A second assignment as a fallback is a second way to
+           drop that base, which is the bug the navigation guard exists to stop. */
         var dest = shellPaths().navPrefix + 'auth.html';
-        try {
-            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(dest); return; }
-        } catch (e) {}
-        window.location.href = dest;
+        if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(dest); return; }
+        if (window.console && window.console.warn) window.console.warn('shell: no HYT_NAV on this page, log out did not navigate');
     }
 
     // ── Bar pins ─────────────────────────────────────────────────────────────

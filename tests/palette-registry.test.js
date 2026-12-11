@@ -21,7 +21,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const set = (arr) => arr.slice().sort();
 
 function lists() {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   const css = read('frontend/css/system.css');
   const reg = shell.slice(shell.indexOf('var PALETTES = {'), shell.indexOf('var PALETTE_GROUPS'));
   const row = shell.slice(shell.indexOf("key: 'palette'"), shell.indexOf('gallery: true') + 400);
@@ -53,7 +53,7 @@ test('ember is gone from all four lists, and drift is still there', () => {
 });
 
 test('a stored palette that no longer exists reads as Current, not as a name nothing answers', () => {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   assert.match(shell, /if \(out\.palette && out\.palette !== 'none' && !PALETTES\[out\.palette\]\) out\.palette = 'none';/,
     'an unknown stored palette is normalised before it reaches the page or the picker');
 });

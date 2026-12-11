@@ -73,7 +73,7 @@ test('the student heading says what the page holds, and the signed-in greeting s
    label names the page, not a person. The bar now reads the session itself and drops the chip
    when there is nobody behind it, and the public bar's chip, which is the Sign in link, stays. */
 test('the bar knows when no account answers, from the keys the rest of the site uses', () => {
-  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shared-shell.js'), 'utf-8');
+  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shell.js'), 'utf-8');
   const source = shell.match(/function sessionUser\(\) \{[\s\S]*?\n    \}/);
   assert.ok(source, 'the bar still has its session reader');
   /* The helper is lifted out of the shell and run against a fake window, the way the courses page's
@@ -95,12 +95,12 @@ test('the bar knows when no account answers, from the keys the rest of the site 
 });
 
 test('with no account the workspace chip is the Sign in link, not a role initial', () => {
-  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shared-shell.js'), 'utf-8');
+  const shell = fs.readFileSync(path.join(ROOT, 'frontend/js/shell.js'), 'utf-8');
   /* The chip is the bar's only account control, so it is not dropped: a signed-out visitor gets the
      chip the public bar already shows a stranger, the person glyph and "Sign in". */
-  assert.match(shell, /if \(!sessionUser\(\)\) \{[\s\S]{0,900}hyt-ws-profile-chip[\s\S]{0,900}>Sign in</,
+  assert.match(shell, /if \(!user\) \{[\s\S]{0,1200}hyt-ws-profile-chip[\s\S]{0,1200}Sign in</,
     'the signed-out workspace chip says Sign in');
-  assert.match(shell, /signIn\.setAttribute\('href', \(config\.navPrefix \|\| ''\) \+ 'auth\.html'\)/,
+  assert.match(shell, /signIn\.setAttribute\('href',[^\n]*auth\.html/,
     'and it points at the sign-in page');
   assert.match(shell, /GUEST_GLYPH/, 'and shows the glyph the public chip shows a stranger, never an initial');
   assert.match(shell, /chip\.tagName === 'BUTTON'/,

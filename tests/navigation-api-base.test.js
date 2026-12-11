@@ -76,10 +76,6 @@ const KNOWN = [
     why: 'the sign-in overlay\'s completion when the helper is absent; documented on the line, and the page it names (404.html) does load the helper' },
   { file: 'js/mobile-shell.js', text: 'else window.location.href = page',
     why: 'the phone shell\'s destination hops, two of them; no reason on the line, and every page that loads this file loads the helper' },
-  { file: 'js/topbar-account.js', text: "else window.location.href = base() + 'auth.html' + apiQuery()",
-    why: 'the top bar\'s sign-in link; the comment names 404.html, which loads the helper first' },
-  { file: 'js/topbar-account.js', text: "else window.location.href = portal + '#overview'",
-    why: 'the top bar\'s bell; same stale comment about 404.html' },
   { file: 'js/workspace-dock.js', text: 'else window.location.href = page',
     why: 'the dock\'s destination hops, two of them, one under a comment that says it goes through the helper' },
 ];

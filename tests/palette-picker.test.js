@@ -19,7 +19,7 @@ const root = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 test('the card draws its colours at the share the bars array states', () => {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   const fn = shell.slice(shell.indexOf('function paletteCard'), shell.indexOf('function specimenCard'));
   assert.ok(fn.length > 0, 'paletteCard is where this test looks for it');
   // the width of a segment is the percentage, and the colour is a token, never a hex
@@ -29,7 +29,7 @@ test('the card draws its colours at the share the bars array states', () => {
 });
 
 test('the name sits above the strip, and the strip is a picture', () => {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   const fn = shell.slice(shell.indexOf('function paletteCard'), shell.indexOf('function specimenCard'));
   // the markup is assembled in the return, so the order that matters is the concatenation order
   const ret = fn.slice(fn.indexOf('return (groupLabel'));
@@ -40,7 +40,7 @@ test('the name sits above the strip, and the strip is a picture', () => {
 });
 
 test('the selected card says so without relying on colour', () => {
-  const shell = read('frontend/js/shared-shell.js');
+  const shell = read('frontend/js/shell.js');
   const fn = shell.slice(shell.indexOf('function paletteCard'), shell.indexOf('function specimenCard'));
   assert.match(fn, /hyt-pal-tick/, 'a tick marks the current palette, not only a coloured ring');
   assert.match(fn, /aria-checked="' \+ on \+ '"/, 'the radio state stays the machine-readable one');
