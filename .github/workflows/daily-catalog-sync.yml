@@ -92,6 +92,17 @@ jobs:
       - name: Refresh live jobs board
         run: node scripts/ingestion/ats-jobs-ingestion.js
 
+      # The harvest keeps a posting while the board's feed still lists it, so a posting the employer
+      # has closed stays in the file and its Apply button points at a page that is gone. This asks
+      # each apply target once, asks again when the answer is gone, and writes the same `stale`
+      # field the collector writes, then rebuilds counts.json in the same run.
+      # It runs here, before the tree is copied aside for data-diff and before the seed reads it.
+      # After the copy, the marked rows would be missing from /tmp/fetched and data-diff would
+      # report them as drift on a night nothing drifted. A 403, a 429, a 5xx or a timeout is a
+      # refusal, not a death, and those rows are left alone.
+      - name: Mark apply links the employer has closed
+        run: node scripts/ci/mark-dead-apply-links.js
+
 
       # One module per provider, each with its own retry and one line in
       # database/registry/ingestion-run-report.json. A provider that fails is reported and the rest
