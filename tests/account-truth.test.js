@@ -115,6 +115,43 @@ test('account truth', async (t) => {
         assert.equal(after.user.faculty, 'science', 'a bio edit does not rewrite the discipline');
     });
 
+    await t.test('a blank or spaces-only name is refused, and the account keeps the name it had', async () => {
+        /* The API router's check was `!String(body.name || body.fullName).trim()`, which is false
+           for "" ("" || undefined is undefined, String(undefined) is "undefined"), so an empty name
+           was written and the save answered 200. This proves the boundary on the lite router, which
+           now makes the same decision from the same helper as the SQL router and the demo. */
+        const SENTENCE = 'A name is required: it cannot be blank or only spaces.';
+        for (const [label, payload] of [
+            ['an empty name', { name: '' }],
+            ['a name of spaces', { name: '   ' }],
+            ['an empty name under the API\'s other spelling', { fullName: '' }],
+            ['a spaces-only name under the other spelling', { fullName: ' \t ' }],
+            ['a null name', { name: null }],
+        ]) {
+            const refused = await patch('/auth/profile', payload, tokenA);
+            assert.equal(refused.status, 400, `${label} is refused`);
+            assert.equal((await json(refused)).error, SENTENCE, `${label} is refused with the sentence a person can act on`);
+        }
+        const number = await patch('/auth/profile', { name: 42 }, tokenA);
+        assert.equal(number.status, 400, 'a number is not a name');
+        assert.equal((await json(number)).error, 'name must be text, not a number.');
+
+        assert.equal((await json(await me(tokenA))).user.name, 'Nadia K.', 'every refused save left the name the account had');
+
+        const oneChar = await patch('/auth/profile', { name: 'A' }, tokenA);
+        assert.equal(oneChar.status, 200, 'one character is a name');
+        assert.equal((await json(oneChar)).user.name, 'A');
+
+        const padded = await patch('/auth/profile', { name: '  Nadia Kamel  ' }, tokenA);
+        assert.equal((await json(padded)).user.name, 'Nadia Kamel', 'a name is stored trimmed');
+
+        const otherSpelling = await patch('/auth/profile', { fullName: 'Nadia K.' }, tokenA);
+        assert.equal((await json(otherSpelling)).user.name, 'Nadia K.', 'the API\'s other spelling of the field still renames');
+
+        const emptyOther = await patch('/auth/profile', { name: 'Nadia Kamel', department: '' }, tokenA);
+        assert.equal(emptyOther.status, 200, 'an empty optional field is not a name: it clears, it does not refuse');
+    });
+
     server.close();
     try { fs.rmSync(process.env.LITE_STATE_FILE, { force: true }); } catch (err) { /* already gone */ }
 });
@@ -144,4 +181,19 @@ test('the SQL router carries the same two rules, which cannot run here without M
         'changing the password ends the other sessions in the SQL build too');
     assert.match(sql, /Faculty must be \$\{MAX\.faculty\} characters or fewer\./, 'the SQL build refuses an over-long faculty');
     assert.match(sql, /Department must be \$\{MAX\.department\} characters or fewer\./, 'the SQL build refuses an over-long department');
+
+    /* The blank-name rule is one decision in one helper, called by both routers and mirrored in the
+       browser demo, because a client must not be able to tell which layer answered. */
+    const validate = fs.readFileSync(path.join(ROOT, 'backend/lib/validate.js'), 'utf8');
+    assert.match(validate, /function profileName\(value\)/, 'lib/validate owns the blank-name decision');
+    assert.match(sql, /profileName\(askedName\)/, 'the SQL router asks lib/validate');
+    assert.match(sql, /const askedName = body\.name !== undefined \? body\.name : body\.fullName;/, 'the SQL router reads both spellings of the field');
+    assert.doesNotMatch(sql, /if \(\(body\.name !== undefined \|\| body\.fullName !== undefined\)/, 'the check that let an empty name through is gone from the code');
+
+    const lite = fs.readFileSync(path.join(ROOT, 'backend/lite/routes.js'), 'utf8');
+    assert.match(lite, /profileName\(askedName\)/, 'the lite router asks the same helper');
+
+    const demo = fs.readFileSync(path.join(ROOT, 'frontend/js/local-api.js'), 'utf8');
+    assert.match(demo, /A name is required: it cannot be blank or only spaces\./, 'the demo refuses a blank name with the same sentence');
+    assert.match(demo, /hasOwnProperty\.call\(body, 'fullName'\)/, 'the demo accepts the API\'s other spelling instead of dropping it silently');
 });
