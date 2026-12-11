@@ -854,6 +854,7 @@
       title: title,
       kind: kind,
       location: String(body.location || '').trim(),
+      faculty: String(body.faculty || '').trim(),
       description: String(body.description || '').trim(),
       applyUrl: String(body.applyUrl || body.apply_url || '').trim(),
       deadline: String(body.deadline || '').trim(),
@@ -870,7 +871,11 @@
     var doc = read();
     var user = userFor(doc, token);
     if (!user) return Promise.resolve(fail(401, 'Sign in to see your postings.'));
-    var rows = (doc.postings || []).filter(function (p) { return p.employerId === user.id; });
+    /* The employer page reads its own rows in the shape the queue answers in: this store keeps
+       the apply link as applyUrl and the submit time as createdAt, and the page reads url and
+       submittedAt. Answering the raw row is what put the literal "undefined" in the apply-URL
+       field when Edit opened. */
+    var rows = (doc.postings || []).filter(function (p) { return p.employerId === user.id; }).map(approvalRow);
     return Promise.resolve(reply(200, { success: true, count: rows.length, postings: rows }));
   }
 
