@@ -11,7 +11,7 @@
         .hyt-tool-btn:hover { background: var(--color-muted); }
         .hyt-tool-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
         .hyt-tool-wide { border: 1px solid var(--color-border); background: var(--color-card); }
-        .hyt-zoom-level { min-width: 46px; text-align: center; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+        .hyt-zoom-level { min-width: 72px; text-align: center; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
         .hyt-save-state { margin-left: auto; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
         .hyt-save-state[data-state="server"] { color: var(--success-600); }
         .hyt-rm-status { min-height: 1.15rem; margin: .55rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
