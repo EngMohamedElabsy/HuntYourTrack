@@ -501,9 +501,18 @@
                         + ` \u00b7 ${fmtN(total)} courses published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalogue and not counted in`
                         + (catTotal ? ` the ${fmtN(catTotal)} catalogue courses` : ' the catalogue');
                 } else {
-                    const recordParts = [`${fmtN(catalogueTotal)} catalogue courses`];
-                    if (nLocal) recordParts.push(`${fmtN(nLocal)} Arabic-language courses`);
-                    if (nHandAdded) recordParts.push(`${fmtN(nHandAdded)} added by admin`);
+                    // The parts describe the rows the total counts. They used to be counted over the
+                    // whole pool while `total` was the filtered set, so a filtered line read
+                    // "2,017 records · 10,270 catalogue courses + 457 added by admin": three numbers
+                    // that do not add up, with nothing on the line saying why. Over an unfiltered
+                    // list the parts are the pool's, which is what the served total describes.
+                    const unfiltered = filteredCourses.length === pool.length;
+                    const shownHand = filteredCourses.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
+                    const shownLocal = filteredCourses.filter(c => c && c.compact === true).length;
+                    const shownBase = filteredCourses.length - shownHand - shownLocal;
+                    const recordParts = [`${fmtN(unfiltered ? catalogueTotal : shownBase)} catalogue courses`];
+                    if (shownLocal) recordParts.push(`${fmtN(shownLocal)} Arabic-language courses`);
+                    if (shownHand) recordParts.push(`${fmtN(shownHand)} added by admin`);
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
                     countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}${recordPartsLine}`;
                 }
