@@ -21,8 +21,8 @@ so the writer and the checker cannot be two opinions.
 | --- | --- | --- | --- |
 | `courses` | 10,241 | `frontend/data/courses-catalog.json`, row count | `node scripts/ci/verify-data-counts.js` |
 | `guidedProjects` | 161 | catalogue rows whose `type` is `guided project` | same |
-| `localisations` | 1,757 | `frontend/data/courses-arabic.json`, row count | same |
-| `coursesWithLocalisations` | 11,998 | catalogue rows plus Arabic editions | same |
+| `localisations` | 1,757 | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
+| `coursesWithLocalisations` | 12,027 | catalogue rows plus the Arabic-language catalogue | same |
 | `providers` | 5,346 | `frontend/data/providers.json`, row count | same |
 | `providersWithCourses` | 1,156 | `frontend/data/provider-courses.json`, keys | same |
 | `trackFamilies` | 21 | distinct `track` values in the catalogue | same |
@@ -100,7 +100,7 @@ written beside it.
 
 | Surface | Figure | File |
 | --- | --- | --- |
-| Home band and courses section | courses, guided projects, providers, track families, internships, Arabic editions, providers with courses, logos, countries, providers with country | `counts.json` |
+| Home band and courses section | courses, guided projects, providers, track families, internships, Arabic-language courses, providers with courses, logos, countries, providers with country | `counts.json` |
 | Home map strip | disciplines 16 | `frontend/data/tracks-hierarchy.json` |
 | Home map strip | courses 10,080 | `counts.json` courses minus guided projects, the split the home card makes |
 | Home map strip | providers 5,346, internships 309 | `providers.json`, `opportunities.json` |
