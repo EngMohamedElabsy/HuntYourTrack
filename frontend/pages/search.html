@@ -381,7 +381,7 @@
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
                                 ${orgSlice.map(org => `
                                     <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" ${org.slug
-                                        ? `onclick="location.href='provider.html?id=${encodeURIComponent(org.slug)}'" role="link" tabindex="0"`
+                                        ? `onclick="(window.HYT_NAV && typeof window.HYT_NAV.go === 'function') ? window.HYT_NAV.go('provider.html?id=${encodeURIComponent(org.slug)}') : (location.href='provider.html?id=${encodeURIComponent(org.slug)}')" role="link" tabindex="0"`
                                         : `onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));"`}>
                                         ${window.HYT_LOGOS ? window.HYT_LOGOS.renderLogoBox(org.name, '', 36) : ''}
                                         <div style="min-width: 0;">
