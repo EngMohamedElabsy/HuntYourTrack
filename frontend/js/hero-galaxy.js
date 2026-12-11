@@ -90,18 +90,54 @@
     } catch (e) { return fallback; }
   }
 
+  // The sphere follows the palette; the pins do not. He asked for the globe's colour to move with the
+  // theme - light page, light sphere, dark page, dark sphere - and separately told me to leave the
+  // orange pins alone because they are what makes the map read. So the ground, the land, the
+  // graticule, the rim and the country readout come from the page's own tokens, and the dot field
+  // and the selected country keep the orange they have always had.
+  var probe = null;
+  // getComputedStyle returns a color-mix() as color(srgb r g b) with 0-1 components, not as rgb()
+  // with 0-255, so a naive number grab reads a mixed token as near-black. Both forms are parsed.
+  function parseColor(c) {
+    var m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      var p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+      return [p[0] || 0, p[1] || 0, p[2] || 0];
+    }
+    m = c.match(/^color\(\s*srgb\s+([^)]+)\)$/);
+    if (m) {
+      var q = m[1].split(/[\s\/]+/).filter(Boolean).map(Number);
+      return [(q[0] || 0) * 255, (q[1] || 0) * 255, (q[2] || 0) * 255];
+    }
+    return [0, 0, 0];
+  }
+  function tok(name, alpha) {
+    if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.documentElement.appendChild(probe); }
+    probe.style.color = '';
+    probe.style.color = 'var(' + name + ')';
+    var px = parseColor(getComputedStyle(probe).color || '');
+    var r = Math.round(px[0]), g = Math.round(px[1]), b = Math.round(px[2]);
+    return alpha == null ? 'rgb(' + r + ',' + g + ',' + b + ')' : 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
   function palette() {
-    return document.documentElement.getAttribute('data-theme') === 'dark'
-      ? { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', landEdge: '#4a6a92',
-          border: 'rgba(150,182,216,0.30)', grat: 'rgba(125,211,252,0.10)', rim: 'rgba(125,211,252,0.34)',
-          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: inkVar('--text', '#eef4ff'),
-          chip: 'rgba(9,18,33,0.92)', chipEdge: 'rgba(125,211,252,0.28)', muted: inkVar('--text-muted', 'rgba(206,226,255,0.62)'),
-          hi: 'rgba(56,189,248,0.58)', hiEdge: '#7dd3fc' }
-      : { oceanIn: '#eef5fe', oceanOut: '#d5e4f8', land: '#c2d1e3', landEdge: '#7f97b4',
-          border: 'rgba(64,89,124,0.34)', grat: 'rgba(37,99,235,0.10)', rim: 'rgba(2,132,199,0.30)',
-          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: inkVar('--text', '#0f172a'),
-          chip: 'rgba(255,255,255,0.95)', chipEdge: 'rgba(37,99,235,0.22)', muted: inkVar('--text-muted', 'rgba(15,23,42,0.62)'),
-          hi: 'rgba(2,132,199,0.42)', hiEdge: '#0284c7' };
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return {
+      oceanIn:  tok('--surface-raised'),
+      oceanOut: tok('--surface'),
+      land:     tok('--text', dark ? 0.10 : 0.14),
+      landEdge: tok('--text', 0.30),
+      border:   tok('--text', 0.22),
+      grat:     tok('--text', 0.08),
+      rim:      tok('--text', 0.26),
+      dot:      '251,146,60',
+      dotOff:   'rgba(251,146,60,0.55)',
+      label:    tok('--text'),
+      chip:     tok('--surface-overlay', 0.92),
+      chipEdge: tok('--text', 0.22),
+      muted:    tok('--text-muted'),
+      hi:       'rgba(251,146,60,0.58)',
+      hiEdge:   '#fdba74'
+    };
   }
   var T = palette();
 
