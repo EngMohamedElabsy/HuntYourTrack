@@ -30,11 +30,15 @@
 
   var PREFS_KEY = 'hyt_ui_prefs_v1';
   var PINS_FIELD = 'dockPins';
+  var REMOVED_FIELD = 'dockRemoved';
   var ROLE_FALLBACK_MS = 1400;   /* a stored session can land after first paint */
 
   var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg>';
 
   /* the pinned badge on a dock tile. Inline, so the dock's stylesheet stays with its own lane */
+  var REMOVE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+  var RESTORE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1 2.3 6.4"/><path d="M4 4v6h6"/></svg>';
+
   var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:19px;height:19px;padding:0;margin:0;' +
     'display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;' +
     'background:#dc2626;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.28);cursor:pointer;z-index:3;line-height:0"';
@@ -53,6 +57,19 @@
   function pins() {
     var list = readPrefsSafe()[PINS_FIELD];
     return Array.isArray(list) ? list.filter(function (k) { return typeof k === 'string'; }) : [];
+  }
+
+  /* A destination the reader removed. Kept beside dockPins in the same store: a removal that lived
+     only in this page's memory would come back on the next render, and the defaults would put it
+     back on the next load, which is the opposite of what the control says. */
+  function removed() {
+    var list = readPrefsSafe()[REMOVED_FIELD];
+    return Array.isArray(list) ? list.filter(function (k) { return typeof k === 'string'; }) : [];
+  }
+  function writeRemoved(list) {
+    var prefs = readPrefsSafe();
+    prefs[REMOVED_FIELD] = list;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
   /* read-modify-write, so a pin never drops a field the settings panel wrote */
@@ -119,17 +136,17 @@
     var all = allFor(r), defaults = dedupe(defaultsFor(r));
     var byKey = {};
     all.forEach(function (i) { byKey[keyOf(r, i)] = i; });
-    var pinList = pins();
+    var pinList = pins(), gone = removed();
     var out = [], seen = {};
     defaults.forEach(function (i) {
       var k = keyOf(r, i);
-      if (seen[k] || pinList.indexOf(k) !== -1) return;
+      if (seen[k] || pinList.indexOf(k) !== -1 || gone.indexOf(k) !== -1) return;
       seen[k] = true;
       out.push({ key: k, item: i, pinned: false });
     });
     pinList.forEach(function (k) {
       var item = byKey[k];
-      if (!item || seen[k]) return;
+      if (!item || seen[k] || gone.indexOf(k) !== -1) return;
       seen[k] = true;
       out.push({ key: k, item: item, pinned: true });
     });
@@ -220,7 +237,7 @@
     });
   }
 
-  function sheetRow(r, item) {
+  function sheetRow(r, item, isRemoved) {
     var key = keyOf(r, item);
     var pinned = pins().indexOf(key) !== -1;
     var href = targetOf(r, item);
@@ -230,9 +247,14 @@
         '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
         '<span class="hyt-dock-sheet-label">' + item.label + '</span>' +
       '</' + tag + '>' +
-      '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
-        ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + item.label.replace(/"/g, '&quot;') + '"' +
-        ' title="' + (pinned ? 'On the dock' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
+      (isRemoved
+        ? '<button type="button" class="hyt-dock-restore" data-restore-key="' + key + '"' +
+          ' aria-label="Restore ' + item.label.replace(/"/g, '&quot;') + '" title="Put it back on the dock">' + RESTORE_ICON + '</button>'
+        : '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
+          ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + item.label.replace(/"/g, '&quot;') + '"' +
+          ' title="' + (pinned ? 'On the dock' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
+          '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
+          ' aria-label="Remove ' + item.label.replace(/"/g, '&quot;') + '" title="Take it off the dock for good">' + REMOVE_ICON + '</button>') +
       '</div>';
   }
 
@@ -249,7 +271,20 @@
       });
       out = out.concat(order);
     }
-    return out.filter(function (g) { return g.items.length; });
+    out = out.filter(function (g) { return g.items.length; });
+    /* The Removed group is the way back: a destructive control with no undo is a demo that breaks
+       when someone presses it. It sits at the bottom, and it is not drawn at all when empty. */
+    var gone = removed(), goneItems = [];
+    out = out.map(function (g) {
+      g.items = g.items.filter(function (i) {
+        var k = keyOf(r, i);
+        if (gone.indexOf(k) !== -1) { goneItems.push(i); return false; }
+        return true;
+      });
+      return g;
+    }).filter(function (g) { return g.items.length; });
+    if (goneItems.length) out.push({ name: 'Removed', items: goneItems, isRemoved: true });
+    return out;
   }
 
   function renderSheet(r) {
@@ -259,8 +294,8 @@
       '<button type="button" class="hyt-dock-sheet-close" aria-label="Close">&times;</button></div>' +
       '<div class="hyt-dock-sheet-body">' +
       groupsFor(r).map(function (g) {
-        return '<div class="hyt-dock-sheet-group"><h3>' + g.name + '</h3>' +
-          g.items.map(function (i) { return sheetRow(r, i); }).join('') + '</div>';
+        return '<div class="hyt-dock-sheet-group' + (g.isRemoved ? ' is-removed' : '') + '"><h3>' + g.name + '</h3>' +
+          g.items.map(function (i) { return sheetRow(r, i, g.isRemoved); }).join('') + '</div>';
       }).join('') + '</div>';
     host.innerHTML = html;
     host.querySelectorAll('svg').forEach(fitIcon);
@@ -495,6 +530,30 @@
     else openSheet();
   }
 
+  /* A removal takes the destination off the dock and out of the sheet's own list, and it stops being
+     pinned: a pin left behind would bring it back the moment it was restored from a different list. */
+  function removeDestination(key) {
+    var list = removed();
+    if (list.indexOf(key) === -1) list.push(key);
+    writeRemoved(list);
+    var pinned = pins(), at = pinned.indexOf(key);
+    if (at !== -1) { pinned.splice(at, 1); writePins(pinned); }
+    rerender(true);
+    renderSheet(role());
+    var nav = document.getElementById('hyt-dock');
+    var track = nav && nav.querySelector('.hyt-dock-track');
+    if (track) window.setTimeout(function () { track.scrollLeft = 0; }, 60);
+  }
+
+  /* Restoring puts it back where it belongs, not at the end: the dock's order is the model's, and a
+     destination that is no longer removed simply appears in its own place again. */
+  function restoreDestination(key) {
+    var list = removed(), at = list.indexOf(key);
+    if (at !== -1) { list.splice(at, 1); writeRemoved(list); }
+    rerender(true);
+    renderSheet(role());
+  }
+
   function togglePin(key) {
     var list = pins();
     var at = list.indexOf(key);
@@ -625,6 +684,10 @@
       if (e.target.closest && e.target.closest('#hyt-dock-sheet')) {
         var close = e.target.closest('.hyt-dock-sheet-close');
         if (close) { closeSheet(); return; }
+        var rm = e.target.closest('.hyt-dock-remove');
+        if (rm) { removeDestination(rm.getAttribute('data-remove-key')); return; }
+        var restore = e.target.closest('.hyt-dock-restore');
+        if (restore) { restoreDestination(restore.getAttribute('data-restore-key')); return; }
         var pin = e.target.closest('.hyt-dock-pin');
         if (pin) { togglePin(pin.getAttribute('data-pin-key')); return; }
         var go = e.target.closest('.hyt-dock-sheet-go');
