@@ -676,9 +676,11 @@
       b.title = policy.label;
       b.classList.toggle('is-list', mode === 'list');
     }
-    /* the list is the panel held open: choosing it pins it, so it survives a page change, and
-       folding it back to the dock releases the pin */
-    if (mode === 'list') { if (!pinned) setPinned(true); }
+    /* Choosing the list used to pin it, which made the pin a second close button: if the only
+       way to open the panel is also the thing that holds it open, the pin means nothing. The
+       arrow now opens and closes the list and the pin is the separate promise that the list
+       stays out across a page change. */
+    if (mode === 'list') { if (!pinned && (opts && opts.open)) openNow(); }
     else if (pinned && !(opts && opts.keepPin)) setPinned(false);
     if (!policy.pinOpensPanel && state !== 'closed') closeNow();
     syncModeExpanded();
@@ -737,8 +739,15 @@
     if (pinBtn) pinBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
+  /* A destination was just chosen: the list gets out of the way, and stays out of the way for a
+     moment, so the focus and the hover that the same press produced cannot open it straight
+     back. Without this the panel closed and reopened inside one gesture. */
+  var suppressOpenUntil = 0;
+  function suppressOpen(ms) { suppressOpenUntil = Date.now() + (ms || 700); }
+
   function openNow() {
     clearTimeout(openTimer);
+    if (Date.now() < suppressOpenUntil) return;
     clearTimeout(closeTimer);
     if (state === 'open' || state === 'opening') return;
     setState('opening');
@@ -783,6 +792,10 @@
        an overlay that opens on hover or click, so a pinned circle does not put it on screen for
        good the way a pinned column does */
     syncModeExpanded();
+    /* the mode follows the pin: pinned keeps the list out, unpinned goes back to the column, so
+       hovering a rail the person just unpinned does not open the list again behind their back */
+    var wantMode = pinned ? 'list' : 'rail';
+    if (mode !== wantMode) setMode(wantMode, { keepPin: true });
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
   }
@@ -962,6 +975,10 @@
       if (e.target.closest && e.target.closest('.hyt-rail-handle, .hyt-rail-mode')) return;
       if (e.pointerType === 'mouse' || e.pointerType == null) {
         if (!btn) setPinned(!pinned);
+        /* a destination chosen from the column is a page change: the list gets out of the way
+           unless the pin says it stays. The tile's own focus opens the list, so this runs after
+           that and puts it back. */
+        else if (!pinned) { suppressOpen(); closeNow(); }
         return;
       }
       if (state === 'closed' || state === 'closing') {
@@ -984,7 +1001,12 @@
       if (page) { if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
       var id = btn.getAttribute('data-section');
       if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
+      if (!pinned) { suppressOpen(); closeNow(); }
     });
+
+    /* Browsing: with the list out and the pin off, a page change puts it away again. The pin is
+       what keeps it out, and nothing else. */
+    window.addEventListener('hashchange', function () { if (!pinned) closeNow(); });
 
     /* the rows are the only scrolling box; the icon column follows it so the icons never
        drift off the rows, and the wheel over the icons scrolls the rows */
@@ -1022,6 +1044,7 @@
       if (page) { if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
       var id = row.getAttribute('data-section');
       if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
+      if (!pinned) closeNow();
     });
 
     rail.addEventListener('focusin', function (e) {
@@ -1119,7 +1142,10 @@
         modeBtn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          setMode(modePolicy().next);
+          /* a disclosure, not a pin: closed it opens the list, open it puts the list away */
+          var open = state === 'open' || state === 'opening';
+          setMode(open ? 'rail' : 'list', { keepPin: true, open: !open });
+          if (open) { if (!pinned) closeNow(); }
         });
         rail.insertBefore(modeBtn, rail.firstChild);
         /* a control that was just created needs the label for the mode it is in */

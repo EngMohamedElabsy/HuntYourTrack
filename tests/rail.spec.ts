@@ -111,9 +111,19 @@ test('the dock names a destination on hover without unfolding, and the chevron o
     return getComputedStyle(p).clipPath;
   }), { timeout: 3000 }).not.toContain('calc(100% - 64px)');
 
-  // the icons do not move, and the list makes room on purpose the way a pinned rail always has
+  // the icons do not move. An open list is a browsing state now: it opens over the page and
+  // gives the room back when it closes, so the content does not shift. The pin is what reserves
+  // the room, and the next test is the one that presses it.
   expect(await iconBox(page)).toEqual(before.icon);
-  expect(await contentX(page)).toBeGreaterThan(before.x + 150);
+  expect(await contentX(page)).toBe(before.x);
+  const pin = await page.evaluate(() => {
+    const b = document.querySelector('.hyt-rail-pin') as HTMLElement | null;
+    const r = b ? b.getBoundingClientRect() : null;
+    return b && r ? { w: Math.round(r.width), pressed: b.getAttribute('aria-pressed') } : null;
+  });
+  expect(pin, 'the pin is drawn while the list is out').not.toBeNull();
+  expect(pin!.w).toBeGreaterThan(0);
+  expect(pin!.pressed).toBe('false');
 });
 
 test('pinning makes room on purpose, and survives a reload', async ({ page }) => {
@@ -122,8 +132,11 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await openWorkspace(page, 'admin');
 
   const closedX = await contentX(page);
-  // the list is pinned by choosing it: that is what makes it survive a page change
+  // opening is not pinning any more: the list opens for browsing, and the pin is the separate
+  // promise that it stays out across a page change
   await openList(page);
+  await page.waitForTimeout(400);
+  await page.locator('.hyt-rail-pin').click();
   await page.waitForTimeout(400);
 
   const pinnedX = await contentX(page);
