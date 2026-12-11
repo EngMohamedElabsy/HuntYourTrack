@@ -91,6 +91,16 @@
   function role() { var m = model(); return m ? m.role() : ''; }
 
   function publicItems() { var m = model(); return m ? m.public.slice() : []; }
+
+  /* The student's dock does not carry Jobs. It only opened the same Jobs destination the top bar
+     already has, the reader asked for it gone, and losing it costs nothing: the page, the bar link
+     and the posting count are untouched. The item is dropped from the dock's own list, so it is
+     gone from the sheet as well; every other role keeps it, because for them Jobs is their work. */
+  function publicItemsFor(r) {
+    var list = publicItems();
+    if (r !== 'student') return list;
+    return list.filter(function (i) { return i.id !== 'jobs'; });
+  }
   function roleItems(r) { var m = model(); return m && r ? tagRole(m.items(r)) : []; }
 
   /* A role item is keyed by its role even when it carries an href: the student's Jobs
@@ -122,14 +132,14 @@
      which are the ones its phone dock already carried. Everything else is one
      pin away, which is what makes the pin panel worth opening. */
   function defaultsFor(r) {
-    var list = publicItems();
+    var list = publicItemsFor(r);
     if (!r) return list;
     var mine = roleItems(r);
     var primary = mine.filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; }).slice(0, 4);
     return list.concat(primary);
   }
 
-  function allFor(r) { return dedupe(publicItems().concat(roleItems(r))); }
+  function allFor(r) { return dedupe(publicItemsFor(r).concat(roleItems(r))); }
 
   /* the dock's contents: the defaults in model order, then the pinned destinations
      at the right end, in the order they were pinned. A pin is the reader asking to
@@ -302,10 +312,10 @@
       .map(function (e) { return e.item; });
     if (pinnedItems.length) out.push({ name: 'Pinned', items: pinnedItems, mode: 'pinned' });
 
-    var rest = [{ name: 'Site', items: publicItems() }];
+    var rest = [{ name: 'Site', items: publicItemsFor(r) }];
     if (r) {
       var seenHref = {};
-      publicItems().forEach(function (i) { if (i.href) seenHref[hrefKey(i.href)] = true; });
+      publicItemsFor(r).forEach(function (i) { if (i.href) seenHref[hrefKey(i.href)] = true; });
       var mine = roleItems(r).filter(function (i) { return !(i.href && seenHref[hrefKey(i.href)]); }), order = [], map = {};
       mine.forEach(function (i) {
         var g = i.group || 'Dashboard';
