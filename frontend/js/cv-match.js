@@ -12,10 +12,11 @@
  * server), the page falls back to POST /cv/analyze and prints the same stages from the
  * response's own record of what it ran.
  *
- * On the static site there is no server, so the same check runs here instead: the shipped
- * catalogue (data/cv-index.json) and the bundled engine (js/cv-engine.js, built from
- * backend/cv/match.js and backend/cv/analyse.js) produce the same stages, with the times
- * they actually took. Both paths call one implementation, so they cannot disagree.
+ * On the static site there is no server, so the same check runs here instead: the file's
+ * text is read in this tab by js/cv-text.js, and the shipped catalogue (data/cv-index.json)
+ * and the bundled engine (js/cv-engine.js, built from backend/cv/match.js and
+ * backend/cv/analyse.js) produce the same stages, with the times they actually took. Both
+ * paths call one implementation, so they cannot disagree.
  *
  * Nothing is invented either way: every number on the page is one the check returned.
  */
@@ -584,11 +585,18 @@
     if (!engine) return Promise.reject(new Error('The matching engine did not load, so nothing can be scored.'));
     var started = performance.now();
     var words = text.split(/\s+/).filter(Boolean).length;
-    var readMs = Math.round(performance.now() - started);
+    // The read time is the one the read actually took, counted from the moment the read
+    // started rather than from here: pulling the text out of a PDF is the slowest thing a
+    // browser run does, and a stage that said 0 ms would be the page under-reporting its
+    // own work.
+    var readMs = typeof (meta && meta.readMs) === 'number'
+      ? meta.readMs
+      : Math.round(performance.now() - started);
+    var kind = (meta && meta.kind) || 'text';
     onStage({
       stage: 'read', status: 'done', ms: readMs,
       characters: text.length, words,
-      file: { name: (meta && meta.name) || 'pasted text', kind: 'text' },
+      file: { name: (meta && meta.name) || 'pasted text', kind: kind },
     });
     var tIndex = performance.now();
     return loadLocalIndex().then(function (doc) {
@@ -601,7 +609,7 @@
       var elapsed = Math.round(performance.now() - started);
       return engine.analyse.run({
         text: text,
-        file: { name: (meta && meta.name) || 'pasted text', kind: 'text' },
+        file: { name: (meta && meta.name) || 'pasted text', kind: kind },
         index: index,
         mode: 'browser',
         readMs: readMs,
@@ -612,7 +620,11 @@
     });
   }
 
-  function runLocal(text, meta) {
+  /* runLocal takes the text however it arrives - already in hand, or read out of a file by
+   * js/cv-text.js in this tab - so the read stage is the same stage on both paths, timed
+   * from the moment its row appears. A read that fails rejects with the sentence the page
+   * should print, and that sentence lands on the read row rather than vanishing. */
+  function runLocal(getText, meta) {
     document.documentElement.setAttribute('data-cvm-run', 'called');
     if (busy) return;
     setBusy(true);
@@ -624,8 +636,19 @@
     if (readRow && meta && meta.label) {
       readRow.querySelector('.cvm-step-detail').textContent = meta.label;
     }
-    localAnalyse(text, meta).then(function (result) {
-      render(result, meta);
+    var readStarted = performance.now();
+    Promise.resolve().then(getText).then(function (read) {
+      var readMs = Math.round(performance.now() - readStarted);
+      var text = typeof read === 'string' ? read : (read && read.text) || '';
+      var kind = (read && read.kind) || (meta && meta.kind) || 'text';
+      return localAnalyse(text, {
+        label: meta && meta.label,
+        name: meta && meta.name,
+        kind: kind,
+        readMs: readMs,
+      }).then(function (result) {
+        render(result, meta);
+      });
     }).catch(function (failure) {
       var row = steps.read || startStep('read', 'The check');
       if (row) {
@@ -667,31 +690,53 @@
       run(form, { label: describeFile(file) });
       return;
     }
-    // In the browser there is no PDF or DOCX reader, and pretending otherwise would fail
-    // on the reader's own file. Text files are read here; anything else points at the run
-    // that can read it.
-    if (!/\.(txt|md|text)$/i.test(file.name) && !/^text\//.test(String(file.type || ''))) {
-      if (err) {
-        err.hidden = false;
-        err.textContent = 'A ' + (file.name.split('.').pop() || 'file').toUpperCase()
-          + ' is read by the server, so it needs the local run: npm start, then localhost:3000/pages/cv-match.html. '
-          + 'Here you can drop a .txt or paste the text of the CV.';
-      }
-      return;
+    // The static site has no server to read the file, so the file is read here, by
+    // js/cv-text.js: the same reader the student page and the profile card already use.
+    runLocal(function () { return textFromFile(file); }, {
+      label: describeFile(file),
+      name: file.name,
+      kind: extOf(file.name),
+    });
+  }
+
+  function extOf(name) {
+    var parts = String(name || '').split('.');
+    return parts.length > 1 ? parts.pop().toLowerCase() : '';
+  }
+
+  /* The text of a file, read in this tab. js/cv-text.js does the work: UTF-8 for a text
+   * file, the document inside a DOCX, and for a PDF the text operators inside its own
+   * streams, each font decoded with its own table. Nothing is uploaded.
+   *
+   * A read that cannot happen rejects with the sentence to print, because "it failed" is
+   * not an answer: a scan, an unsupported format and a browser too old to decompress are
+   * three different things and a reader can act on each one. */
+  function textFromFile(file) {
+    var reader = window.hytCvText;
+    if (!reader || typeof reader.fromFile !== 'function') {
+      return Promise.reject(new Error('This page did not load its CV reader, so ' + file.name
+        + ' was not read. Paste the text of the CV below and the check still runs.'));
     }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var text = String(reader.result || '');
-      if (!text.trim()) {
-        if (err) { err.hidden = false; err.textContent = 'That file is empty, so there is nothing to read.'; }
-        return;
+    var kind = extOf(file.name);
+    if (kind === 'doc') {
+      // the same sentence the server's reader gives a legacy Word file, because the answer
+      // to it is the same here: this format has no readable text for either path
+      return Promise.reject(new Error('Legacy .doc files are not supported. Save the file as .docx or PDF and try again.'));
+    }
+    if (kind === 'pdf' && typeof DecompressionStream === 'undefined') {
+      return Promise.reject(new Error('This browser cannot decompress the text inside a PDF, so '
+        + file.name + ' was not read. A current Chrome, Edge, Firefox or Safari can read it here, '
+        + 'and a TXT or a pasted CV works in this one.'));
+    }
+    return Promise.resolve(reader.fromFile(file)).then(function (read) {
+      if (read && read.text) return read;
+      if (read && read.reason === 'type') {
+        throw new Error(file.name + ' is a .' + (read.kind || kind)
+          + ' file. This page reads PDF, DOCX, TXT and MD, so export the CV to one of those and try again.');
       }
-      runLocal(text, { label: describeFile(file), name: file.name });
-    };
-    reader.onerror = function () {
-      if (err) { err.hidden = false; err.textContent = 'That file could not be read in this browser.'; }
-    };
-    reader.readAsText(file);
+      throw new Error(file.name + ' was opened and carried no text, which is what a scan or a photo of a CV'
+        + ' looks like. Export a text-based PDF or a DOCX, or paste the text of the CV below.');
+    });
   }
 
   function useSample() {
@@ -703,7 +748,7 @@
         var text = doc && doc.sample && doc.sample.text;
         if (!text) throw new Error('This build did not ship the sample CV.');
         document.documentElement.setAttribute('data-cvm-sample', 'payload:ok');
-        runLocal(text, { label: 'built-in sample CV (' + num(text.length) + ' characters)', name: doc.sample.name || 'sample.txt' });
+        runLocal(function () { return text; }, { label: 'built-in sample CV (' + num(text.length) + ' characters)', name: doc.sample.name || 'sample.txt', kind: 'text' });
       }).catch(function (e) {
         var err = $('cvm-error');
         if (err) { err.hidden = false; err.textContent = (e && e.message) || 'The sample CV could not be loaded.'; }
@@ -736,7 +781,7 @@
       return;
     }
     if (!hasServer()) {
-      runLocal(text, { label: 'pasted text · ' + num(text.length) + ' characters', name: 'pasted text' });
+      runLocal(function () { return text; }, { label: 'pasted text · ' + num(text.length) + ' characters', name: 'pasted text', kind: 'text' });
       return;
     }
     var form = new FormData();
@@ -758,10 +803,11 @@
       var note = $('cvm-local-note');
       if (note) note.hidden = false;
       var hint = $('cvm-drop-hint');
-      if (hint) hint.textContent = 'TXT · read here in the browser · a PDF or DOCX needs the local run';
-      var fileInput = $('cvm-file');
-      if (fileInput) fileInput.setAttribute('accept', '.txt,.md,.text,text/plain');
+      if (hint) hint.textContent = 'PDF, DOCX or TXT · up to 5 MB · read in this browser';
       showProvenance();
+    } else {
+      var serverHint = $('cvm-drop-hint');
+      if (serverHint) serverHint.textContent = 'PDF, DOCX or TXT · up to 5 MB · read on the server';
     }
 
     var drop = $('cvm-drop');
