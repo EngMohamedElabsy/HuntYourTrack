@@ -33,9 +33,26 @@ function text(value, limit) {
   return out ? out.slice(0, limit) : null;
 }
 
+function refuse(message) {
+  const err = new Error(message);
+  err.status = 400;
+  return err;
+}
+
 /** Validate what an employer submitted. Throws ApiError-shaped objects. */
 function normalize(body) {
   const b = body || {};
+  /* A title and a description are text with a maximum, not a value to coerce and cut: a 200,000
+     character description used to be silently truncated to 4,000 and stored as if that were what
+     the employer wrote. */
+  for (const [name, value, limit] of [
+    ['title', b.title, MAX_TITLE],
+    ['description', b.description !== undefined ? b.description : b.desc, MAX_TEXT],
+  ]) {
+    if (value === undefined || value === null) continue;
+    if (typeof value !== 'string') throw refuse(`${name} must be text, not a ${Array.isArray(value) ? 'list' : typeof value}.`);
+    if (value.length > limit) throw refuse(`${name} must be ${limit} characters or fewer.`);
+  }
   const title = text(b.title, MAX_TITLE);
   if (!title) {
     const err = new Error('A posting needs a title.');
