@@ -42,6 +42,8 @@
   <link rel="stylesheet" href="../css/dash-shapes.css" />
     <link rel="stylesheet" href="../css/dashboard-surfaces.css">
     <link rel="stylesheet" href="../css/role-boards.css">
+  <!-- the roadmap surface's own styles, the same file the public page links -->
+  <link rel="stylesheet" href="../css/roadmap-surface.css" />
 
   <script src="../js/rail-prepaint.js"></script>
   <link rel="stylesheet" href="../css/for-you.css" />
@@ -414,32 +416,19 @@
       </div>
     </section>
 
-    <!-- Section 2: Roadmap & Academic Track -->
+    <!-- Section 2: Roadmap. The same surface the public page mounts, not a picture of one:
+         frontend/js/roadmap-surface.js builds it here and on pages/roadmap.html, and both read
+         the same saved records. This section used to carry a hardcoded four-faculty ladder that
+         never looked at a save. -->
     <section class="hyt-ws-section" data-ws-section="roadmap">
       <div class="hyt-section-head">
         <div>
-          <h1>My Roadmap & Academic Track</h1>
-          <p class="text-muted">Select your faculty to adapt your milestone roadmap and matched industry tracks.</p>
+          <h1>My Roadmap</h1>
+          <p class="text-muted">The courses you saved, in the order you will take them, and what connects to what.</p>
         </div>
       </div>
-      <div class="hyt-panel-card">
-        <div class="hyt-form-grid" style="margin-bottom:1.25rem;">
-          <div class="hyt-field">
-            <label for="student-faculty-select">Faculty</label>
-            <select id="student-faculty-select">
-              <option value="computers">Faculty of Computers & Artificial Intelligence</option>
-              <option value="engineering">Faculty of Engineering</option>
-              <option value="commerce">Faculty of Commerce & Business Administration</option>
-              <option value="law">Faculty of Law</option>
-            </select>
-          </div>
-          <div class="hyt-field">
-            <label for="student-dept-input">Specialization / Department</label>
-            <input type="text" id="student-dept-input" placeholder="e.g. Artificial Intelligence, Embedded Systems, FinTech" />
-          </div>
-        </div>
-        <div class="hyt-milestone-list" id="student-roadmap-list"></div>
-      </div>
+      <div id="hyt-roadmap-surface"></div>
+      <script src="../js/roadmap-surface.js"></script>
     </section>
 
     <!-- Section 3: CV, ATS & Certificates -->
@@ -667,6 +656,10 @@
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-charts.js"></script>
   <script src="../js/opportunities.js"></script>
+  <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
+       public page loads, in the same order. -->
+  <script src="../js/roadmap-graph.js"></script>
+  <script src="../js/roadmap-map.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
   <script src="../js/shared-shell.js"></script>
@@ -683,29 +676,6 @@
   <script src="../js/for-you.js"></script>
   <script>
     (function () {
-      const ROADMAPS = {
-        computers: [
-          { title: 'CS & Python Foundations', detail: 'Data structures, algorithms, Git workflows, and clean REST APIs.' },
-          { title: 'AI, Machine Learning & Cloud', detail: 'Applied ML pipelines, Docker containers, and cloud deployment.' },
-          { title: 'Industry Internship & Capstone', detail: 'Complete a verified capstone project and apply to Egypt/Global tech internships.' }
-        ],
-        engineering: [
-          { title: 'CAD, Simulation & Core Systems', detail: 'AutoCAD, SolidWorks, MATLAB, and embedded hardware prototyping.' },
-          { title: 'Industrial Automation & Energy', detail: 'PLC control, renewable power systems, and lean manufacturing.' },
-          { title: 'Field Training & Accreditation', detail: 'Site internship with engineering firms and safety certification.' }
-        ],
-        commerce: [
-          { title: 'Financial Accounting & Excel Modeling', detail: 'Corporate valuation, IFRS reporting, and Power BI dashboards.' },
-          { title: 'FinTech, Marketing & Strategy', detail: 'Digital growth analytics, capital markets, and ERP workflows.' },
-          { title: 'Banking & Consulting Internship', detail: 'Summer analyst tracks across commercial banks and consulting teams.' }
-        ],
-        law: [
-          { title: 'Corporate & Commercial Law', detail: 'Contract drafting, governance frameworks, and compliance standards.' },
-          { title: 'Arbitration, IP & Tech Regulation', detail: 'International arbitration, data privacy, and intellectual property.' },
-          { title: 'Legal Clinic & Firm Training', detail: 'Practical moot court briefs and corporate legal department internships.' }
-        ]
-      };
-
       let currentUser = null;
       let pendingAvatarUrl = '';
 
@@ -723,21 +693,6 @@
           return;
         }
         listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
-      }
-
-      function renderRoadmap(facultyKey) {
-        const listEl = document.getElementById('student-roadmap-list');
-        if (!listEl) return;
-        const steps = ROADMAPS[facultyKey] || ROADMAPS.computers;
-        listEl.innerHTML = steps.map((step, idx) => `
-          <div class="hyt-milestone-item">
-            <span class="hyt-milestone-step">${idx + 1}</span>
-            <div>
-              <div style="font-weight:700;">${step.title}</div>
-              <div class="text-muted" style="font-size:0.88rem;margin-top:0.2rem;">${step.detail}</div>
-            </div>
-          </div>
-        `).join('');
       }
 
       function renderFollowedUpdates() {
@@ -1099,8 +1054,6 @@
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
         renderOnboardingAnswers(user);
-        setFacultySelect('student-faculty-select', user.faculty);
-        document.getElementById('student-dept-input').value = user.department || '';
         pendingAvatarUrl = user.avatarUrl || '';
 
         const preview = document.getElementById('settings-avatar-preview');
@@ -1112,7 +1065,6 @@
             preview.textContent = initials || 'ST';
           }
         }
-        renderRoadmap(user.faculty || 'computers');
       }
 
       // The completion panel. Everything it claims has to match what the server
@@ -1510,10 +1462,6 @@
         document.getElementById('skip-cv-card-btn').addEventListener('click', () => {
           dismissCv();
           window.HYT_WORKSPACE.select('overview');
-        });
-
-        document.getElementById('student-faculty-select').addEventListener('change', (e) => {
-          renderRoadmap(e.target.value);
         });
 
         // The card carries the whole flow: choose a file, then check it in place. Scoring is
