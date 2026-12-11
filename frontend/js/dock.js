@@ -453,11 +453,33 @@
     }
     renderSheet(r);
     state.sheet.hidden = false;
+    liftAboveDock();
     document.body.classList.add('hyt-dock-sheet-open');
     var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
     if (all) all.setAttribute('aria-expanded', 'true');
     var first = state.sheet.querySelector('.hyt-dock-pin');
     if (first) first.focus({ preventScroll: true });
+  }
+
+  /* The dock is the shell. A sheet whose box runs to the bottom of the screen covers it: at 390
+     the sheet's bottom sat 56px past the dock's top, so the navigation was invisible and the "All"
+     control that opened the sheet could not be pressed again to close it - the one gesture a person
+     who opened a sheet is most likely to try. The sheet is lifted clear of the dock by the dock's
+     own measured height plus the same gap, which carries the safe-area inset the dock already
+     accounts for, instead of a second copy of those numbers in the stylesheet. */
+  function liftAboveDock() {
+    if (!state.sheet) return;
+    var nav = document.getElementById('hyt-dock');
+    var gap = 8;
+    if (nav) {
+      var cs = getComputedStyle(nav);
+      var r = nav.getBoundingClientRect();
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 10) {
+        state.sheet.style.bottom = Math.round(window.innerHeight - r.top + gap) + 'px';
+        return;
+      }
+    }
+    state.sheet.style.bottom = '';
   }
 
   function closeSheet() {
@@ -631,7 +653,7 @@
     applyLabels();
     fitRow();
     measure();
-    var refit = function () { fitRow(); measure(); };
+    var refit = function () { fitRow(); measure(); if (state.sheet && !state.sheet.hidden) liftAboveDock(); };
     window.addEventListener('resize', refit);
     window.addEventListener('orientationchange', refit);
     /* the names are what set a tile's width, so a face that lands late is a refit;
