@@ -1225,8 +1225,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv.style.backgroundSize = (22 * state.view.k) + 'px ' + (22 * state.view.k) + 'px';
       el.cv.style.backgroundPosition = state.view.x + 'px ' + state.view.y + 'px';
     }
+    /* named, because the plan and the connection map fit their own content and a person reading
+       two different percentages for one plan should not have to guess which is which */
     var level = document.getElementById('hyt-zoom-level');
-    if (level) level.textContent = Math.round(state.view.k * 100) + '%';
+    if (level) level.textContent = 'Plan ' + Math.round(state.view.k * 100) + '%';
     syncHitWidth();
   }
 
@@ -1426,13 +1428,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         syncEdges();
         save();
       }
-      // an opened box is taller than the closed one: keep the whole chain in view
+      // an opened box is taller than the closed one: bring it back into view without shrinking
+      // the canvas under the person's hands, which is what moved boxes away from where they were
       if (window.innerWidth <= 720) {
         // a phone keeps 1:1 and gets a taller canvas instead of a smaller one
         sizeCanvas();
         phoneView();
-      } else if (!contentFits()) {
-        fitView({ minK: 0.5 });
+      } else {
+        keepNodeInView(id);
       }
       applyView();
     });
@@ -1469,6 +1472,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         fastEdges = false;
         syncEdges();
         settleDrop(id);
+        if (keepNodeInView(id)) save();
         suppressClick = true;
         setTimeout(function () { suppressClick = false; }, 0);
         save();
@@ -2016,6 +2020,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         at = { x: Math.max(0, p.x - NODE_W / 2), y: Math.max(0, p.y - 60) };
       }
       if (id.indexOf('step:') === 0) addStep(id, at); else add(id, at);
+      if (at && keepNodeInView(id)) save();
     });
   }
 
@@ -2162,10 +2167,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
     window.addEventListener('beforeunload', function () { save(); });
 
+    /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
+       It used to re-fit here, which is the same defect as the one on load: the number changed
+       under a plan somebody had already arranged, and a box they had just placed came back
+       somewhere else. Fit is offered by the Fit button, where it is asked for. */
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { sizeCanvas(); ensureVisibleView(); applyView(); tidyTree(); }, 220);
+      resizeTimer = setTimeout(function () { sizeCanvas(); applyView(); tidyTree(); }, 220);
     });
   }
 
@@ -2254,6 +2263,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     save();
   }
 
+  /* A box keeps the scale it was placed at. When the canvas is narrower than the plan, a box
+     dropped near an edge is only partly on screen, and the old answer was to shrink the whole
+     canvas afterwards - which moved the box away from the pointer that had just placed it. This
+     moves the view the smallest amount that brings the box fully inside instead, so the scale a
+     person chose survives the drop and the box they placed is the box they see. */
+  function keepNodeInView(id) {
+    if (!el.cv) return false;
+    var node = nodeEls[id];
+    var p = state.pos[id];
+    if (!node || !p) return false;
+    var rect = el.cv.getBoundingClientRect();
+    var w = node.offsetWidth || NODE_W;
+    var h = node.offsetHeight || 0;
+    var pad = 12;
+    var left = state.view.x + p.x * state.view.k;
+    var top = state.view.y + p.y * state.view.k;
+    var dx = 0;
+    var dy = 0;
+    if (left < pad) dx = pad - left;
+    else if (left + w > rect.width - pad) dx = rect.width - pad - (left + w);
+    if (top < pad) dy = pad - top;
+    else if (top + h > rect.height - pad) dy = rect.height - pad - (top + h);
+    if (!dx && !dy) return false;
+    state.view.x = Math.round(state.view.x + dx);
+    state.view.y = Math.round(state.view.y + dy);
+    applyView();
+    return true;
+  }
+
   function stackChain() {
     var y = 36, x = 36;
     items().forEach(function (c) {
@@ -2282,17 +2320,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     fitView({ minK: 0.55 });
   }
 
+  /* a phone scrolls down its plan at full size rather than shrinking it into an unreadable
+     thumbnail, so the canvas grows to hold the boxes. This is not a change of scale: it is used
+     both when a phone opens a plan with no view of its own and when it opens one whose scale the
+     person already chose, which must not be re-fitted. */
+  function growCanvasForContent() {
+    if (!el.cv) return;
+    var b = bounds();
+    var rect = el.cv.getBoundingClientRect();
+    var need = Math.round(b.h + 56);
+    if (need > rect.height) el.cv.style.height = Math.min(1200, need) + 'px';
+  }
+
   // a phone shows the ladder at full size and scrolls down it rather than shrinking
   // five boxes into an unreadable thumbnail
   function phoneView() {
     if (!el.cv) return;
     var b = bounds();
+    growCanvasForContent();
     var rect = el.cv.getBoundingClientRect();
-    var need = Math.round(b.h + 56);
-    if (need > rect.height) {
-      el.cv.style.height = Math.min(1200, need) + 'px';
-      rect = el.cv.getBoundingClientRect();
-    }
     state.view.k = 1;
     state.view.x = Math.round((rect.width - b.w) / 2 - b.x);
     state.view.y = Math.round(28 - b.y);
@@ -2326,7 +2372,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       LADDERS = res[1] || null;
       layerCountCache = {};
       var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
-      var hadRecord = !!readJson(storeKey(track));
+      var record = readJson(storeKey(track));
+      var hadRecord = !!record;
+      var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
       if (!hadRecord && !state.ids.length) seedTrack(track);
@@ -2335,6 +2383,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       render();
       if (!hadRecord && ladderForTrack(track)) { stackChain(); freshView(); }
       else if (!hadRecord) fitView();
+      /* A stored view is the person's own: the scale and the offset they left the canvas at, or
+         the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
+         re-fitted on every load and looked harmless because it only differs when something was
+         stored - a plan left at 100% came back at the 62% floor as soon as its content was wider
+         than the canvas, so the box a person had just placed was drawn up and to the left of the
+         point they dropped it on. Fit belongs to a canvas with no view of its own yet, and to the
+         Fit button. If you are tempted to fit here, that is this bug again. */
+      else if (hadView) {
+        /* the scale is the person's; a phone still gets a canvas tall enough to hold the boxes at
+           that scale, which is how a phone plan is meant to be read */
+        if (window.innerWidth <= 720) growCanvasForContent();
+        applyView();
+      }
       else ensureVisibleView();
       if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
         setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
