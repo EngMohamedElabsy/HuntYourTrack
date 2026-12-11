@@ -72,7 +72,7 @@
     },
     "verified_by_page_load": 1,
     "verified_by_ats_api": 2499,
-    "with_salary_stated": 747,
+    "with_salary_stated": 578,
     "with_skills": 2161,
     "sources": [
       "Greenhouse public job board API",
@@ -2816,7 +2816,7 @@
       "company": "Lean Technologies",
       "location": "Dubai, United Arab Emirates",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-11-02",
       "description": "About the role\n\nThe Lean Store team owns some of Lean's most revenue-critical and compliance-sensitive infrastructure — from payouts and billing to the regulatory ledger underpinning ADGM and SwiftX growth. As a Senior Software Engineer on…",
       "skills": [
@@ -2849,7 +2849,7 @@
       "company": "Lean Technologies",
       "location": "Dubai, United Arab Emirates",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-11-10",
       "description": "About the role\n\nAs a Staff Engineer on the Credit Scoring & Underwriting squad, you'll lead the technical architecture and execution across credit insights products. That means the insights and data platform our lenders already build on,…",
       "skills": [
@@ -2882,7 +2882,7 @@
       "company": "Lean Technologies",
       "location": "Dubai, United Arab Emirates",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-11-09",
       "description": "About the role\n\nLean is looking for a hands-on Software Engineering Manager to lead and grow our Client Experience (CX) engineering team. This is a player-coach role: you'll be writing and reviewing production code, setting architectural…",
       "skills": [
@@ -3054,7 +3054,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-04",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -3732,7 +3732,7 @@
       "company": "Flowlife",
       "location": "Riyadh, Saudi Arabia",
       "employment_type": "Salaried, full-time",
-      "salary_range": "$350",
+      "salary_range": "",
       "posted_date": "2025-05-19",
       "description": "About the Company\n\nAt Flow, we’re reimagining what it means to live, work, and connect. More than just a real estate company, Flow is a brand, a technology platform, and an operations ecosystem spanning condominiums, hotels, multifamily…",
       "skills": [],
@@ -3910,7 +3910,7 @@
       "company": "Lean Technologies",
       "location": "Riyadh, Saudi Arabia",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-11-19",
       "description": "About the Role\n\nAs a Senior Data Scientist on the Credit Scoring & Underwriting squad, you'll build the AI/ML models behind our credit insights and the cash flow underwriting products that come next. You'll work with transaction data from…",
       "skills": [
@@ -3943,7 +3943,7 @@
       "company": "Lean Technologies",
       "location": "Riyadh, Saudi Arabia",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-11-23",
       "description": "About the Job\n\nAs our local IT Support in Lean’s Riyadh office, you’ll be the go-to person for keeping our team connected and productive. From setting up MacBooks and managing Google Workspace to troubleshooting network issues, you’ll…",
       "skills": [
@@ -4788,7 +4788,7 @@
       "company": "CertiK",
       "location": "US / Remote",
       "employment_type": "Full-time",
-      "salary_range": "$500",
+      "salary_range": "",
       "posted_date": "2025-11-17",
       "description": "About You\nYou’re a self-starter who thrives on tackling the toughest and most meaningful problems, even if they are the most difficult problems. You’re comfortable with the unknown and understand that #startuplife means that you’re going…",
       "skills": [
@@ -4915,7 +4915,7 @@
       "company": "CertiK",
       "location": "New York, NY  / Seattle, WA / San Francisco Bay Area, CA / Remote",
       "employment_type": "",
-      "salary_range": "$310",
+      "salary_range": "",
       "posted_date": "2022-08-24",
       "description": "About CertiK\nOne of the fastest-growing and most trusted companies in blockchain security, CertiK is a true market leader. To date, CertiK has worked with over 3,200 Enterprise clients, secured over $310 billion worth of digital assets,…",
       "skills": [
@@ -4972,7 +4972,7 @@
       "company": "CertiK",
       "location": "US / Remote",
       "employment_type": "Full-time",
-      "salary_range": "$597",
+      "salary_range": "",
       "posted_date": "2025-10-20",
       "description": "About the Company\nOne of the fastest-growing and most trusted companies in blockchain security, CertiK is a true market leader. To date, CertiK has worked with over 4,798 clients, secured over $597 billion worth of digital assets, and has…",
       "skills": [
@@ -5000,7 +5000,7 @@
       "company": "CertiK",
       "location": "US / Remote",
       "employment_type": "Full-time",
-      "salary_range": "$310",
+      "salary_range": "",
       "posted_date": "2022-01-12",
       "description": "Why Us?\nCertiK is a pioneer in blockchain security, leveraging best-in-class AI technology to protect and monitor blockchain protocols and smart contracts. Founded in 2018 by professors from Yale University and Columbia University,…",
       "skills": [
@@ -13086,7 +13086,7 @@
       "company": "Telnyx",
       "location": "Dallas, TX",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-09-11",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -13116,7 +13116,7 @@
       "company": "Telnyx",
       "location": "New York, New York",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-09-11",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -13146,7 +13146,7 @@
       "company": "Telnyx",
       "location": "Los Angeles, CA",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-09-11",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -13885,7 +13885,7 @@
       "company": "WPP Media",
       "location": "Amsterdam, The Netherlands",
       "employment_type": "",
-      "salary_range": "€3.800 - €5.800",
+      "salary_range": "",
       "posted_date": "2026-12-02",
       "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
       "skills": [
@@ -17417,7 +17417,7 @@
       "company": "CertiK",
       "location": "US / Remote",
       "employment_type": "Full-time",
-      "salary_range": "$500",
+      "salary_range": "",
       "posted_date": "2025-11-17",
       "description": "About You\nYou’re a self-starter. You believe in tackling the most important problems, even if they are the most difficult problems. You’re comfortable with the unknown and understand that #startuplife means that you’re going to be wearing…",
       "skills": [
@@ -17479,7 +17479,7 @@
       "company": "CertiK",
       "location": "Singapore",
       "employment_type": "Contract",
-      "salary_range": "$500",
+      "salary_range": "",
       "posted_date": "2026-07-20",
       "description": "About the Company\nCertiK leads blockchain security by securing smart contracts and blockchains with cutting-edge Formal Verification technology. Founded by Computer Science professors of Yale University and Columbia University, CertiK has…",
       "skills": [
@@ -20919,7 +20919,7 @@
       "company": "Welo Global",
       "location": "Netherlands",
       "employment_type": "Remote",
-      "salary_range": "$17",
+      "salary_range": "",
       "posted_date": "2021-12-02",
       "description": "Overzicht\nKom de toekomst van het internet vormgeven met je dagelijkse internetvaardigheden!\n\nAls Ads Quality Rater beoordeel en evalueer je internetadvertenties om ze beter en relevanter te maken voor eindgebruikers zoals jijzelf.\n\nMet…",
       "skills": [],
@@ -20991,7 +20991,7 @@
       "company": "Welo Global",
       "location": "Finland",
       "employment_type": "Remote",
-      "salary_range": "$18,",
+      "salary_range": "",
       "posted_date": "2022-12-07",
       "description": "KUVAUS\n\nLoistatko hakukoneiden käytössä? Löydätkö etsimäsi vain muutamalla avainsanalla? Meillä on tarjolla ainutlaatuinen työtilaisuus, jonka avulla voit hyödyntää taitojasi!\n\nWelo Data etsii suomen kielen taitajia mainosten laadun…",
       "skills": [],
@@ -22370,7 +22370,7 @@
       "company": "Applied",
       "location": "London",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-08-18",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -22463,7 +22463,7 @@
       "company": "Applied",
       "location": "Stockholm",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2022-07-29",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -22555,7 +22555,7 @@
       "company": "Applied",
       "location": "Tokyo",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2023-01-05",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -22738,7 +22738,7 @@
       "company": "Applied",
       "location": "Stuttgart",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2025-03-10",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -24526,7 +24526,7 @@
       "company": "Lean Technologies",
       "location": "Riyadh, Saudi Arabia",
       "employment_type": "FullTime",
-      "salary_range": "$67.5",
+      "salary_range": "",
       "posted_date": "2026-09-10",
       "description": "About the role\n\nLean is hiring a ‘Senior Compliance Manager’ to own and lead the compliance function for Lean Technologies KSA (Lean KSA), a SAMA-licensed Major Payment Institution. You will ensure adherence to the regulatory framework of…",
       "skills": [
@@ -25751,7 +25751,7 @@
       "company": "QLUB",
       "location": "Kuwait City, Kuwait",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-09-30",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -25775,7 +25775,7 @@
       "company": "QLUB",
       "location": "Cairo, Egypt",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-09-30",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -25802,7 +25802,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-10-09",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -25829,7 +25829,7 @@
       "company": "QLUB",
       "location": "Colombo, Sri Lanka",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-10-19",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -25862,7 +25862,7 @@
       "company": "QLUB",
       "location": "Colombo, Sri Lanka",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-03",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -25895,7 +25895,7 @@
       "company": "QLUB",
       "location": "Riyadh, KSA",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -25919,7 +25919,7 @@
       "company": "QLUB",
       "location": "Jeddah, KSA",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -25943,7 +25943,7 @@
       "company": "QLUB",
       "location": "Dammam, KSA",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-05",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -25967,7 +25967,7 @@
       "company": "QLUB",
       "location": "Colombo, Sri Lanka",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-05",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26000,7 +26000,7 @@
       "company": "QLUB",
       "location": "Bengaluru, India",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-10",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26033,7 +26033,7 @@
       "company": "QLUB",
       "location": "Bengaluru, India",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-09",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26066,7 +26066,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-09",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -26090,7 +26090,7 @@
       "company": "QLUB",
       "location": "Karachi, Pakistan",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-10",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26123,7 +26123,7 @@
       "company": "QLUB",
       "location": "Singapore",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-11",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -26147,7 +26147,7 @@
       "company": "QLUB",
       "location": "Singapore",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-11",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -26171,7 +26171,7 @@
       "company": "QLUB",
       "location": "Colombo, Sri Lanka",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-19",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26197,7 +26197,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26223,7 +26223,7 @@
       "company": "QLUB",
       "location": "Colombo, Sri Lanka",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-17",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26249,7 +26249,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-17",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26275,7 +26275,7 @@
       "company": "QLUB",
       "location": "Hong Kong",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-24",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -26299,7 +26299,7 @@
       "company": "QLUB",
       "location": "Hong Kong",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-24",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [],
@@ -26323,7 +26323,7 @@
       "company": "QLUB",
       "location": "Singapore",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-26",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26351,7 +26351,7 @@
       "company": "QLUB",
       "location": "Riyadh, KSA",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-11-29",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26381,7 +26381,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-12-07",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -26505,7 +26505,7 @@
       "company": "Thndr",
       "location": "Cairo Office",
       "employment_type": "FullTime",
-      "salary_range": "$8.8",
+      "salary_range": "",
       "posted_date": "2026-11-19",
       "description": "About The Role\n\nAs our Senior Technical Talent Partner, you’ll lead end-to-end hiring for high-impact tech and non-tech roles, from software engineers to data scientists, ensuring we attract, engage, and hire the best talent in the market.…",
       "skills": [
@@ -26563,7 +26563,7 @@
       "company": "Thndr",
       "location": "Riyadh Office",
       "employment_type": "FullTime",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-12-03",
       "description": "What you’ll own\n\nYou’ll set the direction for KSA operations across Trading (Brokerage and Custody) Ops, Financial Ops and Account Opening. You’ll design the operating model, the control framework and the team, and you’ll be accountable to…",
       "skills": [
@@ -26591,7 +26591,7 @@
       "company": "Thndr",
       "location": "Riyadh Office",
       "employment_type": "FullTime",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-11-22",
       "description": "What You’ll Do\n\nYou’ll run day-to-day KSA operations across Trading (Brokerage and Custody) Ops, Financial Ops and Account Opening. Specifically:\n\n- Trade execution and order monitoring on Tadawul, including handling exceptions during…",
       "skills": [
@@ -26651,7 +26651,7 @@
       "company": "Thndr",
       "location": "Riyadh Office",
       "employment_type": "FullTime",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-12-08",
       "description": "About the Role\n\nAs a Trader at Thndr, you will play a critical role in supporting our Saudi brokerage dealing-desk capability and ensuring reliable day-to-day trading activity on the Saudi Exchange (Tadawul).\n\nYou will monitor automated…",
       "skills": [
@@ -26765,7 +26765,7 @@
       "company": "Thndr",
       "location": "Riyadh Office",
       "employment_type": "FullTime",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-11-23",
       "description": "About The Role\n\nThndr Capital is Thndr’s new CMA-licensed entity in Saudi Arabia. You’ll be the person the CMA and the wider capital markets ecosystem know at Thndr, and you’ll shape how we enter and grow in the market. At Thndr, Policy is…",
       "skills": [
@@ -28984,7 +28984,7 @@
       "company": "BESIX",
       "location": "Brussels, Brussels, Belgium",
       "employment_type": "Full-time",
-      "salary_range": "€500",
+      "salary_range": "",
       "posted_date": "2026-12-03",
       "description": "BESIX Group is a leading multidisciplinary Belgian Group, active in construction, real estate development, and concessions. Founded in 1909, BESIX has grown impressively and now operates across Northern and Eastern Europe, North and…",
       "skills": [
@@ -29187,7 +29187,7 @@
       "company": "BESIX",
       "location": "Arendonk, Flanders, Belgium",
       "employment_type": "Full-time",
-      "salary_range": "€20,84",
+      "salary_range": "",
       "posted_date": "2026-12-01",
       "description": "Wij gaan voor het ultieme wooncomfort!\n\nEnergieconcepten is een pionier in groene energie voor je woning. Wij staan voor duurzame en kwalitatieve producten en een klantvriendelijke dienstverlening. Wij bieden creatieve oplossingen voor…",
       "skills": [],
@@ -29211,7 +29211,7 @@
       "company": "BESIX",
       "location": "Arendonk, Flanders, Belgium",
       "employment_type": "Full-time",
-      "salary_range": "€7.5",
+      "salary_range": "",
       "posted_date": "2026-12-01",
       "description": "Wij gaan voor het ultieme wooncomfort!\n\nEnergieconcepten is een pionier in groene energie voor je woning. Wij staan voor duurzame en kwalitatieve producten en een klantvriendelijke dienstverlening. Wij bieden creatieve oplossingen voor…",
       "skills": [],
@@ -29235,7 +29235,7 @@
       "company": "BESIX",
       "location": "Arendonk, Flanders, Belgium",
       "employment_type": "Full-time",
-      "salary_range": "€7.5",
+      "salary_range": "",
       "posted_date": "2026-12-01",
       "description": "Wij gaan voor het ultieme wooncomfort!\n\nEnergieconcepten is een pionier in groene energie voor je woning. Wij staan voor duurzame en kwalitatieve producten en een klantvriendelijke dienstverlening. Wij bieden creatieve oplossingen voor…",
       "skills": [],
@@ -29717,7 +29717,7 @@
       "company": "Ghobash Group",
       "location": "Muscat, Muscat Governorate, Oman",
       "employment_type": "Full-time",
-      "salary_range": "$2",
+      "salary_range": "",
       "posted_date": "2026-11-20",
       "description": "CNS is a technology company that powers the future by providing digital solutions essential to support all enterprise and human development. While growing and managing a robust pool of supplier-partners for the benefit of our clients has…",
       "skills": [
@@ -32119,7 +32119,7 @@
       "company": "Anduril Industries",
       "location": "Santa Ana, California, United States",
       "employment_type": "",
-      "salary_range": "$6.6",
+      "salary_range": "",
       "posted_date": "2026-12-03",
       "description": "Anduril Industries is a defense technology company with a mission to transform U.S. and allied military capabilities with advanced technology. By bringing the expertise, technology, and business model of the 21st century’s most innovative…",
       "skills": [
@@ -36210,7 +36210,7 @@
       "company": "Cloudflare",
       "location": "Hybrid",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36239,7 +36239,7 @@
       "company": "Cloudflare",
       "location": "Hybrid",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36268,7 +36268,7 @@
       "company": "Cloudflare",
       "location": "Hybrid",
       "employment_type": "",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36492,7 +36492,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36525,7 +36525,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36558,7 +36558,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36591,7 +36591,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36624,7 +36624,7 @@
       "company": "Cloudflare",
       "location": "Hybrid",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36657,7 +36657,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -36690,7 +36690,7 @@
       "company": "Cloudflare",
       "location": "Distributed",
       "employment_type": "",
-      "salary_range": "$1.5",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About Us\n\nAt Cloudflare, we are on a mission to help build a better Internet. Today the company runs one of the world’s largest networks that powers millions of websites and other Internet properties for customers ranging from individual…",
       "skills": [
@@ -41212,7 +41212,7 @@
       "company": "Telnyx",
       "location": "Sydney, Australia",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41240,7 +41240,7 @@
       "company": "Telnyx",
       "location": "Amsterdam, Netherlands",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41269,7 +41269,7 @@
       "company": "Telnyx",
       "location": "Bogotá, Colombia",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41297,7 +41297,7 @@
       "company": "Telnyx",
       "location": "Munich, Germany",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41326,7 +41326,7 @@
       "company": "Telnyx",
       "location": "Paris, France",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41355,7 +41355,7 @@
       "company": "Telnyx",
       "location": "Hong Kong",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41384,7 +41384,7 @@
       "company": "Telnyx",
       "location": "Bangalore, India",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41412,7 +41412,7 @@
       "company": "Telnyx",
       "location": "Tel Aviv, Israel",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41441,7 +41441,7 @@
       "company": "Telnyx",
       "location": "Tokyo, Japan",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41469,7 +41469,7 @@
       "company": "Telnyx",
       "location": "Riyadh, Saudi Arabia",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41498,7 +41498,7 @@
       "company": "Telnyx",
       "location": "Stockholm, Sweden",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41527,7 +41527,7 @@
       "company": "Telnyx",
       "location": "Singapore",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41556,7 +41556,7 @@
       "company": "Telnyx",
       "location": "Milan, Italy",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41585,7 +41585,7 @@
       "company": "Telnyx",
       "location": "Dubai, United Arab Emirates",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -41613,7 +41613,7 @@
       "company": "WPP Media",
       "location": "Eindhoven, The Netherlands",
       "employment_type": "",
-      "salary_range": "€30",
+      "salary_range": "",
       "posted_date": "2026-11-10",
       "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
       "skills": [
@@ -42188,7 +42188,7 @@
       "company": "WPP Media",
       "location": "Milan, Italy",
       "employment_type": "",
-      "salary_range": "€22.400",
+      "salary_range": "",
       "posted_date": "2026-12-04",
       "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
       "skills": [
@@ -44696,7 +44696,7 @@
       "company": "Veeam Software",
       "location": "Munich, Germany",
       "employment_type": "",
-      "salary_range": "$30",
+      "salary_range": "",
       "posted_date": "2026-11-27",
       "description": "Veeam is the Data and AI Trust Company, specializing in helping organizations ensure their data and AI are fully understood, secured, and resilient to enable the acceleration of safe AI at scale. As the market leader in both data…",
       "skills": [
@@ -44723,7 +44723,7 @@
       "company": "Veeam Software",
       "location": "London, United Kingdom",
       "employment_type": "",
-      "salary_range": "$30",
+      "salary_range": "",
       "posted_date": "2026-11-27",
       "description": "Veeam is the Data and AI Trust Company, specializing in helping organizations ensure their data and AI are fully understood, secured, and resilient to enable the acceleration of safe AI at scale. As the market leader in both data…",
       "skills": [
@@ -52377,7 +52377,7 @@
       "company": "Welo Global",
       "location": "Mexico City, Mexico",
       "employment_type": "Remote",
-      "salary_range": "$4",
+      "salary_range": "",
       "posted_date": "2023-02-21",
       "description": "Introducción\n\n¿Manejas los buscadores como un genio? ¿Encuentras lo que buscas con un par de palabras clave? Welo Data está buscando a una persona de habla española de España para participar en un proyecto de cliente como evaluador de…",
       "skills": [],
@@ -54196,7 +54196,7 @@
       "company": "Applied",
       "location": "Stuttgart",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-02-05",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -54253,7 +54253,7 @@
       "company": "Applied",
       "location": "Tokyo",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-10-16",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -54279,7 +54279,7 @@
       "company": "Applied",
       "location": "Stockholm",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2024-08-29",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [],
@@ -54392,7 +54392,7 @@
       "company": "Applied",
       "location": "Stockholm",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2025-01-13",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [],
@@ -54571,7 +54571,7 @@
       "company": "Applied",
       "location": "Tokyo",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2025-11-20",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -54685,7 +54685,7 @@
       "company": "Applied",
       "location": "Tokyo",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-07-07",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -55390,7 +55390,7 @@
       "company": "Cognition",
       "location": "San Francisco",
       "employment_type": "FullTime",
-      "salary_range": "$1",
+      "salary_range": "",
       "posted_date": "2026-03-16",
       "description": "We are an applied AI lab building end-to-end software agents.\n\nWe're the makers of Devin, the first AI software engineer.\n\nOur team is extremely talent-dense. Among our founding team, we have world-class competitive programmers, former…",
       "skills": [],
@@ -55838,7 +55838,7 @@
       "company": "Cohere",
       "location": "Berlin",
       "employment_type": "FullTime",
-      "salary_range": "$3",
+      "salary_range": "",
       "posted_date": "2026-10-05",
       "description": "Who are we?\n\nCohere is the leading security-first enterprise AI company. We build cutting-edge foundation AI models and end-to-end products that are designed to solve real-world business problems.\n\nWe’re training and deploying frontier…",
       "skills": [
@@ -56889,7 +56889,7 @@
       "company": "Mistral AI",
       "location": "Paris",
       "employment_type": "FullTime",
-      "salary_range": "$10",
+      "salary_range": "",
       "posted_date": "2026-07-05",
       "description": "About Mistral\n\nMistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance,…",
       "skills": [
@@ -57146,7 +57146,7 @@
       "company": "QLUB",
       "location": "Doha, Qatar",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-12-09",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -57172,7 +57172,7 @@
       "company": "QLUB",
       "location": "Hong Kong",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-12-03",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -58845,7 +58845,7 @@
       "company": "BESIX",
       "location": "Mozambique, Nampula Province, mz",
       "employment_type": "Full-time",
-      "salary_range": "$50",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "TWINE Ltd. is a joint venture between BESIX Group and Mota-Engil, established to deliver the marine facilities of the Mozambique LNG Gas Development Project in Afungi, Mozambique.\n\nThe project forms part of one of Africa's largest energy…",
       "skills": [],
@@ -58869,7 +58869,7 @@
       "company": "BESIX",
       "location": "Mozambique, Nampula Province, mz",
       "employment_type": "Full-time",
-      "salary_range": "$100",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "TWINE Ltd. is a joint venture between BESIX Group and Mota-Engil, established to deliver the marine facilities of the Mozambique LNG Gas Development Project in Afungi, Mozambique.\n\nThe project forms part of one of Africa's largest energy…",
       "skills": [],
@@ -61961,7 +61961,7 @@
       "company": "Telnyx",
       "location": "London, UK",
       "employment_type": "",
-      "salary_range": "$500K",
+      "salary_range": "",
       "posted_date": "2026-11-30",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -62241,7 +62241,7 @@
       "company": "Veeam Software",
       "location": "Remote, United States",
       "employment_type": "",
-      "salary_range": "$30",
+      "salary_range": "",
       "posted_date": "2026-12-09",
       "description": "Veeam is the Data and AI Trust Company, specializing in helping organizations ensure their data and AI are fully understood, secured, and resilient to enable the acceleration of safe AI at scale. As the market leader in both data…",
       "skills": [
@@ -62378,7 +62378,7 @@
       "company": "Aleph",
       "location": "Lima, Peru",
       "employment_type": "Full time - permanent",
-      "salary_range": "$327",
+      "salary_range": "",
       "posted_date": "2026-11-08",
       "description": "About Aleph\n\nAleph is a global leader accelerating digital advertising, and fintech solutions across more than 130 high-growth markets. With more than 20 years of experience and strategic partnerships with over 50 of the world's leading…",
       "skills": [
@@ -62874,7 +62874,7 @@
       "company": "Applied",
       "location": "Seoul",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-03-17",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -63142,7 +63142,7 @@
       "company": "QLUB",
       "location": "Dubai, UAE",
       "employment_type": "FullTime",
-      "salary_range": "$72",
+      "salary_range": "",
       "posted_date": "2026-12-09",
       "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
       "skills": [
@@ -64725,7 +64725,7 @@
       "company": "Telnyx",
       "location": "San Francisco, CA",
       "employment_type": "",
-      "salary_range": "$300",
+      "salary_range": "",
       "posted_date": "2026-11-20",
       "description": "About Telnyx\n\nTelnyx is an industry leader that's not just imagining the future of global connectivity—we're building it. From architecting and amplifying the reach of a private, global, multi-cloud IP network, to bringing hyperlocal edge…",
       "skills": [
@@ -64885,7 +64885,7 @@
       "company": "Veeam Software",
       "location": "Remote, United States",
       "employment_type": "",
-      "salary_range": "$30",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Veeam is the Data and AI Trust Company, specializing in helping organizations ensure their data and AI are fully understood, secured, and resilient to enable the acceleration of safe AI at scale. As the market leader in both data…",
       "skills": [
@@ -65757,7 +65757,7 @@
       "company": "Applied",
       "location": "London",
       "employment_type": "FullTime",
-      "salary_range": "$15",
+      "salary_range": "",
       "posted_date": "2026-06-10",
       "description": "Applied Intuition, Inc. is powering the future of physical AI. Founded in 2017 and now valued at $15 billion, the Silicon Valley company is creating the digital infrastructure needed to bring intelligence to every moving machine on the…",
       "skills": [
@@ -66442,7 +66442,7 @@
       "company": "AECOM",
       "location": "Chicago, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [],
@@ -66466,7 +66466,7 @@
       "company": "AECOM",
       "location": "Chicago, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66493,7 +66493,7 @@
       "company": "AECOM",
       "location": "Lisle, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66519,7 +66519,7 @@
       "company": "AECOM",
       "location": "Chicago, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66545,7 +66545,7 @@
       "company": "AECOM",
       "location": "New York, NY, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66571,7 +66571,7 @@
       "company": "AECOM",
       "location": "Sacramento, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [],
@@ -66595,7 +66595,7 @@
       "company": "AECOM",
       "location": "Sacramento, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [],
@@ -66619,7 +66619,7 @@
       "company": "AECOM",
       "location": "Sacramento, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66646,7 +66646,7 @@
       "company": "AECOM",
       "location": "San Diego, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66672,7 +66672,7 @@
       "company": "AECOM",
       "location": "Orange, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66698,7 +66698,7 @@
       "company": "AECOM",
       "location": "Oakland, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66724,7 +66724,7 @@
       "company": "AECOM",
       "location": "Portland, OR, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66750,7 +66750,7 @@
       "company": "AECOM",
       "location": "Seattle, WA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66776,7 +66776,7 @@
       "company": "AECOM",
       "location": "Columbus, OH, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66802,7 +66802,7 @@
       "company": "AECOM",
       "location": "Indianapolis, IN, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66828,7 +66828,7 @@
       "company": "AECOM",
       "location": "Austin, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66854,7 +66854,7 @@
       "company": "AECOM",
       "location": "Dallas, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66880,7 +66880,7 @@
       "company": "AECOM",
       "location": "Las Vegas, NV, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66911,7 +66911,7 @@
       "company": "AECOM",
       "location": "Phoenix, AZ, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66937,7 +66937,7 @@
       "company": "AECOM",
       "location": "San Diego, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66963,7 +66963,7 @@
       "company": "AECOM",
       "location": "Houston, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -66989,7 +66989,7 @@
       "company": "AECOM",
       "location": "Orange, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67015,7 +67015,7 @@
       "company": "AECOM",
       "location": "Denver, CO, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67041,7 +67041,7 @@
       "company": "AECOM",
       "location": "Chicago, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67067,7 +67067,7 @@
       "company": "AECOM",
       "location": "Oakland, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67093,7 +67093,7 @@
       "company": "AECOM",
       "location": "Portland, OR, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67119,7 +67119,7 @@
       "company": "AECOM",
       "location": "Seattle, WA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67145,7 +67145,7 @@
       "company": "AECOM",
       "location": "New Orleans, LA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67171,7 +67171,7 @@
       "company": "AECOM",
       "location": "Indianapolis, IN, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67197,7 +67197,7 @@
       "company": "AECOM",
       "location": "Baton Rouge, LA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67223,7 +67223,7 @@
       "company": "AECOM",
       "location": "Glen Allen, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67249,7 +67249,7 @@
       "company": "AECOM",
       "location": "Austin, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67275,7 +67275,7 @@
       "company": "AECOM",
       "location": "Dallas, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67301,7 +67301,7 @@
       "company": "AECOM",
       "location": "Phoenix, AZ, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67327,7 +67327,7 @@
       "company": "AECOM",
       "location": "Houston, TX, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67353,7 +67353,7 @@
       "company": "AECOM",
       "location": "Denver, CO, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67379,7 +67379,7 @@
       "company": "AECOM",
       "location": "Chicago, IL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67405,7 +67405,7 @@
       "company": "AECOM",
       "location": "Salt Lake City, UT, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67431,7 +67431,7 @@
       "company": "AECOM",
       "location": "Virginia Beach, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67457,7 +67457,7 @@
       "company": "AECOM",
       "location": "New Orleans, LA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67483,7 +67483,7 @@
       "company": "AECOM",
       "location": "Baton Rouge, LA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67509,7 +67509,7 @@
       "company": "AECOM",
       "location": "Rocky Hill, CT, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67535,7 +67535,7 @@
       "company": "AECOM",
       "location": "Roanoke, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67561,7 +67561,7 @@
       "company": "AECOM",
       "location": "Providence, RI, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67587,7 +67587,7 @@
       "company": "AECOM",
       "location": "Hunt Valley, MD, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67613,7 +67613,7 @@
       "company": "AECOM",
       "location": "Boston, MA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67639,7 +67639,7 @@
       "company": "AECOM",
       "location": "Glen Allen, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67665,7 +67665,7 @@
       "company": "AECOM",
       "location": "Virginia Beach, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67691,7 +67691,7 @@
       "company": "AECOM",
       "location": "Greenville, SC, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67717,7 +67717,7 @@
       "company": "AECOM",
       "location": "Arlington, VA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67743,7 +67743,7 @@
       "company": "AECOM",
       "location": "Hunt Valley, MD, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67769,7 +67769,7 @@
       "company": "AECOM",
       "location": "Raleigh, NC, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67795,7 +67795,7 @@
       "company": "AECOM",
       "location": "Greenville, SC, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67821,7 +67821,7 @@
       "company": "AECOM",
       "location": "Miami, FL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67847,7 +67847,7 @@
       "company": "AECOM",
       "location": "Miami, FL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67873,7 +67873,7 @@
       "company": "AECOM",
       "location": "Orlando, FL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67899,7 +67899,7 @@
       "company": "AECOM",
       "location": "Tallahassee, FL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67925,7 +67925,7 @@
       "company": "AECOM",
       "location": "San Diego, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67951,7 +67951,7 @@
       "company": "AECOM",
       "location": "Tallahassee, FL, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
@@ -67977,7 +67977,7 @@
       "company": "AECOM",
       "location": "Orange, CA, United States",
       "employment_type": "Full-time",
-      "salary_range": "$16.1",
+      "salary_range": "",
       "posted_date": "2026-12-10",
       "description": "Work with Us. Change the World.\n\nAt AECOM, we're delivering a better world. Whether improving your commute, keeping the lights on, providing access to clean water, or transforming skylines, our work helps people and communities thrive. We…",
       "skills": [
