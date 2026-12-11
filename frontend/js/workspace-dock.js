@@ -51,6 +51,11 @@
         const nameEl = document.getElementById('hyt-ws-user-name');
         if (avatarEl) avatarEl.innerHTML = renderAvatarInner(user);
         if (nameEl) nameEl.textContent = user.name || user.email || 'Workspace User';
+        /* The workspace chip says so too, by the same rule as the public one: a seeded seat or a
+           server-less surface, never a real account. */
+        if (window.HYT_DEMO_MARK) {
+            window.HYT_DEMO_MARK.mark(window.HYT_DEMO_MARK.isDemo(user) || (!user && window.HYT_DEMO_MARK.preview()));
+        }
         if (window.HYT_RAIL) window.HYT_RAIL.setUser(user);
     }
 

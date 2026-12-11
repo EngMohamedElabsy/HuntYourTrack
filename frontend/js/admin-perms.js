@@ -297,6 +297,11 @@
     if (me && me.name) el.textContent = me.name;
     const av = document.getElementById('hyt-ws-avatar-box');
     if (av && me && me.name) av.textContent = me.name.charAt(0).toUpperCase();
+    /* The console's chip follows the same rule as the workspace and public ones: a seeded seat
+       says so, a real administrator does not. */
+    if (window.HYT_DEMO_MARK) {
+      window.HYT_DEMO_MARK.mark(window.HYT_DEMO_MARK.isDemo(me) || (!me && window.HYT_DEMO_MARK.preview()));
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
