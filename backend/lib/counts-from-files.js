@@ -1,0 +1,78 @@
+'use strict';
+/**
+ * counts.json, as a pure function of the files it counts.
+ *
+ * Every figure on the site that answers "how many" is one of these numbers, and each one is a count
+ * over a shipped file: no number is typed in, and no number is a copy of another file's count. The
+ * export builds counts.json with this function (backend/lib/dataset-files.js), and the guard that
+ * checks the shipped file (scripts/ci/verify-data-counts.js) runs the same function over the JSON
+ * the site serves. One definition, two callers, so a copy that drifts fails the build instead of
+ * shipping.
+ *
+ * The inputs are the payloads, not paths, so the export can hand it what it just built from the
+ * database and the guard can hand it the files on disk.
+ */
+
+function text(value) {
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
+/**
+ * @param {{courses?: any[], providers?: any[], listings?: object, opportunities?: any[],
+ *          arabic?: any[], logos?: object, jobsFile?: {jobs?: any[]}}} input
+ * @returns {object} the count fields of counts.json, in the order the file carries them
+ */
+function countsFromFiles(input) {
+  const files = input || {};
+  const courses = Array.isArray(files.courses) ? files.courses : [];
+  const providers = Array.isArray(files.providers) ? files.providers : [];
+  const listings = files.listings && typeof files.listings === 'object' ? files.listings : {};
+  const opportunities = Array.isArray(files.opportunities) ? files.opportunities : [];
+  const arabic = Array.isArray(files.arabic) ? files.arabic : [];
+  const logos = files.logos && typeof files.logos === 'object' ? files.logos : {};
+  const jobsFile = files.jobsFile && typeof files.jobsFile === 'object' ? files.jobsFile : {};
+
+  // a guided project is labelled by the source's own `type` key, which the course record carries
+  const guided = courses.filter((course) => text(course && course.type).toLowerCase() === 'guided project').length;
+  const tracks = new Set(courses.map((course) => text(course && course.track)).filter(Boolean));
+  const providerCountries = providers.map((provider) => text(provider && provider.country));
+  const countries = new Set(providerCountries
+    .filter((country) => country && !['other', 'not recorded'].includes(country.toLowerCase()))
+    .map((country) => country.toLowerCase()));
+
+  // jobs are counted on distinct postings: the harvest file repeats a posting URL four times
+  const distinct = new Map();
+  for (const job of jobsFile.jobs || []) {
+    const key = text(job && job.apply_url) || text(job && job.title);
+    if (key && !distinct.has(key)) distinct.set(key, job);
+  }
+  const postings = [...distinct.values()];
+  const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
+  const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
+  // postings per country over the same deduplicated set, in the order each country first appears;
+  // a posting with no country is the "Remote / global" bucket
+  const byCountry = new Map();
+  for (const job of postings) {
+    byCountry.set(text(job && job.country) || 'Remote / global', (byCountry.get(text(job && job.country) || 'Remote / global') || 0) + 1);
+  }
+
+  return {
+    courses: courses.length,
+    guidedProjects: guided,
+    localisations: arabic.length,
+    coursesWithLocalisations: courses.length + arabic.length,
+    providers: providers.length,
+    providersWithCourses: Object.keys(listings).length,
+    trackFamilies: tracks.size,
+    internships: opportunities.length,
+    logos: logos && logos.byName ? Object.keys(logos.byName).length : 0,
+    countries: countries.size,
+    providersWithCountry: providerCountries.filter(Boolean).length,
+    jobs: postings.length,
+    jobsPageChecked: postings.filter(pageLoaded).length,
+    jobsAtsFeed: postings.filter(feedOnly).length,
+    jobsByCountry: Object.fromEntries(byCountry),
+  };
+}
+
+module.exports = { countsFromFiles };
