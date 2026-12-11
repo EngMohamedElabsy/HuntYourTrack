@@ -86,7 +86,8 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
     await query(
       `UPDATE employer_postings
           SET title = ?, org = ?, kind = ?, faculty = ?, location = ?, deadline = ?, apply_url = ?,
-              description = ?, seat = ?, status = 'pending', decided_by = NULL, decided_at = NULL
+              description = ?, seat = ?, status = 'pending', decided_by = NULL, decided_at = NULL,
+              resubmitted_at = NOW()
         WHERE posting_id = ?`,
       values.concat([req.params.id])
     );
@@ -268,7 +269,9 @@ router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('
   const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   if (!row) throw new ApiError(404, 'No posting with that id.');
   await query(
-    'UPDATE employer_postings SET status = ?, decided_by = ?, decided_at = NOW() WHERE posting_id = ?',
+    /* resubmitted_at is cleared here, so it only ever means "waiting again because the employer
+       changed it": a decided posting is not waiting for anything. */
+    'UPDATE employer_postings SET status = ?, decided_by = ?, decided_at = NOW(), resubmitted_at = NULL WHERE posting_id = ?',
     [decision, req.user.id, req.params.id]
   );
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
