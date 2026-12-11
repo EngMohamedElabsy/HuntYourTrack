@@ -35,6 +35,8 @@
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/filter-rail.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="gd-mesh-bg">
  <script src="../js/api-required.js"></script>
@@ -100,42 +102,70 @@
         </header>
 
 
-        <section class="hyt-rm-bar hyt-job-filters" aria-label="Job filters">
-            <div class="hyt-rm-search">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input id="hyt-job-q" type="search" placeholder="Search a role, a company or a skill" autocomplete="off" aria-label="Search jobs">
-            </div>
-            <label class="hyt-rm-track"><span>Country</span><select id="hyt-job-country"><option value="">All countries</option></select></label>
-            <label class="hyt-rm-track"><span>Workplace</span><select id="hyt-job-remote"><option value="">Anywhere</option></select></label>
-            <label class="hyt-rm-track"><span>Type</span><select id="hyt-job-type"><option value="">Any type</option></select></label>
-            <label class="hyt-rm-track"><span>Company</span><select id="hyt-job-company"><option value="">All companies</option></select></label>
-            <label class="hyt-rm-track"><span>Skill</span><select id="hyt-job-skill"><option value="">Any skill</option></select></label>
-            <button type="button" id="hyt-job-reset" class="btn btn-outline hyt-rm-clear">Clear filters</button>
-        </section>
+        <button type="button" class="hyt-filters-toggle" id="hyt-job-filters-toggle" aria-expanded="false"
+                aria-controls="hyt-job-filter-rest" onclick="toggleJobFilters(this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span>Filters</span>
+        </button>
 
-        <div class="hyt-job-statusbar">
-            <p id="hyt-job-count" class="hyt-prov-count"></p>
-            <!-- The board is grouped, so the two controls that decide the grouping sit with the
-                 count they change: which axis the sections follow, and the order inside each. -->
-            <div class="hyt-job-view-controls">
-                <label class="hyt-job-view-field"><span>Group by</span>
-                    <select id="hyt-job-divide" aria-label="Group the postings by">
+        <!-- The same rail Courses and Internships carry: the same section, the same item, the same
+             control order, so the four catalogue pages read as one product. The rules that turn it
+             into a right-hand column at 1100px are in screens.css and key off this section being a
+             direct child of main.explore-shell; filter-rail.css folds it at 768px. -->
+        <section class="hyt-filter-toolbar" aria-label="Job filters">
+            <div class="hyt-filter-rest" id="hyt-job-filter-rest">
+                <div class="hyt-filter-item is-primary">
+                    <label for="hyt-job-q"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</label>
+                    <input id="hyt-job-q" type="search" placeholder="A role, a company or a skill" autocomplete="off">
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-country"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Country</label>
+                    <select id="hyt-job-country" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All countries</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-remote"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M6.5 15.5a6 6 0 0 1 11 0"/><circle cx="12" cy="19" r="1.6"/></svg>Workplace</label>
+                    <select id="hyt-job-remote" data-hyt-menu><option value="">Anywhere</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Type</label>
+                    <select id="hyt-job-type" data-hyt-menu><option value="">Any type</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-company"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Company</label>
+                    <select id="hyt-job-company" data-hyt-menu><option value="">All companies</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-skill"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Skill</label>
+                    <select id="hyt-job-skill" data-hyt-menu><option value="">Any skill</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-divide"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Group by</label>
+                    <select id="hyt-job-divide" data-hyt-menu>
                         <option value="place">Place</option>
                         <option value="type">Type of work</option>
                     </select>
-                </label>
-                <label class="hyt-job-view-field"><span>Order</span>
-                    <select id="hyt-job-order" aria-label="Order the postings inside each section">
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-job-order"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Order</label>
+                    <select id="hyt-job-order" data-hyt-menu>
                         <option value="newest">Newest first</option>
                         <option value="company">Company A–Z</option>
                     </select>
-                </label>
+                </div>
             </div>
+            <button type="button" id="hyt-job-reset" class="btn btn-secondary hyt-filter-reset-btn">Reset Filters</button>
+        </section>
+
+        <!-- One results block, so the rail rule in screens.css has one last section to place. -->
+        <section class="hyt-job-results">
+        <div class="hyt-job-statusbar">
+            <p id="hyt-job-count" class="hyt-prov-count"></p>
         </div>
         <nav class="hyt-job-index" id="hyt-job-index" aria-label="Job sections" hidden></nav>
         <div id="hyt-job-list" class="hyt-job-sections" aria-live="polite"></div>
         <section id="hyt-job-approved" class="hyt-job-grid hyt-job-approved" aria-live="polite" hidden></section>
         <p class="hyt-job-verified" id="hyt-job-verified"></p>
+        </section>
     </main>
 
     <script src="../js/api-data.js"></script>
@@ -187,6 +217,19 @@
           onSubmit: apply
         });
       });
+    </script>
+    <script src="../js/motion-pref.js"></script>
+    <script src="../js/region-mark.js"></script>
+    <script src="../js/popover-menu.js"></script>
+    <script>
+        /* Below 769px the rail is one button (filter-rail.css). It opens the same items the rail
+           shows; nothing about the filter itself changes. */
+        function toggleJobFilters(btn) {
+            var bar = btn.nextElementSibling;
+            if (!bar || !bar.classList.contains('hyt-filter-toolbar')) bar = document.querySelector('main .hyt-filter-toolbar');
+            var open = bar.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
     </script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page

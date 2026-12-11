@@ -31,6 +31,8 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/filter-rail.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="gd-mesh-bg">
     <nav class="landing-nav" id="main-nav">
@@ -93,28 +95,46 @@
             </div>
         </header>
 
-        <section class="hyt-rm-bar hyt-prov-filters" aria-label="Provider filters">
-            <div class="hyt-rm-search">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input id="hyt-prov-q" type="search" placeholder="Search a provider by name" autocomplete="off" aria-label="Search a provider by name">
+        <button type="button" class="hyt-filters-toggle" id="hyt-prov-filters-toggle" aria-expanded="false"
+                aria-controls="hyt-prov-filter-rest" onclick="toggleProviderFilters(this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span>Filters</span>
+        </button>
+
+        <!-- The same rail Courses, Internships and Jobs carry: same section, same item, same control
+             order. screens.css turns it into the right-hand column at 1100px, filter-rail.css folds
+             it into the one button above at 768px. -->
+        <section class="hyt-filter-toolbar" aria-label="Provider filters">
+            <div class="hyt-filter-rest" id="hyt-prov-filter-rest">
+                <div class="hyt-filter-item is-primary">
+                    <label for="hyt-prov-q"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</label>
+                    <input id="hyt-prov-q" type="search" placeholder="A provider by name" autocomplete="off">
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-prov-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Type</label>
+                    <select id="hyt-prov-type" data-hyt-menu><option value="">All types</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-prov-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
+                    <select id="hyt-prov-region" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All regions</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-prov-country"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Country</label>
+                    <select id="hyt-prov-country" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All countries</option></select>
+                </div>
+                <div class="hyt-filter-item">
+                    <label for="hyt-prov-has"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>In the catalog</label>
+                    <select id="hyt-prov-has" data-hyt-menu><option value="">Any</option><option value="yes">Has courses</option><option value="no">Directory only</option></select>
+                </div>
             </div>
-            <label class="hyt-rm-track"><span>Type</span>
-                <select id="hyt-prov-type"><option value="">All types</option></select>
-            </label>
-            <label class="hyt-rm-track"><span>Region</span>
-                <select id="hyt-prov-region"><option value="">All regions</option></select>
-            </label>
-            <label class="hyt-rm-track"><span>Country</span>
-                <select id="hyt-prov-country"><option value="">All countries</option></select>
-            </label>
-            <label class="hyt-rm-track"><span>In the catalog</span>
-                <select id="hyt-prov-has"><option value="">Any</option><option value="yes">Has courses</option><option value="no">Directory only</option></select>
-            </label>
+            <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetProviderFilters()">Reset Filters</button>
         </section>
 
+        <section class="hyt-prov-results">
         <p id="hyt-prov-count" class="hyt-prov-count"></p>
         <section id="hyt-prov-list" class="hyt-prov-list" aria-live="polite"></section>
         <div class="hyt-prov-more-wrap"><button type="button" id="hyt-prov-more" class="btn btn-outline" hidden>Load more</button></div>
+        </section>
     </main>
 
     <script src="../js/data-cache.js"></script>
@@ -169,6 +189,28 @@
           });
         }
       });
+    </script>
+    <script src="../js/motion-pref.js"></script>
+    <script src="../js/region-mark.js"></script>
+    <script src="../js/popover-menu.js"></script>
+    <script>
+        /* Below 769px the rail is one button (filter-rail.css). */
+        function toggleProviderFilters(btn) {
+            var bar = btn.nextElementSibling;
+            if (!bar || !bar.classList.contains('hyt-filter-toolbar')) bar = document.querySelector('main .hyt-filter-toolbar');
+            var open = bar.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        /* Reset clears every control on the rail and lets the page's own listeners repaint, so the
+           list behind the button never disagrees with the controls above it. */
+        function resetProviderFilters() {
+            ['hyt-prov-q', 'hyt-prov-type', 'hyt-prov-region', 'hyt-prov-country', 'hyt-prov-has'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                el.value = '';
+                el.dispatchEvent(new Event(id === 'hyt-prov-q' ? 'input' : 'change', { bubbles: true }));
+            });
+        }
     </script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page

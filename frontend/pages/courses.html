@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/for-you.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
@@ -152,9 +153,10 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
                 <span>Filters</span>
             </button>
+            <div class="hyt-filter-rest" id="hyt-filter-rest">
             <div class="hyt-filter-item is-primary">
                 <label for="filter-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
-                <select id="filter-discipline" onchange="applyCoursesFilters(1)">
+                <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
                     <option value="design">Graphic Design, Photoshop &amp; Video</option>
@@ -170,7 +172,7 @@
 
             <div class="hyt-filter-item is-primary">
                 <label for="filter-subtrack"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Sub-Track</label>
-                <select id="filter-subtrack" onchange="applyCoursesFilters(1)">
+                <select id="filter-subtrack" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All Sub-Tracks</option>
                     <option value="ai-deeplearning">AI &amp; Deep Learning</option>
                     <option value="fullstack-web">Full-Stack Web</option>
@@ -197,10 +199,9 @@
                 </select>
             </div>
 
-            <div class="hyt-filter-rest" id="hyt-filter-rest">
             <div class="hyt-filter-item">
                 <label for="filter-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="filter-region" onchange="applyCoursesFilters(1)">
+                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyCoursesFilters(1)">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -212,21 +213,21 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-language"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Language</label>
-                <select id="filter-language" onchange="applyCoursesFilters(1)">
+                <select id="filter-language" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All languages</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="filter-provider"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>Provider</label>
-                <select id="filter-provider" onchange="applyCoursesFilters(1)">
+                <select id="filter-provider" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All Providers</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
-                <select id="filter-sort" onchange="applyCoursesFilters(1)">
+                <select id="filter-sort" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
@@ -753,7 +754,10 @@
                         });
                         const values = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
                         el.innerHTML = '<option value="all">' + allLabel + '</option>' + values.map(v => {
-                            const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v));
+                            /* || v: labels.js deliberately prints nothing for a value that is not a
+                               place ("Other / not recorded"), which in a menu left a row reading
+                               " (909)". The row keeps the stored words instead of going nameless. */
+                            const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v) || v);
                             return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
                         }).join('');
                     };
@@ -780,6 +784,9 @@
             }
         });
     </script>
+    <script src="../js/motion-pref.js"></script>
+    <script src="../js/region-mark.js"></script>
+    <script src="../js/popover-menu.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
