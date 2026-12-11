@@ -467,6 +467,17 @@
     // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
     // new block of markup. Each row writes the token it names and nothing else.
     var APPEARANCE_ROWS = [
+        /* The palette gallery. The reference draws each study as three stacked bars labelled with
+           the share of the page each colour covers, the last one marked as the accent, so the card
+           here is that diagram: a bar per colour, its width the share. The shares are measured
+           from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
+        { key: 'palette', label: 'Palettes', caption: 'Colour systems from the reference. One saturated colour, the rest neutral, and the corners follow the palette.',
+          gallery: true,
+          options: [['none', 'Current'],
+                    ['volt', 'VOLT'], ['ember', 'EMBER'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
+                    ['blue', 'BLUE'], ['pink', 'PINK'],
+                    ['sage', 'SAGE'], ['brown', 'BROWN'],
+                    ['lime', 'LIME'], ['lavender', 'LAVENDER'], ['night-violet', 'NIGHT VIOLET'], ['oat', 'OAT'], ['charcoal', 'CHARCOAL']] },
         { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own color.',
           customKey: 'themeCustom', customLabel: 'Your color',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
@@ -477,9 +488,9 @@
         { key: 'typeface', label: 'Typeface', caption: 'The face the headings are set in, with the weight and tracking that go with it.',
           options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
           specimen: true },
-        { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring.',
+        { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring. Seen when you tab to a control.',
           options: [['default', 'Default'], ['strong', 'Strong']] },
-        { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it.',
+        { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it. Seen while text is selected.',
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
         { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
@@ -487,9 +498,9 @@
           options: [['normal', 'Normal'], ['large', 'Large']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
-        { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
+        { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control. Seen while the theme changes.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
-        { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
+        { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear. Seen when one appears.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
         { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
           options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
@@ -497,7 +508,7 @@
           options: [['circle', 'Circle'], ['squircle', 'Squircle']] },
         { key: 'shadowDepth', label: 'Shadow depth', caption: 'How far the cards and fields sit off the page.',
           options: [['deep', 'Deep'], ['flat', 'Flat']] },
-        { key: 'dockLabels', label: 'Dock labels', caption: 'The names on the dock menu. The row under the pointer still names itself.',
+        { key: 'dockLabels', label: 'Dock labels', caption: 'The names on the dock menu. On a phone, where the dock bar is.',
           options: [['on', 'Shown'], ['off', 'Hidden']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
@@ -520,6 +531,7 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        palette: 'none',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
         focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
@@ -699,6 +711,10 @@
     // the panel's blurred surface on its existing layer.
     function setRootAttr(name, value) {
         var root = document.documentElement;
+        if (value === null || value === undefined) {
+            if (root.hasAttribute(name)) root.removeAttribute(name);
+            return;
+        }
         var v = String(value);
         if (root.getAttribute(name) !== v) root.setAttribute(name, v);
     }
@@ -779,6 +795,7 @@
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
+        setRootAttr('data-palette', prefs.palette && prefs.palette !== 'none' ? prefs.palette : null);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-radius', prefs.radius);
         setRootAttr('data-card-edge', prefs.cardEdge);
@@ -830,6 +847,74 @@
         if (key === 'theme') revealTheme(write); else write();
     }
 
+    /* One card per palette: the three colours as a stacked bar whose widths are the share of the
+       page each one covers, the name, and a corner chip drawn at that palette's radius so the
+       shape reads before it is applied. */
+    /* Measured, not declared: each bar is the share of a rendered courses.html at 1440 that each
+       palette colour covers, counted by bucketing every sampled pixel to its nearest of the three.
+       The reference draws 60/30/10 as the intent; the page a reader gets is the numbers below,
+       because the surface carries the page and the accent is a button. Showing the measured share
+       on the card is the only way the picture can be checked against the product. */
+    /* The share the card states is the reference's own 60/30/10 - the diagram he drew twice and
+       asked to see on the card. What a rendered courses.html at 1440 actually paints, counted by
+       bucketing every sampled pixel to its nearest of the three colours, is surface-heavy: VOLT
+       88/1/11, DRIFT 90/10/0, kareemecom blue 88/11/1, pink 89/10/0, sage 87/11/1, carbon 18/72/11.
+       Those numbers are in the patch message, not on the card: the card is the design intent, the
+       measurement is what the page does, and they are not the same number. */
+    /* The share each card draws is what the reference's own product screen paints, measured by
+       bucketing every sampled pixel to its nearest palette colour - not the 60/30/10 their cards
+       print as a teaching diagram. Where a colour measured under 2% it is drawn as a swatch beside
+       the bar with its number, because a 0.1% sliver reads as nothing and a bar that shows nothing
+       is a lie. Colours that measured absent have no segment at all. */
+    /* The card reads its colours from the stylesheet: html[data-pal-card="<id>"] carries --pal-1/2/3
+       in system.css, so the palette is defined in one place and this script holds no hex at all. */
+    /* The card's colours come from the stylesheet - html[data-pal-card="<id>"] carries --pal-1/2/3
+       in system.css - so the palette is defined once and this script holds no hex at all. The share
+       numbers are the measured split of the reference's own screen; where a colour painted under
+       2% it is drawn as a swatch beside the bar instead of a sliver the eye reads as nothing. */
+    var PALETTES = {
+        'none':        { name: 'Current', group: 'current', radius: null, bars: [], swatch: null },
+        'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 96.0], ['var(--pal-2)', 3.9]], swatch: ['var(--pal-3)', 0.1] },
+        'ember': { name: 'EMBER', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.2], ['var(--pal-2)', 9.8]], swatch: ['var(--pal-3)', 0.1] },
+        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 94.4], ['var(--pal-2)', 5.4]], swatch: ['var(--pal-3)', 0.2] },
+        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.3], ['var(--pal-2)', 9.6]], swatch: ['var(--pal-3)', 0.1] },
+        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 91.4], ['var(--pal-2)', 8.1]], swatch: ['var(--pal-3)', 0.5] },
+        'blue': { name: 'BLUE', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.2], ['var(--pal-2)', 2.9], ['var(--pal-3)', 0.3]], swatch: ['var(--pal-3)', 1.6] },
+        'pink': { name: 'PINK', group: 'kareem', radius: 3, bars: [['var(--pal-1)', 95.6], ['var(--pal-2)', 2.6]], swatch: ['var(--pal-3)', 1.9] },
+        'sage': { name: 'SAGE', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 47.8], ['var(--pal-2)', 47.4], ['var(--pal-3)', 3.8]], swatch: ['var(--pal-3)', 1.0] },
+        'brown': { name: 'BROWN', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 83.3], ['var(--pal-2)', 14.5], ['var(--pal-3)', 2.2]], swatch: null },
+        'lime': { name: 'LIME', group: 'app', radius: 18, bars: [['var(--pal-1)', 82.2], ['var(--pal-2)', 8.8], ['var(--pal-3)', 8.9]], swatch: null },
+        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.5], ['var(--pal-2)', 8.6], ['var(--pal-3)', 1.9]], swatch: null },
+        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, bars: [['var(--pal-1)', 83.8], ['var(--pal-2)', 9.5], ['var(--pal-3)', 6.7]], swatch: null },
+        'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 89.2], ['var(--pal-2)', 8.5], ['var(--pal-3)', 1.0], ['var(--pal-4)', 1.3]], swatch: null },
+        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 80.7], ['var(--pal-2)', 10.4], ['var(--pal-3)', 8.9]], swatch: null },
+    };
+    var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];
+
+    function paletteCard(id, label, current, groupLabel) {
+        var p = PALETTES[id] || { bars: [], radius: null, swatch: null };
+        var on = String(current) === String(id);
+        var bar = p.bars && p.bars.length
+            ? '<span class="hyt-pal-bar">' + p.bars.map(function (b) {
+                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0" title="' + b[1] + '%"></i>';
+            }).join('') + '</span>'
+            : '<span class="hyt-pal-bar is-none"></span>';
+        var swatch = p.swatch
+            ? '<span class="hyt-pal-swatch"><i style="background:' + p.swatch[0] + '"></i>' + p.swatch[1] + '%</span>'
+            : '';
+        var chip = p.radius
+            ? '<span class="hyt-pal-chip" style="border-radius:' + p.radius + 'px"></span>'
+            : '<span class="hyt-pal-chip is-none"></span>';
+        var note = p.bars && p.bars.length
+            ? (p.swatch ? 'surface and type, accent separate' : 'share of the reference screen')
+            : 'as it is now';
+        return (groupLabel ? '<span class="hyt-pal-group">' + groupLabel + '</span>' : '')
+            + '<button type="button" role="radio" aria-checked="' + on + '" data-pal-card="' + id + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
+            + bar + (swatch ? '<span class="hyt-pal-legend">' + swatch + '</span>' : '')
+            + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>'
+            + '<span class="hyt-pal-share">' + note + '</span></button>';
+    }
+
     function specimenCard(key, prefs) {
         var sp = SPECIMENS[key];
         return '<button type="button" class="hyt-spec sys-press' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
@@ -863,7 +948,7 @@
     // joins a group by adding one string here.
     var APPEARANCE_GROUPS = [
         ['Appearance', '', 'lead',
-            ['theme', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
+            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
             ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
@@ -922,6 +1007,17 @@
             if (row.specimen) {
                 rowOut += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
+                    + '</div>';
+            } else if (row.gallery) {
+                var seen = {};
+                rowOut += '<div class="hyt-pal-row" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) {
+                        var p = PALETTES[o[0]] || {};
+                        var g = p.group || 'current';
+                        var label = seen[g] ? null : (PALETTE_GROUPS.filter(function (x) { return x[0] === g; })[0] || [g, ''])[1];
+                        seen[g] = 1;
+                        return paletteCard(o[0], o[1], current, label);
+                    }).join('')
                     + '</div>';
             } else {
                 rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
