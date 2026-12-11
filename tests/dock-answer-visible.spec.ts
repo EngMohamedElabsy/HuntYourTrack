@@ -27,6 +27,16 @@ const read = (page: Page): Promise<Reading> => page.evaluate(() => {
   };
 });
 
+/* The fold exists at phone width and is display:none above 768, so it is clicked only when it is
+   visible. The facet it hides is what the filter step below drives. */
+const openRail = async (page: Page) => {
+  const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
+  if (await fold.count() && await fold.isVisible().catch(() => false)) {
+    await fold.click({ force: true });
+    await page.waitForTimeout(400);
+  }
+};
+
 const openCourses = async (page: Page) => {
   await page.goto('/pages/courses.html');
   await page.waitForFunction(() => {
@@ -48,6 +58,7 @@ for (const [w, h] of [[375, 812], [390, 844]]) {
     expect(loaded.overlap, `first paint: ${JSON.stringify(loaded)}`).toBeLessThanOrEqual(0);
     expect(loaded.line!.top, `first paint line top: ${JSON.stringify(loaded)}`).toBeGreaterThanOrEqual(0);
 
+    await openRail(page);
     await page.selectOption('#filter-discipline', { index: 1 });
     await page.waitForTimeout(600);
     const filtered = await read(page);
