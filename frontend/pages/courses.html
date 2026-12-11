@@ -409,12 +409,26 @@
                 : raw;
         }
 
+        /* The search lives in the URL, so a reader who opens a course and presses Back, or reloads,
+           gets the search back instead of the full catalogue. The page already read ?q= on load;
+           nothing ever wrote it, which is why Back returned 10,523 rows. replaceState, not push:
+           typing is one visit, not one history entry per keystroke. */
+        function syncQueryToUrl(q) {
+            try {
+                const url = new URL(window.location.href);
+                if (q) url.searchParams.set('q', q);
+                else url.searchParams.delete('q');
+                window.history.replaceState(null, '', url.toString());
+            } catch (e) {}
+        }
+
         function applyCoursesFilters(page = 1) {
             const store = window.HYT_CATALOG;
             if (!store) return;
 
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             const q = (topbarInput ? topbarInput.value : '').trim();
+            syncQueryToUrl(q);
             const discipline = document.getElementById('filter-discipline').value;
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
