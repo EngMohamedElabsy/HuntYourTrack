@@ -12,7 +12,9 @@
  *   1. a track chip exists only where the row carries a specific track, and it is that track;
  *   2. "general" is a bucket, not a track, so it gets none;
  *   3. the two generic chips are gone from the site, not renamed;
- *   4. related searches are named as searches, and only where a search applies.
+ *   4. the related-searches block is gone too. It was three canned sets of chips picked by a
+ *      keyword in the title: 178 rows got the python set, 666 the data set, 82 the javascript set,
+ *      and nothing else ever matched, so it named a template rather than a place in the catalogue.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -61,19 +63,31 @@ test('every chip that claims a track links to the catalogue filtered by that tra
   });
 });
 
-test('related searches are searches, offered only where one applies', () => {
-  let rows = 0;
-  ROWS.forEach((row) => {
-    const searches = CHIPS.relatedSearches(row);
-    if (!searches.length) return;
-    rows++;
-    searches.forEach((s) => {
-      assert.ok(s.href.indexOf('courses.html?q=') === 0, 'a related search must open a search');
-      assert.ok(s.label && s.label.indexOf('\u2192') < 0, 'no chip may carry an arrow');
+test('the related-searches block is gone, not renamed', () => {
+  /* measured before the delete: 926 of 10,270 rows rendered a block, in exactly three shapes
+     (178 python, 666 data, 82 javascript), so no row ever got a set of its own */
+  assert.strictEqual(CHIPS.relatedSearches, undefined, 'the related-searches helper came back');
+  assert.deepStrictEqual(Object.keys(CHIPS).sort(), ['trackOf']);
+});
+
+test('no page still renders or names a related-searches block', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === 'node_modules' ? [] : walk(p);
+    return /\.(js|html|css)$/.test(e.name) ? [p] : [];
+  });
+  /* the markers a live block needs: the helper, the element id, and the selector. Prose that
+     explains the deletion is fine and is the house norm; a way to render the block is not. */
+  const markers = ['relatedSearches', 'id="related-searches"', "#related-searches"];
+  const files = walk(FRONTEND).concat(walk(BACKEND));
+  const hits = [];
+  files.forEach((p) => {
+    const text = fs.readFileSync(p, 'utf8');
+    markers.forEach((needle) => {
+      if (text.indexOf(needle) >= 0) hits.push(path.relative(path.join(__dirname, '..'), p) + ' :: ' + needle);
     });
   });
-  // 178 python-shaped + 82 javascript-shaped + 666 data-shaped rows
-  assert.strictEqual(rows, 926, 'the count of rows with related searches changed');
+  assert.deepStrictEqual(hits, [], 'the deleted block is still renderable somewhere');
 });
 
 test('the two generic chips are gone from the site, not renamed', () => {

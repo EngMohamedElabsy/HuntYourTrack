@@ -11,8 +11,10 @@
  *   - a track chip exists only when the row carries a specific track, and it links to the
  *     catalogue filtered to that track (courses.html?track=<id>), not to a text search;
  *   - "general" is the catalogue's catch-all, not a track a course belongs to, so it gets none;
- *   - related searches stay, because they are useful, and they are named as searches and never
- *     offered as tracks.
+ *   - there is no related-searches block. It was three canned sets of chips keyed off a keyword in
+ *     the title - 178 rows got the python set, 666 the data set, 82 the javascript set, and no row
+ *     got anything else - so it told a reader which template their course fell into, not where the
+ *     course belongs. Deleting it leaves the track chip, which is a fact the catalogue holds.
  */
 (function (root) {
   'use strict';
@@ -29,46 +31,6 @@
     return { id: t, label: label, href: 'courses.html?track=' + encodeURIComponent(t) };
   }
 
-  /* The searches the old rule offered, unchanged in what they search for: what changed is that
-     they are labelled as searches and are never presented as the course's tracks. */
-  var BRANCHES = [
-    { match: /\bpython\b/, searches: [
-      { label: 'AI & Deep Learning', query: 'AI' },
-      { label: 'Full-Stack Web (Django/FastAPI)', query: 'Web' },
-      { label: 'Data Science & Analytics', query: 'Data Science' },
-      { label: 'Math & Scientific Graphing', query: 'Mathematics' },
-      { label: 'Game Dev & Simulation', query: 'Game' },
-      { label: 'Automation & Scripting', query: 'Automation' }
-    ] },
-    { match: /(javascript|typescript|react|node)/, searches: [
-      { label: 'Full-Stack Web', query: 'Full-Stack' },
-      { label: 'Mobile Apps (React Native)', query: 'Mobile' },
-      { label: 'Cloud & Serverless APIs', query: 'Cloud' }
-    ] },
-    { match: /(sql|data|excel|power bi)/, searches: [
-      { label: 'Business Intelligence', query: 'Business Intelligence' },
-      { label: 'Data Engineering', query: 'Data Engineering' },
-      { label: 'FinTech & Analytics', query: 'FinTech' }
-    ] }
-  ];
-
-  function relatedSearches(item) {
-    var text = [item && item.title, item && item.titleEn, item && item.track, item && item.faculty]
-      .concat((item && item.skills) || [])
-      .join(' ')
-      .toLowerCase();
-    for (var i = 0; i < BRANCHES.length; i++) {
-      if (BRANCHES[i].match.test(text)) {
-        return BRANCHES[i].searches.map(function (s) {
-          return { label: s.label, href: 'courses.html?q=' + encodeURIComponent(s.query) };
-        });
-      }
-    }
-    /* no branch matches: there is nothing to search for, and the old fallback pair - the two
-       chips that were not topics, tracks or career paths - is gone rather than renamed */
-    return [];
-  }
-
-  root.HYT_TRACK_CHIPS = { trackOf: trackOf, relatedSearches: relatedSearches };
+  root.HYT_TRACK_CHIPS = { trackOf: trackOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.HYT_TRACK_CHIPS;
 })(typeof window !== 'undefined' ? window : globalThis);

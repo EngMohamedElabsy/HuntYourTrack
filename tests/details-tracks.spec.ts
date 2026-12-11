@@ -7,8 +7,9 @@ import { test, expect, Page } from '@playwright/test';
  * tracks or career paths. None of those labels was a track and every chip opened a text search.
  *
  * These hold the rule a reader can check: the track chip is the row's own track and opens the
- * catalogue filtered to it, related searches are named as searches and carry no arrow, and a row
- * with nothing to say gets no section rather than two chips that say nothing.
+ * catalogue filtered to it, there is no related-searches block at all (it was three canned chip
+ * sets picked by a keyword in the title), and a row with nothing to say gets no section rather
+ * than chips that say nothing.
  */
 
 const CS50_AI = 'course-ai-02';            // track ai-deeplearning, no skills, "Python" in the title
@@ -24,22 +25,19 @@ test('the track chip is the course\'s own track and opens that track, not a sear
   await openCourse(page, CS50_AI);
 
   const heading = page.locator('.details-section-card h2', { hasText: 'Track' }).first();
-  await expect(heading).toHaveText('Track & Related Searches');
+  await expect(heading).toHaveText('Track');
 
   const chip = page.locator('#course-track a');
   await expect(chip).toHaveCount(1);
   await expect(chip).toHaveAttribute('href', 'courses.html?track=ai-deeplearning');
   await expect(chip).toHaveText('AI & Deep Learning');
 
-  /* five related searches: the sixth, "AI & Deep Learning", is the track chip's own label, so it
-     would be a second chip with the same words opening a different thing */
-  await expect(page.locator('#related-searches a')).toHaveCount(5);
-  const labels = await page.locator('#related-searches a').allTextContents();
-  expect(labels).not.toContain('AI & Deep Learning');
-  const arrows = await page.locator('#related-searches a').evaluateAll((els) => els.filter((e) => (e.textContent || '').indexOf('\u2192') >= 0).length);
+  /* this row used to carry five related searches beside the chip; the block is deleted, so the
+     section is the chip and nothing else */
+  await expect(page.locator('#related-searches')).toHaveCount(0);
+  await expect(page.locator('.details-section-card a')).toHaveCount(1);
+  const arrows = await page.locator('.details-section-card a').evaluateAll((els) => els.filter((e) => (e.textContent || '').indexOf('\u2192') >= 0).length);
   expect(arrows).toBe(0);
-  /* the heading already names the group when the row has no skills, so no sub-label repeats it */
-  await expect(page.locator('#related-searches a').first()).toHaveText(/AI & Deep Learning|Full-Stack/);
 
   // nothing promises a membership the page cannot show
   await expect(page.locator('body')).not.toContainText('Tracks Unlocked');
@@ -55,6 +53,5 @@ test('a course with no track and no search gets no such block at all', async ({ 
   await expect(page.locator('#course-track')).toHaveCount(0);
   await expect(page.locator('#related-searches')).toHaveCount(0);
   const text = await page.locator('body').innerText();
-  expect(text).not.toContain('Track &');
   expect(text).not.toContain('Related Searches');
 });
