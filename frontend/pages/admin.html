@@ -3662,6 +3662,14 @@
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        <details class="hyt-report-reply" style="flex-basis:100%;">
+                            <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
+                            <div style="display:flex;gap:.45rem;margin-top:.5rem;align-items:flex-start;">
+                                <textarea id="report-reply-${r.id}" rows="2" placeholder="What the reporter should know" style="flex:1;min-width:16rem;padding:.5rem .6rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);font:inherit;font-size:.85rem;"></textarea>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="sendReportReply('${r.id}')">Send reply</button>
+                            </div>
+                            <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
+                        </details>
                         ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
                             ? `<button type="button" class="btn btn-danger btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
                             : ''}
@@ -3674,6 +3682,37 @@
                     </div>
                 </div>`;
             }).join('');
+        }
+
+        /* The administrator's words go into the report's own conversation, which the Support Chat
+           already reads, so the student hears back in the place they already look. */
+        async function postReportReply(repId, message) {
+            if (!adminServerOn()) return null;
+            try {
+                return await window.HYT_SERVER.request('POST', '/reports/' + encodeURIComponent(repId) + '/reply', { message });
+            } catch (err) {
+                return { error: String((err && err.message) || err) };
+            }
+        }
+
+        async function sendReportReply(repId) {
+            const box = document.getElementById('report-reply-' + repId);
+            const note = document.getElementById('report-reply-note-' + repId);
+            const text = (box && box.value || '').trim();
+            if (!text) {
+                if (note) { note.style.color = 'var(--danger-600)'; note.textContent = 'Write the reply first.'; }
+                return;
+            }
+            if (note) { note.style.color = 'var(--brand-600)'; note.textContent = 'Sending…'; }
+            const out = await postReportReply(repId, text);
+            if (out && !out.error) {
+                if (note) { note.style.color = 'var(--success-600)'; note.textContent = 'Sent. The reporter sees it in their Support Chat.'; }
+                if (box) box.value = '';
+                renderAdminReports();
+            } else if (note) {
+                note.style.color = 'var(--danger-600)';
+                note.textContent = 'The reply was not sent: ' + ((out && out.error) || 'the server did not answer');
+            }
         }
 
         /* Take the course out of the catalogue, or put it back. One call: the course's visibility
@@ -3693,6 +3732,9 @@
             say(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
             try {
                 const out = await window.HYT_SERVER.request('PATCH', '/admin/courses/' + encodeURIComponent(courseId) + '/visibility', { visibility, reportId: repId });
+                if (visibility === 'hidden') {
+                    await postReportReply(repId, 'Thank you for the report. The course was taken out of the catalogue.');
+                }
                 say(visibility === 'hidden'
                     ? 'The course is out of the catalogue. Learners no longer see it in any list, and a saved link says why.'
                     : 'The course is back in the catalogue.', 'var(--success-600)');
@@ -3727,6 +3769,12 @@
                 const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status });
                 const stored = out && out.report ? String(out.report.status) : status;
                 say(`The server recorded report ${repId} as ${reportStatusLabel(stored)} (${stored}).`, 'var(--success-600)');
+                /* A decision the reporter cannot see is the console tidying up, not a loop. Every
+                   outcome leaves one line in the report's conversation. */
+                const line = stored === 'dismissed'
+                    ? 'We looked at the report you sent. Nothing was changed on the record.'
+                    : (stored === 'actioned' ? 'We looked at the report you sent and closed it. Thank you for flagging it.' : 'Your report is open again for another look.');
+                postReportReply(repId, line);
             } catch (err) {
                 say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), 'var(--danger-600)');
             }

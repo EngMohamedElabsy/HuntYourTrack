@@ -501,6 +501,8 @@ package "Messaging and trust" {
       created_at : datetime
       updated_at : datetime
       pair_key : varchar(64)
+      report_id : bigint
+      course_external : varchar(191)
   }
   entity "messages" as messages {
     * id : bigint

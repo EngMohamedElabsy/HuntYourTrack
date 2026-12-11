@@ -1455,7 +1455,55 @@ router.post('/reports', requireAuth, (req, res, next) => {
     status: 'open',
     createdAt: new Date().toISOString(),
   };
-  loadState().reports.push(report);
+  const state = loadState();
+  state.reports.push(report);
+  /* The report opens its own thread here, in the same call. Support promises "your reported
+     course issues", so the report is in that list the moment it is filed, with its status, and
+     the admin's reply lands in a conversation that already exists rather than one created by
+     the first reply. The student's own words are the first message in it. */
+  const reportCourse = store().courseById.get(String(report.targetId)) || null;
+  const reporterRow = state.users.find((u) => String(u.id) === String(req.user.id)) || {};
+  const reportThread = {
+    id: nextId(),
+    subject: 'Report: ' + ((reportCourse && reportCourse.title) || report.targetId || 'a catalogue record'),
+    category: 'student_admin',
+    status: 'open',
+    userId: req.user.id,
+    userName: reporterRow.full_name || req.user.full_name,
+    userEmail: reporterRow.email || req.user.email,
+    reportId: String(report.id),
+    courseExternal: String(report.targetId),
+    pairKey: threadPairKey({ reportId: report.id }),
+    createdAt: report.createdAt,
+  };
+  /* The admins hear about the report the way they hear about everything else: a notification row
+     their own bell reads. Nobody is told about their own action, so the student gets nothing here. */
+  const reportTitle = (reportCourse && reportCourse.title) || report.targetId;
+  for (const admin of state.users.filter((u) => u.role === 'admin' && !u.deleted)) {
+    state.notifications.unshift({
+      id: nextId(),
+      userId: admin.id,
+      kind: 'report_filed',
+      title: 'New report: ' + String(reportTitle).slice(0, 90),
+      body: (reporterRow.full_name || req.user.full_name || 'A student') + ' reported ' + report.reason
+        + (report.details ? ': ' + String(report.details).slice(0, 160) : ''),
+      link: 'admin.html#reports',
+      readAt: null,
+      createdAt: report.createdAt,
+      createdBy: req.user.id,
+    });
+  }
+  state.threads.push(reportThread);
+  state.messages.push({
+    id: nextId(),
+    threadId: reportThread.id,
+    senderId: req.user.id,
+    senderRole: 'student',
+    senderName: reportThread.userName,
+    body: report.reason + (report.details ? ': ' + report.details : ''),
+    createdAt: report.createdAt,
+    readAt: null,
+  });
   saveState();
   res.status(201).json({
     success: true,
@@ -1489,6 +1537,24 @@ function threadMessageRow(m) {
   };
 }
 
+/* What makes two conversations the same conversation, decided in one place. message_threads
+   .pair_key carries a unique index (033_thread_pair.sql, 034_platform_thread_key.sql), so this
+   function is the definition the database enforces:
+     report:<report_id>  one report is one conversation, open from the moment it is filed;
+     <low>:<high>        one conversation per pair of accounts, whichever of them starts it;
+     platform:<user_id>  a conversation with the platform itself, when there is no second account.
+   Callers ask this function instead of building a key of their own, so a new kind of thread is a
+   new case here and not a fourth branch beside the other three. */
+function threadPairKey({ userId, participantId, reportId } = {}) {
+  if (reportId !== undefined && reportId !== null && String(reportId) !== '') return 'report:' + String(reportId);
+  if (participantId !== undefined && participantId !== null && String(participantId) !== '') {
+    const low = Math.min(Number(userId), Number(participantId));
+    const high = Math.max(Number(userId), Number(participantId));
+    return low + ':' + high;
+  }
+  return userId === undefined || userId === null ? null : 'platform:' + userId;
+}
+
 function threadRow(t) {
   const messages = threadMessages(t.id);
   const last = messages.length ? messages[messages.length - 1].createdAt : t.createdAt;
@@ -1497,7 +1563,11 @@ function threadRow(t) {
     subject: t.subject,
     category: t.category || 'support',
     routed_to: 'admin',
-    status: t.status || 'open',
+    /* A report thread answers with the report's own status: the admin decides the report, and the
+       student reads that decision on the thread, so the two cannot drift apart. */
+    status: t.reportId
+      ? (((loadState().reports || []).find((r) => String(r.id) === String(t.reportId)) || {}).status || t.status || 'open')
+      : (t.status || 'open'),
     participant_a: t.userId,
     participant_b: t.participantId || null,
     participant_a_name: t.userName || null,
@@ -1507,6 +1577,8 @@ function threadRow(t) {
     message_count: messages.length,
     last_message_at: last,
     created_at: t.createdAt,
+    report_id: t.reportId || null,
+    course_external: t.courseExternal || null,
   };
 }
 
@@ -1559,9 +1631,11 @@ router.post('/threads', requireAuth, (req, res, next) => {
   /* No participant means the other side is the platform, whatever the category says: the student's
      support form sends 'student_admin', not 'support', so keying on the category name would have
      missed the one surface a person presses Send on twice. */
-  const pairKey = participant
-    ? [Math.min(Number(req.user.id), Number(participant.id)), Math.max(Number(req.user.id), Number(participant.id))].join(':')
-    : `platform:${req.user.id}`;
+  const pairKey = threadPairKey({
+    userId: req.user.id,
+    participantId: participant ? participant.id : null,
+    reportId: body.reportId,
+  });
   if (pairKey) {
     const existing = state.threads.find((t) => t.pairKey === pairKey);
     if (existing) {
@@ -1588,6 +1662,10 @@ router.post('/threads', requireAuth, (req, res, next) => {
     participantName: participant ? participant.full_name : null,
     participantEmail: participant ? participant.email : null,
     pairKey: pairKey || null,
+    /* A thread opened about a report carries the report and the record it is about, so the
+       Support Chat can say what the conversation is and the queue can find it again. */
+    reportId: body.reportId ? String(body.reportId) : null,
+    courseExternal: body.courseExternal ? String(body.courseExternal) : null,
     createdAt: new Date().toISOString(),
   };
   state.threads.push(thread);
@@ -1622,6 +1700,83 @@ router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
   if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
   const rows = threadMessages(req.params.id).map(threadMessageRow);
   res.json({ success: true, count: rows.length, messages: rows });
+});
+
+/* A report gets a thread in the store the Support Chat already reads, and the administrator's
+   reply goes into it. One conversation per report: the thread is found by report_id and created
+   the first time somebody answers, so a decision with words and a decision without them land in
+   the same place instead of two. */
+router.post('/reports/:id/reply', adminOnly, adminScope('moderate_reports'), (req, res, next) => {
+  const body = req.body || {};
+  const text = String(body.message === undefined || body.message === null ? '' : body.message).trim().slice(0, 8000);
+  if (!text) return next(new ApiError(400, 'A reply needs a message.'));
+  const state = loadState();
+  const report = state.reports.find((r) => String(r.id) === String(req.params.id));
+  if (!report) return next(new ApiError(404, 'Report not found.'));
+  /* The lite row names the reporter as userId; the full-mode row names it reporter_id. */
+  const reporterId = report.reporterId !== undefined && report.reporterId !== null ? report.reporterId : report.userId;
+  const reporter = state.users.find((u) => String(u.id) === String(reporterId)) || null;
+  if (!reporter) return next(new ApiError(409, 'The account that filed this report is no longer here, so there is nobody to reply to.'));
+  const reportId = String(report.id);
+  const courseExternal = String(report.entityId || '');
+  let thread = state.threads.find((t) => String(t.reportId || '') === reportId);
+  let created = false;
+  if (!thread) {
+    thread = {
+      id: nextId(),
+      subject: 'Report: ' + (body.subject || report.entityTitle
+        || ((store().courseById.get(courseExternal) || {}).title)
+        || courseExternal || 'a catalogue record'),
+      category: 'student_admin',
+      status: 'open',
+      userId: reporter.id,
+      userName: reporter.full_name,
+      userEmail: reporter.email,
+      participantId: req.user.id,
+      participantName: req.user.full_name,
+      participantEmail: req.user.email,
+      reportId,
+      courseExternal,
+      pairKey: threadPairKey({ reportId }),
+      createdAt: new Date().toISOString(),
+    };
+    state.threads.push(thread);
+    created = true;
+  }
+  /* The thread now opens with the report, so the first admin reply joins the conversation
+     instead of naming the admin as the person on the other side of it. */
+  if (!thread.participantId) {
+    thread.participantId = req.user.id;
+    thread.participantName = req.user.full_name;
+    thread.participantEmail = req.user.email;
+  }
+  const message = {
+    id: nextId(),
+    threadId: thread.id,
+    senderId: req.user.id,
+    senderRole: req.user.role,
+    senderName: req.user.full_name,
+    body: text,
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  };
+  state.messages.push(message);
+  thread.lastMessageAt = message.createdAt;
+  /* The student's bell stops saying they are caught up: the reply is one row, pointing at the
+     Support panel that now holds it. Reading the bell clears it, like every other row. */
+  state.notifications.unshift({
+    id: nextId(),
+    userId: reporter.id,
+    kind: 'report_reply',
+    title: 'Reply on your report',
+    body: String(text).slice(0, 180),
+    link: 'student.html#support',
+    readAt: null,
+    createdAt: message.createdAt,
+    createdBy: req.user.id,
+  });
+  saveState();
+  res.status(created ? 201 : 200).json({ success: true, thread: threadRow(thread), message: threadMessageRow(message), created });
 });
 
 router.post('/messages', requireAuth, (req, res, next) => {
@@ -2034,6 +2189,25 @@ router.patch('/reports/:id', adminOnly, adminScope('moderate_reports'), (req, re
   report.status = status;
   report.decidedAt = new Date().toISOString();
   report.decidedBy = req.user.uuid || req.user.id;
+  /* A decision is news the student has to be able to find: one row in their bell, pointing at the
+     report's thread, whether or not the admin also wrote something in it. */
+  const decided = loadState();
+  const decidedFor = report.reporterId !== undefined && report.reporterId !== null ? report.reporterId : report.userId;
+  if ((status === 'actioned' || status === 'dismissed') && decidedFor) {
+    decided.notifications.unshift({
+      id: nextId(),
+      userId: decidedFor,
+      kind: 'report_decision',
+      title: status === 'actioned' ? 'Your report was resolved' : 'Your report was dismissed',
+      body: (report.reason || 'Your report') + ' on '
+        + ((store().courseById.get(String(report.targetId)) || {}).title || report.targetId || 'a catalogue record')
+        + (status === 'actioned' ? ' - an admin has acted on it.' : ' - an admin looked at it and closed it.'),
+      link: 'student.html#support',
+      readAt: null,
+      createdAt: report.decidedAt,
+      createdBy: req.user.id,
+    });
+  }
   saveState();
   res.json({ success: true, report });
 });

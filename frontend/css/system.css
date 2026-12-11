@@ -138,6 +138,11 @@ html[data-theme="light"]:root:root {
   --state-danger-soft:var(--danger-50);
   --state-info:       var(--brand-700);
   --state-info-soft:  var(--brand-50);
+  /* The inks a report's state pill is drawn in, on a tinted wash rather than a flat surface.
+     Named for the tone and the job, not the hue: these are contrast choices measured against the
+     wash they sit on, so a new palette has to carry them rather than derive them from the accent. */
+  --tone-open-ink:      #0369a1;
+  --tone-resolved-ink:  #047857;
 
   --ring:             rgba(2, 132, 199, 0.35);
   --scrim:            rgba(15, 23, 42, 0.42);
@@ -234,6 +239,9 @@ html[data-theme="dark"]:root:root {
   --state-danger-soft:rgba(239, 68, 68, 0.14);
   --state-info:       var(--brand-400);
   --state-info-soft:  rgba(56, 189, 248, 0.14);
+  /* The same two inks on the dark surface, chosen for it rather than inherited from the light one. */
+  --tone-open-ink:      #38bdf8;
+  --tone-resolved-ink:  #34d399;
 
   --ring:             rgba(56, 189, 248, 0.40);
   --scrim:            rgba(2, 6, 23, 0.60);

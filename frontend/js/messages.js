@@ -246,6 +246,17 @@
     };
   }
 
+  /* A report thread says where the report stands, in the list the student reads: OPEN until an
+     admin acts, then RESOLVED or DISMISSED. Ordinary conversations carry no such mark. */
+  function reportStatusMark(t) {
+    if (!t.reportId) return '';
+    var s = String(t.status || 'open').toLowerCase();
+    var label = (s === 'actioned' || s === 'resolved') ? 'RESOLVED' : (s === 'dismissed' ? 'DISMISSED' : 'OPEN');
+    /* The pill's shape and its three tones live in style.css beside the rest of .hyt-msg-*, so a
+       page holds no colours of its own. */
+    return ' <span class="hyt-msg-status is-' + label.toLowerCase() + '">' + label + '</span>';
+  }
+
   /* A thread row plus its messages as the renderer expects it. readByAdmin is "no incoming
      message is waiting for the admin", which is what the local store means by it too. */
   function toThread(row, messages) {
@@ -264,6 +275,10 @@
       updatedAt: row.last_message_at || row.created_at,
       /* what the list row says about the transcript, so a poll can tell whether it has to
          read the messages again: a quiet tick is one request, not one per thread */
+      /* A report thread carries the report it was opened for, and the status the admin has
+         given it, so the student's own list says where their report stands. */
+      reportId: row.report_id || null,
+      status: row.status || 'open',
       messageCount: row.message_count,
       lastMessageAt: row.last_message_at || row.created_at,
       readByAdmin: !waitingForAdmin,
@@ -394,7 +409,7 @@
         <article class="hyt-msg-thread${unread ? ' is-unread' : ''}" data-thread="${t.id}">
           <header class="hyt-msg-thread-head">
             <div>
-              <strong>${esc(t.subject)}</strong>${waiting ? `<span class="hyt-msg-unread" aria-label="${waiting} unread">${waiting}</span>` : ''}
+              <strong>${esc(t.subject)}</strong>${reportStatusMark(t)}${waiting ? `<span class="hyt-msg-unread" aria-label="${waiting} unread">${waiting}</span>` : ''}
               <div class="hyt-msg-thread-meta">
                 ${viewer === 'admin' ? `<span class="hyt-appr-pill is-once">${ROLES[t.role] || 'Student'}</span> ${esc(t.name || 'Account')}${t.email ? ' · ' + esc(t.email) : ''}${t.org && t.org !== t.name ? ' · ' + esc(t.org) : ''}` : 'With the HuntYourTrack team'}
                 ${t.courseTitle ? ' · ' + esc(t.courseTitle) : ''}
