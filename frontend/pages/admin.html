@@ -3074,8 +3074,10 @@
                 chartHost.setAttribute('aria-busy', 'true');
                 chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the catalog, the registry and the posting board…</p>';
             }
-            const countsP = fetch('../data/counts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-            const jobsP = fetch('../data/jobs-live.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            /* Through the page's data cache: the same counts.json is read by the shell and by the
+               cards, and two plain fetches of one file are two requests for one answer. */
+            const countsP = HYT_FETCH_JSON('../data/counts.json').catch(() => null);
+            const jobsP = HYT_FETCH_JSON('../data/jobs-live.json').catch(() => null);
             Promise.all([loadAdminData(), countsP, jobsP]).then(([d, counts, jobsFile]) => {
                 const jobs = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
                 const byDay = {};
@@ -3470,7 +3472,9 @@
                 });
                 el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
             });
-        fetch('../data/manual-postings.json', { cache: 'no-cache' })
+        /* The postings module reads this file too; one request serves both, and the cache keeps
+           the no-cache read this panel wants on each page load. */
+        HYT_FETCH_RESP('../data/manual-postings.json', { cache: 'no-cache' })
             .then(function (r) { return r.ok ? r.json() : { rows: [] }; })
             .catch(function () { return { rows: [] }; })
             .then(function (doc) {
