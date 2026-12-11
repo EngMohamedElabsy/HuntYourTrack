@@ -130,6 +130,52 @@ function loadJSON(url) {
       ' · showing ' + shown.toLocaleString() + ' of ' + filtered.length.toLocaleString();
   }
 
+  /* A facet count answers "what would choosing this give me", so each one counts the rows the
+     other filters leave. Counting once over the registry left "Afghanistan (21)" above three rows
+     as soon as "Has courses" was set: a true number about a set the reader was no longer looking
+     at. Each facet skips its own filter, so choosing one country does not zero the other 199. */
+  function facetCounts(skip) {
+    var q = (els.q.value || '').trim().toLowerCase();
+    var t = els.type.value, r = els.region.value, c = els.country.value, has = els.has.value;
+    var m = {};
+    for (var i = 0; i < ALL.length; i++) {
+      var p = ALL[i];
+      if (q && (p.name || '').toLowerCase().indexOf(q) < 0) continue;
+      if (t && skip !== 'type' && p.type !== t) continue;
+      if (r && skip !== 'region' && p.region !== r) continue;
+      if (c && skip !== 'country' && p.country !== c) continue;
+      // the record's own fields decide this filter, as in apply() below
+      var hasCourses = p.has_courses === true || (Number(p.course_count) || 0) > 0;
+      if (has === 'yes' && !hasCourses) continue;
+      if (has === 'no' && hasCourses) continue;
+      var v = p[skip];
+      if (v) m[v] = (m[v] || 0) + 1;
+    }
+    return m;
+  }
+
+  function paintFacet(sel, counts, nameOf, unitOf) {
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (!o.value) return;
+      var n = counts[o.value] || 0;
+      o.textContent = nameOf(o.value) + ' (' + n.toLocaleString() + ')';
+      /* the number beside a filter option counts providers; the title says so, and says of what */
+      o.title = n.toLocaleString() + (n === 1 ? ' provider' : ' providers') + ' ' + unitOf(o.value);
+    });
+  }
+
+  function paintFacets() {
+    paintFacet(els.country, facetCounts('country'), function (v) { return v; }, function (v) { return 'in ' + v; });
+    paintFacet(els.region, facetCounts('region'), function (v) { return regionLabel(v) || v; }, function (v) { return 'in ' + (regionLabel(v) || v); });
+    paintFacet(els.type, facetCounts('type'), typeLabel, function (v) { return 'of type ' + typeLabel(v); });
+    /* the closed menus print the selected option's words, so a count they are showing has to move
+       with the count in the list they open */
+    ['country', 'region', 'type'].forEach(function (k) {
+      var el = els[k];
+      if (el && el.__hytMenu && typeof el.__hytMenu.sync === 'function') el.__hytMenu.sync();
+    });
+  }
+
   function apply() {
     var q = (els.q.value || '').trim().toLowerCase();
     var t = els.type.value, r = els.region.value, c = els.country.value, has = els.has.value;
@@ -145,6 +191,7 @@ function loadJSON(url) {
       if (has === 'no' && hasCourses) return false;
       return true;
     });
+    paintFacets();
     paint(true);
   }
 
@@ -226,16 +273,7 @@ function loadJSON(url) {
       Array.prototype.forEach.call(els.type.options, function (o) { if (o.value) o.textContent = typeLabel(o.value) + ' (' + counts[o.value].toLocaleString() + ')'; });
       fill(els.region, uniq('region'));
       fill(els.country, uniq('country'));
-      var countryCounts = ALL.reduce(function (m, p) { if (p.country) m[p.country] = (m[p.country] || 0) + 1; return m; }, {});
-      Array.prototype.forEach.call(els.country.options, function (o) {
-        if (o.value && countryCounts[o.value]) o.textContent = o.value + ' (' + countryCounts[o.value].toLocaleString() + ')';
-      });
-      var regionCounts = ALL.reduce(function (m, p) { if (p.region) m[p.region] = (m[p.region] || 0) + 1; return m; }, {});
-      Array.prototype.forEach.call(els.region.options, function (o) {
-        // regionLabel() prints nothing for "Other / not recorded"; the option keeps the stored
-        // words rather than becoming a bare count in brackets.
-        if (o.value && regionCounts[o.value]) o.textContent = (regionLabel(o.value) || o.value) + ' (' + regionCounts[o.value].toLocaleString() + ')';
-      });
+      paintFacets();
       // every number here is counted from the rows this page lists, so the sentence and the
       // list cannot quote different totals: counts.json counts the registry, and the providers
       // an administrator added by hand are on the page but not in that file (it read 5,277 in
