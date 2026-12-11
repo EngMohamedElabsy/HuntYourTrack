@@ -369,7 +369,10 @@
     max-width: 100%;
     flex: 1 1 100%;
   }
-  .hyt-ws-avatar-chip span:last-child {
+  /* The name goes at 768 and below; the demo mark stays. The rule used to hide the chip's last
+     span, which was the name until the mark became the last one - hiding by id keeps the two
+     decisions separate, so a marker cannot bring the name back onto the phone bar. */
+  .hyt-ws-avatar-chip #hyt-ws-user-name {
     display: none;
   }
   .hyt-side-dock {
