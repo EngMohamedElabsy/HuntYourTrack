@@ -741,3 +741,48 @@ html[data-transparency="solid"] {
   --btn-gap: var(--space-2);
   --btn-border: var(--border-w);
 }
+
+/* ── 10. Chart palette and role accents ───────────────────────────────────
+   A chart needs more than one hue: two series in one colour is one series with a
+   legend. The five series colours are the palette's own steps, so retuning a ramp
+   moves every chart with it and no chart file holds a colour of its own.
+
+   The accent is the one hue a role's surface leads with. Admin is the product's
+   sky, because the console is the product's own room; student is the emerald the
+   product already uses for progress; employer is the amber it already uses for
+   hiring state. Same product, three rooms. The soft step is the same hue at a
+   surface weight, for washes behind a numeral. */
+:root:root {
+  --chart-1: var(--brand-600);
+  --chart-2: var(--success-600);
+  --chart-3: var(--warn-600);
+  --chart-4: var(--danger-500);
+  --chart-5: var(--neutral-500);
+  --chart-soft-1: var(--brand-100);
+  --chart-soft-2: var(--success-100);
+  --chart-soft-3: var(--warn-100);
+  --chart-soft-4: var(--danger-100);
+  --chart-soft-5: var(--neutral-200);
+  --role-accent: var(--chart-1);
+  --role-accent-soft: var(--chart-soft-1);
+}
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root,
+html[data-theme="reef"]:root:root,
+html[data-theme="nebula"]:root:root {
+  --chart-1: var(--brand-400);
+  --chart-2: var(--success-500);
+  --chart-3: var(--warn-500);
+  --chart-4: var(--danger-300);
+  --chart-5: var(--neutral-400);
+  --chart-soft-1: color-mix(in srgb, var(--brand-500) 26%, transparent);
+  --chart-soft-2: color-mix(in srgb, var(--success-500) 24%, transparent);
+  --chart-soft-3: color-mix(in srgb, var(--warn-500) 24%, transparent);
+  --chart-soft-4: color-mix(in srgb, var(--danger-500) 24%, transparent);
+  --chart-soft-5: color-mix(in srgb, var(--neutral-400) 22%, transparent);
+}
+/* one hue per room, declared after the theme blocks so the accent follows the theme
+   without either rule having to know about the other */
+html[data-role="admin"]:root:root { --role-accent: var(--chart-1); --role-accent-soft: var(--chart-soft-1); }
+html[data-role="student"]:root:root { --role-accent: var(--chart-2); --role-accent-soft: var(--chart-soft-2); }
+html[data-role="employer"]:root:root { --role-accent: var(--chart-3); --role-accent-soft: var(--chart-soft-3); }
