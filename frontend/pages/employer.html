@@ -330,6 +330,7 @@
         </div>
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
       </div>
+      <div id="emp-strip-postings"></div>
       <div class="hyt-panel-card">
         <div class="hyt-list-toolbar">
           <input type="search" id="emp-postings-search" placeholder="Search postings by title, faculty or location" aria-label="Search postings" />
@@ -426,6 +427,7 @@
           <option value="Rejected">Rejected</option>
         </select>
       </div>
+      <div id="emp-strip-applicants"></div>
       <div class="hyt-panel-card">
         <p class="hyt-swipe-hint">Swipe the table sideways for Shortlist, Accept, Reject and Message.</p>
         <div class="hyt-table-wrap">
@@ -466,6 +468,7 @@
           <p class="text-muted">What admin decided on each posting, who decided it and when.</p>
         </div>
       </div>
+      <div id="emp-strip-approvals"></div>
       <div class="hyt-panel-card">
         <div id="emp-approval-history"></div>
       </div>
@@ -753,6 +756,7 @@
         const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
         const activeCount = list.filter((p) => p.status === 'Active').length;
         document.getElementById('emp-kpi-active').textContent = String(activeCount);
+        renderEmployerStrips();
         /* The strip's fourth cell: what is waiting on the platform, not on the employer. Same
            postings list, so it cannot disagree with the Manage Postings section. */
         const awaitingEl = document.getElementById('emp-kpi-awaiting');
@@ -966,6 +970,39 @@
         renderApprovalHistory();
       }
 
+      /* A strip of figures at the top of a panel, read from the rows that panel already holds -
+         this employer's postings, the applications the applicant read returned, the decisions the
+         approval history drew. No request is made for a strip, so a strip cannot disagree with the
+         list under it. A strip with nothing live in it is not drawn at all. */
+      function renderEmployerStrips() {
+        const C = window.HYT_CHARTS;
+        if (!C || typeof C.strip !== 'function') return;
+        const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
+
+        const postings = readPostings();
+        const byStatus = (st) => postings.filter((p) => p.status === st).length;
+        fill('emp-strip-postings', [
+          { value: byStatus('Active'), label: 'live postings', basis: 'of ' + postings.length + ' you published', goto: 'emp-manage-postings-list', empty: 'None live' },
+          { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-manage-postings-list', empty: 'None waiting' },
+          { value: byStatus('Closed'), label: 'closed', basis: 'no longer on the board', goto: 'emp-manage-postings-list', empty: 'None closed' }
+        ]);
+
+        const rows = applicantState.rows || [];
+        const waiting = rows.filter((r) => String(r.status || '') === 'Pending').length;
+        const decided = rows.filter((r) => ['Shortlisted', 'Accepted', 'Rejected'].indexOf(String(r.status || '')) !== -1).length;
+        fill('emp-strip-applicants', [
+          { value: rows.length, label: 'applications', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
+          { value: waiting, label: 'waiting on you', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
+          { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' }
+        ]);
+
+        const hist = document.getElementById('emp-approval-history');
+        const decisions = hist ? hist.querySelectorAll('.hyt-milestone-item, li, tr').length : 0;
+        fill('emp-strip-approvals', [
+          { value: decisions, label: 'decisions recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
+        ]);
+      }
+
       /* One place decides what this page says about a queue it cannot count, so the KPI card, the
          Pending Applicant Reviews panel and the activity feed cannot tell three stories. The card
          prints the state in a word ("Preview", "Sign in"); these sentences are the explanation and
@@ -1014,6 +1051,7 @@
         }
         applicantState.loaded = true;
         renderApplicants();
+        renderEmployerStrips();
       }
 
       function renderEmployerExecutiveOverview() {
@@ -1261,6 +1299,8 @@
           onSelect: (sec) => {
             if (sec === 'messages') renderEmployerMessages();
             if (sec === 'approvals') renderApprovalHistory();
+            if (sec === 'applicants') renderApplicants();
+            renderEmployerStrips();
           }
         });
 
