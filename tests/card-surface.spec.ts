@@ -1,0 +1,252 @@
+import { test, expect, Page, Locator } from '@playwright/test';
+
+/* The owner's report, 11 December: "clicking a course to enter it does not enter the website".
+   Measured on v=1012d466 at 1440 and 375: the picture opened the course (an anchor covers the
+   plate) and the title opened the course (its own anchor), but the body of the card - the
+   description, the tags, the skills, the space between two lines - did nothing at all. A card is
+   one surface to the person aiming at it, so the rule is: a click anywhere on the card that is
+   not one of the card's own controls opens that card's record, and the card's own controls keep
+   their own clicks.
+
+   Every click below is a real pointer click at the middle of a measured box (page.mouse.click),
+   not a click on a selector, because the defect was one of hit-testing: the element was there and
+   the press did not reach anything that went anywhere. The card is measured with the pointer
+   already on it, so the 3px hover lift does not move the target between measuring and clicking. */
+
+type ListPage = {
+  name: string;
+  path: string;
+  card: string;
+  title: string;
+  // the parts of the card a reader aims at, most specific first: the body's own writing
+  body: string[];
+  // the picture: a photographed cover, a designed cover, or the job card's mark
+  media: string[];
+  kind: string;
+  // the card's own control that saves the record, and the one that follows the provider
+  save?: string;
+  follow?: string;
+};
+
+const LISTS: ListPage[] = [
+  {
+    name: 'courses',
+    path: '/pages/courses.html',
+    card: '.hyt-unified-card',
+    title: '.hyt-3d-front .hyt-card-title a',
+    body: ['.hyt-3d-front .hyt-card-desc', '.hyt-3d-front .hyt-card-tags'],
+    media: ['.hyt-3d-front .hyt-card-media'],
+    kind: 'course',
+    save: '.hyt-3d-front .hyt-fav-toggle',
+    follow: '.hyt-3d-front .hyt-follow-btn',
+  },
+  {
+    name: 'internships',
+    path: '/pages/internships.html',
+    card: '.hyt-unified-card',
+    title: '.hyt-3d-front .hyt-card-title a',
+    body: ['.hyt-3d-front .hyt-card-desc', '.hyt-3d-front .hyt-card-tags'],
+    media: ['.hyt-3d-front .hyt-card-media'],
+    kind: 'internship',
+    save: '.hyt-3d-front .hyt-fav-toggle',
+    follow: '.hyt-3d-front .hyt-follow-btn',
+  },
+  {
+    name: 'jobs',
+    path: '/pages/jobs.html',
+    card: '.hyt-job-card',
+    title: '.hyt-job-face--front .hyt-job-title a',
+    body: ['.hyt-job-face--front .hyt-job-sum', '.hyt-job-face--front .hyt-job-facts'],
+    media: ['.hyt-job-face--front .hyt-job-cover', '.hyt-job-face--front .hyt-job-mark'],
+    kind: 'job',
+    save: '.hyt-job-face--front .hyt-job-save',
+  },
+];
+
+/* The first card on the page, once it is drawn and has stopped moving. Every list paints its
+   cards from the shipped data and repaints the grid when the rest of the catalogue lands, so a
+   card that was attached a moment ago can be a detached node now: the id and the count are read
+   until two reads agree before anything is measured or clicked. */
+async function firstCard(page: Page, list: ListPage): Promise<Locator> {
+  await page.goto(list.path);
+  const cards = page.locator(list.card);
+  await expect(cards.first()).toBeAttached({ timeout: 20000 });
+  let last = '';
+  for (let read = 0; read < 40; read++) {
+    const id = (await cards.first().getAttribute('data-id').catch(() => null))
+      ?? (await cards.first().getAttribute('data-jid').catch(() => null)) ?? '';
+    const count = await cards.count();
+    if (id && `${id}:${count}` === last) break;
+    last = `${id}:${count}`;
+    await page.waitForTimeout(250);
+  }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await cards.first().scrollIntoViewIfNeeded();
+      break;
+    } catch {
+      await page.waitForTimeout(400);
+    }
+  }
+  return cards.first();
+}
+
+/* The record the card stands for, read off the card itself rather than from a fixture. */
+async function cardRecord(page: Page, card: Locator, list: ListPage) {
+  const id = await card.getAttribute('data-id') || await card.getAttribute('data-jid') || '';
+  const href = await card.locator(list.title).first().getAttribute('href') || '';
+  expect(id, 'the card names its record').not.toBe('');
+  expect(href, 'the card carries its record address').toContain('details.html');
+  return { id, href };
+}
+
+/* A real pointer click in the middle of the box, after the pointer is already on the card. */
+async function clickCentre(page: Page, target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  await target.hover();
+  const box = await target.boundingBox();
+  expect(box, 'the target has a box to aim at').not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+}
+
+async function onDetails(page: Page, kind: string, id: string) {
+  await expect
+    .poll(
+      () => {
+        const url = new URL(page.url());
+        return url.pathname.endsWith('/details.html')
+          && url.searchParams.get('type') === kind
+          && url.searchParams.get('id') === id;
+      },
+      { timeout: 5000, message: `the ${kind} ${id} details page should be open` }
+    )
+    .toBe(true);
+}
+
+async function stillOnList(page: Page, list: ListPage) {
+  await page.waitForTimeout(600);
+  const url = new URL(page.url());
+  expect(url.pathname.endsWith(list.path), `${list.name}: the page did not move`).toBe(true);
+  expect(url.searchParams.get('type'), `${list.name}: no details page opened`).toBeNull();
+}
+
+test('a click on the card title, the card body or the card picture opens that card', async ({ page }) => {
+  for (const list of LISTS) {
+    // the title: the card's own link, which already worked and has to keep working
+    let card = await firstCard(page, list);
+    let { id } = await cardRecord(page, card, list);
+    await clickCentre(page, card.locator(list.title).first());
+    await onDetails(page, list.kind, id);
+
+    // the body: the description or the tags, which is where a reader who is reading lands
+    card = await firstCard(page, list);
+    await clickCentre(page, await firstVisible(card, list.body));
+    await onDetails(page, list.kind, id);
+
+    // the picture: a photographed cover and a designed one behave the same
+    card = await firstCard(page, list);
+    await clickCentre(page, await firstVisible(card, list.media));
+    await onDetails(page, list.kind, id);
+  }
+});
+
+test('the card\'s own controls answer their own click and never open the card', async ({ page }) => {
+  for (const list of LISTS) {
+    if (list.follow) {
+      const card = await firstCard(page, list);
+      const follow = card.locator(list.follow).first();
+      const before = (await follow.innerText()).trim();
+      await clickCentre(page, follow);
+      await stillOnList(page, list);
+      // the press reached the control: it either opened the sign-in card or recorded the follow
+      await expect
+        .poll(async () => (await follow.innerText()).trim() !== before
+          || await page.locator('.hyt-auth-backdrop').count() > 0
+          || await page.locator('.hyt-auth-panel').count() > 0, { timeout: 5000 })
+        .toBe(true);
+    }
+
+    if (list.save) {
+      const card = await firstCard(page, list);
+      const save = card.locator(list.save).first();
+      const before = `${await save.getAttribute('aria-pressed')}|${await save.getAttribute('class')}`;
+      await clickCentre(page, save);
+      await stillOnList(page, list);
+      await expect
+        .poll(async () => `${await save.getAttribute('aria-pressed')}|${await save.getAttribute('class')}`, { timeout: 5000 })
+        .not.toBe(before);
+    }
+  }
+});
+
+test('the card is one keyboard stop, named by its title, and Enter opens it', async ({ page }) => {
+  for (const list of LISTS) {
+    const card = await firstCard(page, list);
+    const { id } = await cardRecord(page, card, list);
+    const title = (await card.locator(list.title).first().innerText()).trim();
+    expect(title.length, `${list.name}: the card has a title to be named by`).toBeGreaterThan(3);
+
+    // walk the tab order until the focus is on this card's title: the card is reached by the
+    // keyboard, and the stop that stands for it is the one named after the record
+    let focused = '';
+    for (let press = 0; press < 120 && !focused; press++) {
+      await page.keyboard.press('Tab');
+      focused = await page.evaluate((sel) => {
+        const card = document.querySelector(sel);
+        const active = document.activeElement as HTMLElement | null;
+        if (!card || !active) return '';
+        const titleLink = card.querySelector('.hyt-3d-front .hyt-card-title a, .hyt-card-title a, .hyt-job-title a');
+        return active === titleLink ? (active.textContent || '').trim() : '';
+      }, list.card);
+    }
+    expect(focused, `${list.name}: Tab reaches the card, named by its title`).toBe(title);
+
+    // what a screen reader hears on that stop is the title, not an empty link
+    await expect(page.locator(':focus')).toHaveAccessibleName(title);
+
+    await page.keyboard.press('Enter');
+    await onDetails(page, list.kind, id);
+  }
+});
+
+test('dragging across the card\'s own text does not open the card', async ({ page }) => {
+  for (const list of LISTS) {
+    const card = await firstCard(page, list);
+    const body = await firstVisible(card, list.body);
+    const box = await body.boundingBox();
+    expect(box, `${list.name}: the body has a box to drag across`).not.toBeNull();
+    // a real drag: press on the first word of the body, move 200px with the button down, release
+    await page.mouse.move(box!.x + 6, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 200, box!.y + box!.height / 2, { steps: 12 });
+    await page.mouse.up();
+
+    await page.waitForTimeout(700);
+    const url = new URL(page.url());
+    expect(url.pathname.endsWith(list.path), `${list.name}: a drag is not a click on the card`).toBe(true);
+    expect(url.searchParams.get('type'), `${list.name}: no details page opened by the drag`).toBeNull();
+  }
+});
+
+test('a provider row opens its provider from a click on the row body', async ({ page }) => {
+  await page.goto('/pages/providers.html');
+  const row = page.locator('.hyt-prov-row:has(.hyt-prov-name a)').first();
+  await expect(row).toBeAttached({ timeout: 20000 });
+  const href = await row.locator('.hyt-prov-name a').first().getAttribute('href');
+  expect(href, 'the row names its provider page').toContain('provider.html?id=');
+  await clickCentre(page, row.locator('.hyt-prov-type, .hyt-prov-name').last());
+  await expect
+    .poll(() => new URL(page.url()).pathname, { timeout: 5000 })
+    .toContain('provider.html');
+  expect(page.url()).toContain(href!.split('provider.html')[1]);
+});
+
+/* The first of a card's own parts that is actually drawn: a record without a description prints
+   no paragraph, and a job without a summary prints none either. */
+async function firstVisible(card: Locator, candidates: string[]): Promise<Locator> {
+  for (const selector of candidates) {
+    const el = card.locator(selector).first();
+    if (await el.count() > 0 && await el.isVisible()) return el;
+  }
+  throw new Error('none of these is on the card: ' + candidates.join(', '));
+}
