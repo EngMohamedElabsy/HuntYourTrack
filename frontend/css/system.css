@@ -1248,3 +1248,10 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
 [data-pal-card="night-violet"] { --pal-1: #0B0614; --pal-2: #F2F0FA; --pal-3: #E07FC0; }
 [data-pal-card="oat"] { --pal-1: #F3ECE4; --pal-2: #2B211C; --pal-3: #C0502A; }
 [data-pal-card="charcoal"] { --pal-1: #0C0906; --pal-2: #FFB23F; --pal-3: #FFB23F; }
+
+/* The appearance panel is the screen a reader opens to choose a colour, so it wears the palette's
+   own glass rather than the shell's white one. .hyt-panel-card paints --gd-surface-glass, which is
+   built from --neutral-0 - a token no palette sets - so under VOLT the panel stayed a white slab
+   with the palette's pale ink on it, and the palette cards inside were the only dark thing on the
+   screen. --glass is the palette's own translucent surface, and every palette sets it. */
+#hyt-appearance.hyt-panel-card { background: var(--glass, color-mix(in srgb, var(--color-card) 88%, transparent)); }
