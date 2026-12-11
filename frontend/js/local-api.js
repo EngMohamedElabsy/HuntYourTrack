@@ -624,6 +624,10 @@
     user.onboarding_path = path;
     user.career_track = String((body && body.careerTrack) || '').trim().slice(0, 100);
     user.detected_skills_json = skills;
+    /* The wizard may fill a faculty and may never overwrite one (the owner's call, 2026-12-12):
+       the field is also set by an administrator, so re-running the wizard must not undo that. */
+    var askedFaculty = String((body && body.faculty) || '').trim().slice(0, 80);
+    if (askedFaculty && !String(user.faculty || '').trim()) user.faculty = askedFaculty;
     write(doc);
     return reply(200, { success: true, onboarding: onboardingOf(user), user: publicUser(user) });
   }
