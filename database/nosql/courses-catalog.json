@@ -130624,43 +130624,6 @@
     "feedUrl": "https://api.learn.mit.edu/api/v1/courses/5549/"
   },
   {
-    "id": "course-massachusetts-institute--344b4e",
-    "title": "Project Management",
-    "provider": "Massachusetts Institute of Technology",
-    "platform": "MIT OpenCourseWare",
-    "track": "business",
-    "faculty": "business",
-    "duration": "",
-    "level": "Undergraduate",
-    "isFree": true,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
-    "skills": [],
-    "description": "1.040 Project Management focuses on the management and implementation of construction projects, primarily infrastructure projects. A project refers to a temporary piece of work undertaken to create a unique product or service. Whereas operations are continuous and repeating, projects are finite and have an end date. Projects bring form or function to ideas or need. Some notable projects include the Manhattan Project (developing the first nuclear weapon); the Human Genome Project (mapping the human genome); and the Central Artery Project (Boston’s “Big Dig”). The field of project management deals with the planning, execution, and controlling of projects. The course is divided into three parts: Part 1: project finance Part 2: project evaluation Part 3: project organization This course will cover the basic tools, skills, and knowledge necessary to successfully manage a project through its inception, design, planning, construction, and transition phases. There will be several guest lectures discussing current projects, and a construction site visit to MIT’s Media Lab extension.",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/2ee32d068981d65519c8c094c5c11c03_1-040s09.jpg",
-    "verifiedAt": "",
-    "source_url": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
-    "topics": [
-      "Business",
-      "Civil Engineering",
-      "Construction Management",
-      "Engineering",
-      "Project Management"
-    ],
-    "courseNumber": "1.040",
-    "asTaughtIn": "Spring 2009",
-    "license": "CC BY-NC-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "feedUrl": "https://api.learn.mit.edu/api/v1/courses/3563/"
-  },
-  {
     "id": "course-massachusetts-institute--adf79e",
     "title": "Ecology II: Engineering for Sustainability",
     "provider": "Massachusetts Institute of Technology",
@@ -149045,42 +149008,6 @@
     "feedUrl": "https://api.learn.mit.edu/api/v1/courses/5516/"
   },
   {
-    "id": "course-massachusetts-institute--feb607",
-    "title": "Marketing Management",
-    "provider": "Massachusetts Institute of Technology",
-    "platform": "MIT OpenCourseWare",
-    "track": "digital-marketing",
-    "faculty": "business",
-    "duration": "",
-    "level": "Graduate",
-    "isFree": true,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://ocw.mit.edu/courses/15-810-marketing-management-fall-2004/",
-    "skills": [],
-    "description": "This course provides an introduction to the fundamental concepts of marketing, including a customer orientation, matched with attention to competition and core strengths. It is organized so that each class is either a lecture or a case discussion. This course is a half semester MBA course taught to students in their first semester at Sloan. Together with their other core courses, students have the option of taking this course or an introductory finance course. This course is a prerequisite for all of the advanced marketing courses.",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://ocw.mit.edu/courses/15-810-marketing-management-fall-2004/e47d0a49773ff8f4eeca78dc321f6620_15-810f04.jpg",
-    "verifiedAt": "",
-    "source_url": "https://ocw.mit.edu/courses/15-810-marketing-management-fall-2004/",
-    "topics": [
-      "Business",
-      "Innovation",
-      "Management",
-      "Marketing"
-    ],
-    "courseNumber": "15.810",
-    "asTaughtIn": "Fall 2004",
-    "license": "CC BY-NC-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "feedUrl": "https://api.learn.mit.edu/api/v1/courses/5057/"
-  },
-  {
     "id": "course-massachusetts-institute--9b2714",
     "title": "Marketing Management: Analytics, Frameworks, and Applications",
     "provider": "Massachusetts Institute of Technology",
@@ -154746,41 +154673,6 @@
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "feedUrl": "https://api.learn.mit.edu/api/v1/courses/5349/"
-  },
-  {
-    "id": "course-massachusetts-institute--554973",
-    "title": "Single Variable Calculus",
-    "provider": "Massachusetts Institute of Technology",
-    "platform": "MIT OpenCourseWare",
-    "track": "science",
-    "faculty": "general",
-    "duration": "",
-    "level": "Undergraduate",
-    "isFree": true,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/",
-    "skills": [],
-    "description": "This introductory calculus course covers differentiation and integration of functions of one variable, with applications.",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/18-01f06.jpg",
-    "verifiedAt": "",
-    "source_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/",
-    "topics": [
-      "Calculus",
-      "Differential Equations",
-      "Mathematics"
-    ],
-    "courseNumber": "18.01",
-    "asTaughtIn": "Fall 2006",
-    "license": "CC BY-NC-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "feedUrl": "https://api.learn.mit.edu/api/v1/courses/3656/"
   },
   {
     "id": "course-massachusetts-institute--17a053",
@@ -225578,7 +225470,10 @@
     "asTaughtIn": "Spring 2004",
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "licenseSource": "https://ocw.mit.edu/terms/"
+    "licenseSource": "https://ocw.mit.edu/terms/",
+    "track": "business",
+    "faculty": "business",
+    "language": "English"
   },
   {
     "id": "mit-learn-5317",
@@ -226586,7 +226481,8 @@
     "topics": [
       "Business",
       "Management",
-      "Marketing"
+      "Marketing",
+      "Innovation"
     ],
     "region": "United States",
     "isFree": true,
@@ -226596,7 +226492,10 @@
     "asTaughtIn": "Fall 2010",
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "licenseSource": "https://ocw.mit.edu/terms/"
+    "licenseSource": "https://ocw.mit.edu/terms/",
+    "track": "digital-marketing",
+    "faculty": "business",
+    "language": "English"
   },
   {
     "id": "mit-learn-3865",
@@ -226796,7 +226695,10 @@
     "asTaughtIn": "Fall 2005",
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "licenseSource": "https://ocw.mit.edu/terms/"
+    "licenseSource": "https://ocw.mit.edu/terms/",
+    "track": "science",
+    "faculty": "general",
+    "language": "English"
   },
   {
     "id": "mit-learn-4384",

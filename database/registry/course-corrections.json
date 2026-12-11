@@ -1,54 +1,75 @@
 {
- "generated": "2026-12-08",
- "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed.",
- "corrections": [
-  {
-   "id": "course-mslearn-ai-01",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
-   "title": "Get started with AI applications and agents on Azure",
-   "description": "Learn how to get started with AI workloads and solutions in Microsoft Foundry. Start with a basic introduction and then dive into common AI workloads like: Before starting this learning path, you should already have a basic understanding of computing concepts and Python. Achievement Code Would you…",
-   "descriptionSource": "page",
-   "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/, fetched 2026-12-08"
-  },
-  {
-   "id": "course-microsoft-learn-45db87",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/",
-   "title": "Introduction to generative AI and agents",
-   "description": "Generative AI powers applications that can create content, answer questions, and assist with tasks. In this module, you'll explore the fundamentals of generative AI, including large language models (LLMs), prompts, and AI agents. By the end of this module, you'll be able to: Before starting this…",
-   "descriptionSource": "page",
-   "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/, fetched 2026-12-08"
-  },
-  {
-   "id": "course-microsoft-learn-61c045",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
-   "title": "Introduction to Cloud Infrastructure: Describe Cloud Concepts",
-   "description": "New to the cloud? Introduction to Cloud Infrastructure is a four-part series that teaches you basic cloud concepts, provides a streamlined overview of many Azure services, and guides you with hands-on exercises to deploy your first services for free. Complete all of the learning paths in the…",
-   "descriptionSource": "page",
-   "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/, fetched 2026-12-08"
-  },
-  {
-   "id": "edx-brown-university-artful-medicine-arts-power-to-enrich-patient-care",
-   "descriptionSource": "summary",
-   "evidence": "description measured against the page at the enrollmentUrl on 2026-12-08: content-word coverage 0.33 of its content words appear there, so it is a summary and not page text"
-  },
-  {
-   "id": "edx-delft-university-of-technology-industrial-fermentation",
-   "descriptionSource": "summary",
-   "evidence": "description measured against the page at the enrollmentUrl on 2026-12-08: content-word coverage 0.18 of its content words appear there, so it is a summary and not page text"
-  }
- ],
- "removed": [
-  {
-   "id": "course-microsoft-learn-db5942",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/browse/?resource_type=course",
-   "reason": "not a course: the URL is the \"Browse all training\" listing, which cannot enrol anyone",
-   "removed": "2026-12-08"
-  },
-  {
-   "id": "course-microsoft-7a21a3",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/educator-center/?source=mec",
-   "reason": "not a course: the URL is the Educator Center hub page, which cannot enrol anyone",
-   "removed": "2026-12-08"
-  }
- ]
+  "generated": "2026-12-08",
+  "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. The one exception is a merge: a row that is the same course as another row, read twice by two collectors, is removed here with mergedInto naming the survivor, so a re-harvest that writes it again is filtered instead of shipping a second card. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed.",
+  "corrections": [
+    {
+      "id": "course-mslearn-ai-01",
+      "enrollmentUrl": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
+      "title": "Get started with AI applications and agents on Azure",
+      "description": "Learn how to get started with AI workloads and solutions in Microsoft Foundry. Start with a basic introduction and then dive into common AI workloads like: Before starting this learning path, you should already have a basic understanding of computing concepts and Python. Achievement Code Would you…",
+      "descriptionSource": "page",
+      "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/, fetched 2026-12-08"
+    },
+    {
+      "id": "course-microsoft-learn-45db87",
+      "enrollmentUrl": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/",
+      "title": "Introduction to generative AI and agents",
+      "description": "Generative AI powers applications that can create content, answer questions, and assist with tasks. In this module, you'll explore the fundamentals of generative AI, including large language models (LLMs), prompts, and AI agents. By the end of this module, you'll be able to: Before starting this…",
+      "descriptionSource": "page",
+      "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/, fetched 2026-12-08"
+    },
+    {
+      "id": "course-microsoft-learn-61c045",
+      "enrollmentUrl": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+      "title": "Introduction to Cloud Infrastructure: Describe Cloud Concepts",
+      "description": "New to the cloud? Introduction to Cloud Infrastructure is a four-part series that teaches you basic cloud concepts, provides a streamlined overview of many Azure services, and guides you with hands-on exercises to deploy your first services for free. Complete all of the learning paths in the…",
+      "descriptionSource": "page",
+      "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/, fetched 2026-12-08"
+    },
+    {
+      "id": "edx-brown-university-artful-medicine-arts-power-to-enrich-patient-care",
+      "descriptionSource": "summary",
+      "evidence": "description measured against the page at the enrollmentUrl on 2026-12-08: content-word coverage 0.33 of its content words appear there, so it is a summary and not page text"
+    },
+    {
+      "id": "edx-delft-university-of-technology-industrial-fermentation",
+      "descriptionSource": "summary",
+      "evidence": "description measured against the page at the enrollmentUrl on 2026-12-08: content-word coverage 0.18 of its content words appear there, so it is a summary and not page text"
+    }
+  ],
+  "removed": [
+    {
+      "id": "course-microsoft-learn-db5942",
+      "enrollmentUrl": "https://learn.microsoft.com/en-us/training/browse/?resource_type=course",
+      "reason": "not a course: the URL is the \"Browse all training\" listing, which cannot enrol anyone",
+      "removed": "2026-12-08"
+    },
+    {
+      "id": "course-microsoft-7a21a3",
+      "enrollmentUrl": "https://learn.microsoft.com/en-us/training/educator-center/?source=mec",
+      "reason": "not a course: the URL is the Educator Center hub page, which cannot enrol anyone",
+      "removed": "2026-12-08"
+    },
+    {
+      "id": "course-massachusetts-institute--344b4e",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
+      "reason": "merged into mit-learn-3663: the same course, 1.040 Project Management at MIT, read once by the OpenCourseWare scrape (spring 2009) and once by the MIT Learn feed (spring 2004). The row that stays takes this row's track business, faculty business and language English, which only this row carried; its own description, thumbnail and term stay its own, because they describe the page it enrols to.",
+      "removed": "2026-12-11",
+      "mergedInto": "mit-learn-3663"
+    },
+    {
+      "id": "course-massachusetts-institute--feb607",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/15-810-marketing-management-fall-2004/",
+      "reason": "merged into mit-learn-3833: the same course, 15.810 Marketing Management at MIT, read once by the scrape (fall 2004) and once by the feed (fall 2010). The survivor takes this row's track digital-marketing, faculty business, language English and the topic Innovation, which only this row carried.",
+      "removed": "2026-12-11",
+      "mergedInto": "mit-learn-3833"
+    },
+    {
+      "id": "course-massachusetts-institute--554973",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/",
+      "reason": "merged into mit-learn-5137: the same course, 18.01 Single Variable Calculus at MIT, read once by the scrape (fall 2006) and once by the feed (fall 2005). The survivor takes this row's track science, faculty general and language English, which only this row carried.",
+      "removed": "2026-12-11",
+      "mergedInto": "mit-learn-5137"
+    }
+  ]
 }
