@@ -6,6 +6,7 @@
  * the API responses are identical between the two modes.
  */
 const fs = require('fs');
+const { jobExternalId } = require('../lib/job-identity');
 const path = require('path');
 const env = require('../config/env');
 const { slugify } = require('../lib/shapes');
@@ -212,7 +213,11 @@ function build() {
   const jobById = new Map();
   const seenJob = new Set();
   for (const j of readJson('jobs-live.json').jobs || []) {
-    const externalId = String(j.apply_url || j.title || '').trim().slice(0, 140);
+    /* the same rule the full-mode seed and the browser use (frontend/js/job-identity.js, which
+       backend/lib/job-identity.js re-exports): a copy here keyed the row by the raw apply url and
+       fell back to the bare title, so a posting the browser could name was not a posting this
+       store would accept a save for */
+    const externalId = jobExternalId(j);
     if (!externalId || seenJob.has(externalId)) continue;
     seenJob.add(externalId);
     const provider = byName.get(String(j.company || '').toLowerCase()) || null;
