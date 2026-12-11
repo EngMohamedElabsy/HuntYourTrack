@@ -117,10 +117,10 @@
                      then the slot holds a dash, the same mark index.html uses for a figure it has
                      not earned. A real zero (a query that matches nothing) is still printed as 0,
                      because by then something was counted. -->
-                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">&mdash;</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">&mdash;</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">&mdash;</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers in these results (<span id="tab-count-orgs">&mdash;</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span id="tab-count-orgs">…</span>)</span></button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -131,7 +131,7 @@
 
         <p data-counts-date style="margin: -1rem 0 1rem; font-size: .82rem; color: var(--color-muted-foreground);"></p>
 
-        <section id="search-results-root" aria-live="polite"></section>
+        <section id="search-results-root" aria-live="polite"><p class="hyt-sd-empty" id="hyt-search-booting">Searching…</p></section>
     </main>
 
     <script src="../js/api-data.js"></script>
@@ -148,6 +148,35 @@
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <script>
+        /* The provider index is the one thing this page needs that is not in the catalogue bundle.
+           Start it now, before the first pass, so the wait is as short as the network allows. */
+        try { if (window.HYT_PROVIDER_SEARCH) window.HYT_PROVIDER_SEARCH.load(); } catch (e) {}
+
+        /* provider-identity.json is the one place that says "Google Cloud Platform" and
+           "Google Cloud" are the same organisation. Filtering the catalogue by the exact provider
+           string showed 162 of Google Cloud's 163 courses: one row ("Training resources") is filed
+           under the variant, and the map already merges it. Read the map, resolve through it, and
+           count the rows the catalogue actually holds. */
+        let IDENTITY_VARIANTS = null;
+        let identityLoading = null;
+        function loadIdentity() {
+            if (IDENTITY_VARIANTS) return Promise.resolve(IDENTITY_VARIANTS);
+            if (identityLoading) return identityLoading;
+            const base = window.location.pathname.includes('/pages/') ? '../data/' : 'data/';
+            identityLoading = fetch(base + 'provider-identity.json')
+                .then(r => (r.ok ? r.json() : null))
+                .then(doc => { IDENTITY_VARIANTS = (doc && doc.variants) || {}; return IDENTITY_VARIANTS; })
+                .catch(() => { IDENTITY_VARIANTS = {}; return IDENTITY_VARIANTS; });
+            return identityLoading;
+        }
+        try { loadIdentity(); } catch (e) {}
+
+        function canonicalProvider(v) {
+            const name = String(v || '').trim();
+            const hit = IDENTITY_VARIANTS && IDENTITY_VARIANTS[name];
+            return String(hit || name).toLowerCase();
+        }
+
         let currentTab = 'all';
         let currentView = (localStorage.getItem('hyt_view_mode') || 'grid');
 
@@ -171,7 +200,11 @@
             document.querySelectorAll('.hyt-unified-grid').forEach(g => g.classList.toggle('hyt-list-view', mode === 'list'));
         }
 
-        function buildOrgDirectory(courses, opps, rawQuery) {
+        function escapeHtmlText(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function buildOrgDirectory(courses, opps, rawQuery, providerMatches) {
             const q = rawQuery.replace(/^@/, '').trim().toLowerCase();
             const map = new Map();
 
@@ -202,6 +235,21 @@
             // used to be folded in from this browser; there is no account list here any
             // more, and an organization is listed because the catalog has its rows.
 
+            /* A provider whose NAME the query matches belongs here even when none of its rows
+               matched - that is the whole point of searching a company name - and it carries the
+               catalogue's own count and its page, so "0 courses" is never printed beside a provider
+               that has 163 of them. */
+            (providerMatches || []).forEach(p => {
+                const name = String(p.name || '').trim();
+                if (!name) return;
+                const n = Number(p.course_count) || 0;
+                const entry = map.get(name) || { name, courses: 0, internships: 0, region: p.region || 'Global' };
+                entry.courses = Math.max(entry.courses, n);
+                entry.slug = p.slug;
+                entry.isProvider = true;
+                map.set(name, entry);
+            });
+
             const list = Array.from(map.values());
             list.sort((a, b) => (b.courses + b.internships) - (a.courses + a.internships));
             return list;
@@ -227,13 +275,28 @@
 
             const courseRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allCourses, cleanQuery) : { items: allCourses, suggestion: null, alternatives: [] };
             const oppRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allOpps, cleanQuery) : { items: allOpps, suggestion: null, alternatives: [] };
-            const typoSuggestion = courseRes.suggestion || oppRes.suggestion;
-            const matchedCourses = (typoSuggestion && courseRes.items.length === 0)
-                ? window.HYT_SEARCH.searchAndRank(allCourses, typoSuggestion)
-                : courseRes.items;
-            const matchedOpps = (typoSuggestion && oppRes.items.length === 0)
-                ? window.HYT_SEARCH.searchAndRank(allOpps, typoSuggestion)
-                : oppRes.items;
+            /* The same rule the dropdown uses: a query that names a provider is not a typo. The
+               directory arrives after the first pass, so a provider query re-runs once it lands
+               rather than answering from half the data. */
+            const providerSearch = window.HYT_PROVIDER_SEARCH;
+            if (cleanQuery && providerSearch && !providerSearch.isLoaded()) {
+                providerSearch.load().then(() => runUnifiedSearch());
+            }
+            const matchedProviders = (cleanQuery && providerSearch && providerSearch.isLoaded())
+                ? providerSearch.search(cleanQuery)
+                : [];
+            const typoSuggestion = matchedProviders.length
+                ? null
+                : (courseRes.suggestion || oppRes.suggestion);
+            /* searchWithSuggestion substitutes the corrected list into .items, so .items cannot
+               answer "did anything match as typed?" - and that question decides whether a
+               correction is shown at all. Asked here against the uncorrected match. */
+            const matchedCourses = typoSuggestion
+                ? courseRes.items
+                : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allCourses, cleanQuery) : allCourses);
+            const matchedOpps = typoSuggestion
+                ? oppRes.items
+                : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allOpps, cleanQuery) : allOpps);
             // the 512 live postings the jobs page shows are part of the catalog a visitor is
             // searching, so they are searched here too; without them a query that only a posting
             // matches answered "No results found"
@@ -241,17 +304,36 @@
             const jobRes = cleanQuery
                 ? window.HYT_SEARCH.searchWithSuggestion(allJobs, cleanQuery)
                 : { items: allJobs, suggestion: null, alternatives: [] };
-            const matchedJobs = (typoSuggestion && jobRes.items.length === 0)
-                ? window.HYT_SEARCH.searchAndRank(allJobs, typoSuggestion)
-                : jobRes.items;
+            const matchedJobs = typoSuggestion
+                ? jobRes.items
+                : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allJobs, cleanQuery) : allJobs);
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
-            const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput);
+            const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput, matchedProviders);
+            /* A company query resolves courses through its provider, not through a row match. They
+               are counted once, here, so the Courses tab and the grid beneath it cannot disagree:
+               zero above a hundred and sixty-two cards reads as a broken page even when both
+               numbers are true. */
+            if (matchedProviders.length && matchedCourses.length === 0 && !IDENTITY_VARIANTS) {
+                loadIdentity().then(() => runUnifiedSearch());
+            }
+            const companyCourses = (matchedProviders.length && matchedCourses.length === 0 && IDENTITY_VARIANTS)
+                ? (store.getAllCourses() || []).filter(c =>
+                    canonicalProvider(c.provider) === canonicalProvider(matchedProviders[0].name))
+                : [];
 
             /* The All tab names no count. It used to print the sum of the four tabs, and the
                providers tab is derived from the course rows, so the same rows were counted twice
                and a reader took the total as "results". Each tab that shows a number names its
                own set; All is the whole list, not a fifth number. */
-            document.getElementById('tab-count-courses').textContent = matchedCourses.length.toLocaleString('en-US');
+            /* A tab count of "—" is what a broken page looks like. While the provider index is in
+               flight the counts say they are still counting, and the list says what it is waiting for. */
+            const providersPending = !!cleanQuery && !!(window.HYT_PROVIDER_SEARCH && !window.HYT_PROVIDER_SEARCH.isLoaded());
+            if (providersPending) {
+                ['courses', 'internships', 'jobs', 'orgs'].forEach(k => {
+                    document.getElementById('tab-count-' + k).textContent = '…';
+                });
+            }
+            document.getElementById('tab-count-courses').textContent = (matchedCourses.length || companyCourses.length).toLocaleString('en-US');
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
             document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
@@ -259,6 +341,22 @@
             const titleEl = document.getElementById('search-page-title');
             if (titleEl) {
                 titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Search';
+            }
+
+            /* "Providers in these results" is only true when there are results. A company name
+               that matched no rows matched five provider pages, and the heading has to say which
+               of the two happened. */
+            const orgBlockTitle = () => {
+                const rows = matchedCourses.length + matchedOpps.length;
+                const n = matchedOrgs.length.toLocaleString('en-US');
+                if (!rows && matchedProviders.length) {
+                    return 'Providers matching "' + rawInput.replace(/</g, '&lt;') + '" (' + n + ')';
+                }
+                return 'Providers in these results (' + n + ')';
+            };
+
+            if (providersPending) {
+                html += `<div class="hyt-sd-empty" id="hyt-providers-pending">Searching the provider directory…</div>`;
             }
 
             const root = document.getElementById('search-results-root');
@@ -279,10 +377,12 @@
                 if (orgSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Providers in these results (${matchedOrgs.length.toLocaleString('en-US')})</h2>
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">${orgBlockTitle()}</h2>
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
                                 ${orgSlice.map(org => `
-                                    <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
+                                    <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" ${org.slug
+                                        ? `onclick="(window.HYT_NAV && typeof window.HYT_NAV.go === 'function') ? window.HYT_NAV.go('provider.html?id=${encodeURIComponent(org.slug)}') : (location.href='provider.html?id=${encodeURIComponent(org.slug)}')" role="link" tabindex="0"`
+                                        : `onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));"`}>
                                         ${window.HYT_LOGOS ? window.HYT_LOGOS.renderLogoBox(org.name, '', 36) : ''}
                                         <div style="min-width: 0;">
                                             <div class="hyt-search-org-name" style="font-weight: 700; font-size: 0.95rem;">${org.name}</div>
@@ -291,6 +391,27 @@
                                     </div>
                                 `).join('')}
                             </div>
+                        </div>
+                    `;
+                }
+            }
+
+            /* A company name matched no course rows, so the page used to show no courses at all -
+               and a reader concludes the catalogue has none of that company's courses, which is the
+               exact doubt this whole thread exists to kill. The provider's own courses are listed
+               here, from the same catalogue, and the count in the heading is the catalogue's own. */
+            if (matchedProviders.length && matchedCourses.length === 0 && (currentTab === 'all' || currentTab === 'courses')) {
+                const top = matchedProviders[0];
+                const own = companyCourses;
+                if (own.length) {
+                    const shown = own.slice(0, currentTab === 'all' ? 8 : 48);
+                    html += `
+                        <div style="margin: 0 0 2rem;">
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Courses from ${escapeHtmlText(top.name)} (${own.length.toLocaleString('en-US')})</h2>
+                            <div class="${viewClass}">
+                                ${shown.map(c => window.HYT_CARDS ? window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }) : '').join('')}
+                            </div>
+                            ${own.length > shown.length ? `<a class="btn btn-secondary btn-sm" style="margin-top:1rem;" href="courses.html?q=${encodeURIComponent(top.name)}">See all ${own.length.toLocaleString('en-US')} courses →</a>` : ''}
                         </div>
                     `;
                 }
