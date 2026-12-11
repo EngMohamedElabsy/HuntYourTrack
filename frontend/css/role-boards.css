@@ -541,3 +541,31 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-chart-card {
         border-top: 1px solid var(--color-border);
     }
 }
+
+@media (max-width: 700px) {
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card {
+        padding: var(--space-3) var(--space-4);
+        min-height: 0;
+    }
+
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card:nth-child(odd) {
+        border-left: 0;
+    }
+
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card:nth-child(n + 3) {
+        border-top: 1px solid var(--color-border);
+    }
+
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid .hyt-kpi-value {
+        font-size: 1.4rem;
+    }
+
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card::after {
+        top: var(--space-2);
+        right: var(--space-3);
+    }
+}
