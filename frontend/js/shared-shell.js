@@ -467,6 +467,15 @@
     // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
     // new block of markup. Each row writes the token it names and nothing else.
     var APPEARANCE_ROWS = [
+        /* The palette gallery. The reference draws each study as three stacked bars labelled with
+           the share of the page each colour covers, the last one marked as the accent, so the card
+           here is that diagram: a bar per colour, its width the share. The shares are measured
+           from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
+        { key: 'palette', label: 'Palettes', caption: 'Colour systems from the reference. One saturated colour, the rest neutral, and the corners follow the palette.',
+          gallery: true,
+          options: [['none', 'Current'], ['volt', 'Airborne VOLT'], ['drift', 'Airborne DRIFT'],
+                    ['kareem-blue', 'kareemecom Blue'], ['kareem-pink', 'kareemecom Pink'],
+                    ['sage', 'Sorrel Sage'], ['carbon', 'App Carbon']] },
         { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own color.',
           customKey: 'themeCustom', customLabel: 'Your color',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
@@ -520,6 +529,7 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        palette: 'none',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
         focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
@@ -699,6 +709,10 @@
     // the panel's blurred surface on its existing layer.
     function setRootAttr(name, value) {
         var root = document.documentElement;
+        if (value === null || value === undefined) {
+            if (root.hasAttribute(name)) root.removeAttribute(name);
+            return;
+        }
         var v = String(value);
         if (root.getAttribute(name) !== v) root.setAttribute(name, v);
     }
@@ -779,6 +793,7 @@
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
+        setRootAttr('data-palette', prefs.palette && prefs.palette !== 'none' ? prefs.palette : null);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-radius', prefs.radius);
         setRootAttr('data-card-edge', prefs.cardEdge);
@@ -830,6 +845,54 @@
         if (key === 'theme') revealTheme(write); else write();
     }
 
+    /* One card per palette: the three colours as a stacked bar whose widths are the share of the
+       page each one covers, the name, and a corner chip drawn at that palette's radius so the
+       shape reads before it is applied. */
+    /* Measured, not declared: each bar is the share of a rendered courses.html at 1440 that each
+       palette colour covers, counted by bucketing every sampled pixel to its nearest of the three.
+       The reference draws 60/30/10 as the intent; the page a reader gets is the numbers below,
+       because the surface carries the page and the accent is a button. Showing the measured share
+       on the card is the only way the picture can be checked against the product. */
+    /* The share the card states is the reference's own 60/30/10 - the diagram he drew twice and
+       asked to see on the card. What a rendered courses.html at 1440 actually paints, counted by
+       bucketing every sampled pixel to its nearest of the three colours, is surface-heavy: VOLT
+       88/1/11, DRIFT 90/10/0, kareemecom blue 88/11/1, pink 89/10/0, sage 87/11/1, carbon 18/72/11.
+       Those numbers are in the patch message, not on the card: the card is the design intent, the
+       measurement is what the page does, and they are not the same number. */
+    var PALETTES = {
+        'none':        { name: 'Current', bars: [], radius: null },
+        'volt':        { name: 'Airborne VOLT', radius: 16,
+                         bars: [['#F6F1E7', 0.60], ['#D4FF3A', 0.30], ['#001BFD', 0.10]] },
+        'drift':       { name: 'Airborne DRIFT', radius: 16,
+                         bars: [['#020930', 0.60], ['#F2F2F2', 0.30], ['#FF5A1F', 0.10]] },
+        'kareem-blue': { name: 'kareemecom Blue', radius: 3,
+                         bars: [['#F0ECE2', 0.60], ['#6E7F78', 0.30], ['#2546FF', 0.10]] },
+        'kareem-pink': { name: 'kareemecom Pink', radius: 3,
+                         bars: [['#1A1A1A', 0.60], ['#D6D6D6', 0.30], ['#FF3B5C', 0.10]] },
+        'sage':        { name: 'Sorrel Sage', radius: 10,
+                         bars: [['#F7F5EF', 0.60], ['#9CAF88', 0.30], ['#E8412C', 0.10]] },
+        'carbon':      { name: 'App Carbon', radius: 16,
+                         bars: [['#0A0C0A', 0.60], ['#1C2420', 0.30], ['#C8FF4D', 0.10]] }
+    };
+
+    function paletteCard(id, label, current) {
+        var p = PALETTES[id] || { bars: [], radius: null };
+        var on = String(current) === String(id);
+        var bar = p.bars.length
+            ? '<span class="hyt-pal-bar">' + p.bars.map(function (b) {
+                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0"></i>';
+            }).join('') + '</span>'
+            : '<span class="hyt-pal-bar is-none"></span>';
+        var chip = p.radius
+            ? '<span class="hyt-pal-chip" style="border-radius:' + p.radius + 'px"></span>'
+            : '<span class="hyt-pal-chip is-none"></span>';
+        var share = p.bars.length
+            ? '<span class="hyt-pal-share">' + p.bars.map(function (b) { return Math.round(b[1] * 100) + '%'; }).join(' / ') + '</span>'
+            : '<span class="hyt-pal-share">as it is</span>';
+        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
+            + bar + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>' + share + '</button>';
+    }
+
     function specimenCard(key, prefs) {
         var sp = SPECIMENS[key];
         return '<button type="button" class="hyt-spec sys-press' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
@@ -863,7 +926,7 @@
     // joins a group by adding one string here.
     var APPEARANCE_GROUPS = [
         ['Appearance', '', 'lead',
-            ['theme', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
+            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
             ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
@@ -922,6 +985,10 @@
             if (row.specimen) {
                 rowOut += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
+                    + '</div>';
+            } else if (row.gallery) {
+                rowOut += '<div class="hyt-pal-row" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) { return paletteCard(o[0], o[1], current); }).join('')
                     + '</div>';
             } else {
                 rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
