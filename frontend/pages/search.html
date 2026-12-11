@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="../css/screens.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
+    <script src="../js/counts-date.js"></script>
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
@@ -119,6 +120,8 @@
                 <button type="button" class="hyt-view-btn sys-press" data-view="list" aria-pressed="false" onclick="setSearchViewMode('list', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
             </div>
         </div>
+
+        <p data-counts-date style="margin: -1rem 0 1rem; font-size: .82rem; color: var(--color-muted-foreground);"></p>
 
         <section id="search-results-root" aria-live="polite"></section>
     </main>
