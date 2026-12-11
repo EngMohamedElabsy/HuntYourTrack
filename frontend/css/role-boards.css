@@ -37,16 +37,31 @@ body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active {
     --hyt-role-line: color-mix(in srgb, var(--hyt-role) 38%, var(--color-border));
 }
 
-/* the section's own header carries the role's colour, so the surface is named before the
-   title is read: one rule along the top edge, and the kicker chip in the same hue */
-body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head,
-body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header {
-    border-top: 3px solid var(--hyt-role);
-}
+/* The section's own header names the role through the kicker chip. The chip is the carrier the
+   role keeps here; the top edge belongs to the palette accent.
 
+   A border-top: 3px of --hyt-role used to sit on that edge, above the 10px band dashboard-surfaces
+   paints from the palette's own ramp (--brand-700, --brand-500, --brand-900: the same sweep the
+   primary button uses, on every section head of every workspace). That made the overview head the
+   only head in the product with two colours on its edge, 13px of it, and the palette-blind 3px was
+   the outermost, the part the eye reads as the edge: #4f46e5 on the five light palettes and
+   #a5b4fc on the eight dark ones, on all thirteen, above an accent that changed with the palette.
+
+   Both claims were written down and both were deliberate. The accent's gives way only here: the
+   band is the accent's only carrier on this head and the reason the workspace accent share work
+   exists, while the role's claim is already met twice on the same head by the chip below, which is
+   what the old comment here called "the kicker chip in the same hue". The role colour keeps five
+   carriers on the page: this chip's wash and edge, the employer strip's figures, the employer
+   pill's edge and wash, the admin KPI cards' 3px left rule, and every one of the three
+   compositions, which are different layouts rather than one layout in three hues. */
 body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head .hyt-ws-kicker,
 body[data-hyt-role] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header .hyt-ws-kicker {
-    color: var(--hyt-role);
+    /* The words read in --text and the role hue stays in the wash and the edge, the same split the
+       employer pill below already uses. The role ink measured 2.02 on sage, 3.71 brown, 3.85 blue,
+       3.87 oat and 4.04 lavender against this chip - five of thirteen under the 4.5 body minimum,
+       because the light ramp is a mid indigo on a light wash. --text measures 5.00 or better on all
+       thirteen, lowest sage 5.00, highest drift 11.66. */
+    color: var(--text);
     border-color: var(--hyt-role-line);
     background: var(--hyt-role-soft);
 }
