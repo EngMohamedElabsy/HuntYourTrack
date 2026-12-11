@@ -122,7 +122,10 @@
     'renewable-energy': 'Renewable Energy',
     agritech: 'Agritech',
     'sustainable-agriculture': 'Sustainable Agriculture',
-    entrepreneurship: 'Entrepreneurship'
+    entrepreneurship: 'Entrepreneurship',
+    humanities: 'Humanities',
+    education: 'Education',
+    agriculture: 'Agriculture'
   };
 
   var FACULTY_LABEL = {
@@ -155,6 +158,20 @@
     var k = s.toLowerCase();
     if (FACULTY_LABEL[k]) return FACULTY_LABEL[k];
     return labelCase(k);
+  }
+
+  /* Is this value a discipline the catalogue keeps, or words a person typed?
+     A track or faculty is a slug from a list this file already names, so it can be checked.
+     A row an administrator added by hand carries whatever was on the page it was read from -
+     "Module One", "Cisco", "Juniors", "Artificial Intelligence" - and a card that printed one
+     of those where a track goes would read as a filter value the filters do not offer. So a
+     badge is drawn from this test, and a value that fails it is not printed as a discipline. */
+  function discipline(v) {
+    var k = raw(v).toLowerCase();
+    if (!k) return '';
+    if (TRACK_LABEL[k]) return k;
+    if (FACULTY_LABEL[k]) return k;
+    return '';
   }
 
   /* ── employment type ──────────────────────────────────────────────────────
@@ -391,6 +408,7 @@
     labelCase: labelCase,
     trackLabel: trackLabel,
     facultyLabel: facultyLabel,
+    discipline: discipline,
     jobType: jobType,
     jobTypeGroup: jobTypeGroup,
     jobTypeLabel: jobTypeLabel,
