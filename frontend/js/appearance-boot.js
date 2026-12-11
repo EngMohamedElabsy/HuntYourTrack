@@ -37,7 +37,13 @@
     root.setAttribute('data-palette', prefs.palette || DEFAULTS.palette);
     var accent = prefs.accentColor || DEFAULTS.accentColor;
     root.setAttribute('data-accent', accent);
-    if (accent === 'custom' && hex(prefs.accentCustom)) root.style.setProperty('--color-primary', prefs.accentCustom);
+    if (accent === 'custom' && hex(prefs.accentCustom)) {
+        // --brand drives the buttons, the panels and the brand ramp; --color-primary drives links.
+        // Setting only the second is what left a custom accent half applied: purple links next to
+        // a blue button on the same card. The ramp itself is derived in system.css.
+        root.style.setProperty('--brand', prefs.accentCustom);
+        root.style.setProperty('--color-primary', prefs.accentCustom);
+    }
     /* Density, before the first stylesheet applies. The panel's Density row is the only control
        and html[data-density] is the only signal; the three role pages used to apply it after the
        shell had loaded, so the page painted at one density and jumped to the other, and the

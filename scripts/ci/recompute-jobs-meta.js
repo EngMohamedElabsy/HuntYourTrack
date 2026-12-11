@@ -15,6 +15,12 @@
  *
  *   node scripts/ci/recompute-jobs-meta.js          rewrite the file in place
  *   node scripts/ci/recompute-jobs-meta.js --check  exit 1 when the block would change
+ *
+ * Both modes print how old `generated` is before they say anything else. Nothing in this tool
+ * moves that date - it belongs to the ingestion run that wrote the file - so a green check on a
+ * block generated eight days ago is a true statement about the rows and a stale statement about
+ * the market. The age line is what makes the difference visible without failing a build over a
+ * calendar.
  */
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +39,25 @@ const FILE = process.env.JOBS_FILE || path.join(__dirname, '..', '..', 'frontend
  * the board table, the totals - is still compared.
  */
 const RUN_ONLY = ['board_allocation', 'stale_check', 'row_budget', 'generated', 'notes'];
+
+// The clock, kept out of the comparison and reported instead: it says when an ingestion run last
+// wrote the file, which no row can prove and no rebuild can improve.
+const CLOCK_KEY = 'generated';
+
+function generatedAge(generated) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(generated || ''))) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${generated}T00:00:00Z`)) / 86400000);
+}
+
+function ageLine(generated) {
+    const days = generatedAge(generated);
+    if (days === null) return 'meta has no generated date';
+    if (days === 0) return `meta last generated today (${generated})`;
+    if (days === 1) return `meta last generated ${generated} (1 day ago)`;
+    if (days > 1) return `meta last generated ${generated} (${days} days ago)`;
+    return `meta generated ${generated}, which is ${-days} day(s) in the future`;
+}
 
 function boardStatsFromMeta(meta) {
     return (meta.boards || []).map((b) => {
@@ -76,6 +101,7 @@ if (require.main === module) {
     const check = process.argv.includes('--check');
     const { parsed, rebuilt, meta } = recompute(FILE);
     const changed = Object.keys(rebuilt).filter((k) => JSON.stringify(rebuilt[k]) !== JSON.stringify(meta[k]));
+    console.log(ageLine(meta[CLOCK_KEY]));
     if (check) {
         if (changed.length) {
             console.error(`meta is stale: ${changed.join(', ')}`);
@@ -89,4 +115,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { recompute, boardStatsFromMeta };
+module.exports = { recompute, boardStatsFromMeta, generatedAge, ageLine, RUN_ONLY, CLOCK_KEY };
