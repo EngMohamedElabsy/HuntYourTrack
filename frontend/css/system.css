@@ -916,27 +916,9 @@ html[data-palette="volt"]:root:root {
   --brand-950: color-mix(in srgb, #D4FF3A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
   --ring: color-mix(in srgb, #D4FF3A 35%, transparent);
 }
-html[data-palette="ember"]:root:root {
-  --surface: #020930; --surface-raised: #10173C; --surface-sunken: #020727;
-  --text: #F2F2F2; --text-muted: #86899B; --text-subtle: #5D627A;
-  --border: rgba(242, 242, 242, 0.14); --border-strong: rgba(242, 242, 242, 0.26);
-  --brand: #FF5A1F; --brand-strong: #D64C1A; --brand-soft: rgba(255, 90, 31, 0.16);
-  --color-primary: #FF5A1F; --color-background: #020930; --color-foreground: #F2F2F2;
-  --color-card: #10173C; --color-card-solid: #10173C; --color-border: rgba(242, 242, 242, 0.14);
-  --color-muted-foreground: #86899B; --color-secondary: #FF5A1F;
-  --glass: rgba(2, 9, 48, 0.82); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
-  --surface-overlay: #10173C; --scrim: rgba(2, 9, 48, 0.96);
-  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #FF5A1F 40%, #fff); --brand-300: color-mix(in srgb, #FF5A1F 55%, #fff);
-  --brand-400: color-mix(in srgb, #FF5A1F 62%, #fff); --brand-500: #FF5A1F;
-  --brand-600: color-mix(in srgb, #FF5A1F 88%, #000); --brand-700: color-mix(in srgb, #FF5A1F 78%, #000);
-  --brand-800: color-mix(in srgb, #FF5A1F 66%, #000); --brand-900: color-mix(in srgb, #FF5A1F 54%, #000);
-  --brand-950: color-mix(in srgb, #FF5A1F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #FF5A1F 35%, transparent);
-}
+/* EMBER was removed: it was byte-identical to DRIFT (same --pal-1/2/3 and the same
+   surface, ink and accent), so two cards in the picker showed one palette. DRIFT is the one
+   with a rendered reference frame behind it. */
 html[data-palette="pearl"]:root:root {
   --surface: #3B1FA8; --surface-raised: #472BA5; --surface-sunken: #361D9B;
   --text: #FFE07A; --text-muted: #BAA3A8; --text-subtle: #9980A8;
@@ -1235,7 +1217,6 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    palette that is not the active one could not use them. These carry the same three values
    on the card element itself, which keeps every hex in this file and none in the script. */
 [data-pal-card="volt"] { --pal-1: #001BFD; --pal-2: #F6F1E7; --pal-3: #D4FF3A; }
-[data-pal-card="ember"] { --pal-1: #020930; --pal-2: #F2F2F2; --pal-3: #FF5A1F; }
 [data-pal-card="pearl"] { --pal-1: #3B1FA8; --pal-2: #FFE07A; --pal-3: #CDB8FF; }
 [data-pal-card="bloom"] { --pal-1: #0E3B2C; --pal-2: #F7E9DF; --pal-3: #FF3D8A; }
 [data-pal-card="drift"] { --pal-1: #020930; --pal-2: #F2F2F2; --pal-3: #FF5A1F; }
