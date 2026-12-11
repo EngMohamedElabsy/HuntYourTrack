@@ -24,11 +24,17 @@
            rail_show_label is accepted as an alias for anything written against the newer name,
            but only when the older key is unset. Read here, in <head>, so a label never paints
            once and then disappears. */
-        /* the dock's second mode: 'rail' (the column and its menu) or 'circle' (the account
-           circle with the mode arrow beside it). Read here so the collapsed dock never paints
-           once at full width and then jumps. */
+        /* the dock's second mode: 'rail' (the column and its menu) or 'list' (the column folded
+           into the account circle, with the mode arrow beside it). Read here so the collapsed dock
+           never paints once at full width and then jumps.
+           'circle' was the name of this state before the dock had a list, and it is still in older
+           stored values; it maps to 'list' rather than to 'rail', because a reader who folded the
+           column meant it folded. The switch in workspace-dock.js and the stylesheet use these two
+           names and no others: three places reading one state with two vocabularies is how the
+           arrow came to change its label and nothing else. */
         var mode = window.localStorage.getItem('hyt_dock_mode');
-        if (mode !== 'rail' && mode !== 'circle') mode = 'rail';
+        if (mode === 'circle') mode = 'list';
+        if (mode !== 'rail' && mode !== 'list') mode = 'rail';
         document.documentElement.setAttribute('data-dock-mode', mode);
 
         var labels = window.localStorage.getItem('hyt_dock_labels');
