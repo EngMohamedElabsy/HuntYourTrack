@@ -47,6 +47,27 @@ frontend/data/counts.json, because a date typed into prose goes stale exactly li
 an assertion. `tests/date-fields.test.js` fails when counts.json's `generated` and the report's own
 date disagree, and when a page reads a date field its subject does not own.
 
+## The date on a figure
+
+A count with no date is a claim about right now that nobody can check, so every surface that prints
+one of the figures above dates it, at render time, from the file it counted. The date is
+`counts.json`'s `generated`: `frontend/js/counts-date.js` for the pages that use the shared filler
+(providers, internships, search, student, admin, and one provider's own page), the home page's own
+counts pass for the band and the snapshot note under its courses heading, and `js/galaxy.js` for the
+map strip. Nothing prints the date as a literal; a date typed into a page goes stale exactly like a
+number typed into an assertion.
+
+Two things this rule cannot do, both said on the page rather than papered over:
+
+- The map strip's discipline count is `tracks-hierarchy.json`'s own structure, and that file records
+  no day. The strip prints the date for the catalogue figures and names the discipline count as
+  undated, instead of dating it from a neighbouring file's stamp.
+- A file that does not answer leaves the sentence saying the day is unrecorded (`as of an unrecorded
+  day`) rather than printing a count with no date at all.
+
+`tests/date-fields.test.js` holds the shape: the two date fields counts.json may carry, which file
+may read which, and the date node on every surface that prints one of these figures.
+
 ## A rebuild and an export can revert a merged data fix
 
 A cold rebuild drops the database and re-seeds it from `database/registry/*.json`. `npm run data:export`

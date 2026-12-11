@@ -249,3 +249,19 @@ test('a count on the results line agrees with its noun, and a one-row range prin
   assert.strictEqual(rangeText(340, 336, 24), '337-340', 'the last page ends at the total, not past it');
   assert.strictEqual(rangeText(0, 0, 0), '0');
 });
+
+test('the map draws every catalogue row it counts, including the ones with no track', () => {
+  /* The footer used to explain a gap: 1,739 catalogue rows stated no track, never joined a family,
+     and were never drawn, while the pill above counted them. The gap was the drawing, not the data -
+     the loader had already put each row on its field before it looked for a track - so a row with no
+     track is now kept on its field and drawn on the field's core, the same place an Arabic row with
+     no parent course goes. Nothing may be counted by the strip and left off the canvas. */
+  const src = fs.readFileSync(path.join(root, 'js', 'galaxy.js'), 'utf-8');
+  assert.match(src, /f\.loose\.push\(c\)/, 'a catalogue row with no track stays on its field instead of being dropped');
+  assert.match(src, /addCloud\(looseRows, 'course'\)/, 'those rows are drawn');
+  const at = src.indexOf('hint.innerHTML');
+  assert.notStrictEqual(at, -1, 'the map footer is gone; delete this test with it');
+  const block = src.slice(at, at + 1200);
+  assert.match(block, /coursePoints/, 'the footer prints the course points the map actually drew');
+  assert.ok(!/does not place them/.test(src), 'the map no longer has unplaced rows to explain away');
+});
