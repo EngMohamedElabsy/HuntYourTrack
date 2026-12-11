@@ -1383,6 +1383,7 @@
         }
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
         chip.setAttribute('data-guest', o.signedOut ? '1' : '0');
+        markDemoChip(o.signedOut ? previewSurface() : isDemoUser(o.user || o));
         if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
         /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
            lives beside the chip here for the same reason it did before: a signed-in reader should
@@ -1436,6 +1437,55 @@
         for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
     }
     if (!window.HYT_NAV_FIT) window.HYT_NAV_FIT = { fit: fitNavIcons, one: fitNavIcon };
+
+    /* A demo seat and a real person look the same in the top-right corner: the chip prints a
+       name, and a seeded name reads like the reader's own account. So the chip says so, in one
+       word, and only when it is true: a seeded seat, or a surface with no server behind it where
+       every account on it is a demo one. A person signed in as themselves never gets the mark -
+       labelling a real account as a demo is the same lie pointing the other way. */
+    function isDemoUser(user) {
+        if (!user) return false;
+        if (user.demo === true) return true;
+        /* The row carries the flag - backend/lite/routes.js writes `demo: true` on every seeded
+           seat - but the account shape the browser receives (backend/lib/shapes.js userOut) does
+           not carry it yet, so the seats are also recognised by the domain they are seeded under.
+           Both lists in the repo (app.js DEMO_ACCOUNTS and lite/routes.js DEMO_ACCOUNTS) use that
+           domain and nothing else. When userOut passes `demo` through, the first branch takes
+           over and this one stops mattering. */
+        return /@huntyourtrack\.local$/i.test(String(user.email || ''));
+    }
+
+    /* True where there is no server session to have: the static preview and the browser-local
+       store. On those surfaces every account is a demo one, including nobody signed in. */
+    function previewSurface() {
+        try {
+            if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function' && window.HYT_API_REQUIRED.off()) return true;
+            if (window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active()) return true;
+        } catch (e) {}
+        return false;
+    }
+
+    function markDemoChip(on) {
+        var chip = document.getElementById('hyt-ws-profile-chip');
+        if (!chip) return false;
+        var mark = chip.querySelector('.hyt-demo-mark');
+        if (!on) {
+            if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
+            chip.removeAttribute('data-demo');
+            return false;
+        }
+        if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'hyt-demo-mark';
+            mark.textContent = 'Demo';
+            mark.setAttribute('title', 'A demo account on seeded data, not your own account');
+            chip.appendChild(mark);
+        }
+        chip.setAttribute('data-demo', '1');
+        return true;
+    }
+
+    window.HYT_DEMO_MARK = { mark: markDemoChip, isDemo: isDemoUser, preview: previewSurface };
 
     window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount };
 
