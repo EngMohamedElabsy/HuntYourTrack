@@ -1,5 +1,5 @@
 /* HuntYourTrack · post approvals
-   Every employee and provider post waits for an admin decision before it goes live.
+   Every employer post waits for an admin decision before it goes live.
    Three dispositions, exactly as the owner named them:
      approved_permanent  – approved for good
      approved_once       – approved for this one posting
