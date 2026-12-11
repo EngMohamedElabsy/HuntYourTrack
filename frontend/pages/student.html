@@ -441,6 +441,7 @@
         </div>
 
       </div>
+      <div id="student-strip-cv"></div>
       <div class="hyt-two-col">
         <div class="hyt-panel-card" id="cv-upload-card">
           <div class="hyt-section-head">
@@ -519,6 +520,7 @@
           <p class="text-muted">Manage your bookmarked courses, internships, and submitted applications.</p>
         </div>
       </div>
+      <div id="student-strip-saved"></div>
       <div class="hyt-panel-card">
         <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Saved Courses & Internships</h2>
         <div class="hyt-cards-grid" id="student-saved-grid"></div>
@@ -538,6 +540,7 @@
           <p class="text-muted">View your reported course issues and chat directly with Platform Admin.</p>
         </div>
       </div>
+      <div id="student-strip-support"></div>
       <div class="hyt-panel-card" id="student-support-chats"></div>
     </section>
 
@@ -1131,6 +1134,7 @@
         if (savedCountEl) savedCountEl.textContent = String(savedTotal);
         if (appCountEl) appCountEl.textContent = String(apps.length);
         renderStudentCharts();
+        renderPanelStrips();
 
         // Four cards reading 0, 0, 0, — tell a new student nothing except that the page is empty.
         // One sentence that says what to do first is worth more than four zeros.
@@ -1892,6 +1896,42 @@
         });
       });
 
+      /* A strip of figures at the top of a panel, read from the numbers this page has already put
+         on screen - the KPI cells the same renders fill, and the rows those renders drew. Nothing
+         here asks the server for anything: one number, one source, so a strip cannot disagree with
+         the panel under it. A strip with nothing live in it is not drawn at all. */
+      function renderPanelStrips() {
+        const C = window.HYT_CHARTS;
+        if (!C || typeof C.strip !== 'function') return;
+        const num = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return null;
+          const digits = String(el.textContent || '').replace(/[^0-9]/g, '');
+          return digits ? parseInt(digits, 10) : null;
+        };
+        const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
+
+        fill('student-strip-saved', [
+          { value: num('kpi-saved-count'), label: 'saved items', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
+          { value: num('kpi-applied-count'), label: 'applications sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+        ]);
+
+        fill('student-strip-cv', [
+          { value: num('kpi-ats-score'), label: 'ATS score', basis: 'out of 100 on the last CV read', goto: 'cv-upload-card', empty: 'No CV read yet' },
+          { value: num('kpi-verified-count'), label: 'completions recorded', basis: 'certificates you added', goto: 'verify-completion-card', empty: 'None recorded' }
+        ]);
+
+        /* Support counts the conversations the message surface has just drawn, so the strip and the
+           list under it are the same rows. */
+        const box = document.getElementById('student-support-chats');
+        const threads = box ? box.querySelectorAll('.hyt-msg-thread').length : 0;
+        const unread = box ? box.querySelectorAll('.hyt-msg-thread.is-unread').length : 0;
+        fill('student-strip-support', [
+          { value: threads, label: 'conversations', basis: 'with Platform Admin', goto: 'student-support-chats', empty: 'No conversations yet' },
+          { value: unread, label: 'with a new reply', basis: 'waiting on you', goto: 'student-support-chats', empty: 'Nothing waiting' }
+        ]);
+      }
+
       function renderStudentSupportChats() {
         const box = document.getElementById('student-support-chats');
         if (!box) return;
@@ -1913,6 +1953,7 @@
           email: me.email || '',
           org: ''
         });
+        renderPanelStrips();
       }
 
     })();
