@@ -118,6 +118,11 @@ html[data-theme="light"]:root:root {
   --text:             var(--neutral-900);
   --text-muted:       var(--neutral-600);
   --text-subtle:      var(--neutral-500);
+
+  /* --text-subtle is for large or decorative text only. Both rules that paint it are table headers
+     at --text-2xs (11px uppercase), which is not large text, so they use --text-muted instead:
+     11px uppercase needs 4.5:1 like any body copy. Anything set at 11 to 13px uses muted. The two
+     tiers exist because one is for a mark and one is for a sentence, not because one is dimmer. */
   --text-inverse:     var(--neutral-0);
 
   --border:           rgba(15, 23, 42, 0.08);
@@ -518,7 +523,7 @@ body {
 .sys-table th {
   text-align: left; font-family: var(--font-sans); font-size: var(--text-2xs);
   font-weight: var(--weight-semi); letter-spacing: var(--tracking-wide); text-transform: uppercase;
-  color: var(--text-subtle); padding: var(--space-2) var(--space-3);
+  color: var(--text-muted); padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-w) solid var(--border);
 }
 .sys-table td {
@@ -666,7 +671,7 @@ body {
   .sys-table--cards-on-phone td::before {
     content: attr(data-label); display: block; font-size: var(--text-2xs);
     letter-spacing: var(--tracking-wide); text-transform: uppercase;
-    color: var(--text-subtle); margin-bottom: 2px;
+    color: var(--text-muted); margin-bottom: 2px;
   }
   .sys-table--cards-on-phone td.is-num { display: none; }
 }
@@ -1038,6 +1043,12 @@ html[data-palette="pink"]:root:root {
   --ring: color-mix(in srgb, #FF3B5C 35%, transparent);
 }
 html[data-palette="sage"]:root:root {
+  /* Sage is the one palette whose accent sits close to its surface: the CTA fill is 2.57:1 against
+     the page, so the fill alone cannot carry the button's edge. WCAG 1.4.11 wants 3:1 for a
+     component boundary, and #515B47 is the first step of the surface walked toward black that
+     clears it (3.03). The text on the fill is white and clears easily: 6.07 to 9.88 across the
+     gradient. So the button keeps the reference's tomato and gains a drawn edge. */
+  --btn-edge: #515B47;
   --surface: #9CAF88; --surface-raised: #96A782; --surface-sunken: #90A17D;
   --text: #333124; --text-muted: #3B4031; --text-subtle: #545B47;
   --border: rgba(51, 49, 36, 0.14); --border-strong: rgba(51, 49, 36, 0.26);
@@ -1214,3 +1225,7 @@ html[data-palette="charcoal"]:root:root {
 .hyt-pal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.68rem; opacity: 0.85; }
 .hyt-pal-swatch { display: inline-flex; align-items: center; gap: 0.3rem; }
 .hyt-pal-swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--color-border); display: block; }
+
+/* A palette may draw the primary button's edge when its fill cannot separate itself from the page.
+   Unset everywhere else, so the button keeps whatever edge it already has. */
+html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !important; }
