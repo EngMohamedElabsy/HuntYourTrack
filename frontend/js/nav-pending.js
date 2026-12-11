@@ -45,6 +45,15 @@
         var href = link.getAttribute('href') || '';
         if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return;
         if (link.target && link.target !== '_self') return;
+        /* A control that opens something in place is not a move to another page, and this listener
+           runs in the capture phase - before the handler that cancels the click has had its say -
+           so a menu opener looked exactly like a navigation and drew the line for a page that was
+           never coming. That is the line he saw appear under the bar when he pressed the account
+           chip, and the pinned marks, which are links to the workspace page, are real navigations
+           and keep the line. */
+        if (link.id === 'hyt-ws-profile-chip' || link.hasAttribute('aria-haspopup')) return;
+        if (link.hasAttribute('data-hyt-section')) return;
+        if (link.closest && link.closest('.hyt-account-menu')) return;
         start(bar, link);
     }, true);
 
