@@ -474,7 +474,7 @@
         { key: 'palette', label: 'Palettes', caption: 'Colour systems from the reference. One saturated colour, the rest neutral, and the corners follow the palette.',
           gallery: true,
           options: [['none', 'Current'],
-                    ['volt', 'VOLT'], ['ember', 'EMBER'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
+                    ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
                     ['blue', 'BLUE'], ['pink', 'PINK'],
                     ['sage', 'SAGE'], ['brown', 'BROWN'],
                     ['lime', 'LIME'], ['lavender', 'LAVENDER'], ['night-violet', 'NIGHT VIOLET'], ['oat', 'OAT'], ['charcoal', 'CHARCOAL']] },
@@ -573,6 +573,11 @@
         if (raw.density === undefined && typeof raw.compactDensity === 'boolean') {
             out.density = raw.compactDensity ? 'compact' : 'comfortable';
         }
+        /* A stored palette that no longer exists - EMBER was removed for being DRIFT's twin - is
+           read as "Current". Left alone it sets data-palette to a name no stylesheet answers, so
+           the page paints the default tokens while the picker marks no card at all: the reader
+           sees fourteen cards, none of them chosen, and no way to tell whether they picked one. */
+        if (out.palette && out.palette !== 'none' && !PALETTES[out.palette]) out.palette = 'none';
         return out;
     }
     function dockLabelsStored() {
@@ -875,7 +880,6 @@
     var PALETTES = {
         'none':        { name: 'Current', group: 'current', radius: null, bars: [], swatch: null },
         'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 96.0], ['var(--pal-2)', 3.9]], swatch: ['var(--pal-3)', 0.1] },
-        'ember': { name: 'EMBER', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.2], ['var(--pal-2)', 9.8]], swatch: ['var(--pal-3)', 0.1] },
         'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 94.4], ['var(--pal-2)', 5.4]], swatch: ['var(--pal-3)', 0.2] },
         'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 90.3], ['var(--pal-2)', 9.6]], swatch: ['var(--pal-3)', 0.1] },
         'drift': { name: 'DRIFT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 91.4], ['var(--pal-2)', 8.1]], swatch: ['var(--pal-3)', 0.5] },
