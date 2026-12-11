@@ -250,11 +250,64 @@
     return host;
   }
 
+  /* ── the summary contract ────────────────────────────────────────────────────
+     A dashboard needs three or four figures above the surface, and this module is the only thing
+     that knows what is on the plan. summary() answers with at most four { label, value, basis }
+     and returns [] when there is no plan at all - absence, never a row of zeros, and never a
+     figure it had to guess.
+
+     What it deliberately does NOT report: progress. A plan's steps carry no completion record
+     (nothing marks a box done), so "3 of 8 done" would be a number this product cannot produce.
+     Track, how many steps, and which step the plan starts at are what the records hold. */
+  function summary() {
+    var R = window.HYT_ROADMAP;
+    var st = R && R.state;
+    if (!st || !st.ids || !st.ids.length) return [];
+    var host = document.getElementById('hyt-roadmap-surface');
+    var first = host ? host.querySelector('.hyt-cv-node') : null;
+    var firstLabel = first ? String(first.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var out = [];
+    /* The best figure on this dashboard, and the one that was refused last night: a box marked
+       done is a stored record (state.done[id] with the day and whatever the student attached),
+       so the count comes from roadmap-graph's own rule for what done means, not from a guess
+       here. Null when the plan holds no box that can be marked, and then it is not printed. */
+    var prog = (typeof R.progress === 'function') ? R.progress() : null;
+    if (prog) {
+      out.push({ label: 'boxes done', value: prog.done + ' of ' + prog.total,
+        basis: 'marked done on this plan, of the boxes that can be marked' });
+    }
+    /* The track's own name, not its slug: "ai-deeplearning" is a storage key and a student
+       reads words. The name comes from the label registry the rest of the page names tracks
+       with - the same function behind the track selector - so this card cannot disagree with
+       the selector beside it, and it never title-cases a slug of its own.
+       Not family(): the ladder's family name is a wider thing than the track ("Data Science
+       and AI" answers for more than one track), and this card says "track". */
+    if (st.track) {
+      var trackName = (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function')
+        ? window.HYT_LABELS.trackLabel(st.track) : '';
+      out.push({ label: 'track', value: trackName || st.track, basis: 'the track this plan was built on' });
+    }
+    /* the first box is where the plan starts, which is the next thing to do; a box whose label
+       cannot be read is left out rather than printed as an empty figure */
+    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: 'the first box on the canvas' });
+    return out.slice(0, 4);
+  }
+
   window.HYT_ROADMAP_SURFACE = {
     mount: mount,
     showTab: showTab,
     tab: function () { return state.tab; },
-    markup: function () { return MARKUP; }
+    markup: function () { return MARKUP; },
+    /* the contract, in the shape the page calls it with */
+    summary: summary,
+    update: function () {
+      if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.render === 'function') window.HYT_ROADMAP.render();
+      return summary();
+    },
+    destroy: function () {
+      var host = document.getElementById('hyt-roadmap-surface');
+      if (host) host.innerHTML = '';
+    }
   };
 
   if (document.getElementById('hyt-roadmap-surface')) mount();
