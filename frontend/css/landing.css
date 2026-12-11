@@ -615,7 +615,7 @@
 .section-badge {
     display: inline-block;
     background: color-mix(in srgb, var(--brand-500) 12.0%, transparent);
-    color: var(--color-primary);
+    color: var(--accent-ink);
     font-size: 0.78rem;
     font-weight: 700;
     padding: 0.3rem 0.8rem;
@@ -735,7 +735,7 @@
 
 .skill-pill {
     background: var(--color-muted);
-    color: var(--color-primary);
+    color: var(--accent-ink);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.25rem 0.6rem;
@@ -749,7 +749,7 @@
 [data-theme="nebula"] .skill-pill,
 [data-theme="ember"] .skill-pill {
     background: var(--color-muted);
-    color: var(--color-primary);
+    color: var(--accent-ink);
     border-color: var(--color-border);
 }
 
