@@ -189,6 +189,23 @@ test('the sentence about the report still has the page that makes it true', () =
   assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
 });
 
+/* A CV the catalogue cannot read is an answer, and the page has to give that answer.
+ * Before this, a CV with no known skill in it printed "0 Skills found" beside "2,254
+ * Postings scored", and the empty match list said no posting came back "for these
+ * skills" - blaming the postings for a CV that named no skill at all. An Arabic CV, or
+ * one that describes its work in prose, lands in this state, so the words matter.
+ *
+ * This is a source guard and the cheap half of one: it fails when the branch is removed,
+ * not when the copy is rewritten in words that still tell the truth. */
+test('a CV that names no known skill is reported as that, not as postings scored', () => {
+  const page = read(path.join(__dirname, '..', 'frontend/js/cv-match.js'));
+  assert.match(page, /foundSkills === 0/, 'the scoring line lost its branch for a run that found no skill');
+  assert.match(page, /No skill from the catalog appears in the CV, so no posting could be compared with it/, 'the scoring line no longer says the run compared nothing');
+  assert.match(page, /Postings with a skill list/, 'the summary calls the catalogue count "postings scored" again');
+  assert.match(page, /No skill the catalog knows appears in this CV/, 'the empty match list no longer names the real cause');
+  assert.match(page, /No posting could be compared with this CV/, 'the empty gap table still talks about postings that do not exist');
+});
+
 /* A job family is not a skill. The catalogue lists "Backend" and "Engineering" as course
  * skills, and before this rule a CV that said "software engineering" in a sentence came
  * back with Engineering as a skill it had. The test is "would a person write it under
