@@ -1,0 +1,89 @@
+{
+ "startedAt": "2026-12-11T00:38:16.805Z",
+ "finishedAt": "2026-12-11T00:39:33.374Z",
+ "sources": {
+  "seed-internships": {
+   "requested": 18,
+   "fetched": 13,
+   "accepted": 13,
+   "rejected": {
+    "HTTP 404": 4,
+    "HTTP 418": 1
+   },
+   "error": ""
+  },
+  "muse": {
+   "requested": 2,
+   "fetched": 0,
+   "accepted": 0,
+   "rejected": {},
+   "error": "HTTP 404"
+  },
+  "arbeitnow": {
+   "requested": 3,
+   "fetched": 919,
+   "accepted": 19,
+   "rejected": {
+    "title and tags are not an internship": 856,
+    "title is not an internship": 22,
+    "company cap of two reached": 1,
+    "apply page HTTP 403": 2
+   },
+   "error": "",
+   "droppedFields": {
+    "board employment label": 14
+   }
+  },
+  "greenhouse-internships": {
+   "requested": 7,
+   "fetched": 1265,
+   "accepted": 4,
+   "rejected": {
+    "title is not an internship": 1233,
+    "company cap of two reached": 7,
+    "title already collected": 1
+   },
+   "error": "answered with something that is not JSON"
+  },
+  "canonical-open-courses": {
+   "requested": 14,
+   "fetched": 12,
+   "accepted": 9,
+   "rejected": {
+    "no non-stock og:image": 3,
+    "HTTP 418": 1,
+    "HTTP 404": 1
+   },
+   "error": ""
+  },
+  "coursera": {
+   "requested": 20,
+   "fetched": 2000,
+   "accepted": 1954,
+   "rejected": {
+    "non-Latin title or description": 28,
+    "recorded 404 by the course link check": 18
+   },
+   "error": ""
+  },
+  "logos": {
+   "requested": 43,
+   "fetched": 0,
+   "accepted": 0,
+   "rejected": {
+    "tiny or generic image": 1
+   },
+   "error": ""
+  }
+ },
+ "groups": {
+  "courses": {
+   "fetched": 1963,
+   "kept": 1963
+  },
+  "opportunities": {
+   "verified": 36,
+   "keptAfterMerge": 36
+  }
+ }
+}
