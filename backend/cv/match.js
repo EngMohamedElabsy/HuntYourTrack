@@ -19,6 +19,36 @@ const STOPWORDS = new Set([
 // sit on already contains two other recognised skills (a skills line).
 const AMBIGUOUS = new Set(['r', 'c', 'go', 'ai', 'ml', 'bi', 'it', 'hr', 'qa', 'os', 'ui', 'ux', 'ar', 'vr', 'db']);
 
+/* Words that sit in a skills field but are not skills: an internship record lists
+ * "Internship", and a CV that says "summer internship" would otherwise be credited
+ * with it. Kept deliberately short - a term only belongs here when it names no skill
+ * at all. */
+const NOT_A_SKILL = new Set([
+  'internship', 'internships', 'job', 'jobs', 'hiring', 'career', 'careers',
+  'remote', 'onsite', 'hybrid', 'full time', 'part time', 'entry level',
+]);
+
+/* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
+ * that says "machine learning" are talking about the same thing, and saying otherwise
+ * makes the report look wrong to the person reading it. */
+const ALIASES = new Map([
+  ['ml', 'machine learning'],
+  // the same platform under the name a posting uses and the name a course uses
+  ['gcp', 'google cloud'],
+  ['google cloud platform', 'google cloud'],
+  ['amazon web services', 'aws'],
+  ['nodejs', 'node.js'],
+  ['node js', 'node.js'],
+  ['reactjs', 'react'],
+  ['react.js', 'react'],
+  ['k8s', 'kubernetes'],
+  ['postgres', 'postgresql'],
+]);
+
+function canonicalSkill(key) {
+  return ALIASES.get(key) || key;
+}
+
 function normSkill(value) {
   return String(value || '')
     .toLowerCase()
@@ -37,9 +67,12 @@ function singular(key) {
   return key;
 }
 
-/** A CV saying "REST API" covers a posting that asks for "REST APIs". */
+/** A CV saying "REST API" covers a posting that asks for "REST APIs", and one that
+ * says "machine learning" covers a posting that asks for "ML". */
 function keyMatches(cvKeys, key) {
-  return cvKeys.has(key) || cvKeys.has(singular(key)) || cvKeys.has(`${key}s`);
+  if (cvKeys.has(key) || cvKeys.has(singular(key)) || cvKeys.has(`${key}s`)) return true;
+  const canon = canonicalSkill(key);
+  return canon !== key && (cvKeys.has(canon) || cvKeys.has(singular(canon)) || cvKeys.has(`${canon}s`));
 }
 
 function tokenizeLine(line) {
@@ -56,7 +89,7 @@ function buildVocabulary(skillLists) {
   for (const list of skillLists) {
     for (const skill of list || []) {
       const key = normSkill(skill);
-      if (!key || key.length > 60) continue;
+      if (!key || key.length > 60 || NOT_A_SKILL.has(key)) continue;
       const entry = counts.get(key) || { display: String(skill).trim(), n: 0 };
       entry.n += 1;
       counts.set(key, entry);
@@ -91,7 +124,7 @@ function buildVocabulary(skillLists) {
  * "Java" cannot match "JavaScript" and "R" cannot match every word with an r in
  * it.
  */
-function findSkills(text, vocab) {
+function findSkills(text, vocab, onFound) {
   const found = new Map();
   for (const line of String(text || '').split('\n')) {
     const rawTokens = tokenizeLine(line);
@@ -122,7 +155,12 @@ function findSkills(text, vocab) {
         const sameCase = written === candidate.display || (written === written.toUpperCase() && written.length <= 3);
         accept = sameCase || plain.length >= 2;
       }
-      if (accept && !found.has(candidate.key)) found.set(candidate.key, candidate.display);
+      if (accept && !found.has(candidate.key)) {
+        found.set(candidate.key, candidate.display);
+        // The caller may want each skill at the moment it is found, in the order the
+        // document yields them; that is what the streaming route reports.
+        if (onFound) onFound(candidate.display, found.size);
+      }
     }
   }
   return found;
@@ -177,20 +215,17 @@ function buildIdf(postings) {
   return (key) => Math.log(1 + n / (1 + (df.get(key) || 0)));
 }
 
-function titleTokens(title) {
-  return new Set(
-    tokenizeLine(String(title || '').toLowerCase())
-      .map((t) => t.replace(/[./_-]+$/, ''))
-      .filter((t) => t.length >= 3 && !STOPWORDS.has(t))
-  );
-}
-
 /**
- * Score every posting against the CV skills. Postings that carry no parsed
- * skills are scored on their title words and say so.
+ * Score every posting against the CV skills. A posting that carries no skills
+ * cannot be compared with the CV, so it is reported as unknown rather than
+ * scored on a guess: the title of a role is not a list of what it asks for.
  */
 function rankPostings(postings, cvSkills, idf) {
-  const cvKeys = new Set(cvSkills.keys());
+  const cvKeys = new Set();
+  for (const key of cvSkills.keys()) {
+    cvKeys.add(key);
+    cvKeys.add(canonicalSkill(key));
+  }
   // A posting that lists one skill should not outrank one that lists ten and
   // matches six of them, so the ordering uses a smoothed fit: coverage against
   // the posting's own weight plus the weight of a typical posting.
@@ -204,58 +239,41 @@ function rankPostings(postings, cvSkills, idf) {
     weightCount += 1;
   }
   const typicalWeight = weightCount ? weightSum / weightCount : 1;
-  const cvTokens = new Set();
-  for (const token of cvSkills.values()) {
-    for (const t of tokenizeLine(token.toLowerCase())) if (!STOPWORDS.has(t)) cvTokens.add(t);
-  }
 
   return postings.map((posting) => {
-    if (posting.skills.length) {
-      let total = 0;
-      let matchedWeight = 0;
-      const matched = [];
-      const missing = [];
-      for (const skill of posting.skills) {
-        const weight = idf(skill.key);
-        total += weight;
-        if (keyMatches(cvKeys, skill.key)) {
-          matchedWeight += weight;
-          matched.push(skill.display);
-        } else {
-          missing.push(skill.display);
-        }
-      }
-      // score is the plain share of the skills this posting lists that the CV
-      // shows, so the percentage always equals the skills listed beside it;
-      // fit is the same overlap weighted by how rare each skill is, smoothed by
-      // the weight of a typical posting, and decides which postings are shown.
-      const listed = matched.length + missing.length;
-      const score = listed > 0 ? matched.length / listed : 0;
-      const fit = total > 0 ? matchedWeight / (total + typicalWeight) : 0;
-      return { posting, score, fit, weighted: total > 0 ? matchedWeight / total : 0, basis: 'skills', matched, missing };
+    if (!posting.skills.length) {
+      // Nothing on the posting to compare against: no score, and the reason says
+      // so. These rows are counted and reported, never ranked.
+      return { posting, score: null, fit: null, weighted: null, basis: 'unknown', matched: [], missing: [] };
     }
-    const tokens = titleTokens(posting.title);
-    if (!tokens.size) return { posting, score: 0, fit: 0, basis: 'title', matched: [], missing: [] };
-    let hit = 0;
-    for (const token of tokens) if (cvTokens.has(token)) hit += 1;
-    return {
-      posting,
-      score: hit / tokens.size,
-      fit: hit / tokens.size,
-      basis: 'title',
-      matched: [],
-      missing: [],
-      titleHits: hit,
-      titleTokens: tokens.size,
-    };
+    let total = 0;
+    let matchedWeight = 0;
+    const matched = [];
+    const missing = [];
+    for (const skill of posting.skills) {
+      const weight = idf(skill.key);
+      total += weight;
+      if (keyMatches(cvKeys, skill.key)) {
+        matchedWeight += weight;
+        matched.push(skill.display);
+      } else {
+        missing.push(skill.display);
+      }
+    }
+    // score is the plain share of the skills this posting lists that the CV
+    // shows, so the percentage always equals the skills listed beside it;
+    // fit is the same overlap weighted by how rare each skill is, smoothed by
+    // the weight of a typical posting, and decides which postings are shown.
+    const listed = matched.length + missing.length;
+    const score = listed > 0 ? matched.length / listed : 0;
+    const fit = total > 0 ? matchedWeight / (total + typicalWeight) : 0;
+    return { posting, score, fit, weighted: total > 0 ? matchedWeight / total : 0, basis: 'skills', matched, missing };
   });
 }
 
 function reasonFor(row) {
-  if (row.basis === 'title') {
-    const total = row.titleTokens || 0;
-    if (!total) return 'This posting lists no skills and its title has nothing to compare, so it ranks last.';
-    return `This posting lists no skills, so it is ranked on its title words: ${row.titleHits} of ${total} appear in your CV.`;
+  if (row.basis === 'unknown') {
+    return 'This posting lists no skills, so there is nothing to compare with the CV: its fit is unknown, not guessed.';
   }
   const total = row.matched.length + row.missing.length;
   const matched = row.matched.length;
@@ -269,85 +287,133 @@ function reasonFor(row) {
 }
 
 /**
- * Skills that keep showing up in the postings the CV nearly matches, each with a
- * course that teaches it. When no course lists the exact skill, the closest
- * course by title is offered and labelled as such instead of inventing a match.
+ * Skills the postings the CV nearly matches ask for and the CV does not show,
+ * each with the catalogue course that teaches it and the evidence it rests on.
+ * When nothing in the catalogue teaches the skill, the gap says so and carries no
+ * course rather than the nearest one.
  */
-function buildGaps(ranked, idf, courseIndex, courses = [], limit = 8) {
+function buildGaps(ranked, idf, courseFinder, limit = 8) {
   const near = ranked
     .filter((row) => row.basis === 'skills' && row.missing.length && row.score >= 0.35)
     .slice(0, 40);
-  const weight = new Map();
-  const display = new Map();
+  const wanted = new Map();
   for (const row of near) {
     for (const skill of row.posting.skills) {
       if (!row.missing.includes(skill.display)) continue;
-      weight.set(skill.key, (weight.get(skill.key) || 0) + idf(skill.key));
-      if (!display.has(skill.key)) display.set(skill.key, skill.display);
+      const entry = wanted.get(skill.key) || { key: skill.key, display: skill.display, postings: 0, weight: 0 };
+      entry.postings += 1;
+      entry.weight += idf(skill.key);
+      wanted.set(skill.key, entry);
     }
   }
-  const ordered = [...weight.entries()]
-    .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
+  // Ordered by how many of the near postings ask for the skill, so the first gap
+  // is the one that unblocks the most of them; rarity breaks a tie.
+  const ordered = [...wanted.values()]
+    .sort((a, b) => (b.postings - a.postings) || (b.weight - a.weight) || a.key.localeCompare(b.key))
     .slice(0, limit);
 
-  return ordered.map(([key, w]) => {
-    const coursesForSkill = courseIndex.get(key) || courseIndex.get(singular(key)) || courseIndex.get(`${key}s`) || [];
-    let course = coursesForSkill[0] || null;
-    let courseMatch = course ? 'skill' : null;
-    if (!course) {
-      // A course only counts as the closest by title when its title carries the
-      // whole skill as words: "UI Design" has to appear as "ui design", not just
-      // the word "design", so a skill is never paired with a course that teaches
-      // something else.
-      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const phrase = new RegExp(`(^|[^a-z0-9+#])${escaped}([^a-z0-9+#]|$)`, 'i');
-      const candidates = courses.filter((c) => phrase.test(String(c.title || '')));
-      if (candidates.length) {
-        candidates.sort((a, b) => {
-          const ra = [-(Number(a.rating) || 0), -(Number(a.enrolled) || 0), String(a.id)];
-          const rb = [-(Number(b.rating) || 0), -(Number(b.enrolled) || 0), String(b.id)];
-          for (let i = 0; i < ra.length; i += 1) {
-            if (ra[i] < rb[i]) return -1;
-            if (ra[i] > rb[i]) return 1;
-          }
-          return 0;
-        });
-        course = candidates[0] || null;
-        courseMatch = course ? 'title' : null;
-      }
-    }
-    const wantedBy = near.filter((row) => row.missing.some((m) => normSkill(m) === key)).length;
+  return ordered.map((entry) => {
+    const found = courseFinder.find(entry.key);
+    const course = found.course || null;
+    const canon = canonicalSkill(entry.key);
+    // The course's own word for the skill, when it differs from the posting's.
+    const courseSkill = course
+      ? ((course.skills || []).find((tag) => canonicalSkill(normSkill(tag)) === canon) || null)
+      : null;
     return {
-      skill: display.get(key) || key,
-      wantedByPostings: wantedBy,
-      weight: Number(w.toFixed(3)),
+      skill: entry.display,
+      wantedByPostings: entry.postings,
+      weight: Number(entry.weight.toFixed(3)),
       course: course
-        ? { id: course.id, title: course.title, provider: course.provider, platform: course.platform, url: course.url, rating: course.rating }
+        ? {
+          id: course.id,
+          rowId: course.rowId,
+          title: course.title,
+          provider: course.provider,
+          platform: course.platform,
+          url: course.url,
+          rating: course.rating,
+        }
         : null,
-      courseMatch,
-      note: course
-        ? (courseMatch === 'title' ? 'No course lists this skill; this is the closest course by title.' : null)
-        : 'No course in the catalogue teaches this skill yet.',
+      // what the offer rests on: the course's own skill list, or its own description
+      courseMatch: found.basis,
+      // the catalogue's own name for the skill, when the posting calls it something else
+      courseSkill: courseSkill ? String(courseSkill).trim() : null,
+      // the sentence of the course's own description that names the skill, when that is
+      // the evidence the offer rests on
+      courseEvidence: found.basis === 'description' ? (found.evidence || null) : null,
+      // true when the course's own title names the skill as well as its skill list
+      courseTitleNamesSkill: course ? titleNamesSkill(course.title, canon) : false,
+      note: found.basis === 'description'
+        ? 'No course lists this skill in its skill list; this one names it in its own description.'
+        : (found.basis === 'skill' ? null : 'No course in the catalogue lists this skill or describes it.'),
     };
   });
 }
 
-/** skill key -> best courses that teach it, best first. */
+/** A whole-phrase test: "ui design" must appear as those words, not as "design". */
+function phraseIn(text, key) {
+  const escaped = String(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const phrase = new RegExp(`(^|[^a-z0-9+#])${escaped}([^a-z0-9+#]|$)`, 'i');
+  return phrase.test(String(text || ''));
+}
+
+/** Does the course's own title name this skill as whole words? */
+function titleNamesSkill(title, key) {
+  return phraseIn(title, key);
+}
+
+/** The sentence of a description that names the skill, for the page to quote. */
+function sentenceWith(text, keys) {
+  const sentences = String(text || '')
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[.!?;])\s+/);
+  for (const sentence of sentences) {
+    if (keys.some((key) => phraseIn(sentence, key))) {
+      const trimmed = sentence.trim();
+      return trimmed.length > 220 ? `${trimmed.slice(0, 217)}...` : trimmed;
+    }
+  }
+  return null;
+}
+
+/** How many times the text names this skill as whole words. */
+function mentionsIn(text, key) {
+  const escaped = String(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const matches = String(text || '').match(new RegExp(`(^|[^a-z0-9+#])${escaped}([^a-z0-9+#]|$)`, 'gi'));
+  return matches ? matches.length : 0;
+}
+
+/**
+ * skill key -> the courses whose own skills list names it, best first.
+ *
+ * The catalogue's skill tags are extracted from course pages and are not always
+ * right: a Scala course carries a JavaScript tag. So a course whose title also
+ * names the skill comes first, then the better rated one. Both are the course's
+ * own data; nothing is inferred here, only ordered.
+ */
 function buildCourseIndex(courses) {
   const index = new Map();
   for (const course of courses) {
     for (const skill of course.skills || []) {
       const key = normSkill(skill);
       if (!key) continue;
-      if (!index.has(key)) index.set(key, []);
-      index.get(key).push(course);
+      for (const lookup of new Set([key, canonicalSkill(key)])) {
+        if (!index.has(lookup)) index.set(lookup, []);
+        index.get(lookup).push(course);
+      }
     }
   }
-  const rank = (c) => [-(Number(c.rating) || 0), -(Number(c.enrolled) || 0), String(c.id)];
-  for (const list of index.values()) {
+  const rank = (c, key) => [
+    titleNamesSkill(c.title, key) ? 0 : 1,
+    -(Number(c.rating) || 0),
+    -(Number(c.enrolled) || 0),
+    String(c.id),
+  ];
+  for (const [key, list] of index.entries()) {
     list.sort((a, b) => {
-      const ra = rank(a);
-      const rb = rank(b);
+      const ra = rank(a, key);
+      const rb = rank(b, key);
       for (let i = 0; i < ra.length; i += 1) {
         if (ra[i] < rb[i]) return -1;
         if (ra[i] > rb[i]) return 1;
@@ -359,8 +425,89 @@ function buildCourseIndex(courses) {
   return index;
 }
 
+/**
+ * The course offered for a gap, and the evidence it is offered on.
+ *
+ *   1. a course whose own skills list names the skill - the strongest evidence there is,
+ *      because the catalogue records that course as teaching it;
+ *   2. otherwise a course whose own description names the skill as whole words, which is
+ *      the course page saying what it covers - offered with that basis printed beside it;
+ *   3. otherwise nothing, and the gap says no course covers it.
+ *
+ * The lookup is memoised per skill, so a page that asks about the same gap twice pays once.
+ */
+function createCourseFinder(courses) {
+  const bySkill = buildCourseIndex(courses);
+  const withDescription = courses.filter((c) => String(c.description || '').length > 40);
+  const cache = new Map();
+  const order = (a, b, key) => {
+    const ta = titleNamesSkill(a.title, key) ? 0 : 1;
+    const tb = titleNamesSkill(b.title, key) ? 0 : 1;
+    if (ta !== tb) return ta - tb;
+    const ra = -(Number(a.rating) || 0);
+    const rb = -(Number(b.rating) || 0);
+    if (ra !== rb) return ra - rb;
+    const ea = -(Number(a.enrolled) || 0);
+    const eb = -(Number(b.enrolled) || 0);
+    if (ea !== eb) return ea - eb;
+    return String(a.id).localeCompare(String(b.id));
+  };
+
+  function find(skillKey) {
+    if (cache.has(skillKey)) return cache.get(skillKey);
+    const canon = canonicalSkill(skillKey);
+    const lookups = [
+      skillKey, canon,
+      singular(skillKey), singular(canon),
+      `${skillKey}s`, `${canon}s`,
+    ];
+    for (const lookup of lookups) {
+      const hit = bySkill.get(lookup);
+      if (hit && hit.length) {
+        const result = { course: hit[0], basis: 'skill' };
+        cache.set(skillKey, result);
+        return result;
+      }
+    }
+    // A two-letter skill or an ordinary English word is not searched in prose: "go" and
+    // "r" appear in every second description and would pair a gap with an unrelated course.
+    const proseSafe = skillKey.length >= 4 && !AMBIGUOUS.has(skillKey) && !NOT_A_SKILL.has(skillKey);
+    if (proseSafe) {
+      const keys = canon === skillKey ? [skillKey] : [skillKey, canon];
+      const hits = [];
+      for (const course of withDescription) {
+        let mentions = 0;
+        for (const key of keys) mentions += mentionsIn(course.description, key);
+        if (mentions) hits.push({ course, mentions });
+      }
+      if (hits.length) {
+        // A course that names the skill in its title, and says it more than once in its
+        // description, is a better answer than one that mentions it in passing.
+        hits.sort((a, b) => {
+          const byTitle = order(a.course, b.course, canon);
+          if (byTitle !== 0) return byTitle;
+          return b.mentions - a.mentions;
+        });
+        const result = {
+          course: hits[0].course,
+          basis: 'description',
+          mentions: hits[0].mentions,
+          evidence: sentenceWith(hits[0].course.description, keys),
+        };
+        cache.set(skillKey, result);
+        return result;
+      }
+    }
+    cache.set(skillKey, { course: null, basis: null });
+    return { course: null, basis: null };
+  }
+
+  return { bySkill, find, size: withDescription.length };
+}
+
 module.exports = {
   normSkill,
+  canonicalSkill,
   singular,
   keyMatches,
   buildVocabulary,
@@ -373,5 +520,8 @@ module.exports = {
   reasonFor,
   buildGaps,
   buildCourseIndex,
+  createCourseFinder,
+  titleNamesSkill,
+  phraseIn,
   STOPWORDS,
 };
