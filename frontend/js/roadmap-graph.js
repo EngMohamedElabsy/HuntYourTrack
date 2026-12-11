@@ -2638,6 +2638,147 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* ── full screen: the crowded plan gets the viewport, and comes back as it was ─────
+     Nothing about the plan changes on the way in or out: the boxes, their positions, the
+     arrows and the view are the same objects, and only the box the canvas is drawn in gets
+     bigger. On the way out the page returns to the scroll position it left, because a plan
+     opened from halfway down a page and returned to the top is a plan that lost the reader. */
+
+  var full = null;
+
+  function fullPanel() { return document.getElementById('hyt-plan-panel'); }
+
+  function fullButton() { return document.getElementById('hyt-full'); }
+
+  function syncFullButton() {
+    var b = fullButton();
+    if (!b) return;
+    var on = !!full;
+    b.textContent = on ? 'Exit full screen' : 'Full screen';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Leave full screen and return to the page' : 'Open the plan full screen');
+    b.setAttribute('title', on ? 'Leave full screen and return to the page' : 'Open the plan full screen');
+    b.classList.toggle('is-on', on);
+  }
+
+  /* The free canvas gets the room the panel has left, at the scale it was already at: the view
+     is not re-fitted, so the crowded corner the reader was looking at is the corner they see,
+     with more space around it. */
+  function sizeFullCanvas() {
+    if (!el.cv) return;
+    var top = el.cv.getBoundingClientRect().top;
+    /* the status line under the canvas is the panel's own voice ("Full screen. Escape ..."),
+       and it was being pushed past the bottom edge and cut in half there. It keeps its room. */
+    var status = document.getElementById('hyt-rm-status');
+    var statusH = status ? Math.ceil(status.getBoundingClientRect().height) + 6 : 0;
+    var room = Math.max(320, Math.round(window.innerHeight - top - 14 - statusH));
+    el.cv.style.height = room + 'px';
+    applyView();
+  }
+
+  /* Full screen exists to give the plan room, so when the whole plan fits in the room it is
+     given, it is centred in it. When it does not fit, the pan is left exactly as it was: a plan
+     someone is working on a corner of must not move under them. */
+  function centerIfFits() {
+    if (!el.cv || state.layout !== 'canvas') return;
+    var b = bounds();
+    var rect = el.cv.getBoundingClientRect();
+    var k = state.view.k;
+    var w = b.w * k, h = b.h * k;
+    if (w > rect.width - 16 || h > rect.height - 16) return;
+    state.view.x = Math.round((rect.width - w) / 2 - b.x * k);
+    state.view.y = Math.round((rect.height - h) / 2 - b.y * k);
+    applyView();
+  }
+
+  function setFull(on) {
+    var panel = fullPanel();
+    var cv = el.cv;
+    if (on && !full) {
+      if (!panel) return;
+      full = {
+        scrollY: window.scrollY,
+        height: cv ? cv.style.height : '',
+        innerHeight: window.innerHeight,
+        focus: document.activeElement,
+        view: { x: state.view.x, y: state.view.y, k: state.view.k },
+        parent: panel.parentNode,
+        next: panel.nextSibling
+      };
+      panel.classList.add('is-full');
+      /* The panel is lifted to the body while it is the screen. Inside its section it sits in a
+         stacking context the site bar owns, so a fixed panel with any z-index still had the
+         navigation over its toolbar - measured, not assumed: the point over the Full screen
+         button hit the nav, not the button. Lifting it out is the one move that makes "full
+         screen" mean the whole screen, and it is put back exactly where it was on the way out. */
+      try { document.body.appendChild(panel); } catch (e) { /* nothing to lift */ }
+      document.documentElement.classList.add('hyt-full-lock');
+      if (cv) {
+        cv.classList.add('is-full');
+        /* Layers keeps its content height and the panel scrolls: a tree squeezed into a
+           phone's height is not legible, which is the one thing this button must not do. */
+        if (state.layout === 'canvas') { sizeFullCanvas(); centerIfFits(); }
+        else render();
+      }
+      syncFullButton();
+      announce('Full screen. Escape, or the same button, comes back to exactly here.');
+      var b = fullButton();
+      if (b) b.focus();
+      return;
+    }
+    if (!on && full) {
+      var back = full;
+      full = null;
+      if (panel) {
+        panel.classList.remove('is-full');
+        if (back.parent) {
+          try {
+            if (back.next && back.next.parentNode === back.parent) back.parent.insertBefore(panel, back.next);
+            else back.parent.appendChild(panel);
+          } catch (e) { /* the page moved under it */ }
+        }
+      }
+      document.documentElement.classList.remove('hyt-full-lock');
+      if (cv) {
+        cv.classList.remove('is-full');
+        if (state.layout === 'canvas') {
+          cv.style.height = back.height || '';
+          /* the window may have been resized while the plan was full screen */
+          if (back.innerHeight !== window.innerHeight) sizeCanvas();
+          /* the pan and the scale come back exactly as they were, whether the plan was centred
+             in full screen or left where it was */
+          state.view = { x: back.view.x, y: back.view.y, k: back.view.k };
+          applyView();
+        } else {
+          render();
+        }
+      }
+      syncFullButton();
+      try { window.scrollTo(0, back.scrollY || 0); } catch (e) { /* nothing to scroll */ }
+      if (back.focus && typeof back.focus.focus === 'function') {
+        try { back.focus.focus(); } catch (e) { /* the control is gone */ }
+      }
+      announce('Back to the page, at the same place in the plan.');
+    }
+  }
+
+  function wireFull() {
+    var b = fullButton();
+    if (b && !b.getAttribute('data-hyt-wired')) {
+      b.setAttribute('data-hyt-wired', '1');
+      b.addEventListener('click', function () { setFull(!full); });
+    }
+    if (!wireFull.done) {
+      wireFull.done = true;
+      document.addEventListener('keydown', function (e) {
+        if (!full) return;
+        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); setFull(false); }
+      });
+      /* a plan that is left for another surface is not still full screen behind it */
+      document.addEventListener('hyt:roadmap-tab', function () { if (full) setFull(false); });
+    }
+  }
+
   /* ── toolbar, boot ──────────────────────────────────────────────────────── */
 
   /* ── the Join row: pick two boxes and what the line means ──────────────────
@@ -3035,6 +3176,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       wireSearch();
       wireDrop();
       wireOwn();
+      wireFull();
       setSaveState('local');
       var sel = document.getElementById('hyt-rm-track');
       if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
