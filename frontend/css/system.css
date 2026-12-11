@@ -1419,3 +1419,71 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    with the palette's pale ink on it, and the palette cards inside were the only dark thing on the
    screen. --glass is the palette's own translucent surface, and every palette sets it. */
 #hyt-appearance.hyt-panel-card { background: var(--glass, color-mix(in srgb, var(--color-card) 88%, transparent)); }
+
+/* ── The Typeface row, body copy included ─────────────────────────────────────
+   The row used to move --font-display only, so it repainted headings and left every paragraph on
+   the system's Geist: at 30.4px a heading measured Inter 369.6px, Sora 402.1px, Plus Jakarta
+   375.8px, and body copy did not change at all. That is the "dead control" report.
+
+   All three families are real text faces: Sora ships 400-800, Inter 100-900, and Plus Jakarta
+   Sans is the full 200-800 variable file (its @font-face declared 600-800, which fonts.css now
+   widens). So the row carries the reading face too.
+
+   --font-body is what paragraphs read in; --reading-leading is the line height that face needs.
+   Sora draws wider and taller than Geist at the same px, so its copy gets a slightly looser line
+   and a touch of negative tracking to keep the measure in characters where it was; Plus Jakarta
+   has a taller x-height and closes up at the same leading, so it gets a little less. Sizes are
+   left alone on purpose: the pages pin paragraphs in rem (.82rem captions, .95rem copy) and
+   overriding those would shrink the caption lines and break the cards that hold them. Measured
+   across the 17 pages at 1440 and 375, nothing overflows horizontally in any family; Sora costs
+   7-17% of the measure and sometimes a line, which is accepted. */
+html[data-typeface="sora"]:root:root {
+  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --font-body: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 600;
+  --tracking-display: -0.01em;
+  --tracking-body: -0.006em;
+  --reading-leading: 1.66;
+}
+html[data-typeface="inter"]:root:root {
+  --font-display: 'Inter', 'Cairo', sans-serif;
+  --font-body: 'Inter', 'Cairo', sans-serif;
+  --weight-display: 650;
+  --tracking-display: -0.02em;
+  --tracking-body: 0;
+  --reading-leading: 1.6;
+}
+html[data-typeface="jakarta"]:root:root {
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.015em;
+  --tracking-body: -0.002em;
+  --reading-leading: 1.56;
+}
+/* Body copy, in the chosen face. style.css pins the English document to --font-sans with
+   !important, so this has to answer at the same weight, and the Arabic document keeps Cairo.
+
+   The tag list alone was not enough, which is why the class list is here. Measured on the live
+   markup, the reading text is mostly in divs: on courses.html only 32 of 233 long-text blocks
+   are a p or an li, and the copy itself sits in .hyt-card-body, .hyt-back-block and
+   .hyt-back-details-panel; on cv-match.html it is .cvm-note, .cvm-local-note and .cvm-footnote;
+   on student.html .text-muted and .hyt-chart-src. Those names come from the pages, not from a
+   blanket rule, and the list is the whole of what the pages put copy in. */
+html[lang="en"] p, html[lang="en"] li, html[lang="en"] blockquote,
+html[lang="en"] dd, html[lang="en"] dt, html[lang="en"] figcaption,
+html[dir="ltr"] p, html[dir="ltr"] li, html[dir="ltr"] blockquote,
+html[lang="en"] .hyt-card-body, html[lang="en"] .hyt-card-desc,
+html[lang="en"] .hyt-card-org-row, html[lang="en"] .hyt-back-block,
+html[lang="en"] .hyt-back-details-panel, html[lang="en"] .hyt-card-tags,
+html[lang="en"] .cvm-note, html[lang="en"] .cvm-local-note, html[lang="en"] .cvm-footnote,
+html[lang="en"] .cvm-needs-server, html[lang="en"] .text-muted,
+html[lang="en"] .hyt-chart-src, html[lang="en"] .hyt-appear-caption {
+  font-family: var(--font-body, var(--font-sans)) !important;
+  letter-spacing: var(--tracking-body, 0);
+}
+/* Line height only where the page has not set its own: a card with a fixed two-line caption must
+   not grow a third line because the face changed. */
+html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
+  line-height: var(--reading-leading, 1.6);
+}
