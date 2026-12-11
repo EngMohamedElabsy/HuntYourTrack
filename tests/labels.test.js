@@ -236,3 +236,34 @@ test('every page that prints data loads the formatter', () => {
   const index = fs.readFileSync(path.join(FRONTEND, 'index.html'), 'utf8');
   assert.ok(/labels\.js/.test(index), 'the home page prints data without the formatter');
 });
+
+test('a free course reads Free, and the audit wording only survives where the free thing is an audit', () => {
+  /* One field, two meanings. isFree: true on a platform whose own pages state its courses are free
+     means there is nothing to buy, so the page says "Free". The same flag on any other platform is
+     the audit case - the teaching is free and the certificate is not - and only there does the page
+     say "Free to audit". A row with no verdict prints nothing: an empty field is not "Paid". */
+  assert.strictEqual(L.cost({ isFree: true, platform: 'OpenLearn' }), 'Free');
+  assert.strictEqual(L.cost({ isFree: true, platform: 'MIT OpenCourseWare' }), 'Free');
+  assert.strictEqual(L.cost({ isFree: true, platform: 'Coursera' }), 'Free to audit');
+  assert.strictEqual(L.cost({ isFree: false, platform: 'OpenLearn' }), 'Paid');
+  assert.strictEqual(L.cost({ isFree: null, platform: 'Coursera' }), '');
+  assert.strictEqual(L.cost({ platform: 'Coursera' }), '');
+  assert.strictEqual(L.cost(null), '');
+  assert.strictEqual(L.freeBasis({ isFree: true, platform: 'OpenLearn' }), 'course');
+  assert.strictEqual(L.freeBasis({ isFree: true, platform: 'Udemy' }), 'audit');
+  assert.strictEqual(L.freeBasis({ isFree: null, platform: 'OpenLearn' }), '');
+});
+
+test('the page never decides a course price for itself', () => {
+  /* The details page printed "Free to audit" for every row marked free, which was true while the
+     only free rows were Coursera audits and wrong for the 1,268 rows that are free outright. The
+     wording now comes from labels.js, so a page that starts choosing its own price words fails
+     here. */
+  const pages = ['details.html', 'courses.html'];
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(FRONTEND, 'pages', page), 'utf8');
+    assert.ok(!/free to audit/i.test(html.replace(/LBL\.cost\(item\)/g, '')), page + ' still writes its own free wording');
+  }
+  const details = fs.readFileSync(path.join(FRONTEND, 'pages', 'details.html'), 'utf8');
+  assert.match(details, /LBL\.cost\(item\)/, 'the details page does not read the price words from the formatter');
+});
