@@ -2843,18 +2843,33 @@
             panels.push(V.card({
                 span: 4, id: 'admin-v-type', title: 'Providers by type',
                 sub: 'Every record in the provider registry, split by the type it carries',
-                body: V.donut(typeSegs, { big: n(providers.length), small: 'providers' }),
+                /* The card's answer is its largest part, so that is the subject: universities carry
+                   the accent and the rest of the ring is the quiet ramp, in size order. No figure
+                   line here — the ring prints the registry total in its own middle, and a second
+                   total above it would be a card that answers twice. */
+                body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers' }),
                 source: 'providers.json "type", counted across all ' + n(providers.length) + ' records. The centre is the registry total.'
             }));
 
             /* 2. Horizontal bars — postings by country, the count printed at the end of each bar. */
             const countryRows = Object.keys(jobsByCountry).map((k) => ({ label: k, value: jobsByCountry[k] }))
                 .sort((a, b) => b.value - a.value).slice(0, 10);
+            /* Every posting in the board, counted once here: this card's figure, the Pareto card's
+               running share and the two sub-lines all read this one number. */
+            const postingsTotal = Object.values(jobsByCountry).reduce((t, v) => t + Number(v || 0), 0);
             if (countryRows.length) {
+                const topCountry = countryRows[0];
                 panels.push(V.card({
                     span: 8, id: 'admin-v-country', title: 'Live postings by country',
                     sub: 'The ten countries with the most postings in the board today',
-                    body: V.hbar(countryRows, { unit: 'postings' }),
+                    figure: {
+                        value: n(topCountry.value),
+                        label: topCountry.label + ', the largest of the ten · ' + V.share(topCountry.value, postingsTotal) + '% of the ' + n(postingsTotal) + ' postings in the board'
+                    },
+                    /* One bar carries the accent — the country the figure names. The other nine are
+                       one quiet tone: a second tone on a ranked list implies a grouping the list
+                       does not have. */
+                    body: V.hbar(V.subject(countryRows, { ramp: false }), { unit: 'postings' }),
                     source: 'data/counts.json "jobsByCountry", which counts the country each live posting names. "Remote / global" is the value those postings carry.'
                 }));
             }
@@ -2888,12 +2903,19 @@
                 });
             }
             if (facRows.length) {
+                /* The sub-line used to say "the largest block is a field nobody filled in". It is
+                   not: General carries 3,853 rows and the unfilled field 1,388. The sentence now
+                   says what the count is and its share, and claims no ranking. */
                 panels.push(V.card({
                     span: 5, id: 'admin-v-faculty', title: 'Catalog rows by faculty',
                     sub: 'Every course row in the export, block area in proportion to the row count. '
                         + n(facCount['not-recorded'] || 0) + ' of ' + n(catalog.length)
-                        + ' rows carry no faculty, so the largest block is a field nobody filled in.',
-                    body: V.treemap(facRows, { unit: 'rows' }),
+                        + ' rows carry no faculty recorded (' + V.share(facCount['not-recorded'] || 0, catalog.length) + '% of the catalog).',
+                    figure: {
+                        value: n(facRows[0].value),
+                        label: facRows[0].label + ', the largest block · ' + V.share(facRows[0].value, catalog.length) + '% of the ' + n(catalog.length) + ' rows'
+                    },
+                    body: V.treemap(V.subject(facRows), { unit: 'rows' }),
                     source: 'courses-catalog.json "faculty", counted over all ' + n(catalog.length) + ' rows. Rows with no faculty recorded are their own block.'
                 }));
             }
@@ -2924,10 +2946,16 @@
                     const dt = new Date(k + 'T00:00:00Z');
                     return (dt.getUTCDate()) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dt.getUTCMonth()];
                 });
+                /* The busiest week is the card's answer, and the one line is the subject, so the
+                   line takes the accent and nothing else in the card is coloured. */
+                const peakAt = weekVals.reduce((m, v, i) => (v > weekVals[m] ? i : m), 0);
+                const weekWords = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const weekWord = (k) => { const d = new Date(k + 'T00:00:00Z'); return d.getUTCDate() + ' ' + weekWords[d.getUTCMonth()]; };
                 panels.push(V.card({
                     span: 7, id: 'admin-v-weeks', title: 'Postings by the week they were posted',
                     sub: 'The last 26 weeks, counted from the date on each live posting',
-                    body: V.line([{ label: 'Postings', points: weekVals, color: 'var(--v5)' }], { xLabels: labelsOf(weekKeys), unit: 'postings per week', height: 165 }),
+                    figure: { value: n(weekVals[peakAt] || 0), label: 'postings in the busiest of the 26 weeks, the week of ' + weekWord(weekKeys[peakAt]) },
+                    body: V.line([{ label: 'Postings', points: weekVals, color: 'var(--viz-accent)' }], { xLabels: labelsOf(weekKeys), unit: 'postings per week', height: 165 }),
                     source: 'jobs-live.json "posted_date" on all ' + n(dated.length) + ' dated postings, bucketed by the Monday of each week.'
                 }));
 
@@ -2936,7 +2964,8 @@
                 panels.push(V.card({
                     span: 5, id: 'admin-v-cumulative', title: 'Postings still live, running total',
                     sub: 'The same 26 weeks added up: how much of today\'s board was posted by each week',
-                    body: V.area(cum, { xLabels: labelsOf(weekKeys), unit: 'postings, cumulative', height: 165, color: 'var(--v6)' }),
+                    figure: { value: n(cum[cum.length - 1] || 0), label: 'postings by the last week in the window, added up over the 26' },
+                    body: V.area(cum, { xLabels: labelsOf(weekKeys), unit: 'postings, cumulative', height: 165, color: 'var(--viz-accent)' }),
                     source: 'the running sum of jobs-live.json "posted_date" over the same 26 weeks as the line beside it.'
                 }));
 
@@ -2966,11 +2995,21 @@
                     return { label: monthShort(monthKeys[i]), parts: parts };
                 });
                 if (monthRows.some((r) => r.parts.some((v) => v > 0))) {
+                    /* One total per feed, summed from the columns below, so the legend and the
+                       figure above it are the same arithmetic. */
+                    const feedTotals = feedKeys.map((k, i) => monthRows.reduce((t, r) => t + (r.parts[i] || 0), 0));
                     panels.push(V.card({
                         span: 6, id: 'admin-v-months', title: 'Postings per month by the feed they came from',
                         sub: rangeLabel + ', each month stacked by the source the posting was read from',
+                        /* The figure has to be the number the legend beside it prints, so it is summed
+                           from the columns this card draws and not from the feeds over the whole
+                           board: seven postings in the data are older than the twelve months drawn,
+                           and a figure counting them disagreed with its own chart by seven. */
+                        figure: { value: n(feedTotals[0]), label: 'postings from ' + feedKeys[0] + ', the largest of the ' + feedKeys.length + ' feeds in the twelve months drawn' },
+                        /* The largest feed keeps the accent in every month's stack; the other
+                           feeds are the quiet ramp, in size order. */
                         body: V.stackCols(monthRows, {
-                            keys: feedKeys.map((k, i) => ({ label: k === 'other' ? 'Other feeds' : k, color: 'var(--v' + (i + 1) + ')' })),
+                            keys: feedKeys.map((k, i) => ({ label: k === 'other' ? 'Other feeds' : k, color: i === 0 ? 'var(--viz-accent)' : V.hue(i - 1) })),
                             unit: 'postings per month'
                         }),
                         source: 'jobs-live.json "posted_date" and "source" on the live postings. The five largest feeds are named and the rest are added as Other feeds.'
@@ -2990,9 +3029,14 @@
                     return { label: monthShort(monthKeys[i]), values: vals };
                 });
                 if (heatRows.some((r) => r.values.some((v) => v > 0))) {
+                    /* The busiest cell is the card's answer, and it is already the darkest cell.
+                       This card carries no accent on purpose: on a magnitude ramp an accented
+                       cell reads as a different category rather than a bigger count. */
+                    const heatBest = heatRows.reduce((best, r) => r.values.reduce((b, v, i) => (v > b.v ? { v: v, at: r.label + ' ' + dayNames[i] } : b), best), { v: 0, at: '' });
                     panels.push(V.card({
                         span: 6, id: 'admin-v-weekday', title: 'Postings by month and weekday',
                         sub: rangeLabel + ': each cell is the postings that month that carried that weekday, darker is more',
+                        figure: { value: n(heatBest.v), label: 'postings on the busiest day in the grid (' + heatBest.at + ')' },
                         body: V.heat(heatRows, dayNames, { unit: 'postings' }),
                         source: 'the weekday of jobs-live.json "posted_date", counted per calendar month over the last 12 months.'
                     }));
@@ -3005,12 +3049,14 @@
                 const freeBy = {};
                 catalog.forEach((r) => { if (r.isFree === true || r.isFree === 'true') freeBy[r.faculty] = (freeBy[r.faculty] || 0) + 1; });
                 const axes = facs.map((k) => (L.facultyLabel ? (L.facultyLabel(k) || k) : k));
+                const freeOnAxes = facs.reduce((t, k) => t + (freeBy[k] || 0), 0);
                 panels.push(V.card({
                     span: 4, id: 'admin-v-radar', title: 'Catalog and free rows by faculty',
                     sub: 'Six faculties, one axis each: all rows, and the rows marked free',
+                    figure: { value: n(freeOnAxes), label: 'rows marked free in these six faculties, the smaller of the two shapes' },
                     body: V.radar(axes, [
-                        { label: 'All rows', points: facs.map((k) => facCount[k] || 0), color: 'var(--v1)' },
-                        { label: 'Rows marked free', points: facs.map((k) => freeBy[k] || 0), color: 'var(--v2)' }
+                        { label: 'All rows', points: facs.map((k) => facCount[k] || 0), color: 'var(--viz-quiet-3)' },
+                        { label: 'Rows marked free', points: facs.map((k) => freeBy[k] || 0), color: 'var(--viz-accent)' }
                     ], { unit: 'rows', max: Math.max.apply(null, facs.map((k) => facCount[k] || 0)) }),
                     source: 'courses-catalog.json "faculty" and "isFree". The outer ring is the largest faculty, ' + n(Math.max.apply(null, facs.map((k) => facCount[k] || 0))) + ' rows.'
                 }));
@@ -3034,10 +3080,15 @@
                 total: typeCount[k]
             })).filter((r) => r.total > 0);
             if (progRows.length) {
+                /* The highest share is the card's answer; that row carries the accent and the rest
+                   are the field, so the ranking is read from the length and the accent says which
+                   row the figure is about. */
+                const progTop = progRows.reduce((m, r) => (V.pct(r.value, r.total) > V.pct(m.value, m.total) ? r : m), progRows[0]);
                 panels.push(V.card({
                     span: 4, id: 'admin-v-progress', title: 'Share of each provider type with courses',
                     sub: 'How far the catalog reaches into each kind of provider',
-                    body: V.progress(progRows, { unit: 'providers with courses, out of all providers of that type' }),
+                    figure: { value: Math.round(V.pct(progTop.value, progTop.total)) + '%', label: 'of ' + progTop.label.toLowerCase() + ' have a course, the highest of the ' + progRows.length + ' types' },
+                    body: V.progress(progRows.map((r) => Object.assign({}, r, { color: r === progTop ? 'var(--viz-accent)' : V.field() })), { unit: 'providers with courses, out of all providers of that type' }),
                     source: 'providers.json "has_courses" grouped by "type". The count on the right is providers with courses out of all of that type.'
                 }));
             }
@@ -3051,13 +3102,17 @@
                 ]
             }));
             if (pairRows.length) {
+                const withCountry = providers.filter((p) => p.country).length;
                 panels.push(V.card({
                     span: 6, id: 'admin-v-paired', title: 'Providers with a country, and with courses',
+                    figure: { value: V.share(withCountry, providers.length) + '%', label: 'of the registry has a country recorded (' + n(withCountry) + ' of ' + n(providers.length) + ')' },
                     sub: 'Two readings per provider type on one scale. Universities ('
                         + n(typeCount.university || 0) + ') outnumber individual publishers ('
                         + n(typeCount.individual_publisher || 0) + ') by three orders of magnitude, so the small groups are hairlines here.',
                     body: V.pairedCols(pairRows, {
-                        keys: [{ label: 'With a country recorded', color: 'var(--v3)' }, { label: 'With at least one course', color: 'var(--v6)' }],
+                        /* The figure names the country reading, so that series carries the accent
+                           and the second reading is the field. */
+                        keys: [{ label: 'With a country recorded', color: 'var(--viz-accent)' }, { label: 'With at least one course', color: 'var(--viz-quiet-3)' }],
                         unit: 'providers'
                     }),
                     source: 'providers.json "country" and "has_courses", counted per "type". A provider with no country is a registry row with no place on it.'
@@ -3075,14 +3130,16 @@
                 'Czechia': 'Czechia', 'Philippines': 'Philipp.', 'Netherlands': 'Neth.'
             };
             const shortCountry = (k) => SHORT_COUNTRY[k] || k;
-            const postingsTotal = Object.values(jobsByCountry).reduce((t, v) => t + Number(v || 0), 0);
             const paretoRows = Object.keys(jobsByCountry).map((k) => ({ label: shortCountry(k), value: jobsByCountry[k] }))
                 .sort((a, b) => b.value - a.value).slice(0, 8);
             if (paretoRows.length >= 5) {
                 panels.push(V.card({
                     span: 6, id: 'admin-v-pareto', title: 'How concentrated the postings are',
                     sub: 'The eight largest countries, with the running share of every posting drawn over them',
-                    body: V.pareto(paretoRows, { unit: 'postings by country', total: postingsTotal }),
+                    figure: { value: V.share(paretoRows[0].value, postingsTotal) + '%', label: 'of all ' + n(postingsTotal) + ' postings are in ' + paretoRows[0].label + ', the largest of the eight' },
+                    /* The leading bar carries the accent; the running-share line is the second
+                       reading, so it is the field and not a second colour. */
+                    body: V.pareto(V.subject(paretoRows, { ramp: false }), { unit: 'postings by country', total: postingsTotal }),
                     source: 'data/counts.json "jobsByCountry": the bars are each country\'s postings, the line is the share of all ' + n(postingsTotal) + ' postings.'
                 }));
             }
@@ -3097,6 +3154,9 @@
                 panels.push(V.card({
                     span: 6, id: 'admin-v-scatter', title: 'Providers against postings, by country',
                     sub: 'One dot per country that appears in both boards',
+                    figure: { value: n(points.length), label: 'countries appear in both boards, one dot each' },
+                    /* No accent: the card's answer is the size of the cloud, not any one country,
+                       and a highlighted dot would name a country the figure does not. */
                     body: V.scatter(points, { xLabel: 'providers', yLabel: 'postings', xUnit: 'providers', yUnit: 'postings' }),
                     source: 'providers.json "country" counted per country, against data/counts.json "jobsByCountry". A country with no provider record cannot appear.'
                 }));
@@ -3110,10 +3170,14 @@
                 { label: 'With five courses or more', value: providers.filter((p) => Number(p.course_count) >= 5).length }
             ].filter((s) => s.value > 0);
             if (stages.length >= 2) {
+                const lastStage = stages[stages.length - 1];
                 panels.push(V.card({
                     span: 6, id: 'admin-v-funnel', title: 'How far the registry reaches',
                     sub: 'Each stage is a share of the registry it starts from',
-                    body: V.funnel(stages, { unit: 'providers', from: 'the registry' }),
+                    figure: { value: n(lastStage.value), label: 'providers reach ' + lastStage.label.toLowerCase() + ', ' + V.share(lastStage.value, stages[0].value) + '% of the ' + n(stages[0].value) + ' in the registry' },
+                    /* The accent goes to the stage the figure names, which is the last one: the
+                       outcome is the answer, the earlier stages are the road to it. */
+                    body: V.funnel(stages.map((st, i) => Object.assign({}, st, { color: i === stages.length - 1 ? 'var(--viz-accent)' : V.hue(i) })), { unit: 'providers', from: 'the registry' }),
                     source: 'providers.json: every row, then "country", then "has_courses", then "course_count" of five or more.'
                 }));
             }
@@ -3129,7 +3193,8 @@
                 panels.push(V.card({
                     span: 6, id: 'admin-v-arabic', title: 'Where the Arabic-language catalog comes from',
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
-                    body: V.stack(segs, {}),
+                    figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
+                    body: V.stack(V.subject(segs), {}),
                     source: 'courses-arabic.json "platform", counted over all ' + n(arabic.length) + ' rows.'
                 }));
             }
@@ -3526,6 +3591,7 @@
         } catch (e) {}
     })();
     </script>
+  <script src="../js/dash-viz.js"></script>
   <script src="../js/dash-charts.js"></script>
   <script src="../js/dash-vocab.js"></script>
   <script src="../js/admin-stats-live.js"></script>
