@@ -180,6 +180,41 @@ test('an output with no floor recorded is a failure, not a skip', () => {
     );
 });
 
+test('the description floor is the count the shipped shards actually hold', () => {
+    let entries = 0;
+    for (const body of shippedShards().values()) entries += Object.keys(JSON.parse(body)).length;
+    assert.equal(entries, exporter.DESCRIPTIONS_FLOOR.entries);
+});
+
+test('a shard that is a map of course id to description is counted by its keys, not as NaN', () => {
+    const built = new Map();
+    for (const entry of exporter.FLOORS) built.set(entry.name, shipped(entry.name));
+    const thin = new Map();
+    for (let i = 0; i < exporter.DESCRIPTIONS_FLOOR.shards; i += 1) {
+        thin.set(`shard-${i}.json`, JSON.stringify({ [`course-${i}`]: 'a description' }));
+    }
+    built.set('descriptions', thin);
+    const failures = exporter.floorFailures(built);
+    assert.ok(
+        failures.some((line) => /descriptions: 256 entry\(ies\) across the shards, below the floor/.test(line)),
+        failures.join('\n')
+    );
+});
+
+test('a shard that will not parse fails the description floor instead of counting zero', () => {
+    const built = new Map();
+    for (const entry of exporter.FLOORS) built.set(entry.name, shipped(entry.name));
+    const broken = new Map();
+    for (let i = 0; i < exporter.DESCRIPTIONS_FLOOR.shards; i += 1) broken.set(`shard-${i}.json`, '{"a":"b"}');
+    broken.set('shard-0.json', 'not json at all');
+    built.set('descriptions', broken);
+    const failures = exporter.floorFailures(built);
+    assert.ok(
+        failures.some((line) => /descriptions: NaN entry\(ies\) across the shards/.test(line)),
+        failures.join('\n')
+    );
+});
+
 test('the export covers every file it writes with a floor', () => {
     const covered = new Set(exporter.FLOORS.map((entry) => entry.name));
     const names = exporter.EXPORTED_FILES;
