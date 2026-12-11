@@ -138,6 +138,7 @@
         <script src="../js/manual-postings.js"></script>
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/course-shard.js"></script>
+<script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <!-- The in-app apply dialog. components.js owns it (openOpportunityApply, the cover note,
@@ -260,12 +261,7 @@
                         merged.forEach((row, i) => { rows[i] = row; });
                         for (let k = rows.length; k < merged.length; k++) rows.push(merged[k]);
                     } catch (e) {}
-                    const takenIds = new Set();
-                    rows.forEach((row) => {
-                        row.__jid = (window.HYT_CATALOG && typeof window.HYT_CATALOG.jobIdentity === 'function')
-                            ? window.HYT_CATALOG.jobIdentity(row, takenIds)
-                            : String(id);
-                    });
+                    rows.forEach((row) => { row.__jid = window.HYT_CATALOG.jobIdentity(row); });
                     const j = rows.find((row) => row.__jid === String(id)) || null;
                     if (j) {
                         item = {
