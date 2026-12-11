@@ -402,7 +402,7 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
       courseTitleNamesSkill: course ? titleNamesSkill(course.title, canon) : false,
       note: found.basis === 'description'
         ? 'No course lists this skill in its skill list; this one names it in its own description.'
-        : (found.basis === 'skill' ? null : 'No course in the catalogue lists this skill or describes it.'),
+        : (found.basis === 'skill' ? null : 'No course in the catalog lists this skill or describes it.'),
     };
   });
 }
@@ -756,8 +756,8 @@ function run(options) {
     ? Math.round(matches.reduce((sum, m) => sum + m.matchScore, 0) / matches.length)
     : null;
   const atsScoreBasis = matches.length
-    ? `overlap with the ${matches.length} postings shown: the average of their match percentages, each the share of that posting's listed skills your CV covers. It is not a mark on the CV, and it moves when the catalogue moves.`
-    : 'no posting in the catalogue asked for five or more skills that this CV answers, so there is no overlap to average';
+    ? `overlap with the ${matches.length} postings shown: the average of their match percentages, each the share of that posting's listed skills your CV covers. It is not a mark on the CV, and it moves when the catalog moves.`
+    : 'no posting in the catalog asked for five or more skills that this CV answers, so there is no overlap to average';
   const coursesWithSkills = totals.coursesWithSkills;
 
   return {

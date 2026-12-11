@@ -226,7 +226,7 @@
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships</span></div>
                             </div>
                             <div class="hyt-holds-foot">
-                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <a href="pages/courses.html?edition=ar" title="The Arabic-language courses, their own catalogue, from Arabic-first providers">a separate catalogue of <b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
+                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <a href="pages/courses.html?edition=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers">a separate catalog of <b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
                                 <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
                                 <span class="hyt-hero-holds-grip" aria-hidden="true">Drag to explore</span>
                             </div>
@@ -441,10 +441,10 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalogue. Every card links to its own source, and a course is marked free only when its own source says it is.</p>
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card links to its own source, and a course is marked free only when its own source says it is.</p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
-                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalogue and <b data-count="handadded">&mdash;</b> were added by an administrator, <b data-count="guided">&mdash;</b> of them guided projects, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalog. Of the catalogue's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalogue is its own list, and the courses page states what it holds.</p>
+                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog and <b data-count="handadded">&mdash;</b> were added by an administrator, <b data-count="guided">&mdash;</b> of them guided projects, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalog. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalog is its own list, and the courses page states what it holds.</p>
                 </details>
             </div>
 
@@ -2044,8 +2044,8 @@
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
             document.querySelectorAll('[data-generated-date]').forEach(function (el) {
                 if (!gen) { el.style.display = 'none'; return; }
-                if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalogue, providers and internships dated ' + genTxt; return; }
-                el.textContent = 'Catalogue, providers and internships dated ' + genTxt
+                if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalog, providers and internships dated ' + genTxt; return; }
+                el.textContent = 'Catalog, providers and internships dated ' + genTxt
                     + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
                     + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
             });

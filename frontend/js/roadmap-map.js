@@ -1037,9 +1037,9 @@
        drawn: a rail that claims a save the canvas does not hold is the page flattering itself. */
     var courseWhy;
     if (m.savedCourseNodes) {
-      courseWhy = m.sample ? 'The courses you saved, and a sample from the catalogue beside them.' : 'The courses you saved.';
+      courseWhy = m.sample ? 'The courses you saved, and a sample from the catalog beside them.' : 'The courses you saved.';
     } else if (m.sample) {
-      courseWhy = 'A sample taken from the catalogue: none of the courses on this map is one you saved.';
+      courseWhy = 'A sample taken from the catalog: none of the courses on this map is one you saved.';
     } else {
       courseWhy = 'The courses you saved.';
     }
@@ -1066,18 +1066,18 @@
        describing cards that are not there. */
     var savedOnMap = (m.savedCourseNodes || 0) + (m.savedJobs || 0) + (m.savedFollows || 0);
     if (m.sample && !m.own) {
-      html += '<p class="hyt-map-note"><b>Nothing saved yet.</b> This is a sample built from the catalogue: ' +
+      html += '<p class="hyt-map-note"><b>Nothing saved yet.</b> This is a sample built from the catalog: ' +
         m.courseNodes + ' real courses that share a skill with ' + m.jobsShown + ' live postings, every one of them marked Sample. ' +
         'Save a course, follow a provider or save a job and it joins the map beside them.</p>';
     } else if (m.sample && !savedOnMap) {
-      html += '<p class="hyt-map-note"><b>A sample from the catalogue.</b> None of the saves on this map could be drawn, ' +
-        'so this is the catalogue\'s own sample and every card on it is marked Sample. The line below says what is missing.</p>';
+      html += '<p class="hyt-map-note"><b>A sample from the catalog.</b> None of the saves on this map could be drawn, ' +
+        'so this is the catalog\'s own sample and every card on it is marked Sample. The line below says what is missing.</p>';
     } else if (m.sample) {
       /* count the sample beside the saves, not the whole column: the courses he saved are not
          "from the catalogue" and saying eight when two are his is the page miscounting itself */
       var extra = Math.max(0, m.courseNodes - (m.savedCourseNodes || 0));
       html += '<p class="hyt-map-note"><b>Your saves, plus a sample.</b> What you saved is marked Saved; it does not connect to enough yet, ' +
-        'so ' + extra + (extra === 1 ? ' more course from the catalogue is here too' : ' more from the catalogue are here too') +
+        'so ' + extra + (extra === 1 ? ' more course from the catalog is here too' : ' more from the catalog are here too') +
         ', marked Sample. Save more and the sample gives way.</p>';
     } else if (state.note) {
       html += '<p class="hyt-map-note">' + esc(state.note) + '</p>';
@@ -1093,7 +1093,7 @@
       var parts = [];
       var is = function (n) { return n === 1 ? ' is' : ' are'; };
       var s2 = function (n) { return n === 1 ? '' : 's'; };
-      if (un.course) parts.push(un.course + ' course' + s2(un.course) + is(un.course) + ' no longer in the catalogue');
+      if (un.course) parts.push(un.course + ' course' + s2(un.course) + is(un.course) + ' no longer in the catalog');
       if (un.posting) parts.push(un.posting + ' posting' + s2(un.posting) + is(un.posting) + ' no longer in the live postings file');
       if (un.internship) parts.push(un.internship + ' internship' + s2(un.internship) + is(un.internship) + ' no longer in the opportunities file');
       html += '<p class="hyt-map-note hyt-map-orphans"><b>' + unTotal + ' saved item' + (unTotal === 1 ? ' is' : 's are') +
@@ -1122,7 +1122,7 @@
     var total = cat ? cat.rows.length : 0;
     /* pinned to en-US: the sentence is English, so a browser locale of ar-EG must not put
        Arabic-Indic digits inside it. The reader this page is for is in Cairo. */
-    var line = withSkills + ' of ' + total.toLocaleString('en-US') + ' courses in the catalogue list their skills, and only those can be drawn on this map.';
+    var line = withSkills + ' of ' + total.toLocaleString('en-US') + ' courses in the catalog list their skills, and only those can be drawn on this map.';
     var noSkills = g.meta.coursesWithoutSkills;
     if (noSkills === 1) {
       line += ' 1 saved course lists no skills, so it is not here.';
@@ -1195,7 +1195,7 @@
     var quiet = opts && opts.quiet;
     if (state.loading) return Promise.resolve();
     state.loading = true;
-    if (!quiet) setStatus('Reading the catalogue and the live postings\u2026');
+    if (!quiet) setStatus('Reading the catalog and the live postings\u2026');
     return Promise.all([loadCatalogue(), loadJobs(), loadOpportunities()]).then(function (res) {
       var cat = res[0], jobs = res[1], opps = res[2];
       state.saves = readSaves();
@@ -1210,12 +1210,12 @@
         : '';
       paint();
       setStatus(m.sample && !m.own
-        ? 'Nothing is saved yet, so this is a sample from the catalogue.'
+        ? 'Nothing is saved yet, so this is a sample from the catalog.'
         : 'Drawn from ' + (m.savedCourses) + ' saved course' + (m.savedCourses === 1 ? '' : 's') + ' and ' + m.jobsShown + ' posting' + (m.jobsShown === 1 ? '' : 's') + '.',
         'Refresh from my saves', refresh);
     }).catch(function () {
       state.loading = false;
-      setStatus('The catalogue could not be read, so the map cannot draw. Open the page from the site root, not the file system.');
+      setStatus('The catalog could not be read, so the map cannot draw. Open the page from the site root, not the file system.');
     });
   }
 

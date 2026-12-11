@@ -242,7 +242,7 @@
       ];
       if (file.pages) bits.push(num(file.pages) + ' ' + plural(file.pages, 'page', 'pages'));
       finishStep('read', bits.join(' · '), 'done', event.ms);
-      startStep('index', 'Loading the catalogue the CV is matched against');
+      startStep('index', 'Loading the catalog the CV is matched against');
       return;
     }
     if (event.stage === 'index' && event.status === 'done') {
@@ -263,7 +263,7 @@
     if (event.stage === 'skills' && event.status === 'done') {
       if (!steps.skills) startStep('skills', 'Finding the skills in the text');
       if (!event.found) {
-        finishStep('skills', 'No skill from the catalogue appears in this text, so there is nothing to match. That is the answer, not a failure.', 'done', event.ms);
+        finishStep('skills', 'No skill from the catalog appears in this text, so there is nothing to match. That is the answer, not a failure.', 'done', event.ms);
       } else {
         finishStep('skills', num(event.found) + ' ' + plural(event.found, 'skill', 'skills') + ' found in the text', 'done', event.ms);
       }
@@ -285,13 +285,13 @@
           + ' no skills data, so ' + plural(event.unscored, 'it is', 'they are') + ' not scored.';
       }
       finishStep('match', detail, 'done', event.ms);
-      startStep('gaps', 'Pairing each missing skill with a course from the catalogue');
+      startStep('gaps', 'Pairing each missing skill with a course from the catalog');
       return;
     }
     if (event.stage === 'gaps' && event.status === 'done') {
       var line = num(event.gaps) + ' ' + plural(event.gaps, 'skill', 'skills') + ' the closest postings ask for and the CV does not show';
       if (event.gaps) {
-        line += '; ' + num(event.withCourse) + ' ' + plural(event.withCourse, 'has', 'have') + ' a course in the catalogue';
+        line += '; ' + num(event.withCourse) + ' ' + plural(event.withCourse, 'has', 'have') + ' a course in the catalog';
         if (event.withCourse < event.gaps) {
           line += ' and ' + num(event.gaps - event.withCourse) + ' ' + plural(event.gaps - event.withCourse, 'has', 'have') + ' none';
         }
@@ -380,7 +380,7 @@
     if (skillBox) {
       skillBox.innerHTML = '';
       if (!skills.length) {
-        skillBox.innerHTML = '<p class="cvm-empty">The text was read and none of the skills the catalogue knows appear in it, so nothing is scored against it. Nothing is shown rather than a made-up match.</p>';
+        skillBox.innerHTML = '<p class="cvm-empty">The text was read and none of the skills the catalog knows appear in it, so nothing is scored against it. Nothing is shown rather than a made-up match.</p>';
       } else {
         skills.forEach(function (skill) {
           var chip = document.createElement('span');
@@ -396,7 +396,7 @@
     if (list) {
       list.innerHTML = '';
       if (!matches.length) {
-        list.innerHTML = '<p class="cvm-empty">No posting came back for these skills. That happens when the CV names skills no posting in the catalogue asks for.</p>';
+        list.innerHTML = '<p class="cvm-empty">No posting came back for these skills. That happens when the CV names skills no posting in the catalog asks for.</p>';
       }
       matches.forEach(function (m) {
         var li = document.createElement('li');
@@ -454,7 +454,7 @@
           ? '<a href="' + esc(course.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(course.title) + '</a>'
             + '<span class="cvm-gap-provider">' + esc([course.provider, course.platform].filter(Boolean).join(' · ')) + '</span>'
             + basis
-          : '<span class="cvm-gap-none">No course in the catalogue names this skill, in its skill list or its description.</span>';
+          : '<span class="cvm-gap-none">No course in the catalog names this skill, in its skill list or its description.</span>';
         var idCell = course
           ? '<code>' + esc(course.id) + '</code>' + (course.rowId !== undefined && course.rowId !== null ? ' · courses.id <code>' + esc(course.rowId) + '</code>' : '')
           : '—';
@@ -508,7 +508,7 @@
         if (day(coursesStamp)) parts.push('the courses are dated ' + day(coursesStamp));
         if (day(jobsStamp)) parts.push('the postings ' + day(jobsStamp));
         if (!parts.length) return;
-        el.textContent = 'Catalogue: the rows that ship with this site - ' + parts.join(', and ')
+        el.textContent = 'Catalog: the rows that ship with this site - ' + parts.join(', and ')
           + '. The check compares your CV with those rows and nothing newer.';
         el.hidden = false;
       })
@@ -519,7 +519,7 @@
     if (localIndex) return localIndex;
     localIndex = fetch(LOCAL_INDEX_URL, { credentials: 'omit' })
       .then(function (res) {
-        if (!res.ok) throw new Error('The catalogue this page runs on (' + LOCAL_INDEX_URL + ') could not be loaded, so nothing can be scored.');
+        if (!res.ok) throw new Error('The catalog this page runs on (' + LOCAL_INDEX_URL + ') could not be loaded, so nothing can be scored.');
         return res.json();
       });
     return localIndex;

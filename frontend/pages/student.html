@@ -385,7 +385,7 @@
         </div>
       </div>
 
-      <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Catalogue and activity charts"></div>
+      <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Catalog and activity charts"></div>
 
       <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
@@ -456,7 +456,7 @@
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
             The full report - the postings this CV fits with the reason for each, and a course for every missing skill - is on
             <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and matches it against the
-            catalogue that ships with the site, so it opens here with nothing installed.
+            catalog that ships with the site, so it opens here with nothing installed.
           </p>
           </div>
           <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
@@ -898,7 +898,7 @@
         const basisText = known.length === 1 ? known[0] : known.slice(0, -1).join(', ') + ' and ' + known[known.length - 1];
         grid.innerHTML = cards.join('');
         if (cards.length) say('Picked for you from ' + basisText + '. Each card says why it is here.');
-        else say('Nothing in the catalogue fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
+        else say('Nothing in the catalog fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
         if (cards.length && window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
       }
 
@@ -1078,9 +1078,9 @@
           })();
           const trackFamilies = Object.keys(trackTally).filter((k) => k !== 'No track set').length;
           const trackRows = Object.keys(trackTally).filter((k) => k !== 'No track set').map((k) => ({ label: label(k), value: trackTally[k] })).sort((a, b) => b.value - a.value).slice(0, 8);
-          cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + trackFamilies + ' track families in the catalogue',
+          cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + trackFamilies + ' track families in the catalog',
             body: C.bars(trackRows),
-            source: 'the track recorded on each of the ' + catalogueRows.length.toLocaleString() + ' catalogue courses this page loads. ' + (trackTally['No track set'] || 0).toLocaleString() + ' carry no track and are counted under "No track set"; the ' + (catalog.length - catalogueRows.length).toLocaleString() + ' rows an administrator added by hand are not in this chart, because their track column holds free text rather than a track family.' }));
+            source: 'the track recorded on each of the ' + catalogueRows.length.toLocaleString() + ' catalog courses this page loads. ' + (trackTally['No track set'] || 0).toLocaleString() + ' carry no track and are counted under "No track set"; the ' + (catalog.length - catalogueRows.length).toLocaleString() + ' rows an administrator added by hand are not in this chart, because their track column holds free text rather than a track family.' }));
 
           const levels = tally('level', '');
           delete levels[''];
@@ -1105,7 +1105,7 @@
             .map((r) => ({ label: r.label, value: r.value, axis: AXIS_SHORT[r.label] || r.label, tip: r.label + ': ' + r.value.toLocaleString() }));
           cards.push(C.card({ title: 'Where the courses come from', sub: 'The six largest of ' + Object.keys(regions).length + ' regions',
             body: C.columns(regionRows),
-            source: 'the region recorded on each course. "Other / not recorded" is a value the catalogue itself carries, not a bucket this page invented.' }));
+            source: 'the region recorded on each course. "Other / not recorded" is a value the catalog itself carries, not a bucket this page invented.' }));
 
           const langs = tally('language', '');
           delete langs[''];
@@ -1269,7 +1269,7 @@
           /* A count above zero with no card drawn is a grid that has not been given its rows
              yet, not an empty account. The retry above is what draws them; until it does, this
              says so. "Nothing saved yet" is now only reachable at a count of zero. */
-          else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalogue they are drawn from is still loading.</p>';
+          else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalog they are drawn from is still loading.</p>';
           else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>';
         }
         const othersEl = document.getElementById('student-saved-others');
@@ -1986,7 +1986,7 @@
                   } else if (g.course) {
                     row.appendChild(document.createTextNode(g.course.title || 'course'));
                   } else {
-                    row.appendChild(document.createTextNode('no course in the catalogue covers this'));
+                    row.appendChild(document.createTextNode('no course in the catalog covers this'));
                   }
                   if (g.course && g.course.provider) {
                     var prov = document.createElement('span');
