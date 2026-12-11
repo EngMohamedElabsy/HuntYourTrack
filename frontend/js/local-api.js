@@ -407,6 +407,12 @@
     if (password.length < 8) return Promise.resolve(fail(400, 'Password must be at least 8 characters.'));
     if (!name) return Promise.resolve(fail(400, 'Your name is required.'));
     if (name.length > 120) return Promise.resolve(fail(400, 'Name must be 120 characters or fewer.'));
+    /* The published demo addresses are not registrable: an account registered at one of them with
+       a chosen password is exactly how the published table stops being true. */
+    if (demoAccount(email)) {
+      return Promise.resolve(fail(409, 'That address is one of this site\'s demo accounts. '
+        + 'Sign in with the published demo password instead of registering it.'));
+    }
     for (var i = 0; i < doc.users.length; i++) {
       if (doc.users[i].email === email) return Promise.resolve(fail(409, 'An account with this email already exists.'));
     }
@@ -436,42 +442,80 @@
     });
   }
 
-  /* ── the demo administrator ────────────────────────────────────────────────
+  /* ── the demo accounts ────────────────────────────────────────────────────
    *
-   * An administrator cannot be registered here (register() refuses the role, the way both real
-   * backends do), and without one the approval queue on this store can never answer, so the
-   * employer's posting can never go live. This is a fixture, not a claim about authority: it is
-   * created on the first attempt to sign in with its own address, carries demo: true, and holds
-   * the console's seven permissions so every section of it opens.
+   * README publishes two accounts and their password. On this host nothing created them, so a
+   * visitor who copied that table got "Invalid email or password." on the live site while the same
+   * pair answered 200 on a server: the credentials were right and the accounts were absent. They
+   * are seeded here lazily, on the first sign-in attempt with a published address, with the
+   * published password, so the table is true wherever it is read. Each carries demo: true, so a
+   * fixture is never mistaken for somebody's registration.
+   *
+   * The administrator is the exception, and it is the rule the README states: an administrator is
+   * never seeded with a password that lives in this repository, and never appears because someone
+   * typed an address into a form. It is created only when a person asks for it, with the control
+   * on the sign-in page, which says what it will create.
    */
-  var DEMO_ADMIN = {
-    email: 'admin@demo.huntyourtrack.local',
-    password: 'DemoAdmin2026!',
-    name: 'Demo Admin',
-    scopes: ['approve_posts', 'moderate_reports', 'answer_support', 'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings']
-  };
+  var DEMO_PASSWORD = 'HuntYourTrack2026!';
+  var DEMO_ADMIN_PASSWORD = 'DemoAdmin2026!';
+  var DEMO_ACCOUNTS = [
+    { email: 'student@huntyourtrack.local', name: 'Demo Student', role: 'student',
+      faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+    { email: 'employer@huntyourtrack.local', name: 'Nadia Fahmy', role: 'employer',
+      faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+    { email: 'admin@demo.huntyourtrack.local', name: 'Demo Admin', role: 'admin', asksFirst: true,
+      scopes: ['approve_posts', 'moderate_reports', 'answer_support', 'manage_users',
+               'manage_catalogue', 'view_numbers', 'manage_settings'] }
+  ];
 
-  function seedDemoAdmin(doc) {
+  function demoAccount(email) {
+    for (var i = 0; i < DEMO_ACCOUNTS.length; i++) {
+      if (DEMO_ACCOUNTS[i].email === email) return DEMO_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  function seedDemoAccount(doc, spec) {
     var salt = randomHex(12);
-    return hashPassword(DEMO_ADMIN.password, salt).then(function (hash) {
-      doc.users.push({
+    var password = spec.role === 'admin' ? DEMO_ADMIN_PASSWORD : DEMO_PASSWORD;
+    return hashPassword(password, salt).then(function (hash) {
+      var user = {
         id: 'demo-user-' + randomHex(6),
         numericId: nextId(doc, 'user'),
-        email: DEMO_ADMIN.email,
-        name: DEMO_ADMIN.name,
-        role: 'admin',
-        scopes: DEMO_ADMIN.scopes.slice(),
+        email: spec.email,
+        name: spec.name,
+        role: spec.role,
         demo: true,
-        faculty: null,
-        department: null,
-        country: null,
+        faculty: spec.faculty || null,
+        department: spec.department || null,
+        country: spec.country || null,
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString(),
         salt: salt,
         hash: hash
-      });
+      };
+      if (spec.scopes) user.scopes = spec.scopes.slice();
+      doc.users.push(user);
       write(doc);
-      return doc;
+      return user;
+    });
+  }
+
+  /* What the control on the sign-in page calls. Idempotent: asking twice creates nothing the
+     second time and answers with the same address, so a double submit cannot make two
+     administrators. It exists so the approval queue can answer at all on a host with no server. */
+  function createDemoAdmin() {
+    var doc = read();
+    var spec = demoAccount('admin@demo.huntyourtrack.local');
+    for (var i = 0; i < doc.users.length; i++) {
+      if (doc.users[i].email === spec.email) {
+        return Promise.resolve(reply(200, { success: true, created: false, email: spec.email,
+          password: DEMO_ADMIN_PASSWORD, scopes: (spec.scopes || []).slice() }));
+      }
+    }
+    return seedDemoAccount(doc, spec).then(function () {
+      return reply(201, { success: true, created: true, email: spec.email,
+        password: DEMO_ADMIN_PASSWORD, scopes: (spec.scopes || []).slice() });
     });
   }
 
@@ -480,14 +524,25 @@
     var email = String(body.email || '').trim().toLowerCase();
     var password = String(body.password || '');
     if (!email || !password) return Promise.resolve(fail(400, 'Email and password are required.'));
-    if (email === DEMO_ADMIN.email && !doc.users.some(function (u) { return u.email === email; })) {
-      return seedDemoAdmin(doc).then(function () { return login(body); });
-    }
     var user = null;
     for (var i = 0; i < doc.users.length; i++) {
       if (doc.users[i].email === email) { user = doc.users[i]; break; }
     }
+    var spec = demoAccount(email);
+    if (!user && spec && !spec.asksFirst) {
+      return seedDemoAccount(doc, spec).then(function () { return login(body); });
+    }
+    if (!user && spec && spec.asksFirst) {
+      return Promise.resolve(fail(401, 'The demo administrator has not been created in this browser. '
+        + 'Use "Create the demo administrator" on this page, then sign in with the password it shows.'));
+    }
     if (!user) return Promise.resolve(fail(401, 'Invalid email or password.'));
+    /* A browser that registered one of the published addresses before this existed keeps the
+       password its owner chose. Say that, instead of silently resetting a password someone set. */
+    if (spec && user.demo !== true) {
+      return Promise.resolve(fail(409, 'This browser already has an account at ' + spec.email
+        + ' that was registered here, so the demo password does not open it. Clear this site\'s data to get the demo account back.'));
+    }
     return hashPassword(password, user.salt).then(function (hash) {
       if (hash !== user.hash) return fail(401, 'Invalid email or password.');
       user.lastLoginAt = new Date().toISOString();
@@ -1078,6 +1133,7 @@
     }
     if (target.path === '/auth/register' && m === 'POST') return register(body || {});
     if (target.path === '/auth/login' && m === 'POST') return login(body || {});
+    if (target.path === '/demo/admin' && m === 'POST') return createDemoAdmin();
     if (target.path === '/auth/me' && m === 'GET') {
       var doc = read();
       var user = userFor(doc, token);
@@ -1253,7 +1309,10 @@
       } catch (e) {}
       return null;
     },
-    demoAdmin: { email: DEMO_ADMIN.email, password: DEMO_ADMIN.password },
+    demoAdmin: { email: 'admin@demo.huntyourtrack.local', password: DEMO_ADMIN_PASSWORD },
+    demoAccounts: DEMO_ACCOUNTS.map(function (a) {
+      return { email: a.email, role: a.role, password: a.role === 'admin' ? DEMO_ADMIN_PASSWORD : DEMO_PASSWORD, asksFirst: Boolean(a.asksFirst) };
+    }),
     key: KEY
   };
 })(window);
