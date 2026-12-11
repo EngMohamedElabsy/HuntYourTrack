@@ -221,7 +221,7 @@
       and offers the one account that is not created for you. README publishes the two below, and
       before this block existed nothing on this host created them, so the table was wrong exactly
       where it is most likely to be tried. -->
- <div class="auth-demo" id="auth-demo" hidden style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid rgba(148,163,184,.25);font-size:.86rem;line-height:1.5;">
+ <div class="auth-demo" id="auth-demo" hidden>
   <p style="margin:0 0 .6rem;">This site runs without a server, so the accounts live in this browser.
    <strong>student@huntyourtrack.local</strong> and <strong>employer@huntyourtrack.local</strong>, password
    <strong>HuntYourTrack2026!</strong>, are created the first time you sign in as them. An account you
@@ -262,6 +262,23 @@
       var btn = document.getElementById('demo-admin-create');
       var note = document.getElementById('demo-admin-note');
       if (box) box.hidden = false;
+      /* At desktop the note is reference material and the hero beside the form has the room for it:
+         inside the form column it was 235.7px of the 880.7px the card needed on a 1440x900 window, so
+         a third of the sign-in card's height was this paragraph and the card could not fit the
+         screen. It moves into the hero at 851px and up, and back into the form column below that,
+         where the hero is hidden and the note has nowhere else to live. */
+      var heroPanel = document.querySelector('.auth-visual-hero');
+      var formPanel = document.querySelector('.auth-form-panel');
+      var noteHome = box ? box.parentNode : null;
+      var wideViewport = window.matchMedia('(min-width: 851px)');
+      function placeDemoNote() {
+        if (!box || !heroPanel || !noteHome) return;
+        var target = wideViewport.matches ? heroPanel : noteHome;
+        if (box.parentNode !== target) target.appendChild(box);
+      }
+      placeDemoNote();
+      if (wideViewport.addEventListener) wideViewport.addEventListener('change', placeDemoNote);
+      else if (wideViewport.addListener) wideViewport.addListener(placeDemoNote);
       if (!btn) return;
       btn.addEventListener('click', function () {
         btn.disabled = true;
