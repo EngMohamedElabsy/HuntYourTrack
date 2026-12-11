@@ -221,12 +221,12 @@
                         <div class="hyt-hero-holds panel is-docked" id="hyt-hero-holds" role="group" aria-label="What is verified here">
                             <div class="hyt-holds-strip">
                                 <div class="hyt-holds-item"><b data-count="courses">&mdash;</b><span>courses</span></div>
-                                <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers</span></div>
+                                <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers in the catalog</span></div>
                                 <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>track families</span></div>
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships</span></div>
                             </div>
                             <div class="hyt-holds-foot">
-                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <b data-count="arabic">&mdash;</b> Arabic-language editions</span>
+                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <a href="pages/courses.html?edition=ar" title="The Arabic-language courses, their own catalogue, from Arabic-first providers">a separate catalogue of <b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
                                 <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
                                 <span class="hyt-hero-holds-grip" aria-hidden="true">Drag to explore</span>
                             </div>
@@ -441,7 +441,11 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses, <b data-count="guided">&mdash;</b> of them guided projects, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalog, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <span data-free-rated-clause><b data-count="courses-free-rated">&mdash;</b> of them are marked free, which means their own source says the course is free, and carry a published rating; the rest link straight out.</span> A card is marked free only when its own source says the course is free.</p>
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalogue. Every card links to its own source, and a course is marked free only when its own source says it is.</p>
+                <details class="hyt-courses-breakdown">
+                    <summary>What the catalog holds, in full</summary>
+                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalogue and <b data-count="handadded">&mdash;</b> were added by an administrator, <b data-count="guided">&mdash;</b> of them guided projects, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalog. Of the catalogue's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalogue is its own list, and the courses page states what it holds.</p>
+                </details>
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -1807,19 +1811,35 @@
         // instead of adding to it. The catalog pass below checks this number and warns; it does
         // not repaint, because a second writer that agrees today is still a second writer.
         var COURSES_IN_CATALOGUE = 0;
+        // The catalogue and the rows an administrator added by hand are one list on the courses
+        // page: it pages over both and prints its total as the two parts. The home page counted
+        // only the catalogue, so a reader who went from the front door to the courses page watched
+        // the same word change by the hand-added rows. `courses` is the browsable list everywhere;
+        // `catalogue` is the collectors' own figure and travels with its own name.
+        var HAND_ADDED_COURSES = 0;
+        function browsableCourses() { return (COURSES_IN_CATALOGUE || 0) + HAND_ADDED_COURSES; }
+        function paintBrowsableCourses() {
+            var total = browsableCourses();
+            if (!total) return;
+            document.querySelectorAll('[data-count="courses"]').forEach(function (el) {
+                el.textContent = total.toLocaleString();
+            });
+            // the course row's button reads this rather than counting its own list, so the figure
+            // under the row and the figure in the row cannot disagree
+            window.HYT_COURSES_PUBLISHED = total;
+            if (typeof window.hytSyncCoursesLabel === 'function') window.hytSyncCoursesLabel();
+            paintHunterCounter(PROVIDERS_IN_COUNTS);
+        }
         // The provider figure's owner, exactly like the two above: counts.json. This pass records
         // what it said so the catalog pass can check it against the list the page just read.
         var PROVIDERS_IN_COUNTS = 0;
         function setCatalogueCourses(n) {
             if (!Number.isFinite(n) || n <= 0) return;
             COURSES_IN_CATALOGUE = n;
-            document.querySelectorAll('[data-count="courses"]').forEach(function (el) {
+            document.querySelectorAll('[data-count="catalogue"]').forEach(function (el) {
                 el.textContent = n.toLocaleString();
             });
-            // the course row's button reads this rather than counting its own list, so the figure
-            // under the row and the figure in the row cannot disagree
-            window.HYT_COURSES_PUBLISHED = n;
-            if (typeof window.hytSyncCoursesLabel === 'function') window.hytSyncCoursesLabel();
+            paintBrowsableCourses();
         }
         function setCount(key, value) {
             if (!Number.isFinite(value) || value <= 0) return;
@@ -1827,20 +1847,23 @@
                 el.textContent = value.toLocaleString();
             });
         }
-        // The free-and-rated clause is the one figure that can honestly be zero: a course counts here
-        // only when its own source says it is free and it carries a published rating, and the catalog
-        // can hold none that do. When it holds none, the clause is withdrawn rather than printed as a
-        // zero: a sentence whose job is to describe a catalogue does not spend a clause advertising
-        // what the catalogue does not have, and the figure is not hidden - there is no figure to
-        // hide. It is withdrawn the same way when the catalog file did not arrive at all; the two
-        // states stay distinguishable because in that one every other figure in the sentence is a
-        // dash too, and here they are all numbers. What it never does is leave the shipped dash in
-        // the middle of a sentence, which reads as a bug to everyone not holding the source.
-        function setFreeRated(value) {
-            var clause = document.querySelector('[data-free-rated-clause]');
-            if (!clause) return;
-            if (Number.isFinite(value) && value > 0) { setCount('courses-free-rated', value); return; }
-            clause.hidden = true;
+        // Free is a verdict a row's own source gives, and most sources give none. The sentence used
+        // to print one figure - free AND rated - which the catalogue holds none of, and it withdrew
+        // the clause with `hidden`; a stylesheet rule set that span back to inline, so the withdrawn
+        // clause stayed on the page as a dash with a sentence explaining what the dash meant. A
+        // count plus what it leaves out is the honest version: the rows whose source says free, the
+        // rows whose source says nothing, and the rows whose source says it is not free.
+        function paintFreeVerdicts(rows) {
+            var free = 0, none = 0, notFree = 0;
+            (rows || []).forEach(function (c) {
+                if (!c) return;
+                if (c.isFree === true) free += 1;
+                else if (c.isFree === false) notFree += 1;
+                else none += 1;
+            });
+            setCount('free', free);
+            setCount('free-none', none);
+            setCount('free-no', notFree);
         }
         // Withdraw a figure: the slot goes back to the placeholder it ships with. A number the
         // page's own data contradicts is worse than a blank, because a reader takes it as current.
@@ -1854,7 +1877,7 @@
         function paintHunterCounter(providerCount) {
             var counter = document.getElementById('hunter-tracks-counter');
             if (!counter || !COURSES_IN_CATALOGUE) return;
-            var parts = [COURSES_IN_CATALOGUE.toLocaleString() + ' courses', TRACK_FAMILIES + ' track families'];
+            var parts = [browsableCourses().toLocaleString() + ' courses', TRACK_FAMILIES + ' track families'];
             if (providerCount) parts.push(providerCount.toLocaleString() + ' providers');
             counter.textContent = window.innerWidth < 620 ? parts.slice(0, 2).join(' · ') : parts.join(' · ');
         }
@@ -1891,11 +1914,24 @@
             setTrackFamilies(c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
+            // counts.json's `localisations` key is the Arabic catalogue's row count. The key keeps
+            // its name because five readers and the export share it; what a reader sees is named
+            // for what it holds: 1,757 Arabic-language courses, not translations of English rows.
             setCount('arabic', c.localisations);
             if (c.jobsPageChecked) setCount('jobs-pagechecked', c.jobsPageChecked);
             if (c.jobsAtsFeed) setCount('jobs-ats', c.jobsAtsFeed);
             paintHunterCounter(PROVIDERS_IN_COUNTS);
         });
+        // The rows an administrator added by hand ship in their own file, and the courses page pages
+        // over them beside the catalogue. The front door counts the same list, and names the two
+        // parts in the sentence, so the two pages cannot print one word with two totals.
+        if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
+            window.HYT_MANUAL.forKind('course').then(function (rows) {
+                HAND_ADDED_COURSES = Array.isArray(rows) ? rows.length : 0;
+                setCount('handadded', HAND_ADDED_COURSES);
+                paintBrowsableCourses();
+            }).catch(function () {});
+        }
         // The big files are for the sections below the fold: they start after first paint so
         // the globe, the numbers and the strip are never queued behind nine megabytes.
         var heavyStarted = false;
@@ -1932,7 +1968,7 @@
             var providersLoaded = Array.isArray(res[2]);
             var providers = providersLoaded ? res[2] : [];
             var opps = Array.isArray(res[3]) ? res[3] : [];
-            var courses = base.length; // course records; Arabic localizations are not extra courses
+            var courses = base.length; // course records; the Arabic catalogue is a separate list, not extra rows here
             var tracks = {};
             base.forEach(function (c) { if (c.track) tracks[c.track] = 1; });
             // the catalog figure belongs to counts.json; this pass only checks it, so a difference
@@ -1961,7 +1997,7 @@
                 paintHunterCounter(null);
                 console.warn('[HYT] counts.json says ' + PROVIDERS_IN_COUNTS + ' providers, the provider list holds ' + providers.length + '; the figure is withdrawn until the two agree');
             }
-            // localizations are not extra courses: the Arabic editions are their own catalog
+            // the Arabic catalogue is a separate list: its rows are not extra rows of this one
             // the strip's track figure belongs to counts.json; this pass only checks it, so a
             // difference shows up in the console instead of repainting the number under a reader
             var trackFamiliesInCatalogue = Object.keys(tracks).length;
@@ -1972,12 +2008,9 @@
                 console.warn('[HYT] counts.json says ' + TRACK_FAMILIES + ' track families, the catalog has ' + trackFamiliesInCatalogue);
             }
             // null, not 0, when the catalog did not arrive: a file that failed to load and a
-            // catalog that holds no such course are different claims, and only one of them is worth
+            // catalog that holds no free course are different claims, and only one of them is worth
             // printing.
-            var freeRated = Array.isArray(res[0]) ? base.filter(function (c) {
-                return c && c.isFree === true && c.rating !== null && c.rating !== '' && c.rating !== 0 && c.rating !== undefined;
-            }).length : null;
-            setFreeRated(freeRated);
+            if (Array.isArray(res[0])) paintFreeVerdicts(base);
             // course counts per country, for the globe rail: computed, never typed
             var perCountry = {};
             base.forEach(function (c) {

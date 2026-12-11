@@ -1315,16 +1315,20 @@
             const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
-            // Arabic records are localizations of courses already in this table, not separate
-            // items: counting them moderates the same course twice and inflates the total.
-            const isLocalisation = (c) => !!(c && c.compact === true);
+            /* The Arabic rows belong in this table. This panel used to drop them, on the stated
+               ground that they were translations of courses already listed here - and that was
+               false: 0 of the 1,757 share an id with a catalogue row and only 3 share an
+               enrollmentUrl, while 1,731 come from providers the English catalogue does not carry
+               at all. Dropping them hid a whole second catalogue behind a word. What is counted is
+               now printed beside the count, so no total on this panel needs the code to explain it. */
+            const isArabicRow = (c) => !!(c && c.compact === true);
             const courses = (kindF === 'all' || kindF === 'course')
-                ? window.HYT_CATALOG.getAllCourses().filter(c => !isLocalisation(c)).map(c => ({
+                ? window.HYT_CATALOG.getAllCourses().map(c => ({
                     id: c.id,
                     title: c.title,
                     org: c.provider,
                     kind: 'course',
-                    trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || 'Global'
+                    trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || (isArabicRow(c) ? 'Arabic-language course' : 'Global')
                 }))
                 : [];
             const opps = (kindF === 'all' || kindF === 'internship')
@@ -1400,9 +1404,19 @@
                     blockCount.textContent = 'Showing ' + coursePart + ' courses, ' + oppPart + ' internships'
                         + ' · this console has loaded part of the catalog so far';
                 } else {
+                    // one total, and the pool in the same breath: an admin should not have to open
+                    // the code to learn that 12,484 is courses plus Arabic-language courses, that
+                    // the 457 hand-added rows are inside it, or that internships are beside it
+                    const pool = window.HYT_CATALOG.getAllCourses();
+                    const nArabic = pool.filter((c) => c && c.compact === true).length;
+                    const nHand = pool.filter((c) => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
+                    const nCatalogue = pool.length - nArabic - nHand;
+                    const parts = [nCatalogue.toLocaleString() + ' catalog courses'];
+                    if (nHand) parts.push(nHand.toLocaleString() + ' added by hand');
+                    if (nArabic) parts.push(nArabic.toLocaleString() + ' Arabic-language courses');
                     blockCount.textContent = items.length.toLocaleString() + ' catalog rows'
-                        + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
-                                 : ' · ' + nCourses.toLocaleString() + ' courses');
+                        + ' · ' + (nCourses ? nCourses.toLocaleString() + ' courses (' + parts.join(' + ') + ')' : 'no courses')
+                        + (nOpps ? ', ' + nOpps.toLocaleString() + ' internships' : '');
                 }
             }
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
@@ -2636,11 +2650,14 @@
                     const shortLine = mirrorPartial
                         ? d.catalog.length.toLocaleString() + ' of ' + catalogueTotal.toLocaleString() + ' catalog courses loaded'
                         : catalogueTotal.toLocaleString() + ' catalog courses loaded';
-                    let full = catalogueTotal.toLocaleString() + ' courses in the catalog';
-                    if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' records with the Arabic catalog';
+                    let full = catalogueTotal.toLocaleString() + ' courses in the English-language catalog';
+                    if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' Arabic-language courses';
                     full += mirrorPartial
                         ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalog courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalog courses.'
-                        : '. Every catalog course and Arabic record is on this table: ' + poolRecords.toLocaleString() + ' rows.';
+                        : '. Every catalogue course and every Arabic-language course is on this table: ' + poolRecords.toLocaleString() + ' rows.';
+                    // what this table does not hold, said here rather than left to be discovered by
+                    // comparing it with the public page's own total
+                    full += ' The rows an administrator added by hand are not here: they live in manual-postings.json and appear on the public courses page.';
                     if (phone) {
                         noteEl.innerHTML = '<details><summary style="cursor:pointer;">' + adminEsc(shortLine) + '</summary><span>' + adminEsc(full) + '</span></details>';
                     } else {
@@ -2763,7 +2780,7 @@
                 const tile = (label, value, note, icon, hue) => `<div class="hyt-num-tile"><div class="hyt-num-icon ${hue || 'is-blue'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon] || ICONS.ratio}</svg></div><span class="hyt-num-label">${label}</span><strong class="hyt-num-value">${value}</strong>${note ? `<em>${note}</em>` : ''}</div>`;
                 root.innerHTML = `<div class="hyt-num-grid">
                     <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">${window.HYT_READ_ONLY ? 'Seats on this device' : 'Registered accounts'}</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
-                    ${tile('Courses in the catalog', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalog (' + counts.localisations.toLocaleString() + ' localizations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
+                    ${tile('Courses in the catalog', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' rows with the Arabic-language catalog (' + counts.localisations.toLocaleString() + ' Arabic-language courses)' : d.catalog.length.toLocaleString() + ' English · ' + d.arabic.length.toLocaleString() + ' Arabic-language'), 'courses', 'is-blue')}
                     ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
                     ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalog', 'tags', 'is-slate')}
@@ -2816,10 +2833,10 @@
                       C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
                       '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ' (' + have + ' days).</p>'
                     : C.bigNum(total, 'courses today', '3.4rem') +
-                      C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
+                      C.legend([{ label: 'Arabic-language courses on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
                       '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
                 return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalog', sub: 'The running total',
-                    body: body, source: 'the exported catalog counts for today: courses, Arabic-language editions and track families. The daily line only appears where the server keeps a day-by-day record, one row per day.' });
+                    body: body, source: 'the exported catalog counts for today: courses, Arabic-language courses and track families. The daily line only appears where the server keeps a day-by-day record, one row per day.' });
             };
             host.innerHTML = [
                 trackCard(null, 'Reading the per-track counts from the server…'),

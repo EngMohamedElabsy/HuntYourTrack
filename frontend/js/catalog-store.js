@@ -512,6 +512,29 @@
         return _handAddedPromise[kind];
     }
 
+    /* Which list this store is holding: '' for the catalogue and the rows added by hand, 'ar' for
+       the Arabic catalogue. That second list is not a set of translations: 1,731 of its 1,757 rows
+       come from providers the English catalogue does not carry at all - Almentor and Rwaq alone
+       contribute 1,478 - so calling them editions was wrong and hid a whole second catalogue
+       behind a word. They are kept out of the default pool so neither list is padded with the
+       other, and a page asks for them by name, with ?edition=ar. Nothing else calls this, so no
+       other surface's pool changes by a row. */
+    let _editionView = '';
+    let _editionPromise = null;
+    function loadEditionCourses(kind) {
+        if (String(kind) !== 'ar') return Promise.resolve(_coursesCache.slice());
+        if (_editionPromise) return _editionPromise;
+        _editionPromise = loadArabicCompactCourses().then(function (list) {
+            _coursesCache = list.slice();
+            _catalogueLoaded = true;
+            _catalogueComplete = true;
+            _editionView = 'ar';
+            window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: _coursesCache.length } }));
+            return _coursesCache.slice();
+        });
+        return _editionPromise;
+    }
+
     /* True only when the store holds the whole catalog. A surface that prints a count reads this
        instead of comparing against counts.json on its own. */
     let _catalogueComplete = false;
@@ -644,6 +667,10 @@
         getAllCourses() {
             return _coursesCache.slice();
         },
+
+        // the pool a page asked for by name: '' is the catalogue, 'ar' is the Arabic catalogue
+        loadEditionCourses,
+        editionView() { return _editionView; },
 
         // False means the rows in hand are VERIFIED_CORE_SEED: a placeholder the store keeps when
         // the catalog could not be read, never a small catalog.
