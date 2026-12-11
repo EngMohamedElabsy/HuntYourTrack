@@ -3818,6 +3818,11 @@
       if (key === 'all') { chip.textContent = base; return; }
       var n = tally[key] || 0;
       chip.textContent = n ? base + ' (' + n.toLocaleString() + ')' : base;
+      /* the number on the chip counts courses, and the chip names a track: a bare "427" beside a
+         discipline reads as tracks, disciplines or courses depending on who is looking. The title
+         and the accessible name say which of the three it is. */
+      chip.title = n ? n.toLocaleString() + ' courses in the catalog carry the ' + base + ' track' : '';
+      chip.setAttribute('aria-label', n ? base + ', ' + n.toLocaleString() + ' courses' : base);
     });
   }
   // relabel() already returns when there is no chip to label, but the fetch happened before that
