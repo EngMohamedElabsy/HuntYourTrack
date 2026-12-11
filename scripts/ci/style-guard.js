@@ -10,9 +10,13 @@
  *   shadow-literal  a box-shadow instead of var(--shadow-*), none or inherit
  *
  * Scope: every stylesheet under frontend/ except system.css, plus every <style>
- * block and style="" attribute in any frontend page. Comments are ignored, and
- * so is anything inside url(...) — an SVG in a data URI is not a colour the page
- * paints with, it is a picture.
+ * block and style="" attribute in any frontend page, and — since a page that
+ * paints a colour from its own script ignores the theme exactly as surely as a
+ * stylesheet does — every <script> body in a frontend page and every module under
+ * frontend/js/. Comments are ignored, and so is anything inside url(...) — an SVG
+ * in a data URI is not a colour the page paints with, it is a picture. So is a
+ * selector string, an href="#..." anchor and an HTML entity such as &#9662;: those
+ * are not colours, and a guard that cries wolf gets turned off.
  *
  * The step strip's shape, measured on main rather than assumed: the admin data
  * pipeline strip is two rows at 1280 and wider (7 + 8 at 1440 and 1920, 6 + 9 at
@@ -43,6 +47,19 @@ const ALLOWLIST = [
     { path: 'frontend/css/fonts.css', rules: ['font-family'], reason: 'the @font-face declarations: a face is named where it is defined, and system.css names these faces' }
 ];
 
+/* Scripts that paint before or outside the stylesheet, and why. A module may only
+ * appear here for one of these two reasons: it draws the first frame before any CSS
+ * is parsed, or it paints pixels into a canvas/WebGL surface as art rather than as a
+ * theme decision. Anything that writes a DOM colour belongs in the list above this
+ * comment — that is, it belongs in system.css. */
+const SCRIPT_ALLOWLIST = [
+    { path: 'frontend/js/boot-loader.js', reason: 'paints the first frame before any stylesheet is parsed, so its colours cannot be tokens' },
+    { path: 'frontend/js/galaxy.js', reason: 'canvas background art: the colours are pixel data for a drawing API, not a theme decision' },
+    { path: 'frontend/js/hero-galaxy.js', reason: 'canvas background art, same as galaxy.js' },
+    { path: 'frontend/js/ocean-background.js', reason: 'canvas background art, same as galaxy.js' },
+    { path: 'frontend/js/region-mark.js', reason: 'a flag drawn as SVG art, not a surface colour' }
+];
+
 /* Every exemption counts itself. An exception that does not print a number grows,
  * because nobody can see it growing: these two are printed with the allowlist
  * counts on every run, so a change in either is visible in the run's output. */
@@ -50,6 +67,11 @@ const exemptions = { shadowWithToken: 0, skipped404: 0 };
 
 const RULES = {
     'hex-colour': /#[0-9a-fA-F]{3,8}(?![\w-])/,
+    /* a colour function is the same statement as a hex: rgb(2,6,23,.35) is a literal
+       navy scrim, and it ignores the theme exactly as a hex does. Scripts only: the
+       stylesheet surface already reports these through the hex rule, and a CSS
+       color-mix()/rgba() built from a token is not a literal. */
+    'colour-function': /\b(?:rgba?\(|hsla?\()/,
     'font-family': /font-family\s*:\s*([^;}]+)/,
     'radius-literal': /border(?:-[a-z]+)*-radius\s*:\s*([^;}]+)/,
     'shadow-literal': /box-shadow\s*:\s*([^;}]+)/
@@ -98,6 +120,31 @@ function violationsIn(text, file, countExempt = true) {
     return out;
 }
 
+/* A script states a colour the same way a stylesheet does, minus the declaration.
+ * Blank everything that only looks like one before looking: HTML entities (&#9662;),
+ * line and block comments, url(#id) references, selector strings and anchors. */
+function stripScriptNoise(text) {
+    return text
+        .replace(/&#\d+;/g, (m) => ' '.repeat(m.length))
+        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+        .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + ' '.repeat(m.length - p1.length))
+        .replace(/url\([^)]*\)/g, (m) => ' '.repeat(m.length))
+        .replace(/(querySelector(?:All)?|getElementById|closest|matches)\s*\(\s*(['"])(?:[^'"]*)\2/g, (m, fn, q) => fn + '(' + q + q)
+        .replace(/(href|src|id|for|data-[a-z-]+|aria-[a-z-]+)\s*=\s*(['"])#[^'"]*\2/g, (m, a, q) => a + '=' + q + q)
+        .replace(/#\$\{[^}]*\}/g, (m) => ' '.repeat(m.length));
+}
+
+function colourLiteralsIn(text) {
+    const out = [];
+    text.split('\n').forEach((line, i) => {
+        const m = RULES['hex-colour'].exec(line);
+        if (m) out.push({ line: i + 1, rule: 'hex-colour', value: m[0] });
+        const f = RULES['colour-function'].exec(line);
+        if (f) out.push({ line: i + 1, rule: 'colour-function', value: line.slice(f.index, f.index + 26).split(')')[0] + ')' });
+    });
+    return out;
+}
+
 function walkFiles(dir, filter, acc = []) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
@@ -141,6 +188,24 @@ function collect() {
             const before = raw.slice(0, m.index).split('\n').length;
             violationsIn(blankUrls('x{' + m[1] + '}'), rel, false).forEach((v) => found.push({ ...v, line: before, where: `${rel}:${before} (style attribute)`, value: v.value }));
         }
+        /* the page's own scripts, on the same terms as its style blocks */
+        const scriptBody = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+        while ((m = scriptBody.exec(raw))) {
+            const before = raw.slice(0, m.index).split('\n').length;
+            colourLiteralsIn(stripScriptNoise(m[1])).forEach((v) => found.push({
+                file: rel, line: before + v.line - 1, rule: v.rule,
+                value: v.value, where: `${rel}:${before + v.line - 1} (page script)`
+            }));
+        }
+        if (found.length) results.set(rel, found);
+        else results.set(rel, []);
+    }
+    /* and every module the pages load */
+    const js = walkFiles(path.join(ROOT, 'frontend'), (f) => f.endsWith('.js'));
+    for (const abs of js) {
+        const rel = path.relative(ROOT, abs).split(path.sep).join('/');
+        const found = colourLiteralsIn(stripScriptNoise(fs.readFileSync(abs, 'utf8')))
+            .map((v) => ({ file: rel, line: v.line, rule: v.rule, value: v.value, where: `${rel}:${v.line}` }));
         if (found.length) results.set(rel, found);
         else results.set(rel, []);
     }
@@ -148,7 +213,7 @@ function collect() {
 }
 
 const results = collect();
-const allowed = new Map(ALLOWLIST.map((a) => [a.path, a]));
+const allowed = new Map([...ALLOWLIST, ...SCRIPT_ALLOWLIST].map((a) => [a.path, a]));
 const failures = [];
 const debt = [];
 for (const [file, list] of results) {
