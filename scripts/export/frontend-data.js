@@ -261,6 +261,17 @@ function readIfPresent(file) {
 }
 
 /** where two JSON documents first differ, in terms a person can act on */
+/** where two objects with the same fields part company: the first key at a different position */
+function keyOrderHint(want, have) {
+  const a = Object.keys(want || {});
+  const b = Object.keys(have || {});
+  const limit = Math.min(a.length, b.length);
+  for (let i = 0; i < limit; i += 1) {
+    if (a[i] !== b[i]) return `database has "${a[i]}" at position ${i}, the file has "${b[i]}"`;
+  }
+  return a.length === b.length ? 'the same key list' : `${a.length} key(s) against ${b.length}`;
+}
+
 function explain(expected, actual) {
   if (expected === actual) return null;
   let want;
@@ -279,6 +290,13 @@ function explain(expected, actual) {
       if (JSON.stringify(want[i]) === JSON.stringify(have[i])) continue;
       const keys = new Set([...Object.keys(want[i] || {}), ...Object.keys(have[i] || {})]);
       const differing = [...keys].filter((k) => JSON.stringify(want[i] && want[i][k]) !== JSON.stringify(have[i] && have[i][k]));
+      if (!differing.length) {
+        // every field on the row compares equal and the row still serialises differently, which
+        // means the keys sit in a different order. Say that: CI printed "row 8:" and then nothing,
+        // and a row index with no fields after it cost a session to read.
+        lines.push(`row ${i}: the same fields in a different order (${keyOrderHint(want[i], have[i])})`);
+        break;
+      }
       lines.push(`row ${i}: ${differing.slice(0, 6).join(', ')}${differing.length > 6 ? ', ...' : ''}`);
       break;
     }
@@ -286,6 +304,7 @@ function explain(expected, actual) {
     const keys = new Set([...Object.keys(want), ...Object.keys(have)]);
     const differing = [...keys].filter((k) => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
     lines.push(`keys: ${differing.slice(0, 8).join(', ')}${differing.length > 8 ? ', ...' : ''}`);
+    if (!differing.length) lines.push(`the same keys in a different order (${keyOrderHint(want, have)})`);
     // A document whose rows differ says nothing useful with only the key name. Compare the rows by
     // their own identity rather than by position, then name the counts, the rows that are on one
     // side only and the fields the shared rows disagree on. "keys: meta, jobs" cost a second
