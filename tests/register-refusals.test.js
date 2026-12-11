@@ -28,6 +28,10 @@ const os = require('node:os');
 const path = require('node:path');
 
 process.env.DATABASE_MODE = 'lite';
+/* This table registers one fresh address per case, which is more than the account endpoints'
+   rate limit allows from one address in an hour (backend/app.js, docs/api/contract.md §9).
+   The limits are exercised on their own in tests/rate-limit.test.js. */
+process.env.RATE_LIMIT_OFF = '1';
 process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-register-refusals-${process.pid}.json`);
 
 const { createApp } = require('../backend/app');

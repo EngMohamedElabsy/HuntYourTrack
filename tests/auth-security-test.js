@@ -1,3 +1,7 @@
+/* The account endpoints are limited to a burst of three and one token every six seconds
+   (backend/app.js, tests/rate-limit.test.js). These suites register more accounts than that in one
+   process, so the buckets are off here. The limits have their own suite. */
+process.env.RATE_LIMIT_OFF = '1';
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const os = require('node:os');

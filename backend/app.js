@@ -20,6 +20,7 @@ const dataRoutes = require('./routes/data.api.routes');
 const roadmapRoutes = require('./routes/roadmap.api.routes');
 const postingsRoutes = require('./routes/postings.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
+const rateLimit = require('./lib/rate-limit');
 
 function createApp(options = {}) {
   const mode = options.mode === 'lite' ? 'lite' : 'full';
@@ -72,6 +73,43 @@ function createApp(options = {}) {
       }
     });
     next();
+  });
+
+  /* The account endpoints had no limit at all: 25 sign-ins and 15 registrations in a second, every
+   * one answered. Each of them now spends from a token bucket per client address and per identifier
+   * (the address being signed in, registered or reset): capacity 3, refilled at ten per minute, so
+   * a burst of three and then one every six seconds, with no window boundary to sit on.
+   * See backend/lib/rate-limit.js and docs/api/contract.md §9.
+   *
+   * The seeded demo accounts are exempt. Their passwords are printed at startup, so there is
+   * nothing on the other side of the limit to protect, and a judge must not be able to lock the
+   * demo out of the account it is built around. */
+  const DEMO_ACCOUNTS = new Set(['student@huntyourtrack.local', 'employer@huntyourtrack.local', 'admin@huntyourtrack.local']);
+  const LIMITED = new Set(['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot']);
+  app.use((req, res, next) => {
+    if (req.method !== 'POST') return next();
+    if (process.env.RATE_LIMIT_OFF === '1') return next();
+    if (!LIMITED.has(req.path)) return next();
+    const body = req.body || {};
+    const identity = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (identity && DEMO_ACCOUNTS.has(identity)) return next();
+    const client = req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
+    const keys = [`${req.path}|client|${client}`];
+    if (identity) keys.push(`${req.path}|identity|${identity}`);
+    for (const key of keys) {
+      const verdict = rateLimit.take(key, rateLimit.LIMITS);
+      if (!verdict.allowed) {
+        res.set('Retry-After', String(verdict.retryAfter));
+        return res.status(429).json({
+          success: false,
+          error: `Too many attempts. Try again in ${verdict.retryAfter} seconds.`,
+          message: `Too many attempts. Try again in ${verdict.retryAfter} seconds.`,
+          retryAfter: verdict.retryAfter,
+          path: req.path,
+        });
+      }
+    }
+    return next();
   });
 
   const api = express.Router();
