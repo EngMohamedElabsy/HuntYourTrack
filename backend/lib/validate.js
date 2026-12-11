@@ -28,8 +28,11 @@ const MAX = {
   location: 160,
   url: 1024,
   country: 120,
-  faculty: 120,
-  department: 120,
+  /* accounts.faculty and accounts.department are VARCHAR(80). The maxima here are the columns,
+     not a wish: a value this accepts but the column cannot hold is a 500 at the insert, which is
+     how a long "Major / Department" lost a whole profile save. */
+  faculty: 80,
+  department: 80,
   track: 120,
   seat: 120,
 };
