@@ -748,9 +748,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
+      /* the count line is the answer to what was just typed or picked, and on a phone the dock sits
+         over the bottom of the viewport: bring the line clear of it after the list repaints */
+      var keepAnswerVisible = function () {
+        if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') window.HYT_DOCK.keepClear(els.count);
+      };
       [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
-        el.addEventListener('input', function () { shownCount = {}; render(); });
-        el.addEventListener('change', function () { shownCount = {}; render(); });
+        el.addEventListener('input', function () { shownCount = {}; render(); keepAnswerVisible(); });
+        el.addEventListener('change', function () { shownCount = {}; render(); keepAnswerVisible(); });
       });
       /* the axis and the order are a different view of the same postings, so they redraw the
          sections from the top instead of leaving a half-expanded section behind */
