@@ -352,19 +352,64 @@
             if (!item) {
                 const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
+                const head = askedId ? 'That record is not in the catalog' : 'No course or internship is open';
+                const sub = askedId
+                    ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
+                    : 'This page shows one course or internship. Pick one from the catalog and its details will appear here.';
                 if (root0) {
-                    const head = askedId ? 'That record is not in the catalog' : 'No course or internship is open';
-                    const sub = askedId
-                        ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
-                        : 'This page shows one course or internship. Pick one from the catalog and its details will appear here.';
-                    root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">${head}</h1><p style="color:var(--color-muted-foreground);margin:0 0 1rem;">${sub}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
+                    root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">${head}</h1><p id="details-missing-reason" style="color:var(--color-muted-foreground);margin:0 0 1rem;">${sub}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
                 }
                 document.title = (askedId ? 'Not found' : 'Nothing open') + ' · HuntYourTrack';
+                /* "It may have been removed" is the page guessing. When the server has a reason -
+                   a course an administrator took out of the catalogue, for one - the page says the
+                   server's sentence instead of its own guess. */
+                if (askedId && window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
+                    (async () => {
+                        try {
+                            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+                            const kind = (type === 'internship' || type === 'job') ? 'internships' : 'courses';
+                            const res = await fetch(base + '/' + kind + '/' + encodeURIComponent(askedId), { headers: { Accept: 'application/json' } });
+                            if (res.ok) return;
+                            const body = await res.json().catch(() => null);
+                            const reason = body && (body.message || body.error);
+                            const slot = document.getElementById('details-missing-reason');
+                            if (reason && slot && !/not found/i.test(String(reason))) {
+                                slot.textContent = String(reason);
+                                slot.style.color = 'var(--warn-700)';
+                                slot.style.fontWeight = '600';
+                            }
+                        } catch (err) { /* the generic sentence stands */ }
+                    })();
+                }
                 return;
             }
 
             currentDetail.type = type;
             currentDetail.id = item.id;
+            /* The store this page reads can be a moment behind the server: a course an
+               administrator has just taken out of the catalogue is still in it. When the API is
+               on, the record is confirmed with the server, and a record the server no longer
+               serves is replaced by the card that says why - never left on screen as if it were
+               still open. */
+            if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
+                (async () => {
+                    try {
+                        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+                        const kind = (type === 'internship' || type === 'job') ? 'internships' : 'courses';
+                        const res = await fetch(base + '/' + kind + '/' + encodeURIComponent(item.id), { headers: { Accept: 'application/json' } });
+                        if (res.ok) return;
+                        const body = await res.json().catch(() => null);
+                        const reason = body && (body.message || body.error);
+                        if (!reason || /not found/i.test(String(reason))) return;
+                        const root = document.getElementById('details-root');
+                        if (!root) return;
+                        root.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">This record is not open any more</h1>`
+                            + `<p id="details-missing-reason" style="color:var(--warn-700);font-weight:600;margin:0 0 1rem;">${String(reason).replace(/[<>&]/g, '')}</p>`
+                            + `<div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
+                        document.title = 'Not open any more · HuntYourTrack';
+                    } catch (err) { /* the page keeps what the store gave it */ }
+                })();
+            }
 
             const isCourse = type === 'course';
             const isJob = type === 'job';
@@ -831,9 +876,33 @@
                     details: message
                 });
                 if (sent.ok) {
+                    const done = 'Report submitted. It is in the admin report queue.';
                     if (st) {
                         st.style.color = 'var(--success-500)';
-                        st.textContent = 'Report submitted. It is in the admin report queue.';
+                        st.textContent = done;
+                    }
+                    /* The sentence has to outlive the dialog: it closes itself 0.9s later, and a form
+                       that vanishes leaves the person who pressed Submit with no evidence that
+                       anything happened. It goes on the page, in the same line refusals use. */
+                    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.sayLine === 'function') {
+                        window.HYT_API_REQUIRED.sayLine(done);
+                    }
+                    if (opener) {
+                        opener.textContent = 'Report sent';
+                        opener.title = done;
+                        /* The line goes on the page, under the control that was pressed: the
+                           dialog closes itself, and the person who submitted has to be able to
+                           look up and see that something happened. */
+                        let line = document.getElementById('details-report-sent');
+                        if (!line) {
+                            line = document.createElement('p');
+                            line.id = 'details-report-sent';
+                            line.setAttribute('role', 'status');
+                            line.style.cssText = 'margin:.6rem 0 0;font-size:.82rem;line-height:1.4;color:var(--success-600);font-weight:600;';
+                            const host = opener.parentNode || opener;
+                            host.insertBefore(line, opener.nextSibling);
+                        }
+                        line.textContent = done;
                     }
                     setTimeout(() => dlg.close(), 900);
                     return;
