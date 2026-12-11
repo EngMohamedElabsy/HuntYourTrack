@@ -17,7 +17,11 @@
 
   function load() {
     if (loading) return loading;
-    loading = fetch(BASE + 'manual-postings.json', { cache: 'no-cache' })
+    /* the page's data cache: the admin panel reads this same file, and two plain fetches of it
+       are two requests for one answer. The cache keeps the no-cache read per page load. */
+    var read = window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP(BASE + 'manual-postings.json', { cache: 'no-cache' })
+                                     : fetch(BASE + 'manual-postings.json', { cache: 'no-cache' });
+    loading = read
       .then(function (r) { return r.ok ? r.json() : { rows: [] }; })
       .catch(function () { return { rows: [] }; })
       .then(function (doc) {
