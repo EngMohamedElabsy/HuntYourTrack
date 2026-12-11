@@ -610,7 +610,7 @@
         var ms = parseInt(getComputedStyle(root).getPropertyValue('--hyt-theme-dur'), 10) || 1500;
         setTimeout(clean, ms + 120);
     }
-    function revealTheme(mutate) {
+    function revealTheme(mutate, originEl) {
         var reduced = appearancePrefs().motion !== 'full';
         // The panel's own Motion row, and the system setting underneath it: a person who has asked
         // their machine for no motion should not get a 1.5s reveal because the panel still says Full.
@@ -618,7 +618,7 @@
         try { osReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
         var mode = themeTransitionMode();
         var canAnimate = typeof document.startViewTransition === 'function' && !reduced && !osReduced && mode !== 'none';
-        var btn = document.getElementById('hyt-theme-btn');
+        var btn = originEl || document.getElementById('hyt-theme-btn');
         if (!canAnimate || !btn) { mutate(); return false; }
         var root = document.documentElement;
         if (mode === 'fade') {
@@ -649,9 +649,10 @@
         } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
         return true;
     }
-    function writeAppearance(key, value, after, clearKey) {
+    function writeAppearance(key, value, after, clearKey, originEl) {
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);
+        var prevValue = prefs[key];
         prefs[key] = value;
         // Motion is one field. The settings card writes this same key through the same store, and
         // the dock and the canvas readers still ask for the boolean, so the boolean is kept as a
@@ -675,6 +676,10 @@
             if (typeof after === 'function') after();
         };
         if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
+        // A palette is a whole-page repaint, exactly like a theme, so it arrives the same way:
+        // the circle grows out of the card that was pressed. Without this the theme animated and
+        // the palette snapped, which read as the effect being half-built.
+        if (key === 'palette' && value !== prevValue) { revealTheme(write, originEl); return; }
         write();
     }
     function isHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
@@ -1081,7 +1086,7 @@
                     btn.addEventListener('click', function () {
                         var val = btn.getAttribute('data-value');
                         if (val === 'custom') return;
-                        writeAppearance(key, val, function () { updateRowState(key, val); }, row.customKey);
+                        writeAppearance(key, val, function () { updateRowState(key, val); }, row.customKey, btn);
                     });
                 });
                 group.addEventListener('keydown', function (e) {
@@ -1097,7 +1102,7 @@
                     if (!target) return;
                     writeAppearance(key, target.getAttribute('data-value'), function () {
                         updateRowState(key, target.getAttribute('data-value'));
-                    }, row.customKey);
+                    }, row.customKey, target);
                 });
             });
             var colorInput = rowEl.querySelector('input[type="color"]');

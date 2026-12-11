@@ -146,6 +146,16 @@ html[data-theme="light"]:root:root {
   --color-primary:          var(--brand-600);
   --color-primary-dark:     var(--brand-700);
   --color-accent:           var(--brand);
+  /* The second accent. One palette is allowed a colour that is neither its ground nor its
+     action colour, for the one line of emphasis on a page; everywhere else it is the brand, so
+     this changes nothing until a palette sets it. Without it a palette whose ink was its accent
+     has only one colour to spend, and every surface ends up the same hue. */
+  --accent-2-500:           var(--brand-500);
+  --accent-2-600:           var(--brand-600);
+  --accent-2-900:           var(--brand-900);
+  /* A card that has to stand off the page rather than melt into it. Kept here because a shadow
+     is a token decision; the surface that uses it only names it. */
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 48px -12px rgba(0, 0, 0, 0.45), 0 48px 90px -40px rgba(0, 0, 0, 0.55);
   --color-secondary:        var(--surface-sunken);
   --color-glow-2:           var(--brand-500);
   --color-glow-3:           var(--brand-600);
@@ -230,6 +240,7 @@ html[data-theme="dark"]:root:root {
   --glass-tint:        color-mix(in srgb, #131b2e 58%, transparent);
   --glass-tint-strong: color-mix(in srgb, #131b2e 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
 }
 
 /* accent presets: a chosen accent replaces the brand, it does not add a palette */
@@ -920,25 +931,26 @@ html[data-palette="volt"]:root:root {
    surface, ink and accent), so two cards in the picker showed one palette. DRIFT is the one
    with a rendered reference frame behind it. */
 html[data-palette="pearl"]:root:root {
-  --surface: #3B1FA8; --surface-raised: #472BA5; --surface-sunken: #361D9B;
-  --text: #FFE07A; --text-muted: #BAA3A8; --text-subtle: #9980A8;
+  --surface: #2C1A73; --surface-raised: #221259; --surface-sunken: #1C0F4B;
+  --text: #F4F1FC; --text-muted: #C6BEDD; --text-subtle: #A79EC4;
+  --accent-2-500: #FFE07A; --accent-2-600: #E8C64F; --accent-2-900: #B39628;
   --border: rgba(255, 224, 122, 0.14); --border-strong: rgba(255, 224, 122, 0.26);
-  --brand: #CDB8FF; --brand-strong: #AC9BD6; --brand-soft: rgba(205, 184, 255, 0.16);
-  --color-primary: #CDB8FF; --color-background: #3B1FA8; --color-foreground: #FFE07A;
-  --color-card: #472BA5; --color-card-solid: #472BA5; --color-border: rgba(255, 224, 122, 0.14);
-  --color-muted-foreground: #BAA3A8; --color-secondary: #CDB8FF;
-  --glass: rgba(59, 31, 168, 0.82); --glass-strong: rgba(59, 31, 168, 0.96); --glass-tint: color-mix(in srgb, #3B1FA8 62%, transparent);
-  --surface-overlay: #472BA5; --scrim: rgba(59, 31, 168, 0.96);
+  --brand: #BCAAEF; --brand-strong: #9C8BCC; --brand-soft: rgba(188, 170, 239, 0.16);
+  --color-primary: #BCAAEF; --color-background: #2C1A73; --color-foreground: #F4F1FC;
+  --color-card: #221259; --color-card-solid: #221259; --color-border: rgba(255, 224, 122, 0.14);
+  --color-muted-foreground: #C6BEDD; --color-secondary: #BCAAEF;
+  --glass: rgba(44, 26, 115, 0.82); --glass-strong: rgba(44, 26, 115, 0.96); --glass-tint: color-mix(in srgb, #2C1A73 62%, transparent);
+  --surface-overlay: #221259; --scrim: rgba(44, 26, 115, 0.96);
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
   /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
      active underline and the chart series read a numbered step directly, so a palette that
      set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #CDB8FF 40%, #fff); --brand-300: color-mix(in srgb, #CDB8FF 55%, #fff);
-  --brand-400: color-mix(in srgb, #CDB8FF 62%, #fff); --brand-500: #CDB8FF;
-  --brand-600: color-mix(in srgb, #CDB8FF 88%, #000); --brand-700: color-mix(in srgb, #CDB8FF 78%, #000);
-  --brand-800: color-mix(in srgb, #CDB8FF 66%, #000); --brand-900: color-mix(in srgb, #CDB8FF 54%, #000);
-  --brand-950: color-mix(in srgb, #CDB8FF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #CDB8FF 35%, transparent);
+  --brand-200: color-mix(in srgb, #BCAAEF 40%, #fff); --brand-300: color-mix(in srgb, #BCAAEF 55%, #fff);
+  --brand-400: color-mix(in srgb, #BCAAEF 62%, #fff); --brand-500: #BCAAEF;
+  --brand-600: color-mix(in srgb, #BCAAEF 88%, #000); --brand-700: color-mix(in srgb, #BCAAEF 78%, #000);
+  --brand-800: color-mix(in srgb, #BCAAEF 66%, #000); --brand-900: color-mix(in srgb, #BCAAEF 54%, #000);
+  --brand-950: color-mix(in srgb, #BCAAEF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #BCAAEF 35%, transparent);
 }
 html[data-palette="bloom"]:root:root {
   --surface: #0E3B2C; --surface-raised: #1C4537; --surface-sunken: #0B3024;
@@ -1158,12 +1170,12 @@ html[data-palette="oat"]:root:root {
 }
 html[data-palette="charcoal"]:root:root {
   --surface: #0C0906; --surface-raised: #1B1309; --surface-sunken: #0A0705;
-  --text: #FFB23F; --text-muted: #9B7236; --text-subtle: #74582E;
+  --text: #F2EBDD; --text-muted: #B5A793; --text-subtle: #8C8171;
   --border: rgba(255, 178, 63, 0.14); --border-strong: rgba(255, 178, 63, 0.26);
   --brand: #FFB23F; --brand-strong: #D69635; --brand-soft: rgba(255, 178, 63, 0.16);
-  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #FFB23F;
+  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #F2EBDD;
   --color-card: #1B1309; --color-card-solid: #1B1309; --color-border: rgba(255, 178, 63, 0.14);
-  --color-muted-foreground: #9B7236; --color-secondary: #FFB23F;
+  --color-muted-foreground: #B5A793; --color-secondary: #FFB23F;
   --glass: rgba(12, 9, 6, 0.82); --glass-strong: rgba(12, 9, 6, 0.96); --glass-tint: color-mix(in srgb, #0C0906 62%, transparent);
   --surface-overlay: #1B1309; --scrim: rgba(12, 9, 6, 0.96);
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
@@ -1217,7 +1229,7 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    palette that is not the active one could not use them. These carry the same three values
    on the card element itself, which keeps every hex in this file and none in the script. */
 [data-pal-card="volt"] { --pal-1: #001BFD; --pal-2: #F6F1E7; --pal-3: #D4FF3A; }
-[data-pal-card="pearl"] { --pal-1: #3B1FA8; --pal-2: #FFE07A; --pal-3: #CDB8FF; }
+[data-pal-card="pearl"] { --pal-1: #2C1A73; --pal-2: #FFE07A; --pal-3: #BCAAEF; }
 [data-pal-card="bloom"] { --pal-1: #0E3B2C; --pal-2: #F7E9DF; --pal-3: #FF3D8A; }
 [data-pal-card="drift"] { --pal-1: #020930; --pal-2: #F2F2F2; --pal-3: #FF5A1F; }
 [data-pal-card="blue"] { --pal-1: #F0ECE2; --pal-2: #3C463F; --pal-3: #2546FF; }
@@ -1236,3 +1248,78 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    with the palette's pale ink on it, and the palette cards inside were the only dark thing on the
    screen. --glass is the palette's own translucent surface, and every palette sets it. */
 #hyt-appearance.hyt-panel-card { background: var(--glass, color-mix(in srgb, var(--color-card) 88%, transparent)); }
+
+/* ---------------------------------------------------------------------------
+   The theme reveal: the circle that grows out of the theme control.
+
+   These rules were in workspace-dock.css, which index.html does not load, so on the home
+   page the script added hyt-reveal-sweep and nothing animated it: the theme flipped with no
+   transition at all. They live here because system.css is the one stylesheet every page
+   loads and it is where the theme itself is defined.
+   --------------------------------------------------------------------------- */
+/* Circular theme reveal from the top bar's theme button. The circle's centre and radius are set
+   on :root by shared-shell.js before the transition starts; without them it falls back to the
+   viewport centre. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* The sweep's leading edge is soft: a radial mask whose solid part ends at 94% of the radius and
+   fades out by the full radius, so it reads as a crescent crossing the page rather than a wipe. The
+   radius is a registered length so the gradient itself interpolates. */
+@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+html.hyt-reveal-sweep::view-transition-new(root) {
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 280ms) var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+}
+@keyframes hyt-theme-sweep {
+  from { --hyt-sweep-r: 0px; }
+  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
+}
+/* The bar, the dock and the notification panel are the fixed chrome. They do not sit inside the
+   swept image - they paint above it and flip the moment the theme attribute changes, which is why
+   the bar read dark at its left end while the page beside it was still the old surface. Naming
+   them pulls each into the transition as its own snapshot, so they cross-fade on the same clock as
+   the sweep instead of arriving before it. */
+#hyt-shared-topbar { view-transition-name: hyt-chrome-bar; }
+#hyt-side-dock { view-transition-name: hyt-chrome-dock; }
+#hyt-notif-panel { view-transition-name: hyt-chrome-panel; }
+::view-transition-old(hyt-chrome-bar),
+::view-transition-new(hyt-chrome-bar) {
+  animation-duration: var(--hyt-chrome-dur, 120ms);
+  animation-delay: 0s;
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1));
+  animation-fill-mode: both;
+}
+::view-transition-old(hyt-chrome-dock),
+::view-transition-new(hyt-chrome-dock),
+::view-transition-old(hyt-chrome-panel),
+::view-transition-new(hyt-chrome-panel) {
+  animation-duration: var(--hyt-chrome-dur, 120ms);
+  animation-delay: var(--hyt-chrome-delay-dock, 154ms);
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1));
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(hyt-chrome-bar), ::view-transition-new(hyt-chrome-bar),
+  ::view-transition-old(hyt-chrome-dock), ::view-transition-new(hyt-chrome-dock),
+  ::view-transition-old(hyt-chrome-panel), ::view-transition-new(hyt-chrome-panel) { animation-duration: 0.001ms; }
+}
+/* The mask above is the whole reveal, so there is no clip-path rule to fight it for the animation. */
+/* Fade is the same clock with no geometry: the two snapshots cross-fade for the full duration on
+   the same settling curve, so switching between Sweep and Fade changes the shape of the change and
+   never its length. */
+html.hyt-reveal-fade::view-transition-old(root),
+html.hyt-reveal-fade::view-transition-new(root) {
+  animation-duration: var(--hyt-theme-dur, 1500ms);
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  /* The reveal rules above are more specific than the line above, so they have to be switched off
+     by name: without this the sweep ran at full length for a person who asked the system for no
+     motion, which is the one case where a slow transition is not a nicety but a fault. */
+  html.hyt-reveal-sweep::view-transition-new(root),
+  html.hyt-reveal-fade::view-transition-old(root),
+  html.hyt-reveal-fade::view-transition-new(root) { animation: none !important; }
+}
