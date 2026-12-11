@@ -474,17 +474,49 @@
       if (!raf) raf = requestAnimationFrame(frame);
     });
 
-    /* touch has no hover and no mouseleave, so a tap reveals that one name and then
-       takes it away again: the timer is the release, not the pointer leaving.
-       The hold is a reading time, not a beat: the finger is off the screen before the
-       chip has been read, so a name that left at 1.8s left before the eye got to it.
-       3.5s is the hold, and the chip then fades over the stylesheet's .34s instead of
-       being switched off, so the exit reads as a fade rather than a cut. A pointer is
-       untouched by this: it still leaves with the pointer. */
+    /* touch has no hover and no mouseleave, so the finger is both the arrival and the exit:
+       pressing an icon names it, and lifting the finger takes the name away. The name is the
+       chip, which is painted over the page and moves nothing, so a thumb resting on a tile
+       can read it for as long as it rests and no icon loses a pixel of its box. Nothing here
+       runs on a timer, because a timer is what took the name away while the finger was still
+       down: the release is the pointerup and nothing else. */
+    var HOLD_MS = 220;   /* a press this long is a hold; anything shorter is a tap */
+    dock.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      if (!btn) return;
+      measure();
+      clearTimeout(dock._tipTimer);
+      clearTimeout(dock._leaveTimer);
+      dock._pressed = btn;
+      dock._pressAt = Date.now();
+      setTip(btn);
+    }, { passive: true });
+
+    function endPress() {
+      if (!dock._pressed) return;
+      var held = Date.now() - (dock._pressAt || 0);
+      dock._pressed = 0;
+      dock._pressAt = 0;
+      if (held < HOLD_MS) return;   /* a tap is the click handler's business, below */
+      /* the name has been read for as long as the thumb asked for it, so it leaves with the
+         finger, over the stylesheet's .34s fade rather than a cut */
+      dock._releasedAt = Date.now();
+      releaseTip();
+    }
+    /* on the window, not the dock: a thumb that slides off the column and lifts there would
+       otherwise leave the name up with nothing left to take it down */
+    window.addEventListener('pointerup', endPress);
+    window.addEventListener('pointercancel', endPress);
+
+    /* A tap keeps the reading time it has always had, because a tap's finger is gone before
+       the eye has arrived and the name has to outlive it. A press long enough to be a hold
+       has already been released above, and the click that follows must not put it back. */
     dock.addEventListener('click', function (e) {
       var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
       if (!btn) return;
       if (e.pointerType === 'mouse') return;
+      if (dock._releasedAt && Date.now() - dock._releasedAt < 600) { dock._releasedAt = 0; return; }
       measure();
       setTip(btn);
       clearTimeout(dock._tipTimer);

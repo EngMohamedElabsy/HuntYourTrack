@@ -2785,8 +2785,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
     box-shadow: 0 0 0 3px rgba(5, 150, 105, .18);
   }
 
-  /* the tooltip is the closed rail's name for an icon; open, the row says it */
-  body[data-rail-open="1"] .hyt-side-dock .hyt-dock-tooltip { opacity: 0 !important; }
+  /* the tooltip is the closed rail's name for an icon; open, the row says it. Switched off
+     rather than faded: a name that was up when the panel opened has nothing left to say, and a
+     chip fading out over the rows it duplicates reads as a second thing arriving. */
+  body[data-rail-open="1"] .hyt-side-dock .hyt-dock-tooltip { opacity: 0 !important; transition: none; }
 
   /* pinned: the page makes room. Applied before first paint by rail-prepaint.js so the
      content does not jump on every navigation, and only above 960px. */
