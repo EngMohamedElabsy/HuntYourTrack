@@ -2104,13 +2104,13 @@
         const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
 
         fill('student-strip-saved', [
-          { value: num('kpi-saved-count'), label: 'saved items', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
-          { value: num('kpi-applied-count'), label: 'applications sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+          { value: num('kpi-saved-count'), label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
+          { value: num('kpi-applied-count'), label: 'applications sent', one: 'application sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
         ]);
 
         fill('student-strip-cv', [
           { value: num('kpi-ats-score'), label: 'ATS score', basis: 'out of 100 on the last CV read', goto: 'cv-upload-card', empty: 'No CV read yet' },
-          { value: num('kpi-verified-count'), label: 'completions recorded', basis: 'certificates you added', goto: 'verify-completion-card', empty: 'None recorded' }
+          { value: num('kpi-verified-count'), label: 'completions recorded', one: 'completion recorded', basis: 'certificates you added', goto: 'verify-completion-card', empty: 'None recorded' }
         ]);
 
         /* Support counts the conversations the message surface has just drawn, so the strip and the
@@ -2119,7 +2119,7 @@
         const threads = box ? box.querySelectorAll('.hyt-msg-thread').length : 0;
         const unread = box ? box.querySelectorAll('.hyt-msg-thread.is-unread').length : 0;
         fill('student-strip-support', [
-          { value: threads, label: 'conversations', basis: 'with Platform Admin', goto: 'student-support-chats', empty: 'No conversations yet' },
+          { value: threads, label: 'conversations', one: 'conversation', basis: 'with Platform Admin', goto: 'student-support-chats', empty: 'No conversations yet' },
           { value: unread, label: 'with a new reply', basis: 'waiting on you', goto: 'student-support-chats', empty: 'Nothing waiting' }
         ]);
       }
