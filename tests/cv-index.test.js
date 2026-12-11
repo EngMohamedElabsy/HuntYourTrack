@@ -179,3 +179,34 @@ test('the sentence about the report still has the page that makes it true', () =
   assert.match(card, /It reads the file in this browser/, 'the card no longer says the report runs in the browser');
   assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
 });
+
+/* A job family is not a skill. The catalogue lists "Backend" and "Engineering" as course
+ * skills, and before this rule a CV that said "software engineering" in a sentence came
+ * back with Engineering as a skill it had. The test is "would a person write it under
+ * Skills on a CV": React yes, Backend no. */
+test('a job family is not a skill, and not a gap to close', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const vocab = engine.analyse.buildIndex(index).vocab;
+
+  const found = [...engine.match.findSkills('Software Engineering\nBackend development\nReact, Python, SQL', vocab).values()]
+    .map((name) => String(name).toLowerCase());
+  for (const word of ['engineering', 'backend', 'development']) {
+    assert.ok(!found.includes(word), `the extractor called "${word}" a skill`);
+  }
+  assert.ok(found.includes('react') && found.includes('python'), 'the extractor stopped finding real skills');
+
+  const result = JSON.parse(JSON.stringify(engine.analyse.run({
+    text: SAMPLE_TEXT,
+    file: { name: 'sample.txt', kind: 'txt' },
+    index: engine.analyse.buildIndex(index),
+    mode: 'browser',
+    readMs: 0,
+    indexMs: 0,
+    startedAt: Date.now(),
+  })));
+  const gapNames = result.gaps.map((g) => String(g.skill).toLowerCase());
+  for (const word of ['engineering', 'backend', 'frontend', 'development', 'management', 'research', 'design', 'strategy']) {
+    assert.ok(!gapNames.includes(word), `the gap table offered a course to close "${word}", which is a job family`);
+  }
+});
