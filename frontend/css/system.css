@@ -356,6 +356,55 @@ html[data-theme="nebula"]:root:root {
   --glass-tint-warm: color-mix(in srgb, #2b1f14 58%, transparent);
 }
 
+/* ── 3c. The field and the one accent ───────────────────────────────────────
+   The chart rule set (js/dash-viz.js) needs two more things than a six-hue ramp:
+   a quiet field to put every mark that is not the subject on, and one accent to
+   put the subject on. Both are here, for the same reason the ramps are: a colour
+   decided inside the file that paints with it is a second colour system.
+
+   The field is mixed from the theme's own ink rather than named as a grey, so it
+   holds in all thirteen palettes: on VOLT's indigo ground it is a quieter step of
+   that indigo, on SAGE's paper it is a quieter step of that paper. Five steps
+   because a composition needs its parts to stay apart, and a ramp of five is the
+   smallest one that keeps four parts distinguishable at a legend swatch's size.
+
+   The accent is the palette's own saturated colour (--brand: brand-700 in light,
+   brand-400 in dark, the palette's single accent when one is chosen). It is NOT
+   --chart-2: that is the semantic success green, and a chart that paints its marks
+   with it stops being the palette's accent on every palette but the default one.
+
+   The dark set is not the light set dimmed. On a dark card the ink is near-white,
+   so the same percentages read as a much louder field and would out-shout the
+   accent; the dark steps are lower for that reason, and the accent keeps its own
+   step from the dark ramp. */
+:root:root {
+  --viz-quiet-1: color-mix(in srgb, var(--color-foreground) 12%, var(--color-card));
+  --viz-quiet-2: color-mix(in srgb, var(--color-foreground) 22%, var(--color-card));
+  --viz-quiet-3: color-mix(in srgb, var(--color-foreground) 34%, var(--color-card));
+  --viz-quiet-4: color-mix(in srgb, var(--color-foreground) 48%, var(--color-card));
+  --viz-quiet-5: color-mix(in srgb, var(--color-foreground) 62%, var(--color-card));
+  --viz-accent: var(--brand);
+  --viz-accent-soft: color-mix(in srgb, var(--viz-accent) 20%, var(--color-card));
+  /* Text on a filled block. The accent takes the palette's own ink for a filled surface (VOLT's
+     yellow needs black on it, the base blue needs white), and a light quiet step takes the card's
+     foreground — in the dark set it takes the card colour instead, because there the quiet steps
+     are LIGHTER than the card they sit on, not darker. */
+  --viz-tile-ink: var(--brand-ink);
+  --viz-tile-ink-soft: var(--color-foreground);
+}
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root,
+html[data-theme="reef"]:root:root,
+html[data-theme="nebula"]:root:root {
+  --viz-quiet-1: color-mix(in srgb, var(--color-foreground) 10%, var(--color-card));
+  --viz-quiet-2: color-mix(in srgb, var(--color-foreground) 17%, var(--color-card));
+  --viz-quiet-3: color-mix(in srgb, var(--color-foreground) 25%, var(--color-card));
+  --viz-quiet-4: color-mix(in srgb, var(--color-foreground) 34%, var(--color-card));
+  --viz-quiet-5: color-mix(in srgb, var(--color-foreground) 46%, var(--color-card));
+  --viz-accent-soft: color-mix(in srgb, var(--viz-accent) 26%, var(--color-card));
+  --viz-tile-ink-soft: var(--color-card);
+}
+
 /* ── 4. Type ───────────────────────────────────────────────────────────────
    Two families and one mono. The pages used to load eight.                    */
 :root:root {
