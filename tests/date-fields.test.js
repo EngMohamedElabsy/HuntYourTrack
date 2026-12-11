@@ -166,7 +166,7 @@ test('a date on a page names the set it dates', () => {
     !/textContent\s*=\s*'Data set generated/.test(home),
     'the sources line no longer dates the whole set with one file: it names the sets the date covers'
   );
-  assert.match(home, /Catalogue, providers and internships dated /, 'the catalogue date is attached to what it dates');
+  assert.match(home, /Catalog, providers and internships dated /, 'the catalogue date is attached to what it dates');
   assert.match(home, /job boards dated /, 'the jobs date is attached to the job boards');
 });
 
