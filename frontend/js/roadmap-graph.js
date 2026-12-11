@@ -499,6 +499,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     render();
   }
 
+  /* ── progress: how much of the plan is done ──────────────────────────────────────────
+     A box the student marks done is a stored record - state.done[id] = { at, proof }, saved
+     per account and per track - so "3 of 8 done" is a figure the records hold, not a number
+     this file derived. It counts the plan's own boxes, the ones a student can mark done; an
+     achievement is finished by definition and cannot be reopened, so it is in neither number,
+     where it would otherwise read as a box forever undone. null when there is no plan, so a
+     caller prints nothing rather than "0 of 0". */
+  function progress() {
+    var boxes = state.ids.map(itemFor).filter(function (c) { return c && !c.ach; });
+    if (!boxes.length) return null;
+    var done = boxes.filter(function (c) { return !!state.done[c.id]; }).length;
+    return { done: done, total: boxes.length };
+  }
+
   function doneList() {
     var rows = items().filter(function (c) { return !!state.done[c.id]; }).map(function (c) {
       return {
@@ -3058,6 +3072,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     get state() { return state; },
     items: items,
     toggleDone: toggleDone,
+    progress: progress,
     doneList: doneList,
     layers: function () { return layerModel(); },
     layerOf: layerOf,
