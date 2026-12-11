@@ -41,7 +41,7 @@
             </div>
             <div class="hyt-zoom-group" data-canvas-only role="group" aria-label="Zoom the canvas">
                 <button type="button" id="hyt-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
-                <output id="hyt-zoom-level" class="hyt-zoom-level" aria-label="Zoom level">100%</output>
+                <output id="hyt-zoom-level" class="hyt-zoom-level" aria-label="Plan scale">Plan 100%</output>
                 <button type="button" id="hyt-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
                 <button type="button" id="hyt-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit every box in the view">Fit</button>
             </div>
@@ -108,7 +108,7 @@
             <div class="hyt-map-bar">
                 <div class="hyt-zoom-group" role="group" aria-label="Zoom the map">
                     <button type="button" id="hyt-map-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
-                    <output id="hyt-map-zoom-level" class="hyt-zoom-level" aria-label="Zoom level">100%</output>
+                    <output id="hyt-map-zoom-level" class="hyt-zoom-level" aria-label="Map scale">Map 100%</output>
                     <button type="button" id="hyt-map-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
                     <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
                 </div>
