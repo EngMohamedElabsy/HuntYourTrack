@@ -59,6 +59,15 @@ One line per provider on stdout, the same lines plus per-provider detail in
 - A merge keeps the keys the provider does not produce (the site's own `track` and `faculty`
   labels), so a refresh cannot silently relabel a course.
 - Nothing shrinks: rows merge by course URL, so a thin or failed run changes nothing.
+- A free claim is only what the course's own source states. `isFree: true` goes on a row when the
+  source states the course is free (or states an audit option, which the ingestion reads as free);
+  a provider-level assumption is not a source, and a blank is the honest answer when the source
+  says neither. A label the code no longer derives must not survive in a stored row: a stored row
+  only changes when a run reaches it, so `verify-data-counts.js` fails on any certificate label that
+  reads as an access claim and is not one the ingestion can produce.
+- A re-fetch keeps every stored value the incoming record has nothing for. Absence is not a value:
+  the two exceptions are `isFree` and `certificate`, whose clearing is the point, and nothing else
+  may be dropped by omission.
 
 ### Tests
 

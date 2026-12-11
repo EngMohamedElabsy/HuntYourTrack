@@ -1,6 +1,6 @@
 {
- "startedAt": "2026-12-11T01:26:56.448Z",
- "finishedAt": "2026-12-11T01:28:13.853Z",
+ "startedAt": "2026-12-11T01:43:47.498Z",
+ "finishedAt": "2026-12-11T01:45:01.461Z",
  "sources": {
   "seed-internships": {
    "requested": 18,
@@ -23,24 +23,24 @@
   },
   "arbeitnow": {
    "requested": 3,
-   "fetched": 921,
-   "accepted": 21,
+   "fetched": 918,
+   "accepted": 18,
    "rejected": {
-    "title and tags are not an internship": 857,
-    "title is not an internship": 21,
+    "title and tags are not an internship": 859,
+    "title is not an internship": 22,
     "company cap of two reached": 1
    },
    "error": "",
    "droppedFields": {
-    "board employment label": 16
+    "board employment label": 13
    }
   },
   "greenhouse-internships": {
    "requested": 7,
-   "fetched": 1264,
+   "fetched": 1266,
    "accepted": 4,
    "rejected": {
-    "title is not an internship": 1232,
+    "title is not an internship": 1234,
     "company cap of two reached": 7,
     "title already collected": 1
    },
@@ -68,7 +68,7 @@
    "error": ""
   },
   "logos": {
-   "requested": 44,
+   "requested": 43,
    "fetched": 0,
    "accepted": 0,
    "rejected": {
@@ -79,12 +79,12 @@
  },
  "groups": {
   "courses": {
-   "fetched": 2222,
-   "kept": 2222
+   "fetched": 1988,
+   "kept": 1988
   },
   "opportunities": {
-   "verified": 37,
-   "keptAfterMerge": 37
+   "verified": 34,
+   "keptAfterMerge": 34
   }
  }
 }

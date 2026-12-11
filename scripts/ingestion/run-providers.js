@@ -256,9 +256,11 @@ function publishCatalogue(inputRows, paths = {}) {
         const clean = plainText(row.description);
         return clean === row.description ? row : Object.assign({}, row, { description: clean });
     });
-    // the two copies are read by scripts, not by a browser, so they stay compact
-    writeJson(registry, rows, false);
-    writeJson(nosql, rows, false);
+    // Written the way the committed files are written: 2-space, one row per line. A compact write
+    // here turned every run into a half-million-line rewrite of both files, so the next person to
+    // cut a patch either shipped that or reformatted by hand and risked a real error.
+    writeJson(registry, rows, true);
+    writeJson(nosql, rows, true);
     return { rows: rows.length, publisher: 'npm run data:export' };
 }
 
