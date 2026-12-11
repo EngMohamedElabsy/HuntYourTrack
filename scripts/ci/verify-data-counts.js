@@ -125,18 +125,26 @@ console.log('ok pairs: every file that ships in two places is declared, and the 
 const CATALOGUE_COPIES = [
   'frontend/data/courses-catalog.json',
   'database/registry/courses-catalog.json',
+  'database/nosql/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
 /*
  * The shipped copy is the registry copy with two documents applied to it, and the comparison has
  * to read them or it reports the corrections themselves as drift:
  *
- *   course-corrections.json  five rows whose facts a page check corrected, and two rows that are
- *                            not courses at all. The registry keeps all seven, because it is the
- *                            harvest's own record and nothing is deleted from it.
+ *   course-corrections.json  rows whose facts a page check corrected. The corrections are applied
+ *                            to the harvest copies here before comparing fields, because the
+ *                            registry keeps the values the harvest found and the shipped copy
+ *                            carries the measured ones.
  *   descriptionSource        a field only the shipped copy carries: how the excerpt was measured.
  *                            The harvest has nothing to say about it, and neither has description,
  *                            which is an excerpt here and the full text there.
+ *
+ * What is NOT applied any more is the removal list. A row a page check showed is not a course, and
+ * the copies used to keep it anyway - "the registry is the harvest's own record" - while the seed
+ * filtered it out. One run of one seed then put 10,272 documents in the document store beside
+ * 10,270 rows in MySQL, and this check read the removal list, so it agreed with both. The removal
+ * is now a failure: if a copy holds a row the corrections removed, the build stops.
  *
  * A correction overwrites only fields the registry row already has, so a note kept for a person
  * reading the file (the evidence line, the removal reason) can never reach the comparison.
@@ -146,7 +154,7 @@ const CORRECTIONS = new Map(((correctionsDoc && correctionsDoc.corrections) || [
 const REMOVED = new Set(((correctionsDoc && correctionsDoc.removed) || []).map((row) => String(row.id)));
 const SHIPPED_ONLY = ['description', 'descriptionSource'];
 const applyCorrections = (rows) => rows
-  .filter((row) => row && !REMOVED.has(String(row.id)))
+  .filter((row) => row)
   .map((row) => {
     const fix = CORRECTIONS.get(String(row.id));
     if (!fix) return row;
@@ -163,6 +171,17 @@ const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => 
   for (const field of SHIPPED_ONLY) delete body[field];
   return [row.id, JSON.stringify(body)];
 }));
+/*
+ * A removed row must not sit in any copy. This is the check that would have caught the two ids the
+ * seed deleted on its way to the table: the shipped file never held them, the harvest copies did,
+ * and the seed's document store read the harvest copy directly.
+ */
+for (const file of CATALOGUE_COPIES) {
+  const stillThere = [...idsOf(rowsOf(file))].filter((id) => REMOVED.has(String(id)));
+  if (!stillThere.length) continue;
+  failures += 1;
+  console.error(`REMOVED-ROW ${file}: ${stillThere.length} row(s) a page check removed are still in this copy (${stillThere.join(', ')})`);
+}
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
 const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {

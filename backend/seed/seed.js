@@ -172,6 +172,19 @@ function readCatalogue() {
   return inputs.readRegistry('courses-catalog.json');
 }
 
+/**
+ * The catalogue as the site ships it: the registry rows minus the ones a page check removed.
+ *
+ * Two call sites used to read the registry file directly - the document store and the key-order
+ * map - so the rows course-corrections.json removes were seeded into courseDetails and then
+ * counted there: 10,272 documents beside 10,270 rows in MySQL, from one run of one seed. Every
+ * caller goes through here now, so a correction cannot reach the store by a path that forgot it.
+ */
+function catalogueRows() {
+  const removed = readCorrections().removed;
+  return readCatalogue().filter((c) => !removed.has(String(c.id)));
+}
+
 /** the published form of a value: null when the source published no key, "" when it published "" */
 /** corrections that came out of a page check, applied before anything is stored */
 function readCorrections() {
@@ -246,7 +259,7 @@ async function seedSkillIndex() {
 
 async function seedCourses(providers) {
   const { map: providerMap, byNameLower, slugs: providerSlugs } = providers;
-  const courses = readCatalogue().filter((c) => !readCorrections().removed.has(String(c.id)));
+  const courses = catalogueRows();
   // a row measured against its own page is corrected here, not by hand in the file:
   // the file is the output, and a re-seed must never lose the correction
   const corrections = readCorrections();
@@ -261,7 +274,7 @@ async function seedCourses(providers) {
   // the file published, and the export reproduces the file's own keys, so the shipped
   // row's key order is what gets stored
   const publishedKeys = new Map();
-  for (const row of readJson('courses-catalog.json')) {
+  for (const row of catalogueRows()) {
     if (row && row.id) publishedKeys.set(String(row.id), Object.keys(row).join(','));
   }
   /*
@@ -632,7 +645,7 @@ async function seedMongo(courseIdMap, payloadMeta) {
   await mongo.collections().events.createIndex({ type: 1, at: -1 });
   await mongo.collections().savedSearches.createIndex({ userId: 1, createdAt: -1 });
 
-  const courses = readJson('courses-catalog.json');
+  const courses = catalogueRows();
   const providersBySlug = new Map();
   for (const p of await queryAll('SELECT id, slug, name, logo_url, type FROM providers')) {
     providersBySlug.set(p.slug, p);
