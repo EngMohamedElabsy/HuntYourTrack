@@ -412,6 +412,10 @@
           </div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
           <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
+          <!-- A dash with no sentence under it is a figure that cannot account for itself: it
+               could mean no CV, a CV the service refused, or a number that failed to arrive.
+               This line says which, and the scoring path below keeps it true. -->
+          <div class="hyt-kpi-note" id="kpi-ats-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;">No CV read yet, so there is nothing to compare the postings with. Upload one in the CV check below.</div>
         </div>
       </div>
 
@@ -2082,7 +2086,11 @@
                 : 'Average fit of the postings shown beside it.');
             }
             var kpi = document.getElementById('kpi-ats-score');
+            var kpiNote = document.getElementById('kpi-ats-note');
             if (kpi && ats !== null) kpi.textContent = String(ats);
+            if (kpiNote) kpiNote.textContent = ats !== null
+              ? (data.atsScoreBasis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+              : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
               var ringEl = document.getElementById('cv-ats-ring');
@@ -2094,6 +2102,10 @@
             }
           } catch (err) {
             if (label) label.textContent = '(not scored)';
+            var kpiNoteErr = document.getElementById('kpi-ats-note');
+            if (kpiNoteErr) kpiNoteErr.textContent = err && err.kind === 'status'
+              ? 'The last CV was read, but the scoring service answered ' + err.status + ', so there is no overlap figure.'
+              : 'The last CV was read, but the scoring service did not answer, so there is no overlap figure.';
             if (list) list.textContent = err && err.kind === 'status'
               ? file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the service answered ' + err.status + ', so nothing was scored.'
               : file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the scoring service did not answer, so nothing was scored. The file stayed on your device.';
