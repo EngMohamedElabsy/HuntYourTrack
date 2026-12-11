@@ -42,9 +42,9 @@
         .hyt-chain > .hyt-link { flex: 0 0 auto; display: inline-flex; align-items: center; }
         @media (max-width: 720px) { .hyt-chain > .hyt-node { flex: 0 0 258px; max-width: 258px; } }
         .hyt-tbus { transition: width .15s, margin-left .15s; }
-        .hyt-cnode { position: absolute; top: 0; left: 0; width: 232px; touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
-        @media (min-width: 721px) { .hyt-cnode { width: 360px; } }
-        @media (max-width: 720px) { .hyt-cnode { width: 288px; } }
+        .hyt-cnode { position: absolute; top: 0; left: 0; width: var(--hyt-node-w, 232px); touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
+        @media (min-width: 721px) { .hyt-cnode { width: var(--hyt-node-w, 360px); } }
+        @media (max-width: 720px) { .hyt-cnode { width: var(--hyt-node-w, 288px); } }
         .hyt-cnode a { -webkit-user-drag: none; }
         .hyt-cnode .hyt-node { width: 100%; }
         .hyt-cnode.dragging { cursor: grabbing; z-index: 4; }
@@ -228,3 +228,81 @@
         .hyt-node.ach .hyt-node-prov-name { white-space: normal; overflow: visible; }
         .hyt-ach-proof { align-self: flex-start; margin-top: .4rem; padding: .1rem .5rem; border-radius: var(--radius-pill); font-size: .66rem; font-weight: 800; letter-spacing: .02em; color: var(--state-ok); background: var(--state-ok-soft); }
         .hyt-ach-proof[data-proof="attached"] { color: var(--state-info); background: var(--state-info-soft); }
+
+        /* ── Layers: the plan drawn as its path ────────────────────────────────
+              The bands are an SVG under the cards, the trunk is one path down the gutter,
+              and every label is type from the same scale as the rest of the page. Nothing
+              here is a raw value: a band is a token mix of the card and the muted ink, so
+              it holds in both themes and in every palette. */
+        .hyt-cv-bands { position: absolute; top: 0; left: 0; overflow: visible; z-index: 1; }
+        /* the bands are the paper the cards sit on, not a lid over them */
+        .hyt-cv-nodes { z-index: 2; }
+        .hyt-cv-band-cta { position: absolute; top: 0; left: 0; z-index: 6; }
+        .hyt-band-cta-btn { position: absolute; }
+        .hyt-band-face { fill: color-mix(in srgb, var(--color-muted-foreground) 5%, var(--color-card)); stroke: var(--color-border); stroke-width: 1; }
+        .hyt-band-root .hyt-band-face { fill: color-mix(in srgb, var(--brand) 7%, var(--color-card)); stroke: color-mix(in srgb, var(--brand) 28%, transparent); }
+        .hyt-band-loose .hyt-band-face { stroke-dasharray: 6 5; stroke: var(--border-strong); }
+        .hyt-band-kicker { font-family: var(--font-sans); font-size: 10px; font-weight: 800; letter-spacing: .12em; fill: var(--color-muted-foreground); }
+        .hyt-band-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: -.01em; fill: var(--color-foreground); }
+        .hyt-band-root .hyt-band-title { font-size: 20px; }
+        .hyt-band-sub { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; fill: var(--color-muted-foreground); }
+        .hyt-band-count { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+        .hyt-band-empty { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--color-muted-foreground); }
+        .hyt-band-trunk { fill: none; stroke: color-mix(in srgb, var(--color-primary) 42%, transparent); stroke-width: 2; }
+        .hyt-band-arm { fill: none; stroke: color-mix(in srgb, var(--color-primary) 42%, transparent); stroke-width: 2; }
+        .hyt-band-knot { fill: var(--color-card); stroke: color-mix(in srgb, var(--color-primary) 60%, transparent); stroke-width: 2; }
+        .hyt-band-root .hyt-band-knot { fill: var(--brand); stroke: var(--brand); }
+
+        /* ── a box that is done ───────────────────────────────────────────────── */
+        .hyt-node-done { display: inline-flex; align-items: center; gap: .3rem; margin-top: .4rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: var(--state-ok-soft); color: var(--state-ok); font-size: .68rem; font-weight: 800; letter-spacing: .02em; }
+        .hyt-node-done time { font-weight: 600; opacity: .85; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+        .hyt-node-done-btn.is-done { color: var(--state-ok); }
+        .hyt-cnode.is-done .hyt-node { border-color: color-mix(in srgb, var(--state-ok) 45%, transparent); }
+        .hyt-node-text { margin: .4rem 0 0; font-size: .8rem; line-height: 1.45; color: var(--color-foreground); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .hyt-node-layer { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; font-size: .7rem; font-weight: 700; color: var(--color-muted-foreground); }
+        .hyt-node-layer select { min-width: 0; max-width: 11rem; height: 26px; padding: 0 .3rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .74rem; font-weight: 600; }
+
+        /* ── the own box, edited where it is read ─────────────────────────────── */
+        .hyt-node-edit { display: grid; gap: .45rem; }
+        .hyt-node-edit label { display: grid; gap: .18rem; }
+        .hyt-node-edit label > span { font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-node-edit input, .hyt-node-edit textarea, .hyt-node-edit select { width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .8rem; padding: .3rem .45rem; }
+        .hyt-node-edit textarea { resize: vertical; min-height: 54px; line-height: 1.4; }
+        .hyt-node-edit-actions { display: flex; gap: .4rem; align-items: center; }
+        .hyt-node-edit-cancel { border: 1px solid var(--color-border); background: transparent; color: var(--color-muted-foreground); border-radius: var(--radius-md); padding: .3rem .6rem; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+        .hyt-own-hint { margin: .1rem 0 .55rem; font-size: .78rem; color: var(--color-muted-foreground); max-width: 60rem; }
+        .hyt-own-row #hyt-own-text { flex: 1 1 100%; min-height: 56px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .85rem; padding: .45rem .6rem; resize: vertical; }
+
+        /* ── Done: the part of the plan that is finished ──────────────────────── */
+        .hyt-done { margin-top: .25rem; }
+        .hyt-done-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--color-border); }
+        .hyt-done-title { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; }
+        .hyt-done-lede { margin: .25rem 0 0; font-size: .9rem; color: var(--color-muted-foreground); }
+        .hyt-done-family { margin: .2rem 0 0; font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--color-primary); }
+        .hyt-done-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+        .hyt-done-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: .75rem; align-items: start; padding: .85rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); }
+        .hyt-done-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-circle); background: var(--state-ok-soft); color: var(--state-ok); }
+        .hyt-done-row-title { margin: 0; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .hyt-done-badge { font-size: .6rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-primary); background: var(--brand-soft); border-radius: var(--radius-pill); padding: .14rem .45rem; }
+        .hyt-done-meta { margin: .22rem 0 0; font-size: .76rem; color: var(--color-muted-foreground); }
+        .hyt-done-text { margin: .4rem 0 0; font-size: .85rem; line-height: 1.45; color: var(--color-foreground); }
+        .hyt-done-proof { display: inline-block; margin-top: .4rem; font-size: .78rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+        .hyt-done-evidence { display: inline-block; margin: .4rem .5rem 0 0; padding: .1rem .5rem; border-radius: var(--radius-pill); font-size: .68rem; font-weight: 800; color: var(--state-ok); background: var(--state-ok-soft); }
+        .hyt-done-evidence[data-proof="attached"] { color: var(--state-info); background: var(--state-info-soft); }
+        .hyt-done-row.is-record { border-color: color-mix(in srgb, var(--state-info) 28%, var(--color-border)); }
+        .hyt-done-proof:hover { text-decoration: underline; }
+        .hyt-done-reopen { border: 1px solid var(--color-border); background: transparent; color: var(--color-muted-foreground); border-radius: var(--radius-md); padding: .25rem .55rem; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
+        .hyt-done-reopen:hover { color: var(--color-foreground); background: var(--color-muted); }
+        .hyt-done-empty { margin-top: 1rem; padding: 1.35rem 1.4rem; display: grid; gap: .55rem; justify-items: start; max-width: 46rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-xl); background: var(--color-card); }
+        .hyt-done-empty p { margin: 0; font-size: .88rem; color: var(--color-muted-foreground); max-width: 40rem; }
+        .hyt-done-empty .hyt-done-empty-title { font-size: 1rem; font-weight: 800; color: var(--color-foreground); }
+        .hyt-done-note { margin: .9rem 0 0; max-width: 60rem; font-size: .76rem; color: var(--color-muted-foreground); }
+        @media (max-width: 720px) {
+            .hyt-done-row { grid-template-columns: 26px minmax(0, 1fr); }
+            .hyt-done-reopen { grid-column: 2; justify-self: start; }
+            .hyt-band-sub { font-size: 12px; }
+        }
+
+        .hyt-band-add { position: absolute; height: 26px; padding: 0 .6rem; white-space: nowrap; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
+        .hyt-band-add:hover { background: var(--color-muted); }
+        @media (max-width: 720px) { .hyt-band-add { display: none; } }
