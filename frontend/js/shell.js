@@ -1834,8 +1834,14 @@ ${middleRows}
             var redrawIfChanged = function (e) {
                 var chip = document.getElementById('hyt-ws-profile-chip');
                 if (!chip) return;
+                /* The chip is an anchor on a public page whether or not there is a session, so
+                   its tag cannot say whether it is the guest link: data-guest is the marker that
+                   can, and it is the same one bindAccountMenu reads. Comparing the tag instead
+                   made a signed-in public page look wrong on every event and redraw the bar in a
+                   loop, which stole the caret out of the search field on every keystroke. */
                 var signedInNow = Boolean((e && e.detail && e.detail.id) ? e.detail : sessionUser());
-                if (signedInNow === (chip.tagName !== 'A')) return;
+                var isGuestChip = chip.getAttribute('data-guest') === '1';
+                if (signedInNow === !isGuestChip) return;
                 mount(host, opts);
             };
             document.addEventListener('hyt:session-ready', redrawIfChanged);
