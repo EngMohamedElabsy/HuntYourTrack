@@ -167,3 +167,54 @@ test('a count of the catalogue\'s track groups is never called a sub-track count
   assert.deepStrictEqual(wrong, [],
     'a catalogue track-group count is labelled as a sub-track count:\n  ' + wrong.join('\n  '));
 });
+
+test('one language is one filter option, printed as a name rather than a code', () => {
+  /* The catalogue writes "Arabic". Nine rows an administrator added by hand carried the raw code
+   * "ar", so the courses page listed the same language twice - "Arabic (45)" and "ar (9)" - and a
+   * reader filtering for Arabic missed the nine. The label producer is js/labels.js; a value that
+   * reaches a dropdown unlabelled is the same defect as a count without its noun. */
+  const labels = require(path.join(root, 'js', 'labels.js'));
+  const files = ['data/courses-catalog.json', 'data/manual-postings.json', 'data/courses-arabic.json'];
+  const bare = [];
+  for (const file of files) {
+    let rows = [];
+    try {
+      const doc = JSON.parse(fs.readFileSync(path.join(root, file), 'utf-8'));
+      rows = Array.isArray(doc) ? doc : doc.rows || doc.courses || [];
+    } catch (err) { continue; }
+    for (const row of rows) {
+      const raw = String((row && row.language) || '').trim();
+      if (!raw) continue;
+      const printed = labels.language(raw);
+      if (!printed || /^[A-Z]{2,3}$/.test(printed)) bare.push(`${file}: "${raw}" prints as "${printed}"`);
+    }
+  }
+  assert.deepStrictEqual([...new Set(bare)], [],
+    'a language reaches a reader as a code rather than a name:\n  ' + [...new Set(bare)].join('\n  '));
+
+  const page = fs.readFileSync(path.join(root, 'pages', 'courses.html'), 'utf-8');
+  assert.match(page, /function languageName\(v\)[\s\S]{0,400}?HYT_LABELS\.language/,
+    'the courses page prints a language through js/labels.js rather than spelling it itself');
+  assert.match(page, /build\('filter-language', \(c\) => \(languageName\(c\.language\)/,
+    'the language options are bucketed through that one function, so one language is one option');
+  assert.match(page, /languageName\(c\.language\) \|\| '__none'\) !== language/,
+    'the filter compares the same value the option carries, so its number is what picking it returns');
+});
+
+test('the Arabic figure on the front door is labelled as its own catalogue', () => {
+  /* 1,757 is the Arabic catalogue. The courses page's language filter counts rows inside the
+   * catalogue whose language field says Arabic, which is a different set and a much smaller
+   * number. A reader who meets both must not be able to read one as the other, so the front-door
+   * sentence that prints the Arabic count has to name the catalogue in the same breath. */
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf-8');
+  const sites = [];
+  const needle = 'data-count="arabic"';
+  for (let at = home.indexOf(needle); at !== -1; at = home.indexOf(needle, at + 1)) {
+    const around = home.slice(Math.max(0, at - 200), at + 200).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
+    sites.push(around.replace(/\s+/g, ' ').trim());
+  }
+  assert.ok(sites.length >= 1, 'the home page prints the Arabic catalogue count');
+  const silent = sites.filter((text) => !/catalogue/i.test(text));
+  assert.deepStrictEqual(silent, [],
+    'the Arabic count is printed without saying it is a catalogue:\n  ' + silent.join('\n  '));
+});
