@@ -1,0 +1,92 @@
+/* The filter rail, one shape for the four catalogue pages.
+
+   Courses and Internships put their filters in a right-hand column at 1100px and wider; the rules
+   that draw that column live in screens.css and key off `main.explore-shell:has(> .hyt-filter-toolbar)`.
+   Jobs and Providers used to put the same controls in a wide bar across the top, which is why the
+   four pages did not read as one product. They now use the same section, the same item, the same
+   control order, so the column is the same column and its width comes from the same rule.
+
+   What this file adds is the narrow end, and it is the same on all four: below 769px the rail folds
+   into one Filters button so it does not eat the first screen, and the button opens the same list
+   of items that the rail shows. The animation belongs to the menus inside (see popover-menu.css),
+   not to the fold - a block of form controls sliding open is not a menu opening, and the product's
+   Motion setting already decides whether anything animates at all. */
+
+.hyt-filters-toggle {
+  display: none;
+}
+
+/* A reset with nothing to reset is not a control: js/filter-rail.js hides it until a facet is on.
+   [hidden] alone does not win against the button's own display, so it is spelled out here. */
+.hyt-filter-toolbar .hyt-filter-reset-btn[hidden] {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hyt-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
+    color: var(--color-foreground);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .hyt-filters-toggle[aria-expanded="true"] {
+    border-color: var(--color-accent);
+  }
+
+  .hyt-filter-toolbar {
+    gap: 0.6rem;
+  }
+
+  /* The section itself collapses when it is folded. Its own box - padding, border, background -
+     was still drawn with every control inside it hidden, which is an empty card under the button. */
+  .hyt-filter-toolbar:not(.is-open) {
+    display: none;
+  }
+
+  .hyt-filter-toolbar .hyt-filter-rest {
+    display: none;
+    width: 100%;
+  }
+
+  .hyt-filter-toolbar.is-open .hyt-filter-rest {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .hyt-filter-toolbar .hyt-filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .hyt-filter-toolbar .hyt-filter-item select,
+  .hyt-filter-toolbar .hyt-filter-item input {
+    width: 100%;
+  }
+
+  .hyt-filter-toolbar .hyt-filter-reset-btn {
+    width: 100%;
+  }
+}
+
+/* The rail keeps its own scroll, so a long facet list never pushes the results column down and a
+   menu opened from the bottom of it still has room to land. */
+@media (min-width: 1100px) {
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar .hyt-filter-rest {
+    min-width: 0;
+  }
+}
