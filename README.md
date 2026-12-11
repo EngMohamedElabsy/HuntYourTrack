@@ -189,7 +189,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 357ms: 5346 providers, 10069 courses, 332 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 419ms: 5346 providers, 10066 courses, 332 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
@@ -250,7 +250,7 @@ curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
   -d '{"email":"student@huntyourtrack.local","password":"HuntYourTrack2026!"}'
 ```
 
-`"status":"ok"` from the first, `"courses":{"total":10069}` and `"jobs":{"total":2500}` from the second,
+`"status":"ok"` from the first, `"courses":{"total":10066}` and `"jobs":{"total":2500}` from the second,
 and a `token` from the third. The API's course total is the catalog's own rows; the 457 rows an
 administrator added are merged in the browser, which is why the courses page prints 10,523 over the same
 data. `npm run self-test` is the fuller check: one line per database, migration, row count, sign-in, CV
