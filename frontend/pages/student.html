@@ -1150,6 +1150,13 @@
           /* the recommendations read the tracks of the courses this account saved, so they are
              drawn again once those rows exist */
           renderRecommended();
+          /* And so are the charts. They read the same two lists, and they were drawn once, at
+             first paint, from whatever had landed by then - so the board held a different number
+             of cards depending on how fast the server answered, and the page's height moved with
+             it. Redrawn here, from the settled lists, they are the same cards on every load.
+             An account with nothing saved still has nothing to chart, so this changes nothing for
+             a fresh login; it changes the account whose rows land after first paint. */
+          try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
           return serverLists.state.applications === 'ready';
         })();
         serverSync = run.catch(() => false).then((ok) => { serverSync = null; return ok; });

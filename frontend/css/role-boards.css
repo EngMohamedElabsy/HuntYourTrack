@@ -468,10 +468,17 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
     }
 }
 
+/* Four KPI tiles one per row on a phone cost 562px of a 2,053px page - 408px more than the same
+   four cost on a desktop, spent on a layout decision rather than on content. Two up is what the
+   employer grid already does below 700px (the rule further down this file), so this is the
+   student grid catching up with it rather than a new idea. The tiles are a value and a label;
+   at 346px of container a 165px tile holds both. */
 @media (max-width: 560px) {
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid,
-    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid,
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
     }
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card,
