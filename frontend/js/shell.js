@@ -108,10 +108,39 @@
         let sessionRole = '';
         try { sessionRole = String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { sessionRole = ''; }
         const effectiveRole = sessionRole || role;
-        const rolePage = effectiveRole === 'admin' ? 'admin.html' : (effectiveRole === 'employer' ? 'employer.html' : 'student.html');
+        const rolePage = effectiveRole === 'admin' ? 'admin.html'
+            : (effectiveRole === 'employer' ? 'employer.html'
+                : (effectiveRole === 'provider' ? 'provider.html' : 'student.html'));
         const dashHref = publicMode ? navPrefix + rolePage + '#overview' : '#overview';
         const settingsHref = publicMode ? navPrefix + rolePage + '#settings' : '#settings';
         const navHref = (page) => navPrefix + page;
+        /* A provider seat has one page, and this menu links to it and to nothing that page does not
+           have: a "Saved items" row would open the student dashboard a provider account may not
+           read, and a settings row would open a section provider.html does not carry. The portal is
+           addressed by the provider the account is bound to, so the menu cannot send it to an
+           address that names somebody else. Notifications and Log out are the two rows every seat
+           has. */
+        const isProvider = effectiveRole === 'provider';
+        let providerSlug = '';
+        try { providerSlug = String(((opts.user || sessionUser()) || {}).providerSlug || ''); } catch (e) { providerSlug = ''; }
+        const providerPortal = navPrefix + 'provider.html' + (providerSlug ? '?id=' + encodeURIComponent(providerSlug) : '');
+        const middleRows = isProvider
+            ? `<div class="hyt-account-menu-row" data-menu-key="dashboard" data-row-label="My page">
+                                <a class="hyt-account-menu-item" role="menuitem" href="${providerPortal}">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My page</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show page beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>`
+            : `<div class="hyt-account-menu-row" data-menu-key="dashboard">
+                                <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show dashboard beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="saved">
+                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="false" aria-label="Show saved beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="settings">
+                                <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Show settings beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>`;
         /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
            Signed in it is the account menu's handle, like the workspace chip, so the marker
            below is what tells bindAccountMenu which of the two it is at click time. */
@@ -175,18 +204,7 @@
                                 <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
                                 <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="false" aria-label="Show bell beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
-                            <div class="hyt-account-menu-row" data-menu-key="dashboard">
-                                <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show dashboard beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
-                            </div>
-                            <div class="hyt-account-menu-row" data-menu-key="saved">
-                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="false" aria-label="Show saved beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
-                            </div>
-                            <div class="hyt-account-menu-row" data-menu-key="settings">
-                                <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Show settings beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
-                            </div>
+${middleRows}
                             <div class="hyt-account-menu-row" data-menu-key="logout">
                                 <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Log out</span></button>
                             </div>
@@ -218,7 +236,9 @@
         var role = '';
         try { role = String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { role = ''; }
         role = role || String(fallbackRole || '').toLowerCase();
-        return role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
+        return role === 'admin' ? 'admin.html'
+            : (role === 'employer' ? 'employer.html'
+                : (role === 'provider' ? 'provider.html' : 'student.html'));
     }
 
     /* The account menu, looked up by class: a page that draws two bars (index.html draws one at
