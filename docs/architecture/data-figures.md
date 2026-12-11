@@ -164,3 +164,27 @@ All three run in the `npm test` chain, which `.github/workflows/ci.yml` runs on 
   `data-floor.json`, and `tests/data-floor.test.js` holds every floor equal to the count the files
   ship, so a stale floor fails instead of printing ok.
 - `node scripts/ci/recompute-jobs-meta.js --check` checks the jobs block against its own rows.
+
+## A figure has three states, and never a fourth
+
+A figure on a page has three honest states: a number it earned, a dash meaning not known yet or
+could not be read, and a reason in words when the reason is knowable ("no CV uploaded yet", "the
+applications could not be read just now"). It has no fourth state that is a number nobody measured -
+not a zero painted before the read starts, not a zero standing in for a file that did not answer, not
+a placeholder that looks like a count. The same rule governs the age beside a figure: a number that
+cannot say when it was counted, or why it cannot, is a claim about right now that nobody can check.
+
+Two corollaries that keep getting missed:
+
+- **A read that has not answered is not an empty result.** `0` may only be printed from a list that
+  came back; `idle`, `loading` and `failed` are all a dash. A page that hides its tiles and says
+  "nothing here yet" before the read has finished is the same zero written in words.
+- **A number read from a cache says that it is a cache.** In demo mode the browser is the account, so
+  its count is the number. In server mode the same count is a copy of the account, and it is printed
+  either with its state (unread, synced at a time, failed) or not at all - never as a bare figure
+  wearing the account's name. A browser copy and the account it mirrors are two different claims, and
+  a page that prints the first under the second's name is wrong even when the numbers agree.
+
+Where a surface cannot meet this, it says so in the sentence rather than leaving the reader to
+assume: the map strip names its undated discipline count, the jobs page dates its status line as
+well as the sentence under the list, and a snapshot note carries the day the snapshot was taken.
