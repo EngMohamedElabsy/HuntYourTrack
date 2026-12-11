@@ -137,7 +137,11 @@ const STRIP = {
   // rows an administrator added) and this strip counts the catalogue rows the map plots, so the two
   // may not wear the same word.
   'catalog courses': 'c.courses',
-  'providers in the catalog': 'c.providers', // frontend/data/providers.json, held equal to counts.json by scripts/ci/verify-data-counts.js
+  // "tracked", not "in the catalog": the same strip's hint says 1,156 of the 5,346 have courses, so
+  // calling all of them providers "in the catalog" claimed a course count the data does not back.
+  // The field is unchanged: frontend/data/providers.json, held equal to counts.json by
+  // scripts/ci/verify-data-counts.js.
+  'providers tracked': 'c.providers',
   'internships': 'c.opps',                   // frontend/data/opportunities.json, likewise
 };
 
