@@ -1576,7 +1576,12 @@
                 ].filter(r => window.HYT_PERMS.can(r.perm));
                 attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
                     <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
-                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labeled as such.</p>');
+                /* This line used to end by saying the seeded posts, reports and support threads
+                   were invented demo records "labeled as such". There is no seeder for posts,
+                   reports or support threads in this frontend or in the lite server, and neither
+                   list carries a per-row demo label, so the sentence claimed a labelling that did
+                   not exist. It is gone; what is left says only where these counts came from. */
+                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
             }
             // with no server there is no account count: a zero here would state a fact that is
             // not true, so the figure reads as unavailable instead
