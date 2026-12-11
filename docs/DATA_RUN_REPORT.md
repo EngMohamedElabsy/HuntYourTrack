@@ -41,7 +41,7 @@ the record has neither.
 | level | 3782 | 6488 | 63.2% |
 | duration | 2396 | 7874 | 76.7% |
 | certificate | 0 | 10270 | 100% |
-| isFree | 2618 | 7652 | 74.5% |
+| isFree | 3533 | 6737 | 65.6% |
 
 ### Internships and training (332 rows)
 

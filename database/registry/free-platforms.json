@@ -1,0 +1,48 @@
+{
+  "note": "The platforms whose own pages state that their courses are free, and the page that says it. A catalogue row may carry isFree true only when its platform is on this list, and a platform on this list may not ship a row without it. Adding a platform here is the deliberate act that lets the catalogue claim a course is free, so the entry has to name the page a person can read, not a reason that sounds right. Read by tests/free-claims.test.js and by scripts/ingestion/providers/openlearn-dataset.js and scripts/ingestion/reverse-api-ingestion.js, which cite the same pages in their comments.",
+  "checked": "2026-12-11",
+  "platforms": [
+    {
+      "platform": "MIT OpenCourseWare",
+      "basis": "https://api.learn.mit.edu/api/v1/courses/",
+      "statement": "Every ocw record in the MIT Learn API carries free: true, certification_type code none and no prices array; a sweep of the API on 2026-12-11 returned 2,587 ocw records and all 2,587 said free.",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "OpenLearn",
+      "basis": "https://www.open.edu/openlearn/education-development/exploring-innovative-assessment-methods/content-section-overview",
+      "statement": "The course page reads \"Free course\" and \"Free statement of participation on completion\", and says the course can be started without signing up. Every course on the site is free to study, so the claim is a platform statement rather than a per-record field; the OpenLearn graph itself states no price.",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "Microsoft Learn",
+      "basis": "https://learn.microsoft.com/en-us/training/support/faq",
+      "statement": "\"Microsoft Learn training is free and available to anyone who has an interest to learn about Microsoft products.\"",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "edX / Harvard CS50",
+      "basis": "https://cs50.harvard.edu/ai/",
+      "statement": "\"Even if you are not a student at Harvard, you are welcome to take this course for free via this OpenCourseWare.\" The three CS50 rows were page-checked on 2026-12-08 and carry freeCheckedAt.",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "Cisco NetAcad",
+      "basis": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+      "statement": "The course page is titled \"Introduction to Cybersecurity by Cisco: Free Online Course\". The row was page-checked on 2026-12-08 and carries freeCheckedAt.",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "Edraak",
+      "basis": "https://www.edraak.org/en/",
+      "statement": "The platform's front page says its programmes and certificates are \"all completely free\" and \"Unlock Knowledge for Free Now\". The row was page-checked on 2026-12-08 and carries freeCheckedAt.",
+      "read": "2026-12-11"
+    },
+    {
+      "platform": "University of Helsinki",
+      "basis": "https://fullstackopen.com/en/",
+      "statement": "The course site states the material is licensed CC BY-NC-SA 3.0, which means you are free to use and distribute it, and shows no price. The only row on this platform is that course.",
+      "read": "2026-12-11"
+    }
+  ]
+}
