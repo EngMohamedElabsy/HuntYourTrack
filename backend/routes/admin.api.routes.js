@@ -10,6 +10,7 @@ const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
+const hierarchy = require('../lib/admin-hierarchy');
 const mongo = require('../db/mongo');
 const { runReconcile, latestRun } = require('../sync/reconcile');
 const { buildHealth } = require('./health.api.routes');
@@ -223,12 +224,34 @@ router.get('/admin/reports', ...adminScope('moderate_reports'), asyncHandler(asy
   res.json({ success: true, count: out.length, openCount: Number(openRow.c || 0), reports: out });
 }));
 
+/* The team, and what each account may do: the two reads every hierarchy guard needs before it can
+   answer. Two statements for the whole decision, never one per row - the console lists 200 accounts
+   and a guard that ran a query per row would be the slowest thing on the page. */
+async function adminTeam() {
+  const rows = await queryAll('SELECT id, uuid, email, full_name, role, status, admin_head_id FROM accounts');
+  const scopesByUser = new Map();
+  for (const r of await queryAll('SELECT user_id, scope FROM admin_scopes')) {
+    const id = Number(r.user_id);
+    if (!scopesByUser.has(id)) scopesByUser.set(id, []);
+    scopesByUser.get(id).push(r.scope);
+  }
+  return { rows, scopesByUser };
+}
+
 router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const role = String((req.body || {}).role || '');
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
-  const row = await one('SELECT id, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role, status, admin_head_id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
   if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
+  /* Taking the administrator role away from a head leaves its sub-admins answering to an account
+     that is no longer an administrator - the same orphan the delete rule refuses, reached through
+     a different control. */
+  if (row.role === 'admin' && role !== 'admin') {
+    const { rows: team } = await adminTeam();
+    const refused = hierarchy.demoteRefusal({ target: row, rows: team });
+    if (refused) throw new ApiError(refused.status, refused.message);
+  }
   await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [role, row.id]);
   await mongo.logEvent('admin.user.role', { actorId: req.user.id, targetId: row.id, role });
   res.json({ success: true, id: req.params.id, role });
@@ -263,6 +286,12 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
   if (!row) throw new ApiError(404, 'User not found.');
   if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   if (row.role !== 'admin') throw new ApiError(400, 'Only an administrator account holds permission scopes.');
+  /* Permissions are the head administrator's to grant and revoke: a sub-admin cannot widen itself
+     or anybody else. */
+  const callerRow = await one('SELECT admin_head_id FROM app_users WHERE id = ?', [req.user.id]);
+  if (!callerRow || callerRow.admin_head_id !== null) {
+    throw new ApiError(403, 'Only the head administrator can change an administrator\'s permissions.');
+  }
   const scopes = adminScopesFrom(req.body || {});
   await transaction(async (conn) => {
     await conn.execute('DELETE FROM admin_scopes WHERE user_id = ?', [row.id]);
@@ -276,21 +305,23 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
 }));
 
 /* Suspending is a server-side decision: the account cannot sign in, and the sessions it already
-   holds stop working instead of living until the token expires. */
+   holds stop working instead of living until the token expires.
+
+   The same hierarchy guards the delete route applies run here, because a suspended head is the
+   same loss as a deleted one for everybody who answers to it. */
 router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');
-  const row = await one('SELECT id, role, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role, status, admin_head_id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
   if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   if (row.id === req.user.id) {
     throw new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.');
   }
-  if (status !== 'active' && row.role === 'admin') {
-    const active = await one('SELECT COUNT(*) AS c FROM app_users WHERE role = "admin" AND (status = "active" OR status IS NULL)');
-    if (Number(active.c) <= 1) {
-      throw new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.');
-    }
+  if (status !== 'active') {
+    const { rows: team, scopesByUser } = await adminTeam();
+    const refused = hierarchy.suspendRefusal({ target: row, actorId: req.user.id, rows: team, scopesByUser });
+    if (refused) throw new ApiError(refused.status, refused.message);
   }
   await queryAll('UPDATE app_users SET status = ? WHERE id = ?', [status, row.id]);
   let sessionsRevoked = 0;
@@ -305,25 +336,141 @@ router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHand
   res.json({ success: true, id: req.params.id, status, sessionsRevoked, user: userOut(updated) });
 }));
 
+/* The admin team, and who answers to whom. One small read of its own, because the console draws
+   the relationship on every admin row and the promote control needs the names in it - neither of
+   which belongs inside the account list's own read. */
+router.get('/admin/team', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    'SELECT id, uuid, email, full_name, role, status, admin_head_id FROM accounts WHERE role = "admin" AND (status IS NULL OR status <> "deleted") ORDER BY id ASC'
+  );
+  const byId = new Map(rows.map((r) => [Number(r.id), r]));
+  const subsByHead = new Map();
+  for (const r of rows) {
+    const head = hierarchy.headIdOf(r);
+    if (!head) continue;
+    if (!subsByHead.has(head)) subsByHead.set(head, []);
+    subsByHead.get(head).push(r);
+  }
+  const team = rows.map((r) => {
+    const head = byId.get(hierarchy.headIdOf(r) || 0) || null;
+    const subs = subsByHead.get(Number(r.id)) || [];
+    return {
+      id: r.uuid,
+      name: r.full_name,
+      email: r.email,
+      status: r.status || 'active',
+      headId: head ? head.uuid : null,
+      headName: head ? head.full_name : null,
+      subAdmins: subs.map((s) => ({ id: s.uuid, name: s.full_name, email: s.email })),
+      /* the other accounts under the same head: what a promotion takes over */
+      siblingNames: head ? (subsByHead.get(Number(head.id)) || []).filter((s) => Number(s.id) !== Number(r.id)).map((s) => s.full_name) : [],
+    };
+  });
+  res.json({ success: true, count: team.length, team });
+}));
+
+/* Deleting an account is permanent: the row goes, and so does what belonged to it.
+
+   This was a soft delete - the row stayed behind as a 'deleted' tombstone, the account could no
+   longer sign in, and the console fired it on the FIRST CLICK of the kebab menu with no
+   confirmation at all. On the surface a person demonstrates from, that is one slipped hand away
+   from removing an account in front of an audience, which is why the confirmation comes with it.
+
+   Three refusals come before anything is written, and they are the whole of the safety story:
+
+     1. You cannot delete the account you are signed in with.
+     2. An administrator that still heads sub-admins cannot be deleted until those sub-admins are
+        removed or one of them is promoted to head over the rest. A head that vanishes leaves its
+        subs answering to nobody, and no screen can then describe who they answer to.
+     3. No delete may leave the platform with no active administrator holding manage_users. THIS
+        is the invariant the whole rule exists for: the console must always keep somebody who can
+        administer, or it has locked itself out of its own door for good.
+
+   What the delete takes with it, and what it deliberately does not:
+
+     - CASCADES with the account row (001_schema.sql, 016_accounts.sql): admin_scopes,
+       app_sessions, saved_items, follows, applications, course_completions,
+       completion_verifications, student_profiles, student_course_enrollments, user_roadmaps,
+       notifications.
+     - SET NULL: reports.reporter_id and resolved_by, message_threads.created_by/participant_a/b,
+       messages.sender_id, moderation_queue.assigned_to, admin_scopes.granted_by. A report keeps
+       its record and stops naming an account that no longer exists.
+     - NOT covered by any foreign key, so they are handled here: employer_postings.employer_user_id
+       (the employer's own postings go with it), employer_postings.decided_by and
+       service_actions.requested_by (set to NULL - those rows are a record of a decision, not the
+       account's property).
+     - An application another student filed TO one of this employer's postings is KEPT.
+       applications.posting_id carries no foreign key on purpose (027_application_posting_target):
+       it records something that happened to that student, not a child row of the posting.
+*/
 router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
-  const row = await one('SELECT id, role, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT * FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
   if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
-  if (row.id === req.user.id) throw new ApiError(400, 'You cannot delete your own account.');
-  if (row.role === 'admin') {
-    const active = await one('SELECT COUNT(*) AS c FROM app_users WHERE role = "admin" AND (status = "active" OR status IS NULL)');
-    if (Number(active.c) <= 1) {
-      throw new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.');
-    }
-  }
-  /* Soft delete: the row is kept so the reports and postings it filed still name somebody, and
-     the account can no longer sign in. Same shape as the lite build answers. The tombstone is
-     read-only: a second press, or any role, status or scope change, is refused above rather than
-     writing to a row the console no longer lists. */
-  await queryAll('UPDATE app_users SET status = "deleted" WHERE id = ?', [row.id]);
-  const ended = await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.id]);
-  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id });
-  res.json({ success: true, deleted: req.params.id, status: 'deleted', mode: 'soft', sessionsRevoked: Number((ended && ended.affectedRows) || 0) });
+
+  const { rows: team, scopesByUser } = await adminTeam();
+  const refused = hierarchy.deleteRefusal({ target: row, actorId: req.user.id, rows: team, scopesByUser });
+  if (refused) throw new ApiError(refused.status, refused.message);
+
+  const openSessions = await one(
+    'SELECT COUNT(*) AS c FROM app_sessions WHERE user_id = ? AND revoked_at IS NULL',
+    [row.id]
+  );
+
+  const removed = await transaction(async (conn) => {
+    /* The two account references the schema does not cover with a foreign key. A posting a
+       deleted employer filed is not a record anybody else needs, so it goes; a decision the
+       account recorded about somebody else's posting stays, with no author named. */
+    const [postings] = await conn.execute('DELETE FROM employer_postings WHERE employer_user_id = ?', [row.id]);
+    await conn.execute('UPDATE employer_postings SET decided_by = NULL WHERE decided_by = ?', [row.id]);
+    await conn.execute('UPDATE service_actions SET requested_by = NULL WHERE requested_by = ?', [row.id]);
+    const [gone] = await conn.execute('DELETE FROM accounts WHERE id = ?', [row.id]);
+    return {
+      accounts: Number((gone && gone.affectedRows) || 0),
+      postings: Number((postings && postings.affectedRows) || 0),
+    };
+  });
+
+  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id, email: row.email, role: row.role, mode: 'purged', ...removed });
+  /* mode: 'purged' rather than the old 'soft', because the console reads this answer to say what
+     happened, and "the account was deleted" is now the literal truth. */
+  res.json({
+    success: true,
+    deleted: req.params.id,
+    email: row.email,
+    role: row.role,
+    mode: 'purged',
+    sessionsRevoked: Number(openSessions && openSessions.c ? openSessions.c : 0),
+    removed,
+  });
+}));
+
+/* The second way out of the delete rule: promote a sub-admin to head.
+
+   The promoted account stops answering to anybody and takes over the sub-admins of the
+   administrator it answered to, which is what "make one of them the head over the rest" means.
+   After it, the old head heads nobody and can be deleted. Nobody is left without a head, which is
+   the only state this whole file refuses to reach. */
+router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
+  const row = await one('SELECT id, uuid, email, full_name, role, status, admin_head_id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  if (!row) throw new ApiError(404, 'User not found.');
+  const { rows: teamRows } = await adminTeam();
+  const refused = hierarchy.promoteRefusal({ target: row, actorId: req.user.id, rows: teamRows });
+  if (refused) throw new ApiError(refused.status, refused.message);
+
+  const fromHead = hierarchy.headIdOf(row);
+  const moved = await transaction(async (conn) => {
+    await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [row.id]);
+    const [others] = await conn.execute(
+      'UPDATE accounts SET admin_head_id = ? WHERE admin_head_id = ? AND id <> ?',
+      [row.id, fromHead, row.id]
+    );
+    return Number((others && others.affectedRows) || 0);
+  });
+
+  await mongo.logEvent('admin.user.promote_head', { actorId: req.user.id, targetId: row.id, fromHead, moved });
+  const updated = await one('SELECT * FROM app_users WHERE id = ?', [row.id]);
+  res.json({ success: true, user: userOut(updated), movedSubAdmins: moved });
 }));
 
 router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {

@@ -154,7 +154,9 @@ manage_settings`). An admin holding none is refused everywhere.
 | GET | `/admin/users`, `/admin/applications` | manage_users |
 | PATCH | `/admin/users/:id/role` | manage_users — `student\|employer\|admin` |
 | PATCH | `/admin/users/:id/status`, `/admin/users/:id/scopes` | manage_users |
-| DELETE | `/admin/users/:id` | manage_users (soft delete; the tombstone cannot be revived) |
+| DELETE | `/admin/users/:id` | manage_users (permanent: the row and its data go; refused while the account heads sub-admins, and refused if it is the last administrator holding manage_users) |
+| POST | `/admin/users/:id/head` | manage_users (promotes a sub-admin to head over the rest) |
+| GET | `/admin/team` | manage_users (which administrator answers to which) |
 | GET | `/admin/reports`, PATCH `/reports/:id` | moderate_reports |
 | GET | `/moderation/queue`, POST `/moderation/:id/decision` | moderate_reports (full only) |
 | GET | `/admin/courses`, `/admin/providers`, `/admin/connectors`, `/admin/verifications`, `/admin/sources` | manage_catalogue |
