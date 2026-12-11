@@ -25,6 +25,16 @@
     return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) || demoOn();
   }
 
+  /* on() answers "will a call be answered", and in the demo build the answer is yes because this
+     browser answers it. That is not the same as a server being there. A page that reads something
+     only a server can hold - an employer's applicants - asks live(), so a demo build takes its
+     preview branch instead of a request that comes back refused and lands in a catch block. */
+  function live() {
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+  }
+
+  function demo() { return demoOn(); }
+
   function base() {
     var b = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || '/api/v1';
     return String(b).replace(/\/+$/, '');
@@ -77,6 +87,8 @@
 
   var server = {
     on: on,
+    live: live,
+    demo: demo,
     base: base,
     token: token,
     request: request,
