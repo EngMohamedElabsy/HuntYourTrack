@@ -169,3 +169,32 @@ test('a date on a page names the set it dates', () => {
   assert.match(home, /Catalogue, providers and internships dated /, 'the catalogue date is attached to what it dates');
   assert.match(home, /job boards dated /, 'the jobs date is attached to the job boards');
 });
+
+test('every catalogue file dates itself from the producer, not from the document it feeds', () => {
+  // The counts builder and the skill-courses builder both write a catalogue date, and the counts
+  // one was moved to catalogueWriteDate() while the other kept reading the dataset-meta document
+  // that the seed fills from counts.json - the same self-feeding route, one file left behind.
+  // A builder that dates itself from meta.generated alone can only advance when something reseeds
+  // the document, so the shape itself is the defect and it is checked here rather than the value.
+  const builder = read('backend/lib/dataset-files.js');
+  const offenders = builder.split('\n')
+    .map((line, index) => ({ line, number: index + 1 }))
+    .filter(({ line }) => /meta\.generated/.test(line) && !/catalogueWriteDate\(\)/.test(line))
+    .map(({ line, number }) => `backend/lib/dataset-files.js:${number} dates a catalogue file from meta.generated alone: ${line.trim()}`);
+  assert.deepStrictEqual(
+    offenders,
+    [],
+    'a catalogue builder went back to the document the seed fills from counts.json, which is the date reading itself back:\n' + offenders.join('\n')
+  );
+
+  // And the two shipped files have to agree, because they are two views of one catalogue and both
+  // now read the same report. A divergence here is the drift this test exists to catch.
+  const counts = JSON.parse(read('frontend/data/counts.json'));
+  const skills = JSON.parse(read('frontend/data/skill-courses.json'));
+  assert.match(String(skills.generated || ''), DATE, 'skill-courses.json carries the catalogue date');
+  assert.strictEqual(
+    skills.generated,
+    counts.generated,
+    `skill-courses.json says the catalogue is ${skills.generated}, counts.json says ${counts.generated}: one catalogue, one date`
+  );
+});
