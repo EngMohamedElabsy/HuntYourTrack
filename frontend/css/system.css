@@ -891,6 +891,11 @@ html[data-line-height="airy"] .text-muted {
    The shares in js/shared-shell.js are measured, not declared - see the note there. */
 
 html[data-palette="volt"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(246, 241, 231, 0.86); --glass-strong: rgba(246, 241, 231, 0.98); --glass-tint: color-mix(in srgb, #F6F1E7 62%, transparent);
+  --surface-overlay: #F6F1E7; --scrim: rgba(246, 241, 231, 0.98);
   --surface: #F6F1E7; --surface-raised: #FFFDF7; --surface-sunken: #EDE6D8;
   --text: #101010; --text-muted: #5B564B; --text-subtle: #7A7466;
   --border: rgba(16, 16, 16, 0.12); --border-strong: rgba(16, 16, 16, 0.24);
@@ -901,6 +906,11 @@ html[data-palette="volt"]:root:root {
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
 }
 html[data-palette="drift"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(2, 9, 48, 0.80); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
+  --surface-overlay: #020930; --scrim: rgba(2, 9, 48, 0.96);
   --surface: #020930; --surface-raised: #0B1240; --surface-sunken: #010520;
   --text: #F2F2F2; --text-muted: #A9AFC7; --text-subtle: #7D849E;
   --border: rgba(242, 242, 242, 0.14); --border-strong: rgba(242, 242, 242, 0.26);
@@ -911,6 +921,11 @@ html[data-palette="drift"]:root:root {
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
 }
 html[data-palette="kareem-blue"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(240, 236, 226, 0.88); --glass-strong: rgba(240, 236, 226, 0.98); --glass-tint: color-mix(in srgb, #F0ECE2 62%, transparent);
+  --surface-overlay: #F0ECE2; --scrim: rgba(240, 236, 226, 0.98);
   --surface: #F0ECE2; --surface-raised: #FAF8F2; --surface-sunken: #E5E0D4;
   --text: #1A1A1A; --text-muted: #6E7F78; --text-subtle: #8A968F;
   --border: rgba(26, 26, 26, 0.12); --border-strong: rgba(26, 26, 26, 0.22);
@@ -921,6 +936,11 @@ html[data-palette="kareem-blue"]:root:root {
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
 }
 html[data-palette="kareem-pink"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(26, 26, 26, 0.82); --glass-strong: rgba(26, 26, 26, 0.96); --glass-tint: color-mix(in srgb, #1A1A1A 62%, transparent);
+  --surface-overlay: #1A1A1A; --scrim: rgba(26, 26, 26, 0.96);
   --surface: #1A1A1A; --surface-raised: #242424; --surface-sunken: #111111;
   --text: #D6D6D6; --text-muted: #9A9A9A; --text-subtle: #7A7A7A;
   --border: rgba(214, 214, 214, 0.14); --border-strong: rgba(214, 214, 214, 0.26);
@@ -931,6 +951,11 @@ html[data-palette="kareem-pink"]:root:root {
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
 }
 html[data-palette="sage"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(247, 245, 239, 0.88); --glass-strong: rgba(247, 245, 239, 0.98); --glass-tint: color-mix(in srgb, #F7F5EF 62%, transparent);
+  --surface-overlay: #F7F5EF; --scrim: rgba(247, 245, 239, 0.98);
   --surface: #F7F5EF; --surface-raised: #FFFFFF; --surface-sunken: #EDEAE0;
   --text: #22251F; --text-muted: #6C7563; --text-subtle: #8A9181;
   --border: rgba(34, 37, 31, 0.12); --border-strong: rgba(34, 37, 31, 0.22);
@@ -941,6 +966,11 @@ html[data-palette="sage"]:root:root {
   --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-3xl: 18px; --radius-pill: 999px;
 }
 html[data-palette="carbon"]:root:root {
+  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
+     the modals are all drawn from --glass-strong and --glass. A palette that set only the
+     surface left the bar white over a navy page and the wordmark white on white. */
+  --glass: rgba(10, 12, 10, 0.82); --glass-strong: rgba(10, 12, 10, 0.96); --glass-tint: color-mix(in srgb, #0A0C0A 62%, transparent);
+  --surface-overlay: #0A0C0A; --scrim: rgba(10, 12, 10, 0.96);
   --surface: #0A0C0A; --surface-raised: #1C2420; --surface-sunken: #060806;
   --text: #F2F5F0; --text-muted: #9AA79C; --text-subtle: #6E7A70;
   --border: rgba(242, 245, 240, 0.12); --border-strong: rgba(242, 245, 240, 0.24);
