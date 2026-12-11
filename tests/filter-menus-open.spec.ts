@@ -23,7 +23,7 @@ async function openRailIfFolded(page: Page) {
 for (const path of PAGES) {
   for (const viewport of VIEWPORTS) {
     for (const theme of THEMES) {
-      test(`${path} custom filter menus open at ${viewport.label}px in ${theme} theme`, async ({ page }) => {
+      test(`${path} custom filter menus open at ${viewport.label}px in ${theme} theme`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.goto(path);
         await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme);
@@ -43,7 +43,7 @@ for (const path of PAGES) {
           const animation = await panel.evaluate((el) => getComputedStyle(el).animationName);
           expect(animation).toContain('hytMenuGrow');
           if (i === 0) {
-            await page.screenshot({ path: `/downloads/filter-menu-${path.split('/').pop()}-${viewport.label}-${theme}.png` });
+            await page.screenshot({ path: testInfo.outputPath('filter-menu-open.png') });
           }
           await page.keyboard.press('Escape');
           await expect(trigger).toHaveAttribute('aria-expanded', 'false');
