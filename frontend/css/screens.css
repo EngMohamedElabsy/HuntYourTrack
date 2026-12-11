@@ -2330,16 +2330,41 @@ body.gd-mesh-bg {
    band across the top of the header, the filters' own heading block, and a rule across the top of
    every course card. Each one takes the palette's accent and writes its label in --brand-ink, the
    token the palette measures for text on its own accent, so nothing here puts white on a pale fill. */
+/* The band is painted, not bordered. As a border-top it was 10px of layout, and every control
+   below it moved down 10px; at 375 the Region trigger's centre went from 6.8px above the fixed
+   dock to 2.2px under it, where the tap lands on the dock's tile and the menu never opens. The
+   same band now sits inside the header's padding box, so it paints identically and moves nothing. */
 main.explore-shell > .explore-header {
-  border-top: 10px solid var(--color-primary);
+  position: relative;
+}
+main.explore-shell > .explore-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: var(--color-primary);
+  pointer-events: none;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
 }
 main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
   /* The fill must not take width from the sentence inside it: the rail gives the count 268px and
-     it has to fit in two lines. The padding is bought back with a negative inline margin, so the
-     text box is exactly the width it was before the fill existed. */
-  padding: 0.5rem 0.6rem;
-  margin-inline: -0.6rem;
-  border-bottom: 0;
+     it has to fit in two lines. The tint is painted by the pseudo-element below, which reaches the
+     same 0.6rem past the text box on each side, so the text box is exactly the width it was before
+     the fill existed and the count still fits in two lines. */
+  position: relative;
+  z-index: 0;
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before {
+  /* Same rule as the band: 0.5rem of padding here grew the head 7px and pushed the Region
+     trigger's centre the last 0.2px under the dock. The tint is unchanged in colour, ink and
+     painted extent - 0.5rem above and below the text box, 0.6rem either side - it just no longer
+     consumes layout, so nothing below it moves. */
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.6rem;
+  z-index: -1;
+  pointer-events: none;
   border-radius: var(--radius-md);
   /* A solid primary fill needs white or black ink, and neither clears 4.5 on all thirteen palettes:
      white fails nine (night-violet 2.64, drift 3.12, bloom 3.34, pink 3.48, sage 4.02, lavender
