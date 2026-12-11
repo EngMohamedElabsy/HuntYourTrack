@@ -28,7 +28,11 @@ const HYT_TRANSLATIONS = {
  navSignOut:"Sign Out",
  navExploreHome:"Back to the site",
  navUnifiedAuth:"Sign In",
- cmdSearchPh:"Search career tracks or internship opportunities (e.g. Full-Stack, AI, Python)...",
+ /* The palette's search placeholder is defined once, at cmdSearchPh further down. It used to be
+    defined here as well, as "Search career tracks or internship opportunities (e.g. Full-Stack,
+    AI, Python)...", and a duplicate object key means the later one wins: the sentence a visitor
+    read was the one further down, and this longer one was dead copy. It is better copy for a wide
+    screen and it does not fit a phone's palette input, which is why the short one is the keeper. */
  cmdSearchBadge:"Unified Fast Search",
  cmdSearchEmpty:"No matching results found",
  heroCmdBtn:"Quick Search (Ctrl+K)",
@@ -175,6 +179,9 @@ const HYT_TRANSLATIONS = {
  hunterChipBio:"Bioinformatics (22)",
  previewCompanyName:"Damanhour AI Research Lab",
  previewRoleTitle:"Machine Learning Research Intern",
+ /* The placeholder that survives, and why: "Search tracks or internships..." fits the palette
+    input at 375 and at 1440; the longer sentence that used to shadow it does not fit at 375, so a
+    phone would have shown it clipped. */
  cmdSearchPh:"Search tracks or internships...",
  cmdPaletteHint:"Press ESC or click outside to close",
  cmdCloseBtn:"Close ✕",
