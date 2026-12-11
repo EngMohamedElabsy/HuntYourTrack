@@ -99,3 +99,72 @@ test('two students with different profiles do not get the same recommendations',
   expect(second.length).toBeGreaterThan(0);
   expect(second.slice().sort()).not.toEqual(first.slice().sort());
 });
+
+/* The reader this product is built for reads Arabic and English, so a course in either language is a
+ * match and every other language is only a preference: a card in another language gives up a little
+ * fit, enough to settle a tie and never enough to lose to a worse fit.
+ *
+ * The assertion is the property, not a card: no card in another language may sit above a card in
+ * Arabic or English that scored at least as well. The profile is seeded from whichever card in the
+ * catalogue names another language, so this keeps holding as the language field fills in.
+ */
+const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
+
+test('a card in another language never outranks an equal-fit card the reader can read', async ({ page }) => {
+  await signUp(page);
+
+  const seeded = await page.evaluate((preferred: string[]) => {
+    const words = (c: any) => String(c.language || '').trim().toLowerCase()
+      .split(/[;,/|]+/).map((w: string) => w.trim()).filter(Boolean);
+    const all = (window.HYT_CATALOG.getAllCourses() || []).filter((c: any) => c && !c.compact);
+    const other = all.find((c: any) => {
+      const w = words(c);
+      return w.length > 0 && !w.some((x: string) => preferred.indexOf(x) >= 0);
+    });
+    return other ? String(other.title || '') : '';
+  }, PREFERRED_LANGS);
+  expect(seeded, 'the catalogue holds no course in another language for this test').not.toBe('');
+  await setProfile(page, { targetRole: seeded, skills: [] });
+
+  const out = await page.evaluate((preferred: string[]) => {
+    const row = Array.from(document.querySelectorAll('#student-recommended-grid .hyt-rec-item')).map((el) => ({
+      lang: el.getAttribute('data-rec-lang') || '',
+      fit: Number(el.getAttribute('data-rec-fit') || '0')
+    }));
+    /* How the matcher scored the best card in another language for the same profile, and how many
+       cards the reader can read scored at least as well: the rule may only hide the first when the
+       second could fill the row without it. */
+    const F = window.HYT_FOR_YOU;
+    const ctx = F.contextFor({});
+    const scored = (window.HYT_CATALOG.getAllCourses() || [])
+      .filter((c: any) => c && !c.compact)
+      .map((c: any) => F.scoreRecord(c, 'course', ctx))
+      .filter((s: any) => s && s.recommended);
+    const readable = (r: any) => {
+      const raw = String((r && r.language) || '').trim().toLowerCase();
+      if (!raw) return true;
+      return raw.split(/[;,/|]+/).map((w: string) => w.trim()).some((w: string) => preferred.indexOf(w) >= 0);
+    };
+    const bestOther = scored.filter((s: any) => !readable(s.record)).sort((a: any, b: any) => b.fit - a.fit)[0];
+    return {
+      row,
+      bestOtherFit: bestOther ? Number(bestOther.fit.toFixed(2)) : null,
+      readableAtLeast: bestOther ? scored.filter((s: any) => readable(s.record) && s.fit >= bestOther.fit).length : 0
+    };
+  }, PREFERRED_LANGS);
+
+  expect(out.row.length).toBeGreaterThan(0);
+
+  out.row.forEach((card, i) => {
+    if (card.lang !== 'other') return;
+    const above = out.row.slice(i + 1).filter((later) => later.lang !== 'other' && later.fit >= card.fit);
+    expect(above.length, 'a card in another language ranked above an equal-fit card the reader can read').toBe(0);
+  });
+
+  /* The case the rule exists for: a card in another language that only ties the row does not take a
+     slot when cards in the reader's own languages could fill it. */
+  if (out.bestOtherFit !== null && out.row.length >= 4 && out.readableAtLeast >= 4) {
+    const tookASlot = out.row.some((card) => card.lang === 'other' && card.fit >= (out.bestOtherFit as number));
+    expect(tookASlot, 'a card in another language took a slot an equal-fit card in Arabic or English could fill').toBe(false);
+  }
+});
