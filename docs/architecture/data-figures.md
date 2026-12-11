@@ -47,6 +47,29 @@ frontend/data/counts.json, because a date typed into prose goes stale exactly li
 an assertion. `tests/date-fields.test.js` fails when counts.json's `generated` and the report's own
 date disagree, and when a page reads a date field its subject does not own.
 
+## A rebuild and an export can revert a merged data fix
+
+A cold rebuild drops the database and re-seeds it from `database/registry/*.json`. `npm run data:export`
+then writes `frontend/data` from that database. So the database is not a neutral party: it is a copy of
+the registry as of whichever commit last seeded it, and an export publishes whatever that copy holds.
+
+That makes one accident easy. A merged change fixes a value in the registry and in the shipped files.
+The local database was seeded before that merge. Export from it and the pre-merge value is written back
+over the shipped file, inside a patch that looks like it only touches the rows you meant to change, and
+`npm run data:check` prints `frontend/data matches the database` afterwards, because it does.
+
+The drift line cannot tell which side is right. It compares the file to the database, so it is satisfied
+by moving either one, and exporting is the way it usually gets satisfied. The mirror-image case is just
+as quiet: on 5bff30cf a fresh seed reported no drift at all while ten scrape-separator titles sat in all
+three catalogue copies, because the database and the files had both been written from the same registry.
+A green drift line means the two agree, not that either is correct.
+
+So rebuild from the commit you are about to patch, before you repair anything, and read the drift line
+before the repair as well as after. Drift in a file you did not mean to touch is a stale database, not a
+defect to fix. Seen on 5bff30cf on 11 December 2026: a database seeded at fd6c0413 reported
+`DRIFT providers.json: row 627: website`, which was #1570's provider-links fix, and the export would have
+carried the old website back into the shipped file.
+
 ## Floors
 
 `database/registry/data-floor.json` records the lowest each shipped count may fall. There is no
