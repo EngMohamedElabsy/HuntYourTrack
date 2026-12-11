@@ -107,7 +107,7 @@
         <!-- Facebook-Style Unified Search Tabs + View Switcher -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
-                <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All (<span id="tab-count-all">0</span>)</span></button>
+                <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
                 <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">0</span>)</span></button>
                 <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">0</span>)</span></button>
                 <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">0</span>)</span></button>
@@ -236,7 +236,10 @@
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
             const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput);
 
-            document.getElementById('tab-count-all').textContent = (matchedCourses.length + matchedOpps.length + matchedJobs.length + matchedOrgs.length).toLocaleString('en-US');
+            /* The All tab names no count. It used to print the sum of the four tabs, and the
+               providers tab is derived from the course rows, so the same rows were counted twice
+               and a reader took the total as "results". Each tab that shows a number names its
+               own set; All is the whole list, not a fifth number. */
             document.getElementById('tab-count-courses').textContent = matchedCourses.length.toLocaleString('en-US');
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
