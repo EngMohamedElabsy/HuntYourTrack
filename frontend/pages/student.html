@@ -32,6 +32,7 @@
   <script src="../js/api-required.js"></script>
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/save-notice.js"></script>
     <script src="../js/server-mode.js"></script>
   <script src="../js/guard.js" data-allowed-roles="student" data-surface="The student dashboard" data-static-render="true"></script>
   <link rel="stylesheet" href="../css/style.css" />
@@ -1707,19 +1708,8 @@
         if (window.HYT_SERVER && window.HYT_SERVER.on()) {
           syncServerLists();
           window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
-          window.addEventListener('hyt:serverSaveFailed', (e) => {
-            const msg = (e && e.detail && e.detail.message) || 'unknown error';
-            let note = document.getElementById('student-saved-note');
-            if (!note) {
-              note = document.createElement('p');
-              note.id = 'student-saved-note';
-              note.className = 'text-muted';
-              note.style.cssText = 'margin:.4rem 0 0;color:#dc2626;';
-              const grid = document.getElementById('student-saved-grid');
-              if (grid && grid.parentNode) grid.parentNode.insertBefore(note, grid.nextSibling);
-            }
-            note.textContent = 'The server did not record that save: ' + msg;
-          });
+          /* A refused save is reported by js/save-notice.js, next to the control that was
+             pressed, on every page. It used to be reported here, on this page only. */
         }
         renderStudentSupportChats();
         initStudentUiPrefs();
