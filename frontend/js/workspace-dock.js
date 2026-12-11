@@ -195,17 +195,22 @@
         });
 
         if (dockEl && items.length > 0) {
+            /* An item that opens a page outside this workspace says so in its own labels before it is
+               pressed: Jobs sits among the dashboard's sections, so a row that silently leaves the
+               shell (and takes the navigation with it) reads as a section that broke. The marker is
+               the arrow on the icon and the words in the accessible name, tooltip and rail row. */
+            const awayNote = (item) => item.away ? ' - opens the ' + item.away + ' page, outside this dashboard' : '';
             dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => item.href ? `
                 <a class="hyt-dock-btn hyt-dock-page"
                         href="${escapeHtml(item.href)}"
                         data-section="${escapeHtml(item.id)}"
                         data-group="${escapeHtml(item.group || '')}"
                         data-href="${escapeHtml(item.href)}"
-                        aria-label="${escapeHtml(item.label)}"
-                        title="${escapeHtml(item.label)}">
+                        aria-label="${escapeHtml(item.label + awayNote(item))}"
+                        title="${escapeHtml(item.label + awayNote(item))}">
                     ${item.icon}
-                    <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
-                    <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
+                    <span class="hyt-dock-label">${escapeHtml(item.label)}</span>${item.away ? '<span class="hyt-dock-away" aria-hidden="true">&#8599;</span>' : ''}
+                    <span class="hyt-dock-tooltip">${escapeHtml(item.label + awayNote(item))}</span>
                 </a>
             ` : `
                 <a class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
@@ -860,14 +865,18 @@
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
       /* a page destination keeps its address in the row too, so the row can leave the workspace */
       var page = b.getAttribute('data-href') || '';
+      /* and a row that leaves the workspace says so here, in the list a reader reads before
+         pressing: the arrow is the same mark the icon carries */
+      var awayMark = b.querySelector('.hyt-dock-away') ? ' <span class="hyt-rail-away" aria-hidden="true">&#8599;</span>' : '';
+      var rowTitle = b.getAttribute('title') || label;
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
         (startsGroup ? ' is-group-start' : '') +
         '" data-section="' + esc(id) + '" data-group="' + esc(group) + '"' +
-        (page ? ' data-href="' + esc(page) + '"' : '') + ' title="' + esc(label) + '">' +
+        (page ? ' data-href="' + esc(page) + '"' : '') + ' title="' + esc(rowTitle) + '">' +
         (startsGroup ? '<div class="hyt-rail-bar" role="presentation">' +
           '<span>' + esc(group) + '</span><i aria-hidden="true"></i></div>' : '') +
         '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
-        '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
+        '<span class="hyt-rail-row-label">' + esc(label) + awayMark + '</span></div>';
     });
     rows.innerHTML = html;
 

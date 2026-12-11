@@ -155,6 +155,36 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
   line-height: 1.1;
 }
 
+/* A destination that opens a page outside the dashboard carries this arrow, on the tile and on the
+   rail row, and the words in the sheet. It is a hint, not a warning: the page it opens is a real
+   destination, it just does not carry the dashboard's navigation back. */
+.hyt-dock-away,
+.hyt-rail-away {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.75;
+  flex: 0 0 auto;
+}
+.hyt-dock-tile .hyt-dock-away {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+}
+.hyt-dock-tile.is-away { position: relative; }
+.hyt-rail-away { margin-left: 2px; }
+.hyt-dock-sheet-away {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Dock labels, from the settings row of the same name: the row writes
    hyt_ui_prefs_v1.dockLabels, and the dock reads it on mount and on storage. */
 body.hyt-dock-names-off .hyt-dock-name { display: none; }

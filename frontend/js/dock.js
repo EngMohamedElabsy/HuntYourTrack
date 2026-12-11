@@ -98,6 +98,11 @@
      as a site entry made the sheet list Jobs twice and let one pin hide the other. */
   function keyOf(r, item) { return (r && item.__role ? r : 'site') + ':' + item.id; }
 
+  /* An item with `away` opens a page outside this dashboard: the dashboard's navigation is not
+     on it and only the browser's back returns. The dock and the rail mark it before it is
+     pressed, so a destination that leaves the shell does not look like one that stays. */
+  function awayNote(item) { return item && item.away ? 'opens the ' + item.away + ' page, outside this dashboard' : ''; }
+
   /* role items are tagged with their role when the list is read, so keyOf does not have
      to guess from the shape of the item */
   function tagRole(items) {
@@ -216,6 +221,7 @@
       : 'type="button" data-section="' + item.id + '"';
     var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
     var label = item.label.replace(/"/g, '&quot;');
+    var away = awayNote(item);
     /* a pinned destination says so on the tile itself: a red pin in its active state,
        pressable, so it can be unpinned from the dock without opening the sheet */
     /* a span, not a button: a button inside the tile's own button or anchor is invalid
@@ -225,12 +231,13 @@
       ? '<span class="hyt-dock-pin-badge" role="button" tabindex="0" data-pin-key="' + entry.key + '" aria-pressed="true"' +
         ' aria-label="Unpin ' + label + '" title="Pinned - press to unpin"' + BADGE_STYLE + '>' + PIN_ICON + '</span>'
       : '';
-    return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + '"' + ' data-key="' + entry.key + '"' +
+    return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + (away ? ' is-away' : '') + '"' + ' data-key="' + entry.key + '"' +
       ' ' + attrs +
       (entry.pinned ? ' style="position:relative;"' : '') +
-      ' aria-label="' + label + '">' +
+      ' aria-label="' + label + (away ? ' - ' + away : '') + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
       '<span class="hyt-dock-name">' + (m && m.shortOf ? m.shortOf(item.label) : item.label) + '</span>' +
+      (away ? '<span class="hyt-dock-away" aria-hidden="true">\u2197</span>' : '') +
       badge +
       '</' + tag + '>';
   }
@@ -274,9 +281,11 @@
         ' aria-label="Remove ' + label + '" title="Take it off the dock">' + REMOVE_ICON + '</button>';
     }
     return '<div class="hyt-dock-sheet-row" data-key="' + key + '">' +
-      '<' + tag + ' class="hyt-dock-sheet-go"' + (tag === 'a' ? ' href="' + href + '"' : ' type="button" data-section="' + item.id + '"') + '>' +
+      '<' + tag + ' class="hyt-dock-sheet-go"' + (tag === 'a' ? ' href="' + href + '"' : ' type="button" data-section="' + item.id + '"') +
+        (awayNote(item) ? ' title="' + awayNote(item).replace(/"/g, '&quot;') + '"' : '') + '>' +
         '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
         '<span class="hyt-dock-sheet-label">' + item.label + '</span>' +
+        (awayNote(item) ? '<span class="hyt-dock-sheet-away">' + awayNote(item) + '</span>' : '') +
       '</' + tag + '>' +
       controls +
       '</div>';
