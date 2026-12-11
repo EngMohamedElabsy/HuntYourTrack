@@ -2311,9 +2311,10 @@ body.gd-mesh-bg {
   border-color: color-mix(in srgb, var(--color-border) 78%, var(--color-primary));
 }
 /* the label on this button is white, so every stop has to clear 4.5:1 against white;
-   these three sit at 7.6, 5.9 and 5.5 and keep the blue-to-teal sweep */
+   the base ramp sits at 7.6, 5.9 and 5.5 and keeps the blue-to-teal sweep; an accent
+   replaces the third stop through --btn-grad-end so the sweep stays one hue */
 .btn-primary {
-  background-image: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 48%, var(--success-700) 100%);
+  background-image: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 48%, var(--btn-grad-end) 100%);
   box-shadow: var(--shadow-xs);
 }
 .btn-primary:hover { filter: brightness(1.05); }
