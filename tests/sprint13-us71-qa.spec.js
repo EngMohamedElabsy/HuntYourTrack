@@ -173,12 +173,40 @@ function startStaticServer() {
             await page.waitForTimeout(700);
 
             const empOverview = (await page.locator('[data-ws-section="overview"]').innerText()).toLowerCase();
-            assert(empOverview.includes('followers') && empOverview.includes('pending applicant reviews') && empOverview.includes('recent employer activity'), 'Employer Overview missing executive widgets');
+            /* The strip used to carry a High-Match and a Followers cell that printed a sentence instead
+               of a figure. Both are gone; it counts live postings, total applicants, applicants to
+               review and postings in review. On this no-account path the applicant read cannot
+               answer, so the third cell hides itself - the four labels are still in the DOM, and
+               every cell that is on screen carries a figure or a note, never nothing. */
+            const strip = await page.evaluate(() => {
+                const grid = document.querySelector('[data-ws-section="overview"] .hyt-kpi-grid');
+                if (!grid) return null;
+                const cards = Array.from(grid.querySelectorAll('.hyt-kpi-card'));
+                const read = (el) => (el ? el.textContent.trim() : '');
+                return cards.map((card) => {
+                    const valueEl = card.querySelector('.hyt-kpi-value');
+                    return {
+                        label: read(card.querySelector('.hyt-kpi-label')).toLowerCase(),
+                        visible: getComputedStyle(card).display !== 'none',
+                        value: valueEl && !valueEl.hidden ? read(valueEl) : '',
+                        note: read(card.querySelector('.hyt-kpi-note')),
+                    };
+                });
+            });
+            assert(strip && strip.length === 4, 'Employer Overview strip does not have four cells');
+            for (const label of ['live postings', 'total applicants', 'applicants to review', 'postings in review']) {
+                assert(strip.some((c) => c.label === label), `Employer Overview strip is missing its "${label}" cell`);
+            }
+            for (const cell of strip.filter((c) => c.visible)) {
+                assert(/^\d+$/.test(cell.value) || cell.note.length > 0, `Employer Overview strip shows "${cell.label}" with neither a figure nor a note`);
+            }
+            assert(!empOverview.includes('follower') && !empOverview.includes('high-match'), 'Employer Overview still explains a metric the strip does not show');
+            assert(empOverview.includes('pending applicant reviews') && empOverview.includes('recent employer activity'), 'Employer Overview missing executive widgets');
             await page.locator('#hyt-side-dock .hyt-dock-btn[data-section="settings"]').click();
             assert((await page.locator('#emp-pref-sidebar').count()) === 1, 'Employer Settings missing sidebar preference control');
 
             await ctx.close();
-            console.log('PASS [4/4]: Employer Executive Overview, Followers KPI & Settings verified.');
+            console.log('PASS [4/4]: Employer Executive Overview, four-figure KPI strip & Settings verified.');
         }
 
         console.log('ALL SPRINT 13 (US-72) PLAYWRIGHT CHECKS PASSED!');
