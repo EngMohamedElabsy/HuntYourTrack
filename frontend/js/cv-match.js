@@ -492,12 +492,12 @@
         /* Two dates, and they are not the same date: counts.json is written from the
          * database and records the date of the data it counted, not when the export ran
          * (backend/lib/data-pipeline.js says so in its own words). The export labels
-         * counts.generated "data dated" - the catalogue rows - and counts.dataGenerated
+         * counts.generated "data dated" - the catalogue rows - and counts.jobsGenerated
          * "jobs dated" - the postings. Reading one field and calling it the snapshot is how
          * a page ends up printing the newest-looking date instead of the measured one, so
          * both are named and each is labelled with what it dates. */
         var coursesStamp = counts.generated || null;
-        var jobsStamp = counts.dataGenerated || null;
+        var jobsStamp = counts.jobsGenerated || null;
         var day = function (stamp) {
           if (!stamp) return null;
           try {
