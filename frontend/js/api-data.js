@@ -116,7 +116,10 @@
      PAGE_CAP pages of 100 spends round trips to arrive at the same rows, and stops short of
      the catalog when the server holds more than the cap: the page then loads 6,000 of
      the catalog's size and says so. A server that does not know all=1 hands back one page, and the walk
-     above takes over unchanged. */
+     above takes over unchanged.
+     All three sources read this way: providers was the one that still walked, at 5,346 rows and
+     100 rows a page, and opportunities at 332. Courses was switched first and the console still
+     asked for the other two the old way, which is most of why the page cost 156 requests. */
   function whole(path, key) {
     if (cache[path]) return cache[path];
     var sep = path.indexOf('?') >= 0 ? '&' : '?';
@@ -148,7 +151,9 @@
     {
       match: /(^|\/)data\/providers\.json(\?|$)/,
       load: function () {
-        return paged('/providers', 'providers').then(function (list) {
+        /* an empty answer is a failure, not a registry with no providers: the mirror file then
+           loads exactly as it did before this route existed */
+        return whole('/providers', 'providers').then(function (list) {
           if (!list.length) throw new Error('empty provider list');
           return list;
         });
@@ -156,7 +161,7 @@
     },
     {
       match: /(^|\/)data\/opportunities\.json(\?|$)/,
-      load: function () { return paged('/opportunities', 'opportunities'); }
+      load: function () { return whole('/opportunities', 'opportunities'); }
     }
   ];
 
