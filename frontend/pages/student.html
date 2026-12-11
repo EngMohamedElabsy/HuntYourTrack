@@ -803,13 +803,32 @@
           if (!base) base = raw.trim().toLowerCase();
           return base + '|' + String(r.provider || r.platform || '').trim().toLowerCase();
         };
+        /* The reader this product is built for reads Arabic and English: the page is in English
+         * and the student is Egyptian, so a course in either language is a match and neither is
+         * demoted. A course naming any other language the catalogue stores - Spanish, French,
+         * German - is a real candidate and someone may want exactly that, so this is a preference
+         * and never a filter: it gives up a small amount of fit, enough to settle a tie and not
+         * enough to lose to a worse fit.
+         *
+         * The limit is the field, not the rule: 1553 rows state no language at all and keep their
+         * place rather than being guessed at, and a row whose language is wrong cannot be helped
+         * here. */
+        const LANG_PENALTY = 0.12;
+        const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
+        const langState = (record) => {
+          const raw = String((record && record.language) || '').trim().toLowerCase();
+          if (!raw) return 'unknown';
+          const words = raw.split(/[;,/|]+/).map((w) => w.trim()).filter(Boolean);
+          return words.some((w) => PREFERRED_LANGS.indexOf(w) >= 0) ? 'match' : 'other';
+        };
+        const rank = (s) => s.fit - (langState(s.record) === 'other' ? LANG_PENALTY : 0);
         const pick = (records, kind, n) => {
           const seenSeries = new Set();
           const out = [];
           records
             .map((r) => matcher.scoreRecord(r, kind, ctx))
             .filter((s) => s && s.recommended)
-            .sort((a, b) => (b.fit - a.fit) || (b.pct - a.pct))
+            .sort((a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct))
             .forEach((s) => {
               if (out.length >= n) return;
               const key = seriesKey(s.record);
@@ -845,7 +864,7 @@
           }
           return baseNamesSkills ? base : base + ' - and its ' + matched[0] + ' is on your profile';
         };
-        const card = (s, kind) => '<div class="hyt-rec-item" data-rec-why="' + escRec(why(s)) + '">'
+        const card = (s, kind) => '<div class="hyt-rec-item" data-rec-why="' + escRec(why(s)) + '" data-rec-lang="' + langState(s.record) + '" data-rec-fit="' + (Math.round(s.fit * 100) / 100) + '">'
           + window.HYT_CARDS.renderUnifiedCard(s.record, kind, { inPages: true, coverOnly: true })
           + (why(s) ? '<p style="margin:.5rem 0 0;font-size:.82rem;line-height:1.4;color:var(--color-muted-foreground);">' + escRec(why(s)) + '</p>' : '')
           + '</div>';
