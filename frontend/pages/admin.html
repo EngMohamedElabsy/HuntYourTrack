@@ -99,8 +99,8 @@
                     <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Accounts by role</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage →</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage →</button>
                     </div>
                     <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                 </div>
@@ -2355,7 +2355,7 @@
                         </div>
                         <div class="hyt-empty-actions">
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
                         </div>
                     </div>`;
                 return;
@@ -3327,7 +3327,7 @@
                             <div class="hyt-empty-step"><b>Revoke</b><span>The post is taken back and stops appearing as live.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
                         </div>
                     </div>`;
             } else {
