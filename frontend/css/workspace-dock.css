@@ -704,20 +704,9 @@ body.hyt-liquid-glass[data-theme="dark"] .hyt-side-dock {
    blue the app already uses, and "Solar Amber" set #475569, which is slate. Blue and violet were
    correct. The default is blue and it was never a missing rule, only an implicit fall-through to
    :root, so it is written down here at the same values; indigo is a sixth choice, not the brand. */
-[data-accent="blue"] { --color-primary: #0284C7; --color-primary-dark: #0369A1; --color-ring: rgba(2, 132, 199, 0.35); }
-[data-accent="indigo"] { --color-primary: #6366F1; --color-primary-dark: #4F46E5; --color-ring: rgba(99, 102, 241, 0.35); }
-[data-accent="emerald"] { --color-primary: #059669; --color-primary-dark: #047857; --color-ring: rgba(5, 150, 105, 0.35); }
-[data-accent="violet"] { --color-primary: #8B5CF6; --color-primary-dark: #7C3AED; --color-ring: rgba(139, 92, 246, 0.35); }
 /* amber carries its deeper step as the light-theme primary: #D97706 is 3.19:1 on white and cannot
    hold small text, #B45309 is 5.02:1. Dark keeps #D97706, which measures 6.01:1 on the dark
    surface, so the -dark step is doing the light theme's job here, on purpose. */
-[data-accent="amber"] { --color-primary: #B45309; --color-primary-dark: #92400E; --color-ring: rgba(180, 83, 9, 0.35); }
-[data-theme="dark"][data-accent="amber"] { --color-primary: #D97706; --color-primary-dark: #B45309; --color-ring: rgba(217, 119, 6, 0.35); }
-[data-accent="rose"] { --color-primary: #E11D48; --color-primary-dark: #BE123C; --color-ring: rgba(225, 29, 72, 0.35); }
-[data-theme="abyss"][data-accent] { --color-primary: #0EA5E9; --color-primary-dark: #0284C7; }
-[data-theme="reef"][data-accent] { --color-primary: #0284C7; --color-primary-dark: #0284C7; }
-[data-theme="nebula"][data-accent] { --color-primary: #ffffff; --color-primary-dark: #e2e8f0; }
-[data-theme="ember"][data-accent] { --color-primary: #ffffff; --color-primary-dark: #e2e8f0; }
 
 body.hyt-reduced-motion *,
 body.hyt-reduced-motion *::before,

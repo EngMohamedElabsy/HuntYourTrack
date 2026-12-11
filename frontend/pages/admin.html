@@ -2054,37 +2054,6 @@
             if (window.HYT_SYNC_HEALTH) window.HYT_SYNC_HEALTH.runNow();
         }
 
-        function initAdminUiPrefs() {
-            if (!window.HYT_UI_PREFS) return;
-            const p = window.HYT_UI_PREFS.get();
-            const sb = document.getElementById('admin-pref-sidebar');
-            const ac = document.getElementById('admin-pref-accent');
-            const gl = document.getElementById('admin-pref-glass');
-            const rm = document.getElementById('admin-pref-motion');
-                const nf = document.getElementById('admin-pref-notify-follows');
-            const no = document.getElementById('admin-pref-notify-opps');
-            const nm = document.getElementById('admin-pref-notify-msgs');
-            if (sb) sb.value = p.sidebarMode || 'compact';
-            if (ac) ac.value = p.accentColor || 'blue';
-            if (gl) gl.checked = !!p.liquidGlass;
-            if (rm) rm.checked = !!p.reducedMotion;
-                if (nf) nf.checked = p.notifyFollows !== false;
-            if (no) no.checked = p.notifyOpps !== false;
-            if (nm) nm.checked = p.notifyMessages !== false;
-        }
-
-        function saveAdminUiPrefs() {
-            if (!window.HYT_UI_PREFS) return;
-            window.HYT_UI_PREFS.save({
-                sidebarMode: document.getElementById('admin-pref-sidebar')?.value || 'compact',
-                accentColor: document.getElementById('admin-pref-accent')?.value || 'blue',
-                liquidGlass: !!document.getElementById('admin-pref-glass')?.checked,
-                reducedMotion: !!document.getElementById('admin-pref-motion')?.checked,
-                notifyFollows: !!document.getElementById('admin-pref-notify-follows')?.checked,
-                notifyOpps: !!document.getElementById('admin-pref-notify-opps')?.checked,
-                notifyMessages: !!document.getElementById('admin-pref-notify-msgs')?.checked
-            });
-        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             // Without the API there is no admin session to resolve: the guard has already
@@ -2146,7 +2115,6 @@
             const cs = document.getElementById('admin-course-source');
             if (cq) cq.addEventListener('input', renderAdminCourseDirectory);
             if (cs) cs.addEventListener('change', renderAdminCourseDirectory);
-            initAdminUiPrefs();
             if (initialHash === '#providers') {
                 window.HYT_WORKSPACE.select('catalog');
                 switchAdminCatalogSubtab('providers');

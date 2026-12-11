@@ -139,8 +139,8 @@ html[data-theme="daylight"]:root:root {
 
   /* the old names, kept as aliases so 600KB of existing rules keep working
      while the pages are moved over. Same value, one source. */
-  --color-primary:          var(--brand);
-  --color-primary-dark:     var(--brand-strong);
+  --color-primary:          var(--brand-600);
+  --color-primary-dark:     var(--brand-700);
   --color-accent:           var(--brand);
   --color-secondary:        var(--surface-sunken);
   --color-glow-2:           var(--brand-500);
@@ -152,7 +152,7 @@ html[data-theme="daylight"]:root:root {
   --color-border:           var(--border);
   --color-muted:            var(--surface-sunken);
   --color-muted-foreground: var(--text-muted);
-  --color-ring:             var(--ring);
+  --color-ring:             color-mix(in srgb, var(--brand-600) 35%, transparent);
 
   /* one gradient, two stops of the brand ramp: the hero fill and the primary button */
   --edge-grad-end:    var(--success-600); /* right end of the accent edge on every section header: emerald on the base ramp, the accent's own 900 when one is chosen */
