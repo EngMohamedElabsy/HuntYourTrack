@@ -136,7 +136,7 @@
 
   /* The page's one sentence about the roadmap. It follows the tab: the plan's copy over a map
      that does something else was the first wrong thing anyone read on this page. */
-  function showTab(which) {
+  function showTab(which, opts) {
     var plan = document.getElementById('hyt-plan-panel');
     var map = document.getElementById('hyt-map-panel');
     if (!plan || !map) return;
@@ -155,7 +155,15 @@
       if (copy) lede.textContent = copy;
     }
     state.tab = isMap ? 'map' : 'plan';
-    try { history.replaceState(null, '', isMap ? '#map' : location.pathname + location.search); } catch (e) { /* file:// */ }
+    /* The URL belongs to the roadmap only while the map tab is the thing on screen. Painting the
+       plan tab must not clear a section hash that the dock put there: a link to #saved opened the
+       roadmap, this line wiped the hash, and the dock then had nothing left to open. */
+    if (!opts || opts.writeUrl !== false) {
+      try {
+        if (isMap) history.replaceState(null, '', '#map');
+        else if (String(location.hash || '') === '#map') history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) { /* file:// */ }
+    }
     /* the map module builds on this and on nothing else, so a surface mounted somewhere with no
        map module (or one that has not loaded yet) is still a working set of tabs */
     document.dispatchEvent(new CustomEvent('hyt:roadmap-tab', { detail: { tab: state.tab } }));
@@ -184,7 +192,7 @@
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
     wireTabs();
-    showTab(/^#map/.test(String(location.hash || '')) ? 'map' : 'plan');
+    showTab(/^#map/.test(String(location.hash || '')) ? 'map' : 'plan', { writeUrl: false });
     /* A surface mounted inside a section that is hidden at boot measures zero, and both modules
        behind it lay themselves out from that measurement. Watch the root instead of guessing when
        it becomes visible: the first time it has width, tell the page to re-measure. */
