@@ -116,3 +116,77 @@ test('a pair the catalogue says nothing about gets a plain line and nothing inve
   const rels = await page.evaluate(() => (window as any).HYT_ROADMAP.state.edges.map((e: any) => e.rel));
   expect(rels).toEqual(['']);
 });
+
+test('several cards can point at one card, and each arrow lands in its own place', async ({ page }) => {
+  /* three cards, two of them above the third: the fan-in he asked for */
+  await page.addInitScript(([key, ids, ladder, track]) => {
+    if (localStorage.getItem(key)) return;
+    const pos: Record<string, { x: number; y: number }> = {};
+    pos[ids[0]] = { x: 36, y: 36 };
+    pos[ids[1]] = { x: 470, y: 36 };
+    pos[ids[2]] = { x: 250, y: 300 };
+    localStorage.setItem(key, JSON.stringify({
+      ids, track, layout: 'canvas', pos, notes: {}, custom: {}, layers: ladder.layers.length,
+      edges: [], view: { x: 0, y: 0, k: 1 }, updatedAt: Date.now(),
+    }));
+  }, [STORE, STEPS.slice(0, 3), LADDER, TRACK] as const);
+  await page.goto('/pages/roadmap.html');
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
+
+  for (const from of [STEPS[0], STEPS[1]]) {
+    await page.locator('#hyt-join-from').selectOption(from);
+    await page.locator('#hyt-join-to').selectOption(STEPS[2]);
+    await page.locator('#hyt-join-add').click();
+  }
+
+  const into = await page.evaluate((target: string) => {
+    const s = (window as any).HYT_ROADMAP.state;
+    return s.edges.filter((e: any) => e.to === target).length;
+  }, STEPS[2]);
+  expect(into).toBe(2);
+
+  // the two arrows arrive at different points on the card, not on top of each other
+  const ends = await page.evaluate((target: string) => {
+    const s = (window as any).HYT_ROADMAP.state;
+    const ids = s.edges.filter((e: any) => e.to === target).map((e: any) => e.id);
+    return ids.map((id: string) => {
+      const path = document.querySelector(`.hyt-edge[data-edge="${id}"] .hyt-edge-line`) as SVGPathElement | null;
+      if (!path) return null;
+      const d = path.getAttribute('d') || '';
+      const nums = d.match(/-?\d+(\.\d+)?/g) || [];
+      return { x: Number(nums[nums.length - 2]), y: Number(nums[nums.length - 1]) };
+    });
+  }, STEPS[2]);
+  expect(ends.filter(Boolean).length).toBe(2);
+  const [p1, p2] = ends as Array<{ x: number; y: number }>;
+  expect(Math.hypot(p1.x - p2.x, p1.y - p2.y)).toBeGreaterThan(8);
+});
+
+test('nothing animates when motion is off', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify({ reducedMotion: true }));
+  });
+  await openPlan(page);
+
+  // a card joining the plan is placed, not animated
+  await page.locator('.hyt-own-summary').click();
+  await page.locator('#hyt-own-label').fill('Learn Figma basics');
+  await page.locator('#hyt-own-add').click();
+  await expect.poll(async () => page.locator('#hyt-join-from option').count(), { timeout: 15000 }).toBe(STEPS.length + 1);
+  expect(await page.locator('.hyt-cnode.is-arriving').count()).toBe(0);
+
+  // a new arrow is drawn at once, with no draw-in
+  await page.locator('#hyt-join-from').selectOption(STEPS[0]);
+  await page.locator('#hyt-join-to').selectOption(STEPS[1]);
+  await page.locator('#hyt-join-add').click();
+  await page.waitForTimeout(120);
+  const styles = await page.evaluate(() => {
+    const s = (window as any).HYT_ROADMAP.state;
+    const id = s.edges[s.edges.length - 1].id;
+    const line = document.querySelector(`.hyt-edge[data-edge="${id}"] .hyt-edge-line`) as SVGPathElement;
+    return { dash: line.style.strokeDasharray, offset: line.style.strokeDashoffset, transition: line.style.transition };
+  });
+  expect(styles.dash).toBe('');
+  expect(styles.offset).toBe('');
+  expect(styles.transition).toBe('');
+});
