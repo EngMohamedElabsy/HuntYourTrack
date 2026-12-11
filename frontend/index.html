@@ -1090,9 +1090,9 @@
             if (added === null) return;
             if (btn) {
                 btn.classList.toggle('active', added);
-                btn.style.color = added ? '#F59E0B' : '';
+                btn.style.color = added ? 'var(--warn-500)' : '';
                 const svg = btn.querySelector('svg');
-                if (svg) svg.setAttribute('fill', added ? '#F59E0B' : 'none');
+                if (svg) svg.setAttribute('fill', added ? 'var(--warn-500)' : 'none');
                 btn.title = added ? 'Saved Course' : 'Save Course';
                 btn.setAttribute('aria-label', added ? 'Saved Course' : 'Save Course');
             }
