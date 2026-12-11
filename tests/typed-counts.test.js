@@ -201,11 +201,11 @@ test('one language is one filter option, printed as a name rather than a code', 
     'the filter compares the same value the option carries, so its number is what picking it returns');
 });
 
-test('the Arabic figure on the front door is labelled as its own catalogue', () => {
-  /* 1,757 is the Arabic catalogue. The courses page's language filter counts rows inside the
-   * catalogue whose language field says Arabic, which is a different set and a much smaller
+test('the Arabic figure on the front door is labelled as its own catalog', () => {
+  /* 1,757 is the Arabic catalog. The courses page's language filter counts rows inside the
+   * catalog whose language field says Arabic, which is a different set and a much smaller
    * number. A reader who meets both must not be able to read one as the other, so the front-door
-   * sentence that prints the Arabic count has to name the catalogue in the same breath. */
+   * sentence that prints the Arabic count has to name the catalog in the same breath. */
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf-8');
   const sites = [];
   const needle = 'data-count="arabic"';
@@ -213,10 +213,10 @@ test('the Arabic figure on the front door is labelled as its own catalogue', () 
     const around = home.slice(Math.max(0, at - 200), at + 200).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
     sites.push(around.replace(/\s+/g, ' ').trim());
   }
-  assert.ok(sites.length >= 1, 'the home page prints the Arabic catalogue count');
-  const silent = sites.filter((text) => !/catalogue/i.test(text));
+  assert.ok(sites.length >= 1, 'the home page prints the Arabic catalog count');
+  const silent = sites.filter((text) => !/\bcatalogs?\b/i.test(text));
   assert.deepStrictEqual(silent, [],
-    'the Arabic count is printed without saying it is a catalogue:\n  ' + silent.join('\n  '));
+    'the Arabic count is printed without saying it is a catalog:\n  ' + silent.join('\n  '));
 });
 
 test('a count on the results line agrees with its noun, and a one-row range prints one number', () => {
