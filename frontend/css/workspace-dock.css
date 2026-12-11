@@ -184,6 +184,12 @@ html.hyt-theme-anim body * {
   z-index: 1000;
   width: 100%;
   padding: 0;
+  /* Air under the bar. Without it the bar's hairline lands on whatever comes next - the demo
+     notice, the page's first card - and the two read as one welded slab: the bar is the same
+     surface colour as the card it sits above, so a shared edge is all the eye has to separate
+     them with. One spacing step is enough for the edge to read as a gap rather than a seam,
+     and small enough that the bar still belongs to the page. */
+  margin-bottom: var(--space-3);
   background: var(--color-card);
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(16px);
