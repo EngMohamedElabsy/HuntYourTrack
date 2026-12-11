@@ -571,6 +571,37 @@ if (courseFailures > 0) {
 }
 
 /*
+ * Certificate label guard.
+ *
+ * A certificate label is a claim about what a course grants, and two things may put one on a row:
+ * the source's own certificate name, and the one access label the ingestion derives itself
+ * (`certificateLabel()` in scripts/ingestion/reverse-api-ingestion.js). "Free Audit / Verified
+ * Option" was derived once, removed from the code, and kept wearing on 1,912 stored rows, because a
+ * stored row only changes when a run reaches it and nothing asserted the label's vocabulary. This
+ * is that assertion: a label that reads as an access claim and is not one the code can produce is a
+ * claim invented, and the run fails on it.
+ */
+const DERIVED_ACCESS_LABELS = new Set(['Free Audit Available']);
+const ACCESS_LABEL_SHAPE = /free audit|verified option|financial aid|free certificate/i;
+let certificateFailures = 0;
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+  const rows = rowsOf(file);
+  const fabricated = rows.filter((row) => row && typeof row.certificate === 'string'
+    && ACCESS_LABEL_SHAPE.test(row.certificate) && !DERIVED_ACCESS_LABELS.has(row.certificate));
+  if (fabricated.length) {
+    certificateFailures += 1;
+    const sample = fabricated.slice(0, 3).map((row) => `${row.id} "${row.certificate}"`).join(', ');
+    console.error(`CERTIFICATE-LABEL ${file}: ${fabricated.length} row(s) carry an access label the code cannot produce (e.g. ${sample})`);
+  }
+}
+if (certificateFailures > 0) {
+  console.error('');
+  console.error('A certificate label is a claim about what a course grants. A label the code no longer');
+  console.error('derives and no source states is that claim invented. Fix the data before this ships.');
+  process.exit(1);
+}
+
+/*
  * Licence credit guard.
  *
  * Every licence a record carries must have its credit wording on file here, verbatim, so a new
