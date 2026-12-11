@@ -1692,6 +1692,56 @@
                 ? skills.length + ' skills found' + (matches.length ? ', ' + matches.length + ' postings scored against them.' : '.')
                 : 'The CV was read (' + read.text.length.toLocaleString() + ' characters) and the service recognized none of the skills it looks for.';
               list.appendChild(line);
+              // What would raise the number, with the course that teaches each gap: the figure
+              // above is only worth showing if the page says what moves it. Every row here is
+              // a skill the near postings ask for and this CV does not show, and the course is
+              // the catalogue's own record for that skill - or the plain fact that none covers it.
+              var gaps = Array.isArray(data.gaps) ? data.gaps : [];
+              if (gaps.length) {
+                var gbox = document.createElement('div');
+                gbox.style.cssText = 'margin-top:.55rem;font-size:.85rem;line-height:1.55;';
+                var gtitle = document.createElement('div');
+                gtitle.style.cssText = 'font-weight:650;';
+                gtitle.textContent = 'What would raise it: ' + gaps.length + ' skill' + (gaps.length === 1 ? '' : 's')
+                  + ' that the postings nearest the top ask for and this CV does not show.';
+                gbox.appendChild(gtitle);
+                gaps.slice(0, 3).forEach(function (g) {
+                  var row = document.createElement('div');
+                  row.style.cssText = 'margin-top:.25rem;';
+                  var name = document.createElement('strong');
+                  name.textContent = String(g.skill || '') + (g.wantedByPostings
+                    ? ' (' + g.wantedByPostings + ' posting' + (g.wantedByPostings === 1 ? '' : 's') + ')'
+                    : '') + ': ';
+                  row.appendChild(name);
+                  if (g.course && g.course.url) {
+                    var courseLink = document.createElement('a');
+                    courseLink.href = g.course.url;
+                    courseLink.target = '_blank';
+                    courseLink.rel = 'noopener';
+                    courseLink.textContent = g.course.title || 'course';
+                    row.appendChild(courseLink);
+                  } else if (g.course) {
+                    row.appendChild(document.createTextNode(g.course.title || 'course'));
+                  } else {
+                    row.appendChild(document.createTextNode('no course in the catalogue covers this'));
+                  }
+                  if (g.course && g.course.provider) {
+                    var prov = document.createElement('span');
+                    prov.style.cssText = 'opacity:.75;';
+                    prov.textContent = ' \u00b7 ' + g.course.provider;
+                    row.appendChild(prov);
+                  }
+                  gbox.appendChild(row);
+                });
+                list.appendChild(gbox);
+              }
+              // Where this run is narrower than the full site, in the payload's own sentence.
+              if (data.narrowed) {
+                var narrow = document.createElement('div');
+                narrow.style.cssText = 'margin-top:.55rem;font-size:.78rem;opacity:.75;line-height:1.5;';
+                narrow.textContent = data.narrowed;
+                list.appendChild(narrow);
+              }
               // the headline figure goes at the top of the card with the sentence that says what
               // it is the average of, so the number is never bare
               var head = document.getElementById('cv-ats-head');

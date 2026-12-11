@@ -764,6 +764,97 @@
     return reply(200, { success: true, saved: true });
   }
 
+  /* ── the CV check, run in this browser ────────────────────────────────────
+   * POST /cv/analyze is the one endpoint a page needs that is not a session write. It is
+   * pure text matching against the catalogue the demo already ships, and the engine that
+   * does it is generated from the server's own (backend/cv/analyse.js and match.js ->
+   * js/cv-engine.js, kept level by tests/cv-index.test.js). So this answers it with the
+   * same rule and the server's exact payload shape, and the page does not know which one
+   * answered: atsScore, atsScoreBasis, skills, matches and gaps all come from one function.
+   *
+   * One thing is narrower here, and the payload says it in a sentence the page prints: the
+   * shipped index carries the courses the check can offer (179 of 10,270), where the server
+   * searches every course. The postings, and so the score, are the same 2,832. */
+  var cvLoading = null;
+  var cvReadyState = null;
+
+  function count(n) {
+    try { return Number(n || 0).toLocaleString('en-US'); } catch (err) { return String(n || 0); }
+  }
+
+  /* Where js/cv-engine.js and data/cv-index.json sit, worked out from this script's own URL
+     rather than from the page: the demo runs under a subpath on github.io and at the root
+     locally, and both resolve correctly this way. */
+  function assetBase() {
+    var tag = document.querySelector('script[src*="local-api.js"]');
+    var src = tag && tag.src ? String(tag.src) : '';
+    return src.replace(/js\/local-api\.js(?:[?#].*)?$/, '');
+  }
+
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('engine')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function cvCatalogue() {
+    if (cvReadyState) return Promise.resolve(cvReadyState);
+    if (cvLoading) return cvLoading;
+    var base = assetBase();
+    cvLoading = (window.CVEngine ? Promise.resolve() : loadScript(base + 'js/cv-engine.js'))
+      .then(function () {
+        if (!window.CVEngine || !window.CVEngine.analyse) throw new Error('engine');
+        return fetch(base + 'data/cv-index.json', { credentials: 'omit' });
+      })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error('index');
+        return res.json();
+      })
+      .then(function (doc) {
+        cvReadyState = { doc: doc, index: window.CVEngine.analyse.buildIndex(doc) };
+        return cvReadyState;
+      })
+      .catch(function (err) {
+        cvLoading = null; /* a second press tries again rather than keeping the failure */
+        throw err;
+      });
+    return cvLoading;
+  }
+
+  function cvAnalyze(body) {
+    var text = String((body && body.text) || '');
+    if (!text.trim()) {
+      return Promise.resolve(fail(400, 'No CV text was received, so there was nothing to score.'));
+    }
+    var started = Date.now();
+    return cvCatalogue().then(function (ready) {
+      var indexMs = Date.now() - started;
+      var result = window.CVEngine.analyse.run({
+        text: text,
+        file: { name: 'cv-text.txt', bytes: text.length, type: 'text/plain', kind: 'txt', pasted: true },
+        index: ready.index,
+        mode: 'browser',
+        readMs: 0,
+        indexMs: indexMs,
+        startedAt: started
+      });
+      /* One sentence, and it says what is different rather than that something is: the score
+         is computed the same way over the same postings, and only the course lookup is smaller. */
+      result.narrowed = 'Scored in this browser against the ' + count(ready.doc.totals.postings)
+        + ' postings that ship with the demo, by the same rule the full site uses; the course lookup here searches the '
+        + count(ready.doc.courses.length) + ' courses shipped with the demo, where the full site searches all '
+        + count(ready.doc.totals.courses) + ', so a gap marked "no course" here may have one there.';
+      return reply(200, result);
+    }, function () {
+      return fail(503, 'The CV check could not load the catalogue it matches against, so nothing was scored.');
+    });
+  }
+
   /* ── the one entry point ────────────────────────────────────────────────── */
 
   function parse(path) {
@@ -851,6 +942,7 @@
       if (m === 'GET') return Promise.resolve(roadmapGet(target.query, token));
       if (m === 'PUT' || m === 'POST') return Promise.resolve(roadmapPut(body || {}, token));
     }
+    if (target.path === '/cv/analyze' && m === 'POST') return cvAnalyze(body || {});
     /* Two lists a signed-in page asks for on every load. Neither has anything in it here, and
        an empty list is the true answer: this browser has no server rows and no follows. It is
        also quiet, where a 404 from the static host on every page load is not. */
