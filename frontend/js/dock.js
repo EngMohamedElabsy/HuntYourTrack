@@ -206,13 +206,26 @@
   }
 
   /* ── icons ──────────────────────────────────────────────────────────────── */
+  /* The internship drawing is the wide, flat one, so at the dock's 18px box its ink stood 10.7px
+     tall beside neighbours at 12.7: the mark the reader called light. It gets the same treatment the
+     top bar gives it - a floor on the shorter side - which scales the drawing and its stroke
+     together and leaves the path alone. The box does not grow, so the row's geometry is untouched. */
   function fitIcon(svg) {
     if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
     var bb;
     try { bb = svg.getBBox(); } catch (e) { return; }
     var longest = Math.max(bb.width, bb.height);
     if (!(longest > 1)) return;
-    var perUnit = 19 / longest, side = 24 / perUnit;
+    var perUnit = 19 / longest;
+    var host = svg.closest ? svg.closest('.hyt-dock-tile') : null;
+    var label = host ? (host.getAttribute('aria-label') || '') : '';
+    if (/internship/i.test(label)) {
+      var shorter = Math.min(bb.width, bb.height) * perUnit;
+      if (shorter < 17 && Math.min(bb.width, bb.height) > 1) {
+        perUnit = Math.min(17 / Math.min(bb.width, bb.height), 24 / longest);
+      }
+    }
+    var side = 24 / perUnit;
     var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
     var r = function (n) { return Math.round(n * 1000) / 1000; };
     svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
