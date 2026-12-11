@@ -38,6 +38,12 @@
   --neutral-900: #0f172a;
   --neutral-950: #090d16;
 
+  /* The stack that draws a flag emoji, in the order the three platforms name it: Apple's on macOS
+     and iOS, Segoe's on Windows (which has no flag glyphs - the menus fall back to the SVG sprite
+     there, see js/region-mark.js), and Noto's on Android and Linux. Declared here because this is
+     the one file allowed to name a font, and read by popover-menu.css. */
+  --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+
   /* brand — the sky the product has used since the first screen */
   --brand-50:  #f0f9ff;
   --brand-100: #e0f2fe;
