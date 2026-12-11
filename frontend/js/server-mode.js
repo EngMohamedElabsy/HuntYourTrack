@@ -89,9 +89,13 @@
         var data = await request('GET', '/saves' + q);
         return (data && (data.saved || data.saves)) || [];
       },
-      add: async function (itemType, id) {
+      /* extra carries what the save needs beyond the id: a provider is resolved on the server by
+         slug, and the demo store keeps the display name the server would have joined. */
+      add: async function (itemType, id, extra) {
         needSession();
-        return request('POST', '/saves', { itemType: itemType, id: id });
+        var body = { itemType: itemType, id: id };
+        if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k) && extra[k] != null) body[k] = extra[k];
+        return request('POST', '/saves', body);
       },
       remove: async function (saveId) {
         needSession();

@@ -527,6 +527,7 @@
       <div class="hyt-panel-card">
         <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Saved Courses & Internships</h2>
         <div class="hyt-cards-grid" id="student-saved-grid"></div>
+        <div id="student-saved-others"></div>
       </div>
       <div class="hyt-panel-card">
         <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Submitted Internship Applications</h2>
@@ -917,19 +918,49 @@
         const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
         const opps = window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
 
+        const drawn = new Set();
         const matched = [
           ...favCourses.map((id) => {
             const item = courses.find((c) => String(c.id) === String(id));
+            if (item) drawn.add(String(id));
             return item ? window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) : '';
           }),
           ...favOpps.map((id) => {
             const item = opps.find((o) => String(o.id) === String(id));
+            if (item) drawn.add(String(id));
             return item ? window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) : '';
           })
         ].filter(Boolean);
 
+        /* The grid above draws catalogue cards. A saved job and a saved provider are real saves
+           too - the band and the chart count them - so each one gets a row here instead of being
+           counted and then impossible to find. A save already drawn as a card is not repeated. */
+        const escText = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const otherSaves = (serverLists.saves || []).filter((r) => {
+          const kind = String(r.item_type || '');
+          if (kind !== 'job' && kind !== 'provider') return false;
+          const key = String(r.job_external || '');
+          return !(kind === 'job' && key && drawn.has(key));
+        }).map((r) => {
+          const isJob = String(r.item_type || '') === 'job';
+          const title = isJob ? (r.job_title || 'A job posting you saved') : (r.provider_name || 'A provider you saved');
+          const href = isJob
+            ? 'details.html?type=job&id=' + encodeURIComponent(r.job_external || '')
+            : 'provider.html?slug=' + encodeURIComponent(r.provider_slug || r.provider_name || '');
+          return '<div class="hyt-milestone-item"><div><strong><a href="' + escText(href) + '">' + escText(title) + '</a></strong>'
+            + '<div class="text-muted" style="font-size:0.84rem;">' + (isJob ? 'Saved job posting' : 'Saved provider') + '</div></div></div>';
+        });
+
         if (savedGrid) {
-          savedGrid.innerHTML = matched.join('') || '<p class="text-muted">Nothing saved yet. Press the bookmark on any course or internship and it lands here.</p>';
+          savedGrid.innerHTML = matched.join('') || (otherSaves.length
+            ? '<p class="text-muted">No courses or internships saved yet.</p>'
+            : '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>');
+        }
+        const othersEl = document.getElementById('student-saved-others');
+        if (othersEl) {
+          othersEl.innerHTML = otherSaves.length
+            ? '<h3 style="font-size:1rem;margin:1.1rem 0 .7rem;">Jobs and providers you saved</h3>' + otherSaves.join('')
+            : '';
         }
 
         // Applications are recorded on the account, never on this device. With the
