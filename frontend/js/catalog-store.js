@@ -1723,7 +1723,13 @@
     // A card is born with both faces in the document, so until this runs the hidden face is in
     // the accessibility tree too and its title is read a second time, on every card, on every
     // page. The flip already keeps the two in step; this is the same rule applied at birth.
-    function syncAllCardFaces(root) {
+    /* One definition, and it syncs the scope it is handed. This function used to be written twice:
+       this scoped copy, and a second one further down with no parameter that synced the whole
+       document and, being later in the same scope, shadowed this one. Nothing in the repo passes a
+       root today, so the two behaved the same for every caller and the shadowing was invisible;
+       the moment a caller did pass one, it would have synced the entire page - the same fault
+       syncLogoShapes below never had, because only one copy of it exists. */
+    function syncAllCardFaces(root = document) {
         const scope = root && root.querySelectorAll ? root : document;
         scope.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
     }
@@ -1745,9 +1751,6 @@
         applyOrgNameRule(scope);
     }
 
-    function syncAllCardFaces() {
-        document.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
-    }
 
     /* A card back shows what it can hold. The blocks are already in the order that helps a student
        decide - who it is for, what it gives you, where it leads, then the record's own prose - so
