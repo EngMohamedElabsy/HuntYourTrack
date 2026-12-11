@@ -35,4 +35,30 @@ function checkSort(value, accepted, endpoint, fallback) {
     + `Leave ?sort= off and it sorts by ${fallback}.`);
 }
 
-module.exports = { checkSort, listWords };
+/**
+ * The record of what each catalogue backend accepts, for the endpoint that takes a sort.
+ *
+ * The two vocabularies are not the same, and that is a product wart, not a design: each backend's
+ * map grew from the columns it happens to sort with. The lite store holds reviews_count and
+ * enrolled_count, so it can order by reviews and by enrolled; the MySQL route's COURSE_SORTS has
+ * popular, newest and relevance instead, and no reviews or enrolled entry. After the 400 landed,
+ * each backend is honest about what it can do, but ?sort=popular is a working request on one
+ * deployment and a refusal on the other, and ?sort=reviews is the reverse.
+ *
+ * This record is checked against both routes by tests/course-drift-guards.test.js, so the
+ * divergence cannot widen without a test saying so: a new sort on one backend only fails the
+ * guard until it is either added to the other or written into this record. Unifying the two is a
+ * change to both maps plus this record, which is the point of writing it down.
+ */
+const COURSE_SORTS_BY_MODE = {
+  lite: ['rating', 'reviews', 'enrolled', 'title'],
+  full: ['rating', 'popular', 'newest', 'title', 'relevance'],
+};
+
+/** Sorts one backend has that the other does not, as the guard asserts them. */
+const COURSE_SORTS_ONLY_IN = {
+  lite: ['reviews', 'enrolled'],
+  full: ['popular', 'newest', 'relevance'],
+};
+
+module.exports = { checkSort, listWords, COURSE_SORTS_BY_MODE, COURSE_SORTS_ONLY_IN };
