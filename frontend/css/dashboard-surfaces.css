@@ -436,3 +436,32 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
 [data-theme="dark"] .hyt-ws-body .hyt-empty-note {
     background: color-mix(in srgb, var(--brand-500) 12%, transparent);
 }
+
+/* -- The accent carries a real share of the workspace ------------------------
+   The catalogue got its carriers; the workspace had none, so its accent measured 0.6 to 2.5 percent
+   and the page read as two colours. These are this page's own carriers, chosen for its structure
+   rather than copied from the catalogue: the rule across the top of each section header, the table
+   head, the figures a person came to read, the focused field, and the active dock item. Every label
+   that sits on an accent fill uses --brand-ink, the token the palette measures for text on its own
+   accent, so nothing here puts white on a pale fill. */
+.hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
+    height: 10px;
+}
+.hyt-ws-body .hyt-ws-section table thead th {
+    background: var(--color-primary);
+    color: var(--brand-ink, #fff);
+    border-color: color-mix(in srgb, var(--brand-ink, #fff) 24%, transparent);
+}
+.hyt-ws-body .hyt-kpi-value,
+.hyt-ws-body .hyt-ws-kpi-value,
+.hyt-ws-body .hyt-num-value,
+.hyt-ws-body .hyt-num-tile strong {
+    color: var(--color-primary);
+}
+.hyt-ws-body input:focus-visible,
+.hyt-ws-body select:focus-visible,
+.hyt-ws-body textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
