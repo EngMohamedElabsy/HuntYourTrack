@@ -99,8 +99,8 @@
                     <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Accounts by role</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('users')">Manage →</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage →</button>
                     </div>
                     <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                 </div>
@@ -142,11 +142,19 @@
         </section>
 
         <!-- 2. User & Account Management -->
-        <section class="hyt-ws-section" data-ws-section="users">
+        <section class="hyt-ws-section" data-ws-section="people">
             <div class="hyt-ws-header">
                 <div>
-                    <h2>Admin Team &amp; Access</h2>
-                    <p>Who can administer the platform: each admin account, its permission scopes, and whether its access is active. Student and employer accounts sit in their own block below, labeled by role.</p>
+                    <h2>People &amp; Access</h2>
+                    <p>Who can act on this platform: the admin team and the scopes each one holds, the employer and employee seats that can publish, and the form that provisions a new admin. Three destinations used to answer this question separately, and two of them were mostly empty.</p>
+                </div>
+            </div>
+            <div id="admin-people-strip"></div>
+            <div class="hyt-people-block" id="users">
+            <div class="hyt-ws-header">
+                <div>
+                    <h3>Admin team &amp; access</h3>
+                    <p>Each account, its permission scopes, and whether its access is active. Student and employer accounts sit in the same table, labeled by role.</p>
                 </div>
             </div>
 
@@ -204,11 +212,11 @@
             </div>
         </section>
 
-        <!-- 3. Provision Admin Account (Strict RBAC) -->
-        <section class="hyt-ws-section" data-ws-section="provision">
+            </div>
+            <div class="hyt-people-block" id="provision">
             <div class="hyt-ws-header">
                 <div>
-                    <h2>Provision New Admin Account</h2>
+                    <h3>Provision a new admin</h3>
                     <p>Strict RBAC: Public registration only allows Students and Employers. New Admins can only be provisioned here.</p>
                 </div>
             </div>
@@ -244,6 +252,16 @@
                     <div id="prov-admin-status" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
             </div>
+            </div>
+            <div class="hyt-people-block" id="employees">
+            <div class="hyt-ws-header">
+                <div>
+                    <h3>Employees</h3>
+                    <p>Employer and employee seats that can publish, with what each one has posted and where those posts stand.</p>
+                </div>
+            </div>
+            <div class="panel-card"><div id="admin-employees"></div></div>
+        </section>
         </section>
 
         <!-- 4. Unified Catalog, Providers & Sync Health -->
@@ -586,15 +604,6 @@
 
         <!-- 6. Reported Courses Moderation Queue -->
         <!-- Directory views the owner asked for by name: employees, providers, courses, numbers -->
-        <section class="hyt-ws-section" data-ws-section="employees">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Employees</h2>
-                    <p>Employer and employee seats that can publish, with what each one has posted and where those posts stand.</p>
-                </div>
-            </div>
-            <div class="panel-card"><div id="admin-employees"></div></div>
-        </section>
 
         <section class="hyt-ws-section" data-ws-section="courses">
             <div class="hyt-ws-header">
@@ -782,6 +791,18 @@
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
+    <script>
+      /* Three destinations became one page. A link someone already has - #users, #employees,
+         #provision - still has to land somewhere honest, so it is rewritten to the page that
+         now holds those blocks before the dock reads the hash. */
+      (function () {
+        var ALIAS = { users: 'people', employees: 'people', provision: 'people' };
+        var id = String(window.location.hash || '').replace(/^#/, '');
+        if (ALIAS[id]) {
+          try { window.history.replaceState(null, '', '#' + ALIAS[id]); } catch (e) { window.location.hash = ALIAS[id]; }
+        }
+      })();
+    </script>
     <script src="../js/workspace-dock.js"></script>
     <script src="../js/mobile-shell.js"></script>
     <script src="../js/shared-shell.js"></script>
@@ -2334,7 +2355,7 @@
                         </div>
                         <div class="hyt-empty-actions">
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
                         </div>
                     </div>`;
                 return;
@@ -3306,7 +3327,7 @@
                             <div class="hyt-empty-step"><b>Revoke</b><span>The post is taken back and stops appearing as live.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
                         </div>
                     </div>`;
             } else {
@@ -3783,5 +3804,38 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+<script>
+  /* People & access, as a strip: the three counts this page can already produce from the rows it
+     holds. Invitations are NOT here because no record of an invitation exists - a fourth figure
+     would have been a zero nobody counted. When the account list is empty the strip is not drawn
+     at all: the block below already says why. */
+  (function () {
+    function renderPeopleStrip() {
+      var C = window.HYT_CHARTS;
+      var host = document.getElementById('admin-people-strip');
+      if (!C || !C.strip || !host) return;
+      var list = (typeof getAdminUsersList === 'function') ? getAdminUsersList() : null;
+      if (!list || !list.length) { host.innerHTML = ''; return; }
+      var live = list.filter(function (u) { return u && !u.deleted; });
+      if (!live.length) { host.innerHTML = ''; return; }
+      var admins = live.filter(function (u) { return u.role === 'admin'; }).length;
+      var seats = live.filter(function (u) { return u.role === 'employer'; }).length;
+      var off = live.filter(function (u) { return u.status === 'suspended'; }).length;
+      /* `zero: true` on all three: this strip is only drawn after the account list answered, so a
+         zero here is "we looked and found none", which is a reading, not an absence. Without the
+         flag the strip would print "None yet" over a known zero - the exact inversion of the rule
+         this page is built on. The absent case is the line above, where the strip is not drawn. */
+      host.innerHTML = C.strip([
+        { value: admins, label: 'admins', one: 'admin', basis: 'accounts holding the admin role', goto: 'users', zero: true },
+        { value: seats, label: 'employer seats', one: 'employer seat', basis: 'accounts that can publish', goto: 'employees', zero: true },
+        { value: off, label: 'suspended', one: 'suspended', basis: 'accounts whose access is off', goto: 'users', zero: true }
+      ]);
+    }
+    window.renderAdminPeopleStrip = renderPeopleStrip;
+    document.addEventListener('DOMContentLoaded', renderPeopleStrip);
+    /* the account list arrives after the table's first paint, so the strip asks again */
+    [400, 1200, 2600].forEach(function (ms) { setTimeout(renderPeopleStrip, ms); });
+  })();
+</script>
 </body>
 </html>
