@@ -29,16 +29,66 @@
 
     function sync(bar) {
         var btn = bar.querySelector('.hyt-filter-reset-btn');
+        mirror(bar, countSource());
         if (!btn) return;
         var on = Array.prototype.some.call(bar.querySelectorAll('select, input'), isOn);
         if (on) btn.removeAttribute('hidden');
         else btn.setAttribute('hidden', '');
     }
 
+    /* The results line lives in the results column, which on a phone is below a panel nine facets
+       tall, so the number a filter produces is out of sight while the filter is being set. The
+       same sentence is mirrored into the head of the open panel; the line below the rail stays
+       where it is, because that is the settled state of the page. */
+    function countSource() {
+        var all = document.querySelectorAll('p, div, span, h2, h3');
+        for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            if (el.children.length) continue;
+            var tx = String(el.textContent || '').trim();
+            if (/^(Showing [\d,]+ of [\d,]+|[\d,]+ [a-z]+s? of [\d,]+|No .{0,24}match)/.test(tx)) return el;
+        }
+        return null;
+    }
+
+    function mirror(bar, src) {
+        var out = bar.querySelector('.hyt-filter-head-count');
+        if (!out) return;
+        out.textContent = src ? String(src.textContent || '').trim() : '';
+    }
+
     function wire(bar) {
         if (!bar || bar.__hytRail) return;
         bar.__hytRail = true;
         var btn = bar.querySelector('.hyt-filter-reset-btn');
+
+        /* The button lives in a bar, so a facet scrolls under an opaque strip instead of showing
+           through the gaps around a floating control. */
+        if (btn && !bar.querySelector('.hyt-filter-foot')) {
+            var foot = document.createElement('div');
+            foot.className = 'hyt-filter-foot';
+            btn.parentNode.insertBefore(foot, btn);
+            foot.appendChild(btn);
+        }
+        var rest = bar.querySelector('.hyt-filter-rest') || bar;
+        if (!bar.querySelector('.hyt-filter-head')) {
+            var head = document.createElement('div');
+            head.className = 'hyt-filter-head';
+            var label = document.createElement('span');
+            label.className = 'hyt-filter-head-label';
+            label.textContent = 'Filters';
+            var num = document.createElement('span');
+            num.className = 'hyt-filter-head-count';
+            head.appendChild(label);
+            head.appendChild(num);
+            rest.insertBefore(head, rest.firstChild);
+        }
+        var src = countSource();
+        mirror(bar, src);
+        if (src && window.MutationObserver) {
+            new MutationObserver(function () { mirror(bar, src); })
+                .observe(src, { childList: true, characterData: true, subtree: true });
+        }
         if (btn) {
             // Hidden before the first paint of the rail: no facet is on, so there is nothing to reset.
             btn.setAttribute('hidden', '');
