@@ -89,11 +89,14 @@
         var data = await request('GET', '/saves' + q);
         return (data && (data.saved || data.saves)) || [];
       },
-      /* extra carries what the save needs beyond the id: a provider is resolved on the server by
-         slug, and the demo store keeps the display name the server would have joined. */
+      /* `id` is how courses, internships and jobs are named. A provider is named by slug, which
+         travels in `extra` under the parameter the route documents, so no id is sent for one
+         rather than the same value under two names. `extra` also carries the label the demo store
+         keeps in place of the join the server does. */
       add: async function (itemType, id, extra) {
         needSession();
-        var body = { itemType: itemType, id: id };
+        var body = { itemType: itemType };
+        if (id != null && id !== '') body.id = id;
         if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k) && extra[k] != null) body[k] = extra[k];
         return request('POST', '/saves', body);
       },

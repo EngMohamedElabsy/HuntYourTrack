@@ -567,6 +567,9 @@
     if (!user) return fail(401, 'Authentication required.');
     var itemType = String((body && (body.itemType || body.type)) || '').toLowerCase();
     var externalId = String((body && (body.id || body.itemId || body.externalId)) || '');
+    /* A provider is named by slug on the route (providerIdFrom), so the demo store accepts the
+       same parameter the real one does instead of forcing the page to send the slug twice. */
+    if (!externalId && itemType === 'provider' && body && body.providerSlug) externalId = String(body.providerSlug);
     if (!itemType || !externalId) return fail(400, 'itemType and id are required.');
     if (!/^(course|internship|job|provider)$/.test(itemType)) {
       return fail(400, 'itemType must be course, internship, job or provider.');
