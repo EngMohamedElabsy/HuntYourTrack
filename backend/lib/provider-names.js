@@ -8,6 +8,7 @@
  * the catalogue and the pages start disagreeing about which provider a course belongs to.
  */
 const inputs = require('./data-inputs');
+const { slugify } = require('./shapes');
 
 let aliases = null;
 
@@ -28,4 +29,24 @@ function canonicalProviderName(name) {
   return canonical === undefined ? raw : canonical;
 }
 
-module.exports = { canonicalProviderName };
+/**
+ * The slug a provider string resolves to, or null when it resolves to no provider at all.
+ *
+ * The order is the seed's: the alias map first, then the provider's own name, then the slug of the
+ * canonical name. It lives here because two callers need the same answer - the seed, which groups
+ * the catalogue into provider listings, and scripts/ci/verify-data-counts.js, which counts those
+ * listings and has to be able to disagree with the seed on the same rule rather than on a copy of it.
+ *
+ * @param {string} name                the provider string on a catalogue row
+ * @param {Map<string,string>} byName  lower-cased provider name -> slug, from providers.json
+ * @param {Set<string>} slugs          every slug providers.json holds
+ */
+function providerSlugForName(name, byName, slugs) {
+  const canonical = canonicalProviderName(name);
+  const byNameHit = byName.get(String(canonical).trim().toLowerCase());
+  if (byNameHit) return byNameHit;
+  const slugified = slugify(canonical);
+  return slugs.has(slugified) ? slugified : null;
+}
+
+module.exports = { canonicalProviderName, providerSlugForName };
