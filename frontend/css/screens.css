@@ -2168,6 +2168,24 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 .hyt-unified-grid.hyt-list-view .hyt-compact-title { min-height: 0; -webkit-line-clamp: 1; }
 
 /* ── Provider page ─────────────────────────────────────────────────────────── */
+/* The identity band a provider account reads above its own page. It is the page's answer to
+   "who am I signed in as", so it sits first, at the page's own width, and is drawn in the
+   product's accent rather than as an alert: being signed in is not a warning. */
+.hyt-prov-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
+  border-radius: var(--radius-xl, 14px);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-card));
+  font-size: 0.9rem;
+}
+.hyt-prov-account[hidden] { display: none; }
+.hyt-prov-account-who { font-weight: 800; }
+.hyt-prov-account-what { color: var(--color-muted-foreground); }
 .hyt-prov-crumbs { margin-bottom: 0.85rem; font-size: 0.85rem; }
 .hyt-prov-crumbs a { color: var(--color-muted-foreground); text-decoration: none; font-weight: 600; }
 .hyt-prov-crumbs a:hover { color: var(--color-primary); }
