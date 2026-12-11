@@ -1,8 +1,10 @@
 # The API contract
 
 What the backend accepts, what it answers, and what it refuses. Written from the code on
-`main` (85a8f98) during the backend audit, so a frontend lane can read one page instead of six
-routers. Paths are relative to `/api/v1`. Every response is JSON.
+`main` (85a8f98) during the backend audit and re-checked against `main` (68db0045) afterwards, so a
+frontend lane can read one page instead of six routers. Paths are relative to `/api/v1`. Every
+response is JSON. A statement here about a limit or a guard is a claim about the code: if it stops
+being true, it is a defect in this file, not a change of policy.
 
 Two data layers answer these paths with the same shapes: **full** (MySQL + MongoDB) and **lite**
 (the shipped dataset in `frontend/data`, which is what the demo and the GitHub Pages build run).
@@ -20,9 +22,19 @@ Where the two disagree, §6 says so and says which one this page treats as the c
 - **CORS:** the origin is reflected, so a page hosted elsewhere may call the API. When
   `ALLOWED_ORIGINS` is the default `*`, no `Access-Control-Allow-Credentials` header is sent,
   because this API has no cookie to send. Name your origins in `ALLOWED_ORIGINS` to get it.
-- **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on every list. A paged answer is
-  `{ success, page, limit, total, totalPages, count, <collection>: [] }`. `?all=1` returns every
-  row in one page (`page` is 1 and `limit` is the row count).
+- **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on the lists that paginate:
+  `/courses`, `/providers`, `/internships`, `/jobs`, `/follows/feed`, `/reports`,
+  `/moderation/queue`, `/admin/users`, `/admin/courses`, `/admin/providers`, `/admin/connectors`,
+  `/admin/applications`. A paged answer is
+  `{ success, page, limit, total, totalPages, count, <collection>: [] }`, and `totalPages` is the
+  page count (`ceil(total / limit)`, never less than 1), not a row count. The other lists -
+  `/saves`, `/notifications`, `/follows`, `/applications`, `/threads`, `/saved-searches`,
+  `/approvals`, `/admin/reports`, `/admin/verifications`, `/admin/sources` - are not paginated in
+  either mode: they answer every row with a `count` and no `totalPages`, so a client reading
+  `totalPages` there reads `undefined`. `?all=1` returns every
+  row in one page (`page` is 1 and `limit` is the row count) on `/courses` and `/providers`. The
+  other lists ignore it and answer a normal page, so a client that asks for everything must read
+  `totalPages` rather than assume one page is all of it.
 
 ## 2. Refusals — one shape
 
@@ -76,11 +88,11 @@ sentence so a demo can be debugged.
 | POST | `/auth/logout` | session | — | 200 `{loggedOut:true}`. GET also answers, for old links. |
 | GET | `/auth/me` | session | — | 200 `{user}` |
 | GET | `/auth/session` | session | — | 200 `{user, session}` |
-| PATCH | `/auth/profile` | session | any of `name, fullName, faculty, department, avatarUrl, bio, country` | 200 `{user}`. A blank name is 400; `avatarUrl` must be `https://…` or `data:image/(png\|jpeg\|webp);base64,…` under 200 000 characters. |
+| PATCH | `/auth/profile` | session | any of `name, fullName, faculty, department, avatarUrl, bio, country` | 200 `{user}`. A blank name is 400, and so is a save that supplies no name while the stored one is blank; `avatarUrl` must be `https://…` or `data:image/(png\|jpeg\|webp);base64,…` under 200 000 characters. |
 | GET | `/auth/sessions` | session | — | 200 `{sessions:[{id, current, ip, signedInAt, expiresAt, browser, os, device}]}` |
 | POST | `/auth/sessions/revoke` | session | `id` | 200 `{revoked:id}`. Another account's id is 404; the current session is 400. |
 | POST | `/auth/password` | session | `currentPassword, newPassword (8+)` | 200 `{changed:true}` |
-| POST | `/auth/forgot` | — | `email` | 200 `{sent:true}` whether or not the address exists. |
+| POST | `/auth/forgot` | — | `email` | 200 `{sent:true}` whether or not the address exists, or 429 once the account or client limit is reached (§6). |
 | POST | `/auth/reset` | — | `token, newPassword (8+)` | 200 `{reset:true}`; every session of that account ends. |
 | GET | `/auth/dev-mailbox` | admin + `manage_settings` | — | 200 `{transport, messages}` — the development outbox, which holds reset links. |
 | POST | `/auth/admin/provision` | admin + `manage_users` | `email, password (8+), name, scopes[]` | 201 `{user}`. Unknown scope names are 400 before any row is written. |
@@ -103,7 +115,7 @@ the session is issued then. That is a product change with a mail transport behin
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET / PUT | `/roadmap?track=` | `PUT` needs `application/json` and `{track, roadmap}`; 64 KB cap on the payload; one row per account per track. |
+| GET / PUT | `/roadmap?track=` | `PUT` needs `application/json` and `{track, roadmap}`; the payload is a JSON object, at most 64 KB and at most 12 levels deep counting the document itself as level one (a deeper one is 400 with the limit in the sentence); one row per account per track. |
 | GET | `/applications` | Your own rows, newest first. |
 | POST | `/applications` | `{targetType: course\|internship\|job, id}`. The target must exist (an approved employer posting counts as an internship target). A second application to the same target answers 200 `{alreadyApplied:true}` with the existing row. |
 | PATCH | `/applications/:id/status` | full only. `status` in `draft, submitted, in_review, accepted, rejected, withdrawn`; your own row or an admin. |
