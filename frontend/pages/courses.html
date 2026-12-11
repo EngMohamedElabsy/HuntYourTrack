@@ -113,6 +113,13 @@
                     fetch('../data/counts.json')
                       .then(function (r) { return r.json(); })
                       .then(function (c) {
+                        // The count the site publishes, kept where the count line can reach it. The
+                        // page already asks for this file for the date; the number in it is the one
+                        // the catalogue actually holds.
+                        if (c && Number(c.courses) > 0) {
+                          window.HYT_PUBLISHED_COUNTS = c;
+                          if (typeof renderCoursesPage === 'function') renderCoursesPage();
+                        }
                         var d = c && (c.dataGenerated || c.generated);
                         var el = document.getElementById('courses-snapshot-note');
                         if (!d || !el) return;
@@ -489,8 +496,16 @@
                 // in this array are a part of it, and the two are named apart so neither is read as
                 // the other. On the shipped file there is no server total and nBase is the whole
                 // catalog, so the static build keeps printing what it always printed.
-                const catalogueTotal = Math.max(served, nBase);
-                const partial = served > 0 && nBase < served;
+                // A server that answers from a smaller store than the catalogue is the case this
+                // line could not see before: the rows it loaded and the total it was given agree,
+                // so nothing looked partial and the server's number was printed as the catalogue's.
+                // The published count is what the site ships, so when the server's own total is
+                // below it, the catalogue figure is the one the line names and the rest is named as
+                // not loaded. In static mode there is no server total and this changes nothing.
+                const published = Number(window.HYT_PUBLISHED_COUNTS && window.HYT_PUBLISHED_COUNTS.courses) || 0;
+                const servedShort = served > 0 && published > served;
+                const catalogueTotal = Math.max(served, nBase, servedShort ? published : 0);
+                const partial = served > 0 && nBase < catalogueTotal;
                 // The total never travels without its parts: the catalog's courses, the rows an
                 // administrator added by hand, and the Arabic editions when the pool carries them.
                 // A reader who met 10,727 on its own had to work out what it counted, and the only
@@ -505,8 +520,16 @@
                     // The parts are on the count line now, so this note carries only what that line
                     // cannot say: a mirror that did not load in full, and therefore what the search
                     // box and the filters actually read.
+                    // The list in front of the reader is the catalogue rows plus the ones an admin
+                    // added, and the count line above says so. A note that named only the catalogue
+                    // rows would print a number the line directly above it contradicts.
+                    const searchable = nBase + nHandAdded;
+                    const notSearched = `not the other ${fmtN(catalogueTotal - nBase)}.`;
+                    const adminAside = nHandAdded
+                        ? ` - those ${fmtN(nBase)} plus the ${fmtN(nHandAdded)} added by admin - ${notSearched}`
+                        : `, ${notSearched}`;
                     noteEl.textContent = partial
-                        ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalogue courses, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`
+                        ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalogue courses, so the search box and the filters cover ${fmtN(searchable)} records${adminAside}`
                         : '';
                 }
             }
@@ -517,9 +540,11 @@
                 // answers, and the second one is the truth when the mirror is partial
                 const servedAll = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
                 const poolAll = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
-                const partialNow = servedAll > 0 && poolAll < servedAll;
+                const publishedAll = Number(window.HYT_PUBLISHED_COUNTS && window.HYT_PUBLISHED_COUNTS.courses) || 0;
+                const heldAll = Math.max(servedAll, (servedAll > 0 && publishedAll > servedAll) ? publishedAll : 0);
+                const partialNow = heldAll > 0 && poolAll < heldAll;
                 const emptyCopy = partialNow
-                    ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalog holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
+                    ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalog holds ${fmtN(heldAll)} courses and this page does not search the rest, so the course may still exist.`
                     : 'No courses matched your filters.';
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
