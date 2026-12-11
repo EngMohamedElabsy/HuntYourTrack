@@ -1,5 +1,5 @@
 /* HuntYourTrack · post approvals
-   Every employee and provider post waits for an admin decision before it goes live.
+   Every employer post waits for an admin decision before it goes live.
    Three dispositions, exactly as the owner named them:
      approved_permanent  – approved for good
      approved_once       – approved for this one posting
@@ -90,6 +90,10 @@
       status: a.status || 'pending',
       at: a.at || post.submittedAt || null,
       by: a.by || null,
+      /* The stored decision carries the admin's id; the server also resolves the name for it.
+         The record is read by a person, so the name travels with the state and the page shows it
+         in place of the id. */
+      byName: a.byName || null,
       label: LABELS[a.status || 'pending'] || 'Awaiting review'
     };
   }
@@ -116,7 +120,7 @@
     log.unshift({
       id: 'dec-' + now.replace(/[^0-9]/g, '') + '-' + Math.floor(Math.random() * 1000),
       postId: post.id, title: post.title || 'Untitled post', org: post.org || 'Partner Organization',
-      seat: post.seat || 'Provider seat', kind: post.kind || 'internship',
+      seat: post.seat || 'Employer seat', kind: post.kind || 'internship',
       action: action, at: now, by: by || 'Admin'
     });
     localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(0, 200)));
