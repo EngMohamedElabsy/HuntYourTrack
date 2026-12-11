@@ -96,7 +96,7 @@ function createApp(options = {}) {
    * The seeded demo accounts are exempt from both. Their passwords are printed at startup, so
    * there is nothing on the other side of the limit to protect, and a judge must not be able to
    * lock the demo out of the account it is built around. */
-  const DEMO_ACCOUNTS = new Set(['student@huntyourtrack.local', 'employer@huntyourtrack.local', 'admin@huntyourtrack.local']);
+  const DEMO_ACCOUNTS = new Set(['student@huntyourtrack.local', 'employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'admin@huntyourtrack.local']);
   const LIMITED = new Set(['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot']);
   const IDENTITY_BUCKET = { capacity: 3, refillPerMinute: 10 };
   const CLIENT_BUCKET = { capacity: 20, refillPerMinute: 60 };
