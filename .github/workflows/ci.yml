@@ -91,6 +91,17 @@ jobs:
         run: |
           bash docs/architecture/tools/render-diagrams.sh --check
 
+      # The runner image carries packages.microsoft.com in its apt sources, and when that host
+      # answers 403 every apt-get update in the job fails. That is how the browser suite died for
+      # hours tonight: `playwright install --with-deps` shells out to apt, exited 100, and not one
+      # test ran - the job was red without measuring anything. Nothing in this job needs that
+      # repository (graphviz and Chromium's dependencies are Ubuntu's), so the source is dropped
+      # rather than the failure retried, which would only hide a red.
+      - name: Drop the apt source that answers 403
+        run: |
+          sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
+          sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
+
       # The advisory below is information, never a gate: it renders here and prints which images
       # differ from a local render. A difference means "another graphviz build or JDK", which is
       # true of most machines and is not a defect in the repository.
@@ -158,6 +169,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      # The runner image carries packages.microsoft.com in its apt sources, and when that host
+      # answers 403 every apt-get update in the job fails. That is how the browser suite died for
+      # hours tonight: `playwright install --with-deps` shells out to apt, exited 100, and not one
+      # test ran - the job was red without measuring anything. Nothing in this job needs that
+      # repository (graphviz and Chromium's dependencies are Ubuntu's), so the source is dropped
+      # rather than the failure retried, which would only hide a red.
+      - name: Drop the apt source that answers 403
+        run: |
+          sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
+          sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
 
       - name: Install Root, Backend & Playwright Dependencies
         run: |
