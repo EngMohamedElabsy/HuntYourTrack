@@ -1468,7 +1468,12 @@
         const LANGUAGE_WORDS = /^(arabic|english|french|spanish|german|chinese|portuguese|italian|russian|japanese|korean|turkish|hindi|urdu|dutch|polish)$/i;
         const isLanguageWord = (v) => !!v && LANGUAGE_WORDS.test(String(v).trim());
         const trackSource = [item.track, item.faculty, item.discipline].find((v) => v && !isLanguageWord(v));
-        const trackLabel = trackSource ? window.hytLabelCase(trackSource) : '';
+        // the badge names a discipline the catalogue keeps. A hand-added row carries the words of
+        // the page it was read from ("Module One", "Cisco"), which are not disciplines: the row is
+        // marked "Added by admin" in its chips instead, and no badge is drawn for it.
+        const trackIsDiscipline = !trackSource ? false
+            : (LABELS && LABELS.discipline ? !!LABELS.discipline(trackSource) : true);
+        const trackLabel = trackIsDiscipline ? window.hytLabelCase(trackSource) : '';
         // the cover's second line: a course names its track there, and an internship names what
         // it is (Internship or Training) in that same slot, so both card types open on one cover
         const coverLabel = isCourse ? trackLabel : oppChip(item.type);
