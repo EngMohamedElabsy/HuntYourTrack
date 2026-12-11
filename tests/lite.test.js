@@ -542,9 +542,15 @@ test('lite creates no administrator unless the run asks for one', () => {
   assert.ok(state, 'the state file holds the accounts it created');
   assert.deepEqual(
     state.users.map((u) => u.email).sort(),
-    ['employer@huntyourtrack.local', 'student@huntyourtrack.local']
+    ['employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local']
   );
   assert.equal(state.users.filter((u) => u.role === 'admin').length, 0, 'no admin row exists at all');
+  /* The provider seat is created with the other demo seats, and it is a seat on one provider: the
+     account carries the slug, so the page it reads and the courses it reads are decided by the
+     account rather than by an address. */
+  const provider = state.users.find((u) => u.role === 'provider');
+  assert.equal(provider.provider_slug, 'coursera');
+  assert.equal(bcrypt.compareSync('HuntYourTrack2026!', provider.password_hash), true);
 });
 
 test('lite refuses to start when asked for an admin and given no password', () => {
