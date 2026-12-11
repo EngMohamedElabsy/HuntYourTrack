@@ -36,7 +36,7 @@
        that was reported as reading correctly and there is no reason to move it while fixing another. */
     var PHONE_MS = 940;    /* up to 640: a phone in portrait */
     var TABLET_MS = 520;   /* 641 to 960: the band that already read as smooth */
-    var DESKTOP_MS = 940;  /* above 960 */
+    var DESKTOP_MS = 1120; /* above 960 */
     function durationMs() {
         var w = window.innerWidth;
         if (w <= 640) return PHONE_MS;
