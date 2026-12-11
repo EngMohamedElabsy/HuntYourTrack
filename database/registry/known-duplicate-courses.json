@@ -1,0 +1,42 @@
+{
+ "note": "Course pairs the catalogue still holds twice, each with the reason and the job that owns the fix. scripts/ci/verify-course-duplicates.js fails on any duplicate pair this file does not name, and on any entry here that has no pair behind it, so the list can only shrink. A pair is not fixed by editing the shipped catalogue: the export writes these files from the database, so the merge belongs in the seed and a migration, and the entry comes out in the same commit that lands it.",
+ "count": 3,
+ "pairs": [
+  {
+   "key": "ocw.mit.edu#1.040#project management",
+   "ids": [
+    "course-massachusetts-institute--344b4e",
+    "mit-learn-3663"
+   ],
+   "title": "Project Management",
+   "provider": "Massachusetts Institute of Technology",
+   "why": "one subject read twice: the OpenCourseWare scrape produced course-massachusetts-institute--344b4e for spring 2009 and the MIT Learn feed produced mit-learn-3663 for spring 2004. The scraped row carries track business and language English, the feed row carries neither, so the merge has to move those fields rather than drop one row and keep the other as it stands.",
+   "owner": "the duplicate fix in the seed and the export, todo todo-01M9HTHQ8R3171GMVA7V52SXMF",
+   "found": "the e2e lane on the live build, 11 Dec, then confirmed against the catalogue"
+  },
+  {
+   "key": "ocw.mit.edu#15.810#marketing management",
+   "ids": [
+    "course-massachusetts-institute--feb607",
+    "mit-learn-3833"
+   ],
+   "title": "Marketing Management",
+   "provider": "Massachusetts Institute of Technology",
+   "why": "the same defect as 1.040, found by this check and not reported by anyone: the scraped row is fall 2004, the feed row is fall 2010. Same subject, same number, two cards.",
+   "owner": "the duplicate fix in the seed and the export, todo todo-01M9HTHQ8R3171GMVA7V52SXMF",
+   "found": "scripts/ci/verify-course-duplicates.js, 11 Dec, on the 10,069-row catalogue"
+  },
+  {
+   "key": "ocw.mit.edu#18.01#single variable calculus",
+   "ids": [
+    "course-massachusetts-institute--554973",
+    "mit-learn-5137"
+   ],
+   "title": "Single Variable Calculus",
+   "provider": "Massachusetts Institute of Technology",
+   "why": "the same defect again: the scraped row is fall 2006, the feed row is fall 2005. This is the catalogue's most-linked calculus course, so the duplicate is on a page a visitor is likely to reach.",
+   "owner": "the duplicate fix in the seed and the export, todo todo-01M9HTHQ8R3171GMVA7V52SXMF",
+   "found": "scripts/ci/verify-course-duplicates.js, 11 Dec, on the 10,069-row catalogue"
+  }
+ ]
+}
