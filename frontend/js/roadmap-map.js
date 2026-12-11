@@ -1014,9 +1014,10 @@
     return html;
   }
 
-  /* The honest line about density. 256 of 10,241 courses in the shipped catalogue carry
+  /* The honest line about density. A few hundred of the shipped catalogue's courses carry
      skills; the map can only draw those, and saying so is better than a fuller-looking
-     graph built out of guesses. */
+     graph built out of guesses. The count is measured below rather than quoted here: the
+     last version of this comment carried a number that was two refreshes out of date. */
   function thinLine(g) {
     var cat = state.catalogue;
     var withSkills = cat ? cat.rows.filter(function (c) { return (c.skills || []).length; }).length : 0;

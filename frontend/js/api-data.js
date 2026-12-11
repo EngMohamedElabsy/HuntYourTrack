@@ -115,7 +115,7 @@
   /* One request for the whole set. The store paginates locally after that, so walking
      PAGE_CAP pages of 100 spends round trips to arrive at the same rows, and stops short of
      the catalog when the server holds more than the cap: the page then loads 6,000 of
-     10,241 and says so. A server that does not know all=1 hands back one page, and the walk
+     the catalog's size and says so. A server that does not know all=1 hands back one page, and the walk
      above takes over unchanged. */
   function whole(path, key) {
     if (cache[path]) return cache[path];

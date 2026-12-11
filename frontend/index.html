@@ -930,16 +930,18 @@
             renderHomeCoursesSlice();
         }
 
-        /* The row holds the catalog plus the rows an administrator added by hand, which counts.json
-           leaves out on purpose, so the button's figure is larger than the band's. The button says
-           how many the listing holds and the note under it says how that figure splits, so the two
-           numbers on this section explain each other instead of contradicting each other. */
+        /* The button carries no figure. It used to print the catalog's number while the page it
+           opens lists the catalog plus the rows an administrator added by hand, so a reader who
+           clicked "10,270" landed on "10,727 records" and had to decide which one the site meant.
+           The subtitle above the row prints the catalog's number and the note under the row says
+           how the listing splits; a call to action two clicks from the page that answers it is the
+           worst place for a third copy of the figure. */
         function hytSyncCoursesLabel() {
             const label = document.getElementById('home-see-all-courses');
             const note = document.getElementById('home-courses-count-note');
             const listed = homeCoursesList ? homeCoursesList.length : 0;
             const published = Number(window.HYT_COURSES_PUBLISHED) || 0;
-            if (label && published) label.textContent = 'See all ' + published.toLocaleString() + ' courses →';
+            if (label && published) label.textContent = 'See all courses →';
             if (!note) return;
             const byHand = (published && listed > published) ? listed - published : 0;
             note.textContent = byHand
@@ -1800,7 +1802,7 @@
         }
         // One owner for the catalog figure as well: counts.json. Guided projects are rows inside
         // the catalog, not a second pile beside it, so the slot holds the catalog total and the
-        // sentence on the courses section splits it ("10,241 courses, 161 of them guided projects")
+        // sentence on the courses section splits it ("N courses, 161 of them guided projects")
         // instead of adding to it. The catalog pass below checks this number and warns; it does
         // not repaint, because a second writer that agrees today is still a second writer.
         var COURSES_IN_CATALOGUE = 0;

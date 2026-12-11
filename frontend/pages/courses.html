@@ -419,29 +419,23 @@
                 // catalog, so the static build keeps printing what it always printed.
                 const catalogueTotal = Math.max(served, nBase);
                 const partial = served > 0 && nBase < served;
-                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}`;
+                // The total never travels without its parts: the catalog's courses, the rows an
+                // administrator added by hand, and the Arabic editions when the pool carries them.
+                // A reader who met 10,727 on its own had to work out what it counted, and the only
+                // place that said so was a note in smaller type under the row.
+                const recordParts = [`${fmtN(catalogueTotal)} catalogue courses`];
+                if (nLocal) recordParts.push(`${fmtN(nLocal)} Arabic editions`);
+                if (nHandAdded) recordParts.push(`${fmtN(nHandAdded)} added by admin`);
+                const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
+                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}${recordPartsLine}`;
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl) {
-                    // the admin page's framing, so 10,562 is never called a number of courses
-                    if (nHandAdded) {
-                        // the sentence has to add up on sight: the catalog, the localizations when
-                        // there are any, and the rows an administrator added, closing on the number
-                        // of records this page can page to. The totals themselves do not move; when
-                        // the mirror is partial the first term is what this page loaded, not the
-                        // catalog's size, because those are the rows behind the result line.
-                        const parts = [partial
-                            ? `${fmtN(nBase)} of the ${fmtN(catalogueTotal)} courses in the catalog (the rest did not load)`
-                            : `${fmtN(catalogueTotal)} courses in the catalog`];
-                        if (nLocal) parts.push(`${fmtN(nLocal)} Arabic localizations`);
-                        parts.push(`${fmtN(nHandAdded)} added by admin, marked on the card`);
-                        noteEl.textContent = `${parts.join(' + ')} = ${fmtN(pool.length)} records in all.`;
-                    } else {
-                        noteEl.textContent = nLocal
-                            ? `${fmtN(catalogueTotal)} courses in the catalog · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalog (${fmtN(nLocal)} localizations).`
-                            : `${fmtN(catalogueTotal)} courses in the catalog.`;
-                    }
-                    // what the search box and the filters actually read, in plain words
-                    if (partial) noteEl.textContent += ` This page loaded ${fmtN(nBase)} of them, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`;
+                    // The parts are on the count line now, so this note carries only what that line
+                    // cannot say: a mirror that did not load in full, and therefore what the search
+                    // box and the filters actually read.
+                    noteEl.textContent = partial
+                        ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalogue courses, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`
+                        : '';
                 }
             }
 
