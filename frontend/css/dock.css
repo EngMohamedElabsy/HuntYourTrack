@@ -293,16 +293,9 @@ body.hyt-dock-names-off .hyt-dock-tile { min-width: 42px; padding: calc(var(--sp
   margin-right: var(--space-1);
   border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-muted-foreground);
   cursor: pointer;
 }
 .hyt-dock-pin svg { width: 15px; height: 15px; display: block; }
-.hyt-dock-pin[aria-pressed="true"] {
-  color: var(--color-primary-ink, var(--neutral-0));
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
 .hyt-dock-pin:focus-visible { outline: var(--border-w-strong) solid var(--ring); outline-offset: 2px; }
 
 /* Remove and restore are the same shape as the pin they sit beside: one row, two small controls, so
