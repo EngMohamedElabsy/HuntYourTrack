@@ -139,8 +139,10 @@ test('an application the server recorded says it was recorded', async ({ page })
   const id = await openApply(page);
 
   await page.click('#confirm-apply-btn');
-  await expect(page.locator('#apply-success-title')).toHaveText('Application sent');
-  await expect(page.locator('#apply-success-copy')).toHaveText('The server recorded the application. It is also listed in your student workspace.');
+  await expect(page.locator('#apply-success-title')).toHaveText('Application recorded');
+  /* A catalogue internship belongs to a provider with no seat in the product, so the confirmation
+     may not imply an employer received it. */
+  await expect(page.locator('#apply-success-copy')).toHaveText('Recorded on your account and listed in your student workspace. The provider that owns this internship has no seat in HuntYourTrack yet, so nobody there can read it: your list is the only place it appears.');
 
   const stored = await page.evaluate(async () => {
     const base = (window as any).HYT_API_CONFIG.baseUrl;
@@ -170,6 +172,7 @@ test('an application the server refused says it was not sent', async ({ page }) 
   await expect(copy).toContainText('storage unavailable');
   await expect(copy).not.toContainText('student workspace');
   await expect(copy).not.toContainText('Application sent');
+  await expect(copy).not.toContainText('Application recorded');
   await expect(page.locator('#apply-step-success')).not.toContainText('recorded the application');
 });
 
