@@ -79,3 +79,45 @@ test('the real card, opened from a page inside pages/, puts you back on that pag
   /* and the header on that page agrees, without anyone reloading it by hand */
   await expect(page.locator('#subpage-auth-actions a[href*="auth.html"]')).toHaveCount(0);
 });
+
+/* The answer the card posts for itself, which is the branch that broke.
+ *
+ * Every case above posts a role and no target, so the overlay takes its fallback and prefixes it -
+ * the branch that was always right. The real card posts a target as well: the redirect it checked
+ * against its own location, which is a bare page name relative to pages/ ("student.html"). The
+ * overlay used that answer as it stood, so a sign-in started on index.html navigated to
+ * /student.html, which the host answers 404, while the same answer from inside pages/ resolved to
+ * the right page and kept this suite green. This is the case that reaches the branch: a target,
+ * posted from the root.
+ */
+async function answerTheCardWithTarget(page: import('@playwright/test').Page, role: string, target: string) {
+  await page.evaluate((payload) => {
+    window.postMessage({ type: 'hyt-auth-done', role: payload.role, target: payload.target }, window.location.origin);
+  }, { role, target });
+}
+
+async function destinationWithTarget(
+  page: import('@playwright/test').Page,
+  from: string,
+  role: string,
+  target: string,
+) {
+  await page.goto(from);
+  await page.waitForFunction(() => !!(window as any).HYT_AUTH_OVERLAY);
+  await Promise.all([
+    page.waitForURL((url) => url.pathname !== new URL(from, 'http://127.0.0.1:4321').pathname, { waitUntil: 'domcontentloaded' }),
+    answerTheCardWithTarget(page, role, target),
+  ]);
+  return new URL(page.url()).pathname;
+}
+
+test('a card that answers with its own redirect lands on the dashboard from the root', async ({ page }) => {
+  /* Exactly what frontend/js/auth.js posts: getSafeRedirectTarget(null, 'student') is
+     ROLE_REDIRECTS.student, the bare name 'student.html', relative to pages/. */
+  const fromRoot = await destinationWithTarget(page, '/index.html', 'student', 'student.html');
+  expect(fromRoot, "the card's own answer resolved against the site root instead of pages/").toBe('/pages/student.html');
+
+  /* And the same answer from inside pages/ must not be prefixed twice. */
+  const fromPages = await destinationWithTarget(page, '/pages/provider.html', 'student', 'student.html');
+  expect(fromPages, "the card's own answer was prefixed twice inside pages/").toBe('/pages/student.html');
+});
