@@ -1,6 +1,6 @@
 # Data run report
 
-Generated 2026-12-11T01:34:12.187Z by `npm run report`.
+Generated 2026-12-11T01:51:05.891Z by `npm run report`.
 
 This page is written by the pipeline, not by hand. It says what the data is after the last
 run: how many rows, what changed, what is empty, what repeats, what is dead, and which
@@ -40,7 +40,7 @@ the record has neither.
 | rating | 695 | 9575 | 93.2% |
 | level | 3782 | 6488 | 63.2% |
 | duration | 2396 | 7874 | 76.7% |
-| certificate | 25 | 10245 | 99.8% |
+| certificate | 0 | 10270 | 100% |
 | isFree | 2618 | 7652 | 74.5% |
 
 ### Internships and training (332 rows)
@@ -116,17 +116,17 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 
 ## 4. What the sources returned
 
-Last instrumented run: 2026-12-11T01:26:56.448Z to 2026-12-11T01:28:13.853Z.
+Last instrumented run: 2026-12-11T01:43:47.498Z to 2026-12-11T01:45:01.461Z.
 
 | Source | Requests | Returned | Kept | Dropped | Why (top reasons) | Not reached | Error |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | seed-internships | 18 | 12 | 12 | 6 | HTTP 404 3, HTTP 429 1, HTTP 418 1, HTTP 0 1 | 0 | - |
 | muse | 2 | 0 | 0 | 0 | - | 0 | HTTP 404 |
-| arbeitnow | 3 | 921 | 21 | 879 | title and tags are not an internship 857, title is not an internship 21, company cap of two reached 1 | 21 | - |
-| greenhouse-internships | 7 | 1264 | 4 | 1240 | title is not an internship 1232, company cap of two reached 7, title already collected 1 | 20 | answered with something that is not JSON |
+| arbeitnow | 3 | 918 | 18 | 882 | title and tags are not an internship 859, title is not an internship 22, company cap of two reached 1 | 18 | - |
+| greenhouse-internships | 7 | 1266 | 4 | 1242 | title is not an internship 1234, company cap of two reached 7, title already collected 1 | 20 | answered with something that is not JSON |
 | canonical-open-courses | 14 | 12 | 9 | 5 | no non-stock og:image 3, HTTP 418 1, HTTP 404 1 | 0 | - |
 | coursera | 20 | 2000 | 1954 | 46 | non-Latin title or description 28, recorded 404 by the course link check 18 | 0 | - |
-| logos | 44 | 0 | 0 | 1 | tiny or generic image 1 | 0 | - |
+| logos | 43 | 0 | 0 | 1 | tiny or generic image 1 | 0 | - |
 
 "Not reached" is what the run never looked at because it hit its own cap. That is a
 choice, not a failure, but it is the number to read before trusting a total.
@@ -149,8 +149,8 @@ No board failed, returned nothing, or dropped a row it fetched.
 
 ## 5. Dead links
 
-Checked 200 of 14850 distinct URLs (slice starting at 1520, 
-next run continues at 1720). The slice rotates, so the whole set is covered over
+Checked 200 of 14850 distinct URLs (slice starting at 1720, 
+next run continues at 1920). The slice rotates, so the whole set is covered over
 several runs rather than every run.
 
 | Answer | URLs | Share |
@@ -160,8 +160,8 @@ several runs rather than every run.
 ### The links a person typed in
 
 Every manual posting, opportunity, guided project and hand-written seed course was asked for
-its status: 880 distinct URLs, 662 alive, 1 gone, 
-5 behind a bot wall, 212 unknown.
+its status: 880 distinct URLs, 651 alive, 1 gone, 
+5 behind a bot wall, 223 unknown.
 
 | Group | Title | URL | Answer |
 | --- | --- | --- | --- |
