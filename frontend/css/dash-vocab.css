@@ -256,6 +256,10 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
 .hyt-vtile b { font-size: 0.74rem; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-vtile span { font-size: 0.72rem; font-variant-numeric: tabular-nums; opacity: 0.92; }
 .hyt-vtile.is-tight { padding: 0.25rem 0.3rem; }
+/* The block's ink follows its own weight (js/dash-vocab.js picks the class): the accent takes the
+   palette's ink for a filled surface, and a light step takes the card's foreground. */
+.hyt-vtile.is-accent { color: var(--viz-tile-ink); }
+.hyt-vtile.is-soft { color: var(--viz-tile-ink-soft); }
 /* A tight block has room for two short lines but not for one long one: "Business & Marketing"
    fits as "Business &" over "Marketing" and does not fit as "Business & Market…". */
 .hyt-vtile.is-tight b { font-size: 0.62rem; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }

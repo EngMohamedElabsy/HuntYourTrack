@@ -25,25 +25,27 @@
      list of ['accent','chart-2','chart-3',...] hands the same colour to two different series, and a
      ring with two identical greens reads as one arc. Reading the resolved values and skipping any
      that repeat the accent keeps every series its own hue whichever role is on the page. */
-  var _hueKey = '', _hueList = null;
+  /* The field a multi-series chart paints with, from the rule set in js/dash-viz.js: the quiet
+     ramp, in order. It used to be [accent, chart-1..chart-5] read out of the stylesheet and
+     de-duplicated at paint time, which is why two different series could end up the same green
+     and why a chart's colours changed when the palette did. The accent is not in this list any
+     more: it belongs to the one subject of a card, and it is handed out by seriesColors(). */
   function hues() {
-    var root = document.documentElement;
-    var cs = getComputedStyle(root);
-    var accent = (cs.getPropertyValue('--role-accent') || '').trim();
-    var key = [accent, root.getAttribute('data-theme'), root.getAttribute('data-role'), root.className].join('|');
-    if (_hueList && _hueKey === key) return _hueList;
-    var list = [accent || 'var(--role-accent)'];
-    ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].forEach(function (t) {
-      var v = (cs.getPropertyValue(t) || '').trim();
-      if (!v || list.indexOf(v) !== -1) return;
-      list.push(v);
-    });
-    _hueKey = key; _hueList = list;
-    return list;
+    var V = window.HYT_VIZ;
+    var out = [];
+    for (var i = 0; i < 5; i++) out.push(V ? V.ramp(i) : 'var(--viz-quiet-' + (5 - i) + ')');
+    return out;
   }
   function swatch(i) {
     var l = hues();
     return l[Math.min(Math.max(0, Number(i) || 0), l.length - 1)];
+  }
+  /* R2/R3 for a composition: the largest part takes the accent, the rest take the ramp in size
+     order. Returned in the caller's order, because the legend order is the caller's content. */
+  function seriesColors(segs) {
+    var V = window.HYT_VIZ;
+    if (V) return V.colors(segs);
+    return (segs || []).map(function (_, i) { return swatch(i); });
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
@@ -64,14 +66,35 @@
   }
   function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0; }
 
+  /* The index of the largest value in a list of rows, or -1. Ties go to the first, so the same
+     data always paints the same mark. */
+  function topIndex(rows) {
+    var at = -1, best = -Infinity;
+    (rows || []).forEach(function (r, i) {
+      var v = Number(r && r.value) || 0;
+      if (v > best) { best = v; at = i; }
+    });
+    return at;
+  }
+
   function card(o) {
     return '<figure class="hyt-chart-card hyt-panel-card is-arming"' + (o.id ? ' id="' + esc(o.id) + '"' : '') +
       (o.label ? ' role="group" aria-label="' + esc(o.label) + '"' : '') + ' style="margin:0;">' +
       '<div class="hyt-chart-head"><div><h3>' + esc(o.title) + '</h3>' +
       (o.sub ? '<p class="hyt-chart-sub">' + esc(o.sub) + '</p>' : '') + '</div></div>' +
+      figure(o.figure) +
       o.body +
       (o.source ? '<figcaption class="hyt-chart-src"><b>Plots</b> ' + esc(o.source) + '</figcaption>' : '') +
       '</figure>';
+  }
+
+  /* R1, the same markup the admin board prints: the card's answer, then the line that says what
+     it counts. No label, no figure — an unexplained number is what this rule exists to stop. */
+  function figure(f) {
+    if (!f || !f.label) return '';
+    var V = window.HYT_VIZ;
+    if (V) return V.figure(f.value, f.label);
+    return '<p class="hyt-vfigure"><b>' + esc(f.value) + '</b><span>' + esc(f.label) + '</span></p>';
   }
 
   function empty(text) { return '<p class="hyt-chart-empty">' + esc(text) + '</p>'; }
@@ -121,23 +144,28 @@
     rows = (rows || []).filter(function (r) { return r && Number(r.value) >= 0; });
     if (!rows.length) return empty('Nothing to plot yet.');
     var max = opt.max || rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0) || 1;
-    return '<div class="hyt-hbars">' + rows.map(function (r) {
-      return '<div class="hyt-hbar' + (r.muted ? ' is-muted' : '') + '" title="' + esc(r.label) + ': ' + n(r.value) + '">' +
+    /* The one bar the card's figure names carries the accent; every other bar is the field, in
+       one tone, because two tones on a ranked list imply a grouping the list does not have. */
+    var at = opt.subject == null ? topIndex(rows) : Number(opt.subject);
+    return '<div class="hyt-hbars">' + rows.map(function (r, i) {
+      return '<div class="hyt-hbar' + (r.muted ? ' is-muted' : '') + (i === at ? ' is-subject' : '') + '" title="' + esc(r.label) + ': ' + n(r.value) + '">' +
         '<span class="hyt-hbar-name">' + esc(r.label) + '</span>' +
         '<span class="hyt-hbar-track"><i style="--w:' + pct(Number(r.value), max).toFixed(1) + '%"></i></span>' +
         '<b>' + n(r.value) + '</b></div>';
     }).join('') + '</div>';
   }
 
-  function columns(rows) {
+  function columns(rows, opt) {
+    opt = opt || {};
     rows = rows || [];
     if (!rows.length) return empty('Nothing to plot yet.');
     var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0);
     if (max <= 0) return empty('Nothing to plot yet.');
+    var at = opt.subject == null ? topIndex(rows) : Number(opt.subject);
     return '<div class="hyt-cols" role="img" aria-label="' + esc(rows.map(function (r) { return r.tip || (r.label + ': ' + r.value); }).join('; ')) + '">' +
-      rows.map(function (r) {
+      rows.map(function (r, i) {
         var v = Number(r.value) || 0;
-        return '<div class="hyt-col' + (v === 0 ? ' is-zero' : '') + '" title="' + esc(r.tip || (r.label + ': ' + n(v))) + '"><i style="--h:' + pct(v, max).toFixed(1) + '%"></i></div>';
+        return '<div class="hyt-col' + (v === 0 ? ' is-zero' : '') + (i === at ? ' is-subject' : '') + '" title="' + esc(r.tip || (r.label + ': ' + n(v))) + '"><i style="--h:' + pct(v, max).toFixed(1) + '%"></i></div>';
       }).join('') + '</div>' +
       '<div class="hyt-cols-axis">' + rows.map(function (r) { return '<span>' + esc(r.axis == null ? '' : r.axis) + '</span>'; }).join('') + '</div>';
   }
@@ -145,12 +173,13 @@
   /* segments around one circle. r=42 in a 100 box, so the circumference is 2*pi*42. */
   function arcs(segs, total, flat) {
     var r = 42, c = 2 * Math.PI * r, start = 0, out = '';
+    var cols = seriesColors(segs);
     segs.forEach(function (s, i) {
       var len = total > 0 ? (s.value / total) * c : 0;
       if (len <= 0) return;
       var gap = segs.length > 1 ? Math.min(2.2, len * 0.3) : 0;
       flat = flat || segs.length > 1;
-      out += '<circle class="hyt-ring-seg' + (flat ? ' is-flat' : '') + '" cx="50" cy="50" r="' + r + '" stroke="' + (s.color || swatch(i)) + '"' +
+      out += '<circle class="hyt-ring-seg' + (flat ? ' is-flat' : '') + '" cx="50" cy="50" r="' + r + '" stroke="' + (s.color || cols[i]) + '"' +
         ' data-len="' + Math.max(0, len - gap).toFixed(2) + '" data-c="' + c.toFixed(2) + '"' +
         ' stroke-dasharray="' + Math.max(0, len - gap).toFixed(2) + ' ' + (c - Math.max(0, len - gap)).toFixed(2) + '"' +
         ' stroke-dashoffset="' + (-start).toFixed(2) + '"/>';
@@ -165,13 +194,14 @@
     var p = Math.round(pct(value, total));
     return '<div class="hyt-ring" role="img" aria-label="' + esc(o.aria || (n(value) + ' of ' + n(total))) + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="hyt-ring-bg" cx="50" cy="50" r="42"/>' +
-      arcs([{ value: value, color: 'var(--role-accent)' }], total, false) + '</svg>' +
+      arcs([{ value: value, color: 'var(--viz-accent)' }], total, false) + '</svg>' +
       '<div class="hyt-ring-mid"><b>' + esc(o.big == null ? p + '%' : o.big) + '</b>' + (o.small ? '<span>' + esc(o.small) + '</span>' : '') + '</div></div>';
   }
 
   function legend(segs) {
+    var cols = seriesColors(segs);
     return '<ul class="hyt-legend">' + segs.map(function (s, i) {
-      return '<li><i style="--sw:' + (s.color || swatch(i)) + '"></i><span>' + esc(s.label) + '</span><b>' + n(s.value) + '</b></li>';
+      return '<li><i style="--sw:' + (s.color || cols[i]) + '"></i><span>' + esc(s.label) + '</span><b>' + n(s.value) + '</b></li>';
     }).join('') + '</ul>';
   }
 
@@ -190,8 +220,9 @@
     segs = (segs || []).filter(function (s) { return Number(s.value) > 0; });
     var total = segs.reduce(function (t, s) { return t + Number(s.value); }, 0);
     if (!(total > 0)) return '';
+    var cols = seriesColors(segs);
     return '<div class="hyt-stack" role="img" aria-label="' + esc(segs.map(function (s) { return s.label + ' ' + n(s.value); }).join(', ')) + '">' +
-      segs.map(function (s, i) { return '<i style="--w:' + pct(s.value, total).toFixed(2) + '%;--sw:' + (s.color || swatch(i)) + '"></i>'; }).join('') + '</div>';
+      segs.map(function (s, i) { return '<i style="--w:' + pct(s.value, total).toFixed(2) + '%;--sw:' + (s.color || cols[i]) + '"></i>'; }).join('') + '</div>';
   }
 
   /* A line with a head. rows: [{ label, value }] in time order. The last segment ends in an arrow
@@ -408,5 +439,5 @@
     });
   }
 
-  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, strip: strip, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, seriesColors: seriesColors, topIndex: topIndex, figure: figure, strip: strip, esc: esc, n: n };
 })(window, document);
