@@ -89,8 +89,8 @@
             noteEl.setAttribute('aria-live', 'polite');
             noteEl.style.cssText = 'position:fixed;z-index:2147483000;max-width:min(320px,calc(100vw - 24px));'
                 + 'padding:.5rem .7rem;border-radius:10px;font-size:.82rem;font-weight:600;line-height:1.35;'
-                + 'background:var(--color-surface,#fff);color:var(--color-text,#0f172a);'
-                + 'border:1px solid var(--color-border,#cbd5e1);box-shadow:0 10px 30px rgba(15,23,42,.18);'
+                + 'background:var(--color-surface,var(--neutral-0));color:var(--color-text,var(--neutral-900));'
+                + 'border:1px solid var(--color-border,var(--neutral-300));box-shadow:var(--shadow-md);'
                 + 'pointer-events:none;';
             document.body.appendChild(noteEl);
             window.addEventListener('scroll', place, true);
@@ -103,7 +103,7 @@
         var accent = kind === 'error' ? 'var(--danger-600)' : 'var(--success-600)';
         var edge = kind === 'error' ? 'var(--danger-200)' : 'var(--success-100)';
         noteEl.style.borderColor = edge;
-        noteEl.style.boxShadow = '0 10px 30px rgba(15,23,42,.18), inset 3px 0 0 ' + accent;
+        noteEl.style.boxShadow = 'var(--shadow-md), inset 3px 0 0 ' + accent;
         noteEl.textContent = text;
         place();
         return noteEl;

@@ -819,7 +819,7 @@
         const el = document.getElementById('emp-applicants-status');
         if (!el) return;
         el.textContent = msg || '';
-        el.style.color = bad ? '#dc2626' : '#059669';
+        el.style.color = bad ? 'var(--danger-600)' : 'var(--success-600)';
       }
 
       /* The employer is watching for the application to land, so the list refreshes itself while it
@@ -948,7 +948,7 @@
                card is easy to miss, and a row appearing under the cursor with no mark reads as a
                glitch. The mark goes when the employer acts on the row. */
             const fresh = applicantState.newIds.has(String(a.id));
-            return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:rgba(14,165,233,.08);"' : '') + '>'
+            return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:color-mix(in srgb, var(--brand-500) 8%, transparent);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
               + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
@@ -1125,13 +1125,13 @@
         if (actEl) {
           const notifs = window.HYT_NOTIFICATIONS ? window.HYT_NOTIFICATIONS.getForCurrentUser().slice(0, 3) : [];
           const feed = notifs.length
-            ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
+            ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: 'var(--brand-500)' }))
             : [
-                { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: '#10B981' },
+                { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: 'var(--success-500)' },
                 // an application count with no number behind it says nothing here either: the Pending
                 // Applicant Reviews panel is the one place that explains why there is no count.
                 ...(applicantState.counts
-                  ? [{ text: `${applicantState.counts.total} application${applicantState.counts.total === 1 ? '' : 's'} to your postings`, time: 'Now', color: '#0284C7' }]
+                  ? [{ text: `${applicantState.counts.total} application${applicantState.counts.total === 1 ? '' : 's'} to your postings`, time: 'Now', color: 'var(--brand-600)' }]
                   : []),
                 // an empty follower list says nothing rather than printing 0 followers
               ];
@@ -1418,7 +1418,7 @@
         function postingsSay(msg, bad) {
           if (!postingsNote) return;
           postingsNote.textContent = msg || '';
-          postingsNote.style.color = bad ? '#dc2626' : '#059669';
+          postingsNote.style.color = bad ? 'var(--danger-600)' : 'var(--success-600)';
         }
 
         document.getElementById('emp-manage-postings-list').addEventListener('click', async (e) => {
@@ -1574,7 +1574,7 @@
           e.preventDefault();
           if (window.HYT_READ_ONLY) {
             const ds = document.getElementById('emp-post-status');
-            if (ds) { ds.textContent = 'Not sent: publishing needs an account.'; ds.style.color = '#dc2626'; }
+            if (ds) { ds.textContent = 'Not sent: publishing needs an account.'; ds.style.color = 'var(--danger-600)'; }
             return;
           }
           // A deadline in the past is accepted by nothing else: the API stores whatever date it
@@ -1586,7 +1586,7 @@
           if (deadlineEl && deadlineEl.value && deadlineEl.value < today) {
             const ds = document.getElementById('emp-post-status');
             ds.textContent = 'That deadline has already passed. Pick today or a later date.';
-            ds.style.color = '#dc2626';
+            ds.style.color = 'var(--danger-600)';
             deadlineEl.focus();
             return;
           }
@@ -1612,7 +1612,7 @@
           if (!/^https?:\/\//i.test(payload.url)) {
             const us = document.getElementById('emp-post-status');
             us.textContent = 'The apply link has to start with http:// or https://.';
-            us.style.color = '#dc2626';
+            us.style.color = 'var(--danger-600)';
             const uf = document.getElementById('post-url');
             if (uf) uf.focus();
             return;
@@ -1646,7 +1646,7 @@
               payload.source = 'server';
             } catch (err) {
               serverStatus.textContent = (editId ? 'Not saved: ' : 'Not sent: ') + String((err && err.message) || err);
-              serverStatus.style.color = '#dc2626';
+              serverStatus.style.color = 'var(--danger-600)';
               return;
             }
           }
@@ -1671,7 +1671,7 @@
           status.textContent = editId
             ? 'Posting updated. It goes back to admin review.'
             : 'Sent to admin for approval. It appears on the jobs board once approved.';
-          status.style.color = '#059669';
+          status.style.color = 'var(--success-600)';
           window.HYT_WORKSPACE.select('postings');
         });
 
@@ -1789,7 +1789,7 @@
           if (window.HYT_READ_ONLY) {
             if (status) {
               status.textContent = 'Not saved: this preview has no server behind it.';
-              status.style.color = '#dc2626';
+              status.style.color = 'var(--danger-600)';
             }
             return;
           }
@@ -1805,7 +1805,7 @@
                so an oversized logo left the form silent and the picture only in this browser. */
             if (status) {
               status.textContent = 'Not saved: ' + String((error && error.message) || error);
-              status.style.color = '#dc2626';
+              status.style.color = 'var(--danger-600)';
             }
             return;
           }
@@ -1818,7 +1818,7 @@
           try { window.localStorage.removeItem('hyt_employer_logo_v1'); } catch (err) {}
           if (status) {
             status.textContent = 'Organization profile saved.';
-            status.style.color = '#059669';
+            status.style.color = 'var(--success-600)';
           }
         });
       });

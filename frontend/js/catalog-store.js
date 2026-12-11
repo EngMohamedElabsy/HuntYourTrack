@@ -1641,7 +1641,7 @@
                 <div class="hyt-3d-face hyt-3d-back">
                     <div class="hyt-gold-celebration-panel" aria-hidden="true">
                         <div class="hyt-gold-emblem">
-                            <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" stroke="#FEF3C7" stroke-width="1.4"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                            <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" stroke="var(--warn-100)" stroke-width="1.4"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                         </div>
                         <div class="hyt-gold-title">Saved to Favorites</div>
                         <div class="hyt-gold-sub">${escapeHtml(title)}</div>
@@ -3076,8 +3076,8 @@
             box.id = 'hyt-follow-say';
             box.setAttribute('role', 'status');
             box.style.cssText = 'position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:9500;' +
-                'max-width:min(34rem,92vw);padding:.75rem 1rem;border-radius:12px;background:#0f172a;color:#e8eefc;' +
-                'font-size:.9rem;line-height:1.45;box-shadow:0 12px 32px rgba(2,6,23,.35);';
+                'max-width:min(34rem,92vw);padding:.75rem 1rem;border-radius:12px;background:var(--neutral-900);color:var(--color-foreground);' +
+                'font-size:.9rem;line-height:1.45;box-shadow:var(--shadow-lg);';
             document.body.appendChild(box);
         }
         box.textContent = text;
@@ -3085,7 +3085,7 @@
             const a = document.createElement('a');
             a.href = action.href;
             a.textContent = ' ' + action.label;
-            a.style.cssText = 'color:#7dd3fc;font-weight:700;text-decoration:underline;';
+            a.style.cssText = 'color:var(--brand-300);font-weight:700;text-decoration:underline;';
             box.appendChild(a);
         }
         window.clearTimeout(followSay.timer);
