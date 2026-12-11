@@ -366,7 +366,12 @@ body.auth-page {
     }
 
     .auth-visual-hero {
-        padding: 2rem 1.5rem;
+        /* At phone width the hero is decoration: it carries the page title and one sentence, and
+           the form header below it already says "Sign In" and the same promise. It was 170.3px of
+           the 1135.6px the card needed at 375x812, and it sat above the thing the page exists for.
+           Hidden, the submit button moves from y 787.4 - 23.4px under an 812px fold - to 617.2,
+           and the card from 1135.6 to 965.3. Measured in the browser at 375x812. */
+        display: none;
     }
 
     .auth-visual-hero h1 {
