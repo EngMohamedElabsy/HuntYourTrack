@@ -34,7 +34,7 @@ const END = '<!-- 404-styles:end -->';
 // The order the page used to link them in.
 /* system.css first: it owns the tokens every rule below reads, and the page has no
    stylesheet link, so the token table has to travel inside the page with the rules. */
-const SHEETS = ['system.css', 'fonts.css', 'style.css', 'landing.css', 'screens.css', 'motion.css'];
+const SHEETS = ['system.css', 'fonts.css', 'style.css', 'landing.css', 'screens.css', 'motion.css', 'shell.css'];
 
 /* The authored text of those sheets, keyed by the href the page will load them as. The CSSOM
    cannot serialize a shorthand whose value contains var() - it emits the longhands with empty
@@ -91,12 +91,10 @@ async function launchBrowser() {
   }
 }
 
-/* Elements this page only draws at run time, so no pass over the served page can ever see them.
-   The account area is a Sign In link until someone is signed in: the chip, its menu and the pins
-   beside it are built after that, from a stored session. A rule for an element that is not in the
-   page is dropped by the match below, so every one of the account area's rules was cut - which is
-   why this page, the one page that may not link a stylesheet, drew its chip as bare text as soon
-   as the chip rendered at all. These are kept by selector instead of by match. */
+/* Elements this page only draws at run time, so no pass over the served page can ever see them:
+   the account area once someone is signed in, and the demo mark on a seeded seat. A rule for an
+   element that is not in the page is dropped by the match below, which is how the account area's
+   rules were all cut and the chip drew as bare text. These are kept by selector instead. */
 const RUNTIME = [
   '.hyt-account-mount', '.hyt-account-chip', '.hyt-account-menu', '.hyt-menu-pin',
   '.hyt-bar-pin-slot', '.hyt-notif-', '.nav-user-pill', '.user-avatar-circle',
@@ -130,7 +128,8 @@ async function collectStyles(page) {
     const PSEUDO_CLASS = /:(hover|focus-visible|focus-within|focus|active|visited|link|target|disabled|enabled|checked|indeterminate|invalid|valid|required|optional|read-only|read-write|empty|first-child|last-child|only-child|first-of-type|last-of-type|only-of-type|nth-child|nth-last-child|nth-of-type|nth-last-of-type|not|is|where)\b(\([^()]*\))?/g;
 
     function used(selectorText) {
-      /* kept by name: the element is drawn at run time, so nothing here can match it */
+      /* Kept by name: an element this page only draws at run time (the account area once
+         someone is signed in, the demo mark on a seeded seat) matches nothing here. */
       for (const mark of payload.runtime) {
         if (String(selectorText).indexOf(mark) >= 0) return true;
       }

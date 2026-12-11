@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-page-role="public">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -28,8 +28,11 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="gd-mesh-bg">
+    <!-- The one bar, on every page: js/shell.js draws it here, from the role on <html>. -->
+    <div id="hyt-shell"></div>
     <main class="splash-viewport">
         <div class="splash-orb-ring ms-fade-up" aria-hidden="true">
             <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -86,6 +89,6 @@
             }, 300);
         })();
     </script>
-    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/shell.js"></script>
 </body>
 </html>

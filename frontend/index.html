@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-page-role="public">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -35,157 +35,23 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/landing.css">
     <link rel="stylesheet" href="css/screens.css">
-    <!-- The top bar's own rules. Not workspace-dock.css: that file opens with a :root block that
-         redefines the core color tokens, and the landing page would repaint from it. -->
-    <link rel="stylesheet" href="css/topbar.css">
     <link rel="stylesheet" href="css/galaxy.css">
   <script src="js/api-config.js"></script>
   <script src="js/local-api.js"></script>
     <link rel="stylesheet" href="css/motion.css">
+    <link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
  <script src="js/api-required.js"></script>
  <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving a course or an internship');</script>
 
-    <!-- Sticky Navigation Bar (Clean & Role-Sanitized) -->
-    <nav class="landing-nav" id="main-nav">
-        <div class="nav-container">
-            <a href="index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
-                <span class="brand-mark">
-                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-                </span>
-                <span class="brand-title">
-                    <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
-                </span>
-            </a>
 
-            <!-- Desktop Links -->
-            <ul class="nav-menu">
-                <li><a href="index.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
-                <li><a href="pages/courses.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
-                <li><a href="pages/internships.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a></li>
-                <li><a href="pages/jobs.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
-                <li><a href="pages/roadmap.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
-                <li><a href="pages/providers.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span class="nav-txt">Providers</span></a></li>
-            </ul>
-
-            <!-- Controls & Auth CTAs -->
-            <div class="nav-cta-group">
-                <!-- Unified Inline Topbar Search (Facebook-Style Anchored Dropdown) -->
-                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs">
-                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
-                </div>
-
-                <!-- Saved Favorites Icon Button -->
-                <a href="pages/student.html#saved" id="hyt-fav-nav-btn" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                </a>
-
-                <!-- The theme toggle that used to sit here is gone. This row is the mobile bar now and
-                     its utility cluster is hidden at every width; the shared bar above carries the one
-                     theme control, and it keeps the id. Two controls with one id, one of them invisible,
-                     is how the shell's own getElementById ended up driving this dead button. On a phone
-                     the theme is the row in the drawer, which calls the same hytI18n.toggleTheme. -->
-
-                <!-- The phone bar carries what the desktop bar carries. Below 768 this row was
-                     display:none, so a reader on a phone had no theme control and no account entry
-                     on the home page at all - the one bar in the product that dropped both. The id
-                     is its own: the shared bar above 768 already owns hyt-theme-btn, and two
-                     controls with one id is how this shell once drove a dead button. -->
-                <a href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                </a>
-                <button id="hyt-mobile-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Switch to dark theme" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                    <span id="hyt-mobile-theme-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
-                </button>
-                <div id="nav-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
-                    <a href="pages/auth.html" class="btn btn-primary" style="padding: 0.5rem 1.15rem; font-size: 0.88rem;" data-i18n="navSignIn">Sign In</a>
-                </div>
-            </div>
-
-            <!-- Mobile Hamburger Toggle -->
-            <button class="mobile-menu-btn" id="mobile-toggle" aria-label="Toggle Navigation Menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-            </button>
-        </div>
-
-        <!-- Mobile Drawer (Cleaned of developer links) -->
-        <div class="mobile-drawer" id="mobile-drawer">
-            <a href="#tracks" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navTracks">Career Tracks</a>
-            <a href="#courses" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navCourses">Courses & MOOCs</a>
-            <a href="#opportunities" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navInternships"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a>
-            <a href="#hunter-radar-section" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHunterRadar">Track Radar</a>
-            <a href="#how-it-works" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHowItWorks">How It Works</a>
-            <a href="#employers" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navEmployers">For Employers</a>
-            
-            <div style="display: flex; gap: 0.5rem; margin: 1rem 0;">
-                <button onclick="window.hytI18n.toggleTheme(); closeMobileDrawer();" class="btn btn-secondary" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;" aria-label="Toggle Dark/Light Mode">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                    <span data-i18n="themeToggleLabel">Appearance</span>
-                </button>
-            </div>
-
-            <div class="nav-cta-group" id="mobile-auth-actions" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <a href="pages/auth.html" class="btn btn-primary" style="width: 100%;" data-i18n="navUnifiedAuth">Sign In</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- The same top bar the workspace pages draw, from the same builder: same 18px icons, same
-         geometry, same account chip. Above 768 this is the only header on the page; below 768 it is
-         hidden and the mobile bar and drawer above stay exactly as they were. -->
-    <div id="hyt-public-topbar"></div>
-    <script src="js/shared-shell.js"></script>
+    <!-- The one bar, on every page: js/shell.js draws it into this host, from the role on <html>. -->
+    <div id="hyt-shell"></div>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="css/nav-pending.css">
     <script src="js/nav-pending.js"></script>
-    <script>
-      (function () {
-        var host = document.getElementById('hyt-public-topbar');
-        if (!host || !window.HYT_TOPBAR) return;
-        var signedIn = false;
-        try { signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')); } catch (e) {}
-        window.HYT_TOPBAR.mount(host, '', 'Visitor', {
-          public: true,
-          homeHref: 'index.html',
-          navPrefix: 'pages/',
-          assetPrefix: '',
-          accountHref: 'pages/auth.html',
-          accountName: signedIn ? 'Account' : 'Sign in',
-          accountInitial: 'A',
-          guest: !signedIn
-        });
-      })();
-
-      /* The bar's search field is the same field, so it gets the same behavior: the module the
-         workspace bars mount, pointed at this bar's input. That module loads later in the page,
-         so this waits for load rather than assuming it is there. */
-      window.addEventListener('load', function () {
-        try {
-          if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
-            window.HYT_TOPBAR_SEARCH.mount({
-              inputId: 'hyt-ws-search-input',
-              dropdownId: 'hyt-ws-search-dropdown'
-            });
-          }
-        } catch (e) {}
-      });
-    </script>
 
     <!-- Main Content -->
     <main>
@@ -890,7 +756,6 @@
         <script src="js/manual-postings.js"></script>
 <script src="js/job-identity.js"></script>
 <script src="js/catalog-store.js"></script>
-    <script src="js/topbar-account.js"></script>
     <script src="js/api.js"></script>
     <script src="js/server-mode.js"></script>
     <script src="js/ocean-background.js"></script>
@@ -901,7 +766,6 @@
     <script src="js/home-rows.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
-    <script src="js/mobile-nav.js"></script>
     <script>
         // Verified Courses Catalog (US34 & US53: Show More & Shimmer Skeletons)
         let homeCoursesList = [];
@@ -1230,111 +1094,37 @@
         async function updateNavSession() {
             const session = await getNavSessionUser();
             window.HYT_SESSION = session;
-
-            const navActions = document.getElementById('nav-auth-actions');
-            const mobileAuthActions = document.getElementById('mobile-auth-actions');
-            const portalConfig = {
-                student: { target: 'pages/student.html', label: 'Student Portal', badge: 'Student' },
-                employer: { target: 'pages/employer.html', label: 'Employer Portal', badge: 'Partner' },
-                admin: { target: 'pages/admin.html', label: 'Admin Console', badge: 'Admin' }
-            };
-            const role = session && session.role ? String(session.role).toLowerCase() : '';
-            const config = portalConfig[role];
-
-            /* The shared bar's chip, not a second account component: the same element the
-               workspaces use, with the reader's name in it and the portal as its destination. */
-            if (window.HYT_TOPBAR && window.HYT_TOPBAR.updateAccount) {
-                const signedIn = !!(session && config);
-                const display = signedIn ? (session.name ? session.name.split(' ')[0] : (session.email ? session.email.split('@')[0] : config.badge)) : '';
-                window.HYT_TOPBAR.updateAccount({
+            /* The bar is one component and it reads this same session, so all this has to do is
+               tell it who is here. Before, this function wrote a second account pill, a second
+               bell and a second menu into the page's own nav - the duplicate the shell removed. */
+            if (window.HYT_SHELL && window.HYT_SHELL.updateAccount) {
+                const signedIn = !!(session && session.role);
+                const display = signedIn
+                    ? (session.name ? session.name.split(' ')[0] : (session.email ? session.email.split('@')[0] : 'Account'))
+                    : '';
+                const portal = session && session.role ? String(session.role).toLowerCase() : '';
+                const target = portal === 'admin' ? 'pages/admin.html' : (portal === 'employer' ? 'pages/employer.html' : 'pages/student.html');
+                window.HYT_SHELL.updateAccount({
                     signedOut: !signedIn,
                     user: session || null,
                     name: display,
                     initial: signedIn ? display.charAt(0).toUpperCase() : '?',
-                    href: signedIn ? config.target : 'pages/auth.html'
+                    href: signedIn ? target : 'pages/auth.html'
                 });
-            }
-
-            if (session && config) {
-                const fullName = session.name || session.email || config.badge;
-                const displayName = session.name
-                    ? session.name.split(' ')[0]
-                    : (session.email ? session.email.split('@')[0] : config.badge);
-                const email = session.email || '';
-                const safeDisplayName = escapeNavHtml(displayName);
-                const safeFullName = escapeNavHtml(fullName);
-                const safeEmail = escapeNavHtml(email);
-                const signOutLabel = "Sign Out";
-                let avatarCircleHtml = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-                try {
-                    const savedAvatar = localStorage.getItem('hyt_avatar_' + (email || '').toLowerCase());
-                    if (savedAvatar) {
-                        avatarCircleHtml = `<img src="${savedAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-circle);">`;
-                    }
-                } catch (e) {}
-
-                const sessionHtml = `
-                    <div class="hyt-notif-wrap" style="position:relative;">
-                        <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                            <span class="hyt-notif-badge" style="display:none;">0</span>
-                        </button>
-                        <div class="hyt-notif-dropdown" hidden></div>
-                    </div>
-                    <div class="hyt-account-mount" id="nav-account-mount"></div>
-                `;
-
-                const mobileSessionHtml = `
-                    <a href="${config.target}" class="btn btn-primary" style="width: 100%;">${config.label}</a>
-                    <button onclick="hytSignOut()" class="btn btn-secondary" style="width: 100%;">${signOutLabel}</button>
-                `;
-
-                if (navActions) {
-                    navActions.innerHTML = sessionHtml;
-                    // The account menu is one component, the same five rows in the same order as the
-                    // workspace bar and every content page (js/topbar-account.js).
-                    if (window.HYT_TOPBAR_ACCOUNT) {
-                        window.HYT_TOPBAR_ACCOUNT.mount(document.getElementById('nav-account-mount'), { user: session });
-                    }
-                }
-                if (mobileAuthActions) mobileAuthActions.innerHTML = mobileSessionHtml;
-            } else {
-                const guestHtml = `<a href="pages/auth.html" class="btn btn-primary nav-auth-btn" data-i18n="navUnifiedAuth">Sign In</a>`;
-                const mobileGuestHtml = `<a href="pages/auth.html" class="btn btn-primary nav-auth-btn" style="width: 100%;" data-i18n="navUnifiedAuth">Sign In</a>`;
-                if (navActions) navActions.innerHTML = guestHtml;
-                if (mobileAuthActions) mobileAuthActions.innerHTML = mobileGuestHtml;
             }
         }
         updateNavSession();
         window.addEventListener('hyt:langChanged', updateNavSession);
 
-        /* The phone bar's theme control says what the current state is and follows any toggle -
-           the drawer row, the shared bar above 768, or a settings page - because it repaints from
-           the document's own data-theme rather than from whoever clicked it. */
-        const paintMobileTheme = () => {
-            const btn = document.getElementById('hyt-mobile-theme-btn');
-            const ico = document.getElementById('hyt-mobile-theme-ico');
-            if (!btn || !ico) return;
-            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-            btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-            btn.title = btn.getAttribute('aria-label');
-            ico.innerHTML = dark
-                ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-                : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-        };
-        paintMobileTheme();
-        if (window.MutationObserver) {
-            new MutationObserver(paintMobileTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        }
         /* A sign-in or a sign-out writes the session; the bar repaints from it without a reload.
            The storage event covers another tab, visibility covers coming back to this one. */
         window.addEventListener('storage', (e) => {
-            if (!e.key || e.key.indexOf('hyt_') === 0) { updateNavSession(); paintMobileTheme(); }
+            if (!e.key || e.key.indexOf('hyt_') === 0) updateNavSession();
         });
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) { updateNavSession(); paintMobileTheme(); }
+            if (!document.hidden) updateNavSession();
         });
-        window.HYT_NAV_SESSION = { refresh: () => { updateNavSession(); paintMobileTheme(); } };
+        window.HYT_NAV_SESSION = { refresh: () => { updateNavSession(); } };
 
         // Command Palette Search Catalog & Logic
         const COMMAND_TRACKS = [
@@ -2109,8 +1899,8 @@
     </script>
 
     <!-- Mobile dock: the desktop bar's six destinations, in the desktop bar's order and words
-         (js/shared-shell.js renderTopbar: Home, Courses, Internships, Jobs, Roadmap, Providers).
-         The account is not a destination and lives in the bar above; js/mobile-nav.js builds the
+         (js/shell.js renderTopbar: Home, Courses, Internships, Jobs, Roadmap, Providers).
+         The account is not a destination and lives in the bar above; js/dock.js draws the
          same six for the pages that do not ship this markup. -->
     <nav class="mobile-bottom-nav" aria-label="Mobile App Navigation">
         <a href="index.html" class="mobile-bottom-link active" aria-current="page">
@@ -2143,5 +1933,6 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="js/dock-model.js"></script>
     <script src="js/dock.js"></script>
+    <script src="js/shell.js"></script>
 </body>
 </html>

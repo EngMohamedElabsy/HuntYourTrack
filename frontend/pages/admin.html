@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light" data-role="admin">
+<html lang="en" dir="ltr" data-theme="light" data-role="admin" data-page-role="admin">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -86,9 +86,12 @@
 
     <script src="../js/rail-prepaint.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="hyt-ws-body admin-layout" data-secbar="1" data-hyt-role="admin">
-    <!-- Main Workspace Area (Topbar & Side Dock mounted by shared-shell.js) -->
+  <!-- The one bar, on every page: js/shell.js draws it here, from the role on <html>. -->
+  <div id="hyt-shell"></div>
+    <!-- Main Workspace Area (the bar is mounted by js/shell.js from the host at the top of body) -->
     <main class="hyt-workspace-main">
         <!-- 1. Dashboard Overview -->
         <section class="hyt-ws-section" data-ws-section="overview">
@@ -784,7 +787,7 @@
 <script src="../js/catalog-store.js"></script>
     <script src="../js/workspace-dock.js"></script>
     <script src="../js/mobile-shell.js"></script>
-    <script src="../js/shared-shell.js"></script>
+    <script src="../js/shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="../css/nav-pending.css">
@@ -2060,7 +2063,7 @@
             // put the one sentence on the page, so nothing below runs.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
             const initialHash = window.location.hash;
-            window.HYT_SHARED_SHELL.mount({
+            window.HYT_SHELL.mountWorkspace({
                 role: 'admin',
                 roleLabel: 'Admin',
                 defaultSection: 'overview',
@@ -3446,7 +3449,6 @@
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
   <script src="../js/admin-pipeline.js"></script>
-    <script src="../js/mobile-nav.js"></script>
     <script>
     /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */
     (function () {

@@ -1,0 +1,1712 @@
+/* ==========================================================================
+   HuntYourTrack · shell.css — the one top bar, for every page
+   --------------------------------------------------------------------------
+   Every page mounts js/shell.js into #hyt-shell and loads this file after its other
+   sheets. Nothing else may carry a rule for the bar: the same bar is on the workspace
+   pages, the catalogue, the home page and the door, so a change here lands on all of
+   them at once instead of on whichever page happened to be edited.
+
+   Cut from three files that each held part of it: css/topbar.css (the whole file),
+   the bar's rules in css/workspace-dock.css, and the account area's rules in
+   css/screens.css. Their copies are gone; this is the only one.
+   ========================================================================== */
+
+/* The host every page mounts into. `display: contents` is what keeps the bar sticky
+   against the page rather than against a box that is only as tall as the bar: the
+   element is a hook for the module, not a container in the layout. */
+#hyt-shell { display: contents; }
+
+/* The top bar, on its own, for the one page that is not a workspace.
+
+   index.html must not load workspace-dock.css: that file opens with a :root block that redefines
+   the core colour tokens, and the landing page would repaint from it. So the bar's rules are here
+   as a copy of the block in workspace-dock.css (the workspace pages keep theirs, because admin.html
+   loads that file and not screens.css). The follow-up, once both pages are on this bar and this is
+   verified: delete the block from workspace-dock.css and load this file everywhere, so there is one
+   copy rather than two that can drift.
+*/
+.hyt-ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  padding: 0;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  view-transition-name: hyt-navbar;
+}
+
+.hyt-ws-topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  box-sizing: border-box;
+}
+
+.hyt-ws-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.hyt-ws-topbar .brand-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  /* The landing page's own brand link carries 2.4px 4px of padding for its header; inside this bar
+     that padding made the mark 54x51 instead of 46x46 and the bar 76px instead of 71. The bar owns
+     its own geometry, so the link sits flush here. */
+  padding: 0;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+/* The mark's artwork is drawn at one size in both bars: the public header inlines the vector, the
+   workspace bar renders the same file as an img whose own attributes say 24px. */
+.hyt-ws-topbar .brand-mark .brand-h-svg,
+.hyt-ws-topbar .brand-mark > img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .hyt-ws-topbar .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+  .hyt-ws-topbar .brand-mark .brand-h-svg,
+  .hyt-ws-topbar .brand-mark > img {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+.hyt-ws-topbar .brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand-50);
+  background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
+  border: 1px solid color-mix(in srgb, var(--brand-500) 32.0%, transparent);
+  box-shadow: var(--shadow-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+[data-theme="dark"] .hyt-ws-topbar .brand-mark {
+  background-color: color-mix(in srgb, var(--neutral-900) 72.0%, transparent);
+}
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-mark,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
+  transform: scale(1.06);
+  box-shadow: var(--shadow-xs);
+}
+
+.hyt-ws-topbar .brand-title {
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
+  transform: translateX(-8px);
+  transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.32s ease,
+              transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-title,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-title {
+  max-width: 195px;
+  opacity: 1;
+  margin-inline-start: 0.6rem;
+  transform: translateX(0);
+}
+
+.hyt-ws-topbar .brand-word-hunt,
+.hyt-ws-topbar .brand-word-your {
+  color: var(--color-foreground);
+}
+
+.hyt-ws-topbar .brand-word-track {
+  background: linear-gradient(135deg, var(--brand-300) 0%, var(--brand-500) 50%, var(--brand-700) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hyt-ws-avatar-chip {
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-foreground);
+}
+
+.hyt-ws-saved-btn {
+  text-decoration: none;
+  color: var(--color-foreground);
+}
+
+.hyt-ws-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--color-foreground);
+  font-weight: 800;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.hyt-ws-role-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-500) 14.0%, transparent);
+  color: var(--brand-700);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 28.0%, transparent);
+}
+
+[data-theme="dark"] .hyt-ws-role-pill {
+  color: var(--brand-400);
+  background: color-mix(in srgb, var(--brand-400) 16.0%, transparent);
+}
+
+.hyt-ws-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hyt-ws-nav-links a {
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+  /* The signed-in topbar used to drop to bare words. It draws the same six marks as the
+     signed-out header, at 18px beside the label so the row keeps its own height. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hyt-ws-nav-links a .hyt-ws-nav-ico {
+  /* 24px is the box the mark is drawn in, not the size of the drawing: js/topbar-account.js fits
+     every nav mark so its longest side renders at 19px with the stroke at 2.00px, and the box has
+     to be big enough to hold that plus its padding. */
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+.hyt-ws-nav-links a:hover .hyt-ws-nav-ico,
+.hyt-ws-nav-links a.is-active .hyt-ws-nav-ico { opacity: 1; }
+
+.hyt-ws-nav-links a:hover {
+  color: var(--color-primary);
+}
+
+/* The label geometry: the link keeps its own padding and the name sits at a fixed metric whether
+   it is showing or not, so revealing it widens the link without changing the bar's height. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; padding: 0.3rem 0.4rem; gap: 0; }
+.hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
+
+.hyt-ws-search-form {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 220px;
+  max-width: 360px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 0 0.85rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hyt-ws-search-form:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.hyt-ws-search-form .hyt-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 320px;
+  max-height: 440px;
+  overflow-y: auto;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.45rem;
+  z-index: 1200;
+}
+
+.hyt-ws-search-form .hyt-search-dropdown[hidden] {
+  display: none;
+}
+
+.hyt-ws-body .hyt-ws-search-form input,
+.hyt-ws-search-form input {
+  width: 100%;
+  min-width: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--color-foreground);
+  font-size: 0.85rem;
+  outline: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hyt-ws-user-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.hyt-ws-avatar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+/* A chip is a control, not a link inside a sentence: it never draws a text underline, in any
+   state. The public bar's chip is an <a> and nothing cleared the browser's own underline rule,
+   so the one underlined thing in the whole bar was "Sign in". What it keeps instead is a focus
+   ring, because a keyboard user still has to see where they are - that is the state that must
+   not be traded away. */
+.hyt-ws-avatar-chip,
+.hyt-ws-avatar-chip:hover,
+.hyt-ws-avatar-chip:focus,
+.hyt-ws-avatar-chip:active { text-decoration: none; }
+.hyt-ws-avatar-chip:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
+
+
+.hyt-ws-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+  color: var(--neutral-0);
+  font-size: 0.75rem;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hyt-ws-avatar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Floating Icon-Only Side Dock (macOS / iOS style — Uniform 40x40px across all workspaces) */
+
+@media (max-width: 768px) {
+  .hyt-ws-topbar-inner {
+    padding: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .hyt-ws-nav-links {
+    display: none;
+  }
+  .hyt-ws-search-form {
+    order: 3;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+  /* The name goes at 768 and below; the demo mark stays. The rule used to hide the chip's last
+     span, which was the name until the mark became the last one - hiding by id keeps the two
+     decisions separate, so a marker cannot bring the name back onto the phone bar. */
+  .hyt-ws-avatar-chip #hyt-ws-user-name {
+    display: none;
+  }
+  .hyt-side-dock {
+    left: 50%;
+    top: auto;
+    bottom: 14px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    padding: 0.4rem 0.55rem;
+    border-radius: var(--radius-pill);
+    max-width: calc(100vw - 76px);
+    overflow-x: auto;
+  }
+  .hyt-side-dock.is-collapsed {
+    transform: translateX(-50%) translateY(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hyt-dock-mobile-toggle {
+    position: fixed;
+    right: 12px;
+    bottom: 16px;
+    z-index: 160;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(12px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .hyt-dock-mobile-toggle.is-collapsed svg {
+    transform: rotate(180deg);
+  }
+  /* the phone bar names the icon under the finger, above the bar, one at a time */
+  .hyt-side-dock .hyt-dock-tooltip {
+    display: block;
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px);
+    max-width: 60vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hyt-side-dock .hyt-dock-btn.tip-active .hyt-dock-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hyt-side-dock .hyt-dock-btn.tip-top .hyt-dock-tooltip,
+  .hyt-side-dock .hyt-dock-btn.tip-bottom .hyt-dock-tooltip {
+    top: auto; bottom: calc(100% + 10px); transform: translateX(-50%) translateY(0);
+  }
+  .hyt-workspace-main {
+    padding: 1.15rem 0.9rem calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 28px);
+  }
+}
+
+/* Below the mobile breakpoint there is no hover to reveal a name with, so the names are simply
+   there: the row is a row of words with their marks, not six unlabelled glyphs. */
+@media (max-width: 767.98px) {
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+    max-width: 160px;
+    margin-left: 0.4rem;
+    opacity: 1;
+  }
+}
+
+/* index.html keeps its own mobile bar and drawer below 768 - that is the mobile shell and it is not
+   part of this change - and shows the shared bar above it. Above 768 the mobile bar would be a
+   second header, so it goes. */
+@media (min-width: 768px) {
+  .landing-nav { display: none !important; }
+}
+@media (max-width: 767px) {
+  #hyt-public-topbar { display: none; }
+}
+
+/* The bar is sticky, but the div it is mounted in is only as tall as the bar, so sticky had
+   nothing to stick to and the bar scrolled off with the page: measured at 1440 with the page
+   scrolled 600px, its top edge sat at -592. display: contents takes the host's box out of the
+   layout without touching the header inside it, so the header's containing block is the body and
+   it sticks at the 0.5rem above. Above 768 only, because below that the host is display: none
+   and this rule would undo it. */
+@media (min-width: 768px) {
+  #hyt-public-topbar { display: contents; }
+}
+
+/* ── Rail labels off means every name in the chrome, not only the dock's ───────────────
+   The same rule the workspace bar carries at the end of workspace-dock.css, in this file
+   because the public page loads this one and not that one: without it the switch turned the
+   names off in the workspace and left them on the page a click away. Both selectors, because
+   the mark is set on <html> and on <body>. */
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span { max-width: 0; margin-left: 0; opacity: 0; }
+
+/* ── The public bar is one thin capsule, floating over the page ────────────────────────
+   Full-bleed with a bottom rule, the bar read as a strip of chrome; the same bar drawn as a
+   capsule inset from the page edges reads as a control sitting on the page, which is what the
+   rest of this design language does. Sticky is kept (top: 0.5rem, so it floats clear of the
+   viewport edge instead of touching it), and so is every child's stacking: the account menu and
+   the search dropdown are positioned inside the bar and the bar must not clip them, so there is
+   no overflow rule here. Same numbers as .landing-nav in screens.css, which draws this bar on
+   the eleven pages under pages/ - the two files must agree until they are one file. */
+.hyt-ws-topbar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1000;
+  width: auto;
+  max-width: min(1400px, calc(100% - 1.5rem));
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+}
+
+/* The capsule's own thickness: the row keeps its 46px mark and gives up the strip's padding. */
+.hyt-ws-topbar-inner { padding: 0.4rem 0.9rem; }
+
+/* ── from css/workspace-dock.css ────────────────────────────────────────────────────────── */
+
+
+.hyt-ws-body {
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+
+.hyt-ws-body .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  /* the frame comes from the tokens in system.css, the same ones style.css reads */
+  min-height: var(--btn-h);
+  line-height: var(--btn-line);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  border-radius: 10px;
+  border: var(--btn-border) solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+
+.hyt-ws-body .btn-sm {
+  padding: 0.42rem 0.82rem;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+
+.hyt-ws-body .btn-primary {
+  /* the label is the palette's own button ink (--brand-ink), not white: PEARL and CHARCOAL put a
+     pale accent under it, where white measured 2.87 and 2.93. The edge and the glow are the same
+     accent rather than a hardcoded blue, so the button is one colour with its palette. */
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--brand-ink, #ffffff);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+
+.hyt-ws-body .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+
+.hyt-ws-body .btn-secondary,
+.hyt-ws-body .btn-outline {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+}
+
+
+.hyt-ws-body .btn-secondary:hover,
+.hyt-ws-body .btn-outline:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+
+.hyt-ws-body .btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+
+.hyt-ws-body .ws-card,
+.hyt-ws-body .ws-kpi-card,
+.hyt-ws-body .hyt-panel-card,
+.hyt-ws-body .hyt-kpi-card,
+.hyt-ws-body .panel-card,
+.hyt-ws-body .hyt-ws-kpi-card {
+  background: var(--glass-tint);
+  color: var(--color-foreground);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+
+.hyt-ws-body .ws-list-item,
+.hyt-ws-body .hyt-list-row {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+
+.hyt-ws-body input:not([type="checkbox"]):not([type="radio"]),
+.hyt-ws-body select,
+.hyt-ws-body textarea {
+  font-family: inherit;
+  /* the field is the third step: on VOLT the input was --color-background, the same blue as the
+     ground, so the control disappeared into the page inside a card of the same blue */
+  background: var(--surface-field, var(--color-background));
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+
+.hyt-ws-body .text-muted {
+  color: var(--color-muted-foreground);
+}
+
+
+/* Unified Top Workspace Bar (Flush-left aligned with index.html .nav-container) */
+.hyt-ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  padding: 0;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  view-transition-name: hyt-navbar;
+}
+
+
+.hyt-ws-topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  box-sizing: border-box;
+}
+
+
+.hyt-ws-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+
+.hyt-ws-topbar .brand-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+
+.hyt-ws-topbar .brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background-color: #f0f9ff;
+  background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
+  border: 1px solid rgba(14, 165, 233, 0.32);
+  box-shadow: 0 2px 12px rgba(14, 165, 233, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+
+[data-theme="dark"] .hyt-ws-topbar .brand-mark {
+  background-color: rgba(15, 23, 42, 0.72);
+}
+
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-mark,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.42);
+}
+
+
+.hyt-ws-topbar .brand-title {
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
+  transform: translateX(-8px);
+  transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.32s ease,
+              transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-title,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-title {
+  max-width: 195px;
+  opacity: 1;
+  margin-inline-start: 0.6rem;
+  transform: translateX(0);
+}
+
+
+.hyt-ws-topbar .brand-word-hunt,
+.hyt-ws-topbar .brand-word-your {
+  color: var(--color-foreground);
+}
+
+
+.hyt-ws-topbar .brand-word-track {
+  background: linear-gradient(135deg, #19F0E8 0%, #0EA5E9 50%, #1D4ED8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+.hyt-ws-avatar-chip {
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-foreground);
+}
+
+
+.hyt-ws-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--color-foreground);
+  font-weight: 800;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+
+.hyt-ws-role-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+
+[data-theme="dark"] .hyt-ws-role-pill {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+
+.hyt-ws-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+
+.hyt-ws-nav-links a {
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+  /* The signed-in topbar used to drop to bare words. It draws the same six marks as the
+     signed-out header, at 18px beside the label so the row keeps its own height. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+
+.hyt-ws-nav-links a .hyt-ws-nav-ico {
+  /* 24px is the box the mark is drawn in, not the size of the drawing: js/topbar-account.js fits
+     every nav mark so its longest side renders at 19px with the stroke at 2.00px, and the box has
+     to be big enough to hold that plus its padding. */
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+
+.hyt-ws-nav-links a:hover .hyt-ws-nav-ico,
+.hyt-ws-nav-links a.is-active .hyt-ws-nav-ico { opacity: 1; }
+
+
+.hyt-ws-nav-links a:hover {
+  color: var(--color-primary);
+}
+
+
+.hyt-ws-search-form {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 220px;
+  max-width: 360px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+
+.hyt-ws-search-form:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+}
+
+
+.hyt-ws-search-form .hyt-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 320px;
+  max-height: 440px;
+  overflow-y: auto;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.45rem;
+  z-index: 1200;
+}
+
+
+.hyt-ws-search-form .hyt-search-dropdown[hidden] {
+  display: none;
+}
+
+
+.hyt-ws-body .hyt-ws-search-form input,
+.hyt-ws-search-form input {
+  width: 100%;
+  min-width: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--color-foreground);
+  font-size: 0.85rem;
+  outline: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+.hyt-ws-user-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+
+.hyt-ws-avatar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+  border-radius: 999px;
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+/* A chip is a control, not a link inside a sentence: no text underline in any state. The public
+   bar's chip is an <a>, and nothing here cleared the browser's underline rule, so "Sign in" was
+   the one underlined thing in the bar. The focus ring is what it keeps instead. */
+.hyt-ws-avatar-chip,
+.hyt-ws-avatar-chip:hover,
+.hyt-ws-avatar-chip:focus,
+.hyt-ws-avatar-chip:active { text-decoration: none; }
+
+.hyt-ws-avatar-chip:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+
+
+.hyt-ws-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+
+.hyt-ws-avatar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 768px) {
+  .hyt-ws-topbar-inner {
+    padding: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .hyt-ws-nav-links {
+    display: none;
+  }
+  .hyt-ws-search-form {
+    order: 3;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+  .hyt-ws-avatar-chip span:last-child {
+    display: none;
+  }}
+
+
+/* no page-level horizontal scroll at narrow widths; tables scroll inside their own region */
+body.hyt-ws-body { overflow-x: hidden; }
+@media (max-width: 1120px) {
+  .hyt-ws-user-cluster { gap: .35rem; }}
+
+
+/* the same mark, drawn either way: the public header inlines the svg, and the signed-in bar
+   renders the same vector file as an img. One rule sizes both, so signing in does not shrink the
+   mark from the header's 32px to the 24px the img element happens to carry as attributes. */
+.hyt-ws-topbar .brand-mark .brand-h-svg,
+.hyt-ws-topbar .brand-mark > img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+@media (max-width: 600px) {
+  .hyt-ws-topbar .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+  .hyt-ws-topbar .brand-mark .brand-h-svg,
+  .hyt-ws-topbar .brand-mark > img {
+    width: 29px;
+    height: 29px;
+  }}
+
+
+/* The top bar is six marks, and a name sits beside its own mark when that mark is hovered or
+   focused, the way the dock reveals its labels: the link widens, the label fades and slides in,
+   and the row's other marks shift along. The search field is what gives up the room, so nothing
+   outside the bar moves and the bar's height never changes. This lives here rather than in
+   screens.css because admin.html does not load that file, and its bar kept permanent labels. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; padding: 0.3rem 0.4rem; gap: 0; }
+
+.hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+
+/* The active page keeps its name: one selector, so turning it off again is one edit rather than a
+   change to the markup. Everything else stays icon-only until hover or focus. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+@media (max-width: 767.98px) {
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+    max-width: 160px;
+    margin-left: 0.4rem;
+    opacity: 1;
+  }}
+
+/* the row may grow into the search field's room, but it may not squeeze the account cluster */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
+@media (max-width: 768px) {
+  .hyt-ws-user-cluster {
+    gap: 0;
+    padding: 3px;
+    flex: 0 1 auto;
+    min-width: 0;
+    /* the brand and the bar's own padding keep their room, so the capsule can never wrap to a
+       second row and double the bar's height; the name inside shortens instead */
+    max-width: calc(100vw - 100px);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+  }
+  .hyt-ws-user-cluster > * { flex: 0 0 auto; }
+  .hyt-ws-user-cluster .nav-util-btn,
+  .hyt-ws-user-cluster .nav-icon-only-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover,
+  .hyt-ws-user-cluster .nav-icon-only-btn:active {
+    transform: none;
+    border-color: transparent;
+    box-shadow: none;
+    background: rgba(14, 165, 233, .10);
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover svg { transform: none; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip {
+    flex: 0 1 auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    gap: .4rem;
+    padding: 0 .5rem 0 .35rem;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip:hover { background: rgba(14, 165, 233, .10); }
+  .hyt-ws-user-cluster .hyt-ws-avatar-img { width: 32px; height: 32px; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child,
+  .hyt-ws-user-cluster #hyt-ws-user-name {
+    display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  .hyt-ws-user-cluster .hyt-signout-btn { margin-left: 2px; }
+  /* the capsule sits against the bar's edge with the brand mark at the other end, and the space
+     falls between them rather than around them */
+  .hyt-ws-user-cluster { margin-inline-start: auto; }}
+@media (max-width: 389px) {
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { display: none; }}
+@media (max-width: 359px) {
+  .hyt-ws-user-cluster #hyt-ws-user-name,
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child { display: none; }}
+
+
+/* The account menu under the avatar: the phone bar holds the brand, the theme switch, the bell and
+   the avatar, and everything that used to be a separate button (saved items, sign out) lives here.
+   It is a real menu - links with real focus states, Escape and a click outside close it, focus goes
+   back to the avatar when it closes. */
+.hyt-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 208px;
+  padding: 0.3rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-solid, #fff);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hyt-account-menu[hidden] { display: none; }
+
+.hyt-account-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hyt-account-menu-item:hover { background: rgba(14, 165, 233, 0.10); }
+
+.hyt-account-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary, #0284C7);
+  outline-offset: 2px;
+}
+
+.hyt-account-menu-out { color: #B91C1C; }
+
+.hyt-account-menu-out:hover { background: rgba(185, 28, 28, 0.10); }
+
+.hyt-account-menu-ico {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.72;
+}
+
+.hyt-account-menu-item { gap: 0.55rem; }
+
+.hyt-account-menu-out .hyt-account-menu-ico { opacity: 0.85; }
+
+
+/* The bell lives in the same bar as the account menu, so its badge and panel are styled here
+   rather than only in screens.css: admin.html does not load screens.css, and an unstyled
+   dropdown on one page of four is the kind of thing that looks broken. Values match the
+   screens.css block so the two pages agree. */
+.hyt-notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.hyt-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 310px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--color-card, #ffffff);
+  color: var(--color-foreground, #0f172a);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.45rem;
+  z-index: 1250;
+}
+
+.hyt-notif-dropdown[hidden] { display: none; }
+
+
+/* ── Pinned bar items ─────────────────────────────────────────────────────── */
+.hyt-bar-pins {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hyt-bar-pins:empty { display: none; }
+
+.hyt-bar-pin-in { animation: hyt-bar-pin-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hyt-bar-pin-in { animation: none; }}
+
+body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
+
+
+/* ── The pin control on each menu row ─────────────────────────────────────── */
+.hyt-account-menu-row {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0; }
+
+.hyt-account-menu-pin {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-right: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  color: var(--color-muted-foreground, #64748b);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background 0.14s ease;
+}
+
+/* Discoverable without a mouse: visible on hover and on keyboard focus, and always visible where
+   there is no hover at all, which is the phone. Right-click is a shortcut, never the only route. */
+.hyt-account-menu-row:hover .hyt-account-menu-pin,
+.hyt-account-menu-row:focus-within .hyt-account-menu-pin,
+.hyt-account-menu-pin.is-pinned { opacity: 1; }
+@media (hover: none) {
+  .hyt-account-menu-pin { opacity: 1; }}
+@media (max-width: 640px) {
+  .hyt-account-menu-pin { opacity: 1; }}
+@media (pointer: coarse) {
+  .hyt-account-menu-pin { width: 44px; height: 44px; }}
+
+.hyt-account-menu-pin:hover { background: rgba(14, 165, 233, 0.10); color: var(--color-primary, #0284C7); }
+
+/* Pinned and not pinned have to be tellable apart at a glance, and colour alone is not enough:
+   the pinned control gets a filled pin and a tinted seat, the unpinned one stays a quiet outline. */
+.hyt-account-menu-pin.is-pinned {
+  color: var(--color-primary, #0284C7);
+  background: color-mix(in srgb, var(--color-primary, #0284C7) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary, #0284C7) 38%, transparent);
+}
+
+.hyt-account-menu-pin.is-pinned:hover {
+  background: color-mix(in srgb, var(--color-primary, #0284C7) 22%, transparent);
+}
+
+.hyt-account-menu-pin.is-pinned .hyt-account-menu-pin-ico path {
+  fill: color-mix(in srgb, var(--color-primary, #0284C7) 30%, transparent);
+}
+
+.hyt-account-menu-pin:focus-visible {
+  outline: 2px solid var(--color-primary, #0284C7);
+  outline-offset: 2px;
+}
+
+
+/* ── Notification panel: a layer over the page, not a card inside the bar ──── */
+.hyt-notif-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+}
+
+#hyt-notif-panel.hyt-notif-dropdown {
+  position: fixed;
+  width: 330px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  /* Its own tint, not --color-card: that token is the glass lane's translucent surface, and a
+     popover cannot borrow a decorative card's transparency. 88% of the theme's own background
+     keeps it legible over any page while the blur behind it stays visible at the edges. */
+  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--color-background, #f8fafc) 88%, transparent);
+  backdrop-filter: blur(32px) saturate(120%);
+  -webkit-backdrop-filter: blur(32px) saturate(120%);
+  color: var(--color-foreground, #0f172a);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.30);
+  padding: 0.45rem;
+  z-index: 1301;
+  pointer-events: auto;
+}
+
+#hyt-notif-panel.hyt-notif-dropdown[hidden] { display: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #hyt-notif-panel.hyt-notif-dropdown {
+    background: rgba(255, 255, 255, 0.97);
+  }
+  [data-theme="dark"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="abyss"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="reef"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="nebula"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="ember"] #hyt-notif-panel.hyt-notif-dropdown {
+    background: rgba(11, 15, 25, 0.97);
+  }}
+@media (max-width: 700px) {
+  #hyt-notif-panel.hyt-notif-dropdown {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 60vh;
+  }}
+@media (max-width: 768px) {
+  /* brand at the far left, then the space, then the cluster against the right edge */
+  .hyt-ws-user-cluster { position: relative; }
+  /* the theme switch, then the bell, then the avatar with its name */
+  .hyt-ws-user-cluster #hyt-theme-btn { order: 1; }
+  .hyt-ws-user-cluster .hyt-notif-wrap { order: 2; }
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { order: 3; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip { order: 4; }
+  /* sign out is a menu item now, not a button in the bar */
+  .hyt-ws-user-cluster #hyt-ws-signout { display: none; }}
+@media (max-width: 768px) {
+  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }}
+
+
+/* The bar's order is fixed: the theme switch, then whatever the user pinned, then the account.
+   The bell sits immediately against the avatar chip with nothing between them. */
+.hyt-ws-user-cluster { flex-direction: row; }
+
+.hyt-ws-user-cluster > #hyt-theme-btn { order: 1; }
+
+.hyt-ws-user-cluster > #hyt-bar-pins { order: 2; }
+
+.hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 3; }
+
+body.hyt-ws-body { font-size: var(--size-body, 1rem); }
+
+/* The face the panel picks reaches the shell's headings. style.css pins every heading to Inter
+   with !important for the English document, so this has to answer with the same weight; it is
+   scoped to the shell body, which is the only place the appearance setting lives. Body copy keeps
+   its own face: the pairing tokens describe a display face, and Plus Jakarta Sans ships 600-800
+   only, so it is not a body face. */
+.hyt-ws-body h1, .hyt-ws-body h2, .hyt-ws-body h3,
+.hyt-ws-body h4, .hyt-ws-body h5, .hyt-ws-body h6,
+.hyt-ws-body .hyt-ws-title, .hyt-ws-body .brand-title {
+  font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif) !important;
+  /* The weight and the tracking have to answer the same way the face does. The workspace pages
+     pin their section headings to 800 in their own <style> (student.html, .hyt-section-head h1),
+     which is the same specificity and later in the document, so a plain declaration here was
+     dead: the Typeface row moved --weight-display and the heading kept 800. */
+  font-weight: var(--weight-display, 600) !important;
+  letter-spacing: var(--tracking-display, -0.01em) !important;
+}
+@media (max-width: 900px) {
+  /* Density presets set the card's own padding from style.css, so the clearance rule has to name
+     the same shape to win: without this the panel's last section still sat behind the dock. */
+  html[data-density] .hyt-appearance,
+  .hyt-ws-body .hyt-appearance,
+  .hyt-appearance { padding-bottom: 6.5rem; }}
+
+/* The sweep itself is defined once, in style.css, so every page runs the same clock and the
+   same curve. This file used to carry a second copy at a shorter duration and a different
+   ease, so the reveal on a page that loads this file did not match the one on a page that
+   does not. The chrome names below are the part that belongs to this file. */
+#hyt-shared-topbar { view-transition-name: hyt-chrome-bar; }
+@media (min-width: 961px) {
+
+  /* pinned: the page makes room. Applied before first paint by rail-prepaint.js so the
+     content does not jump on every navigation, and only above 960px. */
+  html[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 16px);
+  }}
+@media (min-width: 961px) {
+  html[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 24px);
+  }}
+
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span { max-width: 0; margin-left: 0; opacity: 0; }
+
+
+/* ── Appearance: the rows that arrived with the specificity fix ───────────────
+   Each block is driven by one attribute the panel writes on <html>, and each one changes
+   something already on the page instead of adding a component the page has to carry. The two
+   token blocks use `:root:root` for the reason the typeface and palette blocks do: system.css
+   owns the shape tokens at that specificity, and a bare attribute selector never beats it. */
+
+/* Heading size and heading ink. Both write the headings that are already on the page. */
+html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h1,
+html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h2,
+html[data-heading-scale="large"] .hyt-ws-body .hyt-appear-head h2 {
+  font-size: 1.65rem !important;
+}
+
+html[data-heading-ink="accent"] .hyt-ws-body .hyt-section-head h1,
+html[data-heading-ink="accent"] .hyt-ws-body .hyt-section-head h2,
+html[data-heading-ink="accent"] .hyt-ws-body .hyt-appear-head h2 {
+  color: var(--color-primary) !important;
+}
+
+
+/* Top bar. It is sticky today, so Scrolls away is the change: the bar leaves with the page. */
+html[data-topbar="scroll"] .hyt-ws-topbar {
+  position: static !important;
+}
+
+/* ── from css/screens.css ────────────────────────────────────────────────────────── */
+
+
+/* ==========================================================================
+   Unified Topbar Inline Search + Facebook-Style Anchored Dropdown (US-69)
+   ========================================================================== */
+.hyt-topbar-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 240px;
+  max-width: 340px;
+  flex: 1 1 260px;
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+
+.hyt-topbar-search-wrap:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+
+.hyt-topbar-search-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--color-foreground);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+.hyt-topbar-search-wrap input::placeholder {
+  color: var(--color-muted-foreground);
+}
+@media (max-width: 900px) {
+  .hyt-topbar-search-wrap {
+    min-width: 150px;
+    max-width: 210px;
+  }
+  .hyt-topbar-search-wrap .nav-search-kbd {
+    display: none;
+  }}
+
+
+.hyt-notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-500);
+  color: var(--neutral-0);
+  font-size: 0.66rem;
+  font-weight: 800;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+
+.hyt-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 310px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.45rem;
+  z-index: 1250;
+}
+
+
+.hyt-notif-dropdown[hidden] {
+  display: none;
+}
+
+
+/* ── Nav labels never wrap; the header keeps one height ──────────────────── */
+header.navbar, header.hyt-ws-topbar, #hyt-shared-topbar { min-height: 64px; align-items: center; }
+
+header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
+.nav-link, .landing-nav .nav-link { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1199px) {
+  .landing-nav .hyt-topbar-search-wrap { min-width: 130px; max-width: 180px; flex: 0 1 180px; }
+  .landing-nav .hyt-topbar-search-wrap input { font-size: 0.8rem; }}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .landing-nav .hyt-topbar-search-wrap { min-width: 96px; max-width: 132px; flex: 0 1 132px; }}
+@media (min-width: 1200px) and (max-width: 1339px) {
+  .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }}
+
+/* dashboard shell: the section nav shrinks, the account cluster never does.
+   The nav row keeps a real shrink limit at every width. A labelled row is 570px at 1024, which
+   grew the document to 1149 on a 1024 window with sign-out at 1104-1149, outside the window, so
+   the label became a tooltip below 1240px; it is a tooltip at every width now (see below) and the
+   marks carry the row. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links { flex: 0 1 auto; min-width: min-content; flex-wrap: nowrap; }
+
+.hyt-ws-topbar-inner .hyt-ws-user-cluster { flex: 0 0 auto; }
+@media (max-width: 1023px) {
+  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }}
+
+
+/* The account menu under the avatar, on the public pages. Every value here is the workspace
+   bar's (.hyt-account-menu in workspace-dock.css): a public page does not load that file, and an
+   account menu that is a different shape on one surface is exactly what this block stops. The
+   rows come from js/topbar-account.js, which is the one list the public pages and the content
+   pages draw. */
+.hyt-account-mount { position: relative; display: inline-flex; align-items: center; }
+
+.hyt-account-chip { cursor: pointer; font-family: inherit; }
+
+.hyt-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 208px;
+  padding: 0.3rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-card-solid, var(--neutral-0));
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hyt-account-menu[hidden] { display: none; }
+
+.hyt-account-menu-row { display: flex; align-items: center; border-radius: var(--radius-lg); }
+
+.hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0; }
+
+.hyt-account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hyt-account-menu-item:hover { background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); }
+
+.hyt-account-menu-item:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
+
+.hyt-account-menu-out { color: var(--danger-700); }
+
+.hyt-account-menu-out:hover { background: color-mix(in srgb, var(--danger-700) 10.0%, transparent); }
+
+.hyt-account-menu-ico { width: 16px; height: 16px; flex: 0 0 auto; opacity: 0.72; }
+
+.hyt-account-menu-out .hyt-account-menu-ico { opacity: 0.85; }
+
+/* The signed-out chip is a person, not a bare word: the same mark the workspace bar draws. */
+.hyt-account-mount .nav-auth-btn { padding: 0.45rem 0.95rem; font-size: 0.85rem; }
+
+/* The bar is never wider than the viewport, whatever the chip wants to say. Signed in, the row is
+   brand + theme + account chip, and the chip keeps its avatar, its name and its caret at every
+   width: the avatar is the identity and the caret is the affordance that opens the menu, so
+   neither of those shrinks. Everything that has to give comes out of the name, which truncates
+   with an ellipsis, and out of the wordmark's reveal, which is an overlay and never widens the
+   bar. The bell is not a bar control: it lives in the account menu and only comes out beside the
+   avatar while something is unread. */
+.landing-nav .hyt-notif-wrap { display: none; }
+
+.landing-nav .hyt-notif-wrap.has-unread,
+.landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
+
+/* The pin is a drawn glyph at the same 16px and 1.9 weight as the row icons: outline at rest,
+   filled and accented when the row is kept in the bar. The state word lives in the row's own
+   text, because a phone has no hover to carry it. */
+.hyt-menu-pin {
+  flex: 0 0 auto; margin-inline-start: auto; width: 28px; height: 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--color-muted-foreground, var(--neutral-500));
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.hyt-menu-pin:hover { color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 8.0%, transparent); }
+
+.hyt-menu-pin[aria-pressed="true"] {
+  color: var(--color-primary, var(--brand-600)); border-color: var(--color-primary, var(--brand-600));
+  background: color-mix(in srgb, var(--brand-600) 10.0%, transparent);
+}
+
+.hyt-menu-pin[aria-pressed="true"] svg path { fill: currentColor; }
+
+.hyt-menu-pin:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
+
+/* A row whose text grew the word "pinned" shortens with an ellipsis instead of pushing the pin out. */
+.hyt-account-menu-row .hyt-account-menu-item span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.hyt-bar-pin-slot { display: inline-flex; align-items: center; }
+
+.hyt-bar-pin-slot:empty { display: none; }
+@media (max-width: 768px) {
+  .landing-nav .hyt-account-chip { min-width: 0; max-width: min(9.5rem, calc(100vw - 244px)); }
+  .landing-nav .hyt-account-chip .user-avatar-circle,
+  .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
+  .landing-nav .hyt-account-chip .user-name-text {
+    min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }}
+@media (max-width: 360px) {
+  /* the 238px reserve was 28px more than the row actually needs. Measured at 360 with the cap
+     lifted: the chip takes 135px - avatar, the full 65px name and the caret - and the row grows
+     from 209 to 222 inside a 334px container, so 112px of the bar is still free. Nothing else in
+     the row had to give way, and the wordmark reveal keeps its 10px. The name now reads in full
+     at 360 and 349 instead of "Moham..." and "Moha...". */
+  .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 210px)); }}
+@media (max-width: 430px) {
+  .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 199px)); }
+  .landing-nav.has-bar-pin .brand-wrapper { z-index: 3; }
+  .landing-nav.has-bar-pin .brand-wrapper .brand-title {
+    box-sizing: border-box; z-index: 4; padding: 0.15rem 0.4rem; border-radius: var(--radius-md);
+    background: var(--color-card, var(--neutral-0));
+    box-shadow: var(--shadow-md);
+    font-size: clamp(9px, calc((100vw - 271px) * 0.1366), 12px);
+  }
+  .landing-nav.has-bar-pin .brand-wrapper:hover .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper:focus .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper:focus-visible .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title {
+    max-width: calc(100vw - 258px); opacity: 1;
+  }}

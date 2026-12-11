@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-page-role="public">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
   <script src="../js/appearance-boot.js"></script>
  <!-- One visual system: tokens and component shapes first, page styles after. -->
  <link rel="stylesheet" href="../css/system.css">
+ <link rel="stylesheet" href="../css/fonts.css">
     <link rel="stylesheet" href="../css/dock.css">
  <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready.
       This page was the one surface with no theme resolution at all: a reader who had saved dark got a light
@@ -33,8 +34,11 @@
   .reset-foot a { color: var(--color-primary, var(--brand-600)); font-weight: 600; text-decoration: none; }
   .reset-foot a:hover { text-decoration: underline; }
  </style>
+    <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="auth-page">
+    <!-- The one bar, on every page: js/shell.js draws it here, from the role on <html>. -->
+    <div id="hyt-shell"></div>
  <main class="reset-wrap">
   <div class="reset-card">
    <h1 id="reset-heading">Set a new password</h1>
@@ -182,5 +186,6 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+    <script src="../js/shell.js"></script>
 </body>
 </html>

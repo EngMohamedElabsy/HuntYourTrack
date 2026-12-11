@@ -1148,28 +1148,6 @@
             safeWriteJson(NOTIF_READ_KEY, ids);
         },
 
-        /* The account area of a content page's bar. It is the same menu the public page and the
-         * workspace draw (js/topbar-account.js): one list of rows, one set of destinations, so a
-         * signed-in reader does not meet a different account area on every page. */
-        renderHeaderAuth(containerId) {
-            const box = document.getElementById(containerId);
-            if (!box) return;
-            const draw = (user) => {
-                if (!window.HYT_TOPBAR_ACCOUNT) return false;
-                window.HYT_TOPBAR_ACCOUNT.mount(box, user ? { user } : {});
-                if (user && window.HYT_NOTIFICATIONS) {
-                    window.HYT_NOTIFICATIONS.refreshBadges();
-                    window.HYT_NOTIFICATIONS.syncFromServer();
-                }
-                return true;
-            };
-            const user = getCurrentUser();
-            if (draw(isAuthenticated() && user ? user : null)) return;
-            if (window.HYT_API && typeof window.HYT_API.me === 'function' && window.HYT_API.getToken && window.HYT_API.getToken()) {
-                window.HYT_API.me().then((meUser) => { if (meUser) draw(meUser); }).catch(() => {});
-            }
-        },
-
         signOut() {
             if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
                 window.HYT_API.logout();

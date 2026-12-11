@@ -335,23 +335,32 @@
                     return;
                 }
                 /* No workspace on this page: end the session here, the way every other surface
-                   ends it, and go to the sign-in form. topbar-account.js carries that routine and
-                   is loaded on the pages that need it; the inline copy is for the ones that are
-                   not. */
-                if (window.HYT_TOPBAR_ACCOUNT && typeof window.HYT_TOPBAR_ACCOUNT.signOut === 'function') {
-                    window.HYT_TOPBAR_ACCOUNT.signOut();
-                    return;
-                }
-                try {
-                    ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
-                        window.sessionStorage.removeItem(k);
-                        window.localStorage.removeItem(k);
-                    });
-                } catch (err) { /* storage blocked: nothing to clear */ }
-                var target = /\/pages\/[^/]*$/.test(window.location.pathname) ? 'auth.html' : 'pages/auth.html';
-                if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(target);
+                   ends it, and go to the sign-in form. This used to be delegated to
+                   topbar-account.js, the second bar's module; that file is gone and the routine
+                   lives in this one, so every page ends a session the same way. */
+                signOutEverywhere();
             });
         }
+    }
+
+    /* Sign out from a page that is not a workspace: clear what the sign-in page wrote and
+       go to the sign-in page, keeping the API base the address carries so a preview does
+       not come back as a gate. Same keys api.js writes and guard.js clears. */
+    function signOutEverywhere() {
+        try {
+            if (window.HYT_API && typeof window.HYT_API.logout === 'function') window.HYT_API.logout();
+        } catch (e) {}
+        try {
+            ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
+                window.sessionStorage.removeItem(k);
+                window.localStorage.removeItem(k);
+            });
+        } catch (e) {}
+        var dest = shellPaths().navPrefix + 'auth.html';
+        try {
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(dest); return; }
+        } catch (e) {}
+        window.location.href = dest;
     }
 
     // ── Bar pins ─────────────────────────────────────────────────────────────
@@ -1635,49 +1644,152 @@
         } catch (e) {}
     }
 
-    function mountSharedShell(config = {}) {
-        const role = String(config.role || 'student').toLowerCase();
-        const roleLabel = config.roleLabel || (role.charAt(0).toUpperCase() + role.slice(1));
+    /* ── One mount for every page ──────────────────────────────────────────────
+       A page names its role and carries no bar markup of its own:
 
-        // Remove any legacy/duplicate headers or docks before mounting the canonical shell
-        if (window.HYT_MNAV && window.HYT_MNAV.unmount) { try { window.HYT_MNAV.unmount(); } catch (e) {} }
-        document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock, #hyt-dock-mobile-toggle, #hyt-rail-panel').forEach((el) => el.remove());
+         <html data-page-role="public">          (or student | employer | admin)
+         <div id="hyt-shell"></div>
+         <script src="js/shell.js"></script>
 
-        const wrapper = document.createElement('div');
-        wrapper.innerHTML = renderTopbar(role, roleLabel);
-        const body = document.body;
-        body.classList.add('hyt-ws-body');
-        while (wrapper.lastElementChild) {
-            body.insertBefore(wrapper.lastElementChild, body.firstChild);
+       The role decides the mode. student, employer and admin have a workspace behind
+       them: their bar opens sections of the page it is on, and the page calls
+       mountWorkspace so its sections and dock come up with it. Anything else gets the
+       public bar, whose rows are links to the workspace pages. One bar, one chip id,
+       one menu id, the same five rows, whichever page it is on - before this there were
+       three bars in three files and no two pages agreed on the account area.
+    */
+    var WORKSPACE_ROLES = ['student', 'employer', 'admin'];
+
+    function pageRole() {
+        var attr = document.documentElement.getAttribute('data-page-role');
+        if (!attr && document.body) attr = document.body.getAttribute('data-page-role');
+        return String(attr || 'public').toLowerCase();
+    }
+
+    /* Where the site root is. 404.html is served at whatever address was mistyped, so it
+       works the root out for itself and publishes it as HYT_SITE_ROOT; every other page
+       can be trusted to know its own depth. */
+    function shellPaths() {
+        if (window.HYT_SITE_ROOT) {
+            var root = String(window.HYT_SITE_ROOT);
+            return { homeHref: root + 'index.html', navPrefix: root + 'pages/', assetPrefix: root };
         }
+        if (/\/pages\/[^/]*$/.test(window.location.pathname)) {
+            return { homeHref: '../index.html', navPrefix: '', assetPrefix: '../' };
+        }
+        return { homeHref: 'index.html', navPrefix: 'pages/', assetPrefix: '' };
+    }
 
-        /* A browser with no session has no account for this bar to show, and the workspace chip was
-           drawn from the role label, which names the page rather than a person: a signed-out
-           visitor read "S Student" beside nothing at all, an identity nobody has. It is the only
-           account control this bar has, so it is not removed: it becomes the same chip the public
-           bar shows a stranger - the person glyph and "Sign in", pointing at the sign-in page.
-           Signed in, the chip is exactly what it was. */
-        if (!sessionUser()) {
-            const chip = document.getElementById('hyt-ws-profile-chip');
+    function displayName(user) {
+        var name = String((user && (user.name || user.fullName)) || '').trim();
+        if (name) return name;
+        var email = String((user && user.email) || '');
+        return email ? email.split('@')[0] : 'Account';
+    }
+
+    function initialOf(user) { return (displayName(user).charAt(0) || '?').toUpperCase(); }
+
+    /* The chip prints the account's name. It is the same string on every page, so the same
+       account is the same chip; the stylesheet is what keeps it from overflowing. */
+    function chipName(user) { return displayName(user); }
+
+    /* The bar's own search field, wired to the same module the workspace bar used. The
+       module lives in catalog-store.js, which loads after this file on most pages, so a
+       page that has not loaded it yet gets the wiring on load instead. */
+    function mountSearch() {
+        if (!window.HYT_TOPBAR_SEARCH || typeof window.HYT_TOPBAR_SEARCH.mount !== 'function') return false;
+        try {
+            window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-ws-search-input', dropdownId: 'hyt-ws-search-dropdown' });
+        } catch (e) { return false; }
+        return true;
+    }
+
+    function mount(hostOrOpts, maybeOpts) {
+        var opts = {};
+        var host = null;
+        if (hostOrOpts && hostOrOpts.nodeType === 1) { host = hostOrOpts; opts = maybeOpts || {}; }
+        else { opts = hostOrOpts || {}; }
+        host = host || document.getElementById('hyt-shell');
+        if (!host) return null;
+
+        var role = String(opts.role || pageRole()).toLowerCase();
+        var isWorkspace = WORKSPACE_ROLES.indexOf(role) >= 0 && !opts.public;
+        var paths = shellPaths();
+        var user = opts.user || sessionUser();
+
+        /* A page that still carries a bar of its own would draw two. They are gone from the
+           markup; this is what keeps a page added later from quietly reintroducing one. */
+        Array.prototype.forEach.call(
+            document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, nav.landing-nav, header.landing-nav, header.auth-top-bar'),
+            function (el) { if (!host.contains(el)) el.remove(); }
+        );
+
+        host.innerHTML = renderTopbar(role, role.charAt(0).toUpperCase() + role.slice(1), {
+            public: !isWorkspace,
+            guest: !user,
+            accountName: user ? chipName(user) : 'Sign in',
+            accountInitial: user ? initialOf(user) : '?',
+            homeHref: opts.homeHref || paths.homeHref,
+            navPrefix: opts.navPrefix != null ? opts.navPrefix : paths.navPrefix,
+            assetPrefix: opts.assetPrefix || paths.assetPrefix,
+            accountHref: opts.accountHref || paths.navPrefix + 'auth.html'
+        });
+        host.setAttribute('data-hyt-mounted', '1');
+
+        /* Signed out, the chip is the way to the sign-in page on every page, not a button
+           that opens a menu about an account nobody has. The workspace bar draws it as a
+           button, so it is swapped for the same anchor the public bar already draws. */
+        if (!user) {
+            var chip = document.getElementById('hyt-ws-profile-chip');
             if (chip && chip.tagName === 'BUTTON') {
-                const signIn = document.createElement('a');
+                var signIn = document.createElement('a');
                 signIn.className = 'hyt-ws-avatar-chip';
                 signIn.id = 'hyt-ws-profile-chip';
                 signIn.setAttribute('data-guest', '1');
-                signIn.setAttribute('href', (config.navPrefix || '') + 'auth.html');
                 signIn.setAttribute('aria-label', 'Sign in');
+                signIn.setAttribute('href', opts.accountHref || paths.navPrefix + 'auth.html');
                 signIn.innerHTML = '<span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">' + GUEST_GLYPH + '</span>'
                     + '<span id="hyt-ws-user-name">Sign in</span>';
                 chip.replaceWith(signIn);
             }
         }
 
+        /* The name, the initial and the demo mark, so the same account is the same chip on
+           every page. The workspace controller sets the same three on its own pages; doing it
+           here as well is what stops the catalogue from being the odd one out. */
+        if (user) {
+            var box = document.getElementById('hyt-ws-avatar-box');
+            var label = document.getElementById('hyt-ws-user-name');
+            if (box) box.textContent = initialOf(user);
+            if (label) label.textContent = chipName(user);
+            markDemoChip(isDemoUser(user));
+        }
+
         bindAccountMenu();
-        /* The first account menu drawn on a page keeps the id the audits and the older code look
-           for; the second (index.html has a bar at each width) is reachable by its class, and the
-           id follows whichever one is open. */
-        var accountMenu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
-        if (accountMenu && !document.getElementById('hyt-account-menu')) accountMenu.id = 'hyt-account-menu';
+        applyDockLabelPref();
+        syncThemeStore();
+        wrapBarThemeButton();
+        watchThemeClock();
+        markActiveNav();
+        initBarPins();
+        if (window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.refreshBadges === 'function') {
+            try { window.HYT_NOTIFICATIONS.refreshBadges(); } catch (e) {}
+        }
+        if (!mountSearch()) window.addEventListener('load', mountSearch);
+        try { fitNavIcons(host); } catch (e) {}
+        return host;
+    }
+
+    /* The mount a page with a workspace calls: the same bar, then what only a workspace
+       has - its sections, its dock, its appearance panel. */
+    function mountSharedShell(config = {}) {
+        const role = String(config.role || 'student').toLowerCase();
+        const roleLabel = config.roleLabel || (role.charAt(0).toUpperCase() + role.slice(1));
+
+        if (window.HYT_MNAV && window.HYT_MNAV.unmount) { try { window.HYT_MNAV.unmount(); } catch (e) {} }
+        const host = mount({ role: role, public: false, host: config.host });
+        if (!host) return null;
+        document.body.classList.add('hyt-ws-body');
 
         const dockToggle = document.getElementById('hyt-dock-mobile-toggle');
         const sideDock = document.getElementById('hyt-side-dock');
@@ -1776,17 +1888,14 @@
            pinned mark never appeared. Same bar, same menu, so it gets the same wiring. */
         PUBLIC_BAR_TARGET = { prefix: /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/', page: rolePageFromSession(role) };
         initBarPins();
-        /* The marks were markup a moment ago, so the one optical size (js/topbar-account.js) is
-           applied here rather than at load. */
+        /* The marks were markup a moment ago, so the one optical size is applied here rather
+           than at load. */
         if (window.HYT_NAV_FIT) window.HYT_NAV_FIT.fit(host);
         return host;
     }
 
-    /* One optical size for every nav mark - the same routine js/topbar-account.js carries, in this
-     * file because the workspace pages (student, admin, employer, explore) load this script and not
-     * that one, and the content pages load that one and not this. Two copies is one more than this
-     * deserves; it is here so the workspace bar and the public bar cannot draw the marks at two
-     * sizes, and it goes when the two bars become one component. The longest side of the drawing
+    /* One optical size for every nav mark. It lived in two files, one per bar, because each set of
+     * pages loaded one and not the other; there is one bar and one copy now. The longest side of the drawing
      * renders at 19px, the stroke at 2.00px, and the drawing is centered in a 24px box. */
     function fitNavIcon(svg) {
         if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
@@ -1891,6 +2000,30 @@
     });
 
     window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount };
+
+    /* The one entry point. A page with no workspace needs nothing but the host element and
+       the role attribute: the shell mounts itself. A workspace page calls mountWorkspace so
+       its sections and dock come up with the bar. */
+    window.HYT_SHELL = {
+        mount: mount,
+        mountWorkspace: mountSharedShell,
+        updateAccount: updateAccount,
+        signOut: signOutEverywhere,
+        paths: shellPaths,
+        role: pageRole
+    };
+
+    /* A page's own script may mount first - it runs after this file - so the automatic
+       mount waits one turn of the loop and stands down when the host is already drawn. */
+    function autoMount() {
+        setTimeout(function () {
+            var host = document.getElementById('hyt-shell');
+            if (!host || host.getAttribute('data-hyt-mounted') === '1') return;
+            mount(host);
+        }, 0);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoMount);
+    else autoMount();
 
     window.HYT_SHARED_SHELL = {
         mount: mountSharedShell,

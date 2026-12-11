@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-page-role="public">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
     <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/fonts.css">
     <link rel="stylesheet" href="../css/dock.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
@@ -33,8 +34,11 @@
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="auth-page">
+    <!-- The one bar, on every page: the module draws it from this host and the role above. -->
+    <div id="hyt-shell"></div>
  <script src="../js/api-required.js"></script>
  <script>
   /* Opened inside the sign-in overlay: this page shows the card alone, on the host
@@ -51,36 +55,7 @@
  </script>
 
  <!-- Top Navigation Bar -->
- <header class="auth-top-bar">
- <a href="../index.html" class="auth-brand brand-wrapper" aria-label="HuntYourTrack Home">
-     <!-- 34 border-box, not 32: the 1px border would leave a 30px content box and squash the
-             32px mark to 30x32. 34 keeps the drawn mark at 32x32 like every other page. -->
-     <span class="brand-mark" style="width: 34px; height: 34px; border-radius: var(--radius-md);">
-         <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-     </span>
-     <span class="brand-title" dir="ltr" style="font-size: 1.15rem; display: inline-flex; direction: ltr; unicode-bidi: isolate;">
-         <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
-     </span>
- </a>
- <div class="auth-nav-actions">
  
- <button id="hyt-theme-toggle" class="nav-util-btn" type="button" aria-label="Toggle Theme"></button>
- <a href="../index.html" class="btn btn-secondary" style="min-height: 40px; padding: 0.4rem 0.9rem; font-size: 0.85rem;" data-i18n="navExploreHome">Back to the site</a>
- </div>
- </header>
-
  <!-- Centered Form Container -->
  <main class="auth-centered-wrapper">
  <div class="auth-split-card">
@@ -257,7 +232,6 @@
  <script src="../js/motion-pref.js"></script>
  <script src="../js/ocean-background.js"></script>
  <script src="../js/auth.js"></script>
-    <script src="../js/mobile-nav.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
@@ -322,5 +296,6 @@
       });
     })();
     </script>
+    <script src="../js/shell.js"></script>
 </body>
 </html>

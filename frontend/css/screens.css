@@ -1359,50 +1359,6 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   }
 }
 
-/* ==========================================================================
-   Unified Topbar Inline Search + Facebook-Style Anchored Dropdown (US-69)
-   ========================================================================== */
-.hyt-topbar-search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 240px;
-  max-width: 340px;
-  flex: 1 1 260px;
-  height: 38px;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.hyt-topbar-search-wrap:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-xs);
-}
-
-.hyt-topbar-search-wrap input {
-  width: 100%;
-  min-width: 0;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  color: var(--color-foreground);
-  font-size: 0.85rem;
-  font-family: inherit;
-  outline: none !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.hyt-topbar-search-wrap input::placeholder {
-  color: var(--color-muted-foreground);
-}
-
 /* The header control is collapsed below the nav breakpoint, which left a phone with no search
    at all on pages that have no filter of their own. The drawer carries the same field: full
    width of the drawer and 46px tall, so it clears the 44px a thumb needs. */
@@ -1611,16 +1567,6 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   color: var(--color-muted-foreground);
 }
 
-@media (max-width: 900px) {
-  .hyt-topbar-search-wrap {
-    min-width: 150px;
-    max-width: 210px;
-  }
-  .hyt-topbar-search-wrap .nav-search-kbd {
-    display: none;
-  }
-}
-
 /* Follow Button & Notifications Bell Dropdown (US-72) */
 .hyt-follow-btn {
   margin-inline-start: auto;
@@ -1640,46 +1586,6 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   background: color-mix(in srgb, var(--brand-600) 14.0%, transparent);
   border-color: color-mix(in srgb, var(--brand-600) 35.0%, transparent);
   color: var(--brand-600);
-}
-
-.hyt-notif-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--danger-500);
-  color: var(--neutral-0);
-  font-size: 0.66rem;
-  font-weight: 800;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.hyt-notif-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 310px;
-  max-height: 380px;
-  overflow-y: auto;
-  background: var(--color-card);
-  color: var(--color-foreground);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  padding: 0.45rem;
-  z-index: 1250;
-}
-
-.hyt-notif-dropdown[hidden] {
-  display: none;
 }
 
 .hyt-nd-header {
@@ -2996,11 +2902,6 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .hyt-table th:first-child, .hyt-table td:first-child { text-align: left; }
 .hyt-table-wrap { max-height: 62vh; overflow: auto; }
 
-/* ── Nav labels never wrap; the header keeps one height ──────────────────── */
-header.navbar, header.hyt-ws-topbar, #hyt-shared-topbar { min-height: 64px; align-items: center; }
-header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
-.nav-link, .landing-nav .nav-link { white-space: nowrap; }
-
 /* ── Admin: readable tables and a toolbar that starts at the left edge ───── */
 .hyt-table-wrap table, .table-responsive table.hyt-table { width: 100%; min-width: 640px; }
 .hyt-table th, .hyt-table td { white-space: nowrap; }
@@ -3113,44 +3014,18 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-cat-tab:hover { color: var(--color-foreground); background: var(--color-muted); }
 .hyt-cat-tab.is-active { background: var(--color-primary); color: var(--neutral-0); }
 .hyt-cat-tab.is-active:hover { color: var(--neutral-0); }
-@media (max-width: 560px) { .hyt-cat-tabs { width: 100%; } .hyt-cat-tab { flex: 1; text-align: center; padding: 0.55rem 0.4rem; font-size: 0.86rem; } }
-
-/* ── Tablet band: the header used to push every page sideways ─────────────── */
-@media (min-width: 769px) and (max-width: 1199px) {
+@media (max-width: 560px) { .hyt-cat-tabs { width: 100%; } .hyt-cat-tab { flex: 1; text-align: center; padding: 0.55rem 0.4rem; font-size: 0.86rem; } }@media (min-width: 769px) and (max-width: 1199px) {
   .landing-nav .nav-container { flex-wrap: wrap; row-gap: 0.5rem; justify-content: center; padding-inline: 0.9rem; }
   .landing-nav .nav-menu { order: 3; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 0.15rem; }
   .landing-nav .nav-link { padding: 0.35rem 0.5rem; font-size: 0.86rem; }
   .landing-nav .brand-title { font-size: 1.05rem; }
-  .landing-nav .nav-cta-group { gap: 0.4rem; }
-  .landing-nav .hyt-topbar-search-wrap { min-width: 130px; max-width: 180px; flex: 0 1 180px; }
-  .landing-nav .hyt-topbar-search-wrap input { font-size: 0.8rem; }
-}
-
-/* Dec 8, 12:21: he wants the icon strip beside the logo on a tablet, not on its own
-   row - there is room up there and each icon names itself on hover. From 900px the
-   header stays one line; below that it keeps the wrap so nothing gets clipped. */
-@media (min-width: 900px) and (max-width: 1199px) {
+  .landing-nav .nav-cta-group { gap: 0.4rem; }}@media (min-width: 900px) and (max-width: 1199px) {
   .landing-nav .nav-container { flex-wrap: nowrap; row-gap: 0; justify-content: flex-start; padding-inline: 0.9rem; gap: 0.5rem; }
   .landing-nav .nav-menu { order: 0; flex-basis: auto; flex-wrap: nowrap; justify-content: flex-start; gap: 0.05rem; }
   .landing-nav .nav-link { padding: 0.3rem 0.4rem; }
-  .landing-nav .hyt-topbar-search-wrap { min-width: 96px; max-width: 132px; flex: 0 1 132px; }
-  .landing-nav .nav-cta-group { gap: 0.3rem; margin-left: auto; }
-}
-@media (min-width: 1200px) and (max-width: 1339px) {
-  .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }
-}
+  .landing-nav .nav-cta-group { gap: 0.3rem; margin-left: auto; }}
 /* decorative bleeds (aurora, glows) must never create sideways page scroll */
 body { overflow-x: clip; }
-/* dashboard shell: the section nav shrinks, the account cluster never does.
-   The nav row keeps a real shrink limit at every width. A labelled row is 570px at 1024, which
-   grew the document to 1149 on a 1024 window with sign-out at 1104-1149, outside the window, so
-   the label became a tooltip below 1240px; it is a tooltip at every width now (see below) and the
-   marks carry the row. */
-.hyt-ws-topbar-inner .hyt-ws-nav-links { flex: 0 1 auto; min-width: min-content; flex-wrap: nowrap; }
-.hyt-ws-topbar-inner .hyt-ws-user-cluster { flex: 0 0 auto; }
-@media (max-width: 1023px) {
-  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
-}
 /* ── Catalogue: filters move to a right-hand rail, results take the left ──── */
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
@@ -3262,57 +3137,6 @@ body { overflow-x: clip; }
      large the tile grew. It now stays beside the mark at every width above 900px. */
   .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap; }
 }
-
-/* The account menu under the avatar, on the public pages. Every value here is the workspace
-   bar's (.hyt-account-menu in workspace-dock.css): a public page does not load that file, and an
-   account menu that is a different shape on one surface is exactly what this block stops. The
-   rows come from js/topbar-account.js, which is the one list the public pages and the content
-   pages draw. */
-.hyt-account-mount { position: relative; display: inline-flex; align-items: center; }
-.hyt-account-chip { cursor: pointer; font-family: inherit; }
-.hyt-account-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 1200;
-  min-width: 208px;
-  padding: 0.3rem;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  background: var(--color-card-solid, var(--neutral-0));
-  box-shadow: var(--shadow-xs);
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.hyt-account-menu[hidden] { display: none; }
-.hyt-account-menu-row { display: flex; align-items: center; border-radius: var(--radius-lg); }
-.hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0; }
-.hyt-account-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  color: var(--color-foreground);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.hyt-account-menu-item:hover { background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); }
-.hyt-account-menu-item:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
-.hyt-account-menu-out { color: var(--danger-700); }
-.hyt-account-menu-out:hover { background: color-mix(in srgb, var(--danger-700) 10.0%, transparent); }
-.hyt-account-menu-ico { width: 16px; height: 16px; flex: 0 0 auto; opacity: 0.72; }
-.hyt-account-menu-out .hyt-account-menu-ico { opacity: 0.85; }
-/* The signed-out chip is a person, not a bare word: the same mark the workspace bar draws. */
-.hyt-account-mount .nav-auth-btn { padding: 0.45rem 0.95rem; font-size: 0.85rem; }
 
 /* --- richer cards: full detail set on the front face, roomier list rows --- */
 .hyt-card-skills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .1rem; }
@@ -3921,12 +3745,6 @@ body { overflow-x: clip; }
 @media (max-width: 768px) {
   .landing-nav .nav-container,
   .landing-nav .nav-cta-group { min-width: 0; }
-  .landing-nav .hyt-account-chip { min-width: 0; max-width: min(9.5rem, calc(100vw - 244px)); }
-  .landing-nav .hyt-account-chip .user-avatar-circle,
-  .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
-  .landing-nav .hyt-account-chip .user-name-text {
-    min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
   .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0; }
   /* three classes so this beats the later landing.css lockup rule on specificity */
   .landing-nav .brand-wrapper .brand-title {
@@ -3941,49 +3759,14 @@ body { overflow-x: clip; }
   .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
   /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
      reaching whatever control the overlay happens to be covering */
-  .landing-nav .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
-}
+  .landing-nav .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }}
 /* The reveal opens into the gap between the mark and the controls, and that gap is what gives
    way when the name needs the room: at 11px the wordmark clears the theme button at 360, 390
    and 349 while the chip keeps about five characters of the name at 360. */
 @media (max-width: 430px) {
   .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
-}
-/* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
-   reveal is the thing that gives way: the chip takes 12px back from it, which is "Moham..." at
-   360 and "Moha..." at 349 instead of "Moh..." and "Mo...". */
-@media (max-width: 360px) {
-  /* the 238px reserve was 28px more than the row actually needs. Measured at 360 with the cap
-     lifted: the chip takes 135px - avatar, the full 65px name and the caret - and the row grows
-     from 209 to 222 inside a 334px container, so 112px of the bar is still free. Nothing else in
-     the row had to give way, and the wordmark reveal keeps its 10px. The name now reads in full
-     at 360 and 349 instead of "Moham..." and "Moha...". */
-  .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 210px)); }
-  .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
-}
-/* With the bell pinned at these widths the row has room for the mark, the theme control, the bell
-   and a chip carrying the avatar, the name and the caret, and nothing left for the wordmark: 82px
-   of the bar's 323 is all that is left for the name and the reveal together, and "Mohamed" alone
-   takes 65 of it. So the name keeps the row and the reveal paints over the controls instead of
-   pushing them: it is already absolutely positioned, it gets the bar's own surface so the wordmark
-   is legible on top of them, and it stops before the account chip and inside the bar's edge. The
-   logo is never a dead tap. */
-@media (max-width: 430px) {
-  .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 199px)); }
-  .landing-nav.has-bar-pin .brand-wrapper { z-index: 3; }
-  .landing-nav.has-bar-pin .brand-wrapper .brand-title {
-    box-sizing: border-box; z-index: 4; padding: 0.15rem 0.4rem; border-radius: var(--radius-md);
-    background: var(--color-card, var(--neutral-0));
-    box-shadow: var(--shadow-md);
-    font-size: clamp(9px, calc((100vw - 271px) * 0.1366), 12px);
-  }
-  .landing-nav.has-bar-pin .brand-wrapper:hover .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper:focus .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper:focus-visible .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title {
-    max-width: calc(100vw - 258px); opacity: 1;
-  }
-}
+}@media (max-width: 360px) {
+  .landing-nav .brand-wrapper .brand-title { font-size: 10px; }}
 /* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
    the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the
    dock. What is left of the row sits at the right edge, where the desktop bar puts it. */

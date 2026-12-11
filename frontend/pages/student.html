@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light" data-role="student">
+<html lang="en" dir="ltr" data-theme="light" data-role="student" data-page-role="student">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -266,8 +266,11 @@
     }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
+  <!-- The one bar, on every page: js/shell.js draws it here, from the role on <html>. -->
+  <div id="hyt-shell"></div>
   <main class="hyt-workspace-main" id="student-workspace-main">
     <!-- For you: the profile, then the three tabs that only show what fits it (js/for-you.js) -->
     <section class="hyt-ws-section" data-ws-section="for-you" id="hyt-for-you-section"></section>
@@ -684,7 +687,7 @@
   <script src="../js/roadmap-map.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
-  <script src="../js/shared-shell.js"></script>
+  <script src="../js/shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="../css/nav-pending.css">
@@ -1798,7 +1801,7 @@
           });
         }
 
-        window.HYT_SHARED_SHELL.mount({
+        window.HYT_SHELL.mountWorkspace({
           role: 'student',
           roleLabel: 'Student',
           defaultSection: 'overview',
@@ -2172,7 +2175,6 @@
     document.addEventListener('DOMContentLoaded', function () { setTimeout(syncHeaderBookmark, 900); });
     window.addEventListener('hyt:favoritesChanged', syncHeaderBookmark);
     </script>
-    <script src="../js/mobile-nav.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>

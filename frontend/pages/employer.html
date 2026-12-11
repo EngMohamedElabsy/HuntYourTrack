@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light" data-role="employer">
+<html lang="en" dir="ltr" data-theme="light" data-role="employer" data-page-role="employer">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -218,8 +218,11 @@
     }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="employer">
+  <!-- The one bar, on every page: js/shell.js draws it here, from the role on <html>. -->
+  <div id="hyt-shell"></div>
   <main class="hyt-workspace-main" id="employer-workspace-main">
     <!-- Section 1: Overview & Hiring Analytics -->
     <section class="hyt-ws-section active" data-ws-section="overview">
@@ -578,7 +581,7 @@
   <script src="../js/dash-charts.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
-  <script src="../js/shared-shell.js"></script>
+  <script src="../js/shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="../css/nav-pending.css">
@@ -1301,7 +1304,7 @@
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
-        window.HYT_SHARED_SHELL.mount({
+        window.HYT_SHELL.mountWorkspace({
           role: 'employer',
           roleLabel: 'Employer',
           defaultSection: 'overview',
@@ -1842,7 +1845,6 @@
     <script>
     (function () { try { var v = localStorage.getItem('hyt_dock_labels'); var on = v === null ? true : v === '1'; document.body.classList.toggle('hyt-dock-labels-off', !on); document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; }); } catch (e) {} })();
     </script>
-    <script src="../js/mobile-nav.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
