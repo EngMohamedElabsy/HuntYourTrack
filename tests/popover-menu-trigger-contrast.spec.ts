@@ -53,7 +53,11 @@ for (const theme of ['light', 'dark']) {
     }
 
     const trigger = page.locator('.hyt-menu-trigger').filter({ hasText: /Region/i }).first();
-    await trigger.click({ force: true });
+    /* At a phone width the rail's last facets sit under the dock until the page scrolls, so the
+       facet is scrolled to the middle of the window before it is pressed. */
+    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(250);
+    await trigger.click();
     await page.waitForTimeout(500);
 
     const m = await ratio(page);

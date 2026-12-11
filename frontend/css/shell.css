@@ -1710,3 +1710,26 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
   .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title {
     max-width: calc(100vw - 258px); opacity: 1;
   }}
+
+/* ── The phone bar's search ──────────────────────────────────────────────────
+   Below 768 the field does not fit the one-row bar, so it is hidden and the icon
+   beside the chip opens the same field over the bar. Over, not under: the field is
+   positioned, so opening it moves neither the dock nor the page. Above 768 the
+   field is always there and the icon is not drawn. */
+#hyt-search-toggle { display: none; }
+
+@media (max-width: 767px) {
+  #hyt-search-toggle { display: inline-flex; }
+  .hyt-ws-topbar { position: relative; }
+  .hyt-ws-topbar.is-search-open .hyt-ws-topbar-inner .hyt-ws-search-form {
+    display: flex;
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    top: 0.5rem;
+    height: 44px;
+    z-index: 6;
+    background: var(--color-card);
+    box-shadow: var(--shadow-lg);
+  }
+}

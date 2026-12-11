@@ -76,6 +76,12 @@
             window.sessionStorage.setItem('hyt_session_user', serialized);
             window.localStorage.setItem('hyt_session_user', serialized);
         } catch (e) {}
+        /* The session was only a token until this moment; anything drawn before it resolved -
+           the shared bar's chip, which reads this cache - was drawn without a user. Say so by
+           name, so a page can redraw that one piece instead of reloading itself. */
+        try {
+            document.dispatchEvent(new CustomEvent('hyt:session-user', { detail: user }));
+        } catch (e) {}
     }
 
     function getSessionUser() {

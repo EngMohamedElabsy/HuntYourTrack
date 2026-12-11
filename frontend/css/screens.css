@@ -3642,7 +3642,7 @@ body { overflow-x: clip; }
    so a card does not get taller and nothing in the row moves. */
 @media (max-width: 500px) {
   .hyt-page-btn { min-width: 44px; min-height: 44px; }
-  #hyt-job-q, #hyt-prov-q, #hyt-topbar-search-input, #hyt-ws-search-input { min-height: 44px; }
+  #hyt-job-q, #hyt-prov-q, #hyt-topbar-search-input { min-height: 44px; }
   .hyt-follow-btn, .hyt-flip-trigger, .hyt-icon-sq-btn { position: relative; }
   .hyt-follow-btn::after,
   .hyt-flip-trigger::after,

@@ -59,7 +59,10 @@ test('the real card, opened from a page inside pages/, puts you back on that pag
      back signed in: the same provider page, not the dashboard, and its header says so. */
   await page.goto(`/pages/provider.html?api=${encodeURIComponent(LITE)}`);
 
-  const signIn = page.locator('#subpage-auth-actions a[href*="auth.html"]').first();
+  /* The sign-in affordance lives in the shared bar now, one chip on every page, so this reads the
+     same control the rest of the app does rather than the page-local actions row that used to
+     carry a second copy of it. */
+  const signIn = page.locator('#hyt-ws-profile-chip[href*="auth.html"]').first();
   await expect(signIn).toBeVisible();
   await signIn.click();
   await expect(page.locator('#hyt-auth-overlay')).toBeVisible();
@@ -76,8 +79,12 @@ test('the real card, opened from a page inside pages/, puts you back on that pag
   expect(new URL(page.url()).pathname, 'the sign-in did not return to the page it was opened on').toBe('/pages/provider.html');
   const token = await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));
   expect(token, 'the sign-in did not create a session').toBeTruthy();
-  /* and the header on that page agrees, without anyone reloading it by hand */
-  await expect(page.locator('#subpage-auth-actions a[href*="auth.html"]')).toHaveCount(0);
+  /* and the bar on that page agrees, without anyone reloading it by hand. The chip stays an
+     anchor on a public page - that is the link a browser without the overlay still needs - but
+     it stops being the guest link the moment there is a session behind it, and it carries the
+     person's name instead of "Sign in". */
+  await expect(page.locator('#hyt-ws-profile-chip[data-guest="0"]'), 'the bar still offers the guest sign-in').toHaveCount(1);
+  await expect(page.locator('#hyt-ws-user-name'), 'the bar does not name the signed-in person').toHaveText(/Mohamed|student|Elabsy/i);
 });
 
 /* The answer the card posts for itself, which is the branch that broke.

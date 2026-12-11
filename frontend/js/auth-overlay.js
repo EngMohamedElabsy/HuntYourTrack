@@ -216,6 +216,10 @@
          URL is already unambiguous and is left alone. */
       if (pagePrefix() && !/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(target)) target = pagePrefix() + target;
       closeOverlay();
+      /* The card has created the session in this origin's storage, and the page under the overlay
+         is about to be told where to go. Anything drawn before this moment - the shared bar, whose
+         chip still says "Sign in" - is stale from here on, so say so once, by name. */
+      document.dispatchEvent(new CustomEvent('hyt:auth-done', { detail: { role: role, target: target } }));
       /* the navigation helper owns the API base, so hand it the plain target and let it
          add the query; the assignment below only runs on a page that has no helper */
       if (window.HYT_NAV && window.HYT_NAV.go) { window.HYT_NAV.go(target); return; }

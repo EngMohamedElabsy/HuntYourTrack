@@ -140,11 +140,16 @@
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input id="hyt-ws-search-input" type="search" placeholder="Search courses, tracks, or skills..." autocomplete="off">
-                        <div id="hyt-ws-search-dropdown" class="hyt-search-dropdown" hidden></div>
+                        <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or skills..." autocomplete="off">
+                        <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                     </form>
 
                     <div class="hyt-ws-user-cluster">
+                        <!-- Below 768 the field is hidden and this is the way to it: one row, the
+                             icon where the field would be, and the field opens over the bar. -->
+                        <button type="button" id="hyt-search-toggle" class="nav-util-btn nav-icon-only-btn" aria-label="Search" aria-expanded="false">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </button>
                         <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
                             <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                         </button>
@@ -1699,9 +1704,39 @@
     function mountSearch() {
         if (!window.HYT_TOPBAR_SEARCH || typeof window.HYT_TOPBAR_SEARCH.mount !== 'function') return false;
         try {
-            window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-ws-search-input', dropdownId: 'hyt-ws-search-dropdown' });
+            window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
         } catch (e) { return false; }
         return true;
+    }
+
+    /* The phone bar is one row: brand, the icons and the chip. The search field does not fit in
+       it, so the icon opens the same field over the bar - it does not push the dock or the page,
+       and Escape or a press outside closes it. Above 768 the field is always there and the icon
+       is not drawn. */
+    function bindPhoneSearch(host) {
+        var toggle = document.getElementById('hyt-search-toggle');
+        var form = document.getElementById('hyt-ws-search-form');
+        var bar = host.querySelector('.hyt-ws-topbar');
+        if (!toggle || !form || !bar) return;
+        var input = document.getElementById('hyt-topbar-search-input');
+        function setOpen(on) {
+            bar.classList.toggle('is-search-open', on);
+            toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+            if (on && input) { try { input.focus(); } catch (e) {} }
+        }
+        toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(!bar.classList.contains('is-search-open'));
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && bar.classList.contains('is-search-open')) setOpen(false);
+        });
+        document.addEventListener('pointerdown', function (e) {
+            if (!bar.classList.contains('is-search-open')) return;
+            if (form.contains(e.target) || toggle.contains(e.target)) return;
+            setOpen(false);
+        }, true);
     }
 
     function mount(hostOrOpts, maybeOpts) {
@@ -1765,7 +1800,32 @@
             markDemoChip(isDemoUser(user));
         }
 
+        bindPhoneSearch(host);
         bindAccountMenu();
+
+        /* The bar is drawn while the page parses, which on a page with no stored session is before
+           anyone has signed in. A sign-in through the card - and a session that arrives a moment
+           after the bar does - then leaves the chip saying "Sign in" on a page the person is
+           signed in on, until something reloads it. Redraw the bar when the session lands, once,
+           and only when what the chip says would actually change. The flag lives on the host,
+           which survives a redraw, so a page cannot end up with two listeners. */
+        if (!host.__hytSessionBound) {
+            host.__hytSessionBound = 1;
+            var redrawIfChanged = function (e) {
+                var chip = document.getElementById('hyt-ws-profile-chip');
+                if (!chip) return;
+                var signedInNow = Boolean((e && e.detail && e.detail.id) ? e.detail : sessionUser());
+                if (signedInNow === (chip.tagName !== 'A')) return;
+                mount(host, opts);
+            };
+            document.addEventListener('hyt:session-ready', redrawIfChanged);
+            /* On a page with no guard, the user is a cache write a moment after the bar is drawn:
+               the token exists at parse time and the name does not. */
+            document.addEventListener('hyt:session-user', redrawIfChanged);
+            /* The card reports its own success before it navigates, and the page it was opened on
+               stays where it is, so the session-ready the page saw at boot is not repeated. */
+            document.addEventListener('hyt:auth-done', function () { setTimeout(redrawIfChanged, 0); });
+        }
         applyDockLabelPref();
         syncThemeStore();
         wrapBarThemeButton();
@@ -2013,17 +2073,19 @@
         role: pageRole
     };
 
-    /* A page's own script may mount first - it runs after this file - so the automatic
-       mount waits one turn of the loop and stands down when the host is already drawn. */
-    function autoMount() {
-        setTimeout(function () {
-            var host = document.getElementById('hyt-shell');
-            if (!host || host.getAttribute('data-hyt-mounted') === '1') return;
-            mount(host);
-        }, 0);
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoMount);
-    else autoMount();
+    /* The bar is drawn as this file runs, not when the document is ready. It matters: a page's
+       own DOMContentLoaded handler mounts the bar's search field to its own filter, and if the
+       field is not in the document yet that handler finds nothing and the page loses the
+       behaviour. This script is the last thing in the body, so the host above it exists.
+       A page that mounts the shell itself (the workspace pages, which pass their sections and
+       dock to mountWorkspace) marks its host data-hyt-manual="1" and this stands down. */
+    (function autoMount() {
+        var host = document.getElementById('hyt-shell');
+        if (!host) return;
+        if (host.getAttribute('data-hyt-manual') === '1') return;
+        if (host.getAttribute('data-hyt-mounted') === '1') return;
+        mount(host);
+    })();
 
     window.HYT_SHARED_SHELL = {
         mount: mountSharedShell,

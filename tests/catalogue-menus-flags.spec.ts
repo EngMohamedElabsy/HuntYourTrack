@@ -46,7 +46,13 @@ for (const mode of ['svg', 'emoji']) {
 
     const trigger = page.locator('.hyt-menu-trigger').filter({ hasText: /Region/i }).first();
     await expect(trigger, 'the region facet is a menu trigger').toHaveCount(1);
-    await trigger.click({ force: true });
+    /* The open rail is taller than a phone, so its last facets sit under the dock until the page
+       is scrolled. Scroll the facet to the middle of the window first, which is what a person
+       does, then click it where it actually is: a forced click at an uncovered coordinate lands
+       on whatever covers it. */
+    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(250);
+    await trigger.click();
     await page.waitForTimeout(500);
 
     const panelId = await trigger.getAttribute('aria-controls');

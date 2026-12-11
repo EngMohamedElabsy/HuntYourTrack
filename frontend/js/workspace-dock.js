@@ -243,12 +243,12 @@
 
         // Wire Global Workspace Search (Inline Dropdown + Enter -> pages/search.html?q=...)
         const searchForm = document.getElementById('hyt-ws-search-form');
-        const searchInput = document.getElementById('hyt-ws-search-input');
+        const searchInput = document.getElementById('hyt-topbar-search-input');
         if (searchForm && searchInput) {
             if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
                 window.HYT_TOPBAR_SEARCH.mount({
-                    inputId: 'hyt-ws-search-input',
-                    dropdownId: 'hyt-ws-search-dropdown'
+                    inputId: 'hyt-topbar-search-input',
+                    dropdownId: 'hyt-topbar-search-dropdown'
                 });
                 // the catalog is 6MB: hydrate it when the search field is first used, not on load
                 if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
