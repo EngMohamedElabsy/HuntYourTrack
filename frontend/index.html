@@ -1924,7 +1924,8 @@
             json('data/opportunities.json'),
             json('data/provider-logos.json'),
             json('data/provider-courses.json'),
-            json('data/jobs-live.json')
+            json('data/jobs-live.json'),
+            json('data/counts.json')
         ]).then(function (res) {
             var base = Array.isArray(res[0]) ? res[0] : [];
 
@@ -1995,13 +1996,26 @@
                 if (!cc || /^(other|not recorded)$/i.test(cc)) return;
                 withCountry += 1; seenCountries[cc.toLowerCase()] = 1;
             });
-            var gen = res[6] && res[6].meta && res[6].meta.generated ? res[6].meta.generated : '';
+            // the sources line names two datasets, so it carries both their dates and says which is
+            // which: counts.json's `generated` is the date the catalogue was written - the day the
+            // collector found the course, provider and internship rows - and `jobsGenerated` is the
+            // day the postings were last verified. "Data set generated" dated everything on the line
+            // with one file's stamp, which is the count-line defect in a sentence: a label naming a
+            // set whose date belongs to part of it.
+            var fmtDate = function (value) {
+                if (!value) return '';
+                var dt = new Date(value + 'T00:00:00');
+                return isNaN(dt.getTime()) ? value : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+            };
+            var gen = res[7] && res[7].generated ? res[7].generated : '';
+            var genTxt = fmtDate(gen);
+            var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
             document.querySelectorAll('[data-generated-date]').forEach(function (el) {
                 if (!gen) { el.style.display = 'none'; return; }
-                var dt = new Date(gen + 'T00:00:00');
-                var txt = isNaN(dt.getTime()) ? gen : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-                if (el.classList.contains('hyt-verified-band-date')) el.textContent = 'Data set generated ' + txt;
-                else el.textContent = 'Data set generated ' + txt + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
+                if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalogue, providers and internships dated ' + genTxt; return; }
+                el.textContent = 'Catalogue, providers and internships dated ' + genTxt
+                    + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
+                    + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
             });
             setCount('marks', logos);
             setCount('provmap', mapped);
