@@ -1,0 +1,197 @@
+/* Achievements: the student's own record of what they finished, and how much of it this browser
+   can show for them.
+
+   One rule shapes the whole file: the three states have to be told apart before a word is read.
+   Each row carries data-state, and the colour, the mark and the pill's edge all come from that
+   one attribute - so a state can never be drawn in one place and described in another. Every
+   value is a token from system.css; the guard rejects a literal here like anywhere else. */
+
+.hyt-ach-layout {
+    display: grid;
+    gap: var(--space-4);
+    align-items: start;
+    margin-bottom: var(--space-4);
+}
+
+@media (min-width: 1000px) {
+    .hyt-ach-layout { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+}
+
+.hyt-ach-field { display: block; margin-bottom: var(--space-3); }
+.hyt-ach-field > label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-muted-foreground);
+}
+.hyt-ach-field input { width: 100%; }
+.hyt-ach-pair { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 520px) {
+    .hyt-ach-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
+}
+
+.hyt-ach-hint {
+    margin: calc(var(--space-2) * -1) 0 var(--space-3);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+}
+.hyt-ach-store {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: var(--border-w-accent) solid var(--color-border-strong);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+}
+.hyt-ach-status { min-height: 1.2rem; margin: var(--space-2) 0 0; font-size: 0.84rem; font-weight: 600; }
+.hyt-ach-status[data-kind="ok"] { color: var(--state-ok); }
+.hyt-ach-status[data-kind="warn"] { color: var(--state-warn); }
+.hyt-ach-status[data-kind="info"] { color: var(--color-muted-foreground); }
+
+/* ── the list ─────────────────────────────────────────────────────────────── */
+
+.hyt-ach-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+
+.hyt-ach-row {
+    --ach-ink: var(--color-muted-foreground);
+    --ach-soft: transparent;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-w) solid var(--color-border);
+    border-left: var(--border-w-accent) solid var(--ach-ink);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+}
+.hyt-ach-row[data-state="checked"] { --ach-ink: var(--state-ok); --ach-soft: var(--state-ok-soft); }
+.hyt-ach-row[data-state="attached"] { --ach-ink: var(--state-info); --ach-soft: var(--state-info-soft); }
+.hyt-ach-row[data-state="claimed"] {
+    --ach-ink: var(--text-subtle);
+    --ach-soft: transparent;
+    border-left-style: dashed;
+}
+
+.hyt-ach-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: var(--radius-circle);
+    border: var(--border-w-strong) solid var(--ach-ink);
+    background: var(--ach-soft);
+    color: var(--ach-ink);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+}
+.hyt-ach-row[data-state="checked"] .hyt-ach-mark { background: var(--state-ok); border-color: var(--state-ok); color: var(--surface-raised); }
+.hyt-ach-row[data-state="checked"] .hyt-ach-mark::after { content: "\2713"; }
+.hyt-ach-row[data-state="attached"] .hyt-ach-mark::after { content: ""; width: 8px; height: 8px; border-radius: var(--radius-circle); background: var(--state-info); }
+.hyt-ach-row[data-state="claimed"] .hyt-ach-mark { border-style: dashed; }
+
+.hyt-ach-body { min-width: 0; }
+.hyt-ach-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.hyt-ach-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-foreground);
+    overflow-wrap: anywhere;
+}
+.hyt-ach-meta { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--color-muted-foreground); }
+.hyt-ach-why { margin: var(--space-2) 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--color-muted-foreground); }
+.hyt-ach-evidence { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-2); font-size: 0.78rem; }
+.hyt-ach-file { color: var(--color-muted-foreground); overflow-wrap: anywhere; }
+.hyt-ach-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.hyt-ach-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.5rem;
+    border: var(--border-w) solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.hyt-ach-pill[data-state="checked"] { color: var(--state-ok); background: var(--state-ok-soft); }
+.hyt-ach-pill[data-state="attached"] { color: var(--state-info); background: var(--state-info-soft); }
+.hyt-ach-pill[data-state="claimed"] { color: var(--color-muted-foreground); background: transparent; border-style: dashed; }
+
+.hyt-ach-remove {
+    align-self: start;
+    border: var(--border-w) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.2rem 0.55rem;
+    background: var(--color-card);
+    color: var(--color-muted-foreground);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.hyt-ach-remove:hover { color: var(--state-danger); border-color: var(--state-danger); }
+.hyt-ach-remove:focus-visible,
+.hyt-ach-link:focus-visible { outline: var(--border-w-strong) solid var(--color-primary); outline-offset: 2px; }
+
+.hyt-ach-empty {
+    padding: var(--space-5);
+    border: var(--border-w) dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--color-background);
+}
+.hyt-ach-empty p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--color-muted-foreground); }
+.hyt-ach-empty strong { color: var(--color-foreground); }
+
+.hyt-ach-foot { margin: var(--space-3) 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--color-muted-foreground); }
+
+.hyt-ach-legend {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3) 0 0;
+    border-top: var(--border-w) solid var(--color-border);
+    display: grid;
+    gap: var(--space-2);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+}
+.hyt-ach-legend li { position: relative; padding-left: 1.4rem; }
+.hyt-ach-legend li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.32rem;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-circle);
+    border: var(--border-w-strong) solid var(--color-border-strong);
+}
+.hyt-ach-legend li[data-state="checked"]::before { background: var(--state-ok); border-color: var(--state-ok); }
+.hyt-ach-legend li[data-state="attached"]::before { border-color: var(--state-info); }
+.hyt-ach-legend li[data-state="claimed"]::before { border-style: dashed; }
+.hyt-ach-legend b { color: var(--color-foreground); }
+
+@media (max-width: 520px) {
+    .hyt-ach-row { grid-template-columns: auto minmax(0, 1fr); }
+    .hyt-ach-remove { grid-column: 2; justify-self: start; }
+}
