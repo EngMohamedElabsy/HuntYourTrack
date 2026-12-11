@@ -34,11 +34,36 @@ const NOT_A_SKILL = new Set([
   'associate', 'associates', 'early career',
 ]);
 
-/* Known defect, kept out of this patch on purpose: the same class of word is still in
- * the vocabulary - engineering, development, strategy, corporate, tech - because course
- * rows list them as skills. A CV that says "software engineering" is credited with
- * Engineering. Removing them changes many results at once, so it is its own patch with
- * its own before-and-after rather than a silent change here. */
+/* Job families and org functions, which the catalogue lists as course skills and which a
+ * CV therefore came back credited with: a CV that said "software engineering" in a
+ * sentence was shown Engineering as a skill it had. The test is not "does a course tag
+ * itself with it" - a Backend Development course tags itself Backend - it is "would a
+ * person write it under Skills on a CV": React yes, Backend no.
+ *
+ * Each entry carries its reason, so the next person sees why it is out rather than adding
+ * it back. Named capabilities that merely contain one of these words stay: "portfolio
+ * management", "risk management", "ui design", "circuit design", "business operations"
+ * and "equity research" are all still skills, because they name what the person can do.
+ *
+ * This is one list, not a display filter: the vocabulary it removes a word from is the
+ * same one findSkills reads, so a word here cannot be found in a CV or credited against a
+ * posting that lists it. That is deliberate - the alternative is a word that counts for
+ * the score but is hidden from the reader, which is the invisible arithmetic this page is
+ * built not to do. What it changes on a real CV is measured in the patch that added it. */
+const ROLE_NOUNS = new Map([
+  ['engineering', 'a discipline; the CV says it in a sentence, not under Skills'],
+  ['backend', 'a tier of a system and a job family; the capabilities behind it are the skills'],
+  ['frontend', 'the same, on the other side of the request'],
+  ['development', 'a function; the languages and frameworks are the skills'],
+  ['design', 'a function; "ui design" and "circuit design" stay, because they name what is designed'],
+  ['management', 'a function; "portfolio management" and "risk management" stay'],
+  ['research', 'a function; "equity research" stays'],
+  ['strategy', 'a function of the business, not a capability of the person'],
+  ['corporate', 'an adjective describing who the work is for'],
+  ['tech', 'the industry, shortened; not a skill'],
+  ['operations', 'a function; "business operations" stays as the named capability'],
+  ['operation', 'the catalogue writes the singular too'],
+]);
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */
@@ -130,7 +155,7 @@ function buildVocabulary(skillLists) {
   for (const list of skillLists) {
     for (const skill of list || []) {
       const key = normSkill(skill);
-      if (!key || key.length > 60 || NOT_A_SKILL.has(key)) continue;
+      if (!key || key.length > 60 || NOT_A_SKILL.has(key) || ROLE_NOUNS.has(key)) continue;
       const entry = counts.get(key) || { display: String(skill).trim(), n: 0 };
       entry.n += 1;
       counts.set(key, entry);
@@ -341,6 +366,12 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
   for (const row of near) {
     for (const skill of row.posting.skills) {
       if (!row.missing.includes(skill.display)) continue;
+      /* A word that is not a skill is not a gap to close either. Without this, dropping
+       * Backend from the vocabulary made it the top gap on a real CV and had the page
+       * offer a course for it - the same category error, one row lower down. The posting
+       * still lists it, so the row above still says the CV is missing it; the gap table
+       * only carries things a person could learn. */
+      if (ROLE_NOUNS.has(skill.key) || NOT_A_SKILL.has(skill.key)) continue;
       const entry = wanted.get(skill.key) || { key: skill.key, display: skill.display, postings: 0, weight: 0 };
       entry.postings += 1;
       entry.weight += idf(skill.key);
