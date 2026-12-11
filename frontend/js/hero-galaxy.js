@@ -90,18 +90,57 @@
     } catch (e) { return fallback; }
   }
 
+  // The sphere follows the palette; the pins do not. He asked for the globe's colour to move with the
+  // theme - light page, light sphere, dark page, dark sphere - and separately told me to leave the
+  // orange pins alone because they are what makes the map read. So the ground, the land, the
+  // graticule, the rim and the country readout come from the page's own tokens, and the dot field
+  // and the selected country keep the orange they have always had.
+  var probe = null;
+  // getComputedStyle returns a color-mix() as color(srgb r g b) with 0-1 components, not as rgb()
+  // with 0-255, so a naive number grab reads a mixed token as near-black. Both forms are parsed.
+  function parseColor(c) {
+    var m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      var p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+      return [p[0] || 0, p[1] || 0, p[2] || 0];
+    }
+    m = c.match(/^color\(\s*srgb\s+([^)]+)\)$/);
+    if (m) {
+      var q = m[1].split(/[\s\/]+/).filter(Boolean).map(Number);
+      return [(q[0] || 0) * 255, (q[1] || 0) * 255, (q[2] || 0) * 255];
+    }
+    return [0, 0, 0];
+  }
+  function tok(name, alpha) {
+    if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.documentElement.appendChild(probe); }
+    probe.style.color = '';
+    probe.style.color = 'var(' + name + ')';
+    var px = parseColor(getComputedStyle(probe).color || '');
+    var r = Math.round(px[0]), g = Math.round(px[1]), b = Math.round(px[2]);
+    return alpha == null ? 'rgb(' + r + ',' + g + ',' + b + ')' : 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+  // The sphere is neutral and the pins are orange, in every palette.
+  //
+  // It began as a fixed navy sphere with orange pins, which sat inside a brown palette as a block
+  // of another site's colours. Tinting the sphere with the palette fixed that and made it worse the
+  // other way: in the gold palette a gold sphere with gold land and orange pins on a gold page is
+  // too much of one colour. So the sphere, the land, the graticule and the rim come from the theme's
+  // own neutrals - white-grey on a light page, near-black on a dark one - and the pin field and the
+  // selected country keep the orange that makes the map readable. The country readout takes the
+  // page's ink so it stays legible on whatever ground the palette sets.
   function palette() {
-    return document.documentElement.getAttribute('data-theme') === 'dark'
-      ? { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', landEdge: '#4a6a92',
-          border: 'rgba(150,182,216,0.30)', grat: 'rgba(125,211,252,0.10)', rim: 'rgba(125,211,252,0.34)',
-          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: inkVar('--text', '#eef4ff'),
-          chip: 'rgba(9,18,33,0.92)', chipEdge: 'rgba(125,211,252,0.28)', muted: inkVar('--text-muted', 'rgba(206,226,255,0.62)'),
-          hi: 'rgba(56,189,248,0.58)', hiEdge: '#7dd3fc' }
-      : { oceanIn: '#eef5fe', oceanOut: '#d5e4f8', land: '#c2d1e3', landEdge: '#7f97b4',
-          border: 'rgba(64,89,124,0.34)', grat: 'rgba(37,99,235,0.10)', rim: 'rgba(2,132,199,0.30)',
-          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: inkVar('--text', '#0f172a'),
-          chip: 'rgba(255,255,255,0.95)', chipEdge: 'rgba(37,99,235,0.22)', muted: inkVar('--text-muted', 'rgba(15,23,42,0.62)'),
-          hi: 'rgba(2,132,199,0.42)', hiEdge: '#0284c7' };
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return dark
+      ? { oceanIn: '#1e293b', oceanOut: '#090d16', land: '#334155', landEdge: '#64748b',
+          border: 'rgba(100,116,139,0.30)', grat: 'rgba(148,163,184,0.10)', rim: 'rgba(148,163,184,0.30)',
+          dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', label: tok('--text'),
+          chip: tok('--surface-overlay', 0.92), chipEdge: 'rgba(148,163,184,0.24)', muted: tok('--text-muted'),
+          hi: 'rgba(251,146,60,0.58)', hiEdge: '#fdba74' }
+      : { oceanIn: '#f1f5f9', oceanOut: '#e2e8f0', land: '#cbd5e1', landEdge: '#94a3b8',
+          border: 'rgba(100,116,139,0.34)', grat: 'rgba(100,116,139,0.10)', rim: 'rgba(100,116,139,0.30)',
+          dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', label: tok('--text'),
+          chip: tok('--surface-overlay', 0.94), chipEdge: 'rgba(100,116,139,0.22)', muted: tok('--text-muted'),
+          hi: 'rgba(194,65,12,0.42)', hiEdge: '#c2410c' };
   }
   var T = palette();
 
