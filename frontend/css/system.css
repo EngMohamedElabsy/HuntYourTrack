@@ -896,15 +896,15 @@ html[data-line-height="airy"] .text-muted {
    The shares in js/shared-shell.js are measured, not declared - see the note there. */
 
 html[data-palette="volt"]:root:root {
-  --surface: #001BFD; --surface-raised: #0F28FC; --surface-sunken: #0019E9;
+  --surface: #12257F; --surface-raised: #1A2E8E; --surface-sunken: #0E1F6E;
   --text: #F6F1E7; --text-muted: #B7BDF7; --text-subtle: #8A95F8;
   --border: rgba(246, 241, 231, 0.14); --border-strong: rgba(246, 241, 231, 0.26);
   --brand: #D4FF3A; --brand-strong: #B2D631; --brand-soft: rgba(212, 255, 58, 0.16);
-  --color-primary: #D4FF3A; --color-background: #001BFD; --color-foreground: #F6F1E7;
-  --color-card: #0F28FC; --color-card-solid: #0F28FC; --color-border: rgba(246, 241, 231, 0.14);
+  --color-primary: #D4FF3A; --color-background: #12257F; --color-foreground: #F6F1E7;
+  --color-card: #1A2E8E; --color-card-solid: #1A2E8E; --color-border: rgba(246, 241, 231, 0.14);
   --color-muted-foreground: #B7BDF7; --color-secondary: #D4FF3A;
-  --glass: rgba(0, 27, 253, 0.82); --glass-strong: rgba(0, 27, 253, 0.96); --glass-tint: color-mix(in srgb, #001BFD 62%, transparent);
-  --surface-overlay: #0F28FC; --scrim: rgba(0, 27, 253, 0.96);
+  --glass: rgba(18, 37, 127, 0.82); --glass-strong: rgba(18, 37, 127, 0.96); --glass-tint: color-mix(in srgb, #12257F 62%, transparent);
+  --surface-overlay: #1A2E8E; --scrim: rgba(18, 37, 127, 0.96);
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
   /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
      active underline and the chart series read a numbered step directly, so a palette that
@@ -1216,7 +1216,7 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    html[data-palette], which only ever matches the document element, so a card previewing a
    palette that is not the active one could not use them. These carry the same three values
    on the card element itself, which keeps every hex in this file and none in the script. */
-[data-pal-card="volt"] { --pal-1: #001BFD; --pal-2: #F6F1E7; --pal-3: #D4FF3A; }
+[data-pal-card="volt"] { --pal-1: #12257F; --pal-2: #F6F1E7; --pal-3: #D4FF3A; }
 [data-pal-card="pearl"] { --pal-1: #3B1FA8; --pal-2: #FFE07A; --pal-3: #CDB8FF; }
 [data-pal-card="bloom"] { --pal-1: #0E3B2C; --pal-2: #F7E9DF; --pal-3: #FF3D8A; }
 [data-pal-card="drift"] { --pal-1: #020930; --pal-2: #F2F2F2; --pal-3: #FF5A1F; }
