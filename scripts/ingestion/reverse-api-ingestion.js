@@ -288,7 +288,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'University of Helsinki',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        isFree: null,
+        // The course site states the material is free to use and distribute under CC BY-NC-SA 3.0
+        // and shows no price: https://fullstackopen.com/en/ (read 2026-12-11).
+        isFree: true,
         enrollmentUrl: 'https://fullstackopen.com/en/',
         description: 'Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.'
     },
@@ -336,7 +338,10 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Microsoft Learn',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: null,
+        // Microsoft's own answer says "Microsoft Learn training is free and available to anyone who
+        // has an interest to learn about Microsoft products":
+        // https://learn.microsoft.com/en-us/training/support/faq (read 2026-12-11).
+        isFree: true,
         enrollmentUrl: 'https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/',
         description: 'Official Microsoft Learn learning path covering core artificial intelligence, machine learning, and generative AI concepts on Azure.'
     },
@@ -909,9 +914,17 @@ async function reclassifyStoredCoursera(existing) {
             next.certificate = certificate;
             changed = true;
         }
+        // The free claim is derived from that same field, the way the page mapper derives it, so a
+        // stored true the source no longer states cannot outlive the run. Twenty-five rows carried
+        // one, and every one of them now returns a verified certificate and no free or audit text.
+        const isFree = certificate ? true : null;
+        if ((row.isFree === undefined ? null : row.isFree) !== isFree) {
+            next.isFree = isFree;
+            changed = true;
+        }
         if (changed) corrected.push(next);
     }
-    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, workload, primaryLanguages and certificates, ${corrected.length} corrected (category, duration, language or certificate label), ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
+    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, workload, primaryLanguages and certificates, ${corrected.length} corrected (category, duration, language, certificate label or free claim), ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
     return { corrected, resolved, unresolved: rows.length - resolved, unknown, requests };
 }
 
