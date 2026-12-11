@@ -394,7 +394,10 @@
                 .filter(Boolean)
                 .map(renderBlock)
                 .join('');
-            const thumb = isJob ? '' : (isCourse ? item.thumbnail : item.imageUrl);
+            /* The same rule as the card: a course's photograph is the banner its own page declares
+               for itself, not a picture of the course, so the course hero paints no photograph. An
+               opportunity keeps the image its source publishes. */
+            const thumb = isJob ? '' : (isCourse ? '' : item.imageUrl);
             /* A link an employer typed is not a link we can trust: type=url accepts javascript:.
                Only http(s) reaches an href. */
             const rawActionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
