@@ -34,7 +34,11 @@
     }
     if (resolved !== 'dark') resolved = 'light';
     root.setAttribute('data-theme', resolved);
-    root.setAttribute('data-palette', prefs.palette || DEFAULTS.palette);
+    // The palette is the same store the panel writes, read at the same moment as the theme, so a
+    // page opens in the chosen palette instead of painting the default and correcting itself.
+    var palette = prefs.palette;
+    if (palette && palette !== 'none') root.setAttribute('data-palette', palette);
+    else root.removeAttribute('data-palette');
     var accent = prefs.accentColor || DEFAULTS.accentColor;
     root.setAttribute('data-accent', accent);
     if (accent === 'custom' && hex(prefs.accentCustom)) {

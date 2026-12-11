@@ -82,6 +82,11 @@
             var num = document.createElement('span');
             num.className = 'hyt-filter-head-count';
             head.appendChild(label);
+            /* The label and the count are two spans written by different code into one box. Laid
+               out in a column they read as two lines, but the text itself still ran together as
+               "FiltersShowing 1-24 of 10,526 records" for anything reading the string: a screen
+               reader, a copy-paste, a test. The space belongs in the markup, not in the layout. */
+            head.appendChild(document.createTextNode(' '));
             head.appendChild(num);
             rest.insertBefore(head, rest.firstChild);
         }
