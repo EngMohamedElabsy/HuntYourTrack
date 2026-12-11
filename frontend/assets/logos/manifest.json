@@ -3306,13 +3306,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "google-digital-garage": {
-   "file": "google-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 994,
-   "height": 1012,
-   "attributionChanges": "drawn by name matching until now; the same file is recorded here instead"
-  },
   "google-logo": {
    "file": "google-logo.svg",
    "source": "repo:pre-existing",
@@ -5919,12 +5912,6 @@
    "width": 96,
    "height": 26
   },
-  "nasdaq-inc": {
-   "file": "nasdaq-inc.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 27
-  },
   "naspers": {
    "file": "naspers.png",
    "source": "repo:pre-existing",
@@ -8490,12 +8477,6 @@
    "width": 96,
    "height": 80
   },
-  "tampere-university-of-technology": {
-   "file": "tampere-university-of-technology.jpg",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
-  },
   "tanjungpura-university": {
    "file": "tanjungpura-university.png",
    "source": "repo:pre-existing",
@@ -10687,14 +10668,6 @@
    "width": 96,
    "height": 21
   },
-  "university-of-kaposv-r": {
-   "file": "university-of-kaposv-r.png",
-   "source": "repo:pre-existing",
-   "width": 16,
-   "height": 16,
-   "rendered": false,
-   "attributionChanges": "mark not rendered: the only file is 16x16, so the card shows the name alone"
-  },
   "university-of-karachi": {
    "file": "university-of-karachi.jpg",
    "source": "repo:pre-existing",
@@ -11580,12 +11553,6 @@
   },
   "university-of-talca": {
    "file": "university-of-talca.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
-  },
-  "university-of-tampere": {
-   "file": "university-of-tampere.jpg",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96

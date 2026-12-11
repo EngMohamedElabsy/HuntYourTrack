@@ -1,0 +1,137 @@
+{
+  "generated": "2026-12-11",
+  "note": "Ten duplicate provider rows removed on 2026-12-11, each because the two rows are one institution and the removed row’s own address now answers with the kept row’s site. Seven came from the 2026-12-11 no-course provider audit; three are the successor-domain proposals that audit left for a decision (AICPA & CIMA, the Moldovan agrarian merger, Google Digital Garage). Every address in this record was fetched on 2026-12-11 and the title it answered with is quoted. No row was removed for a broken link, and no removed row carried a course.",
+  "count": 10,
+  "merges": [
+    {
+      "kept": "tampere-university",
+      "removed": "university-of-tampere",
+      "kept_name": "Tampere University",
+      "removed_name": "University of Tampere",
+      "why": "University of Tampere and Tampere University of Technology merged into Tampere University on 1 January 2019; uta.fi now answers with the merged university and names it in the title",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "https://www.uta.fi/en",
+        "to": "https://www.tuni.fi/en",
+        "title": "Human Potential Unlimited | Tampere University and TAMK"
+      }
+    },
+    {
+      "kept": "tampere-university",
+      "removed": "tampere-university-of-technology",
+      "kept_name": "Tampere University",
+      "removed_name": "Tampere University of Technology",
+      "why": "tut.fi redirects to the merged Tampere University, which is the row this one duplicates",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://www.tut.fi/en/",
+        "to": "https://www.tuni.fi/fi",
+        "title": "Ihminen ratkaisee | Tampereen yliopisto ja TAMK"
+      }
+    },
+    {
+      "kept": "university-of-mons",
+      "removed": "university-of-mons-hainaut",
+      "kept_name": "University of Mons",
+      "removed_name": "University of Mons-Hainaut",
+      "why": "University of Mons-Hainaut is the predecessor name of the University of Mons; its domain now answers on the university’s own host",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "https://www.umons.ac.be",
+        "to": "https://web.umons.ac.be/",
+        "title": "redirect to the university’s host"
+      }
+    },
+    {
+      "kept": "aalto-university",
+      "removed": "helsinki-university-of-technology",
+      "kept_name": "Aalto University",
+      "removed_name": "Helsinki University of Technology",
+      "why": "Helsinki University of Technology became Aalto University in 2010; hut.fi answers with Aalto’s site and names it in the title",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://www.hut.fi",
+        "to": "https://www.aalto.fi/en",
+        "title": "Aalto University"
+      }
+    },
+    {
+      "kept": "nasdaq",
+      "removed": "nasdaq-inc",
+      "kept_name": "Nasdaq",
+      "removed_name": "Nasdaq, Inc.",
+      "why": "Nasdaq, Inc. is the legal name of Nasdaq, and business.nasdaq.com now answers on nasdaq.com; one company, two rows",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://business.nasdaq.com/",
+        "to": "https://www.nasdaq.com/",
+        "title": "Nasdaq – Listings, Market Data & Financial Technology"
+      }
+    },
+    {
+      "kept": "hungarian-university-of-agriculture-and-life-sciences",
+      "removed": "university-of-kaposv-r",
+      "kept_name": "Hungarian University of Agriculture and Life Sciences",
+      "removed_name": "University of Kaposvár",
+      "why": "University of Kaposvár was absorbed into the Hungarian University of Agriculture and Life Sciences (MATE) in 2021; ke.hu now answers with MATE’s site",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://www.ke.hu/",
+        "to": "https://uni-mate.hu/",
+        "title": "Home - Magyar Agrár- és Élettudományi Egyetem - MATE"
+      }
+    },
+    {
+      "kept": "paris-cit-university",
+      "removed": "paris-descartes-university",
+      "kept_name": "Paris Cité University",
+      "removed_name": "Paris Descartes University",
+      "why": "Paris Descartes University merged into Université Paris Cité in 2019; univ-paris5.fr now answers with the merged university",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://www.univ-paris5.fr/",
+        "to": "https://u-paris.fr/",
+        "title": "Université Paris Cité | Bienvenue à Université Paris Cité"
+      }
+    },
+    {
+      "kept": "aicpa-cima",
+      "removed": "chartered-institute-of-management-accountants",
+      "kept_name": "AICPA & CIMA",
+      "removed_name": "Chartered Institute of Management Accountants",
+      "why": "The Chartered Institute of Management Accountants is one half of the AICPA & CIMA association the kept row already describes; cimaglobal.com answers on aicpa-cima.com and the page titles itself AICPA & CIMA",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "http://www.cimaglobal.com/",
+        "to": "https://www.aicpa-cima.com/",
+        "title": "AICPA & CIMA | AICPA & CIMA"
+      }
+    },
+    {
+      "kept": "technical-university-of-moldova",
+      "removed": "state-agrarian-university-of-moldova",
+      "kept_name": "Technical University of Moldova",
+      "removed_name": "State Agrarian University of Moldova",
+      "why": "The State Agrarian University of Moldova ceased to exist on 1 January 2023: it was absorbed by the Technical University of Moldova under Government Decision 485 of 13 July 2022, which UTM’s own mission page states, and uasm.md now answers on utm.md",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "https://utm.md/en/about-us/mission-of-the-university/",
+        "to": "https://utm.md/",
+        "title": "Technical University of Moldova mission page: \"In 2022, following the merger by absorption of the Public Institution State Agrarian University of Moldova\""
+      }
+    },
+    {
+      "kept": "grow-with-google",
+      "removed": "google-digital-garage",
+      "kept_name": "Grow with Google",
+      "removed_name": "Google Digital Garage",
+      "why": "Google Digital Garage was folded into Grow with Google; learndigital.withgoogle.com answers on grow.google, and the kept row is the same programme under its current name",
+      "evidence": {
+        "checked": "2026-12-11",
+        "from": "https://learndigital.withgoogle.com/zukunftswerkstatt",
+        "to": "https://grow.google/",
+        "title": "Grow with Google - Training to Grow Your Business & Career."
+      }
+    }
+  ]
+}
