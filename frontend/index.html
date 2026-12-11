@@ -1801,6 +1801,9 @@
         // instead of adding to it. The catalog pass below checks this number and warns; it does
         // not repaint, because a second writer that agrees today is still a second writer.
         var COURSES_IN_CATALOGUE = 0;
+        // The provider figure's owner, exactly like the two above: counts.json. This pass records
+        // what it said so the catalog pass can check it against the list the page just read.
+        var PROVIDERS_IN_COUNTS = 0;
         function setCatalogueCourses(n) {
             if (!Number.isFinite(n) || n <= 0) return;
             COURSES_IN_CATALOGUE = n;
@@ -1817,6 +1820,22 @@
             document.querySelectorAll('[data-count="' + key + '"]').forEach(function (el) {
                 el.textContent = value.toLocaleString();
             });
+        }
+        // Withdraw a figure: the slot goes back to the placeholder it ships with. A number the
+        // page's own data contradicts is worse than a blank, because a reader takes it as current.
+        function clearCount(key) {
+            document.querySelectorAll('[data-count="' + key + '"]').forEach(function (el) {
+                el.textContent = '\u2014';
+            });
+        }
+        // The one line that repeats the figures in words. It is painted from the same variables as
+        // the slots, so withdrawing a figure withdraws it here too.
+        function paintHunterCounter(providerCount) {
+            var counter = document.getElementById('hunter-tracks-counter');
+            if (!counter || !COURSES_IN_CATALOGUE) return;
+            var parts = [COURSES_IN_CATALOGUE.toLocaleString() + ' courses', TRACK_FAMILIES + ' track families'];
+            if (providerCount) parts.push(providerCount.toLocaleString() + ' providers');
+            counter.textContent = window.innerWidth < 620 ? parts.slice(0, 2).join(' · ') : parts.join(' · ');
         }
         function json(url) {
             // through the shared cache: another script on this page asks for the same
@@ -1843,22 +1862,18 @@
             var guidedProjects = c.guidedProjects || 0;
             setCatalogueCourses(c.courses); setCount('guided', guidedProjects);
             // providers comes from counts.json alone: the export derives that figure from the length
-            // of the provider list it just wrote, so this file is the build's own number and no page
-            // recomputes it from a second source.
-            setCount('providers', c.providers); setTrackFamilies(c.trackFamilies);
+            // of the provider list it just wrote, so this file is the build's own number. The
+            // catalog pass below checks it against that list and withdraws it if the two disagree;
+            // it does not repaint, because a second writer that agrees today is still a second
+            // writer.
+            setCount('providers', c.providers); PROVIDERS_IN_COUNTS = Number(c.providers) || 0;
+            setTrackFamilies(c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
             setCount('arabic', c.localisations);
             if (c.jobsPageChecked) setCount('jobs-pagechecked', c.jobsPageChecked);
             if (c.jobsAtsFeed) setCount('jobs-ats', c.jobsAtsFeed);
-            var counter = document.getElementById('hunter-tracks-counter');
-            if (counter && c.courses) {
-                // "courses" means the catalog; the Arabic editions are counted as records, not courses.
-                var totalCourses = c.courses || 0;
-                counter.textContent = window.innerWidth < 620
-                    ? totalCourses.toLocaleString() + ' courses · ' + TRACK_FAMILIES + ' track families'
-                    : totalCourses.toLocaleString() + ' courses · ' + TRACK_FAMILIES + ' track families · ' + c.providers.toLocaleString() + ' providers';
-            }
+            paintHunterCounter(PROVIDERS_IN_COUNTS);
         });
         // The big files are for the sections below the fold: they start after first paint so
         // the globe, the numbers and the strip are never queued behind nine megabytes.
@@ -1892,7 +1907,8 @@
             var base = Array.isArray(res[0]) ? res[0] : [];
 
             var arabic = Array.isArray(res[1]) ? res[1] : [];
-            var providers = Array.isArray(res[2]) ? res[2] : [];
+            var providersLoaded = Array.isArray(res[2]);
+            var providers = providersLoaded ? res[2] : [];
             var opps = Array.isArray(res[3]) ? res[3] : [];
             var courses = base.length; // course records; Arabic localizations are not extra courses
             var tracks = {};
@@ -1909,6 +1925,20 @@
             }
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
+            // The provider figure's check, the same shape as the catalog's: counts.json owns the
+            // number, and the list this pass just read is the list the export counted. When the two
+            // disagree one of them is wrong, so the figure is withdrawn instead of left standing
+            // over data that contradicts it. A list that never loaded is not a disagreement: there
+            // is nothing to compare it with, and the build check is what catches a bad file.
+            if (providersLoaded && !PROVIDERS_IN_COUNTS && providers.length) {
+                setCount('providers', providers.length);
+                paintHunterCounter(providers.length);
+                console.warn('[HYT] counts.json did not load; the provider list has ' + providers.length + ' providers');
+            } else if (providersLoaded && PROVIDERS_IN_COUNTS && providers.length !== PROVIDERS_IN_COUNTS) {
+                clearCount('providers');
+                paintHunterCounter(null);
+                console.warn('[HYT] counts.json says ' + PROVIDERS_IN_COUNTS + ' providers, the provider list holds ' + providers.length + '; the figure is withdrawn until the two agree');
+            }
             // localizations are not extra courses: the Arabic editions are their own catalog
             // the strip's track figure belongs to counts.json; this pass only checks it, so a
             // difference shows up in the console instead of repainting the number under a reader
