@@ -182,6 +182,7 @@ body, body.hyt-ws-body { padding-bottom: calc(var(--hyt-dock-space, 60px) + env(
 .brand-mark .brand-h-svg { width: 29px; height: 29px; }
 }
 .btn:focus-visible, .form-control:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 40%, transparent); }
+html[data-transparency="solid"] .hyt-panel-card, html[data-transparency="solid"] .hyt-unified-card, html[data-transparency="solid"] .cc-card, html[data-transparency="solid"] .hyt-notif-dropdown, html[data-transparency="solid"] .hyt-account-menu, html[data-transparency="solid"] .hyt-ws-topbar, html[data-transparency="solid"] .hyt-side-dock { backdrop-filter: none !important; background-color: var(--color-card-solid) !important; }
 :root { --glass-tint: color-mix(in srgb, var(--neutral-0) 62%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-0) 78%, transparent); --material-layer: var(--glass-tint); --glass-blur: 22px; --glass-saturate: 180%; --glass-border: var(--color-border); --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 75.0%, transparent); --glass-shadow: 0 24px 48px -24px color-mix(in srgb, var(--neutral-900) 30.0%, transparent),
                          0 2px 6px -2px color-mix(in srgb, var(--neutral-900) 10.0%, transparent); --glass-radius: 18px; }
 [data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--neutral-900) 58%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-900) 78%, transparent); --material-layer: var(--glass-tint); --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 14.0%, transparent); --glass-shadow: 0 28px 56px -24px rgba(0, 0, 0, 0.60),
@@ -227,6 +228,10 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 @keyframes hyt-theme-sweep {
   0% { --hyt-sweep-r: 0px; }
   100% { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
+}
+.hyt-demo-mark { display: inline-flex; align-items: center; padding: 0.06rem 0.4rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--brand-500) 15.0%, transparent); color: var(--brand-700); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.55; white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 480px){
+.hyt-account-chip:has(.hyt-demo-mark) .user-name-text { display: none; }
 }
 /* /css/landing.css */
 .landing-nav { background: var(--glass-strong); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); position: sticky; top: 0px; z-index: 1000; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -285,6 +290,11 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 .nav-icon-only-btn:active { transform: scale(0.92); }
 .nav-icon-only-btn svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .nav-icon-only-btn:hover svg { transform: rotate(20deg) scale(1.12); }
+.nav-user-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0.25rem 0.35rem; height: 38px; border-radius: var(--radius-pill); font-size: 0.84rem; font-weight: 600; cursor: pointer; white-space: nowrap; background: var(--color-muted); border: 1px solid var(--color-border); color: var(--color-foreground); transition: 0.2s; }
+.user-avatar-circle { width: 28px; height: 28px; border-radius: var(--radius-circle); background: var(--color-primary); color: var(--neutral-0); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.user-avatar-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-circle); filter: none !important; }
+.nav-user-pill:hover { border-color: var(--color-primary); }
+.nav-user-pill .user-name-text { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes panelSlideUp {
   0% { opacity: 0; transform: translateY(14px); }
   100% { opacity: 1; transform: translateY(0px); }
@@ -377,6 +387,9 @@ html, body { overflow-x: hidden; }
 @media (max-width: 900px){
 .hyt-topbar-search-wrap { min-width: 150px; max-width: 210px; }
 }
+.hyt-notif-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0px 4px; border-radius: var(--radius-pill); background: var(--danger-500); color: var(--neutral-0); font-size: 0.66rem; font-weight: 800; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
+.hyt-notif-dropdown { position: absolute; top: calc(100% + 8px); right: 0px; width: 310px; max-height: 380px; overflow-y: auto; background: var(--color-card); color: var(--color-foreground); border: 1px solid var(--color-border); border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); backdrop-filter: blur(18px); padding: 0.45rem; z-index: 1250; }
+.hyt-notif-dropdown[hidden] { display: none; }
 .landing-nav .nav-cta-group .btn { white-space: nowrap; }
 .landing-nav .nav-menu { flex-wrap: nowrap; }
 .landing-nav .nav-link { white-space: nowrap; }
@@ -436,6 +449,20 @@ body { overflow-x: clip; }
 .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 160px; margin-left: 0.4rem; opacity: 1; }
 .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap; }
 }
+.hyt-account-mount { position: relative; display: inline-flex; align-items: center; }
+.hyt-account-chip { cursor: pointer; font-family: inherit; }
+.hyt-account-menu { position: absolute; top: calc(100% + 8px); right: 0px; z-index: 1200; min-width: 208px; padding: 0.3rem; border-radius: var(--radius-xl); border: 1px solid var(--color-border); background: var(--color-card-solid, var(--neutral-0)); box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 0.1rem; }
+.hyt-account-menu[hidden] { display: none; }
+.hyt-account-menu-row { display: flex; align-items: center; border-radius: var(--radius-lg); }
+.hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0px; }
+.hyt-account-menu-item { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0px 0.7rem; border: 0px; border-radius: var(--radius-lg); background: transparent; color: var(--color-foreground); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.hyt-account-menu-item:hover { background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); }
+.hyt-account-menu-item:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
+.hyt-account-menu-out { color: var(--danger-700); }
+.hyt-account-menu-out:hover { background: color-mix(in srgb, var(--danger-700) 10.0%, transparent); }
+.hyt-account-menu-ico { width: 16px; height: 16px; flex: 0 0 auto; opacity: 0.72; }
+.hyt-account-menu-out .hyt-account-menu-ico { opacity: 0.85; }
+.hyt-account-mount .nav-auth-btn { padding: 0.45rem 0.95rem; font-size: 0.85rem; }
 @media (max-width: 500px){
 #hyt-job-q, #hyt-prov-q, #hyt-topbar-search-input, #hyt-ws-search-input { min-height: 44px; }
 }
@@ -448,8 +475,21 @@ body { overflow-x: clip; }
 .landing-nav .nav-cta-group { display: flex; align-items: center; gap: 0.35rem; }
 .landing-nav #nav-search-bar, .landing-nav #hyt-fav-nav-btn { display: none !important; }
 }
+.landing-nav .hyt-notif-wrap { display: none; }
+.landing-nav .hyt-notif-wrap.has-unread, .landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
+.hyt-menu-pin { flex: 0 0 auto; margin-inline-start: auto; width: 28px; height: 28px; padding: 0px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-muted-foreground, var(--neutral-500)); background: transparent; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s; }
+.hyt-menu-pin:hover { color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 8.0%, transparent); }
+.hyt-menu-pin[aria-pressed="true"] { color: var(--color-primary, var(--brand-600)); border-color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 10.0%, transparent); }
+.hyt-menu-pin[aria-pressed="true"] svg path { fill: currentcolor; }
+.hyt-menu-pin:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
+.hyt-account-menu-row .hyt-account-menu-item span { min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-bar-pin-slot { display: inline-flex; align-items: center; }
+.hyt-bar-pin-slot:empty { display: none; }
 @media (max-width: 768px){
 .landing-nav .nav-container, .landing-nav .nav-cta-group { min-width: 0px; }
+.landing-nav .hyt-account-chip { min-width: 0px; max-width: min(9.5rem, -244px + 100vw); }
+.landing-nav .hyt-account-chip .user-avatar-circle, .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
+.landing-nav .hyt-account-chip .user-name-text { min-width: 0px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0px; }
 .landing-nav .brand-wrapper .brand-title { position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%); display: inline-flex; max-width: 0px; opacity: 0; margin-inline-start: 0px; overflow: hidden; white-space: nowrap; pointer-events: none; transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s; }
 .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title, .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
@@ -458,7 +498,11 @@ body { overflow-x: clip; }
 .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
 }
 @media (max-width: 360px){
+.landing-nav .hyt-account-chip { max-width: min(9.5rem, -210px + 100vw); }
 .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
+}
+@media (max-width: 430px){
+.landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, -199px + 100vw); }
 }
 @media (max-width: 768px){
 .landing-nav #mobile-toggle, .landing-nav .mobile-menu-btn { display: none !important; }
@@ -634,7 +678,11 @@ body { overflow-x: clip; }
         })();
         // api-config.js first: it defines window.HYT_NAV, which the search handler above
         // navigates through so a server base set with ?api= survives the jump to results.
-        ['js/api-config.js', 'js/local-api.js', 'js/i18n.js', 'js/theme-reveal.js', 'js/header-auth.js', 'js/topbar-account.js',
+        // topbar-account.js before header-auth.js, and the order is load-bearing: header-auth
+        // draws the account area and calls window.HYT_TOPBAR_ACCOUNT to do it, so it has to run
+        // after that module is defined. Reversed, it found nothing to call, kept the page's
+        // static Sign In link, and a signed-in reader was offered Sign In.
+        ['js/api-config.js', 'js/local-api.js', 'js/i18n.js', 'js/theme-reveal.js', 'js/topbar-account.js', 'js/header-auth.js',
           'js/mobile-nav.js', 'js/auth-overlay.js'].forEach(function (src) {
           var el = document.createElement('script');
           el.src = base + src;
