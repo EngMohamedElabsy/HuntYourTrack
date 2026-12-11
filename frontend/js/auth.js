@@ -158,7 +158,10 @@ const AUTH_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_REDIRECTS = {
     student: 'student.html',
     employer: 'employer.html',
-    admin: 'admin.html'
+    admin: 'admin.html',
+    /* A provider lands on its own page, addressed by the slug its session carries - see
+       providerHome() below, which builds the address from the session and never from the URL. */
+    provider: 'provider.html'
 };
 /* The codes that explain why the card opened rather than report something that went wrong.
  * Nothing the person did failed: the sentence is the reassurance that they are in the right
@@ -221,7 +224,12 @@ const PUBLIC_PAGES = [
 const ROLE_ALLOWED_PAGES = {
     student: new Set(PUBLIC_PAGES.concat(['student.html', 'onboarding.html'])),
     employer: new Set(PUBLIC_PAGES.concat(['employer.html'])),
-    admin: new Set(PUBLIC_PAGES.concat(['admin.html', 'student.html', 'employer.html', 'onboarding.html']))
+    admin: new Set(PUBLIC_PAGES.concat(['admin.html', 'student.html', 'employer.html', 'onboarding.html'])),
+    /* A provider reads the catalog and its own page. It has no workspace, so it is not offered
+       another role's page and not even the student dashboard. provider.html is already in
+       PUBLIC_PAGES, because anyone may read a provider's page; the difference for a provider is
+       which provider's page it is sent to, and that is providerHome(). */
+    provider: new Set(PUBLIC_PAGES)
 };
 let authRequestInFlight = false;
 
@@ -266,6 +274,41 @@ function validateCredentials(email, password) {
     return '';
 }
 
+/* Who is signed in, as the app already stores it. Read for one decision only - which provider's
+   page to land on - and never trusted for authorization: guard.js verifies the session against
+   /auth/me on the pages that need it, and provider.html re-checks the session before it says
+   "your page". */
+function storedSessionUser() {
+    try {
+        const keys = ['hyt_session_user', 'hyt_user', 'hyt_mock_user'];
+        for (const key of keys) {
+            const raw = window.sessionStorage.getItem(key) || window.localStorage.getItem(key);
+            if (!raw) continue;
+            const user = JSON.parse(raw);
+            if (user && typeof user === 'object') return user;
+        }
+    } catch (err) { /* storage blocked: no session to read, and the fallback below is honest */ }
+    return null;
+}
+
+/* A provider's home is its own page, and the address is built from the session: one provider's
+   link can never land another provider on someone else's page, because the slug is not taken from
+   the address the person arrived on. */
+function providerHome(user) {
+    const account = user || storedSessionUser();
+    const slug = account && (account.providerSlug || account.provider_slug)
+        ? String(account.providerSlug || account.provider_slug)
+        : '';
+    return slug ? 'provider.html?id=' + encodeURIComponent(slug) : 'provider.html';
+}
+
+/* A provider that came back from a provider page is sent to its own, even if the page it left was
+   somebody else's. Every other destination it is allowed to return to is left alone. */
+function providerTarget(target, user) {
+    if (!/^provider\.html(?:[?#]|$)/i.test(String(target || ''))) return target;
+    return providerHome(user);
+}
+
 function getSafeRedirectTarget(fallback, role) {
     const defaultTarget = fallback || (role && ROLE_REDIRECTS[role]) || ROLE_REDIRECTS.student;
     const target = new URLSearchParams(window.location.search).get('redirect');
@@ -307,6 +350,9 @@ function getSafeRedirectTarget(fallback, role) {
 }
 
 function redirectAfterAuth(role) {
+    const fallback = role === 'provider'
+        ? providerHome(storedSessionUser())
+        : (ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student);
     if (window.HYT_AUTH_EMBED) {
         /* The card is a frame on the page the person was reading, so the answer carries the page
            they came from as well as their role: the frame cannot navigate the page around it, and
@@ -316,12 +362,14 @@ function redirectAfterAuth(role) {
         window.parent.postMessage({
             type: 'hyt-auth-done',
             role: String(role || 'student'),
-            target: getSafeRedirectTarget(null, role)
+            target: role === 'provider'
+                ? providerTarget(fallback, storedSessionUser())
+                : getSafeRedirectTarget(fallback, role)
         }, window.location.origin);
         return;
     }
-    const fallback = ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student;
-    window.HYT_NAV.go(getSafeRedirectTarget(fallback, role));
+    const target = getSafeRedirectTarget(fallback, role);
+    window.HYT_NAV.go(role === 'provider' ? providerTarget(target, storedSessionUser()) : target);
 }
 
 /* Forgot password, inside the card. The panel asks the server for a link; the server answers
@@ -470,6 +518,13 @@ async function handleSignupSubmit(e) {
         return;
     }
 
+    if (role === 'provider') {
+        /* A public "sign up as Coursera" is a claim anyone can make about a company that is not
+           them. The select does not offer this; a crafted request that asks for it is refused with
+           the same shape as the admin refusal below. */
+        setAuthStatus('Provider accounts are provisioned by the platform and cannot be self-registered.', 'error');
+        return;
+    }
     if (role !== 'student' && role !== 'employer') {
         const roleError = 'Admin accounts are provisioned by the platform and cannot be self-registered.';
         setAuthStatus(roleError, 'error');

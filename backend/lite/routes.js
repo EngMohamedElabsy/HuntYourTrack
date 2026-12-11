@@ -247,6 +247,10 @@ const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADM
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
+  /* A provider seat, provisioned here and never self-registrable: a public "sign up as Coursera"
+     is a claim anyone can make about a company that is not them. provider_slug is the link to the
+     registry row whose courses this account sees. */
+  { email: 'provider@huntyourtrack.local', full_name: 'Coursera', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Platform partnerships', country: 'United States', bio: 'Demo provider seat. The courses this account sees are the ones the catalog attributes to Coursera.'},
   { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
@@ -276,6 +280,7 @@ function ensureDemoAccounts() {
       full_name: account.full_name,
       password_hash: bcrypt.hashSync(password, 10),
       role: account.role,
+      provider_slug: account.provider_slug || null,
       faculty: account.faculty,
       department: account.department,
       country: account.country,

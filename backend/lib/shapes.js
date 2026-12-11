@@ -161,6 +161,10 @@ function userOut(row, scopes = []) {
     email: row.email,
     name: row.full_name,
     role: row.role,
+    /* The provider a provider seat belongs to. Null on every other account, and null on a schema
+       that has not run 030_provider_accounts.sql - the column is new, and a missing column must
+       read as "no provider", never as an empty string a page would print. */
+    providerSlug: row.provider_slug || null,
     faculty: row.faculty,
     department: row.department,
     avatarUrl: row.avatar_url,

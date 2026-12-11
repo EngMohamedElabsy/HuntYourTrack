@@ -135,6 +135,37 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         acts.insertBefore(fb, acts.firstChild);
       })();
 
+      /* Who is reading, and is this their page. A provider account carries the slug it speaks
+         for; the session is checked against /auth/me rather than trusted from storage, and the two
+         controls that only make sense on somebody else's page are removed when it is your own:
+         you cannot follow or save yourself. A provider reading another provider's page is told
+         whose page it is, with the way back to its own. */
+      (function whoIsReading() {
+        if (!window.HYT_API || typeof window.HYT_API.me !== 'function') return;
+        var token = '';
+        try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { token = ''; }
+        if (!token) return;
+        window.HYT_API.me().then(function (user) {
+          if (!user || String(user.role || '').toLowerCase() !== 'provider') return;
+          var slug = String(user.providerSlug || user.provider_slug || '');
+          if (!slug) return;
+          var own = slug === String(p.slug);
+          var band = document.getElementById('hyt-provider-owner');
+          if (!band) return;
+          band.hidden = false;
+          band.className = 'hyt-prov-owner' + (own ? ' is-own' : '');
+          band.innerHTML = own
+            ? '<strong>Signed in as ' + esc(user.name || p.name) + '</strong> \u00b7 you are viewing your own page. The courses below are the ones the catalog attributes to you.'
+            : 'Signed in as ' + esc(user.name || 'a provider') + '. This is not your page \u2014 yours is <a href="provider.html?id='
+              + encodeURIComponent(slug) + '">here</a>.';
+          if (!own) return;
+          var acts = document.getElementById('hyt-provider-actions');
+          if (!acts) return;
+          var mine = acts.querySelectorAll('.hyt-follow-btn, .hyt-provider-save');
+          for (var i = 0; i < mine.length; i++) mine[i].parentNode.removeChild(mine[i]);
+        }).catch(function () { /* no session to read: the page stays the public one */ });
+      })();
+
       /* Follow and Save are two different promises. Follow says "show me their new courses" and
          writes to the follow list; Save says "keep this provider on my list" and writes to the
          account's saved items, which is what the dashboard counts. Merging them would break one
@@ -322,7 +353,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         function showCoursePage(n) {
           var page = Math.min(Math.max(1, n || 1), pageCount);
           var start = (page - 1) * COURSE_PAGE_SIZE;
-          grid.innerHTML = note + courses.slice(start, start + COURSE_PAGE_SIZE).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
+          var noteEl = document.getElementById('hyt-provider-courses-note');
+          if (noteEl) noteEl.innerHTML = note;
+          grid.innerHTML = courses.slice(start, start + COURSE_PAGE_SIZE).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
           window.HYT_CARDS.startLiveTimers();
           if (pagEl) window.HYT_CARDS.renderNumberedPagination(pagEl, courses.length, page, COURSE_PAGE_SIZE, 'hytProviderCoursesPage');
         }

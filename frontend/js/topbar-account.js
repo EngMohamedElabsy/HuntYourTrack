@@ -15,8 +15,8 @@
     'use strict';
 
     var SESSION_KEYS = ['hyt_session_user', 'hyt_mock_user', 'hyt_user'];
-    var PORTALS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html' };
-    var BADGES = { student: 'Student', employer: 'Partner', admin: 'Admin' };
+    var PORTALS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html', provider: 'provider.html' };
+    var BADGES = { student: 'Student', employer: 'Partner', admin: 'Admin', provider: 'Provider' };
 
     var ICONS = {
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
@@ -81,6 +81,13 @@
         return c && c.useServer && c.baseUrl ? '?api=' + encodeURIComponent(c.baseUrl) : '';
     }
 
+    /* A provider's portal is its own page, so the address needs the slug the session carries. The
+       slug comes from the session, never from the page's address. */
+    function providerHome(user) {
+        var slug = user && (user.providerSlug || user.provider_slug) ? String(user.providerSlug || user.provider_slug) : '';
+        return base() + 'provider.html' + (slug ? '?id=' + encodeURIComponent(slug) : '');
+    }
+
     function roleOf(user) {
         var role = String((user && user.role) || 'student').toLowerCase();
         return PORTALS[role] ? role : 'student';
@@ -121,6 +128,17 @@
     }
 
     function menuHtml(role, portal) {
+        /* A provider has a page, not a workspace: there is no #overview and no #settings on
+           provider.html, so those two rows would be links to a place that does not exist. It gets
+           the rows that are true - its own page, the catalog, and signing out. */
+        if (role === 'provider') {
+            return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
+                + buttonRow('bell', 'Notifications', false)
+                + linkRow('dashboard', 'My provider page', portal, false)
+                + linkRow('saved', 'Browse the catalog', base() + 'courses.html', false)
+                + buttonRow('logout', 'Log out', true)
+                + '</div>';
+        }
         var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
         return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
             + buttonRow('bell', 'Notifications', false)
@@ -155,7 +173,10 @@
             if (saved) avatar = '<img src="' + esc(saved) + '" alt="' + esc(short) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
         } catch (e) {}
         return '<button type="button" class="nav-user-pill hyt-account-chip" id="hyt-account-chip" '
-            + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
+            /* The name is in the label, not only in the text beside the avatar: below 700px the
+               name is hidden to keep the bar short, and a provider (or anyone) then has a chip
+               that says nothing about who is signed in. A screen reader reads this either way. */
+            + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ' + esc(full) + '" title="' + esc(full) + '">'
             + '<span class="user-avatar-circle">' + avatar + '</span>'
             + '<span class="user-name-text">' + esc(short) + '</span>'
             + demoMark(user)
@@ -344,7 +365,7 @@
             return null;
         }
         var role = roleOf(user);
-        var portal = base() + PORTALS[role];
+        var portal = role === 'provider' ? providerHome(user) : base() + PORTALS[role];
         host.innerHTML = chipHtml(user, role) + menuHtml(role, portal);
         bind(host, portal);
         return host;

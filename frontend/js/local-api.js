@@ -233,6 +233,7 @@
       email: user.email,
       name: user.name,
       role: user.role,
+      providerSlug: user.providerSlug || null,
       faculty: user.faculty || null,
       department: user.department || null,
       country: user.country || null,
@@ -466,6 +467,11 @@
       faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
     { email: 'employer@huntyourtrack.local', name: 'Nadia Fahmy', role: 'employer',
       faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+    /* A provider seat, provisioned here and never self-registrable: a public "sign up as Coursera"
+       is a claim anyone can make about a company that is not them. providerSlug is the link to the
+       registry row whose courses this account sees. */
+    { email: 'provider@huntyourtrack.local', name: 'Coursera', role: 'provider', providerSlug: 'coursera',
+      faculty: 'computers-ai', department: 'Platform partnerships', country: 'United States' },
     { email: 'admin@demo.huntyourtrack.local', name: 'Demo Admin', role: 'admin', asksFirst: true,
       scopes: ['approve_posts', 'moderate_reports', 'answer_support', 'manage_users',
                'manage_catalogue', 'view_numbers', 'manage_settings'] }
@@ -488,6 +494,7 @@
         email: spec.email,
         name: spec.name,
         role: spec.role,
+        providerSlug: spec.providerSlug || null,
         demo: true,
         faculty: spec.faculty || null,
         department: spec.department || null,

@@ -28,6 +28,14 @@ page; typing the address into the form before that answers 401 and says which bu
 holding the console's seven permissions, so the approval queue can answer at all, and it is labelled as a demo
 account - not an account anyone registered, and not an administrator that appears because a form field matched.
 
+A provider seat works here too: `provider@huntyourtrack.local` with `HuntYourTrack2026!` signs in as Coursera
+and lands on Coursera's own provider page, showing the courses the catalog attributes to it and nothing else's.
+It is provisioned, never self-registrable - the sign-up form offers student and employer only, and a request
+that asks for the provider role is refused - because a public "sign up as Coursera" is a claim anyone can make
+about a company that is not them. On the MySQL stack the role needs `database/sql/core/030_provider_accounts.sql`,
+which is written and has not been run here; until it is, a provider sign-in on that server is refused with a
+sentence naming the migration instead of being read as a student.
+
 Two limits are worth knowing before relying on it. A posting published in one browser is visible in that
 browser: it lives in `localStorage` under `hyt_demo_v1`, it does not travel to another device, and clearing
 site data removes it along with the account that published it. Anything that has to be seen by other people

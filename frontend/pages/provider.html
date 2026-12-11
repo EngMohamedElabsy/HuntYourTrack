@@ -92,6 +92,11 @@
             <a href="providers.html">← All providers</a>
         </nav>
 
+        <!-- Who is reading. A provider signed in as this provider is named here, and the page
+             stops offering to follow itself. provider.js fills it only after it has checked the
+             session against /auth/me, so it can never be filled from a role in local storage. -->
+        <div class="hyt-prov-owner" id="hyt-provider-owner" hidden></div>
+
         <header class="hyt-prov-hero" id="hyt-provider-hero">
             <div class="hyt-prov-hero-head">
                 <div class="hyt-prov-hero-mark" id="hyt-provider-mark"></div>
@@ -109,6 +114,11 @@
                 <h2 id="hyt-provider-courses-title">Courses in the catalog</h2>
                 <span id="hyt-provider-courses-count" class="hyt-prov-count"></span>
             </div>
+            <!-- The platform-delivery note lives here, not inside the grid. Below 560px the grid
+                 becomes a horizontal rail, and its first child then takes a whole card slot: the
+                 note drew as a 300x526 white box where the first course should be, on every
+                 platform-partner provider. -->
+            <div id="hyt-provider-courses-note" class="hyt-prov-courses-note"></div>
             <div id="hyt-provider-courses" class="hyt-unified-grid"></div>
             <div id="hyt-provider-courses-pag" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>

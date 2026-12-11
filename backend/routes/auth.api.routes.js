@@ -163,6 +163,17 @@ router.post('/login', asyncHandler(async (req, res) => {
   const ok = await bcrypt.compare(password, row.password_hash);
   if (!ok) throw new ApiError(401, 'Invalid email or password.');
 
+  /* A provider account exists only where 030_provider_accounts.sql has been applied, and the SQL
+     router has no provider landing to give it yet. Refused with a sentence that names the
+     migration rather than a generic refusal, and refused before a session is issued: the one
+     outcome that must never happen is a provider row read as a student, because the legacy users
+     view maps every unknown role to role_id 1. */
+  if (String(row.role || '') === 'provider') {
+    throw new ApiError(403, 'Provider accounts are not enabled on this server yet: it has not run '
+      + '030_provider_accounts.sql, so the role cannot be stored or landed. Sign in on the demo site, '
+      + 'or ask an administrator to apply that migration first.');
+  }
+
   /* Checked after the password so the answer cannot be used to find which addresses exist.
      A row from a database that has not run 025_account_status.sql has no status column and is
      treated as active, so the check cannot break a schema that predates it. */

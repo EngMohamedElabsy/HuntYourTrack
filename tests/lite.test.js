@@ -540,9 +540,12 @@ test('lite creates no administrator unless the run asks for one', () => {
   const { run, state } = startLiteForSeed({});
   assert.equal(run.status, 0, run.stderr);
   assert.ok(state, 'the state file holds the accounts it created');
+  /* Three seats and no administrator: the student, the employer, and the provider seat, which is
+     provisioned here because a provider can never register itself. The admin rule below is the one
+     this test is about and it is unchanged. */
   assert.deepEqual(
     state.users.map((u) => u.email).sort(),
-    ['employer@huntyourtrack.local', 'student@huntyourtrack.local']
+    ['employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local']
   );
   assert.equal(state.users.filter((u) => u.role === 'admin').length, 0, 'no admin row exists at all');
 });

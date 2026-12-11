@@ -166,6 +166,12 @@
     if (item.href) return inPages() ? (item.href.indexOf('pages/') === 0 ? item.href.slice(6) : '../' + item.href) : item.href;
     var page = m ? m.pageOf(r) : '';
     if (!page) return '#';
+    /* A provider page is addressed by slug, and the dock holds one provider's page, not a
+       constant: the slug comes from the session the model already reads for the role. */
+    var query = (r === 'provider' && typeof m.providerSlug === 'function')
+        ? (m.providerSlug() ? '?id=' + encodeURIComponent(m.providerSlug()) : '')
+        : '';
+    if (query) return inPages() ? page.slice(6) + query : page + query;
     var file = page.slice(6);
     if (here() === file) return '#' + item.id;
     return inPages() ? file + '#' + item.id : page + '#' + item.id;

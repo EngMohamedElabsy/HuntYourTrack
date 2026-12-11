@@ -794,7 +794,25 @@ const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
   { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  /* A provider seat, provisioned and never self-registrable. provider_slug is the link to the
+     registry row whose courses this account sees; it needs 030_provider_accounts.sql, which is
+     where the column and the role come from. On a database that has not run it, the INSERT below
+     fails on the unknown column rather than creating an account with no page. */
+  { email: 'provider@huntyourtrack.local', full_name: 'Coursera', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Platform partnerships', country: 'United States' },
 ];
+
+/* Whether this database can store a provider seat at all. Asked once per seed run, by column name,
+   because the answer is what the skip sentence above tells the operator to fix. */
+async function hasProviderSlugColumn() {
+  try {
+    const rows = await queryAll(
+      "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'provider_slug'"
+    );
+    return rows.length > 0;
+  } catch (err) {
+    return false;
+  }
+}
 
 async function seedDemoAccounts() {
   const out = [];
@@ -809,6 +827,12 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'skipped (set SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to seed an admin)' });
       continue;
     }
+    /* The provider seed depends on a column 030 adds. A database that has not run it is told so
+       once, by name, instead of failing on the INSERT with a column error nobody can act on. */
+    if (account.role === 'provider' && !(await hasProviderSlugColumn())) {
+      out.push({ email: account.email, role: account.role, status: 'skipped (run database/sql/core/030_provider_accounts.sql first)' });
+      continue;
+    }
     const existing = await one('SELECT id, role FROM app_users WHERE email = ?', [account.email]);
     if (existing) {
       if (existing.role !== account.role) {
@@ -819,9 +843,9 @@ async function seedDemoAccounts() {
     }
     const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, provider_slug, faculty, department, country, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.provider_slug || null, account.faculty, account.department, account.country]
     );
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {

@@ -33,7 +33,8 @@
     var ROLE_PAGE = {
         student: 'pages/student.html',
         employer: 'pages/employer.html',
-        admin: 'pages/admin.html'
+        admin: 'pages/admin.html',
+        provider: 'pages/provider.html'
     };
 
     var ROLES = {
@@ -56,6 +57,12 @@
         { id: 'approvals', label: 'Approvals', group: 'Candidates', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>' },
         { id: 'messages', label: 'Messages', group: 'Account', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
         { id: 'settings', label: 'Organization Settings', group: 'Account', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
+        ],
+        /* A provider reads the catalog; its own page is the one destination it owns, and the
+           renderer adds the slug from the session (see providerSlug() below) because the address
+           of a provider page is not a constant. */
+        provider:      [
+        { id: 'my-page', label: 'My page', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>' }
         ],
         admin:         [
         { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
@@ -95,10 +102,10 @@
     function role() {
         var u = storedUser();
         var r = u && u.role ? String(u.role).toLowerCase() : '';
-        if (r === 'admin' || r === 'employer' || r === 'student') return r;
+        if (r === 'admin' || r === 'employer' || r === 'student' || r === 'provider') return r;
         /* a mock/demo session stores the role under user_type on some older records */
         var alt = u && (u.user_type || u.userType) ? String(u.user_type || u.userType).toLowerCase() : '';
-        return (alt === 'admin' || alt === 'employer' || alt === 'student') ? alt : '';
+        return (alt === 'admin' || alt === 'employer' || alt === 'student' || alt === 'provider') ? alt : '';
     }
 
     function hasToken() {
@@ -148,6 +155,11 @@
         rolePage: ROLE_PAGE,
         items: function (r) { return ROLES[r] || []; },
         role: role,
+        /* The provider a provider seat speaks for, from the same stored session role() reads. */
+        providerSlug: function () {
+            var u = storedUser();
+            return (u && (u.providerSlug || u.provider_slug)) ? String(u.providerSlug || u.provider_slug) : '';
+        },
         hasToken: hasToken,
         pageOf: pageOf,
         /* signed in with a recognised role: the only state in which the dock merges */

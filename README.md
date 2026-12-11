@@ -262,6 +262,7 @@ endpoint and dataset file.
 | --- | --- | --- |
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | a demo student, created on first run |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | a demo employer, created on first run |
+| `provider@huntyourtrack.local` | `HuntYourTrack2026!` | a demo provider seat for Coursera, created on first run |
 | `admin@huntyourtrack.local` | none by default | not created unless you ask for it |
 
 Both published accounts exist in every mode. On a server the seed creates them; on the GitHub Pages site,
