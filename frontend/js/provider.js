@@ -196,7 +196,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                 var row = (rows || []).filter(isThisProvider)[0];
                 return row ? window.HYT_SERVER.saves.remove(row.id) : null;
               })
-            : window.HYT_SERVER.saves.add('provider', p.slug, { providerSlug: p.slug, label: p.name });
+            : window.HYT_SERVER.saves.add('provider', null, { providerSlug: p.slug, label: p.name });
           paint(!wasSaved);
           Promise.resolve(call).then(function () {
             var line = document.getElementById('hyt-provider-save-note');

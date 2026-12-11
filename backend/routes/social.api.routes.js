@@ -9,23 +9,21 @@ const { requireAuth } = require('../middleware/auth');
 const { slugify } = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const mongo = require('../db/mongo');
+const { providerIdFrom: providerIdIn } = require('../lib/provider-lookup');
 
 const router = express.Router();
 
-async function providerIdFrom(body) {
-  if (body.providerId) {
-    const row = await one('SELECT id FROM providers WHERE id = ?', [Number(body.providerId)]);
-    if (row) return row.id;
-  }
-  if (body.providerSlug) {
-    const row = await one('SELECT id FROM providers WHERE slug = ?', [String(body.providerSlug)]);
-    if (row) return row.id;
-  }
-  if (body.providerName) {
-    const row = await one('SELECT id FROM providers WHERE slug = ?', [slugify(body.providerName)]);
-    if (row) return row.id;
-  }
-  return null;
+/* The decision lives in lib/provider-lookup.js, which is pure and unit-tested; this is only the
+   query it is handed. `id` is in the list because every other item type is addressed by it, so
+   {itemType: 'provider', id: 'coursera'} must mean providerSlug 'coursera' rather than a 404. */
+function findProvider(key) {
+  return key.column === 'id'
+    ? one('SELECT id FROM providers WHERE id = ?', [key.value])
+    : one('SELECT id FROM providers WHERE slug = ?', [key.value]);
+}
+
+function providerIdFrom(body) {
+  return providerIdIn(body, findProvider);
 }
 
 router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
