@@ -73,12 +73,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
       var map = res[1] || {};
       var coverage = res[2] || {};
-      var covered = (coverage.providers && coverage.providers[id]) || {};
-      var checkedLabel = (function () {
+      var coverageEntry = (coverage.providers && coverage.providers[id]) || null;
+      var covered = coverageEntry || {};
+      var snapshotLabel = (function () {
         var g = coverage.generated || '';
         var dt = g ? new Date(g + 'T00:00:00') : null;
         return dt && !isNaN(dt.getTime()) ? dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'not recorded';
       })();
+      // The coverage document is a snapshot taken on its own date and it does not carry every
+      // provider. Printing that date beside a provider it has no entry for reads as "checked on
+      // that date", which is a claim nobody made: say which of the two it is.
+      var checkedLabel = coverageEntry
+        ? snapshotLabel
+        : (snapshotLabel === 'not recorded' ? 'not recorded' : 'not in the ' + snapshotLabel + ' snapshot');
       var p = null;
       for (var i = 0; i < all.length; i++) { if (all[i].slug === id) { p = all[i]; break; } }
       if (!p) { notFound(id); return; }

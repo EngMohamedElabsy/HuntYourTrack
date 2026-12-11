@@ -1,0 +1,344 @@
+{
+  "generated": "2026-12-11",
+  "note": "What every provider row whose website this check changed now says about that website, and why. The check is the 2026-12-11 pass that fetched each of the 5,153 provider addresses once: verified means the page it answered with carries the provider’s name; successor means the address now answers on the site of the institution that absorbed it, with the event and its source recorded; unreachable means the domain is the provider’s own but no page we fetched names it today; unsourced means there is no address we can point at, so the row carries none. Only rows with one of those findings carry a website_status; a row that answered on its own host without naming the provider is left alone, because a non-Latin page or a JavaScript shell cannot confirm a name and \"did not name it\" is not evidence of a wrong site.",
+  "count": 28,
+  "checked": "2026-12-11",
+  "rows": [
+    {
+      "id": "adama-science-and-technology-university",
+      "name": "Adama Science and Technology University",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://www.astu.edu.et/",
+      "reason": "the university’s own site; fetched 2026-12-11, title \"Adama Science and Technology University - Adama Science and Technology University\"",
+      "evidence": {
+        "url": "https://www.astu.edu.et/",
+        "title": "Adama Science and Technology University - Adama Science and Technology University"
+      }
+    },
+    {
+      "id": "all-saints-university",
+      "name": "All Saints University",
+      "status": "unreachable",
+      "checked": "2026-12-11",
+      "website": "http://www.asul.ac.ug/",
+      "reason": "asul.ac.ug answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain",
+      "evidence": {
+        "url": "http://www.asul.ac.ug/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "benson-idahosa-university",
+      "name": "Benson Idahosa University",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://biu.edu.ng/",
+      "reason": "the university’s own site; fetched 2026-12-11, title \"Benson Idahosa University – BIU\"",
+      "evidence": {
+        "url": "https://biu.edu.ng/",
+        "title": "Benson Idahosa University – BIU"
+      }
+    },
+    {
+      "id": "catholic-university-of-utrecht",
+      "name": "Catholic University of Utrecht",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.tilburguniversity.edu/about/schools/theologie",
+      "reason": "the Catholic Theological University of Utrecht became part of Tilburg University’s theology faculty",
+      "evidence": {
+        "url": "https://www.tilburguniversity.edu/about/schools/theologie",
+        "note": "Tilburg University theology school page; DUB report on the merger"
+      }
+    },
+    {
+      "id": "city-university-of-london",
+      "name": "City, University of London",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.citystgeorges.ac.uk/",
+      "reason": "City and St George’s merged into City St George’s, University of London",
+      "evidence": {
+        "url": "https://www.citystgeorges.ac.uk/",
+        "note": "citystgeorges.ac.uk \"City and St George’s have united\"; University of London announcement, 2024-08-01"
+      }
+    },
+    {
+      "id": "dar-al-mustafa",
+      "name": "Dar al-Mustafa",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://www.daralmustafa.edu.ye/",
+      "reason": "the institution’s own domain; the root answers with its login page and the Dowrah page on the same site names it (fetched 2026-12-11, \"Dar al-Mustafa\" in the page text)",
+      "evidence": {
+        "url": "https://www.daralmustafa.edu.ye/",
+        "title": "Dar al-Mustafa (page text on https://www.daralmustafa.edu.ye/Dawrah/en.html)"
+      }
+    },
+    {
+      "id": "emergency-planning-college",
+      "name": "Emergency Planning College",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://ukresilienceacademy.org/",
+      "reason": "the college is now the UK Resilience Academy",
+      "evidence": {
+        "url": "https://ukresilienceacademy.org/",
+        "note": "ukresilienceacademy.org \"Heritage\"; GOV.UK \"About us - UK Resilience Academy\""
+      }
+    },
+    {
+      "id": "energo-university",
+      "name": "Energo University",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://energo.university/eng",
+      "reason": "the university’s own site; fetched 2026-12-11, title \"Energo University\"",
+      "evidence": {
+        "url": "https://energo.university/eng",
+        "title": "Energo University"
+      }
+    },
+    {
+      "id": "figure-eight",
+      "name": "Figure Eight",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.appen.com/",
+      "reason": "Appen completed its acquisition of Figure Eight",
+      "evidence": {
+        "url": "https://www.appen.com/",
+        "note": "Appen press release \"Appen Completes Acquisition of Figure Eight\" (appen.com), 2019"
+      }
+    },
+    {
+      "id": "gomel-engineering-institute",
+      "name": "Gomel Engineering Institute",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "gii.by redirects to aviatorgame.guide, a gambling page; no page we fetched names the institute",
+      "evidence": {
+        "was": "http://gii.by",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "imadec-executive-education",
+      "name": "IMADEC Executive Education",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "imadec.eu answers with a page offering the domain for sale",
+      "evidence": {
+        "was": "http://www.imadec.eu/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "instituto-superior-aut-nomo-de-estudos-polit-cnicos",
+      "name": "Instituto Superior Autónomo de Estudos Politécnicos",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "ipa.univ.pt redirects to casasdeapostasemportugal.com, a betting page; ipa.pt answers with a page titled only \"IPA\" that does not name the institute, so it is not evidence",
+      "evidence": {
+        "was": "http://www.ipa.univ.pt/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "karnataka-folklore-university-haveri",
+      "name": "Karnataka Folklore University",
+      "status": "unreachable",
+      "checked": "2026-12-11",
+      "website": "https://www.janapadauniversity.ac.in",
+      "reason": "janapadauniversity.ac.in answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain",
+      "evidence": {
+        "url": "https://www.janapadauniversity.ac.in",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "karnataka-institute-of-medical-sciences",
+      "name": "Karnataka Institute of Medical Sciences",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "kimshubli.org is dead; the only kims.edu.in is Karpaga Vinayaga Institute of Medical Sciences, a different institution",
+      "evidence": {
+        "was": "http://kimshubli.org/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "kongo-university",
+      "name": "Kongo University",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://universitekongo.cd/",
+      "reason": "the university’s own site; fetched 2026-12-11, title \"Accueil - UNIVERSITE KONGO\"",
+      "evidence": {
+        "url": "https://universitekongo.cd/",
+        "title": "Accueil - UNIVERSITE KONGO"
+      }
+    },
+    {
+      "id": "lit-tipperary",
+      "name": "Limerick Institute of Technology",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.tus.ie/",
+      "reason": "LIT became part of the Technological University of the Shannon",
+      "evidence": {
+        "url": "https://www.tus.ie/",
+        "note": "gov.ie \"Technological University of the Shannon: Midlands and Midwest established\", 2021-07-16"
+      }
+    },
+    {
+      "id": "mallow-college-of-further-education",
+      "name": "Mallow College of Further Education",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://mallowcampus.ie/",
+      "reason": "the college is now Cork College of FET, Mallow Campus",
+      "evidence": {
+        "url": "https://mallowcampus.ie/",
+        "note": "mallowcampus.ie \"Home - Cork College of FET - Mallow Campus\""
+      }
+    },
+    {
+      "id": "marist-university-of-the-congo",
+      "name": "Marist University of the Congo",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "fmsumc.org answers with a page asking to renew the domain",
+      "evidence": {
+        "was": "https://www.fmsumc.org/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "national-ict-australia",
+      "name": "National ICT Australia",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.csiro.au/",
+      "reason": "NICTA joined CSIRO to form Data61",
+      "evidence": {
+        "url": "https://www.csiro.au/",
+        "note": "CSIRO \"CSIRO and NICTA join forces to create digital research powerhouse\", 2015-08-28"
+      }
+    },
+    {
+      "id": "public-square",
+      "name": "PublicSquare",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "publicsquare.com redirects to credova.com, which PublicSquare itself acquired; no page we fetched names PublicSquare",
+      "evidence": {
+        "was": "https://www.publicsquare.com/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "red-canary",
+      "name": "Red Canary",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.zscaler.com/products-and-solutions/managed-detection-and-response",
+      "reason": "Zscaler completed its acquisition of Red Canary",
+      "evidence": {
+        "url": "https://www.zscaler.com/products-and-solutions/managed-detection-and-response",
+        "note": "Zscaler investor release \"Zscaler Completes Acquisition of Red Canary\", 2025-08-01"
+      }
+    },
+    {
+      "id": "south-ossetian-state-university",
+      "name": "South Ossetian State University",
+      "status": "unsourced",
+      "checked": "2026-12-11",
+      "website": null,
+      "reason": "xipu.ru does not answer and the crawl found a Timeweb parking page; Wikipedia naming the domain is not evidence we can point at",
+      "evidence": {
+        "was": "http://xipu.ru/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "spartan-health-sciences-university",
+      "name": "Spartan Health Sciences University",
+      "status": "unreachable",
+      "checked": "2026-12-11",
+      "website": "http://www.spartanmed.org",
+      "reason": "spartanmed.org answers with \"spartanmed.org is under construction\"; search results still index its pages on that domain",
+      "evidence": {
+        "url": "http://www.spartanmed.org",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "sudan-international-university",
+      "name": "Sudan International University",
+      "status": "verified",
+      "checked": "2026-12-11",
+      "website": "https://www.siu-educ.com/",
+      "reason": "the university’s own site; fetched 2026-12-11, title \"SIU - Sudan International University\"",
+      "evidence": {
+        "url": "https://www.siu-educ.com/",
+        "title": "SIU - Sudan International University"
+      }
+    },
+    {
+      "id": "universidad-nacional-experimental-de-guayana",
+      "name": "Universidad Nacional Experimental de Guayana",
+      "status": "unreachable",
+      "checked": "2026-12-11",
+      "website": "http://www.uneg.edu.ve",
+      "reason": "uneg.edu.ve answers with \"Sorry, the website has been stopped\"; search results still index its pages on that domain",
+      "evidence": {
+        "url": "http://www.uneg.edu.ve",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "university-college-capital",
+      "name": "University College Capital",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.kp.dk/",
+      "reason": "University College Capital merged into Københavns Professionshøjskole",
+      "evidence": {
+        "url": "https://www.kp.dk/",
+        "note": "kp.dk history page; Copenhagen Science City \"Merger doubles size of University College\", 2017"
+      }
+    },
+    {
+      "id": "university-of-zalingei",
+      "name": "University of Zalingei",
+      "status": "unreachable",
+      "checked": "2026-12-11",
+      "website": "http://zalingei.edu.sd/",
+      "reason": "zalingei.edu.sd answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain",
+      "evidence": {
+        "url": "http://zalingei.edu.sd/",
+        "checked": "2026-12-11"
+      }
+    },
+    {
+      "id": "warner-bros-discovery",
+      "name": "Warner Bros. Discovery",
+      "status": "successor",
+      "checked": "2026-12-11",
+      "website": "https://www.skydance.com/",
+      "reason": "Paramount Skydance completed its acquisition of Warner Bros. Discovery",
+      "evidence": {
+        "url": "https://www.skydance.com/",
+        "note": "Skydance investor release \"Paramount Completes Acquisition of Warner Bros. Discovery\", 2026-10-06"
+      }
+    }
+  ]
+}

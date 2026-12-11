@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-11",
-  "note": "Provider website corrections from the 2026-12-11 link audit, plus six successor-domain addresses settled on 2026-12-11 (Latvian Maritime Academy, University of Liepāja, Hólar University College, Vilnius University Šiauliai Academy, African Bible University) each fetched and named by its own page. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit’s 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here.",
-  "count": 115,
+  "note": "Provider website corrections. Two kinds are recorded here and the kind says which: an entry with no kind corrects a dead address to a page that was fetched and names the provider (the 2026-12-11 link audit’s 110, plus six settled on 2026-12-11); an entry with kind \"successor\" repoints a row whose address now answers on the site of the institution that absorbed it, and the why names the event and its source. No row was removed for a broken link. One of the audit’s 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here.",
+  "count": 131,
   "corrections": [
     {
       "id": "king-abdulaziz-university",
@@ -807,6 +807,138 @@
       "from": "http://www.africanbiblecolleges.net/uganda/",
       "to": "https://www.africanbiblecolleges.org/uganda-campus/",
       "why": "the Uganda campus page on the colleges’ current domain names it; fetched 2026-12-11, title \"Uganda Campus - African Bible Colleges\""
+    },
+    {
+      "id": "adama-science-and-technology-university",
+      "name": "Adama Science and Technology University",
+      "from": "http://www.astu.edu.net",
+      "to": "https://www.astu.edu.et/",
+      "why": "the university’s own site; fetched 2026-12-11, title \"Adama Science and Technology University - Adama Science and Technology University\""
+    },
+    {
+      "id": "benson-idahosa-university",
+      "name": "Benson Idahosa University",
+      "from": "http://www.idahosauniversity.com/",
+      "to": "https://biu.edu.ng/",
+      "why": "the university’s own site; fetched 2026-12-11, title \"Benson Idahosa University – BIU\""
+    },
+    {
+      "id": "energo-university",
+      "name": "Energo University",
+      "from": "http://www.aipet.kz/",
+      "to": "https://energo.university/eng",
+      "why": "the university’s own site; fetched 2026-12-11, title \"Energo University\""
+    },
+    {
+      "id": "kongo-university",
+      "name": "Kongo University",
+      "from": "http://www.universitekongo.org/",
+      "to": "https://universitekongo.cd/",
+      "why": "the university’s own site; fetched 2026-12-11, title \"Accueil - UNIVERSITE KONGO\""
+    },
+    {
+      "id": "sudan-international-university",
+      "name": "Sudan International University",
+      "from": "http://www.siu-sd.com/",
+      "to": "https://www.siu-educ.com/",
+      "why": "the university’s own site; fetched 2026-12-11, title \"SIU - Sudan International University\""
+    },
+    {
+      "id": "dar-al-mustafa",
+      "name": "Dar al-Mustafa",
+      "from": "http://www.daralmustafa.org/",
+      "to": "https://www.daralmustafa.edu.ye/",
+      "why": "the institution’s own domain; the root answers with its login page and the Dowrah page on the same site names it (fetched 2026-12-11, \"Dar al-Mustafa\" in the page text)"
+    },
+    {
+      "id": "figure-eight",
+      "name": "Figure Eight",
+      "from": "https://www.figure-eight.com",
+      "to": "https://www.appen.com/",
+      "why": "Appen completed its acquisition of Figure Eight; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "Appen press release \"Appen Completes Acquisition of Figure Eight\" (appen.com), 2019"
+    },
+    {
+      "id": "red-canary",
+      "name": "Red Canary",
+      "from": "https://redcanary.com/",
+      "to": "https://www.zscaler.com/products-and-solutions/managed-detection-and-response",
+      "why": "Zscaler completed its acquisition of Red Canary; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "Zscaler investor release \"Zscaler Completes Acquisition of Red Canary\", 2025-08-01"
+    },
+    {
+      "id": "warner-bros-discovery",
+      "name": "Warner Bros. Discovery",
+      "from": "https://www.wbd.com/",
+      "to": "https://www.skydance.com/",
+      "why": "Paramount Skydance completed its acquisition of Warner Bros. Discovery; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "Skydance investor release \"Paramount Completes Acquisition of Warner Bros. Discovery\", 2026-10-06"
+    },
+    {
+      "id": "city-university-of-london",
+      "name": "City, University of London",
+      "from": "https://www.city.ac.uk/",
+      "to": "https://www.citystgeorges.ac.uk/",
+      "why": "City and St George’s merged into City St George’s, University of London; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "citystgeorges.ac.uk \"City and St George’s have united\"; University of London announcement, 2024-08-01"
+    },
+    {
+      "id": "lit-tipperary",
+      "name": "Limerick Institute of Technology",
+      "from": "http://www.lit.ie",
+      "to": "https://www.tus.ie/",
+      "why": "LIT became part of the Technological University of the Shannon; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "gov.ie \"Technological University of the Shannon: Midlands and Midwest established\", 2021-07-16"
+    },
+    {
+      "id": "university-college-capital",
+      "name": "University College Capital",
+      "from": "http://ucc.dk",
+      "to": "https://www.kp.dk/",
+      "why": "University College Capital merged into Københavns Professionshøjskole; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "kp.dk history page; Copenhagen Science City \"Merger doubles size of University College\", 2017"
+    },
+    {
+      "id": "catholic-university-of-utrecht",
+      "name": "Catholic University of Utrecht",
+      "from": "http://www.ktu.nl/",
+      "to": "https://www.tilburguniversity.edu/about/schools/theologie",
+      "why": "the Catholic Theological University of Utrecht became part of Tilburg University’s theology faculty; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "Tilburg University theology school page; DUB report on the merger"
+    },
+    {
+      "id": "national-ict-australia",
+      "name": "National ICT Australia",
+      "from": "http://nicta.com.au/",
+      "to": "https://www.csiro.au/",
+      "why": "NICTA joined CSIRO to form Data61; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "CSIRO \"CSIRO and NICTA join forces to create digital research powerhouse\", 2015-08-28"
+    },
+    {
+      "id": "mallow-college-of-further-education",
+      "name": "Mallow College of Further Education",
+      "from": "http://mallowcollege.ie",
+      "to": "https://mallowcampus.ie/",
+      "why": "the college is now Cork College of FET, Mallow Campus; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "mallowcampus.ie \"Home - Cork College of FET - Mallow Campus\""
+    },
+    {
+      "id": "emergency-planning-college",
+      "name": "Emergency Planning College",
+      "from": "http://www.epcresilience.com",
+      "to": "https://ukresilienceacademy.org/",
+      "why": "the college is now the UK Resilience Academy; the destination does not name the provider, so this is recorded as a succession, not as a page that names it",
+      "kind": "successor",
+      "evidence": "ukresilienceacademy.org \"Heritage\"; GOV.UK \"About us - UK Resilience Academy\""
     }
   ]
 }

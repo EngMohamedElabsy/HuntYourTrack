@@ -4192,13 +4192,16 @@
     "type": "company",
     "country": "United States",
     "region": "North America",
-    "website": "https://www.wbd.com/",
+    "website": "https://www.skydance.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Warner_Bros._Discovery.svg/500px-Warner_Bros._Discovery.svg.png",
     "has_courses": false,
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "warner-bros-discovery.png"
+    "logo_file": "warner-bros-discovery.png",
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "Paramount Skydance completed its acquisition of Warner Bros. Discovery"
   },
   {
     "name": "American Film Institute",
@@ -8107,11 +8110,14 @@
     "type": "university",
     "country": "United Kingdom",
     "region": "Europe",
-    "website": "https://www.city.ac.uk/",
+    "website": "https://www.citystgeorges.ac.uk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/City%2C_University_of_London_Logo%2C_Sep_2016.jpg/500px-City%2C_University_of_London_Logo%2C_Sep_2016.jpg",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "City and St George’s merged into City St George’s, University of London"
   },
   {
     "name": "Czech Technical University in Prague",
@@ -23498,11 +23504,14 @@
     "type": "university",
     "country": "Georgia",
     "region": "Europe",
-    "website": "http://xipu.ru/",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "xipu.ru does not answer and the crawl found a Timeweb parking page; Wikipedia naming the domain is not evidence we can point at"
   },
   {
     "name": "Southwest University",
@@ -31105,11 +31114,14 @@
     "type": "university",
     "country": "Yemen",
     "region": "Middle East & North Africa",
-    "website": "http://www.daralmustafa.org/",
+    "website": "https://www.daralmustafa.edu.ye/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the institution’s own domain; the root answers with its login page and the Dowrah page on the same site names it (fetched 2026-12-11, \"Dar al-Mustafa\" in the page text)"
   },
   {
     "name": "Darmstadt University of Applied Sciences",
@@ -34084,7 +34096,10 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unreachable",
+    "website_checked": "2026-12-11",
+    "website_note": "asul.ac.ug answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain"
   },
   {
     "name": "American University of Madaba",
@@ -37898,11 +37913,14 @@
     "type": "university",
     "country": "Ethiopia",
     "region": "Sub-Saharan Africa",
-    "website": "http://www.astu.edu.net",
+    "website": "https://www.astu.edu.et/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the university’s own site; fetched 2026-12-11, title \"Adama Science and Technology University - Adama Science and Technology University\""
   },
   {
     "name": "Adekunle Ajasin University",
@@ -40884,7 +40902,10 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unreachable",
+    "website_checked": "2026-12-11",
+    "website_note": "spartanmed.org answers with \"spartanmed.org is under construction\"; search results still index its pages on that domain"
   },
   {
     "name": "Spiru Haret University",
@@ -42060,7 +42081,10 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unreachable",
+    "website_checked": "2026-12-11",
+    "website_note": "zalingei.edu.sd answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain"
   },
   {
     "name": "University of Zulia",
@@ -42786,11 +42810,14 @@
     "type": "university",
     "country": "Nigeria",
     "region": "Sub-Saharan Africa",
-    "website": "http://www.idahosauniversity.com/",
+    "website": "https://biu.edu.ng/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the university’s own site; fetched 2026-12-11, title \"Benson Idahosa University – BIU\""
   },
   {
     "name": "Bihar Agricultural University",
@@ -43397,11 +43424,14 @@
     "type": "university",
     "country": "Kazakhstan",
     "region": "Central Asia",
-    "website": "http://www.aipet.kz/",
+    "website": "https://energo.university/eng",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the university’s own site; fetched 2026-12-11, title \"Energo University\""
   },
   {
     "name": "Estácio de Sá University",
@@ -44333,7 +44363,10 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unreachable",
+    "website_checked": "2026-12-11",
+    "website_note": "janapadauniversity.ac.in answers with the host’s \"Account Suspended\" page; search results still index its pages on that domain"
   },
   {
     "name": "Karnataka Institute of Medical Sciences",
@@ -44341,11 +44374,14 @@
     "type": "university",
     "country": "India",
     "region": "South Asia",
-    "website": "http://kimshubli.org/",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "kimshubli.org is dead; the only kims.edu.in is Karpaga Vinayaga Institute of Medical Sciences, a different institution"
   },
   {
     "name": "Kazakh National University of Arts",
@@ -45857,11 +45893,14 @@
     "type": "university",
     "country": "Sudan",
     "region": "Middle East & North Africa",
-    "website": "http://www.siu-sd.com/",
+    "website": "https://www.siu-educ.com/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the university’s own site; fetched 2026-12-11, title \"SIU - Sudan International University\""
   },
   {
     "name": "Tainan University of Technology",
@@ -49557,11 +49596,14 @@
     "type": "university",
     "country": "Democratic Republic of the Congo",
     "region": "Sub-Saharan Africa",
-    "website": "http://www.universitekongo.org/",
+    "website": "https://universitekongo.cd/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "verified",
+    "website_checked": "2026-12-11",
+    "website_note": "the university’s own site; fetched 2026-12-11, title \"Accueil - UNIVERSITE KONGO\""
   },
   {
     "name": "Korkyt Ata Kyzylorda University",
@@ -51829,11 +51871,14 @@
     "type": "university",
     "country": "Denmark",
     "region": "Europe",
-    "website": "http://ucc.dk",
+    "website": "https://www.kp.dk/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "University College Capital merged into Københavns Professionshøjskole"
   },
   {
     "name": "University College of Bahrain",
@@ -53875,11 +53920,14 @@
     "type": "university",
     "country": "United Kingdom",
     "region": "Europe",
-    "website": "http://www.epcresilience.com",
+    "website": "https://ukresilienceacademy.org/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "the college is now the UK Resilience Academy"
   },
   {
     "name": "ESAN University",
@@ -55343,11 +55391,14 @@
     "type": "university",
     "country": "Australia",
     "region": "Oceania",
-    "website": "http://nicta.com.au/",
+    "website": "https://www.csiro.au/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "NICTA joined CSIRO to form Data61"
   },
   {
     "name": "National Institute of Archaeology and Heritage",
@@ -58141,11 +58192,14 @@
     "type": "university",
     "country": "Netherlands",
     "region": "Europe",
-    "website": "http://www.ktu.nl/",
+    "website": "https://www.tilburguniversity.edu/about/schools/theologie",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "the Catholic Theological University of Utrecht became part of Tilburg University’s theology faculty"
   },
   {
     "name": "Catholic University Redemptoris Mater",
@@ -58946,11 +59000,14 @@
     "type": "university",
     "country": "Belarus",
     "region": "Europe",
-    "website": "http://gii.by",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "gii.by redirects to aviatorgame.guide, a gambling page; no page we fetched names the institute"
   },
   {
     "name": "Goodwill",
@@ -59092,11 +59149,14 @@
     "type": "university",
     "country": "Austria",
     "region": "Europe",
-    "website": "http://www.imadec.eu/",
+    "website": null,
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/IMADEC.jpg/500px-IMADEC.jpg",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "imadec.eu answers with a page offering the domain for sale"
   },
   {
     "name": "Imi-Nova International Management Institute",
@@ -59312,11 +59372,14 @@
     "type": "university",
     "country": "Portugal",
     "region": "Europe",
-    "website": "http://www.ipa.univ.pt/",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "ipa.univ.pt redirects to casasdeapostasemportugal.com, a betting page; ipa.pt answers with a page titled only \"IPA\" that does not name the institute, so it is not evidence"
   },
   {
     "name": "Instituto Superior de Administração e Línguas da Madeira",
@@ -59804,13 +59867,16 @@
     "type": "university",
     "country": "Ireland",
     "region": "Europe",
-    "website": "http://www.lit.ie",
+    "website": "https://www.tus.ie/",
     "logo_url": "../assets/logos/lit-tipperary-official.jpg",
     "has_courses": true,
     "course_count": 4,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "lit-tipperary-official.jpg"
+    "logo_file": "lit-tipperary-official.jpg",
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "LIT became part of the Technological University of the Shannon"
   },
   {
     "name": "Liwa University",
@@ -59918,11 +59984,14 @@
     "type": "university",
     "country": "Ireland",
     "region": "Europe",
-    "website": "http://mallowcollege.ie",
+    "website": "https://mallowcampus.ie/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "the college is now Cork College of FET, Mallow Campus"
   },
   {
     "name": "Margarita University",
@@ -59942,11 +60011,14 @@
     "type": "university",
     "country": "Democratic Republic of the Congo",
     "region": "Sub-Saharan Africa",
-    "website": "https://www.fmsumc.org/",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "fmsumc.org answers with a page asking to renew the domain"
   },
   {
     "name": "Maritime College of Forest Technology",
@@ -61554,7 +61626,10 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unreachable",
+    "website_checked": "2026-12-11",
+    "website_note": "uneg.edu.ve answers with \"Sorry, the website has been stopped\"; search results still index its pages on that domain"
   },
   {
     "name": "Universidad Nacional Experimental Rómulo Gallegos",
@@ -62567,11 +62642,14 @@
     "type": "company",
     "country": "United States",
     "region": "North America",
-    "website": "https://www.figure-eight.com",
+    "website": "https://www.appen.com/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "Appen completed its acquisition of Figure Eight"
   },
   {
     "name": "Foundation for Excellence in Education",
@@ -62899,11 +62977,14 @@
     "type": "company",
     "country": "United States",
     "region": "North America",
-    "website": "https://www.publicsquare.com/",
+    "website": null,
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "unsourced",
+    "website_checked": "2026-12-11",
+    "website_note": "publicsquare.com redirects to credova.com, which PublicSquare itself acquired; no page we fetched names PublicSquare"
   },
   {
     "name": "Razorpay",
@@ -63585,11 +63666,14 @@
     "type": "company",
     "country": "United States",
     "region": "North America",
-    "website": "https://redcanary.com/",
+    "website": "https://www.zscaler.com/products-and-solutions/managed-detection-and-response",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "website_status": "successor",
+    "website_checked": "2026-12-11",
+    "website_note": "Zscaler completed its acquisition of Red Canary"
   },
   {
     "name": "Rivian",
