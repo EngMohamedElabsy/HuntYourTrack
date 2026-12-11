@@ -618,21 +618,28 @@
                           (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? (signedIn
                                 ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
-                                : `<a id="details-apply-signin" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" href="${signInHref}" target="_top">Sign in to apply</a>`)
+                                /* Signed out, the sign-in is an offer and not a second way to apply:
+                                   it is a line of text with the link inline, so the primary above
+                                   it stays the only control that reads as "apply". With an address
+                                   the application happens on their site either way, and signing in
+                                   only keeps it in the list; without one, signing in IS the route. */
+                                : (actionUrl
+                                    ? `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);">Applying happens on their site. <a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> and HuntYourTrack keeps this application in your list.</p>`
+                                    : `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);"><a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> to apply through HuntYourTrack.</p>`))
                             : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
                             ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
                         </button>
 
-                        <a href="student.html#saved" class="btn btn-secondary" style="text-align: center; padding: 0.65rem 1rem; font-size: 0.85rem;">
-                            View Saved Favorites &amp; Progress
-                        </a>
-
                         <button type="button" id="details-report-btn" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;" onclick="openReportIssueModal('${type}', '${item.id}', '${String(title).replace(/'/g, '')}', '${actionUrl || ''}')">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                             Report Issue
                         </button>
+
+                        <!-- A link that navigates away is not a peer of the button that saves, so it
+                             is a quiet line under the stack rather than a fourth full-width button. -->
+                        <a href="student.html#saved" style="align-self: center; margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted-foreground); text-decoration: underline;">View saved favorites &amp; progress</a>
                     </div>
 
                     ${benefits.length ? `<ul style="list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted-foreground);">

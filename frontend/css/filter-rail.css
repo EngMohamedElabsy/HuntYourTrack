@@ -81,6 +81,17 @@
   .hyt-filter-toolbar .hyt-filter-reset-btn {
     width: 100%;
   }
+
+  /* Open, the panel is taller than a phone: seven facets run past the bottom of a 390x844 screen
+     and Reset - the one control that undoes what the reader just did - sat at the end of it, out of
+     sight. It sticks to the foot of the window while the panel is in view, so it stays reachable
+     however long the facet list gets, and it does not push the first facet down. */
+  .hyt-filter-toolbar.is-open .hyt-filter-reset-btn {
+    position: sticky;
+    bottom: 0.5rem;
+    z-index: 1;
+    box-shadow: var(--shadow-md);
+  }
 }
 
 /* The rail keeps its own scroll, so a long facet list never pushes the results column down and a
