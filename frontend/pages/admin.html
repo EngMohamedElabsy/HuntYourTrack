@@ -133,7 +133,7 @@
             <div class="panel-card" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                     <h3 style="margin:0;">Recent admin activity</h3>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearAdminActivity()">Clear</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
                 </div>
                 <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
             </div>
@@ -905,12 +905,18 @@
         function clearAdminActivity() {
             /* Clearing means the log this panel shows is gone, not that the page moves to another
                section. The stored list is what the panel reads, so it is what gets removed. */
+            let had = [];
+            try { had = JSON.parse(localStorage.getItem('hyt_admin_activity_v1') || '[]'); } catch (e) { had = []; }
+            const emptied = Array.isArray(had) && had.length > 0;
             _activityCleared = true;
             try { localStorage.removeItem('hyt_admin_activity_v1'); } catch (e) {}
             /* Clearing the log used to copy a figure from one hidden card into another; both
-               cards are gone, and the eight cards now read the export directly. */
+               cards are gone, and the eight cards now read the export directly.
+               An empty log answered "Activity log cleared.", which is a confirmation for
+               something that did not happen. It says what happened instead. */
             const actRoot = document.getElementById('admin-recent-activity');
-            if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
+            if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">'
+                + (emptied ? 'Activity log cleared.' : 'There was nothing recorded to clear.') + '</div>';
         }
 
         // The scopes recorded for this account: the permissions record first, then whatever
@@ -1019,14 +1025,20 @@
                     // registrations count.
                     if (window.HYT_ADMIN_SERVER_USERS) return;
                     if (a.demo && window.HYT_ADMIN_SERVER_COUNTS) return;
-                    const key = String(a.email).toLowerCase();
-                    const existing = byEmail[key];
-                    if (existing) {
-                        existing.role = 'admin';
-                        existing.perms = a.perms;
-                    } else {
-                        byEmail[key] = { email: key, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo };
+                    /* The seat's own id keys the row, not its address. This store holds two
+                       seats that share one address, and keying by address dropped one of them
+                       from the list and from every count without saying so. The address is
+                       still on the row, and a change kept in this browser is looked up by the
+                       seat first and by the address second, so notes written before this
+                       change still apply. */
+                    const key = String(a.id || a.email).toLowerCase();
+                    const email = String(a.email).toLowerCase();
+                    if (byEmail[key]) {
+                        byEmail[key].role = 'admin';
+                        byEmail[key].perms = a.perms;
+                        return;
                     }
+                    byEmail[key] = { key, email, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo, ...(stateMap[key] || stateMap[email] || {}) };
                 });
             }
             Object.values(regUsers).forEach(u => {
@@ -1035,6 +1047,7 @@
                 const prior = byEmail[key];
                 byEmail[key] = {
                     ...(prior || {}),
+                    key,
                     perms: (prior && prior.perms) ? prior.perms : undefined,
                     email: key,
                     name: u.name || key.split('@')[0],
@@ -1044,6 +1057,32 @@
                     ...(stateMap[key] || {})
                 };
             });
+            /* The administrator reading the page is an account on this device as well, and the
+               list used to leave them out of it: the demo administrator is created by the sign-in
+               page, not by the admin store, so the one seat a reviewer can verify was the one seat
+               the table did not show. Added once, marked as yours, and only where no server owns
+               the list. */
+            const signedIn = (function () {
+                try { return JSON.parse(localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user') || 'null'); }
+                catch (e) { return null; }
+            })();
+            if (signedIn && signedIn.email && !window.HYT_ADMIN_SERVER_USERS) {
+                const mine = String(signedIn.email).toLowerCase();
+                const holder = Object.values(byEmail).find((u) => u.email === mine);
+                if (holder) {
+                    holder.isYou = true;
+                } else {
+                    const key = 'you:' + mine;
+                    byEmail[key] = {
+                        key, email: mine,
+                        name: signedIn.name || mine.split('@')[0],
+                        role: 'admin', status: 'active',
+                        joined: signedIn.createdAt ? adminWhen(signedIn.createdAt) : 'demo seat',
+                        perms: signedIn.scopes || [], demo: true, isYou: true,
+                        ...(stateMap[key] || stateMap[mine] || {})
+                    };
+                }
+            }
             (window.HYT_ADMIN_SERVER_USERS || []).forEach((u) => {
                 /* The server's row wins for a real account. A note kept in this browser is only
                    used for a seat that exists nowhere else, which is what made a suspend look
@@ -1090,9 +1129,12 @@
         /* Suspend, activate, change role, remove: each one is the server's decision, and the
            table is redrawn from what the server answered. This used to write a badge into this
            browser and leave the account able to sign in. */
-        async function updateAdminUserState(email, patch) {
-            const key = String(email || '').toLowerCase();
-            const row = getAdminUsersList().find((u) => u.email === key) || null;
+        async function updateAdminUserState(rowKey, patch) {
+            const key = String(rowKey || '').toLowerCase();
+            const row = getAdminUsersList().find((u) => u.key === key || u.email === key) || null;
+            /* The address is what the server and the message name; the seat is what the note is
+               filed under, so two seats on one address do not move together. */
+            const email = row ? row.email : key;
             const serverOn = !!adminServerOn();
             const serverId = row && row.serverId;
 
@@ -1104,16 +1146,16 @@
                         const how = out && out.mode === 'soft'
                             ? 'the account is kept but can no longer sign in'
                             : 'the account was deleted';
-                        adminUsersSay(`${key} was removed on the server — ${how}.`, 'var(--success-600)');
+                        adminUsersSay(`${email} was removed on the server — ${how}.`, 'var(--success-600)');
                     } else if (patch.status) {
                         const out = await window.HYT_SERVER.request('PATCH', base + '/status', { status: patch.status });
                         const ended = out && out.sessionsRevoked ? ` ${out.sessionsRevoked} open session(s) ended.` : '';
                         adminUsersSay(patch.status === 'suspended'
-                            ? `${key} is suspended on the server and cannot sign in.${ended}`
-                            : `${key} can sign in again.`, 'var(--success-600)');
+                            ? `${email} is suspended on the server and cannot sign in.${ended}`
+                            : `${email} can sign in again.`, 'var(--success-600)');
                     } else if (patch.role) {
                         await window.HYT_SERVER.request('PATCH', base + '/role', { role: patch.role });
-                        adminUsersSay(`${key} now holds the ${patch.role} role on the server.`, 'var(--success-600)');
+                        adminUsersSay(`${email} now holds the ${patch.role} role on the server.`, 'var(--success-600)');
                     }
                     await loadServerAccounts();
                     renderAdminUsersTable();
@@ -1129,9 +1171,16 @@
             const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
             stateMap[key] = { ...(stateMap[key] || {}), ...patch };
             localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(stateMap));
+            /* What happened, in the order it happened: the row is redrawn from the note below, so
+               this line may not claim a change the table does not show. */
+            const done = patch.deleted ? 'removed from this list'
+                : patch.status === 'suspended' ? 'suspended in this browser'
+                : patch.status === 'active' ? 'active again in this browser'
+                : patch.role ? `now holding the ${patch.role} role in this browser`
+                : 'changed in this browser';
             adminUsersSay(serverOn
-                ? `${key} is not an account on this server, so that change is kept in this browser only.`
-                : 'No API is running, so that change is kept in this browser only.', 'var(--warn-700)');
+                ? `${email} is not an account on this server, so it is ${done}.`
+                : `${email} is ${done}.`, 'var(--warn-700)');
             renderAdminUsersTable();
             refreshAdminKpis();
         }
@@ -1235,7 +1284,7 @@
                 return `
                 <tr>
                     <td data-label="User">
-                        <div class="user-name" style="font-weight:700;">${u.name}</div>
+                        <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
@@ -1245,19 +1294,22 @@
                     <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
                             ${u.status === 'pending' ? `
-                                <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'active' })">Approve</button>
-                                <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'suspended' })">Reject</button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.key}', { status: 'active' })">Approve</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.key}', { status: 'suspended' })">Reject</button>
                             ` : ''}
                             <div class="hyt-kebab-wrap">
                                 <button type="button" class="hyt-kebab-btn" aria-label="User actions" onclick="toggleKebabMenu(this)">⋮</button>
                                 <div class="hyt-kebab-menu">
                                     ${window.HYT_ADMIN_SERVER_USERS && !u.serverId ? '<div class="hyt-kebab-note">This seat is kept in this browser only: it is not an account on the server.</div>' : ''}
-                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'student' })">Set Role: Student</button>
-                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'employer' })">Set Role: Employer</button>
-                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'admin' })">Set Role: Admin</button>
+                                    ${u.isYou ? '<div class="hyt-kebab-note">This is the account you are signed in as.</div>' : ''}
+                                    <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'student' })">Set Role: Student</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'employer' })">Set Role: Employer</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'admin' })">Set Role: Admin</button>
                                     ${u.role === 'admin' ? `<button type="button" onclick="openAdminPermEditor('${u.email}')">Edit permissions</button>` : ''}
-                                    <button type="button" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
-                                    <button type="button" class="danger" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete account</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.key}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
+                                    ${u.isYou
+                                        ? '<button type="button" class="danger" disabled title="This is the account you are signed in as. Deleting it here would take away your own access to this console.">Delete account</button>'
+                                        : `<button type="button" class="danger" onclick="updateAdminUserState('${u.key}', { deleted: true })">Delete account</button>`}
                                 </div>
                             </div>
                         </div>
@@ -1525,9 +1577,17 @@
                 window.HYT_WORKSPACE.syncUserCluster(updated);
                 document.getElementById('admin-settings-name').value = name;
                 st.style.color = 'var(--brand-600)';
-                st.textContent = pendingAdminAvatar
-                    ? 'Admin profile saved with the new photo, and it follows you across sessions.'
-                    : 'Admin profile saved and synced across sessions.';
+                /* "synced across sessions" claimed a server this build does not have. What
+                   actually happens: the profile is stored in this browser, and on a build with a
+                   server it is stored on the account. Say which one it was. */
+                const onServer = !!window.HYT_ADMIN_SERVER_USERS;
+                st.textContent = onServer
+                    ? (pendingAdminAvatar
+                        ? 'Admin profile saved to your account, with the new photo.'
+                        : 'Admin profile saved to your account.')
+                    : (pendingAdminAvatar
+                        ? 'Admin profile saved with the new photo, in this browser.'
+                        : 'Admin profile saved, in this browser only.');
                 pendingAdminAvatar = '';
             } catch (err) {
                 st.style.color = 'var(--danger-600)';
@@ -1697,12 +1757,23 @@
             if (gf) gf.textContent = flagged;
 
             const actRoot = document.getElementById('admin-recent-activity');
+            // no invented entries and no invented times: this block fills from what the
+            // server records, and until it answers it says so
+            let logged = [];
+            try { logged = JSON.parse(localStorage.getItem('hyt_admin_activity_v1') || '[]'); } catch (e) { logged = []; }
+            if (!Array.isArray(logged)) logged = [];
+            /* A control that cannot do anything is not offered: with an empty log there is
+               nothing to clear, and the button says so before it is pressed. */
+            const clearBtn = document.getElementById('admin-activity-clear');
+            if (clearBtn) {
+                const nothing = logged.length === 0;
+                clearBtn.disabled = nothing;
+                clearBtn.title = nothing
+                    ? 'Nothing has been recorded on this device yet, so there is nothing to clear.'
+                    : 'Remove the recorded entries from this browser.';
+            }
             if (actRoot && !_activityCleared) {
-                // no invented entries and no invented times: this block fills from what the
-                // server records, and until it answers it says so
-                let logged = [];
-                try { logged = JSON.parse(localStorage.getItem('hyt_admin_activity_v1') || '[]'); } catch (e) { logged = []; }
-                if (!Array.isArray(logged) || !logged.length) {
+                if (!logged.length) {
                     actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
                 } else {
                     actRoot.innerHTML = logged.slice(0, 8).map(i => `
@@ -2682,7 +2753,12 @@
         }
 
         /* The eight figures. Every basis line names the field it counts, so a card cannot be read
-           as a different figure from the one behind it. */
+           as a different figure from the one behind it.
+           The accent is the subject, not the position. Six hues in rotation said nothing: two cards
+           about different things could share a colour, and the same subject could change colour
+           between neighbours. One hue per subject - blue for what the catalog carries, teal for
+           the provider registry, rose for the jobs board, violet for the people who use it - so
+           the strip reads as four families instead of eight unrelated numbers. */
         function renderAdminKpis(d, counts, postingsByDay) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
@@ -2710,20 +2786,20 @@
                 ? V.spark(postingsByDay.last14, { color: 'var(--v5)', label: 'Postings by the day they were posted, last 14 days' })
                 : '';
             root.innerHTML = [
-                kpiCard({ id: 'kpi-accounts', accent: 'var(--v1)', icon: 'accounts',
+                kpiCard({ id: 'kpi-accounts', accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'admins, students and employers this console can count' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'courses', label: 'Courses in the catalog',
+                kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
                     value: n(courses), basis: n(rowsWithArabic) + ' rows with an Arabic-language edition (' + n(arabic) + ' Arabic-language courses)' }),
-                kpiCard({ accent: 'var(--v3)', icon: 'providers', label: 'Providers',
+                kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
-                kpiCard({ accent: 'var(--v6)', icon: 'links', label: 'Providers with courses',
+                kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses), basis: n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry' }),
                 kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
                     value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
-                kpiCard({ accent: 'var(--v4)', icon: 'opportunities', label: 'Internships & opportunities',
+                kpiCard({ accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
                     value: n(opps), basis: 'listed in the opportunities catalog' }),
-                kpiCard({ accent: 'var(--v1)', icon: 'countries', label: 'Countries and regions',
+                kpiCard({ accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
                     value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
                     value: n(marks), basis: 'distinct provider marks on file' })
@@ -3058,7 +3134,18 @@
                 }));
             }
 
-            host.innerHTML = panels.join('');
+            /* The board used to begin with the first panel: no title, and no date on any of the
+               fifteen. A figure that does not say how old it is is a claim about right now that
+               nobody can check, and counts.json carries the day these were counted. One head,
+               once, spanning the board's twelve columns. */
+            host.innerHTML = '<div class="hyt-board-head">'
+                + '<div class="hyt-board-text">'
+                + '<h2 class="hyt-board-title">The export, charted</h2>'
+                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures above are counted from. Every card names the file and the field it plots.</p>'
+                + '</div>'
+                + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
+                + '</div>'
+                + panels.join('');
         }
 
         /* The board's own loading pass: the export first, then the posting dates, then the panels.
@@ -3611,7 +3698,9 @@
                     return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
                 }).then(function (out) {
                     if (!out.ok) {
-                        status('The server refused it: ' + ((out.d && (out.d.error || out.d.message)) || 'the request did not answer') + '. Nothing was stored.', true);
+                        /* the answer already ends in a stop: appending another made it ".." */
+                        const why = String((out.d && (out.d.error || out.d.message)) || 'the request did not answer').replace(/\.+$/, '');
+                        status('The server refused it: ' + why + '. Nothing was stored.', true);
                         return;
                     }
                     var who = out.d.recipients && out.d.recipients.length ? out.d.recipients.join(', ') : 'the recipient';
