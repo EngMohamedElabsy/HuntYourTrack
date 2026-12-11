@@ -92,6 +92,21 @@ router.post('/register', asyncHandler(async (req, res) => {
   if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const role = askedRole === 'employer' ? 'employer' : 'student';
 
+  /* A field is the type it says it is. String() used to do the validating, and String({a:1}) is the
+     15-character "[object Object]", which passed the password length check; String(['aaaaaaaa']) is
+     eight characters and passed it too. The lite router refuses the same two requests with the same
+     sentence, so a client cannot tell which layer it reached. */
+  if (body.email === undefined || body.email === null || body.password === undefined || body.password === null) {
+    throw new ApiError(400, 'Email and password are required.');
+  }
+  if (typeof body.email !== 'string' || typeof body.password !== 'string') {
+    throw new ApiError(400, 'email and password must be text.');
+  }
+  if (body.name !== undefined && body.name !== null && typeof body.name !== 'string') {
+    const kind = Array.isArray(body.name) ? 'list' : typeof body.name;
+    throw new ApiError(400, `name must be text, not ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind}.`);
+  }
+
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
   if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (!name) throw new ApiError(400, 'Your name is required.');
@@ -119,8 +134,16 @@ router.post('/register', asyncHandler(async (req, res) => {
 
 router.post('/login', asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  /* Type first: String({a:1}) is "[object Object]", which is long enough to be a password and is
+     compared against the hash, so an object used to be a credential this endpoint would try. */
+  if (body.email === undefined || body.email === null || body.password === undefined || body.password === null) {
+    throw new ApiError(400, 'Email and password are required.');
+  }
+  if (typeof body.email !== 'string' || typeof body.password !== 'string') {
+    throw new ApiError(400, 'email and password must be text.');
+  }
+  const email = body.email.trim().toLowerCase();
+  const password = body.password;
   if (!email || !password) throw new ApiError(400, 'Email and password are required.');
 
   const row = await one('SELECT * FROM app_users WHERE email = ?', [email]);
