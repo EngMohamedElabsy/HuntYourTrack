@@ -894,7 +894,7 @@
       '<div class="hyt-rail-rows" role="presentation"></div>' +
       '<div class="hyt-rail-foot">' +
         '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
         '</button>' +
       '</div>';
     dock.parentNode.insertBefore(p, dock.nextSibling);
@@ -970,6 +970,21 @@
         openNow();
       }
     }, true);
+
+    /* A keyboard press on a tile is a click with no pointer behind it, and every path the dock
+       had was a pointer path: Enter on a focused tile went nowhere and Space did nothing at all.
+       The same destinations the pointer reaches are reached here, so a tile is a tile whatever
+       pressed it. */
+    rail.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      if (!btn) return;
+      e.preventDefault();
+      var page = btn.getAttribute('data-href');
+      if (page) { if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
+      var id = btn.getAttribute('data-section');
+      if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
+    });
 
     /* the rows are the only scrolling box; the icon column follows it so the icons never
        drift off the rows, and the wheel over the icons scrolls the rows */
