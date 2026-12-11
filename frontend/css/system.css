@@ -1181,32 +1181,43 @@ html[data-palette="charcoal"]:root:root {
 /* The palette cards: a stacked bar per study, its widths the share of the page each colour covers,
    a corner chip drawn at that palette's radius, and the numbers under it so the picture can be
    checked against them. */
-.hyt-pal-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; width: 100%; }
+/* Two columns on a phone, four on a desktop: the strip is the thing being read, and a card
+   narrower than about 140px turns a 3.9% segment into a hairline nobody can see. */
+.hyt-pal-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; width: 100%; }
+@media (min-width: 900px) { .hyt-pal-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* The gallery is a wall of cards, not a control on a row: it takes the row's full width and the
    label sits above it, so seven cards read as a set instead of stacking down a 140px column. */
 .hyt-appear-row[data-row="palette"] { flex-direction: column; align-items: stretch; }
 .hyt-appear-row[data-row="palette"] .hyt-appear-control { flex: 1 1 auto; width: 100%; max-width: none; }
 .hyt-pal-card {
-  display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem; text-align: left;
+  position: relative;
+  display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem; text-align: left;
   background: var(--color-card); color: var(--color-foreground);
   border: 1px solid var(--color-border); border-radius: var(--radius-xl); cursor: pointer;
   font: inherit;
 }
 .hyt-pal-card.is-on { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent); }
+/* The name sits above the strip: a reader meets the word first and the picture explains it. */
+.hyt-pal-head { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.hyt-pal-chip { width: 14px; height: 14px; border: 1px solid var(--color-border); background: var(--color-muted); flex: 0 0 auto; }
+.hyt-pal-chip.is-none { border-style: dashed; background: transparent; }
+.hyt-pal-name { font-size: 0.78rem; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-pal-tick { margin-left: auto; font-size: 0.7rem; font-weight: 800; color: var(--color-primary); line-height: 1; }
+/* One height for the strip on every card: the widths carry the share, the height never moves, so
+   the four-segment palette cannot make its row taller than the three-segment ones. */
 .hyt-pal-bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid var(--color-border); }
 .hyt-pal-bar i { display: block; height: 100%; }
 .hyt-pal-bar.is-none { background: repeating-linear-gradient(45deg, var(--color-muted) 0 6px, transparent 6px 12px); }
-.hyt-pal-foot { display: flex; align-items: center; gap: 0.4rem; }
-.hyt-pal-chip { width: 16px; height: 16px; border: 1px solid var(--color-border); background: var(--color-muted); flex: 0 0 auto; }
-.hyt-pal-chip.is-none { border-style: dashed; background: transparent; }
-.hyt-pal-name { font-size: 0.78rem; font-weight: 700; }
-.hyt-pal-share { font-size: 0.68rem; opacity: 0.7; letter-spacing: 0.02em; }
+/* And one height for the line under it, so a palette with a swatch and one without are the same
+   card shape rather than two rows that do not line up. */
+.hyt-pal-note { display: flex; align-items: center; gap: 0.3rem; height: 1rem; font-size: 0.68rem;
+  opacity: 0.7; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hyt-pal-dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--color-border); display: inline-block; flex: 0 0 auto; }
+.hyt-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .hyt-pal-group { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--color-muted-foreground); margin: 0.35rem 0 -0.15rem; }
-.hyt-pal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.68rem; opacity: 0.85; }
-.hyt-pal-swatch { display: inline-flex; align-items: center; gap: 0.3rem; }
-.hyt-pal-swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--color-border); display: block; }
 
 /* A palette may draw the primary button's edge when its fill cannot separate itself from the page.
    Unset everywhere else, so the button keeps whatever edge it already has. */
