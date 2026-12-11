@@ -1064,11 +1064,23 @@
             catalog.forEach((c) => { const k = String(c[key] == null ? '' : c[key]).trim() || whenEmpty; m[k] = (m[k] || 0) + 1; });
             return m;
           };
-          const tracks = tally('track', 'No track set');
-          const trackRows = Object.keys(tracks).map((k) => ({ label: label(k), value: tracks[k] })).sort((a, b) => b.value - a.value).slice(0, 8);
-          cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + Object.keys(tracks).length + ' tracks in the catalogue',
+          /* The track families are the catalogue's own field: one value per family, and counts.json
+             calls the number of them trackFamilies. The rows an administrator added by hand carry
+             whatever text was typed into their track column - "Workshop", "Module One", "Juniors" -
+             so counting them here made this card say "114 tracks" over a catalogue whose own figure
+             is 31, and none of the 83 extra values is a track. The chart and its count are drawn
+             from the catalogue's rows, and the source line says what is left out and why. */
+          const catalogueRows = catalog.filter((c) => c.source !== 'manual' && !c.manual);
+          const trackTally = (() => {
+            const m = {};
+            catalogueRows.forEach((c) => { const k = String(c.track == null ? '' : c.track).trim() || 'No track set'; m[k] = (m[k] || 0) + 1; });
+            return m;
+          })();
+          const trackFamilies = Object.keys(trackTally).filter((k) => k !== 'No track set').length;
+          const trackRows = Object.keys(trackTally).filter((k) => k !== 'No track set').map((k) => ({ label: label(k), value: trackTally[k] })).sort((a, b) => b.value - a.value).slice(0, 8);
+          cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + trackFamilies + ' track families in the catalogue',
             body: C.bars(trackRows),
-            source: 'the track recorded on each of the ' + catalog.length.toLocaleString() + ' courses in the catalogue this page loads. ' + (tracks['No track set'] || 0).toLocaleString() + ' carry no track and are counted under "No track set".' }));
+            source: 'the track recorded on each of the ' + catalogueRows.length.toLocaleString() + ' catalogue courses this page loads. ' + (trackTally['No track set'] || 0).toLocaleString() + ' carry no track and are counted under "No track set"; the ' + (catalog.length - catalogueRows.length).toLocaleString() + ' rows an administrator added by hand are not in this chart, because their track column holds free text rather than a track family.' }));
 
           const levels = tally('level', '');
           delete levels[''];
