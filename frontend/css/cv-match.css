@@ -328,7 +328,15 @@
   .cvm-match-top { flex-wrap: wrap; }
   .cvm-score { flex-basis: 100%; text-align: left; padding-left: 2.55rem; }
   .cvm-chips, .cvm-ids { margin-left: 0; }
-  .cvm-gaps th:nth-child(3), .cvm-gaps td:nth-child(3) { display: none; }
+  /* The course is the point of the row, so at phone width it moves under the skill
+     instead of being hidden: the old rule dropped the whole third column, which left a
+     reader on a phone with a course id and no way to reach the course. */
+  .cvm-gaps thead { display: none; }
+  .cvm-gaps, .cvm-gaps tbody, .cvm-gaps tr, .cvm-gaps td { display: block; width: auto; }
+  .cvm-gaps tr { padding: .7rem 0; border-bottom: 1px solid var(--color-border); }
+  .cvm-gaps td { border: 0; padding: .12rem 0; }
+  .cvm-gaps td.cvm-count { color: var(--color-muted-foreground); font-size: .8rem; }
+  .cvm-gaps td.cvm-gap-ids { margin-top: .3rem; }
 }
 
 .cvm-gap-basis {

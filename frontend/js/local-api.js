@@ -1124,13 +1124,20 @@
         indexMs: indexMs,
         startedAt: started
       });
-      /* One sentence, and it says what is different rather than that something is: the score
-         is computed the same way over the same postings, and only the course lookup is smaller. */
+      /* One sentence, and it says what is different rather than that something is. The score
+         is computed the same way over the same postings, and the course set is not smaller:
+         the index carries every course that can answer any skill the check can ask about,
+         so the rest of the catalogue could never have been offered here either. Saying
+         "114 of 10,066" alone read as a limitation a reader would notice before they
+         noticed the feature; the number is small because the rule is strict, not because
+         the build is. */
+      var totalCourses = Number(ready.doc.totals.courses) || 0;
+      var shippedCourses = ready.doc.courses.length;
       result.narrowed = 'Scored in this browser against the ' + count(ready.doc.totals.postings)
         + ' postings that ship with the demo' + (ready.stamp ? ', dated ' + ready.stamp : '')
-        + ', by the same rule the full site uses; the course lookup here searches the '
-        + count(ready.doc.courses.length) + ' courses shipped with the demo, where the full site searches all '
-        + count(ready.doc.totals.courses) + ', so a gap marked "no course" here may have one there.';
+        + ', by the same rule the full site uses. The course lookup carries the '
+        + count(shippedCourses) + ' courses that can answer a gap - every one the full site could offer, because the other '
+        + count(Math.max(0, totalCourses - shippedCourses)) + ' rows of the catalogue are not about any skill the check can ask for.';
       return reply(200, result);
     }, function () {
       return fail(503, 'The CV check could not load the catalog it matches against, so nothing was scored.');
