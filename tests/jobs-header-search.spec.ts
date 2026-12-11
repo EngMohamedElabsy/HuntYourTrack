@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
    filter. The assertion is the whole behaviour: same page, query in the page filter, fewer rows.
 
    At phone width the header box is collapsed by the layout (measured 0x0 at 375px) and the page's
-   own search box is the entry point, so the mobile run proves that one filters instead. */
+   filter rail folds behind its Filters button, so the mobile run opens that button and proves the
+   page's own search box filters from there. */
 
 async function countLine(page) {
   const count = page.locator('#hyt-job-count');
@@ -23,8 +24,18 @@ test('the header search on the jobs page filters the jobs on the page instead of
   const box = await header.boundingBox();
 
   if (!box || box.width === 0) {
+    // At phone width the header box is collapsed by the layout and the page's filter rail folds
+    // behind one button (filter-rail.css, max-width 768px), so the page's own search box is the
+    // entry point one press away - and it still has to filter instead of leaving for the course
+    // search.
+    const toggle = page.locator('#hyt-job-filters-toggle');
+    await expect(toggle, 'a phone visitor can open the filters').toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     const q = page.locator('#hyt-job-q');
-    await expect(q).toBeVisible();
+    await expect(q, 'the filter rail starts folded on a phone').toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(q, 'the page search box is the entry point once the filters are open').toBeVisible();
     await q.fill('engineer');
     await q.press('Enter');
     await expect(page).toHaveURL(/\/pages\/jobs\.html$/);

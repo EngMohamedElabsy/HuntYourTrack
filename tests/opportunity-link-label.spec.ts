@@ -166,31 +166,39 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
 test('signed out, the posting sends the visitor to sign in and brings them back', async ({ page }) => {
   // the form behind the in-app apply asks for a candidate and an email, and a visitor with no
   // session has neither: it read "Candidate: Not signed in" and still offered Confirm & Submit.
-  // So the page offers sign-in instead, with this posting as the place to come back to.
+  // So the page offers sign-in instead, with this posting as the place to come back to. That
+  // sign-in is a link inside the sentence that explains the off-site apply, not a button of its
+  // own, so the assertion is the link itself: visible, named for the action, carrying this
+  // posting - and pressed, because a control the visitor can reach is the contract.
   await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
-  await expect(page.locator('#details-apply-signin')).toBeAttached({ timeout: 20000 });
+  const signin = page.locator('#details-apply-signin');
+  await expect(signin).toBeAttached({ timeout: 20000 });
+  await expect(signin, 'the visitor is told where the application happens').toBeVisible();
 
-  const state = await page.evaluate(() => {
-    const link = document.getElementById('details-apply-signin') as HTMLAnchorElement | null;
-    return {
-      inApp: !!document.getElementById('details-apply-in-app'),
-      modal: !!document.getElementById('hyt-opp-apply-modal'),
-      href: link ? link.getAttribute('href') || '' : '',
-      text: link ? (link.textContent || '').replace(/\s+/g, ' ').trim() : '',
-    };
-  });
+  const shape = await page.evaluate(() => ({
+    inApp: !!document.getElementById('details-apply-in-app'),
+    modal: !!document.getElementById('hyt-opp-apply-modal'),
+  }));
 
-  expect(state.inApp, 'no form behind a button a stranger cannot submit').toBe(false);
-  expect(state.modal, 'and no dialog is built for them').toBe(false);
-  expect(state.text, 'the control names what it does').toBe('Sign in to apply');
+  expect(shape.inApp, 'no form behind a button a stranger cannot submit').toBe(false);
+  expect(shape.modal, 'and no dialog is built for them').toBe(false);
 
-  const target = new URL(state.href, `${LITE}/pages/details.html`);
+  const link = signin.getByRole('link', { name: 'Sign in', exact: true });
+  await expect(link, 'a signed-out visitor can reach sign-in from this page').toHaveCount(1);
+  await expect(link).toBeVisible();
+  await expect(link).toBeEnabled();
+
+  const href = (await link.getAttribute('href')) || '';
+  expect(href, 'the control is a link, and it goes to sign-in').toMatch(/auth\.html\?/);
+  const target = new URL(href, `${LITE}/pages/details.html`);
   expect(target.pathname, 'the control goes to the site sign-in page').toContain('/pages/auth.html');
   const redirect = target.searchParams.get('redirect') || '';
   expect(redirect, 'carrying this posting as the return path').toContain('details.html?type=internship&id=opp-microsoft-2027');
 
-  // the sign-in page's own resolver is what decides whether that return path survives, so ask it
-  await page.goto(state.href.startsWith('http') ? state.href : `${LITE}/pages/${state.href}`);
+  // the sign-in page's own resolver is what decides whether that return path survives, so press
+  // the control and ask the page it lands on
+  await link.click();
+  await expect(page).toHaveURL(/\/pages\/auth\.html/, { timeout: 20000 });
   await expect(page.locator('#login-form')).toBeVisible({ timeout: 20000 });
   const resolved = await page.evaluate(() => (window as any).getSafeRedirectTarget('student.html', 'student'));
   expect(resolved, 'signing in returns to the posting, not the dashboard').toContain('details.html?type=internship&id=opp-microsoft-2027');
