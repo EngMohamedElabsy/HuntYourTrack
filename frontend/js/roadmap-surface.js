@@ -69,6 +69,20 @@
             <p id="hyt-join-why" class="hyt-join-why" role="status"></p>
         </section>
 
+        <!-- The plan's settings live in one panel so the next setting has somewhere to go. It
+             holds one real setting today - whether the cards carry their numbers - rather than a
+             row of switches nobody asked for. -->
+        <details class="hyt-settings-bar" aria-label="Plan settings">
+            <summary class="hyt-settings-summary">Plan settings</summary>
+            <div class="hyt-settings-body">
+                <label class="hyt-settings-switch">
+                    <input type="checkbox" id="hyt-setting-numbers">
+                    <span>Show a number on each card</span>
+                </label>
+                <p class="hyt-settings-note">Each card keeps its own number wherever you move it. Turn this off to draw the plan without numbers.</p>
+            </div>
+        </details>
+
         <details class="hyt-own-bar" aria-label="Your own boxes">
             <summary class="hyt-own-summary">Your own box</summary>
             <div class="hyt-own-row">
