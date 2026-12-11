@@ -158,7 +158,11 @@ const AUTH_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_REDIRECTS = {
     student: 'student.html',
     employer: 'employer.html',
-    admin: 'admin.html'
+    admin: 'admin.html',
+    /* A provider signs in to its own page. Which provider that is comes from the session, not from
+       this address: pages/provider.html reads the account's provider and refuses a page that names
+       a different one, so this target cannot be pointed at somebody else's provider by a link. */
+    provider: 'provider.html'
 };
 /* The codes that explain why the card opened rather than report something that went wrong.
  * Nothing the person did failed: the sentence is the reassurance that they are in the right
@@ -221,7 +225,10 @@ const PUBLIC_PAGES = [
 const ROLE_ALLOWED_PAGES = {
     student: new Set(PUBLIC_PAGES.concat(['student.html', 'onboarding.html'])),
     employer: new Set(PUBLIC_PAGES.concat(['employer.html'])),
-    admin: new Set(PUBLIC_PAGES.concat(['admin.html', 'student.html', 'employer.html', 'onboarding.html']))
+    admin: new Set(PUBLIC_PAGES.concat(['admin.html', 'student.html', 'employer.html', 'onboarding.html'])),
+    /* A provider keeps the public pages - it is a reader of the catalog like anyone else - and its
+       own page, which is also the public page, read as the account that owns it. */
+    provider: new Set(PUBLIC_PAGES.concat(['provider.html']))
 };
 let authRequestInFlight = false;
 
@@ -471,7 +478,7 @@ async function handleSignupSubmit(e) {
     }
 
     if (role !== 'student' && role !== 'employer') {
-        const roleError = 'Admin accounts are provisioned by the platform and cannot be self-registered.';
+        const roleError = 'Admin and provider accounts are provisioned by the platform and cannot be self-registered.';
         setAuthStatus(roleError, 'error');
         return;
     }

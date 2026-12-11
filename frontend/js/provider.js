@@ -49,6 +49,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var params = new URLSearchParams(window.location.search);
     var id = params.get('id') || params.get('slug') || '';
 
+    /* Two pages wear this address. A visitor reads the public page: one provider's record from the
+       directory, the courses the catalog files under them, their internships. A provider account
+       reads its own page, with the same facts and the same courses, fetched from the server that
+       scopes them to the account - and an account asking for a provider that is not its own is
+       refused, by the server, in words this page prints rather than hides.
+
+       provider-account.js resolves which of the two this is before anything is drawn, so the page
+       never shows the public view to an account and then takes it away. */
+    (window.HYT_PROVIDER_ACCOUNT || Promise.resolve(null)).then(function (account) {
+      if (account) { renderOwnPage(account, id); return; }
+      renderPublicPage(id);
+    }).catch(function () { renderPublicPage(id); });
+  });
+
+  /* The public page: what this address has always shown, for a reader with no provider seat. */
+  function renderPublicPage(id) {
     Promise.all([
       fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
@@ -341,7 +357,184 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () {
       document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">Open this page from the site itself, not from the file system.</p></div></div>';
     });
-  });
+  }
+
+  /* ---------------------------------------------------------------- the provider's own page
+   * Drawn for a provider account, from the server. Every number and every card here came out of
+   * /provider/me and /provider/courses, which answer only for the provider the account is bound
+   * to; the page never filters a bigger list down to "mine", because a filter in the browser is a
+   * page that can be edited into showing somebody else's rows.
+   *
+   * The address can name a provider that is not this account's. That is not hidden and it is not
+   * quietly replaced with the account's own page: the page asks the server for the provider the
+   * address names, prints the refusal the server answers with, and offers the way back to its own.
+   */
+  var OWN_COURSE_PAGE_SIZE = 18;
+
+  function renderOwnPage(account, askedId) {
+    var band = document.getElementById('hyt-provider-account');
+    var hero = document.getElementById('hyt-provider-hero');
+    var facts = document.getElementById('hyt-provider-facts');
+    var actions = document.getElementById('hyt-provider-actions');
+    var titleEl = document.getElementById('hyt-provider-courses-title');
+    var countEl = document.getElementById('hyt-provider-courses-count');
+    var grid = document.getElementById('hyt-provider-courses');
+    var pagEl = document.getElementById('hyt-provider-courses-pag');
+    var user = account.user || {};
+    var answer = account.own || {};
+    var own = answer.status === 200 && answer.body && answer.body.provider ? answer.body : null;
+
+    function who() {
+      return '<span class="hyt-prov-account-who">Signed in as ' + esc(user.name || '') + '</span>';
+    }
+
+    /* A seat whose provider the server could not resolve. The account is real and signed in, so
+       the page says what is wrong with it instead of showing the anonymous page as if nothing
+       were, and it prints the server's own sentence rather than inventing one. */
+    if (!own) {
+      var why = (answer.body && (answer.body.error || answer.body.message))
+        || 'The server did not answer with the provider this account belongs to, so there is no page to show.';
+      document.title = 'Your provider page · HuntYourTrack';
+      band.hidden = false;
+      band.innerHTML = who() + '<span class="hyt-prov-account-what">no provider page</span>';
+      hero.innerHTML = '<div class="hyt-prov-hero-head"><div><h1>This account has no provider page</h1>'
+        + '<p class="hyt-prov-hero-sub">' + esc(why) + '</p></div></div>';
+      facts.innerHTML = '';
+      actions.innerHTML = '';
+      titleEl.textContent = '';
+      countEl.textContent = '';
+      grid.innerHTML = '';
+      pagEl.innerHTML = '';
+      return;
+    }
+
+    var p = own.provider;
+    var stats = own.stats || {};
+    var ownSlug = String(p.slug || '');
+    var asked = String(askedId || '').trim().toLowerCase();
+    var elsewhere = !!asked && asked !== ownSlug;
+
+    document.title = p.name + ' · your page · HuntYourTrack';
+    band.hidden = false;
+    band.innerHTML = who()
+      + '<span class="hyt-prov-account-what">' + esc(p.name) + ' · provider account · read-only</span>'
+      + (elsewhere ? '<span class="hyt-prov-account-what">· this address asks for ' + esc(asked) + '</span>' : '');
+
+    /* The address names a provider that is not this account's. The page says so where the reader
+       is looking - in place of the hero - rather than drawing this account's provider under a link
+       that promised another one, and it asks the server for the rows it was told to show so the
+       refusal is the server's, printed as it came. */
+    if (elsewhere) {
+      document.title = 'That page is not yours · HuntYourTrack';
+      hero.innerHTML = '<div class="hyt-prov-hero-head"><div>'
+        + '<h1>That page belongs to another provider</h1>'
+        + '<p class="hyt-prov-hero-sub">This address asks for <code>' + esc(asked) + '</code>. '
+        + 'You are signed in as ' + esc(user.name || '') + ', and a provider account reads its own page and its own courses only. '
+        + 'Nothing of that provider\'s is shown here.</p></div></div>'
+        + '<div class="hyt-prov-hero-actions"><a class="btn btn-primary" href="provider.html?id='
+        + encodeURIComponent(ownSlug) + '">Open your own page: ' + esc(p.name) + '</a></div>';
+      facts.innerHTML = '';
+      actions.innerHTML = '';
+      titleEl.textContent = 'Another provider\'s courses';
+      countEl.textContent = '';
+      pagEl.innerHTML = '';
+      var oppsTitle = document.getElementById('hyt-provider-opps-title');
+      var oppsCount = document.getElementById('hyt-provider-opps-count');
+      var oppsRoot = document.getElementById('hyt-provider-opps');
+      if (oppsTitle) oppsTitle.textContent = '';
+      if (oppsCount) oppsCount.textContent = '';
+      if (oppsRoot) oppsRoot.innerHTML = '';
+      grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Asking the server for that page...</p>';
+      window.HYT_PROVIDER_CALL('/provider/courses?provider=' + encodeURIComponent(asked) + '&limit=1').then(function (r) {
+        var sentence = (r.body && (r.body.error || r.body.message))
+          || 'The server refused that page, so nothing of theirs is shown here.';
+        grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">The server answered <strong>'
+          + esc(String(r.status)) + '</strong>: ' + esc(sentence) + '</p>'
+          + '<p class="hyt-rm-none" style="grid-column:1/-1;margin-top:.6rem;">Your own page is '
+          + '<a href="provider.html?id=' + encodeURIComponent(ownSlug) + '">' + esc(p.name) + '</a>.</p>';
+      });
+      return;
+    }
+
+    document.getElementById('hyt-provider-name').textContent = p.name;
+    document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'Country not recorded', regionText(p.region)]
+      .filter(Boolean).join(' · ');
+
+    var mark = document.getElementById('hyt-provider-mark');
+    whenLogoMapsReady(function () {
+      if (!mark || !document.body.contains(mark)) return;
+      var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
+      var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+      if (!markSrc) { mark.remove(); return; }
+      var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
+      var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
+      mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"'
+        + (wordmark ? ' data-logo-form="mark"' : '')
+        + ' onerror="var p=this.parentElement;if(p)p.remove();">';
+    });
+
+    facts.innerHTML =
+      fact('Type', esc(typeLabel(p.type)))
+      + fact('Country', esc(p.country || 'Not recorded'))
+      + (regionText(p.region) ? fact('Region', esc(regionText(p.region))) : '')
+      + fact('Official website', (p.site_reachable === false || !p.website)
+        ? '<span class="hyt-prov-unreachable">Not reachable from our network, so no link is shown</span>'
+        : '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' + esc(String(p.website).replace(/^https?:\/\//, '')) + '</a>')
+      + fact('Courses in the catalog', Number(stats.courses || 0).toLocaleString()
+        + (Number(stats.freeCourses || 0) ? ' (' + Number(stats.freeCourses).toLocaleString() + ' free)' : ''))
+      + fact('Internships in the catalog', Number(stats.internships || 0).toLocaleString());
+
+    /* Follow and Save are the two controls a reader uses on somebody else's page. On your own page
+       they are dropped: an account following itself is a number that means nothing. */
+    actions.innerHTML = (p.site_reachable === false || !p.website ? '' :
+      '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>')
+      + '<a class="btn btn-secondary" href="courses.html?q=' + encodeURIComponent(p.name) + '">See ' + esc(p.name) + ' in the catalog</a>';
+
+    titleEl.textContent = 'Courses from ' + p.name + ' in the catalog';
+    var total = Number(stats.courses || 0);
+    countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
+
+    function ownPageFromUrl() {
+      var n = parseInt(new URLSearchParams(window.location.search).get('page'), 10);
+      if (!isFinite(n) || n < 1) return 1;
+      return Math.min(n, Math.max(1, Math.ceil(total / OWN_COURSE_PAGE_SIZE)));
+    }
+
+    function showOwnCoursePage(n) {
+      var pages = Math.max(1, Math.ceil(total / OWN_COURSE_PAGE_SIZE));
+      var page = Math.min(Math.max(1, n || 1), pages);
+      grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading your courses…</p>';
+      window.HYT_PROVIDER_CALL('/provider/courses?page=' + page + '&limit=' + OWN_COURSE_PAGE_SIZE).then(function (r) {
+        if (r.status !== 200 || !r.body || !Array.isArray(r.body.courses)) {
+          grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">'
+            + esc((r.body && (r.body.error || r.body.message)) || 'The server did not answer with your courses.')
+            + '</p>';
+          return;
+        }
+        var rows = r.body.courses;
+        var counted = Number(r.body.total || total);
+        countEl.textContent = counted.toLocaleString() + (counted === 1 ? ' course' : ' courses');
+        grid.innerHTML = rows.map(function (c) {
+          return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true });
+        }).join('');
+        window.HYT_CARDS.startLiveTimers();
+        window.HYT_CARDS.renderNumberedPagination(pagEl, counted, page, OWN_COURSE_PAGE_SIZE, 'hytProviderCoursesPage');
+      });
+    }
+
+    /* the page number lives in the address here too, so a reload lands on the same page */
+    window.hytProviderCoursesPage = function (n) {
+      var params = new URLSearchParams(window.location.search);
+      if (n <= 1) params.delete('page'); else params.set('page', String(n));
+      var qs = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+      showOwnCoursePage(n);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    showOwnCoursePage(ownPageFromUrl());
+    renderProviderOpportunities(p, []);
+  }
 
   function normName(v) {
     return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();

@@ -21,6 +21,15 @@ const CASES = [
     error: 'Admin accounts can only be provisioned by an existing admin.',
   },
   {
+    /* A provider seat says "we are Coursera". Anyone can type that into a public form, so the role
+       is refused on authorization in all three implementations, and a seat is provisioned by an
+       administrator instead. */
+    name: 'a provider seat is refused on authorization, never self-registered',
+    body: (email) => ({ name: 'Provider Seat', email, password: 'Password123!', role: 'provider' }),
+    status: 403,
+    error: 'Provider accounts can only be provisioned by an existing admin.',
+  },
+  {
     name: 'a role the product does not have is refused, never quietly downgraded to student',
     body: (email) => ({ name: 'Invalid Role', email, password: 'Password123!', role: 'superadmin' }),
     status: 400,

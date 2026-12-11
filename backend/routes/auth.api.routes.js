@@ -90,6 +90,10 @@ router.post('/register', asyncHandler(async (req, res) => {
      the form is allowed to leave it out. */
   const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
   if (askedRole === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
+  /* A provider seat is a claim about a company, so it is provisioned, never self-registered: the
+     same refusal an administrator gets, in the same words the lite router uses, so a client cannot
+     tell which mode it reached. */
+  if (askedRole === 'provider') throw new ApiError(403, 'Provider accounts can only be provisioned by an existing admin.');
   if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const role = askedRole === 'employer' ? 'employer' : 'student';
 
@@ -171,6 +175,15 @@ router.post('/login', asyncHandler(async (req, res) => {
     throw new ApiError(403, status === 'deleted'
       ? 'This account was removed. Ask an administrator to restore it.'
       : 'This account is suspended. Ask an administrator to restore access.');
+  }
+
+  /* A provider seat signs in on the lite stack only for now. MySQL refuses the role at the column
+     (accounts.role is an ENUM of three), so a provider row cannot exist there until
+     database/sql/core/030_provider_accounts.sql runs; and until the provider routes exist in this
+     router, a session minted here would land on a page with no data behind it. Refused by name
+     rather than by a 500 or a silent fall-back to student, which is what the view would do. */
+  if (String(row.role || '') === 'provider') {
+    throw new ApiError(403, 'Provider accounts sign in on the lite stack for now: this database needs database/sql/core/030_provider_accounts.sql and the provider routes in backend/routes before the MySQL stack can serve one.');
   }
 
   const session = await issueSession(row.id, req);
@@ -448,6 +461,16 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   const name = String(body.name || '').trim();
+  /* The one seat this route makes on MySQL is an administrator. A provider seat needs
+     accounts.provider_slug and the role in the enum (030_provider_accounts.sql), which this stack
+     has not run, so the request is refused by name instead of failing on the column. */
+  const askedRole = String(body.role === undefined || body.role === null ? 'admin' : body.role).trim().toLowerCase();
+  if (askedRole === 'provider') {
+    throw new ApiError(403, 'A provider seat needs database/sql/core/030_provider_accounts.sql, which this database has not run. Lite mode serves the role today.');
+  }
+  if (askedRole !== 'admin') {
+    throw new ApiError(400, 'An administrator can provision an admin account or a provider account.');
+  }
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
   if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (!name) throw new ApiError(400, 'Name is required.');
