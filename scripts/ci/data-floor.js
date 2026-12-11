@@ -12,8 +12,10 @@
  * and not a truncation.
  *
  * database/registry/data-floor.json is a record, not a mirror. It holds the count the site is
- * known to have shipped and a per-count tolerance that says how much churn is normal. A green
- * run raises it; nothing lowers it except a person editing the file in a commit that says why.
+ * known to have shipped and no tolerance: the floor is the count. A green run raises it; nothing
+ * lowers it except a person editing the file in a commit that says why. A tolerance was tried and
+ * removed, because a percentage is a second opinion about how much of the data may vanish, and at
+ * these sizes it hid the loss it existed to catch.
  *
  *   node scripts/ci/data-floor.js --check   compare what the run produced against the floor
  *   node scripts/ci/data-floor.js --raise   raise the floor to what the run produced (green runs only)
@@ -145,11 +147,12 @@ function check() {
     const floor = Number(entry.floor);
     const tolerance = Number(entry.tolerance || 0);
     const lowest = Math.ceil(floor * (1 - tolerance / 100));
+    const line = tolerance ? `${floor} less ${tolerance}% churn is ${lowest}` : `${floor}, and there is no tolerance`;
     if (actual < lowest) {
       const short = lowest - actual;
-      failures.push(`${name} ${actual} is below the floor: ${tolerance}% below ${floor} is ${lowest}, short by ${short}`);
+      failures.push(`${name} ${actual} is below the floor: ${line}, short by ${short}`);
     } else {
-      console.log(`ok floor ${name}: ${actual} >= ${lowest} (${floor} less ${tolerance}% churn)`);
+      console.log(`ok floor ${name}: ${actual} >= ${lowest} (${line})`);
     }
   }
   for (const name of Object.keys(floors)) {
@@ -176,7 +179,7 @@ function raise() {
   const floors = doc.counts || {};
   const raised = [];
   for (const [name, actual] of Object.entries(counts)) {
-    const entry = floors[name] || { tolerance: 5, why: 'recorded when the floor was first raised for this count' };
+    const entry = floors[name] || { tolerance: 0, why: 'recorded when the floor was first raised for this count' };
     if (!Number.isFinite(Number(entry.floor)) || actual > Number(entry.floor)) {
       if (Number(entry.floor) !== actual) raised.push(`${name} ${Number(entry.floor) || 0} -> ${actual}`);
       entry.floor = actual;
