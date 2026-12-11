@@ -2316,6 +2316,42 @@ body.gd-mesh-bg {
 .explore-header {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--neutral-0) 55.0%, transparent) 0%, color-mix(in srgb, var(--neutral-0) 0.0%, transparent) 55%);
 }
+
+/* -- The catalogue's frame is the page, not a card on it ---------------------
+   The header band and the filter rail are the page's own frame: they name the page and hold its
+   controls, they are not content sitting on it. Painting them with the card fill put 27.7 points
+   of the catalogue into the card colour, so two thirds of the page was one colour and the ground
+   was a quarter of it. They now let the ground through and keep their edge and their top rule, so
+   the page reads as ground, then the cards the person actually came for, then the accent.
+   Catalogue only: the workspace's section head is a card on purpose and is not touched here. */
+/* -- The accent carries a real share of the catalogue -----------------------
+   Two colours is what he sees: a ground and a card, with the accent as a fleck on the buttons.
+   These are the accent's carriers on this page, chosen for width rather than for a hairline: the
+   band across the top of the header, the filters' own heading block, and a rule across the top of
+   every course card. Each one takes the palette's accent and writes its label in --brand-ink, the
+   token the palette measures for text on its own accent, so nothing here puts white on a pale fill. */
+main.explore-shell > .explore-header {
+  border-top: 10px solid var(--color-primary);
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--brand-ink, #fff);
+}
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 0.85; }
+main.explore-shell .hyt-3d-card .hyt-3d-face {
+  border-top: 6px solid var(--color-primary);
+}
+
+main.explore-shell > .explore-header,
+main.explore-shell > .hyt-filter-toolbar {
+  /* the ground itself, not transparent: transparent showed the page's glow through, which is a
+     fourth colour and measures as neither ground nor card */
+  background-color: var(--color-background);
+  background-image: none;
+}
 [data-theme="dark"] .panel,
 [data-theme="dark"] .hyt-unified-card,
 [data-theme="dark"] .hyt-compact-card,
