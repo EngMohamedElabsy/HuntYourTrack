@@ -113,6 +113,7 @@ html[data-theme="light"]:root:root {
   --surface:          var(--neutral-50);
   --surface-raised:   var(--neutral-0);
   --surface-sunken:   var(--neutral-100);
+  --surface-field:    var(--neutral-100);
   --surface-overlay:  var(--neutral-0);
 
   --text:             var(--neutral-900);
@@ -152,6 +153,7 @@ html[data-theme="light"]:root:root {
   --color-background:       var(--surface);
   --color-foreground:       var(--text);
   --color-card:             var(--surface-raised);
+  --color-input:            var(--surface-field);
   --color-card-solid:       var(--surface-raised);
   --color-border:           var(--border);
   --color-muted:            var(--surface-sunken);
@@ -195,6 +197,7 @@ html[data-theme="dark"]:root:root {
   --surface:          var(--neutral-950);
   --surface-raised:   #131b2e;
   --surface-sunken:   #1a1e28;
+  --surface-field:    #1f2532;
   --surface-overlay:  #131b2e;
 
   --text:             var(--neutral-50);
@@ -901,286 +904,436 @@ html[data-line-height="airy"] .text-muted {
    The shares in js/shared-shell.js are measured, not declared - see the note there. */
 
 html[data-palette="volt"]:root:root {
-  --surface: #12257F; --surface-raised: #1A2E8E; --surface-sunken: #0E1F6E;
-  --text: #F6F1E7; --text-muted: #B7BDF7; --text-subtle: #8A95F8;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F6F1E7 on card, 10.05:1. Every value here is measured; the table is in the patch note. */
+  --surface: #12257F; --surface-raised: #30317C; --surface-sunken: #081E6E; --surface-field: #393A8E;
+  --text: #F6F1E7; --text-muted: #C5BBCE; --text-subtle: #BEB5CB;
   --border: rgba(246, 241, 231, 0.14); --border-strong: rgba(246, 241, 231, 0.26);
-  --brand: #D4FF3A; --brand-strong: #B2D631; --brand-soft: rgba(212, 255, 58, 0.16);
+  --brand: #D4FF3A; --brand-strong: color-mix(in srgb, #D4FF3A 88%, #000); --brand-soft: rgba(212, 255, 58, 0.16);
+  --brand-ink: #000000;
   --color-primary: #D4FF3A; --color-background: #12257F; --color-foreground: #F6F1E7;
-  --color-card: #1A2E8E; --color-card-solid: #1A2E8E; --color-border: rgba(246, 241, 231, 0.14);
-  --color-muted-foreground: #B7BDF7; --color-secondary: #D4FF3A;
+  --color-card: #30317C; --color-card-solid: #30317C; --color-border: rgba(246, 241, 231, 0.14);
+  --color-input: #393A8E;
+  --color-muted-foreground: #C5BBCE; --color-secondary: #D4FF3A;
   --glass: rgba(18, 37, 127, 0.82); --glass-strong: rgba(18, 37, 127, 0.96); --glass-tint: color-mix(in srgb, #12257F 62%, transparent);
-  --surface-overlay: #1A2E8E; --scrim: rgba(18, 37, 127, 0.96);
+  --surface-overlay: #30317C; --scrim: rgba(18, 37, 127, 0.96);
+  --btn-edge: #CBFF13;
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #D4FF3A 40%, #fff); --brand-300: color-mix(in srgb, #D4FF3A 55%, #fff);
-  --brand-400: color-mix(in srgb, #D4FF3A 62%, #fff); --brand-500: #D4FF3A;
-  --brand-600: color-mix(in srgb, #D4FF3A 88%, #000); --brand-700: color-mix(in srgb, #D4FF3A 78%, #000);
-  --brand-800: color-mix(in srgb, #D4FF3A 66%, #000); --brand-900: color-mix(in srgb, #D4FF3A 54%, #000);
-  --brand-950: color-mix(in srgb, #D4FF3A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #D4FF3A 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #D4FF3A 40%, #fff);
+  --brand-300: color-mix(in srgb, #D4FF3A 55%, #fff);
+  --brand-400: color-mix(in srgb, #D4FF3A 62%, #fff);
+  --brand-500: #D4FF3A;
+  --brand-600: color-mix(in srgb, #D4FF3A 88%, #000);
+  --brand-700: color-mix(in srgb, #D4FF3A 78%, #000);
+  --brand-800: color-mix(in srgb, #D4FF3A 66%, #000);
+  --brand-900: color-mix(in srgb, #D4FF3A 54%, #000);
+  --brand-950: color-mix(in srgb, #D4FF3A 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(212, 255, 58, 0.35);
 }
 /* EMBER was removed: it was byte-identical to DRIFT (same --pal-1/2/3 and the same
    surface, ink and accent), so two cards in the picker showed one palette. DRIFT is the one
    with a rendered reference frame behind it. */
 html[data-palette="pearl"]:root:root {
-  --surface: #3B1FA8; --surface-raised: #472BA5; --surface-sunken: #361D9B;
-  --text: #FFE07A; --text-muted: #BAA3A8; --text-subtle: #9980A8;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #FFE07A on card, 7.11:1. Every value here is measured; the table is in the patch note. */
+  --surface: #3B1FA8; --surface-raised: #4F31A0; --surface-sunken: #321994; --surface-field: #5A39B6;
+  --text: #FFE07A; --text-muted: #F3D081; --text-subtle: #EDC784;
   --border: rgba(255, 224, 122, 0.14); --border-strong: rgba(255, 224, 122, 0.26);
-  --brand: #CDB8FF; --brand-strong: #AC9BD6; --brand-soft: rgba(205, 184, 255, 0.16);
+  --brand: #CDB8FF; --brand-strong: color-mix(in srgb, #CDB8FF 88%, #000); --brand-soft: rgba(205, 184, 255, 0.16);
+  --brand-ink: #000000;
   --color-primary: #CDB8FF; --color-background: #3B1FA8; --color-foreground: #FFE07A;
-  --color-card: #472BA5; --color-card-solid: #472BA5; --color-border: rgba(255, 224, 122, 0.14);
-  --color-muted-foreground: #BAA3A8; --color-secondary: #CDB8FF;
+  --color-card: #4F31A0; --color-card-solid: #4F31A0; --color-border: rgba(255, 224, 122, 0.14);
+  --color-input: #5A39B6;
+  --color-muted-foreground: #F3D081; --color-secondary: #CDB8FF;
   --glass: rgba(59, 31, 168, 0.82); --glass-strong: rgba(59, 31, 168, 0.96); --glass-tint: color-mix(in srgb, #3B1FA8 62%, transparent);
-  --surface-overlay: #472BA5; --scrim: rgba(59, 31, 168, 0.96);
+  --surface-overlay: #4F31A0; --scrim: rgba(59, 31, 168, 0.96);
+  --btn-edge: #C3AAFF;
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #CDB8FF 40%, #fff); --brand-300: color-mix(in srgb, #CDB8FF 55%, #fff);
-  --brand-400: color-mix(in srgb, #CDB8FF 62%, #fff); --brand-500: #CDB8FF;
-  --brand-600: color-mix(in srgb, #CDB8FF 88%, #000); --brand-700: color-mix(in srgb, #CDB8FF 78%, #000);
-  --brand-800: color-mix(in srgb, #CDB8FF 66%, #000); --brand-900: color-mix(in srgb, #CDB8FF 54%, #000);
-  --brand-950: color-mix(in srgb, #CDB8FF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #CDB8FF 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #CDB8FF 40%, #fff);
+  --brand-300: color-mix(in srgb, #CDB8FF 55%, #fff);
+  --brand-400: color-mix(in srgb, #CDB8FF 62%, #fff);
+  --brand-500: #CDB8FF;
+  --brand-600: color-mix(in srgb, #CDB8FF 88%, #000);
+  --brand-700: color-mix(in srgb, #CDB8FF 78%, #000);
+  --brand-800: color-mix(in srgb, #CDB8FF 66%, #000);
+  --brand-900: color-mix(in srgb, #CDB8FF 54%, #000);
+  --brand-950: color-mix(in srgb, #CDB8FF 42%, #000);
+  --btn-grad-end: var(--brand); --edge-grad-end: var(--brand-900);
+  --ring: rgba(205, 184, 255, 0.35);
 }
 html[data-palette="bloom"]:root:root {
-  --surface: #0E3B2C; --surface-raised: #1C4537; --surface-sunken: #0B3024;
-  --text: #F7E9DF; --text-muted: #939F93; --text-subtle: #6D8276;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F7E9DF on card, 9.06:1. Every value here is measured; the table is in the patch note. */
+  --surface: #0E3B2C; --surface-raised: #224437; --surface-sunken: #093224; --surface-field: #294F41;
+  --text: #F7E9DF; --text-muted: #C6C4B8; --text-subtle: #BEBEB2;
   --border: rgba(247, 233, 223, 0.14); --border-strong: rgba(247, 233, 223, 0.26);
-  --brand: #FF3D8A; --brand-strong: #D63374; --brand-soft: rgba(255, 61, 138, 0.16);
+  --brand: #FF3D8A; --brand-strong: color-mix(in srgb, #FF3D8A 88%, #000); --brand-soft: rgba(255, 61, 138, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #FF3D8A; --color-background: #0E3B2C; --color-foreground: #F7E9DF;
-  --color-card: #1C4537; --color-card-solid: #1C4537; --color-border: rgba(247, 233, 223, 0.14);
-  --color-muted-foreground: #939F93; --color-secondary: #FF3D8A;
+  --color-card: #224437; --color-card-solid: #224437; --color-border: rgba(247, 233, 223, 0.14);
+  --color-input: #294F41;
+  --color-muted-foreground: #C6C4B8; --color-secondary: #FF3D8A;
   --glass: rgba(14, 59, 44, 0.82); --glass-strong: rgba(14, 59, 44, 0.96); --glass-tint: color-mix(in srgb, #0E3B2C 62%, transparent);
-  --surface-overlay: #1C4537; --scrim: rgba(14, 59, 44, 0.96);
+  --surface-overlay: #224437; --scrim: rgba(14, 59, 44, 0.96);
+  --btn-edge: #661837;
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #FF3D8A 40%, #fff); --brand-300: color-mix(in srgb, #FF3D8A 55%, #fff);
-  --brand-400: color-mix(in srgb, #FF3D8A 62%, #fff); --brand-500: #FF3D8A;
-  --brand-600: color-mix(in srgb, #FF3D8A 88%, #000); --brand-700: color-mix(in srgb, #FF3D8A 78%, #000);
-  --brand-800: color-mix(in srgb, #FF3D8A 66%, #000); --brand-900: color-mix(in srgb, #FF3D8A 54%, #000);
-  --brand-950: color-mix(in srgb, #FF3D8A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #FF3D8A 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #FF3D8A 40%, #fff);
+  --brand-300: color-mix(in srgb, #FF3D8A 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF3D8A 62%, #fff);
+  --brand-500: #FF3D8A;
+  --brand-600: color-mix(in srgb, #FF3D8A 88%, #000);
+  --brand-700: color-mix(in srgb, #FF3D8A 78%, #000);
+  --brand-800: color-mix(in srgb, #FF3D8A 66%, #000);
+  --brand-900: color-mix(in srgb, #FF3D8A 54%, #000);
+  --brand-950: color-mix(in srgb, #FF3D8A 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(255, 61, 138, 0.35);
 }
 html[data-palette="drift"]:root:root {
-  --surface: #020930; --surface-raised: #10173C; --surface-sunken: #020727;
-  --text: #F2F2F2; --text-muted: #86899B; --text-subtle: #5D627A;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F2F2F2 on card, 15.81:1. Every value here is measured; the table is in the patch note. */
+  --surface: #020930; --surface-raised: #101634; --surface-sunken: #000025; --surface-field: #191E41;
+  --text: #F2F2F2; --text-muted: #9191A3; --text-subtle: #8C8C9F;
   --border: rgba(242, 242, 242, 0.14); --border-strong: rgba(242, 242, 242, 0.26);
-  --brand: #FF5A1F; --brand-strong: #D64C1A; --brand-soft: rgba(255, 90, 31, 0.16);
+  --brand: #FF5A1F; --brand-strong: color-mix(in srgb, #FF5A1F 88%, #000); --brand-soft: rgba(255, 90, 31, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #FF5A1F; --color-background: #020930; --color-foreground: #F2F2F2;
-  --color-card: #10173C; --color-card-solid: #10173C; --color-border: rgba(242, 242, 242, 0.14);
-  --color-muted-foreground: #86899B; --color-secondary: #FF5A1F;
+  --color-card: #101634; --color-card-solid: #101634; --color-border: rgba(242, 242, 242, 0.14);
+  --color-input: #191E41;
+  --color-muted-foreground: #9191A3; --color-secondary: #FF5A1F;
   --glass: rgba(2, 9, 48, 0.82); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
-  --surface-overlay: #10173C; --scrim: rgba(2, 9, 48, 0.96);
+  --surface-overlay: #101634; --scrim: rgba(2, 9, 48, 0.96);
+  --btn-edge: #66240C;
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #FF5A1F 40%, #fff); --brand-300: color-mix(in srgb, #FF5A1F 55%, #fff);
-  --brand-400: color-mix(in srgb, #FF5A1F 62%, #fff); --brand-500: #FF5A1F;
-  --brand-600: color-mix(in srgb, #FF5A1F 88%, #000); --brand-700: color-mix(in srgb, #FF5A1F 78%, #000);
-  --brand-800: color-mix(in srgb, #FF5A1F 66%, #000); --brand-900: color-mix(in srgb, #FF5A1F 54%, #000);
-  --brand-950: color-mix(in srgb, #FF5A1F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #FF5A1F 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #FF5A1F 40%, #fff);
+  --brand-300: color-mix(in srgb, #FF5A1F 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF5A1F 62%, #fff);
+  --brand-500: #FF5A1F;
+  --brand-600: color-mix(in srgb, #FF5A1F 88%, #000);
+  --brand-700: color-mix(in srgb, #FF5A1F 78%, #000);
+  --brand-800: color-mix(in srgb, #FF5A1F 66%, #000);
+  --brand-900: color-mix(in srgb, #FF5A1F 54%, #000);
+  --brand-950: color-mix(in srgb, #FF5A1F 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(255, 90, 31, 0.35);
 }
 html[data-palette="blue"]:root:root {
-  --surface: #F0ECE2; --surface-raised: #E5E2D8; --surface-sunken: #DDD9D0;
-  --text: #3C463F; --text-muted: #686B65; --text-subtle: #868780;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at -4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #3C463F on card, 7.38:1. Every value here is measured; the table is in the patch note. */
+  --surface: #F0ECE2; --surface-raised: #E3DFD7; --surface-sunken: #D8D4CB; --surface-field: #D6D3CA;
+  --text: #3C463F; --text-muted: #4A534C; --text-subtle: #515952;
   --border: rgba(60, 70, 63, 0.14); --border-strong: rgba(60, 70, 63, 0.26);
-  --brand: #2546FF; --brand-strong: #1F3BD6; --brand-soft: rgba(37, 70, 255, 0.16);
+  --brand: #2546FF; --brand-strong: color-mix(in srgb, #2546FF 88%, #000); --brand-soft: rgba(37, 70, 255, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #2546FF; --color-background: #F0ECE2; --color-foreground: #3C463F;
-  --color-card: #E5E2D8; --color-card-solid: #E5E2D8; --color-border: rgba(60, 70, 63, 0.14);
-  --color-muted-foreground: #686B65; --color-secondary: #2546FF;
+  --color-card: #E3DFD7; --color-card-solid: #E3DFD7; --color-border: rgba(60, 70, 63, 0.14);
+  --color-input: #D6D3CA;
+  --color-muted-foreground: #4A534C; --color-secondary: #2546FF;
   --glass: rgba(240, 236, 226, 0.82); --glass-strong: rgba(240, 236, 226, 0.96); --glass-tint: color-mix(in srgb, #F0ECE2 62%, transparent);
-  --surface-overlay: #E5E2D8; --scrim: rgba(240, 236, 226, 0.96);
+  --surface-overlay: #E3DFD7; --scrim: rgba(240, 236, 226, 0.96);
+  --btn-edge: #0F1C66;
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #2546FF 40%, #fff); --brand-300: color-mix(in srgb, #2546FF 55%, #fff);
-  --brand-400: color-mix(in srgb, #2546FF 62%, #fff); --brand-500: #2546FF;
-  --brand-600: color-mix(in srgb, #2546FF 88%, #000); --brand-700: color-mix(in srgb, #2546FF 78%, #000);
-  --brand-800: color-mix(in srgb, #2546FF 66%, #000); --brand-900: color-mix(in srgb, #2546FF 54%, #000);
-  --brand-950: color-mix(in srgb, #2546FF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #2546FF 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #2546FF 40%, #fff);
+  --brand-300: color-mix(in srgb, #2546FF 55%, #fff);
+  --brand-400: color-mix(in srgb, #2546FF 62%, #fff);
+  --brand-500: #2546FF;
+  --brand-600: color-mix(in srgb, #2546FF 88%, #000);
+  --brand-700: color-mix(in srgb, #2546FF 78%, #000);
+  --brand-800: color-mix(in srgb, #2546FF 66%, #000);
+  --brand-900: color-mix(in srgb, #2546FF 54%, #000);
+  --brand-950: color-mix(in srgb, #2546FF 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(37, 70, 255, 0.35);
 }
 html[data-palette="pink"]:root:root {
-  --surface: #111C1A; --surface-raised: #1D2826; --surface-sunken: #0E1715;
-  --text: #E1E6E4; --text-muted: #838B89; --text-subtle: #606967;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #E1E6E4 on card, 12.43:1. Every value here is measured; the table is in the patch note. */
+  --surface: #111C1A; --surface-raised: #1C2523; --surface-sunken: #061411; --surface-field: #242F2D;
+  --text: #E1E6E4; --text-muted: #99A19F; --text-subtle: #939A98;
   --border: rgba(225, 230, 228, 0.14); --border-strong: rgba(225, 230, 228, 0.26);
-  --brand: #FF3B5C; --brand-strong: #D6324D; --brand-soft: rgba(255, 59, 92, 0.16);
+  --brand: #FF3B5C; --brand-strong: color-mix(in srgb, #FF3B5C 88%, #000); --brand-soft: rgba(255, 59, 92, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #FF3B5C; --color-background: #111C1A; --color-foreground: #E1E6E4;
-  --color-card: #1D2826; --color-card-solid: #1D2826; --color-border: rgba(225, 230, 228, 0.14);
-  --color-muted-foreground: #838B89; --color-secondary: #FF3B5C;
+  --color-card: #1C2523; --color-card-solid: #1C2523; --color-border: rgba(225, 230, 228, 0.14);
+  --color-input: #242F2D;
+  --color-muted-foreground: #99A19F; --color-secondary: #FF3B5C;
   --glass: rgba(17, 28, 26, 0.82); --glass-strong: rgba(17, 28, 26, 0.96); --glass-tint: color-mix(in srgb, #111C1A 62%, transparent);
-  --surface-overlay: #1D2826; --scrim: rgba(17, 28, 26, 0.96);
+  --surface-overlay: #1C2523; --scrim: rgba(17, 28, 26, 0.96);
+  --btn-edge: #661825;
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #FF3B5C 40%, #fff); --brand-300: color-mix(in srgb, #FF3B5C 55%, #fff);
-  --brand-400: color-mix(in srgb, #FF3B5C 62%, #fff); --brand-500: #FF3B5C;
-  --brand-600: color-mix(in srgb, #FF3B5C 88%, #000); --brand-700: color-mix(in srgb, #FF3B5C 78%, #000);
-  --brand-800: color-mix(in srgb, #FF3B5C 66%, #000); --brand-900: color-mix(in srgb, #FF3B5C 54%, #000);
-  --brand-950: color-mix(in srgb, #FF3B5C 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #FF3B5C 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #FF3B5C 40%, #fff);
+  --brand-300: color-mix(in srgb, #FF3B5C 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF3B5C 62%, #fff);
+  --brand-500: #FF3B5C;
+  --brand-600: color-mix(in srgb, #FF3B5C 88%, #000);
+  --brand-700: color-mix(in srgb, #FF3B5C 78%, #000);
+  --brand-800: color-mix(in srgb, #FF3B5C 66%, #000);
+  --brand-900: color-mix(in srgb, #FF3B5C 54%, #000);
+  --brand-950: color-mix(in srgb, #FF3B5C 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(255, 59, 92, 0.35);
 }
 html[data-palette="sage"]:root:root {
-  /* Sage is the one palette whose accent sits close to its surface: the CTA fill is 2.57:1 against
-     the page, so the fill alone cannot carry the button's edge. WCAG 1.4.11 wants 3:1 for a
-     component boundary, and #515B47 is the first step of the surface walked toward black that
-     clears it (3.03). The text on the fill is white and clears easily: 6.07 to 9.88 across the
-     gradient. So the button keeps the reference's tomato and gains a drawn edge. */
-  --btn-edge: #515B47;
-  --surface: #9CAF88; --surface-raised: #96A782; --surface-sunken: #90A17D;
-  --text: #333124; --text-muted: #3B4031; --text-subtle: #545B47;
-  --border: rgba(51, 49, 36, 0.14); --border-strong: rgba(51, 49, 36, 0.26);
-  --brand: #E8412C; --brand-strong: #C33725; --brand-soft: rgba(232, 65, 44, 0.16);
-  --color-primary: #E8412C; --color-background: #9CAF88; --color-foreground: #333124;
-  --color-card: #96A782; --color-card-solid: #96A782; --color-border: rgba(51, 49, 36, 0.14);
-  --color-muted-foreground: #3B4031; --color-secondary: #E8412C;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at -4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #262418 on card, 5.74:1. Every value here is measured; the table is in the patch note. */
+  --surface: #9CAF88; --surface-raised: #93A282; --surface-sunken: #879875; --surface-field: #869674;
+  --text: #262418; --text-muted: #262418; --text-subtle: #272519;
+  --border: rgba(38, 36, 24, 0.14); --border-strong: rgba(38, 36, 24, 0.26);
+  --brand: #E8412C; --brand-strong: color-mix(in srgb, #E8412C 88%, #000); --brand-soft: rgba(232, 65, 44, 0.16);
+  --brand-ink: #FFFFFF;
+  --color-primary: #E8412C; --color-background: #9CAF88; --color-foreground: #262418;
+  --color-card: #93A282; --color-card-solid: #93A282; --color-border: rgba(38, 36, 24, 0.14);
+  --color-input: #869674;
+  --color-muted-foreground: #262418; --color-secondary: #E8412C;
   --glass: rgba(156, 175, 136, 0.82); --glass-strong: rgba(156, 175, 136, 0.96); --glass-tint: color-mix(in srgb, #9CAF88 62%, transparent);
-  --surface-overlay: #96A782; --scrim: rgba(156, 175, 136, 0.96);
+  --surface-overlay: #93A282; --scrim: rgba(156, 175, 136, 0.96);
+  --btn-edge: #5D1A12;
   --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-3xl: 18px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #E8412C 40%, #fff); --brand-300: color-mix(in srgb, #E8412C 55%, #fff);
-  --brand-400: color-mix(in srgb, #E8412C 62%, #fff); --brand-500: #E8412C;
-  --brand-600: color-mix(in srgb, #E8412C 88%, #000); --brand-700: color-mix(in srgb, #E8412C 78%, #000);
-  --brand-800: color-mix(in srgb, #E8412C 66%, #000); --brand-900: color-mix(in srgb, #E8412C 54%, #000);
-  --brand-950: color-mix(in srgb, #E8412C 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #E8412C 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #E8412C 40%, #fff);
+  --brand-300: color-mix(in srgb, #E8412C 55%, #fff);
+  --brand-400: color-mix(in srgb, #E8412C 62%, #fff);
+  --brand-500: #E8412C;
+  --brand-600: color-mix(in srgb, #E8412C 88%, #000);
+  --brand-700: color-mix(in srgb, #E8412C 78%, #000);
+  --brand-800: color-mix(in srgb, #E8412C 66%, #000);
+  --brand-900: color-mix(in srgb, #E8412C 54%, #000);
+  --brand-950: color-mix(in srgb, #E8412C 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(232, 65, 44, 0.35);
 }
 html[data-palette="brown"]:root:root {
-  --surface: #F2E8DA; --surface-raised: #E6DCCE; --surface-sunken: #DFD5C9;
-  --text: #2A2119; --text-muted: #6F675E; --text-subtle: #8B837A;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at -4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #2A2119 on card, 11.54:1. Every value here is measured; the table is in the patch note. */
+  --surface: #F2E8DA; --surface-raised: #E4DBD0; --surface-sunken: #D9D0C4; --surface-field: #D8CFC2;
+  --text: #2A2119; --text-muted: #584E45; --text-subtle: #5C5248;
   --border: rgba(42, 33, 25, 0.14); --border-strong: rgba(42, 33, 25, 0.26);
-  --brand: #3B2418; --brand-strong: #321E14; --brand-soft: rgba(59, 36, 24, 0.16);
+  --brand: #3B2418; --brand-strong: color-mix(in srgb, #3B2418 88%, #000); --brand-soft: rgba(59, 36, 24, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #3B2418; --color-background: #F2E8DA; --color-foreground: #2A2119;
-  --color-card: #E6DCCE; --color-card-solid: #E6DCCE; --color-border: rgba(42, 33, 25, 0.14);
-  --color-muted-foreground: #6F675E; --color-secondary: #3B2418;
+  --color-card: #E4DBD0; --color-card-solid: #E4DBD0; --color-border: rgba(42, 33, 25, 0.14);
+  --color-input: #D8CFC2;
+  --color-muted-foreground: #584E45; --color-secondary: #3B2418;
   --glass: rgba(242, 232, 218, 0.82); --glass-strong: rgba(242, 232, 218, 0.96); --glass-tint: color-mix(in srgb, #F2E8DA 62%, transparent);
-  --surface-overlay: #E6DCCE; --scrim: rgba(242, 232, 218, 0.96);
+  --surface-overlay: #E4DBD0; --scrim: rgba(242, 232, 218, 0.96);
+  --btn-edge: #180E0A;
   --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-3xl: 18px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #3B2418 40%, #fff); --brand-300: color-mix(in srgb, #3B2418 55%, #fff);
-  --brand-400: color-mix(in srgb, #3B2418 62%, #fff); --brand-500: #3B2418;
-  --brand-600: color-mix(in srgb, #3B2418 88%, #000); --brand-700: color-mix(in srgb, #3B2418 78%, #000);
-  --brand-800: color-mix(in srgb, #3B2418 66%, #000); --brand-900: color-mix(in srgb, #3B2418 54%, #000);
-  --brand-950: color-mix(in srgb, #3B2418 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #3B2418 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #3B2418 40%, #fff);
+  --brand-300: color-mix(in srgb, #3B2418 55%, #fff);
+  --brand-400: color-mix(in srgb, #3B2418 62%, #fff);
+  --brand-500: #3B2418;
+  --brand-600: color-mix(in srgb, #3B2418 88%, #000);
+  --brand-700: color-mix(in srgb, #3B2418 78%, #000);
+  --brand-800: color-mix(in srgb, #3B2418 66%, #000);
+  --brand-900: color-mix(in srgb, #3B2418 54%, #000);
+  --brand-950: color-mix(in srgb, #3B2418 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(59, 36, 24, 0.35);
 }
 html[data-palette="lime"]:root:root {
-  --surface: #0A0C0A; --surface-raised: #181A18; --surface-sunken: #080A08;
-  --text: #F2F5F0; --text-muted: #8A8C88; --text-subtle: #626561;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F2F5F0 on card, 16.34:1. Every value here is measured; the table is in the patch note. */
+  --surface: #0A0C0A; --surface-raised: #161716; --surface-sunken: #000100; --surface-field: #1F201F;
+  --text: #F2F5F0; --text-muted: #919390; --text-subtle: #8A8C89;
   --border: rgba(242, 245, 240, 0.14); --border-strong: rgba(242, 245, 240, 0.26);
-  --brand: #C8FF4D; --brand-strong: #A8D641; --brand-soft: rgba(200, 255, 77, 0.16);
+  --brand: #C8FF4D; --brand-strong: color-mix(in srgb, #C8FF4D 88%, #000); --brand-soft: rgba(200, 255, 77, 0.16);
+  --brand-ink: #000000;
   --color-primary: #C8FF4D; --color-background: #0A0C0A; --color-foreground: #F2F5F0;
-  --color-card: #181A18; --color-card-solid: #181A18; --color-border: rgba(242, 245, 240, 0.14);
-  --color-muted-foreground: #8A8C88; --color-secondary: #C8FF4D;
+  --color-card: #161716; --color-card-solid: #161716; --color-border: rgba(242, 245, 240, 0.14);
+  --color-input: #1F201F;
+  --color-muted-foreground: #919390; --color-secondary: #C8FF4D;
   --glass: rgba(10, 12, 10, 0.82); --glass-strong: rgba(10, 12, 10, 0.96); --glass-tint: color-mix(in srgb, #0A0C0A 62%, transparent);
-  --surface-overlay: #181A18; --scrim: rgba(10, 12, 10, 0.96);
+  --surface-overlay: #161716; --scrim: rgba(10, 12, 10, 0.96);
+  --btn-edge: #BDFF29;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #C8FF4D 40%, #fff); --brand-300: color-mix(in srgb, #C8FF4D 55%, #fff);
-  --brand-400: color-mix(in srgb, #C8FF4D 62%, #fff); --brand-500: #C8FF4D;
-  --brand-600: color-mix(in srgb, #C8FF4D 88%, #000); --brand-700: color-mix(in srgb, #C8FF4D 78%, #000);
-  --brand-800: color-mix(in srgb, #C8FF4D 66%, #000); --brand-900: color-mix(in srgb, #C8FF4D 54%, #000);
-  --brand-950: color-mix(in srgb, #C8FF4D 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #C8FF4D 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #C8FF4D 40%, #fff);
+  --brand-300: color-mix(in srgb, #C8FF4D 55%, #fff);
+  --brand-400: color-mix(in srgb, #C8FF4D 62%, #fff);
+  --brand-500: #C8FF4D;
+  --brand-600: color-mix(in srgb, #C8FF4D 88%, #000);
+  --brand-700: color-mix(in srgb, #C8FF4D 78%, #000);
+  --brand-800: color-mix(in srgb, #C8FF4D 66%, #000);
+  --brand-900: color-mix(in srgb, #C8FF4D 54%, #000);
+  --brand-950: color-mix(in srgb, #C8FF4D 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(200, 255, 77, 0.35);
 }
 html[data-palette="lavender"]:root:root {
-  --surface: #F2F0FA; --surface-raised: #E5E3EE; --surface-sunken: #DFDDE6;
-  --text: #1B1830; --text-muted: #6D6A7A; --text-subtle: #8A8895;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at -4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #1B1830 on card, 13.54:1. Every value here is measured; the table is in the patch note. */
+  --surface: #F2F0FA; --surface-raised: #E5E3EB; --surface-sunken: #DAD8E1; --surface-field: #D8D7DF;
+  --text: #1B1830; --text-muted: #555167; --text-subtle: #5B576D;
   --border: rgba(27, 24, 48, 0.14); --border-strong: rgba(27, 24, 48, 0.26);
-  --brand: #7B5CFF; --brand-strong: #674DD6; --brand-soft: rgba(123, 92, 255, 0.16);
+  --brand: #7B5CFF; --brand-strong: color-mix(in srgb, #7B5CFF 88%, #000); --brand-soft: rgba(123, 92, 255, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #7B5CFF; --color-background: #F2F0FA; --color-foreground: #1B1830;
-  --color-card: #E5E3EE; --color-card-solid: #E5E3EE; --color-border: rgba(27, 24, 48, 0.14);
-  --color-muted-foreground: #6D6A7A; --color-secondary: #7B5CFF;
+  --color-card: #E5E3EB; --color-card-solid: #E5E3EB; --color-border: rgba(27, 24, 48, 0.14);
+  --color-input: #D8D7DF;
+  --color-muted-foreground: #555167; --color-secondary: #7B5CFF;
   --glass: rgba(242, 240, 250, 0.82); --glass-strong: rgba(242, 240, 250, 0.96); --glass-tint: color-mix(in srgb, #F2F0FA 62%, transparent);
-  --surface-overlay: #E5E3EE; --scrim: rgba(242, 240, 250, 0.96);
+  --surface-overlay: #E5E3EB; --scrim: rgba(242, 240, 250, 0.96);
+  --btn-edge: #312566;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #7B5CFF 40%, #fff); --brand-300: color-mix(in srgb, #7B5CFF 55%, #fff);
-  --brand-400: color-mix(in srgb, #7B5CFF 62%, #fff); --brand-500: #7B5CFF;
-  --brand-600: color-mix(in srgb, #7B5CFF 88%, #000); --brand-700: color-mix(in srgb, #7B5CFF 78%, #000);
-  --brand-800: color-mix(in srgb, #7B5CFF 66%, #000); --brand-900: color-mix(in srgb, #7B5CFF 54%, #000);
-  --brand-950: color-mix(in srgb, #7B5CFF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #7B5CFF 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #7B5CFF 40%, #fff);
+  --brand-300: color-mix(in srgb, #7B5CFF 55%, #fff);
+  --brand-400: color-mix(in srgb, #7B5CFF 62%, #fff);
+  --brand-500: #7B5CFF;
+  --brand-600: color-mix(in srgb, #7B5CFF 88%, #000);
+  --brand-700: color-mix(in srgb, #7B5CFF 78%, #000);
+  --brand-800: color-mix(in srgb, #7B5CFF 66%, #000);
+  --brand-900: color-mix(in srgb, #7B5CFF 54%, #000);
+  --brand-950: color-mix(in srgb, #7B5CFF 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(123, 92, 255, 0.35);
 }
 html[data-palette="night-violet"]:root:root {
-  --surface: #0B0614; --surface-raised: #191422; --surface-sunken: #090510;
-  --text: #F2F0FA; --text-muted: #8A8792; --text-subtle: #635F6B;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F2F0FA on card, 16.18:1. Every value here is measured; the table is in the patch note. */
+  --surface: #0B0614; --surface-raised: #16141C; --surface-sunken: #03000D; --surface-field: #1F1D25;
+  --text: #F2F0FA; --text-muted: #918F99; --text-subtle: #8D8A94;
   --border: rgba(242, 240, 250, 0.14); --border-strong: rgba(242, 240, 250, 0.26);
-  --brand: #E07FC0; --brand-strong: #BC6BA1; --brand-soft: rgba(224, 127, 192, 0.16);
+  --brand: #E07FC0; --brand-strong: color-mix(in srgb, #E07FC0 88%, #000); --brand-soft: rgba(224, 127, 192, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #E07FC0; --color-background: #0B0614; --color-foreground: #F2F0FA;
-  --color-card: #191422; --color-card-solid: #191422; --color-border: rgba(242, 240, 250, 0.14);
-  --color-muted-foreground: #8A8792; --color-secondary: #E07FC0;
+  --color-card: #16141C; --color-card-solid: #16141C; --color-border: rgba(242, 240, 250, 0.14);
+  --color-input: #1F1D25;
+  --color-muted-foreground: #918F99; --color-secondary: #E07FC0;
   --glass: rgba(11, 6, 20, 0.82); --glass-strong: rgba(11, 6, 20, 0.96); --glass-tint: color-mix(in srgb, #0B0614 62%, transparent);
-  --surface-overlay: #191422; --scrim: rgba(11, 6, 20, 0.96);
+  --surface-overlay: #16141C; --scrim: rgba(11, 6, 20, 0.96);
+  --btn-edge: #5A334D;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #E07FC0 40%, #fff); --brand-300: color-mix(in srgb, #E07FC0 55%, #fff);
-  --brand-400: color-mix(in srgb, #E07FC0 62%, #fff); --brand-500: #E07FC0;
-  --brand-600: color-mix(in srgb, #E07FC0 88%, #000); --brand-700: color-mix(in srgb, #E07FC0 78%, #000);
-  --brand-800: color-mix(in srgb, #E07FC0 66%, #000); --brand-900: color-mix(in srgb, #E07FC0 54%, #000);
-  --brand-950: color-mix(in srgb, #E07FC0 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #E07FC0 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #E07FC0 40%, #fff);
+  --brand-300: color-mix(in srgb, #E07FC0 55%, #fff);
+  --brand-400: color-mix(in srgb, #E07FC0 62%, #fff);
+  --brand-500: #E07FC0;
+  --brand-600: color-mix(in srgb, #E07FC0 88%, #000);
+  --brand-700: color-mix(in srgb, #E07FC0 78%, #000);
+  --brand-800: color-mix(in srgb, #E07FC0 66%, #000);
+  --brand-900: color-mix(in srgb, #E07FC0 54%, #000);
+  --brand-950: color-mix(in srgb, #E07FC0 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(224, 127, 192, 0.35);
 }
 html[data-palette="oat"]:root:root {
-  --surface: #F3ECE4; --surface-raised: #E7E0D8; --surface-sunken: #E0D9D2;
-  --text: #2B211C; --text-muted: #706863; --text-subtle: #8C8680;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at -4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #2B211C on card, 11.88:1. Every value here is measured; the table is in the patch note. */
+  --surface: #F3ECE4; --surface-raised: #E5DFD9; --surface-sunken: #DAD4CD; --surface-field: #D9D3CC;
+  --text: #2B211C; --text-muted: #5A4F49; --text-subtle: #5F554F;
   --border: rgba(43, 33, 28, 0.14); --border-strong: rgba(43, 33, 28, 0.26);
-  --brand: #C0502A; --brand-strong: #A14323; --brand-soft: rgba(192, 80, 42, 0.16);
+  --brand: #C0502A; --brand-strong: color-mix(in srgb, #C0502A 88%, #000); --brand-soft: rgba(192, 80, 42, 0.16);
+  --brand-ink: #FFFFFF;
   --color-primary: #C0502A; --color-background: #F3ECE4; --color-foreground: #2B211C;
-  --color-card: #E7E0D8; --color-card-solid: #E7E0D8; --color-border: rgba(43, 33, 28, 0.14);
-  --color-muted-foreground: #706863; --color-secondary: #C0502A;
+  --color-card: #E5DFD9; --color-card-solid: #E5DFD9; --color-border: rgba(43, 33, 28, 0.14);
+  --color-input: #D9D3CC;
+  --color-muted-foreground: #5A4F49; --color-secondary: #C0502A;
   --glass: rgba(243, 236, 228, 0.82); --glass-strong: rgba(243, 236, 228, 0.96); --glass-tint: color-mix(in srgb, #F3ECE4 62%, transparent);
-  --surface-overlay: #E7E0D8; --scrim: rgba(243, 236, 228, 0.96);
+  --surface-overlay: #E5DFD9; --scrim: rgba(243, 236, 228, 0.96);
+  --btn-edge: #4D2011;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #C0502A 40%, #fff); --brand-300: color-mix(in srgb, #C0502A 55%, #fff);
-  --brand-400: color-mix(in srgb, #C0502A 62%, #fff); --brand-500: #C0502A;
-  --brand-600: color-mix(in srgb, #C0502A 88%, #000); --brand-700: color-mix(in srgb, #C0502A 78%, #000);
-  --brand-800: color-mix(in srgb, #C0502A 66%, #000); --brand-900: color-mix(in srgb, #C0502A 54%, #000);
-  --brand-950: color-mix(in srgb, #C0502A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #C0502A 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #C0502A 40%, #fff);
+  --brand-300: color-mix(in srgb, #C0502A 55%, #fff);
+  --brand-400: color-mix(in srgb, #C0502A 62%, #fff);
+  --brand-500: #C0502A;
+  --brand-600: color-mix(in srgb, #C0502A 88%, #000);
+  --brand-700: color-mix(in srgb, #C0502A 78%, #000);
+  --brand-800: color-mix(in srgb, #C0502A 66%, #000);
+  --brand-900: color-mix(in srgb, #C0502A 54%, #000);
+  --brand-950: color-mix(in srgb, #C0502A 42%, #000);
+  --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: rgba(192, 80, 42, 0.35);
 }
 html[data-palette="charcoal"]:root:root {
-  --surface: #0C0906; --surface-raised: #1B1309; --surface-sunken: #0A0705;
-  --text: #FFB23F; --text-muted: #9B7236; --text-subtle: #74582E;
-  --border: rgba(255, 178, 63, 0.14); --border-strong: rgba(255, 178, 63, 0.26);
-  --brand: #FFB23F; --brand-strong: #D69635; --brand-soft: rgba(255, 178, 63, 0.16);
-  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #FFB23F;
-  --color-card: #1B1309; --color-card-solid: #1B1309; --color-border: rgba(255, 178, 63, 0.14);
-  --color-muted-foreground: #9B7236; --color-secondary: #FFB23F;
+  /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
+     The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
+     above is smoother than the ground under it, and it never becomes a second colour.
+     Ink #F4EDE4 on card, 15.67:1. Every value here is measured; the table is in the patch note. */
+  --surface: #0C0906; --surface-raised: #171514; --surface-sunken: #020000; --surface-field: #201E1D;
+  --text: #F4EDE4; --text-muted: #95908B; --text-subtle: #908C86;
+  --border: rgba(244, 237, 228, 0.14); --border-strong: rgba(244, 237, 228, 0.26);
+  --brand: #FFB23F; --brand-strong: color-mix(in srgb, #FFB23F 88%, #000); --brand-soft: rgba(255, 178, 63, 0.16);
+  --brand-ink: #000000;
+  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #F4EDE4;
+  --color-card: #171514; --color-card-solid: #171514; --color-border: rgba(244, 237, 228, 0.14);
+  --color-input: #201E1D;
+  --color-muted-foreground: #95908B; --color-secondary: #FFB23F;
   --glass: rgba(12, 9, 6, 0.82); --glass-strong: rgba(12, 9, 6, 0.96); --glass-tint: color-mix(in srgb, #0C0906 62%, transparent);
-  --surface-overlay: #1B1309; --scrim: rgba(12, 9, 6, 0.96);
+  --surface-overlay: #171514; --scrim: rgba(12, 9, 6, 0.96);
+  --btn-edge: #FFA319;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
-  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
-     active underline and the chart series read a numbered step directly, so a palette that
-     set only --brand left every one of them on the theme's teal. */
-  --brand-200: color-mix(in srgb, #FFB23F 40%, #fff); --brand-300: color-mix(in srgb, #FFB23F 55%, #fff);
-  --brand-400: color-mix(in srgb, #FFB23F 62%, #fff); --brand-500: #FFB23F;
-  --brand-600: color-mix(in srgb, #FFB23F 88%, #000); --brand-700: color-mix(in srgb, #FFB23F 78%, #000);
-  --brand-800: color-mix(in srgb, #FFB23F 66%, #000); --brand-900: color-mix(in srgb, #FFB23F 54%, #000);
-  --brand-950: color-mix(in srgb, #FFB23F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
-  --ring: color-mix(in srgb, #FFB23F 35%, transparent);
+  /* the numbered ramp is the accent, so --grad-brand, the button, the focus ring, the
+     active underline and the chart series all read the palette's one accent */
+  --brand-200: color-mix(in srgb, #FFB23F 40%, #fff);
+  --brand-300: color-mix(in srgb, #FFB23F 55%, #fff);
+  --brand-400: color-mix(in srgb, #FFB23F 62%, #fff);
+  --brand-500: #FFB23F;
+  --brand-600: color-mix(in srgb, #FFB23F 88%, #000);
+  --brand-700: color-mix(in srgb, #FFB23F 78%, #000);
+  --brand-800: color-mix(in srgb, #FFB23F 66%, #000);
+  --brand-900: color-mix(in srgb, #FFB23F 54%, #000);
+  --brand-950: color-mix(in srgb, #FFB23F 42%, #000);
+  --btn-grad-end: var(--brand); --edge-grad-end: var(--brand-900);
+  --ring: rgba(255, 178, 63, 0.35);
+}
+
+/* -- A palette change is a value swap, not a journey -------------------------
+   body carries a 250ms background/colour transition (style.css) and every pressed surface carries
+   its own, so a palette change used to interpolate each surface from one palette's hue to the
+   next: the page swept through colours that belong to neither palette. js/shared-shell.js adds
+   this class for the frames in which the new values are painted, so the change lands at once.
+   Transform, opacity and everything that is not a colour are untouched. */
+html.hyt-theme-swap,
+html.hyt-theme-swap *,
+html.hyt-theme-swap *::before,
+html.hyt-theme-swap *::after {
+  transition-property: none !important;
 }
 
 /* The palette cards: a stacked bar per study, its widths the share of the page each colour covers,

@@ -380,18 +380,18 @@ button:focus-visible {
 
 .btn-primary {
     background: var(--brand-700);
-    color: var(--neutral-0);
+    color: var(--brand-ink);
 }
 
-.btn-primary:hover { 
+.btn-primary:hover {
     background: var(--brand-800);
-    color: var(--neutral-0);
+    color: var(--brand-ink);
 }
 
 [data-theme="dark"] .btn-primary,
 [data-theme="ember"] .btn-primary {
     background-color: var(--brand-700);
-    color: var(--neutral-0);
+    color: var(--brand-ink);
     border: 1px solid color-mix(in srgb, var(--neutral-0) 14.0%, transparent);
     box-shadow: var(--shadow-md);
 }
@@ -400,7 +400,7 @@ button:focus-visible {
 [data-theme="ember"] .btn-primary:hover {
     background-color: var(--brand-800);
     border-color: color-mix(in srgb, var(--neutral-0) 28.0%, transparent);
-    color: var(--neutral-0);
+    color: var(--brand-ink);
     box-shadow: var(--shadow-md);
 }
 
