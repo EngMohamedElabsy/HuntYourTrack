@@ -1145,7 +1145,12 @@
                     byEmail[key] = { key, email, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo, ...(stateMap[key] || stateMap[email] || {}) };
                 });
             }
-            Object.values(regUsers).forEach(u => {
+            /* A registration this browser remembers is not an account the server holds. Merged
+               into a served list it counted accounts the server had already deleted, and it could
+               overwrite a server row's role and status with this browser's copy (every local
+               registration carries status 'active'). On a served page the list is the server's
+               answer; this store is read only where there is no server to answer. */
+            if (!apiOn) Object.values(regUsers).forEach(u => {
                 if (!u || !u.email) return;
                 const key = u.email.toLowerCase();
                 const prior = byEmail[key];
@@ -1389,6 +1394,10 @@
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
                 tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}</td></tr>`;
+                /* The strip above the table is the same rows counted a second way. Drawing it here,
+                   from the call that just drew the rows, is what keeps two figures 200 pixels apart
+                   from disagreeing: any path that redraws the table redraws the strip with it. */
+                if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
                 /* The bar is written from the rows this render produced. Returning before it left
                    the previous render's count on screen: after a delete the table said "No account
                    matches this filter" while the line below still read "Showing 1-1 of 1". */
@@ -1435,6 +1444,9 @@
             `;
             }).join('') || '<tr><td colspan="5" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
+            /* The last line of the table's render: the strip counts the same list. Redrawing it
+               here, from this call, is what makes it impossible for the two to drift apart. */
+            if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
         }
 
         /* The catalog the console holds and the catalog the site has are two different numbers
@@ -3515,7 +3527,14 @@
                 if (!done) return;
                 // With the server on this is a promise: the row only changes once the
                 // decision is recorded there.
-                Promise.resolve(done).then(() => renderAdminApprovals()).catch((err) => {
+                Promise.resolve(done).then(() => {
+                    renderAdminApprovals();
+                    /* The decision moved a figure the overview shows: "Post approvals waiting" on
+                       the attention card and the employee seats below it. Drawn once and left, they
+                       kept the count from before the decision until something else refreshed them. */
+                    try { refreshAdminKpis(); } catch (e) {}
+                    try { renderAdminEmployees(); } catch (e) {}
+                }).catch((err) => {
                     const box = document.getElementById('admin-approvals-queue');
                     const note = document.createElement('p');
                     note.className = 'text-muted';
@@ -3668,6 +3687,8 @@
                 say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), 'var(--danger-600)');
             }
             renderAdminReports();
+            /* The open-report count is on the overview's attention card too. */
+            try { refreshAdminKpis(); } catch (e) {}
         }
 
         /* There is no "Remove Course" button here any more, and there is no removeReportedCourse().
@@ -3954,6 +3975,11 @@
       var host = document.getElementById('admin-people-strip');
       if (!C || !C.strip || !host) return;
       var list = (typeof getAdminUsersList === 'function') ? getAdminUsersList() : null;
+      /* A served page has one source for these three figures: the account list the server sent.
+         Until it has sent one, the strip is empty rather than drawn from this browser - an empty
+         strip is an absence a reader can see, a wrong count is a claim they cannot check. */
+      var served = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+      if (served && (!window.HYT_ADMIN_SERVER_USERS || window.HYT_ADMIN_ACCOUNTS_PENDING)) { host.innerHTML = ''; return; }
       if (!list || !list.length) { host.innerHTML = ''; return; }
       var live = list.filter(function (u) { return u && !u.deleted; });
       if (!live.length) { host.innerHTML = ''; return; }
