@@ -26,10 +26,17 @@ test('the student dashboard renders the shipped catalogue and disables its write
   await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
   await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
 
-  // Real rows, from the catalogue the site ships: not a fixture, and not empty.
+  /* The catalogue is real and on the page: not a fixture, and not empty. */
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_CATALOG
+    && (window as any).HYT_CATALOG.getAllCourses().length)).toBeGreaterThan(1000);
+
+  /* The recommendation card with nothing known about the visitor: no cards, and a sentence
+     that says why. This card used to print the first four courses in catalogue order for
+     everybody under a heading that said "For Your Track", so a filled grid here is the old
+     shape coming back. tests/student-recommendations.spec.ts holds the other half. */
   const cards = page.locator('#student-recommended-grid > *');
-  await expect.poll(async () => cards.count()).toBeGreaterThan(0);
-  await expect(cards.first()).toBeVisible();
+  await expect.poll(async () => cards.count()).toBe(0);
+  await expect(page.locator('#student-recommended-basis')).toContainText(/knows nothing/i);
 
   // The account's own lists are empty here, and the page says why rather than filling them.
   await expect(page.locator('#kpi-saved-count')).toHaveText('0');

@@ -412,6 +412,7 @@
           <h2>Recommended For Your Track</h2>
           <a href="internships.html" class="btn btn-outline btn-sm">Explore Internships →</a>
         </div>
+        <p class="text-muted" id="student-recommended-basis" style="margin:.15rem 0 .9rem;font-size:.86rem;"></p>
         <div class="hyt-cards-grid" id="student-recommended-grid"></div>
       </div>
     </section>
@@ -741,26 +742,122 @@
         [sb, ac, gl, rm, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
       }
 
+      /* What this card is allowed to claim.
+       *
+       * It used to print the first four courses in catalogue order and the first two
+       * opportunities, under a heading that says "For Your Track": the same six cards for every
+       * student, and a heading telling them the site had chosen for them. It now asks the For you
+       * matcher - the one that already scores a record against a profile - and hands it the three
+       * things this page actually knows: the profile the student filled in, the faculty on their
+       * account, and the tracks of the courses they have saved. When it knows none of those it
+       * says so, because a filled card that lies is worse than an empty one that admits it.
+       * tests/student-recommendations.spec.ts fails if catalogue order comes back. */
       function renderRecommended() {
         const grid = document.getElementById('student-recommended-grid');
+        const basisEl = document.getElementById('student-recommended-basis');
         if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
-        // the catalog carries the same course twice under different ids, which put the same
-        // CS50 card on the dashboard twice in a row
-        const seenTitles = new Set();
-        const courses = [];
-        (window.HYT_CATALOG.getAllCourses() || []).forEach((c) => {
-          const k = String(c.title || '').trim().toLowerCase();
-          if (!k || seenTitles.has(k) || courses.length >= 4) return;
-          seenTitles.add(k);
-          courses.push(c);
+        const say = (text) => { if (basisEl) basisEl.textContent = text; };
+        const escRec = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const matcher = window.HYT_FOR_YOU;
+        if (!matcher || typeof matcher.contextFor !== 'function' || typeof matcher.scoreRecord !== 'function') {
+          grid.innerHTML = '';
+          say('The matcher that picks these is not loaded on this page, so nothing is recommended here rather than something arbitrary.');
+          return;
+        }
+
+        const profile = typeof matcher.profile === 'function' ? matcher.profile() : null;
+        const faculty = String((currentUser && currentUser.faculty) || '').trim();
+        const fromServer = serverFavoriteIds();
+        const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
+        const savedTracks = [];
+        (favObj.courses || []).forEach((id) => {
+          const c = window.HYT_CATALOG.getCourseById ? window.HYT_CATALOG.getCourseById(id) : null;
+          if (c && c.track) savedTracks.push(c.track);
         });
-        const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
+
+        const role = String((profile && profile.targetRole) || '').trim();
+        const skills = (profile && Array.isArray(profile.skills)) ? profile.skills : [];
+        const known = [];
+        if (role) known.push('your target role (' + role + ')');
+        if (skills.length) known.push(skills.length + ' skill' + (skills.length === 1 ? '' : 's') + ' on your profile');
+        if (faculty) known.push('the faculty on your account');
+        if (savedTracks.length) known.push(savedTracks.length + ' track' + (savedTracks.length === 1 ? '' : 's') + ' from the courses you saved');
+        if (!known.length) {
+          grid.innerHTML = '';
+          say('Nothing is picked here yet: this card chooses from what it knows about you, and it knows nothing so far - no target role, no skills, no faculty on your account, no saved course. Set your target role in For you above, or save a course, and the picks start here.');
+          return;
+        }
+
+        const ctx = matcher.contextFor({ faculty: faculty, tracks: savedTracks });
+
+        /* "Interpretable Machine Learning Applications: Part 1" and ": Part 4" are one course in
+           two parts: same provider, same skills, same reason line, and the matcher scored both
+           into the top four. The old code deduped by exact title, which hid this; the matcher does
+           not dedupe at all. A series collapses to its best-fitting member before the top slots
+           are filled, so no two cards are the same course under two numbers. */
+        const SERIES_PART = /(?:^|[\s,:;-])(?:part|pt\.?|volume|vol\.?|module|week|lesson|episode|chapter)\s*\.?\s*\d+\b[\s\S]*$/i;
+        const seriesKey = (r) => {
+          const raw = String(r.title || r.titleEn || '');
+          let base = raw.replace(SERIES_PART, '');
+          base = base.replace(/\(\s*\d{4}\s*\)/g, '').replace(/[,\-\u2013\u2014:;.\s]+$/, '').trim().toLowerCase();
+          if (!base) base = raw.trim().toLowerCase();
+          return base + '|' + String(r.provider || r.platform || '').trim().toLowerCase();
+        };
+        const pick = (records, kind, n) => {
+          const seenSeries = new Set();
+          const out = [];
+          records
+            .map((r) => matcher.scoreRecord(r, kind, ctx))
+            .filter((s) => s && s.recommended)
+            .sort((a, b) => (b.fit - a.fit) || (b.pct - a.pct))
+            .forEach((s) => {
+              if (out.length >= n) return;
+              const key = seriesKey(s.record);
+              if (seenSeries.has(key)) return;
+              seenSeries.add(key);
+              out.push(s);
+            });
+          return out;
+        };
+        const courses = (window.HYT_CATALOG.getAllCourses() || []).filter((c) => c && !c.compact);
+        const opps = (window.HYT_CATALOG.getAllOpportunities() || []).filter((o) => o && !o.compact);
+        const coursePicks = pick(courses, 'course', 4);
+        const oppPicks = pick(opps, 'internship', 2);
+
+        /* The reason, made specific. The matcher's first line is often "2 of its 2 skills are on
+           your profile: Python, Machine Learning", which is true and which it will say on every
+           card whose skills the student happens to have. Where it can be said truthfully, the line
+           names the one skill that actually separates this card: a skill the target role names, or
+           the rarest of the matched skills in the catalogue. Nothing is invented to make the cards
+           look different: a card with one matched skill and no role word keeps the plain sentence. */
+        const roleText = role.toLowerCase();
+        const why = (s) => {
+          const base = (s.reasons && s.reasons.length ? s.reasons[0] : '');
+          const matched = Array.isArray(s.matched) ? s.matched : [];
+          if (!base || !matched.length) return base;
+          const named = matched.filter((m) => roleText && roleText.indexOf(String(m).toLowerCase()) >= 0);
+          if (named.length) return base + ' - and your target role names ' + named[0];
+          const baseNamesSkills = /skills? (are|is) on your profile|none of its/i.test(base);
+          if (matched.length >= 2 && typeof matcher.skillFrequency === 'function') {
+            const rarest = matched.slice().sort((a, b) => (matcher.skillFrequency(a) - matcher.skillFrequency(b)) || a.localeCompare(b))[0];
+            const n = matcher.skillFrequency(rarest);
+            if (n > 0) return base + (baseNamesSkills ? ' - ' : ' - and ') + rarest + ' is the rarer of them here, ' + n + ' records list it';
+          }
+          return baseNamesSkills ? base : base + ' - and its ' + matched[0] + ' is on your profile';
+        };
+        const card = (s, kind) => '<div class="hyt-rec-item" data-rec-why="' + escRec(why(s)) + '">'
+          + window.HYT_CARDS.renderUnifiedCard(s.record, kind, { inPages: true, coverOnly: true })
+          + (why(s) ? '<p style="margin:.5rem 0 0;font-size:.82rem;line-height:1.4;color:var(--color-muted-foreground);">' + escRec(why(s)) + '</p>' : '')
+          + '</div>';
         const cards = [
-          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, coverOnly: true })),
-          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true, coverOnly: true }))
+          ...coursePicks.map((s) => card(s, 'course')),
+          ...oppPicks.map((s) => card(s, 'opportunity'))
         ];
-        grid.innerHTML = cards.join('') || '<p class="text-muted">Catalog is loading...</p>';
-        if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
+        const basisText = known.length === 1 ? known[0] : known.slice(0, -1).join(', ') + ' and ' + known[known.length - 1];
+        grid.innerHTML = cards.join('');
+        if (cards.length) say('Picked for you from ' + basisText + '. Each card says why it is here.');
+        else say('Nothing in the catalogue fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
+        if (cards.length && window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
       }
 
       // Server mode: saves and applications live on the account, not on this device.
@@ -795,6 +892,9 @@
         try { serverLists.saves = await window.HYT_SERVER.saves.list(); } catch (e) { serverLists.saves = null; }
         try { serverLists.applications = await window.HYT_SERVER.applications.list(); } catch (e) { serverLists.applications = null; }
         renderSavedAndApps();
+        /* the recommendations read the tracks of the courses this account saved, so they are
+           drawn again once those rows exist */
+        renderRecommended();
       }
 
       /* The overview charts. They read the rows the account already holds on the server (saves
