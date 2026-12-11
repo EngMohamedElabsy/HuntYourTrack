@@ -30,8 +30,9 @@ const rowState = (page: Page) => page.evaluate(() => {
   };
 });
 
-test('unpinning a destination leaves the row at its start', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+for (const w of [375, 390]) {
+test(`unpinning a destination leaves the row at its start, at ${w}`, async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, hasTouch: true });
   const page = await ctx.newPage();
   await signInAsStudent(page);
   await page.goto(`${LITE}/pages/courses.html?api=${LITE}`);
@@ -81,3 +82,4 @@ test('unpinning a destination leaves the row at its start', async ({ browser }) 
 
   await ctx.close();
 });
+}
