@@ -598,7 +598,13 @@
                             : '';
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
+                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider)
+                            // A course opened on its own is still one row of a snapshot, and this page is
+                            // where a search result lands: the sentence the courses list carries has to be
+                            // here too, or the single row reads as a live listing with an Enroll button.
+                            // No date on it, because this page holds no date it can prove.
+                            + '. The catalog is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.'
+                            : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
                         Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}, and the link was checked${(item.verification && item.verification.checkedAt) ? ' on ' + item.verification.checkedAt : ''}.
