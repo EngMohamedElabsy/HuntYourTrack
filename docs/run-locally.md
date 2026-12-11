@@ -8,6 +8,23 @@ How to run the API itself is in the [README](../README.md#run-it): the no-databa
 MongoDB installed on your machine, and the whole stack in Docker, each with the commands that were run on a
 clean checkout.
 
+## Publishing a posting with no backend at all
+
+With no API behind the page, the employer, administrator and student screens still work, but the postings
+they publish are kept in this browser only. `frontend/js/local-api.js` holds them beside the demo account,
+and the directory pages merge them into the shipped catalog as they read it, so the flow a person can run in
+one sitting - register as an employer, publish, sign in as the demo administrator and approve it, sign in as
+a student and open it - works on the static host.
+
+The demo administrator is a fixture created on first use: `admin@demo.huntyourtrack.local`, password
+`DemoAdmin2026!`, labelled as a demo account, and holding the console's seven permissions so every section
+opens. It exists so the approval queue can answer at all; it is not an account anyone registered.
+
+Two limits are worth knowing before relying on it. A posting published in one browser is visible in that
+browser: it lives in `localStorage` under `hyt_demo_v1`, it does not travel to another device, and clearing
+site data removes it along with the account that published it. Anything that has to be seen by other people
+needs the API, which is the setup above.
+
 ## The setup that needs no configuration: serve the site from the API
 
 `npm start` serves the site and `/api/v1` from one process. Open <http://127.0.0.1:3000/> and the page asks

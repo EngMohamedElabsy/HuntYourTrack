@@ -79,7 +79,8 @@
       applications: [],
       follows: [],
       roadmaps: [],
-      seq: { user: 0, save: 0, application: 0, follow: 0 }
+      postings: [],
+      seq: { user: 0, save: 0, application: 0, follow: 0, posting: 0 }
     };
   }
 
@@ -116,10 +117,10 @@
     if (!looksRight(parsed)) return blank();
     /* A document written by an older build of this file is not corrupt: it simply has fewer
        lists. They are added empty rather than throwing the account away. */
-    ['follows', 'roadmaps'].forEach(function (key) {
+    ['follows', 'roadmaps', 'postings'].forEach(function (key) {
       if (!Array.isArray(parsed[key])) parsed[key] = [];
     });
-    if (!parsed.seq || typeof parsed.seq !== 'object') parsed.seq = { user: 0, save: 0, application: 0, follow: 0 };
+    if (!parsed.seq || typeof parsed.seq !== 'object') parsed.seq = { user: 0, save: 0, application: 0, follow: 0, posting: 0 };
     parsed.users = parsed.users.filter(function (u) {
       return u && typeof u.email === 'string' && typeof u.hash === 'string' && typeof u.id === 'string';
     });
@@ -435,11 +436,53 @@
     });
   }
 
+  /* ── the demo administrator ────────────────────────────────────────────────
+   *
+   * An administrator cannot be registered here (register() refuses the role, the way both real
+   * backends do), and without one the approval queue on this store can never answer, so the
+   * employer's posting can never go live. This is a fixture, not a claim about authority: it is
+   * created on the first attempt to sign in with its own address, carries demo: true, and holds
+   * the console's seven permissions so every section of it opens.
+   */
+  var DEMO_ADMIN = {
+    email: 'admin@demo.huntyourtrack.local',
+    password: 'DemoAdmin2026!',
+    name: 'Demo Admin',
+    scopes: ['approve_posts', 'moderate_reports', 'answer_support', 'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings']
+  };
+
+  function seedDemoAdmin(doc) {
+    var salt = randomHex(12);
+    return hashPassword(DEMO_ADMIN.password, salt).then(function (hash) {
+      doc.users.push({
+        id: 'demo-user-' + randomHex(6),
+        numericId: nextId(doc, 'user'),
+        email: DEMO_ADMIN.email,
+        name: DEMO_ADMIN.name,
+        role: 'admin',
+        scopes: DEMO_ADMIN.scopes.slice(),
+        demo: true,
+        faculty: null,
+        department: null,
+        country: null,
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+        salt: salt,
+        hash: hash
+      });
+      write(doc);
+      return doc;
+    });
+  }
+
   function login(body) {
     var doc = read();
     var email = String(body.email || '').trim().toLowerCase();
     var password = String(body.password || '');
     if (!email || !password) return Promise.resolve(fail(400, 'Email and password are required.'));
+    if (email === DEMO_ADMIN.email && !doc.users.some(function (u) { return u.email === email; })) {
+      return seedDemoAdmin(doc).then(function () { return login(body); });
+    }
     var user = null;
     for (var i = 0; i < doc.users.length; i++) {
       if (doc.users[i].email === email) { user = doc.users[i]; break; }
@@ -671,6 +714,137 @@
   }
 
   /* ── follows and roadmaps ───────────────────────────────────────────────── */
+
+  /* ── postings and the approval queue ──────────────────────────────────────
+   *
+   * What an employer publishes and what an administrator decides, kept in this browser
+   * because on the static host there is no server to keep it. The directory pages read these
+   * rows through the merge they already use for hand-added postings, so there is one store
+   * here and no second data path beside it.
+   */
+  var POSTING_KINDS = { job: true, internship: true, course: true };
+  var DECISIONS = { approved_permanent: true, approved_once: true, revoked: true };
+
+  function orgNameOf(user) {
+    return String((user && (user.orgName || user.name)) || 'Employer');
+  }
+
+  /* The row the directories already know how to draw: the same fields as a shipped posting,
+     with source 'demo' so nothing can pass it off as something a collector fetched. */
+  function postingRow(p) {
+    return {
+      id: p.id,
+      title: p.title,
+      orgName: p.orgName,
+      type: p.kind,
+      desc: p.description || '',
+      deadline: p.deadline || '',
+      applyUrl: p.applyUrl || '',
+      region: p.location || '',
+      language: '',
+      source: 'demo'
+    };
+  }
+
+  function liveRows(doc) {
+    return (doc.postings || [])
+      .filter(function (p) { return p && p.status === 'live'; })
+      .map(postingRow);
+  }
+
+  function createPosting(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to publish a posting.'));
+    if (user.role !== 'employer') return Promise.resolve(fail(403, 'Only an employer account can publish a posting.'));
+    var title = String(body.title || '').trim();
+    var kind = String(body.kind || body.type || 'internship').trim().toLowerCase();
+    if (!title) return Promise.resolve(fail(400, 'A title is required.'));
+    if (!POSTING_KINDS[kind]) return Promise.resolve(fail(400, 'kind must be internship, course or job.'));
+    /* Only an internship has a directory that reads this store. A free course is drawn from the
+       course catalog and a job from the harvested board, and neither reads these rows, so
+       accepting them here would publish something into a list nobody looks at. They are refused
+       with the sentence the demo already uses for work that needs a server. */
+    if (kind !== 'internship') {
+      return Promise.resolve(fail(501, (kind === 'course' ? 'Publishing a free course' : 'Publishing a job posting')
+        + ' needs the full version of the site.' + NOT_IN_DEMO));
+    }
+    var posting = {
+      id: 'post-' + randomHex(6),
+      employerId: user.id,
+      orgName: orgNameOf(user),
+      title: title,
+      kind: kind,
+      location: String(body.location || '').trim(),
+      description: String(body.description || '').trim(),
+      applyUrl: String(body.applyUrl || body.apply_url || '').trim(),
+      deadline: String(body.deadline || '').trim(),
+      status: 'pending',
+      approval: { status: 'pending', at: null, by: null },
+      createdAt: new Date().toISOString()
+    };
+    doc.postings.unshift(posting);
+    write(doc);
+    return Promise.resolve(reply(201, { success: true, mode: 'demo', posting: posting }));
+  }
+
+  function myPostings(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to see your postings.'));
+    var rows = (doc.postings || []).filter(function (p) { return p.employerId === user.id; });
+    return Promise.resolve(reply(200, { success: true, count: rows.length, postings: rows }));
+  }
+
+  /* An employer does not see the queue: it sees the state of its own postings, which is what
+     the employer page's approval panel asks for. */
+  function employerApprovals(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to see your postings.'));
+    var rows = (doc.postings || []).filter(function (p) { return p && p.employerId === user.id; })
+      .map(function (p) { return Object.assign({}, p, { posting: postingRow(p) }); });
+    return Promise.resolve(reply(200, {
+      success: true,
+      mode: 'demo',
+      pending: rows.filter(function (r) { return !r.approval || r.approval.status === 'pending'; }),
+      decided: rows.filter(function (r) { return r.approval && r.approval.status !== 'pending'; })
+    }));
+  }
+
+  function approvalsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to see the approval queue.'));
+    if (user.role !== 'admin') return Promise.resolve(fail(403, 'The approval queue needs an administrator account.'));
+    var pending = [];
+    var decided = [];
+    (doc.postings || []).forEach(function (p) {
+      if (!p) return;
+      var row = Object.assign({}, p, { posting: postingRow(p) });
+      if (p.approval && p.approval.status && p.approval.status !== 'pending') decided.push(row);
+      else pending.push(row);
+    });
+    return Promise.resolve(reply(200, { success: true, mode: 'demo', pending: pending, decided: decided }));
+  }
+
+  function approvalDecision(id, body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to decide a posting.'));
+    if (user.role !== 'admin') return Promise.resolve(fail(403, 'Only an administrator can decide a posting.'));
+    var decision = String((body && body.decision) || '').trim();
+    if (!DECISIONS[decision]) return Promise.resolve(fail(400, 'decision must be approved_permanent, approved_once or revoked.'));
+    var posting = null;
+    for (var i = 0; i < doc.postings.length; i++) {
+      if (doc.postings[i] && String(doc.postings[i].id) === String(id)) { posting = doc.postings[i]; break; }
+    }
+    if (!posting) return Promise.resolve(fail(404, 'No posting with that id.'));
+    posting.approval = { status: decision, at: new Date().toISOString(), by: user.email };
+    posting.status = decision === 'revoked' ? 'revoked' : 'live';
+    write(doc);
+    return Promise.resolve(reply(200, { success: true, mode: 'demo', posting: posting }));
+  }
 
   function followRow(row) {
     return {
@@ -976,6 +1150,18 @@
       return Promise.resolve(notInDemo('That'));
     }
 
+    /* The publish-and-approve loop, on this store. Every verb below is the one the pages
+       already call, answered from the same document the directories read, so a posting that is
+       approved here is the row a student's page merges in. */
+    if (target.path === '/opportunities' && m === 'POST') return createPosting(body || {}, token);
+    if (target.path === '/opportunities/mine' && m === 'GET') return myPostings(token);
+    if (target.path === '/employer/approvals' && m === 'GET') return employerApprovals(token);
+    if (target.path === '/approvals' && m === 'GET') return approvalsList(token);
+    if (/^\/approvals\/[^/]+$/.test(target.path)) {
+      var decidedId = decodeURIComponent(target.path.split('/').pop());
+      if (m === 'PATCH' || m === 'PUT' || m === 'POST') return approvalDecision(decidedId, body || {}, token);
+    }
+
     /* No endpoint name ever reaches the reader: the sentence names the job the control does,
        and an unknown path falls back to the plainest version of the same sentence. */
     var PHRASES = {
@@ -1057,6 +1243,17 @@
        apiRequest and server-mode.request hand their call here and keep their own handling of
        the answer, so nothing about how a page reads a response changes. */
     send: send,
+    /* The reader half: the rows a directory page merges in, and one row by id for a details
+       page. Both are synchronous reads of the same document the verbs above write. */
+    postings: function () { try { return liveRows(read()); } catch (e) { return []; } },
+    postingById: function (id) {
+      try {
+        var rows = liveRows(read());
+        for (var i = 0; i < rows.length; i += 1) if (String(rows[i].id) === String(id)) return rows[i];
+      } catch (e) {}
+      return null;
+    },
+    demoAdmin: { email: DEMO_ADMIN.email, password: DEMO_ADMIN.password },
     key: KEY
   };
 })(window);

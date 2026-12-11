@@ -76,6 +76,41 @@
 
   function empty(text) { return '<p class="hyt-chart-empty">' + esc(text) + '</p>'; }
 
+  /* A strip of figures for the top of one panel. items: [{ value, label, basis, goto, empty }].
+     Every figure carries the one line that says what it counts, so a strip cannot be three
+     unexplained numbers; a figure with `goto` is a button that scrolls to the rows it counts.
+     A figure with nothing behind it prints the words in `empty`, and a strip whose figures are
+     all empty is not drawn at all - the panel underneath already says so in its own words, and
+     a row of zeros over that sentence is the worst of both. */
+  function strip(items) {
+    items = (items || []).filter(Boolean);
+    var live = items.filter(function (it) { return !(it.value === 0 || it.value === '0' || it.value == null || it.value === ''); });
+    if (!live.length) return '';
+    return '<div class="hyt-strip">' + items.map(function (it) {
+      var zero = !(it.value === 0 || it.value === '0' || it.value == null || it.value === '');
+      zero = !zero;
+      var big = zero ? (it.empty || 'None yet') : String(it.value);
+      var tag = it.goto ? 'button' : 'div';
+      var attrs = it.goto ? ' type="button" data-goto="' + esc(it.goto) + '"' : '';
+      return '<' + tag + ' class="hyt-strip-item' + (zero ? ' is-empty' : '') + '"' + attrs + '>'
+        + '<b>' + esc(big) + '</b>'
+        + '<span>' + esc(it.label)
+        + (it.basis ? '<em>' + esc(it.basis) + '</em>' : '') + '</span>'
+        + '</' + tag + '>';
+    }).join('') + '</div>';
+  }
+
+  /* One listener for every strip on the page: a figure that names rows scrolls to them. */
+  if (!window.__hytStripWired) {
+    window.__hytStripWired = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('.hyt-strip-item[data-goto]');
+      if (!t) return;
+      var el = document.getElementById(t.getAttribute('data-goto'));
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   function bars(rows, opt) {
     opt = opt || {};
     rows = (rows || []).filter(function (r) { return r && Number(r.value) >= 0; });
@@ -368,5 +403,5 @@
     });
   }
 
-  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, strip: strip, esc: esc, n: n };
 })(window, document);

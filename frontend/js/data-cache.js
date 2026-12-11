@@ -56,9 +56,63 @@
       // Not every layer hands back a real Response: api-data.js answers these files from the API
       // with a stand-in. Cloning is an optimization here, and throwing on it took the whole
       // catalog down its fallback path, so an object that cannot clone is passed through.
-      return (r && typeof r.clone === 'function') ? r.clone() : r;
+      return withLocalOpportunities((r && typeof r.clone === 'function') ? r.clone() : r, url);
     });
   };
+
+  /* A posting an employer published in this browser, and an administrator approved, is not in
+   * the shipped mirror: it lives in the demo store local-api.js keeps. It is merged in here, at
+   * the one place the opportunity file is read, so the two directories, the details page and the
+   * recommendations all see the same rows without a second data path beside them. With nothing
+   * local - the signed-out visitor, or a store that has never published - the file is returned
+   * exactly as it arrived.
+   */
+  function mergeLocalOpportunities(url, doc) {
+    try {
+      if (!/opportunities\.json/.test(String(url))) return doc;
+      var api = window.HYT_LOCAL_API;
+      if (!api || typeof api.postings !== 'function' || typeof api.active !== 'function' || !api.active()) return doc;
+      var rows = api.postings();
+      if (!rows || !rows.length) return doc;
+      var list = Array.isArray(doc) ? doc : (doc && (doc.rows || doc.opportunities));
+      if (!Array.isArray(list)) return doc;
+      var have = {};
+      list.forEach(function (r) { if (r && r.id) have[String(r.id)] = true; });
+      rows.forEach(function (r) {
+        if (r && r.id && !have[String(r.id)]) { list.unshift(r); have[String(r.id)] = true; }
+      });
+      return doc;
+    } catch (err) {
+      return doc;
+    }
+  }
+
+  /* The response half of the same merge: the directory pages read this file through
+   * HYT_FETCH_RESP and call .json() themselves, so the rows have to be added there too. A
+   * stand-in wraps the real response and merges on json(), which is the only method these
+   * readers call on it. */
+  function withLocalOpportunities(r, url) {
+    try {
+      if (!/opportunities\.json/.test(String(url))) return r;
+      var api = window.HYT_LOCAL_API;
+      if (!api || typeof api.postings !== 'function' || typeof api.active !== 'function' || !api.active()) return r;
+      if (!r || typeof r.json !== 'function') return r;
+      return {
+        ok: r.ok,
+        status: r.status,
+        statusText: r.statusText,
+        url: r.url,
+        headers: r.headers,
+        redirected: false,
+        type: r.type,
+        json: function () { return r.json().then(function (doc) { return mergeLocalOpportunities(url, doc); }); },
+        text: function () { return r.text(); },
+        clone: function () { return withLocalOpportunities(r, url); }
+      };
+    } catch (err) {
+      return r;
+    }
+  }
 
   window.HYT_FETCH_JSON = function (url) {
     url = stamped(url);
@@ -69,6 +123,8 @@
         if (typeof r.json !== 'function') return r;
         if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
         return r.json();
+      }).then(function (doc) {
+        return mergeLocalOpportunities(url, doc);
       }).catch(function (err) { delete parsed[key]; throw err; });
     }
     return parsed[key];

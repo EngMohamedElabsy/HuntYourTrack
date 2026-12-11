@@ -32,6 +32,7 @@
   <script src="../js/api-required.js"></script>
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/save-notice.js"></script>
     <script src="../js/server-mode.js"></script>
   <script src="../js/guard.js" data-allowed-roles="student" data-surface="The student dashboard" data-static-render="true"></script>
   <link rel="stylesheet" href="../css/style.css" />
@@ -441,6 +442,7 @@
         </div>
 
       </div>
+      <div id="student-strip-cv"></div>
       <div class="hyt-two-col">
         <div class="hyt-panel-card" id="cv-upload-card">
           <div class="hyt-section-head">
@@ -519,6 +521,7 @@
           <p class="text-muted">Manage your bookmarked courses, internships, and submitted applications.</p>
         </div>
       </div>
+      <div id="student-strip-saved"></div>
       <div class="hyt-panel-card">
         <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Saved Courses & Internships</h2>
         <div class="hyt-cards-grid" id="student-saved-grid"></div>
@@ -538,6 +541,7 @@
           <p class="text-muted">View your reported course issues and chat directly with Platform Admin.</p>
         </div>
       </div>
+      <div id="student-strip-support"></div>
       <div class="hyt-panel-card" id="student-support-chats"></div>
     </section>
 
@@ -914,12 +918,36 @@
         return { courses, opportunities };
       }
 
+      /* One row per application, carrying the thing it points at. The title alone could not be
+         opened from here, so the count on the overview said "1 internship applied to" and there
+         was no way to see which one without leaving the page. */
+      function applicationTitle(a) {
+        return a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity';
+      }
+      /* A row is a link only where the link resolves. An employer's posting is on the account
+         but not in the catalogue this page loaded, so its detail page answers "not in the
+         catalog"; a plain row that states the title and the status is a fact, and a link that
+         opens that page is the product claiming to have something it does not. When the posting
+         is in the catalogue the same helper returns the URL and the row becomes a link with no
+         other change. */
+      function applicationHref(a) {
+        const type = String(a.target_type || a.targetType || '').toLowerCase();
+        const id = a.target_id || a.targetId || a.internship_external || a.course_external || a.job_external || '';
+        if (!id) return '';
+        const known = (window.hytOpportunities && window.hytOpportunities.getById && window.hytOpportunities.getById(id))
+          || (window.HYT_CATALOG && window.HYT_CATALOG.getCourseById && window.HYT_CATALOG.getCourseById(id));
+        if (!known) return '';
+        if (type === 'course') return 'details.html?type=course&id=' + encodeURIComponent(id);
+        if (type === 'job') return 'details.html?type=job&id=' + encodeURIComponent(id);
+        return 'details.html?type=internship&id=' + encodeURIComponent(id);
+      }
       function serverApplicationRows() {
         if (!serverLists.applications) return null;
         return serverLists.applications.map((a) => ({
-          title: a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity',
+          title: applicationTitle(a),
           company: a.job_company || 'Partner',
-          status: a.status || 'submitted'
+          status: a.status || 'submitted',
+          href: applicationHref(a)
         }));
       }
 
@@ -1031,8 +1059,17 @@
           cards.push(C.card({ title: 'Applications by status', sub: apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' on your account',
             body: (() => { const segs = Object.keys(by).map((k) => ({ label: k, value: by[k] })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
               const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
-              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : ''); })(),
-            source: 'every application on your account, by status, and by the kind of thing you applied to.' }));
+              /* The counts above say how many; this says which. Every row is the application it
+                 names, and every row opens the posting it names. */
+              const named = apps.slice(0, 8).map((a) => {
+                const href = applicationHref(a);
+                const name = href ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>' : C.esc(applicationTitle(a));
+                return '<div class="hyt-milestone-item" style="margin-top:.5rem;"><div><strong>' + name + '</strong>'
+                  + '<div class="text-muted" style="font-size:.82rem;">' + C.esc(String(a.status || 'submitted')) + '</div></div></div>';
+              }).join('');
+              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : '')
+                + (named ? '<div style="height:.9rem"></div>' + named : ''); })(),
+            source: 'every application on your account, by status, and by the kind of thing you applied to. Each one opens the posting it names.' }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
@@ -1064,6 +1101,17 @@
         const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
         const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
         const opps = window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
+        /* A link straight to this panel arrives before the catalogue and the card renderer are
+           both ready: the saves are already in the store, so the count reads 2, but there is no row
+           to draw yet and the grid said "Nothing saved yet" under that count until the panel was
+           opened a second time. Draw again when the rows land, a few times at most. */
+        if (!courses.length && !renderSavedAndApps.__retries) {
+          renderSavedAndApps.__retries = 1;
+          window.addEventListener('hyt:catalogUpdated', function drawWhenReady() {
+            window.removeEventListener('hyt:catalogUpdated', drawWhenReady);
+            renderSavedAndApps();
+          }, { once: true });
+        }
 
         const drawn = new Set();
         const matched = [
@@ -1098,6 +1146,18 @@
             + '<div class="text-muted" style="font-size:0.84rem;">' + (isJob ? 'Saved job posting' : 'Saved provider') + '</div></div></div>';
         });
 
+        /* Saved rows with nothing drawn over them means the renderer was not ready when this ran.
+           Try again on the next few frames rather than leaving a count of 2 over "Nothing saved
+           yet", and give up quietly after that. */
+        const savedWanted = favCourses.length + favOpps.length;
+        if (savedGrid && savedWanted > 0 && matched.length === 0 && !otherSaves.length && !renderSavedAndApps.__retryPending) {
+          const tries = (renderSavedAndApps.__retries = (renderSavedAndApps.__retries || 0) + 1);
+          if (tries <= 6) {
+            renderSavedAndApps.__retryPending = true;
+            setTimeout(function () { renderSavedAndApps.__retryPending = false; renderSavedAndApps(); }, 180 * tries);
+          }
+        }
+
         if (savedGrid) {
           savedGrid.innerHTML = matched.join('') || (otherSaves.length
             ? '<p class="text-muted">No courses or internships saved yet.</p>'
@@ -1116,7 +1176,13 @@
         const apps = serverApplicationRows() || [];
         if (appsEl) {
           appsEl.innerHTML = apps.length
-            ? apps.map((a) => `<div class="hyt-milestone-item"><div><strong>${a.title || 'Opportunity'}</strong><div class="text-muted" style="font-size:0.84rem;">${a.company || 'Partner'} · Status: ${a.status || 'Submitted'}</div></div></div>`).join('')
+            ? apps.map((a) => {
+                const name = a.href
+                  ? '<a href="' + escText(a.href) + '">' + escText(a.title || 'Opportunity') + '</a>'
+                  : escText(a.title || 'Opportunity');
+                return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
+                  + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div></div>';
+              }).join('')
             : '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
         }
 
@@ -1131,6 +1197,7 @@
         if (savedCountEl) savedCountEl.textContent = String(savedTotal);
         if (appCountEl) appCountEl.textContent = String(apps.length);
         renderStudentCharts();
+        renderPanelStrips();
 
         // Four cards reading 0, 0, 0, — tell a new student nothing except that the page is empty.
         // One sentence that says what to do first is worth more than four zeros.
@@ -1641,19 +1708,8 @@
         if (window.HYT_SERVER && window.HYT_SERVER.on()) {
           syncServerLists();
           window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
-          window.addEventListener('hyt:serverSaveFailed', (e) => {
-            const msg = (e && e.detail && e.detail.message) || 'unknown error';
-            let note = document.getElementById('student-saved-note');
-            if (!note) {
-              note = document.createElement('p');
-              note.id = 'student-saved-note';
-              note.className = 'text-muted';
-              note.style.cssText = 'margin:.4rem 0 0;color:#dc2626;';
-              const grid = document.getElementById('student-saved-grid');
-              if (grid && grid.parentNode) grid.parentNode.insertBefore(note, grid.nextSibling);
-            }
-            note.textContent = 'The server did not record that save: ' + msg;
-          });
+          /* A refused save is reported by js/save-notice.js, next to the control that was
+             pressed, on every page. It used to be reported here, on this page only. */
         }
         renderStudentSupportChats();
         initStudentUiPrefs();
@@ -1892,6 +1948,42 @@
         });
       });
 
+      /* A strip of figures at the top of a panel, read from the numbers this page has already put
+         on screen - the KPI cells the same renders fill, and the rows those renders drew. Nothing
+         here asks the server for anything: one number, one source, so a strip cannot disagree with
+         the panel under it. A strip with nothing live in it is not drawn at all. */
+      function renderPanelStrips() {
+        const C = window.HYT_CHARTS;
+        if (!C || typeof C.strip !== 'function') return;
+        const num = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return null;
+          const digits = String(el.textContent || '').replace(/[^0-9]/g, '');
+          return digits ? parseInt(digits, 10) : null;
+        };
+        const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
+
+        fill('student-strip-saved', [
+          { value: num('kpi-saved-count'), label: 'saved items', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
+          { value: num('kpi-applied-count'), label: 'applications sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+        ]);
+
+        fill('student-strip-cv', [
+          { value: num('kpi-ats-score'), label: 'ATS score', basis: 'out of 100 on the last CV read', goto: 'cv-upload-card', empty: 'No CV read yet' },
+          { value: num('kpi-verified-count'), label: 'completions recorded', basis: 'certificates you added', goto: 'verify-completion-card', empty: 'None recorded' }
+        ]);
+
+        /* Support counts the conversations the message surface has just drawn, so the strip and the
+           list under it are the same rows. */
+        const box = document.getElementById('student-support-chats');
+        const threads = box ? box.querySelectorAll('.hyt-msg-thread').length : 0;
+        const unread = box ? box.querySelectorAll('.hyt-msg-thread.is-unread').length : 0;
+        fill('student-strip-support', [
+          { value: threads, label: 'conversations', basis: 'with Platform Admin', goto: 'student-support-chats', empty: 'No conversations yet' },
+          { value: unread, label: 'with a new reply', basis: 'waiting on you', goto: 'student-support-chats', empty: 'Nothing waiting' }
+        ]);
+      }
+
       function renderStudentSupportChats() {
         const box = document.getElementById('student-support-chats');
         if (!box) return;
@@ -1913,6 +2005,7 @@
           email: me.email || '',
           org: ''
         });
+        renderPanelStrips();
       }
 
     })();
