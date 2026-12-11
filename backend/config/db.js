@@ -114,6 +114,20 @@ async function reconcileMongoCatalogue(db) {
     // nothing read and which the legacy controller answered from instead of the seeded
     // 8,805 documents. One collection, one shape.
 
+    // Two writers own this collection and they disagree, on purpose and by accident.
+    //
+    //   * the ingestion prune (scripts/ingestion/reverse-api-ingestion.js) deletes rows whose
+    //     deadline has passed, so it wants the collection smaller than the file;
+    //   * this reconcile treats the shipped file as the truth and, on any id mismatch, replaces
+    //     the whole collection with it (deleteMany then insertMany below), so it wants the
+    //     collection equal to the file.
+    //
+    // Which one ran last therefore decides the size: a prune leaves the collection short, and the
+    // next app start puts every pruned row back. That is how the 287 blank-deadline rows removed
+    // on 10 Dec 2026 came back, and why the collection read 45 after the run and 332 after the
+    // restart. Not fixed here: the two need one policy (either the file is the truth and the prune
+    // writes the file, or the collection is the truth and the reconcile stops restoring), and that
+    // is a decision about what the site should ship, not a line to change at the end of a night.
     const oppsCol = db.collection('opportunities');
     await oppsCol.createIndex({ id: 1 }, { unique: true });
     await oppsCol.createIndex({ discipline: 1, type: 1, deadline: 1 });
