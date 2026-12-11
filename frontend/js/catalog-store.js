@@ -2414,8 +2414,60 @@
         }, true);
     }
 
+    // ── the card is one target, not a picture with a title on it ─────────────
+    // A card is a photograph, a title and a body of facts, and the title was the only part of the
+    // body a pointer could press: a thumb that landed on the description, a tag, a skill chip or
+    // the air between two lines got nothing at all, which is the report the owner made - "clicking
+    // a course to enter it does not enter it". The whole card opens its record now, on the rule the
+    // provider directory already keeps: the title stays the real link, so the keyboard, a
+    // middle-click and a copied address still work, and anything inside the card with its own job -
+    // Follow, Save, the flip, the footer's links - answers its own click first. Nothing is nested
+    // inside the title's anchor, and no second Tab stop is added: a reader meets the card once, as
+    // its title, which is the one route the two faces already share.
+    const CARD_CONTROL = 'a, button, input, select, textarea, label, summary, [role="button"]';
+    const CARD_TITLE_LINK = '.hyt-card-title a[href], .hyt-job-title a[href]';
+    function cardRecordHref(card) {
+        // the face the reader can see: the hidden one is inert, and the job card's back face names
+        // its posting without a link, so the front's link is the address either face opens
+        const face = card.querySelector('.hyt-3d-face:not([inert]), .hyt-job-face:not([inert])');
+        const link = (face && face.querySelector(CARD_TITLE_LINK)) || card.querySelector(CARD_TITLE_LINK);
+        return link ? link.getAttribute('href') : '';
+    }
+    function bindCardSurface() {
+        // where the press started, so a press that travelled is read as the drag it was
+        let pressX = 0, pressY = 0;
+        document.addEventListener('pointerdown', (e) => {
+            pressX = e.clientX;
+            pressY = e.clientY;
+        }, true);
+        document.addEventListener('click', (e) => {
+            // a modified click is the reader asking the browser for something else
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const target = e.target;
+            if (!target || !target.closest) return;
+            if (target.closest(CARD_CONTROL)) return;
+            const card = target.closest('.hyt-3d-card, .hyt-job-card');
+            if (!card) return;
+            // A press that travelled is a drag, and the mouseup at the end of it fires a click: a
+            // reader dragging across the card's own text to copy it is not asking to leave the
+            // page. The distance is the reliable half of this (a drag that selects nothing still
+            // travelled), and the selection is the other half, read only when it belongs to this
+            // card - a selection left somewhere else on the page is no reason to ignore a press.
+            // e.detail is 0 for a click the keyboard made, which has no coordinates to compare.
+            if (e.detail > 0 && (Math.abs(e.clientX - pressX) > 4 || Math.abs(e.clientY - pressY) > 4)) return;
+            const selection = window.getSelection && window.getSelection();
+            if (selection && String(selection.toString()).trim() && selection.anchorNode && card.contains(selection.anchorNode)) return;
+            const href = cardRecordHref(card);
+            if (!href) return;
+            // the one place this codebase moves between its own pages, so the API base survives
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
+            else window.location.href = href;
+        });
+    }
+
     if (typeof document !== 'undefined') {
         bind3DInteractions();
+        bindCardSurface();
     }
 
     function tokenMatchesField(fieldText, token) {
