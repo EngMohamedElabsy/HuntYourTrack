@@ -29,12 +29,12 @@
 .hyt-ws-body .hyt-num-tile {
   border-radius: var(--hyt-tile-radius);
   background-image:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, transparent 62%),
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--role-accent) 12%, transparent) 0%, transparent 62%),
     linear-gradient(180deg, color-mix(in srgb, var(--color-foreground) 3%, transparent), transparent 70%);
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--color-card) 70%, transparent) inset,
     0 1px 2px color-mix(in srgb, var(--color-foreground) 8%, transparent),
-    0 14px 26px -18px color-mix(in srgb, var(--color-primary) 55%, transparent);
+    0 14px 26px -18px color-mix(in srgb, var(--role-accent) 55%, transparent);
 }
 .hyt-ws-body .hyt-num-tile { padding: 1.1rem 1.15rem; }
 
@@ -43,7 +43,7 @@
 .hyt-ws-body .panel-card {
   border-radius: var(--hyt-panel-radius);
   background-image:
-    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-primary) 8%, transparent) 0%, transparent 60%);
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--role-accent) 8%, transparent) 0%, transparent 60%);
 }
 
 /* chart cards: the panel, plus two thin layers peeking out underneath (stacked sheets) */
@@ -65,7 +65,7 @@
     0 1px 0 color-mix(in srgb, var(--color-card) 70%, transparent) inset,
     0 9px 0 -4px color-mix(in srgb, var(--color-card) 55%, var(--color-border)),
     0 18px 0 -9px color-mix(in srgb, var(--color-card) 35%, var(--color-border)),
-    0 22px 30px -22px color-mix(in srgb, var(--color-primary) 45%, transparent);
+    0 22px 30px -22px color-mix(in srgb, var(--role-accent) 45%, transparent);
 }
 .hyt-chart-card h3, .hyt-chart-card h2 { margin: 0; font-size: 1.02rem; }
 .hyt-chart-sub { margin: .2rem 0 0; font-size: .8rem; color: var(--color-muted-foreground); }
@@ -85,7 +85,7 @@
 .hyt-hbar-track { height: 12px; border-radius: var(--radius-pill); background: var(--color-muted); overflow: hidden; }
 .hyt-hbar-track > i {
   display: block; height: 100%; width: var(--w, 0%); border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 70%, var(--color-card)), var(--color-primary));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--role-accent) 70%, var(--color-card)), var(--role-accent));
   transform-origin: left center;
 }
 .hyt-hbar b { font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -96,7 +96,7 @@
 .hyt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
 .hyt-col > i {
   display: block; width: 100%; height: var(--h, 0%); min-height: 0; border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-xs);
-  background: linear-gradient(180deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-card)));
+  background: linear-gradient(180deg, var(--role-accent), color-mix(in srgb, var(--role-accent) 55%, var(--color-card)));
   transform-origin: bottom center;
 }
 .hyt-col.is-zero > i { height: 3px; background: var(--color-border); }
@@ -132,6 +132,21 @@
 .hyt-chart-card .hyt-hbar-track > i, .hyt-chart-card .hyt-col > i { transition: width .8s cubic-bezier(.16, 1, .3, 1), height .8s cubic-bezier(.16, 1, .3, 1); }
 .is-arming .hyt-hbar-track > i { width: 0 !important; }
 .is-arming .hyt-col > i { height: 0 !important; }
+/* a line draws itself left to right: pathLength="1" makes the whole path one unit of dash, so
+   the draw is the same speed whatever the path's real length. The area fades in behind it. */
+.hyt-chart-card .hyt-trend-line { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.16, 1, .3, 1); }
+.hyt-chart-card .hyt-trend-area { opacity: 1; transition: opacity .8s ease .25s; }
+.is-arming .hyt-trend-line { stroke-dashoffset: 1; }
+.is-arming .hyt-trend-area { opacity: 0; }
+
+/* a stacked bar grows out of its left edge */
+.hyt-chart-card .hyt-stack > i { transition: width .85s cubic-bezier(.16, 1, .3, 1); }
+.is-arming .hyt-stack > i { width: 0 !important; }
+
+/* the lollipop dot and its rail arrive from the start of the rail */
+.hyt-chart-card .hyt-lolli-rail > i { transition: left .8s cubic-bezier(.16, 1, .3, 1); }
+.is-arming .hyt-lolli-rail > i { left: 0 !important; }
+
 body.hyt-reduced-motion .hyt-chart-card *,
 body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -147,9 +162,9 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 
 /* line with a head */
 .hyt-trend svg { display: block; width: 100%; height: 130px; overflow: visible; }
-.hyt-trend-line { fill: none; stroke: var(--color-primary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hyt-trend-area { fill: color-mix(in srgb, var(--color-primary) 16%, transparent); }
-.hyt-trend-head { fill: var(--color-primary); }
+.hyt-trend-line { fill: none; stroke: var(--role-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hyt-trend-area { fill: color-mix(in srgb, var(--role-accent) 16%, transparent); }
+.hyt-trend-head { fill: var(--role-accent); }
 .hyt-trend-axis { display: flex; justify-content: space-between; font-size: .72rem; color: var(--color-muted-foreground); margin-top: .35rem; }
 /* dots on a rail */
 .hyt-lolli { display: flex; flex-direction: column; gap: .6rem; }
@@ -160,7 +175,7 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
    up the difference. A label past that still ends in an ellipsis rather than being cut mid-letter. */
 .hyt-lolli-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-lolli-rail { position: relative; height: 18px; background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%); border-bottom: 1px dashed var(--color-border); }
-.hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: var(--hyt-squircle); background: var(--color-primary); box-shadow: var(--shadow-xs); }
+.hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: var(--hyt-squircle); background: var(--role-accent); box-shadow: var(--shadow-xs); }
 .hyt-lolli-row b { font-variant-numeric: tabular-nums; }
 /* category tiles */
 .hyt-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .75rem; }
@@ -171,7 +186,7 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 /* vocabulary: heat row, waterfall, small multiples, bullet, dumbbell */
 .hyt-trend.is-spark svg { height: 56px; }
 .hyt-heat { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-.hyt-heat > i { height: 34px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
+.hyt-heat > i { height: 34px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--role-accent) var(--t), var(--color-muted)); }
 .hyt-fall { display: flex; flex-direction: column; gap: .5rem; }
 .hyt-fall-row { display: grid; grid-template-columns: minmax(4rem, 7.5rem) 1fr auto; gap: .7rem; align-items: center; font-size: .82rem; }
 .hyt-fall-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -180,20 +195,20 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-fall-row.is-total { border-top: 1px solid var(--color-border); padding-top: .5rem; font-weight: 600; }
 .hyt-smalls { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; align-items: end; height: 110px; }
 .hyt-small { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: .3rem; font-size: .7rem; text-align: center; color: var(--color-muted-foreground); }
-.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: var(--hyt-squircle) var(--hyt-squircle) var(--radius-xl) var(--radius-xl); background: var(--color-primary); }
+.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: var(--hyt-squircle) var(--hyt-squircle) var(--radius-xl) var(--radius-xl); background: var(--role-accent); }
 .hyt-bullet { position: relative; height: 18px; border-radius: var(--radius-pill); background: var(--color-muted); }
-.hyt-bullet-fill { position: absolute; inset: 4px auto 4px 0; width: var(--w); border-radius: var(--radius-pill); background: var(--color-primary); }
+.hyt-bullet-fill { position: absolute; inset: 4px auto 4px 0; width: var(--w); border-radius: var(--radius-pill); background: var(--role-accent); }
 .hyt-bullet-mark { position: absolute; top: -3px; bottom: -3px; left: var(--x); width: 3px; border-radius: var(--radius-xs); background: var(--color-foreground, currentColor); }
-.hyt-lolli-rail > u { position: absolute; top: 50%; left: var(--a); width: var(--b); height: 3px; margin-top: -1.5px; background: color-mix(in srgb, var(--color-primary) 40%, transparent); text-decoration: none; }
+.hyt-lolli-rail > u { position: absolute; top: 50%; left: var(--a); width: var(--b); height: 3px; margin-top: -1.5px; background: color-mix(in srgb, var(--role-accent) 40%, transparent); text-decoration: none; }
 .hyt-lolli-rail > i.is-before { background: var(--color-muted-foreground); box-shadow: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
 .hyt-hg { display: grid; grid-template-columns: 2.6rem repeat(var(--cols), 1fr); gap: 3px; align-items: center; font-size: .66rem; color: var(--color-muted-foreground); }
 .hyt-hg em { font-style: normal; text-align: center; }
 .hyt-hg-y { font-variant-numeric: tabular-nums; }
-.hyt-hg > i { height: 13px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
+.hyt-hg > i { height: 13px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--role-accent) var(--t), var(--color-muted)); }
 
 /* KPI numerals keep one width per digit, so a figure that changes does not shift the tile */
 .hyt-num-tile strong, .hyt-num-tile .hyt-num-value, .hyt-kpi-value, .hyt-ws-kpi-card b { font-variant-numeric: tabular-nums; }
 /* tinted categorical panel: one numeral and a caption, tint from the palette */
-.hyt-panel-tint { border-radius: var(--radius-3xl); padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--color-primary)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--color-primary)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--color-primary)) 30%, var(--color-border)); }
+.hyt-panel-tint { border-radius: var(--radius-3xl); padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--role-accent)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--role-accent)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--role-accent)) 30%, var(--color-border)); }
 .hyt-panel-tint b { display: block; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .hyt-panel-tint span { display: block; margin-top: .25rem; font-size: .82rem; color: var(--color-muted-foreground); }
