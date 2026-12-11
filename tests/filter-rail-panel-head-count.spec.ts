@@ -57,3 +57,50 @@ test('the open panel head shows the count, and it agrees with the line', async (
   const linePart = after.lineText!.replace(/\s+/g, ' ');
   expect(linePart.startsWith(headPart), `the head mirrors the line: head "${headPart}" / line "${linePart.slice(0, headPart.length + 12)}"`).toBe(true);
 });
+
+/* The head is a label span followed by a count span with nothing between them, so the only thing
+   that can keep them apart is CSS. At 1440 those rules sat inside the phone media query and never
+   applied: the head fell back to block layout and drew "FiltersShowing 1-24 of 10,526 records" as
+   one word, with the count running to four lines in a 268px rail. Measured on 577ea071, label and
+   count shared their first line at both widths. The label owns a line, the count starts below it,
+   and the sentence fits in two lines at the width the rail actually gives it. */
+
+test('the head gives its label a line of its own and the count wraps under it', async ({ page }) => {
+  await page.goto('/pages/courses.html');
+  await page.waitForTimeout(3000);
+  await openRail(page);
+  await page.waitForTimeout(400);
+
+  const shape = await page.evaluate(() => {
+    const label = document.querySelector('.hyt-filter-head-label');
+    const count = document.querySelector('.hyt-filter-head-count');
+    if (!label || !count) return null;
+    const l = label.getBoundingClientRect();
+    const c = count.getBoundingClientRect();
+    const lh = parseFloat(getComputedStyle(count).lineHeight) || 16;
+    return {
+      labelBottom: l.bottom, labelLeft: l.left, countTop: c.top, countLeft: c.left,
+      countLines: Math.round(c.height / lh), countText: (count.textContent || '').trim(),
+      labelText: (label.textContent || '').trim(),
+    };
+  });
+
+  // eslint-disable-next-line no-console
+  console.log('HEAD-SHAPE ' + JSON.stringify(shape));
+
+  expect(shape, 'the head has both spans').not.toBeNull();
+  expect(shape!.labelText, 'the label is the word Filters').toBe('Filters');
+  expect(shape!.countText, 'the count carries the results sentence').toMatch(/Showing \d/);
+  expect(
+    shape!.countTop,
+    `the count starts on its own line below the label: label ends ${shape!.labelBottom.toFixed(1)}, count starts ${shape!.countTop.toFixed(1)}`,
+  ).toBeGreaterThanOrEqual(shape!.labelBottom);
+  expect(
+    Math.abs(shape!.countLeft - shape!.labelLeft),
+    `and it is aligned with the label, not beside it: label left ${shape!.labelLeft.toFixed(1)}, count left ${shape!.countLeft.toFixed(1)}`,
+  ).toBeLessThan(2);
+  expect(
+    shape!.countLines,
+    `the sentence fits in two lines at this width, not three or four: "${shape!.countText}" took ${shape!.countLines}`,
+  ).toBeLessThanOrEqual(2);
+});
