@@ -776,13 +776,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            seen: one whose own page was opened and read, and the rest read from the employer's
            applicant-tracking feed. The line says which of the two each posting had, because a
            feed read and a page load are not the same claim. */
-        var byPage = Number(data.meta.verified_by_page_load);
-        var byFeed = Number(data.meta.verified_by_ats_api);
-        var theSplit = (Number.isFinite(byPage) && Number.isFinite(byFeed))
+        /* Counted over the rows this list holds, not read out of meta. A posting the collector
+           marked stale is still in the file, so meta still counts it while this list does not,
+           and the two numbers under this line stopped adding up to the total above them. */
+        var collected = ALL.filter(function (j) { return j.source !== 'manual'; });
+        var byPage = collected.filter(function (j) { return /^page loaded/.test(String(j.verification || '')); }).length;
+        var byFeed = collected.filter(function (j) { return String(j.verification || '') !== '' && !/^page loaded/.test(String(j.verification || '')); }).length;
+        var theSplit = (byPage + byFeed)
           ? ': ' + byFeed.toLocaleString() + ' from the feed, ' + byPage.toLocaleString()
             + (byPage === 1 ? ' opened and checked on its own page.' : ' opened and checked on their own pages.')
           : '.';
-        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' live postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+        /* Two numbers, each labelled as what it is: the catalogue holds every collected row, and
+           this list offers the ones still open. A row the collector marked stale is in the file and
+           is not a posting this page links. */
+        var collectedTotal = (data.jobs || data || []).length;
+        var liveCollected = ALL.length - handCount;
+        var totalWords = liveCollected === collectedTotal
+          ? liveCollected.toLocaleString() + ' live postings'
+          : liveCollected.toLocaleString() + ' live of ' + collectedTotal.toLocaleString() + ' collected postings';
+        if (v) v.textContent = totalWords + ', read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
           + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }

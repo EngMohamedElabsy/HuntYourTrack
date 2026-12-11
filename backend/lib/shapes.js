@@ -124,6 +124,11 @@ function jobOut(row, skills = []) {
     remote: !!row.remote,
     landed_url: row.landed_url,
     verification: row.verification,
+    /* a posting whose own page answered 404 or 410 is still a row here, so the reader of this
+       shape can tell a closed posting from a live one - the browser's rule (js/catalog-store.js
+       usableJob) already reads this field, and the full-mode API returns the column as it is */
+    stale: !!row.stale,
+    stale_since: row.stale_since || null,
     department: row.department || null,
     industry: row.industry || null,
     experience_level: row.experience_level || null,
