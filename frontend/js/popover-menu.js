@@ -257,6 +257,10 @@
             close: close,
             build: build,
             refresh: function () { build(); },
+            /* the trigger prints the selected option's words. A caller that rewrites those words -
+               the providers page repaints its facet counts on every filter change - has to say so,
+               or the closed menu keeps the count it was opened with. */
+            sync: syncTrigger,
             get value() { return select.value; }
         };
         select.__hytMenu = api;
