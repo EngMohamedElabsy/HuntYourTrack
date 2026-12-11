@@ -63,6 +63,19 @@ function text(value, field, options = {}) {
   return out;
 }
 
+/* The name on a profile save, decided once for every layer that answers the same endpoint: the API
+ * router, the lite router and the browser demo. Blank, spaces-only, null or not text is refused with
+ * a sentence a person can act on, because the name is what every page greets the account by, and a
+ * client must not be able to tell which layer answered. */
+function profileName(value) {
+  if (value === undefined || value === null) throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
+  if (typeof value !== 'string') throw new ApiError(400, `name must be text, not ${article(kindOf(value))}.`);
+  const out = value.trim();
+  if (!out) throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
+  if (MAX.name && out.length > MAX.name) throw new ApiError(400, `name must be ${MAX.name} characters or fewer.`);
+  return out;
+}
+
 function email(value, field = 'email') {
   const out = text(value, field, { max: MAX.email });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out)) {
@@ -85,4 +98,4 @@ function plainObject(value, field) {
   return value;
 }
 
-module.exports = { MAX, text, email, password, plainObject };
+module.exports = { MAX, text, email, password, plainObject, profileName };
