@@ -35,9 +35,18 @@ async function resolveMode() {
     await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
     return { mode: 'full', reason: `MySQL answered at ${env.mysql.host}:${env.mysql.port}` };
   } catch (err) {
+    /* A person on a fresh clone has no .env, so the probe looks at 3306 while this repository's own
+       stack publishes MySQL on 3307, and the only thing they see is "unreachable". The hint names
+       the fix rather than leaving them to guess it; it is printed only when the mode was decided
+       by the probe, never when somebody asked for lite on purpose. */
     return {
       mode: 'lite',
       reason: `MySQL unreachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
+      hint: [
+        'If you meant to run the full stack: this repository publishes MySQL on 3307, not 3306.',
+        '.env.example already carries the right values — copy it and start again:',
+        '  cp .env.example .env   then   npm start',
+      ],
     };
   }
 }
