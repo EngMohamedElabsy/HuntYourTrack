@@ -89,7 +89,20 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
     throw new Error('Refusing to seed known-password test accounts with NODE_ENV=production.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
-  const out = { created: [], present: [], password };
+  const out = { created: [], present: [], password, notes: [] };
+
+  /* One boss. A database that has been seeded twice can hold two accounts that both head
+     themselves - the demo administrator the ordinary seed creates and the root seeded here - and
+     then a demo has two people who are both the boss. The rule this applies: the head that already
+     exists keeps the headship, and the account seeded here answers to it. Nothing is demoted
+     silently; the line is printed. Use --root <email> to say which account should be the boss. */
+  const existingRoot = await one(
+    "SELECT id, email, full_name FROM accounts WHERE role = 'admin' AND admin_head_id IS NULL AND (status IS NULL OR status <> 'deleted') AND email <> ? ORDER BY id ASC LIMIT 1",
+    [String(process.env.TEST_ACCOUNTS_ROOT || '').toLowerCase() || ROOT]
+  );
+  if (existingRoot) {
+    out.notes.push(`a head administrator already exists (${existingRoot.email}); the administrator seeded here answers to it rather than becoming a second head`);
+  }
 
   /* The head first: every sub-admin points at its row, so it has to exist before them. */
   for (const account of TEST_ACCOUNTS) {
@@ -101,7 +114,7 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
     }
     const head = account.head
       ? await one('SELECT id FROM app_users WHERE email = ?', [account.head.toLowerCase()])
-      : null;
+      : (existingRoot && email !== String(existingRoot.email || '').toLowerCase() ? existingRoot : null);
     if (account.head && !head) {
       throw new Error(`[test-accounts] ${email} answers to ${account.head}, which does not exist. Seed the head first.`);
     }
@@ -112,7 +125,10 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
         [
           crypto.randomUUID(), await uniqueUsername(email), email, hash, account.full_name, account.role,
           account.faculty || null, account.department || null, account.country || null,
-          head ? head.id : null,
+          /* Only an administrator has a place in the hierarchy. A student or an employer row that
+             carries a head id is not answering to anybody - it just makes a promotion look like it
+             moved accounts it never touched. */
+          account.role === 'admin' && head ? head.id : null,
         ]
       );
       for (const scope of account.scopes || []) {
@@ -124,6 +140,45 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
       return res.insertId;
     });
     out.created.push({ email, role: account.role, id, head: account.head || null });
+  }
+
+  /* What the seeder just wrote, checked rather than assumed. The code below can no longer produce
+     a row that names itself as its own head, and the two-bosses rule keeps a second root from
+     being created - but a DATABASE can still carry either state from an older build or a hand
+     edit, and nothing else notices until a screenshot shows it. Failing here is the cheap place to
+     notice: the seed command is the moment somebody is looking at the database. */
+  let selfHeaded;
+  let roots;
+  try {
+    selfHeaded = await queryAll(
+      "SELECT id, email FROM accounts WHERE role = 'admin' AND admin_head_id = id"
+    );
+    roots = await queryAll(
+      "SELECT id, email FROM accounts WHERE role = 'admin' AND admin_head_id IS NULL AND (status IS NULL OR status <> 'deleted') ORDER BY id ASC"
+    );
+  } catch (err) {
+    /* A check that crashes on a database it cannot read is worse than one that passes: the next
+       person disables it. It says what happened instead of leaking a driver error. */
+    throw new Error(
+      `[test-accounts] the seats were written, but the administrator rows could not be read back to check them (${(err && err.message) || err}). `
+      + 'The check did not run. Fix the connection or the schema and seed again.'
+    );
+  }
+  if (!roots.length && !selfHeaded.length) {
+    throw new Error('[test-accounts] the seed left no administrator holding the team. Something removed the rows it just wrote: check the accounts table before seeding again.');
+  }
+  out.checked = { selfHeaded: selfHeaded.map((r) => r.email), roots: roots.map((r) => r.email) };
+  if (selfHeaded.length) {
+    throw new Error(
+      `[test-accounts] ${selfHeaded.length} administrator account(s) name themselves as their own head: ${selfHeaded.map((r) => r.email).join(', ')}. `
+      + 'That row cannot say who it answers to, and the console would print its own name under it. Set admin_head_id to NULL (a root) or to the account it answers to.'
+    );
+  }
+  if (roots.length > 1) {
+    throw new Error(
+      `[test-accounts] the team has ${roots.length} head administrators (${roots.map((r) => r.email).join(', ')}). `
+      + 'Exactly one account heads the team: re-run with --root <email> to name it, or point the others at it.'
+    );
   }
   return out;
 }

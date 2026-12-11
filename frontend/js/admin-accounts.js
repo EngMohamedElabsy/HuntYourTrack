@@ -29,6 +29,9 @@
 
     var teamByEmail = Object.create(null);
     var team = [];
+    /* the one account the server names as the head, if any: the only row allowed to say it heads
+       the team */
+    var teamHeadId = null;
 
     function apiBase() {
         return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
@@ -52,6 +55,7 @@
             .then(function (out) {
                 if (!out || !Array.isArray(out.team)) return false;
                 team = out.team;
+                teamHeadId = out.headId ? String(out.headId) : null;
                 teamByEmail = Object.create(null);
                 team.forEach(function (member) {
                     teamByEmail[String(member.email || '').toLowerCase()] = member;
@@ -288,7 +292,8 @@
             + ' and takes over the sub-admins ' + escapeHtml(head) + ' heads today'
             + (others.length ? ' (' + others.map(escapeHtml).join(', ') + ')' : '') + '.'
         ];
-        lines.push(escapeHtml(head) + ' then heads nobody, and its account can be deleted.');
+        lines.push(escapeHtml(head) + ' then answers to ' + escapeHtml(row.name || row.email)
+            + ' and heads nobody, so its account can be deleted.');
         return ask({
             title: 'Make this account the head over the other admins?',
             lines: lines,
@@ -351,12 +356,25 @@
             note.className = 'hyt-admin-head-note';
             note.style.cssText = 'display:block;margin-top:.15rem;font-size:.78rem;color:var(--color-muted-foreground);';
             var subs = Array.isArray(member.subAdmins) ? member.subAdmins : [];
-            if (member.headName) {
+            /* A head that points at itself is not a head. The seed wrote one once, and the row then
+               read "Reports to Youssef Kamal" under Youssef Kamal - a sentence that contradicts
+               itself, on the first row of the table a person demonstrates from. Whatever the data
+               says, a row never names itself as the account it answers to: it heads the team. */
+            var selfHeaded = member.headId && String(member.headId) === String(member.id);
+            /* "Heads the admin team" belongs to the one account the server names as the head,
+               and to nobody else. It used to be the fallback for every administrator with no
+               sub-admins, so after a promotion the old head and the new one both read it and the
+               table claimed two bosses the data did not have. An administrator that heads nobody
+               says so. */
+            var isHead = teamHeadId && String(teamHeadId) === String(member.id);
+            if (member.headName && !selfHeaded) {
                 note.textContent = 'Reports to ' + member.headName;
             } else if (subs.length) {
                 note.textContent = 'Head of ' + subs.length + ' sub-admin' + (subs.length === 1 ? '' : 's');
-            } else {
+            } else if (isHead) {
                 note.textContent = 'Heads the admin team';
+            } else {
+                note.textContent = 'Heads nobody';
             }
             /* Only when it would say something different. Rewriting an identical line on every
                redraw would mutate the table the observer is watching, and the observer would then
