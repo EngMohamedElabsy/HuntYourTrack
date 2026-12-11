@@ -1,0 +1,146 @@
+'use strict';
+/**
+ * A date belongs to the thing it dates.
+ *
+ *   node --test tests/date-fields.test.js      (and `npm test` runs it)
+ *
+ * counts.json carries two dates and they date two different datasets: `generated` is the catalogue
+ * harvest - the day the collector found the rows - and `jobsGenerated` is the day the postings were
+ * last verified. The field that used to be called `dataGenerated` held the jobs date, and because
+ * its name read like the dataset, the catalogue page preferred it and told a visitor the catalogue
+ * was an 11 December snapshot when the rows it was counting were collected on the 8th. A wrong date
+ * reads as a measured fact, which makes it worse than a page that prints none.
+ *
+ * So the rules here are about ownership, not formatting:
+ *   1. counts.json carries exactly those two date fields, and `dataGenerated` cannot come back.
+ *   2. no page reads a date field its subject does not own. The jobs date is the admin pipeline's;
+ *      a frontend page that wants the catalogue's date reads `generated`.
+ *   3. the one file allowed to date itself from the jobs feed is the jobs page, which reads its own
+ *      file's meta - and it is listed here with the reason, so moving it is a decision someone has
+ *      to write down rather than a line someone deletes.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function frontendFiles(dir = path.join(root, 'frontend'), out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue;
+      frontendFiles(full, out);
+    } else if (/\.(html|js)$/.test(entry.name)) {
+      out.push(path.relative(root, full).split(path.sep).join('/'));
+    }
+  }
+  return out;
+}
+
+test('counts.json carries exactly two dates, one field each, and no third name', () => {
+  const counts = JSON.parse(read('frontend/data/counts.json'));
+  const dateFields = Object.keys(counts).filter((key) => DATE.test(String(counts[key] || '')));
+  assert.deepStrictEqual(
+    dateFields.sort(),
+    ['generated', 'jobsGenerated'],
+    'counts.json dates: `generated` is the catalogue harvest, `jobsGenerated` is the jobs feed. A third date field is a third thing nobody can tell apart.'
+  );
+  for (const field of dateFields) assert.match(counts[field], DATE, `${field} is a date`);
+  assert.ok(
+    !Object.prototype.hasOwnProperty.call(counts, 'dataGenerated'),
+    '`dataGenerated` is gone: it held the jobs date under a name that read like the dataset, which is how the catalogue page came to print the jobs date'
+  );
+});
+
+test('no page reads a date field its subject does not own', () => {
+  // field as it appears in a source read, and the files allowed to read it, with the reason.
+  const rules = [
+    {
+      pattern: /dataGenerated/,
+      allowed: [],
+      why: 'the field no longer exists in counts.json; it was the jobs date under a dataset name',
+    },
+    {
+      pattern: /\.jobsGenerated/,
+      allowed: ['backend/lib/data-pipeline.js', 'frontend/index.html'],
+      why: "the jobs date belongs to the jobs feed: the admin pipeline prints it as 'jobs dated', and the home sources line attaches it to the job boards. No catalogue figure may carry it.",
+    },
+    {
+      pattern: /\.meta\.generated/,
+      allowed: ['frontend/js/jobs.js'],
+      why: "only the jobs page dates itself from the jobs file; the catalogue's own date comes from counts.json's `generated`",
+    },
+  ];
+  const offenders = [];
+  for (const file of frontendFiles()) {
+    const text = read(file);
+    for (const rule of rules) {
+      if (rule.pattern.test(text) && !rule.allowed.includes(file)) {
+        offenders.push(`${file} reads ${rule.pattern} - ${rule.why}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(offenders, [], 'a page printed a date it does not own:\n' + offenders.join('\n'));
+});
+
+test('the catalogue page dates itself from the catalogue field', () => {
+  const page = read('frontend/pages/courses.html');
+  assert.match(page, /c\.generated/, 'the snapshot sentence reads counts.json `generated`');
+  assert.ok(!/jobsGenerated/.test(page), 'the catalogue page never reads the jobs date');
+  const home = read('frontend/index.html');
+  assert.ok(!/meta\.generated/.test(home), "the home page's sources line does not date itself from the jobs file");
+  assert.match(home, /res\[7\]\s*&&\s*res\[7\]\.generated/, "the home page's sources line reads counts.json `generated`");
+});
+
+test('a line that names two datasets dates both of them', () => {
+  // the sources line lists courses, providers and job boards. The job boards are dated by the jobs
+  // feed and everything else by the catalogue, so one date printed over the whole line would date
+  // one half with the other half's stamp.
+  const home = read('frontend/index.html');
+  const block = home.slice(home.indexOf('data-generated-date'));
+  assert.match(home, /jobsGenerated/, "the sources line reads the jobs date as well as the catalogue's");
+  assert.match(block, /job boards dated/, 'the jobs date is attached to the job boards, not to the whole set');
+});
+
+test('the jobs page still prints its own verified date', () => {
+  const jobs = read('frontend/js/jobs.js');
+  assert.match(jobs, /data\.meta\.generated/, 'the postings-verified sentence reads the jobs file it describes');
+});
+
+test('the catalogue date is the date the catalogue was written, not the date it was last read back', () => {
+  // `generated` used to be filled from the dataset-meta document, and the seed fills that document
+  // from counts.json itself: the export read back the date it had written the run before, so the
+  // field could not advance and said 8 December while the catalogue had been rebuilt on the 11th.
+  // The date now comes from the catalogue's own producer - the ingestion run's report, which names
+  // the export that published the rows - so it is compared here against that report rather than
+  // against itself.
+  const counts = JSON.parse(read('frontend/data/counts.json'));
+  const report = JSON.parse(read('database/registry/ingestion-run-report.json'));
+  const written = String(report.generatedAt || '').slice(0, 10);
+  assert.match(written, DATE, 'the ingestion report records when the catalogue was written');
+  assert.strictEqual(
+    counts.generated,
+    written,
+    `counts.json says the catalogue is ${counts.generated}; the run that wrote it finished ${written}. A date fed from its own output is not a measurement.`
+  );
+  const builder = read('backend/lib/dataset-files.js');
+  assert.match(builder, /catalogueWriteDate\(\)/, 'the export dates the catalogue from its producer');
+  assert.match(builder, /ingestion-run-report\.json/, "the producer's own report is where the date is read from");
+});
+
+test('a date on a page names the set it dates', () => {
+  // "Data set generated <d> · sources: ..." put one file's stamp over courses, providers,
+  // internships and job boards at once. The line now names what the catalogue date covers and
+  // attaches the jobs date to the job boards.
+  const home = read('frontend/index.html');
+  assert.ok(
+    !/textContent\s*=\s*'Data set generated/.test(home),
+    'the sources line no longer dates the whole set with one file: it names the sets the date covers'
+  );
+  assert.match(home, /Catalogue, providers and internships dated /, 'the catalogue date is attached to what it dates');
+  assert.match(home, /job boards dated /, 'the jobs date is attached to the job boards');
+});
