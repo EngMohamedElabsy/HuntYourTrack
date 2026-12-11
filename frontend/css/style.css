@@ -2945,13 +2945,27 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
    before the transition starts and takes the class off when it ends. Without the class nothing
    here applies, so reduced motion, an unsupported browser and a plain navigation all get exactly
    the switch they had before. */
-@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* The reveal is a circle that grows out of the control you pressed.
+ *
+ * It used to be a mask: a radial-gradient whose radius came from --hyt-sweep-r, a custom property
+ * registered with @property so it could be animated. The class went on, the transition ran, and
+ * nothing moved - measured at 120ms into a 1120ms animation, --hyt-sweep-r was still 0px and the
+ * computed mask read "circle at 1168px 71px, #000 0px, transparent 0px". A registered custom
+ * property does not animate on a ::view-transition pseudo-element, so the radius never left zero,
+ * the new frame stayed fully masked, and the theme appeared to cut in at the end of the transition
+ * with no reveal at all. That is the "no effect, feels janky" report, and it was true.
+ *
+ * clip-path circle() interpolates on that pseudo-element, measured at 107.7px of 1433px 600ms into
+ * the same transition, so the wipe is what paints now. It costs the soft edge the mask had: a
+ * feathered radius is only reachable by animating a mask, which is the thing that does not run
+ * here. A hard circle is what the tool he named does, so the trade is in his favour, and if the
+ * feather is wanted back it has to be an animated mask-image rather than a registered property -
+ * unproven, so not shipped on the night. */
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
   animation: hyt-theme-sweep var(--hyt-theme-dur, 620ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) forwards;
   mix-blend-mode: normal;
-  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
-  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
+  clip-path: circle(0px at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%));
 }
 /* The bar, the dock and the notification panel carry their own view-transition-name for page
    navigation, and a named element is cut out of the root snapshot and cross-faded on its own
@@ -2966,11 +2980,11 @@ html.hyt-reveal-sweep #hyt-public-topbar,
 html.hyt-reveal-sweep #hyt-side-dock,
 html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
 @keyframes hyt-theme-sweep {
-  from { --hyt-sweep-r: 0px; }
-  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
+  from { clip-path: circle(0px at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+  to   { clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.hyt-reveal-sweep::view-transition-new(root) { animation: none; -webkit-mask-image: none; mask-image: none; }
+  html.hyt-reveal-sweep::view-transition-new(root) { animation: none; clip-path: none; }
 }
 
 /* The demo mark on the account chip. It lives here rather than in topbar.css because the public
