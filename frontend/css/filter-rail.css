@@ -88,10 +88,18 @@
      however long the facet list gets, and it does not push the first facet down. */
   .hyt-filter-toolbar.is-open .hyt-filter-reset-btn {
     position: sticky;
-    bottom: 0.5rem;
+    /* Above the dock, not above the window edge: a footer pinned to the window lands underneath
+       the dock and disappears. Both numbers are measured by js/dock.js at this viewport, because
+       the dock is 56px with the public tiles and taller with a signed-in account's destinations;
+       the inset it publishes already includes the safe area, so it is not added again here. */
+    bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 0.75rem);
     z-index: 1;
     box-shadow: var(--shadow-md);
   }
+
+  /* Room under the last facet for the pinned button and the dock, so the panel can be scrolled
+     to its end without the button covering the row behind it. */
+  .hyt-filter-toolbar.is-open { padding-bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 4rem); }
 }
 
 /* The rail keeps its own scroll, so a long facet list never pushes the results column down and a
