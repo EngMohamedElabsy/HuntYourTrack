@@ -419,6 +419,17 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
         position: static;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    /* Stacked, the page is one column, so DOM order is the whole reading order. It put the
+       fifteen charts before the five queues that can need a decision: on a 375px phone
+       "Needs your attention" sat at 8,562px of a 9,739px page. The rail moves up to just
+       after the eight figures, which is where it already sits on a desktop - beside the
+       board. Only the narrow layout's order changes; the markup keeps its sequence, so the
+       wide layout and the screen-reader sequence are untouched. */
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header { order: 1; }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis { order: 2; }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 { order: 3; }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts { order: 4; }
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-recent-activity) { order: 5; }
 }
 
 @media (max-width: 900px) {
