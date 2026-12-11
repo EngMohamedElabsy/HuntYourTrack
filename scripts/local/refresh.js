@@ -163,6 +163,10 @@ async function main() {
       '--allow', 'counts.json', '--identities', '--allow-removed', 'database/registry/course-corrections.json',
     ]);
   }
+  // The course shards are shipped data built from the catalogue, so a run that changes a field on a
+  // course has to rebuild them in the same pass. Nothing else in this sequence does, and the shard
+  // test fails on a tree where they lag.
+  step('shards', 'the course shards from the catalogue the run just exported', ['scripts/build/course-shards.js']);
   step('check', 'the shipped files must be what the database produces', ['scripts/export/frontend-data.js', '--check']);
   step('report', 'docs/DATA_RUN_REPORT.md', ['scripts/ci/run-report.js']);
   step('counts', 'the count guard the deploy runs', ['scripts/ci/verify-data-counts.js']);

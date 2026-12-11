@@ -17,6 +17,8 @@ const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
 const { readPages } = require('./lib/page-reader');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
+const { toPlainText } = require('../../backend/lib/display-text');
+const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -130,6 +132,40 @@ const REQUEST_TIMEOUT_MS = 9000;
 // until the reader has been proven on a source; on is one flag, not a rewrite.
 const PAGE_READER = (process.argv.slice(2).find(a => a.startsWith('--page-reader=')) || '').split('=')[1] || '';
 const RATE_LIMIT_DELAY_MS = 250;
+
+/*
+ * The course link check, read the same way scripts/ci/verify-data-counts.js reads it.
+ *
+ * database/checks/coursera-linkcheck-2026-12-08.csv is the evidence the deploy guard holds the
+ * catalogue to: no URL it recorded as 404 may come back through a feed, and a URL it saw redirect
+ * to /projects/ is a guided project, not a course. The connector used to build
+ * https://www.coursera.org/learn/<slug> for every record and consult nothing, so a run put both
+ * kinds of row back and the guard failed the run at its last step (COURSE-DEAD 18, COURSE-TYPE 159).
+ */
+const LINK_CHECK_FILE = path.join(ROOT_DIR, 'database', 'checks', 'coursera-linkcheck-2026-12-08.csv');
+const linkKey = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+const linkCheck = (() => {
+    const dead = new Set();
+    const projects = new Set();
+    let text;
+    try {
+        text = fs.readFileSync(LINK_CHECK_FILE, 'utf-8');
+    } catch (err) {
+        // no evidence file, nothing to enforce: the guard says so itself when it is missing
+        return { dead, projects };
+    }
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    lines.shift();
+    for (const line of lines) {
+        // the title column carries commas inside quotes, so read the four leading cells and the tail
+        const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
+        if (!cells) continue;
+        const url = linkKey(cells[1]);
+        if (cells[4] === '404') dead.add(url);
+        if (/\/projects\//.test(line.slice(cells[0].length))) projects.add(url);
+    }
+    return { dead, projects };
+})();
 
 // Canonical non-Coursera open university & platform courses (verified live for HTTP 200 + og:image)
 
@@ -451,9 +487,99 @@ function extractOgImage(html, baseUrl) {
     return '';
 }
 
-function mapDomainToFacultyAndTrack(domainTypes = [], title = '', description = '') {
+// Coursera states the category itself, in `domainTypes[].domainId` and `domainTypes[].subdomainId`,
+// and the API call below asks for that field. This table is the whole of the rule: a course takes
+// the faculty and track its own domain names. A course can carry more than one entry, and the first
+// one is the source's primary, so that is the one that decides. Every slug on the right is one the
+// catalogue and the track filter already use, so a card, a chart and the count that produced it keep
+// naming the same track. A domain or subdomain that is not in this table is unknown, and unknown is a
+// real answer: the row ships with no faculty and no track rather than one we made up.
+const COURSERA_CATEGORY = {
+    'computer-science/software-development': ['computers-ai', 'software-engineering'],
+    'computer-science/algorithms': ['computers-ai', 'software-engineering'],
+    'computer-science/design-and-product': ['computers-ai', 'ui-ux-design'],
+    'computer-science/mobile-and-web-development': ['computers-ai', 'web-development'],
+    'computer-science/computer-security-and-networks': ['computers-ai', 'cybersecurity'],
+    'information-technology/cloud-computing': ['computers-ai', 'cloud-devops'],
+    'information-technology/security': ['computers-ai', 'cybersecurity'],
+    'information-technology/support-and-operations': ['computers-ai', 'cloud-devops'],
+    'information-technology/networking': ['computers-ai', 'networking'],
+    'information-technology/data-management': ['data', 'data-science'],
+    'data-science/data-analysis': ['data', 'data-science'],
+    'data-science/probability-and-statistics': ['data', 'data-science'],
+    'data-science/machine-learning': ['computers-ai', 'ai-deeplearning'],
+    'business/leadership-and-management': ['business', 'business'],
+    'business/business-essentials': ['business', 'business'],
+    'business/business-strategy': ['business', 'business'],
+    'business/marketing': ['business', 'digital-marketing'],
+    'business/finance': ['business', 'fintech'],
+    'business/entrepreneurship': ['business', 'entrepreneurship'],
+    'personal-development/personal-development': ['general', 'general'],
+    'arts-and-humanities/music-and-art': ['general', 'humanities'],
+    'arts-and-humanities/philosophy': ['general', 'humanities'],
+    'arts-and-humanities/history': ['general', 'humanities'],
+    'social-sciences/education': ['general', 'education'],
+    'social-sciences/governance-and-society': ['law', 'humanities'],
+    'social-sciences/law': ['law', 'corporate-law'],
+    'social-sciences/economics': ['business', 'fintech'],
+    'social-sciences/psychology': ['medicine', 'health'],
+    'life-sciences/public-health': ['medicine', 'public-health'],
+    'life-sciences/patient-care': ['medicine', 'medicine-healthcare'],
+    'life-sciences/healthcare-management': ['medicine', 'health'],
+    'life-sciences/health-informatics': ['medicine', 'health'],
+    'life-sciences/psychology': ['medicine', 'health'],
+    'life-sciences/nutrition': ['medicine', 'health'],
+    'life-sciences/basic-science': ['science', 'science'],
+    'life-sciences/research': ['science', 'science'],
+    'life-sciences/animal-health': ['agriculture', 'sustainable-agriculture'],
+    'language-learning/learning-english': ['languages', 'english-communication'],
+    'language-learning/other-languages': ['languages', 'global-languages'],
+    'math-and-logic/math-and-logic': ['science', 'science'],
+    'physical-science-and-engineering/mechanical-engineering': ['engineering', 'mechanical-engineering'],
+    'physical-science-and-engineering/electrical-engineering': ['engineering', 'electrical-engineering'],
+    'physical-science-and-engineering/physics-and-astronomy': ['science', 'science'],
+    'physical-science-and-engineering/chemistry': ['science', 'science'],
+    'physical-science-and-engineering/environmental-science-and-sustainability': ['science', 'science'],
+    'physical-science-and-engineering/research-methods': ['science', 'science'],
+};
+
+// A subdomain this table does not name still has a domain that does, and the domain is the source's
+// own statement too. That is the coarser answer, never a different one.
+const COURSERA_DOMAIN_FALLBACK = {
+    'computer-science': ['computers-ai', 'software-engineering'],
+    'information-technology': ['computers-ai', 'cloud-devops'],
+    'data-science': ['data', 'data-science'],
+    'business': ['business', 'business'],
+    'personal-development': ['general', 'general'],
+    'arts-and-humanities': ['general', 'humanities'],
+    'social-sciences': ['general', 'general'],
+    'life-sciences': ['medicine', 'health'],
+    'language-learning': ['languages', 'global-languages'],
+    'math-and-logic': ['science', 'science'],
+    'physical-science-and-engineering': ['engineering', 'engineering'],
+};
+
+function categoryFromDomainTypes(domainTypes = []) {
+    for (const entry of (Array.isArray(domainTypes) ? domainTypes : [])) {
+        const domainId = String((entry && entry.domainId) || '').trim().toLowerCase();
+        if (!domainId) continue;
+        const subdomainId = String((entry && entry.subdomainId) || '').trim().toLowerCase();
+        const exact = COURSERA_CATEGORY[`${domainId}/${subdomainId}`];
+        if (exact) return { faculty: exact[0], track: exact[1] };
+        const coarse = COURSERA_DOMAIN_FALLBACK[domainId];
+        if (coarse) return { faculty: coarse[0], track: coarse[1] };
+    }
+    // The source stated no domain. This used to return computers-ai/ai-deeplearning for every row
+    // it did not recognise, which is where most of the wrong categories on the cards came from.
+    return { faculty: '', track: '' };
+}
+
+// The internship boards state no category at all: their feed carries a title, a description and
+// employment labels, and nothing that names a field of study. This reads the posting's own words,
+// and it is the only place in this file that infers a category instead of reading one. A course
+// never comes through here.
+function inferCategoryFromText(title = '', description = '') {
     const text = `${title} ${description}`.toLowerCase();
-    const domains = domainTypes.map(d => `${d.domainId || ''} ${d.subdomainId || ''}`.toLowerCase()).join(' ');
 
     // Graphic Design, Photoshop, Video Editing & UI/UX
     if (/\bphotoshop|illustrator|graphic design|typography|canva|indesign|figma|ui\/ux|ux design\b/.test(text)) {
@@ -468,15 +594,15 @@ function mapDomainToFacultyAndTrack(domainTypes = [], title = '', description = 
         return { faculty: 'agriculture', track: /\btech|smart|precision|drone\b/.test(text) ? 'agritech' : 'sustainable-agriculture' };
     }
     // Medicine & Healthcare
-    if (/\bmedicine|medical|clinical|nursing|anatomy|pathology|pharmacology|healthcare|epidemiology|public health|surgery|radiology|dentistry\b/.test(text) || domains.includes('health')) {
+    if (/\bmedicine|medical|clinical|nursing|anatomy|pathology|pharmacology|healthcare|epidemiology|public health|surgery|radiology|dentistry\b/.test(text)) {
         return { faculty: 'medicine', track: /\bpublic health|epidemiology\b/.test(text) ? 'public-health' : 'medicine-healthcare' };
     }
     // Languages & Communication
-    if (domains.includes('language-learning') || /\benglish for|ielts|toefl|academic writing|spanish|french|german|arabic language|business english|linguistics|communication skills\b/.test(text)) {
+    if (/\benglish for|ielts|toefl|academic writing|spanish|french|german|arabic language|business english|linguistics|communication skills\b/.test(text)) {
         return { faculty: 'languages', track: /\benglish|ielts|toefl\b/.test(text) ? 'english-communication' : 'global-languages' };
     }
     // Law
-    if (domains.includes('law') || /\blaw|legal|arbitration|gdpr|compliance|intellectual property|contract|constitutional\b/.test(text)) {
+    if (/\blaw|legal|arbitration|gdpr|compliance|intellectual property|contract|constitutional\b/.test(text)) {
         return { faculty: 'law', track: /\bcyber|gdpr|data privacy|digital\b/.test(text) ? 'cyberlaw' : 'corporate-law' };
     }
     // Engineering (Civil, Mechanical, Electrical, Embedded, Renewable)
@@ -489,30 +615,31 @@ function mapDomainToFacultyAndTrack(domainTypes = [], title = '', description = 
     if (/\belectrical|power systems|electronics|circuit|pcb|signal processing|vlsi|control systems\b/.test(text)) {
         return { faculty: 'engineering', track: 'electrical-engineering' };
     }
-    if (domains.includes('physical-science-and-engineering') || /\bembedded|iot|robotics|solar|renewable|plc\b/.test(text)) {
+    if (/\bembedded|iot|robotics|solar|renewable|plc\b/.test(text)) {
         return { faculty: 'engineering', track: /\bsolar|renewable|energy|grid\b/.test(text) ? 'renewable-energy' : 'embedded-systems' };
     }
     // Business & Finance
-    if (domains.includes('business') || domains.includes('finance') || /\bfinance|accounting|marketing|management|mba|fintech|seo|supply chain\b/.test(text)) {
+    if (/\bfinance|accounting|marketing|management|mba|fintech|seo|supply chain\b/.test(text)) {
         if (/\bmarketing|seo|social media|brand\b/.test(text)) return { faculty: 'business', track: 'digital-marketing' };
         return { faculty: 'business', track: 'fintech' };
     }
     // Science
-    if (domains.includes('life-sciences') || /\bbioinformatics|genomic|biology|chemistry|physics|genetics\b/.test(text)) {
+    if (/\bbioinformatics|genomic|biology|chemistry|physics|genetics\b/.test(text)) {
         return { faculty: 'science', track: 'bioinformatics' };
     }
     // Computing & AI
-    if (/\bsecurity|cyber|penetration|soc|cryptography|network\b/.test(text) || domains.includes('security')) {
+    if (/\bsecurity|cyber|penetration|soc|cryptography|network\b/.test(text)) {
         return { faculty: 'computers-ai', track: 'cybersecurity' };
     }
-    if (/\bcloud|kubernetes|docker|devops|aws|azure|terraform|linux\b/.test(text) || domains.includes('cloud')) {
+    if (/\bcloud|kubernetes|docker|devops|aws|azure|terraform|linux\b/.test(text)) {
         return { faculty: 'computers-ai', track: 'cloud-devops' };
     }
-    if (/\bweb|react|javascript|html|css|django|node|frontend|fullstack\b/.test(text) || domains.includes('web')) {
+    if (/\bweb|react|javascript|html|css|django|node|frontend|fullstack\b/.test(text)) {
         return { faculty: 'computers-ai', track: 'fullstack-web' };
     }
     return { faculty: 'computers-ai', track: 'ai-deeplearning' };
 }
+
 
 function inferSkills(title, description, track) {
     const hay = `${title} ${description}`.toLowerCase();
@@ -577,8 +704,13 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             // A course attributed to a partner that does not exist is worse than a course we do not
             // list, so a row with no partner is skipped rather than given a made-up one.
             if (partnerNames.length === 0) { countReject('coursera', 'no resolvable partner'); continue; }
-            const provider = partnerNames.join(' & ');
-            const { faculty, track } = mapDomainToFacultyAndTrack(item.domainTypes, item.name, item.description);
+            // The source lists the course's partners in order, the first being the one that owns
+            // the course. Joining them into "A & B" produced a provider string no provider row
+            // carries: the course kept its label, lost its provider, its listing, its region and its
+            // logo, and failed tests/data-inputs.test.js, which asks every catalogue provider name
+            // to resolve to a provider row. The co-partners stay credited on the course page.
+            const provider = partnerNames[0];
+            const { faculty, track } = categoryFromDomainTypes(item.domainTypes);
             const primaryLangs = Array.isArray(item.primaryLanguages) ? item.primaryLanguages : [];
             // Language is only what the source states. No stated languages means no language claim:
             // defaulting to English is what labelled non-Latin courses English.
@@ -592,7 +724,13 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 return /free|audit/.test(stated) ? 'Free Audit Available' : '';
             })();
 
-            courses.push({
+            const enrollmentUrl = `https://www.coursera.org/learn/${item.slug}`;
+            // A URL the link check recorded as 404 does not go back into the catalogue.
+            if (linkCheck.dead.has(linkKey(enrollmentUrl))) {
+                countReject('coursera', 'recorded 404 by the course link check');
+                continue;
+            }
+            const row = {
                 id: `coursera-${item.id}`,
                 title: item.name.trim(),
                 provider,
@@ -602,11 +740,14 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 isFree: certificate ? true : null,
                 certificate,
                 region,
-                enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
+                enrollmentUrl,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
                 description: stripPlatformAnnouncements(item.description || '')
-            });
+            };
+            // The link check saw this URL redirect to /projects/: the row says what it is.
+            if (linkCheck.projects.has(linkKey(enrollmentUrl))) row.type = 'Guided Project';
+            courses.push(row);
             stat.accepted += 1;
         }
 
@@ -618,6 +759,57 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
     }
 
     return { courses, partnerLogoMap };
+}
+
+// The catalogue holds Coursera rows that no single run re-fetches: one run's page window covers a
+// slice of the catalogue, and every row outside it keeps whatever category it was given the day it
+// was stored. Re-reading those rows from the source's own domainTypes is what stops a corrected rule
+// from leaving the shipped rows behind. The API answers fifty ids in one request, so this is a
+// bounded number of requests, not a sweep of the catalogue.
+async function reclassifyStoredCoursera(existing) {
+    const rows = (Array.isArray(existing) ? existing : [])
+        .filter((row) => row && row.platform === 'Coursera' && /^coursera-/.test(String(row.id || '')));
+    if (rows.length === 0) return { corrected: [], resolved: 0, unresolved: 0, unknown: 0, requests: 0 };
+    const domainsById = new Map();
+    let requests = 0;
+    for (let i = 0; i < rows.length; i += 50) {
+        const batch = rows.slice(i, i + 50).map((row) => String(row.id).slice('coursera-'.length));
+        const apiUrl = `https://api.coursera.org/api/courses.v1?ids=${batch.map(encodeURIComponent).join(',')}&fields=domainTypes`;
+        requests += 1;
+        const res = await fetchUrl(apiUrl);
+        if (res.status !== 200 || !res.body) {
+            console.warn(`[Coursera reclassify] Stopped at id batch ${Math.floor(i / 50) + 1} (HTTP ${res.status})`);
+            recordError('coursera', `reclassify HTTP ${res.status} at id batch ${Math.floor(i / 50) + 1}`);
+            break;
+        }
+        let payload;
+        try {
+            payload = JSON.parse(res.body);
+        } catch {
+            recordError('coursera', `unparseable reclassify JSON at id batch ${Math.floor(i / 50) + 1}`);
+            break;
+        }
+        for (const element of (payload.elements || [])) {
+            if (element && element.id) domainsById.set(String(element.id), element.domainTypes || []);
+        }
+        await sleep(RATE_LIMIT_DELAY_MS);
+    }
+    const corrected = [];
+    let resolved = 0;
+    let unknown = 0;
+    for (const row of rows) {
+        const apiId = String(row.id).slice('coursera-'.length);
+        // The source does not list this course any more, so it states no category for it either. The
+        // row is left exactly as it is: a delisted course is not evidence for a different category.
+        if (!domainsById.has(apiId)) continue;
+        resolved += 1;
+        const { faculty, track } = categoryFromDomainTypes(domainsById.get(apiId));
+        if (!faculty) unknown += 1;
+        if ((row.faculty || '') === faculty && (row.track || '') === track) continue;
+        corrected.push({ ...row, faculty, track });
+    }
+    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, ${corrected.length} corrected, ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
+    return { corrected, resolved, unresolved: rows.length - resolved, unknown, requests };
 }
 
 async function verifyCanonicalOpenCourses() {
@@ -927,7 +1119,7 @@ async function ingestLiveBoardInternships(maxItems = 55) {
         companyCounts.set(cleanCompanyKey, (companyCounts.get(cleanCompanyKey) || 0) + 1);
         stat.accepted += 1;
 
-        const { faculty, track } = mapDomainToFacultyAndTrack([], title, description || '');
+        const { faculty, track } = inferCategoryFromText(title, description || '');
         const region = regionForProvider(company);
         const language = '';
 
@@ -954,7 +1146,12 @@ async function ingestLiveBoardInternships(maxItems = 55) {
             facultyTrack: faculty,
             track,
             targetFaculty: faculty.replace(/-/g, ' '),
-            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            // The boards send their posting body as HTML, and some of them send it already escaped,
+            // so dropping the tags alone left "&lt;p&gt;" in a description the page then escaped
+            // again and the student read as brackets. toPlainText reads the same HTML the page
+            // would: it drops the tags, decodes the entities, and collapses the run of spaces the
+            // markup left behind.
+            desc: toPlainText(description || ''),
             applyUrl: pageRes.finalUrl || url,
             stipend: '',
             term: '',
@@ -1167,6 +1364,20 @@ async function verifyAndPruneOpportunities() {
             (o) => o.applyUrl || o.id
         );
         const keptOpportunities = mergeRecords(existingOpportunities, verified, (o) => o.applyUrl || o.id);
+        // A posting whose id is opp-<board slug>-<job id> was written by a harvest that had the slug
+        // and not the board's name, so it capitalised the slug: "Andurilindustries". The one table
+        // that knows what those boards are called is BOARDS in ats-jobs-ingestion.js, and
+        // backend/lib/board-names.js reads it. The name is corrected here, on every run, so the
+        // document the seed reads carries the company's name and not a slug with a capital letter.
+        let boardNamesCorrected = 0;
+        for (const row of keptOpportunities) {
+            const company = companyForSlug(slugOfOpportunity(row));
+            if (company && row.orgName !== company) {
+                boardNamesCorrected += 1;
+                row.orgName = company;
+            }
+        }
+        if (boardNamesCorrected > 0) console.log(`[Opportunities] ${boardNamesCorrected} row(s) named from the board table instead of a capitalised slug.`);
         const serializedOpps = JSON.stringify(keptOpportunities, null, 2) + '\n';
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
@@ -1329,7 +1540,19 @@ async function runIngestionPipeline(options = {}) {
                 }
             }
         }
-        const keptCourses = mergeRecords(existingCatalogue, merged, (c) => c.enrollmentUrl || c.id);
+        // The union keeps a row the feed did not return today, which is what stops a thin run from
+        // emptying the catalogue. It must not keep a row the link check recorded as 404: that row is
+        // a card pointing at nothing, and the deploy guard fails the run for it (COURSE-DEAD). The
+        // evidence file decides, not this script's opinion of the URL.
+        const beforePrune = existingCatalogue.length;
+        const live = existingCatalogue.filter((c) => !(c.enrollmentUrl && linkCheck.dead.has(linkKey(c.enrollmentUrl))));
+        const prunedDead = beforePrune - live.length;
+        if (prunedDead > 0) console.log(`[Catalog] ${prunedDead} row(s) dropped: the course link check recorded the URL as 404.`);
+        // A course's category comes from the source's own field, and a row the source still lists is
+        // corrected here whether or not this run re-fetched it.
+        const reclassified = await reclassifyStoredCoursera(existingCatalogue);
+        if (reclassified.corrected.length > 0) merged.push(...reclassified.corrected);
+        const keptCourses = mergeRecords(live, merged, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by
