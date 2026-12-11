@@ -734,8 +734,13 @@
         }
         var customAccent = prefs.accentColor === 'custom' && isHex(prefs.accentCustom) ? prefs.accentCustom : '';
         setRootAttr('data-accent', prefs.accentColor);
-        if (customAccent) root.style.setProperty('--color-primary', customAccent);
-        else root.style.removeProperty('--color-primary');
+        if (customAccent) {
+            root.style.setProperty('--brand', customAccent);
+            root.style.setProperty('--color-primary', customAccent);
+        } else {
+            root.style.removeProperty('--brand');
+            root.style.removeProperty('--color-primary');
+        }
         setRootAttr('data-typeface', prefs.typeface);
         setRootAttr('data-type-scale', prefs.typeScale);
         setRootAttr('data-focus-ring', prefs.focusRing);

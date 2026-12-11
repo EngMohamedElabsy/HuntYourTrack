@@ -149,6 +149,8 @@ html[data-theme="daylight"]:root:root {
   --color-ring:             var(--ring);
 
   /* one gradient, two stops of the brand ramp: the hero fill and the primary button */
+  --edge-grad-end:    var(--success-600); /* right end of the accent edge on every section header: emerald on the base ramp, the accent's own 900 when one is chosen */
+  --btn-grad-end:     var(--success-700); /* third stop of the primary button gradient: teal on the base ramp, the accent's own 900 when one is chosen */
   --grad-brand:       linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-900) 100%);
   --grad-brand-soft:  linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 55%, var(--brand-800) 100%);
   --hyt-grad-primary: var(--grad-brand);
@@ -239,12 +241,43 @@ html[data-theme="nebula"]:root:root {
 }
 
 /* accent presets: a chosen accent replaces the brand, it does not add a palette */
-html[data-accent="indigo"]:root:root { --brand: #6366f1; --brand-strong: #4f46e5; --ring: rgba(99, 102, 241, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
-html[data-accent="emerald"]:root:root { --brand: #059669; --brand-strong: #047857; --ring: rgba(5, 150, 105, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
-html[data-accent="violet"]:root:root { --brand: #8b5cf6; --brand-strong: #7c3aed; --ring: rgba(139, 92, 246, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
-html[data-accent="amber"]:root:root { --brand: #b45309; --brand-strong: #92400e; --ring: rgba(180, 83, 9, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
+html[data-accent="indigo"]:root:root { --brand: #6366f1; --brand-strong: #4f46e5; --ring: rgba(99, 102, 241, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
+html[data-accent="emerald"]:root:root { --brand: #059669; --brand-strong: #047857; --ring: rgba(5, 150, 105, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
+html[data-accent="violet"]:root:root { --brand: #8b5cf6; --brand-strong: #7c3aed; --ring: rgba(139, 92, 246, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
+html[data-accent="amber"]:root:root { --brand: #b45309; --brand-strong: #92400e; --ring: rgba(180, 83, 9, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
 html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --brand-strong: #b45309; }
-html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); }
+html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
+
+/* the sweep end: the right end of a brand-to-emerald sweep - the accent edge, the metric
+   number and the job-card monogram. An accent ends the sweep on its own ramp, the base ramp
+   keeps the emerald. Keyed on the attribute rather than written into each preset block, so a
+   new accent cannot forget it and the custom path inherits it too. blue is the base palette,
+   not an accent, so it is excluded: without that, the default page would lose its emerald.
+   800 rather than the 900 the button and the edge end on: this is the look US500 was cut and
+   measured with, and moving it is a taste change rather than a fix. 900 is there now that the
+   presets carry the ramp. */
+:root:root { --sweep-end: var(--success-600); }
+html[data-accent]:not([data-accent="blue"]):root:root { --sweep-end: var(--brand-800); }
+
+/* the custom accent: the picker lets someone pick a hex, so the brand cannot come from a
+   preset block. js/appearance-boot.js and js/shared-shell.js put that hex on --brand before
+   the first paint, and this derives the same ramp the presets hardcode, with the same steps,
+   so the custom path cannot drift from them the next time the ramp is touched. */
+html[data-accent="custom"]:root:root {
+  --brand-strong: color-mix(in srgb, var(--brand) 84%, #000);
+  --ring:         color-mix(in srgb, var(--brand) 35%, transparent);
+  --brand-200:    color-mix(in srgb, var(--brand) 40%, #fff);
+  --brand-300:    color-mix(in srgb, var(--brand) 55%, #fff);
+  --brand-400:    color-mix(in srgb, var(--brand) 62%, #fff);
+  --brand-500:    var(--brand);
+  --brand-600:    color-mix(in srgb, var(--brand) 88%, #000);
+  --brand-700:    color-mix(in srgb, var(--brand) 78%, #000);
+  --brand-800:    color-mix(in srgb, var(--brand) 66%, #000);
+  --brand-900:    color-mix(in srgb, var(--brand) 54%, #000);
+  --brand-950:    color-mix(in srgb, var(--brand) 42%, #000);
+  --btn-grad-end: var(--brand-900);
+  --edge-grad-end: var(--brand-900);
+}
 
 /* role identity: one hue per workspace, so the student, employer and admin dashboards are told
    apart before a word is read. Fixed, and deliberately not the accent: the accent is the
