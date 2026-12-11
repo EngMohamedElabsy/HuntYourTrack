@@ -226,6 +226,8 @@
             try {
                 var api = window.HYT_NOTIFICATIONS;
                 if (!api || typeof api.getForCurrentUser !== 'function') return 0;
+                /* the same number the panel's header prints: unread among the entries it lists */
+                if (typeof api.unreadVisible === 'function') return api.unreadVisible();
                 return api.getForCurrentUser().filter(function (n) { return !n.read; }).length;
             } catch (e) { return 0; }
         }

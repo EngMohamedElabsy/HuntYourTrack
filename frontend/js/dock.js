@@ -41,10 +41,20 @@
 
   /* The badge is a state mark, not an alert: red already means a notification or a count on this
      product, so the pinned badge wears the palette's accent and the same ink the sheet's pressed
-     pin uses, and the two read as the same control. */
-  var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:19px;height:19px;padding:0;margin:0;' +
+     pin uses, and the two read as the same control. It sits in the tile's top-right corner and is
+     smaller than the mark it annotates, because at 19px it landed on the glyph itself: on a 48px
+     tile it covered 4x12px of the CV document, the support bubble and the gear. The badge keeps its
+     place in the bar - it is the only sign a tile is pinned and the only way to unpin it without
+     opening the sheet - so it moves off the ink rather than off the bar. */
+  /* 24px is the smallest target a finger should have to hit, and a 24px disc on a 48px tile would
+     sit on the glyph again. So the mark stays 16px and the target is 24: the box is 24 with 4px of
+     padding on the inner edges, so the disc stays flush in the tile's corner and the extra 8px of
+     target runs down and left inside the tile instead of outside the row where nothing can be
+     pressed. The focus ring follows the 24px target, which is the thing being pressed. */
+  var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:24px;height:24px;padding:0 0 8px 8px;' +
+    'box-sizing:border-box;background-clip:content-box;' +
     'display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;' +
-    'background:var(--color-primary);color:var(--color-primary-ink,var(--neutral-0));box-shadow:var(--shadow-xs);cursor:pointer;z-index:3;line-height:0"';
+    'background-color:var(--color-primary);color:var(--color-primary-ink,var(--neutral-0));box-shadow:var(--shadow-xs);cursor:pointer;z-index:3;line-height:0"';
 
   function model() { return window.HYT_DOCK_MODEL || null; }
 
@@ -214,7 +224,7 @@
   }
 
   /* ── render ─────────────────────────────────────────────────────────────── */
-  var state = { sheet: null, all: null, track: null, animating: false, drag: null };
+  var state = { sheet: null, all: null, track: null, animating: false, drag: null, sheetPushed: false };
 
   function tileHtml(r, entry) {
     var m = model();
@@ -538,6 +548,43 @@
   }
 
   /* ── the sheet ──────────────────────────────────────────────────────────── */
+  /* A sheet you can pull down. There is no other swipe-dismissed sheet in the product to copy -
+     the dock row, the paged phone bar and the roadmap canvas are the only other drags and all of
+     them are horizontal - so this follows the dock row's own feel: the sheet tracks the finger one
+     to one and the release decides. A short flick, or a drag past a third of the sheet's height,
+     dismisses it; anything less springs back, so a nudge made while reaching for a row does not
+     lose the list. */
+  function wireSheetDrag() {
+    if (!state.sheet || state.sheet.__hytDragWired) return;
+    state.sheet.__hytDragWired = true;
+    var drag = null;
+    state.sheet.addEventListener('pointerdown', function (e) {
+      if (state.sheet.hidden) return;
+      if (!(e.target.closest && e.target.closest('.hyt-dock-sheet-head'))) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { id: e.pointerId, y0: e.clientY, y: 0, t0: Date.now() };
+      state.sheet.classList.add('is-dragging');
+    });
+    state.sheet.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.y = Math.max(0, e.clientY - drag.y0);
+      if (drag.y > 0 && e.cancelable) e.preventDefault();
+      state.sheet.style.transform = 'translate(-50%, ' + drag.y + 'px)';
+    });
+    function end(e) {
+      if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+      var d = drag;
+      drag = null;
+      state.sheet.classList.remove('is-dragging');
+      var h = state.sheet.getBoundingClientRect().height || 320;
+      var flick = (Date.now() - d.t0) < 320 && d.y > 40;
+      if (flick || d.y > h / 3) { closeSheet(); return; }
+      state.sheet.style.transform = '';
+    }
+    state.sheet.addEventListener('pointerup', end);
+    state.sheet.addEventListener('pointercancel', end);
+  }
+
   function openSheet() {
     var r = role();
     if (!state.sheet) {
@@ -549,10 +596,21 @@
       state.sheet.setAttribute('aria-label', 'All destinations');
       state.sheet.hidden = true;
       document.body.appendChild(state.sheet);
+      wireSheetDrag();
     }
     renderSheet(r);
     state.sheet.hidden = false;
+    state.sheet.style.transform = '';
     liftAboveDock();
+    /* The sheet gets a history entry of its own, so the phone's back gesture closes it instead of
+       leaving the page. Without one, back on a catalogue page with the sheet open landed on the
+       sign-in page: the person asked to undo the sheet and lost where they were. */
+    if (!state.sheetPushed) {
+      try {
+        window.history.pushState({ hytDockSheet: 1 }, '');
+        state.sheetPushed = true;
+      } catch (e) {}
+    }
     document.body.classList.add('hyt-dock-sheet-open');
     var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
     if (all) all.setAttribute('aria-expanded', 'true');
@@ -581,12 +639,22 @@
     state.sheet.style.bottom = '';
   }
 
-  function closeSheet() {
+  /* closing from the sheet's own controls takes its history entry back out, so a later back press
+     is not spent on a sheet that is already gone. Closing because the person picked a destination
+     keeps the entry: the destination's own history entry is written on top of it by the workspace
+     navigation, and pulling ours out from under that would undo the hop they just made. */
+  function closeSheet(opts) {
     if (!state.sheet) return;
+    var keepEntry = !!(opts && opts.keepEntry);
     state.sheet.hidden = true;
+    state.sheet.style.transform = '';
     document.body.classList.remove('hyt-dock-sheet-open');
     var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
     if (all) all.setAttribute('aria-expanded', 'false');
+    if (state.sheetPushed && !keepEntry) {
+      state.sheetPushed = false;
+      try { window.history.back(); } catch (e) {}
+    }
   }
 
   function toggleSheet() {
@@ -756,7 +824,7 @@
         if (pin) { togglePin(pin.getAttribute('data-pin-key')); return; }
         var go = e.target.closest('.hyt-dock-sheet-go');
         if (go) {
-          closeSheet();
+          closeSheet({ keepEntry: true });
           var sec = go.getAttribute('data-section');
           if (sec && window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) {
             e.preventDefault();
@@ -775,6 +843,22 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && state.sheet && !state.sheet.hidden) closeSheet();
+    });
+
+    /* Back closes the sheet and leaves the page where it was, which is what the press asked for. */
+    window.addEventListener('popstate', function (e) {
+      if (state.sheet && !state.sheet.hidden) {
+        state.sheetPushed = false;
+        closeSheet();
+        return;
+      }
+      if (e.state && e.state.hytDockSheet) {
+        /* the sheet is already gone and its entry is still here - a destination was chosen while
+           the sheet was open. Take the entry out of the way rather than leave a back press that
+           only rewrites the address. */
+        state.sheetPushed = false;
+        try { window.history.back(); } catch (err) {}
+      }
     });
 
     /* the dock labels row in settings, and anything else that writes the store */
