@@ -1100,6 +1100,17 @@
         const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
         const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
         const opps = window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
+        /* A link straight to this panel arrives before the catalogue and the card renderer are
+           both ready: the saves are already in the store, so the count reads 2, but there is no row
+           to draw yet and the grid said "Nothing saved yet" under that count until the panel was
+           opened a second time. Draw again when the rows land, a few times at most. */
+        if (!courses.length && !renderSavedAndApps.__retries) {
+          renderSavedAndApps.__retries = 1;
+          window.addEventListener('hyt:catalogUpdated', function drawWhenReady() {
+            window.removeEventListener('hyt:catalogUpdated', drawWhenReady);
+            renderSavedAndApps();
+          }, { once: true });
+        }
 
         const drawn = new Set();
         const matched = [
@@ -1133,6 +1144,18 @@
           return '<div class="hyt-milestone-item"><div><strong><a href="' + escText(href) + '">' + escText(title) + '</a></strong>'
             + '<div class="text-muted" style="font-size:0.84rem;">' + (isJob ? 'Saved job posting' : 'Saved provider') + '</div></div></div>';
         });
+
+        /* Saved rows with nothing drawn over them means the renderer was not ready when this ran.
+           Try again on the next few frames rather than leaving a count of 2 over "Nothing saved
+           yet", and give up quietly after that. */
+        const savedWanted = favCourses.length + favOpps.length;
+        if (savedGrid && savedWanted > 0 && matched.length === 0 && !otherSaves.length && !renderSavedAndApps.__retryPending) {
+          const tries = (renderSavedAndApps.__retries = (renderSavedAndApps.__retries || 0) + 1);
+          if (tries <= 6) {
+            renderSavedAndApps.__retryPending = true;
+            setTimeout(function () { renderSavedAndApps.__retryPending = false; renderSavedAndApps(); }, 180 * tries);
+          }
+        }
 
         if (savedGrid) {
           savedGrid.innerHTML = matched.join('') || (otherSaves.length
