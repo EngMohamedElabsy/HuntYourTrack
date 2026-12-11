@@ -177,6 +177,14 @@ function userOut(row, scopes = []) {
     /* The account's own status, or null when this server cannot read one. It used to default to
        'active', which made a suspended account read as live in every console that shows it. */
     status: row.status === undefined || row.status === null ? null : String(row.status),
+    /* Which administrator this one answers to, and null when it heads itself (a root). The
+       console draws the team from this and the delete rule is explained in the same terms, so the
+       relationship is part of the account's shape rather than something each reader re-derives.
+       Undefined, not null, when the caller's row carries no such column: a server that cannot
+       read it should not claim the account heads nobody. */
+    adminHeadId: row.admin_head_id === undefined
+      ? undefined
+      : (row.admin_head_id === null || row.admin_head_id === '' ? null : Number(row.admin_head_id)),
     scopes,
     onboarding: onboardingOf(row),
   };
