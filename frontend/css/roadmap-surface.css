@@ -61,7 +61,10 @@
         @media (max-width: 720px) { .hyt-node .hyt-node-blurb { -webkit-line-clamp: 2; } }
         .hyt-cnode.step .hyt-node { position: relative; cursor: pointer; }
         .hyt-cnode.step.is-open .hyt-node { padding-bottom: 24px; }
-        .hyt-node.step .hyt-node-prov { padding-right: 24px; }
+        /* room for the remove button that appears at the bottom right, so it does not sit on top
+           of the expand chevron: 22px button at 6px from the edge, 6px of clear space, then the
+           chevron */
+        .hyt-node.step .hyt-node-prov { padding-right: 34px; }
         .hyt-node.step .hyt-node-head { display: flex; align-items: center; gap: .42rem; min-width: 0; padding-right: 26px; }
         .hyt-node.step .hyt-node-head .hyt-node-title { min-width: 0; }
         .hyt-node.step .hyt-step-badge { flex: 0 0 auto; display: grid; place-items: center; width: 19px; height: 19px; border-radius: var(--radius-circle); font-size: .66rem; font-weight: 800; line-height: 1; background: color-mix(in srgb, var(--lane-color, var(--brand-700)) 16%, transparent); color: var(--lane-color, var(--brand-700)); }
@@ -91,6 +94,18 @@
         .hyt-join-field select { max-width: 15rem; min-width: 0; height: 30px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .8rem; font-weight: 600; }
         @media (max-width: 720px) { .hyt-join-field { flex: 1 1 100%; } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
         .hyt-join-why { flex-basis: 100%; margin: 0; font-size: .78rem; color: var(--color-muted-foreground); }
+        /* the plan's settings panel: one setting today, room for the next one */
+        .hyt-settings-bar { display: block; padding: .3rem .8rem; margin: 0 0 .6rem; }
+        .hyt-settings-summary { cursor: pointer; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-settings-body { display: grid; gap: .35rem; padding-top: .5rem; }
+        .hyt-settings-switch { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 600; color: var(--color-foreground); cursor: pointer; }
+        .hyt-settings-switch input { width: 16px; height: 16px; accent-color: var(--color-primary); }
+        .hyt-settings-note { margin: 0; font-size: .76rem; color: var(--color-muted-foreground); }
+        /* motion: a card that has just arrived, boxes travelling to a new arrangement, and a new
+           arrow drawing itself. Every class here is added from JS only when HYT_MOTION allows it. */
+        .hyt-cnode.is-arriving .hyt-node { animation: hyt-node-in .34s ease-out both; }
+        @keyframes hyt-node-in { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+        .hyt-cv-world.hyt-moving .hyt-cnode { transition: transform .26s ease-out; }
         .hyt-own-bar { display: block; padding: .3rem .8rem; margin: 0 0 .6rem; }
         .hyt-own-summary { cursor: pointer; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
         .hyt-own-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-top: .5rem; }

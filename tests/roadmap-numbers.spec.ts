@@ -104,7 +104,9 @@ test('dragging a box changes where it sits and not the number it carries', async
     const s = (window as any).HYT_ROADMAP.state;
     return { ids: s.ids.slice(), nums: s.nums, seq: s.seq };
   });
-  expect(state.ids[0]).toBe(STEPS[2]);
+  /* the ladder order is the plan's, not the pointer's: moving a card changes where it sits, and
+     the ids order (which the chain and the numbers came from) is left alone */
+  expect(state.ids).toEqual(STEPS);
   // each box kept its own number, and the numbers were not re-issued
   expect(state.nums).toEqual({ [STEPS[0]]: 1, [STEPS[1]]: 2, [STEPS[2]]: 3 });
   expect(state.seq).toBe(3);
@@ -130,4 +132,64 @@ test('a box that joins later takes the next number, never one already in use', a
   const nums = await page.evaluate(() => (window as any).HYT_ROADMAP.state.nums);
   expect(nums[STEPS[1]]).toBe(2);
   expect(await readOrder(page)).toEqual(['1', '3']);
+});
+
+test('a card stays where it is dropped, and the space around it survives a reload', async ({ page }) => {
+  await seedPlan(page);
+  await page.goto('/pages/roadmap.html');
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
+  await page.evaluate(() => {
+    const host = document.getElementById('hyt-graph')!;
+    window.scrollTo(0, Math.max(0, host.getBoundingClientRect().top + window.scrollY - 100));
+  });
+  await page.waitForTimeout(300);
+
+  const box = page.locator('#hyt-graph .hyt-node.step').nth(1);
+  const before = await box.boundingBox();
+  if (!before) throw new Error('no box to drag');
+  // drag it right and up, into open space, away from the ladder column
+  await page.mouse.move(before.x + 40, before.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 240, before.y - 60, { steps: 14 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+
+  const dropped = await page.evaluate((id: string) => {
+    const s = (window as any).HYT_ROADMAP.state;
+    return { pos: s.pos[id], nums: s.nums };
+  }, STEPS[1]);
+  // it did not slide back into the column
+  expect(dropped.pos.x).toBeGreaterThan(120);
+  expect(dropped.pos.y).toBeLessThan(190);
+
+  await page.reload();
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
+  await page.waitForTimeout(400);
+  const kept = await page.evaluate((id: string) => {
+    const s = (window as any).HYT_ROADMAP.state;
+    return { pos: s.pos[id], nums: s.nums };
+  }, STEPS[1]);
+  expect(kept.pos).toEqual(dropped.pos);
+  expect(kept.nums).toEqual(dropped.nums);
+});
+
+test('the numbers can be turned off from the plan settings, and the choice survives a reload', async ({ page }) => {
+  await seedPlan(page);
+  await page.goto('/pages/roadmap.html');
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
+  await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
+
+  await page.locator('.hyt-settings-summary').click();
+  await page.locator('#hyt-setting-numbers').uncheck();
+  await expect(page.locator('.hyt-step-badge')).toHaveCount(0);
+
+  await page.reload();
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
+  await expect(page.locator('.hyt-step-badge')).toHaveCount(0);
+  const off = await page.evaluate(() => (window as any).HYT_ROADMAP.state.showNums);
+  expect(off).toBe(false);
+
+  await page.locator('.hyt-settings-summary').click();
+  await page.locator('#hyt-setting-numbers').check();
+  await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 });

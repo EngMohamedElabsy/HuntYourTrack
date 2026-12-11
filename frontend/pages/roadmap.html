@@ -96,8 +96,8 @@
             <div>
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">Your roadmap</h1>
                 <p class="hyt-rm-lede" id="hyt-rm-lede"
-                   data-lede-plan="Plan the order you will take these courses in. Search for a course to add it, drag the boxes to reorder them, and the numbers follow."
-                   data-lede-map="Every line on this map says why it is there: your saved courses, the providers behind them, the skills those courses teach, and the live postings that ask for those skills.">Plan the order you will take these courses in. Search for a course to add it, drag the boxes to reorder them, and the numbers follow.</p>
+                   data-lede-plan="Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate."
+                   data-lede-map="Every line on this map says why it is there: your saved courses, the providers behind them, the skills those courses teach, and the live postings that ask for those skills.">Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate.</p>
             </div>
         </header>
 
@@ -117,6 +117,9 @@
         <script src="../js/manual-postings.js"></script>
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/job-identity.js"></script>
+<!-- The canvas asks this file whether to animate; without it every transition here would be
+     decided by the device preference alone and the in-app Motion switch would do nothing. -->
+<script src="../js/motion-pref.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/roadmap-graph.js"></script>
