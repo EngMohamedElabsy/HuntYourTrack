@@ -40,14 +40,14 @@
         } catch (e) { return ''; }
     }
 
-    function renderBrandLogo(roleLabel, homeHref, assetPrefix) {
+    function renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode) {
         return `
             <div class="hyt-ws-brand-group">
                 <a href="${homeHref}" class="brand-wrapper" aria-label="HuntYourTrack Home">
                     <span class="brand-mark">
                         <img src="${assetPrefix}assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
                     </span>
-                    <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+                    <span class="brand-title"${publicMode ? ' style="max-width:195px;opacity:1;margin-inline-start:0.6rem;transform:none"' : ''}><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
             </div>
         `;
@@ -84,7 +84,7 @@
         const header = `
             <header class="hyt-ws-topbar" id="hyt-shared-topbar">
                 <div class="hyt-ws-topbar-inner">
-                    ${renderBrandLogo(roleLabel, homeHref, assetPrefix)}
+                    ${renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode)}
 
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
                         <a href="${homeHref}">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
@@ -109,13 +109,16 @@
                              beside the account because the user pinned it from the menu, or because the
                              bell showed itself when something unread arrived. -->
                         <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
-                        ${publicMode ? `<div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:none;">
+                        ${publicMode ? `<a href="${savedHref}" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                        </a>` : ''}
+                        <div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:${opts.guest ? 'none' : 'inline-flex'};">
                             <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                                 <span class="hyt-notif-badge" style="display:none;">0</span>
                             </button>
                             <div class="hyt-notif-dropdown" hidden></div>
-                        </div>` : ''}
+                        </div>
                         ${accountChip}
                         <!-- Every destination lives in this menu. Each row carries a pin control that
                              shows it beside the account, and right-click on the row is the same action. -->
@@ -178,11 +181,14 @@
         chip.setAttribute('aria-haspopup', 'menu');
         chip.setAttribute('aria-expanded', 'false');
         chip.addEventListener('click', function (e) {
-            e.stopPropagation();
             /* A public bar's chip is an anchor. Signed out it is the way to the sign-in page and
                keeps that job; signed in it opens this menu, which is what the workspace chip has
-               always done. One handler, decided by the marker rather than by the page. */
+               always done. One handler, decided by the marker rather than by the page.
+               The guest click must not be swallowed here: the page's auth overlay opens the card
+               by intercepting that click at the document, and stopPropagation above this line is
+               what turned the home page's Sign In into a full page load (issue #1236). */
             if (chip.getAttribute('data-guest') === '1') return;
+            e.stopPropagation();
             e.preventDefault();
             if (menu.hidden) open(); else close(true);
         });
@@ -310,7 +316,8 @@
     function renderBarPins(options) {
         var host = document.getElementById('hyt-bar-pins');
         if (!host) return;
-        var keys = visibleBarKeys();
+        /* the bell is a permanent member of the bar now, so the pin list must not draw a second one */
+        var keys = visibleBarKeys().filter(function (k) { return k !== 'bell'; });
         var pinned = pinnedKeys();
         var animateKey = options && options.animate;
         var reduce = motionReduced();
