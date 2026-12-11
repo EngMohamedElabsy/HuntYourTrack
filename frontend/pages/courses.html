@@ -273,6 +273,71 @@
         const COURSES_PAGE_SIZE = 24;
         let filteredCourses = [];
 
+        /* The session seed, and the one generator that turns it into an order. Both the first page
+           (drawn from one shard, below) and the full list use these, so a visitor still opens on a
+           different page each visit and paging stays stable within the visit. */
+        function catalogSeed() {
+            let seed = 0;
+            try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
+            if (!seed) {
+                seed = Math.floor(Math.random() * 1e9) + 1;
+                try { sessionStorage.setItem('hyt-catalog-seed', String(seed)); } catch (e) {}
+            }
+            return seed;
+        }
+
+        function mixedOrder(full, thin, seed) {
+            let st = seed;
+            const rnd = () => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; };
+            const shuffle = (arr) => {
+                const out = arr.slice();
+                for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+                return out;
+            };
+            return shuffle(full).concat(shuffle(thin));
+        }
+
+        /* The first page, drawn from one of the sixteen course shards while the catalogue streams in
+           behind it. The shard is chosen by the same session seed and shuffled by the same generator,
+           so the mix is unchanged in kind: a visitor still opens on a different page each visit. No
+           row is invented - every card here comes from a shard that scripts/ci/verify-course-shards.js
+           ties to courses-catalog.json, and the ids are kept so page 1 does not reshuffle when the
+           rest of the catalogue lands. */
+        let firstPageIds = [];
+
+        function defaultViewRequested() {
+            const val = (id) => { const el = document.getElementById(id); return el ? el.value : 'all'; };
+            const qEl = document.getElementById('hyt-topbar-search-input');
+            const q = qEl ? qEl.value : '';
+            return !String(q).trim() && val('filter-discipline') === 'all' && val('filter-subtrack') === 'all'
+                && val('filter-region') === 'all' && val('filter-language') === 'all' && val('filter-provider') === 'all'
+                && (document.getElementById('filter-sort') || {}).value === 'newest';
+        }
+
+        async function paintFirstPageFromShard() {
+            const grid = document.getElementById('courses-results-grid');
+            if (!grid || !window.HYT_CARDS || !defaultViewRequested()) return;
+            const seed = catalogSeed();
+            const name = String(seed % 16).padStart(2, '0') + '.json';
+            let doc = null;
+            try {
+                const res = await (window.HYT_FETCH_RESP || fetch)('../data/course-shards/' + name);
+                if (!res || !res.ok) return;
+                doc = await res.json();
+            } catch (e) { return; }
+            if (!doc || typeof doc !== 'object') return;
+            const rows = Object.keys(doc).map((k) => doc[k]).filter(Boolean);
+            const full = [], thin = [];
+            rows.forEach((c) => { if ((c.description || c.desc || c.descEn) && (c.duration || c.level)) full.push(c); else thin.push(c); });
+            const slice = mixedOrder(full, thin, seed).slice(0, COURSES_PAGE_SIZE);
+            // a filter or a search typed while the shard was in flight wins over this paint, and so
+            // does the full catalogue if it arrived first: this paint is only ever the first one
+            if (!slice.length || !defaultViewRequested() || filteredCourses.length) return;
+            grid.innerHTML = slice.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('');
+            window.HYT_CARDS.startLiveTimers();
+            firstPageIds = slice.map((c) => String(c.id));
+        }
+
         function setCoursesViewMode(mode) {
             try { localStorage.setItem('hyt_view_mode', mode); } catch {}
             // the class paints the button, aria-pressed tells a screen reader the same thing: one
@@ -326,26 +391,25 @@
             else {
                 // the default view opens on a different slice of the catalog each visit instead of
                 // always the same first records; the seed is kept for the session so paging stays stable
-                let seed = 0;
-                try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
-                if (!seed) {
-                    seed = Math.floor(Math.random() * 1e9) + 1;
-                    try { sessionStorage.setItem('hyt-catalog-seed', String(seed)); } catch (e) {}
-                }
-                let st = seed;
-                const rnd = () => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; };
-                const shuffle = (arr) => {
-                    const out = arr.slice();
-                    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
-                    return out;
-                };
+                const seed = catalogSeed();
                 // records that carry a description and a duration make a full card, so they open the
                 // page; thin records still appear, just after them
                 const full = [], thin = [];
                 list.forEach(function (c) {
                     if ((c.description || c.desc || c.descEn) && (c.duration || c.level)) full.push(c); else thin.push(c);
                 });
-                list = shuffle(full).concat(shuffle(thin));
+                list = mixedOrder(full, thin, seed);
+                /* The rows the shard already put on screen stay where the visitor saw them. Page 1
+                   must not reshuffle under the reader when the rest of the catalogue lands; only the
+                   rows after them move. */
+                if (firstPageIds.length) {
+                    const rank = new Map(firstPageIds.map((id, i) => [id, i]));
+                    const shown = list.filter((c) => rank.has(String(c.id)))
+                        .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+                    if (shown.length === firstPageIds.length) {
+                        list = shown.concat(list.filter((c) => !rank.has(String(c.id))));
+                    }
+                }
             }
 
             filteredCourses = list;
@@ -491,6 +555,8 @@
                     });
                 }
                 showCoursesSkeleton();
+                // page 1 from one shard, now; the catalogue follows and fills the rest
+                paintFirstPageFromShard();
                 await window.HYT_CATALOG.syncCatalog();
                 if (typeof window.HYT_CATALOG.catalogueLoaded === 'function' && !window.HYT_CATALOG.catalogueLoaded()) {
                     showCatalogueUnavailable();
