@@ -898,25 +898,36 @@
     function paletteCard(id, label, current, groupLabel) {
         var p = PALETTES[id] || { bars: [], radius: null, swatch: null };
         var on = String(current) === String(id);
-        var bar = p.bars && p.bars.length
-            ? '<span class="hyt-pal-bar">' + p.bars.map(function (b) {
-                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0" title="' + b[1] + '%"></i>';
+        /* The card is the picture: the name on top, then a strip whose segments are the palette's
+           own colours at the share each one paints. The widths come from the bars array and the
+           tokens from the stylesheet, so no hex lives here and a retuned palette moves its own
+           card. The strip is aria-hidden: it is a picture of the palette, and the name beside it
+           is the thing a screen reader should read. */
+        var hasBars = !!(p.bars && p.bars.length);
+        var strip = hasBars
+            ? '<span class="hyt-pal-bar" aria-hidden="true">' + p.bars.map(function (b) {
+                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0"></i>';
             }).join('') + '</span>'
-            : '<span class="hyt-pal-bar is-none"></span>';
-        var swatch = p.swatch
-            ? '<span class="hyt-pal-swatch"><i style="background:' + p.swatch[0] + '"></i>' + p.swatch[1] + '%</span>'
-            : '';
+            : '<span class="hyt-pal-bar is-none" aria-hidden="true"></span>';
+        /* A colour that measured under 2% is drawn beside the strip with its number: a 0.1% sliver
+           reads as nothing, and a strip that shows nothing is a lie. Every card carries this line,
+           with the same height, so a palette with a swatch and one without are the same shape. */
+        var note = p.swatch
+            ? '<span class="hyt-pal-note"><i class="hyt-pal-dot" aria-hidden="true" style="background:' + p.swatch[0] + '"></i>' + p.swatch[1] + '% accent</span>'
+            : '<span class="hyt-pal-note">' + (hasBars ? 'reference share' : 'as it is now') + '</span>';
         var chip = p.radius
-            ? '<span class="hyt-pal-chip" style="border-radius:' + p.radius + 'px"></span>'
-            : '<span class="hyt-pal-chip is-none"></span>';
-        var note = p.bars && p.bars.length
-            ? (p.swatch ? 'surface and type, accent separate' : 'share of the reference screen')
-            : 'as it is now';
+            ? '<span class="hyt-pal-chip" aria-hidden="true" style="border-radius:' + p.radius + 'px"></span>'
+            : '<span class="hyt-pal-chip is-none" aria-hidden="true"></span>';
         return (groupLabel ? '<span class="hyt-pal-group">' + groupLabel + '</span>' : '')
             + '<button type="button" role="radio" aria-checked="' + on + '" data-pal-card="' + id + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
-            + bar + (swatch ? '<span class="hyt-pal-legend">' + swatch + '</span>' : '')
-            + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>'
-            + '<span class="hyt-pal-share">' + note + '</span></button>';
+            + '<span class="hyt-pal-head">' + chip + '<span class="hyt-pal-name">' + label + '</span>'
+            // A ring alone is a colour, and the card is a block of colour: the tick is the part that
+            // survives a monochrome screen. The selection itself is aria-checked, which every
+            // screen reader already announces - a hidden "selected" word on top of it would make
+            // the card read "SAGE, selected, selected".
+            + (on ? '<span class="hyt-pal-tick" aria-hidden="true">&#10003;</span>' : '')
+            + '</span>'
+            + strip + note + '</button>';
     }
 
     function specimenCard(key, prefs) {
