@@ -30,7 +30,7 @@
     var PIN_GLYPH = 'M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z';
     var PINNABLE = ['bell', 'dashboard', 'saved', 'settings'];
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
-    var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Log out' };
+    var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
 
     function pinButton(key) {
         if (PINNABLE.indexOf(key) < 0) return '';
@@ -128,12 +128,12 @@
         /* A provider seat has one page, and this menu links to it and to nothing that page does not
            have: a "Saved items" row would open the student dashboard, which a provider account is
            not allowed to read, and a settings row would open a section provider.html does not
-           carry. Notifications and Log out are the same two rows every seat has. */
+           carry. Notifications and Sign out are the same two rows every seat has. */
         if (role === 'provider') {
             return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
                 + buttonRow('bell', 'Notifications', false)
                 + linkRow('dashboard', 'My page', portal, false)
-                + buttonRow('logout', 'Log out', true)
+                + buttonRow('logout', 'Sign out', true)
                 + '</div>';
         }
         return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
@@ -141,7 +141,7 @@
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
             + linkRow('saved', 'Saved items', savedHref, false)
             + linkRow('settings', 'Settings', portal + '#settings', false)
-            + buttonRow('logout', 'Log out', true)
+            + buttonRow('logout', 'Sign out', true)
             + '</div>';
     }
 
