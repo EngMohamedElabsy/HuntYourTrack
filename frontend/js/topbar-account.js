@@ -28,7 +28,11 @@
 
     // The pin that marks a row as kept in the bar. Same 16px, 1.9 weight as the row icons.
     var PIN_GLYPH = 'M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z';
-    var PINNABLE = ['bell', 'dashboard', 'saved', 'settings'];
+    /* Notifications is not pinnable. The bell is the app's only alerting surface, so it stays in
+       the bar for everyone: a pin there offered a choice the product did not honour - pressing it
+       flipped the row's state and left the bell exactly where it was - and a pin that does nothing
+       teaches people that the pins which do work are broken too. The row keeps its navigation. */
+    var PINNABLE = ['dashboard', 'saved', 'settings'];
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
     var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
 
