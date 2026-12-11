@@ -521,7 +521,7 @@
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
-        themeCustom: '#f8fafc', accentCustom: '#0284c7',
+        themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
         focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
         radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
@@ -680,13 +680,11 @@
     // --glass-tint on <html> outrides the theme's own value: pick warm in light, switch to dark, and
     // a light-tuned tint paints the dark glass wrong. So the row stores the preset name and the value
     // is re-derived for whichever theme is current, on every theme change, not just on a panel click.
+    /* The three tints are surfaces, so their values live in system.css and are re-derived
+       per theme there: this row only names which one is on. */
     var GLASS_TINT = {
-        light: { neutral: 'color-mix(in srgb, white 62%, transparent)',
-                 cool: 'color-mix(in srgb, #dbeafe 62%, transparent)',
-                 warm: 'color-mix(in srgb, #f6e3c5 62%, transparent)' },
-        dark:  { neutral: 'color-mix(in srgb, #131b2e 58%, transparent)',
-                 cool: 'color-mix(in srgb, #101d33 58%, transparent)',
-                 warm: 'color-mix(in srgb, #2b1f14 58%, transparent)' }
+        light: { neutral: 'var(--glass-tint-neutral)', cool: 'var(--glass-tint-cool)', warm: 'var(--glass-tint-warm)' },
+        dark:  { neutral: 'var(--glass-tint-neutral)', cool: 'var(--glass-tint-cool)', warm: 'var(--glass-tint-warm)' }
     };
     function applyGlassTint() {
         var root = document.documentElement;
@@ -916,7 +914,7 @@
             var customHtml = '';
             if (row.customKey) {
                 var customOn0 = String(current) === 'custom';
-                var shown0 = customOn0 && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
+                var shown0 = customOn0 && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? 'var(--neutral-50)' : 'var(--brand-600)');
                 customHtml = '<label class="hyt-color' + (customOn0 ? ' is-on' : '') + '" data-value="custom">'
                     + '<input type="color" value="' + shown0 + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn0 + '" role="radio" data-custom="' + row.key + '">'
                     + '<span>' + row.customLabel + '</span></label>';

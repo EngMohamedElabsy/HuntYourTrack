@@ -41,7 +41,7 @@
 
   var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:19px;height:19px;padding:0;margin:0;' +
     'display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;' +
-    'background:#dc2626;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.28);cursor:pointer;z-index:3;line-height:0"';
+    'background:var(--danger-600);color:var(--neutral-0);box-shadow:var(--shadow-xs);cursor:pointer;z-index:3;line-height:0"';
 
   function model() { return window.HYT_DOCK_MODEL || null; }
 
