@@ -2358,9 +2358,17 @@ body.gd-mesh-bg {
     radial-gradient(900px 520px at 92% 2%, rgba(20, 184, 166, 0.22), transparent 60%),
     radial-gradient(820px 620px at 50% 108%, rgba(79, 70, 229, 0.16), transparent 65%);
 }
+/* The hero panel is a raised surface, so it is the palette's raised surface and not the theme's.
+   It used to be a slab built from --neutral-0, --brand-50 and --success-50, which are white and two
+   light tints: a palette that flips the page dark also flips the ink to its own cream, and the two
+   together put VOLT's #F6F1E7 text on a pale lavender panel. Every palette already sets
+   --surface-raised (and --color-card), so the panel reads that and the ink it carries is the ink
+   the palette chose. The accent glows stay on top of it and follow --brand-500, which the palettes
+   set too. No palette's colours were changed to make this work. */
 .hero-section {
+  background-color: var(--surface-raised, var(--color-card, var(--neutral-0)));
   background-image:
-    linear-gradient(180deg, color-mix(in srgb, var(--neutral-0) 86.0%, transparent) 0%, color-mix(in srgb, var(--brand-50) 72.0%, transparent) 55%, color-mix(in srgb, var(--success-50) 62.0%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-raised, var(--color-card)) 96.0%, transparent) 0%, color-mix(in srgb, var(--surface-raised, var(--color-card)) 84.0%, transparent) 100%),
     radial-gradient(720px 420px at 6% 0%, color-mix(in srgb, var(--brand-500) 20.0%, transparent), transparent 62%),
     radial-gradient(620px 380px at 96% 12%, rgba(20, 184, 166, 0.18), transparent 62%);
   border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border));
@@ -2368,8 +2376,11 @@ body.gd-mesh-bg {
   box-shadow: var(--shadow-lg);
 }
 [data-theme="dark"] .hero-section {
+  /* The same token on purpose: a dark theme and a dark palette are the same problem, and the
+     palette wins because the palette is the thing the reader picked. */
+  background-color: var(--surface-raised, var(--color-card, var(--neutral-900)));
   background-image:
-    linear-gradient(180deg, rgba(11, 20, 34, 0.9) 0%, rgba(9, 17, 30, 0.82) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-raised, var(--color-card)) 94.0%, transparent) 0%, color-mix(in srgb, var(--surface-raised, var(--color-card)) 82.0%, transparent) 100%),
     radial-gradient(720px 420px at 6% 0%, color-mix(in srgb, var(--brand-500) 28.0%, transparent), transparent 62%),
     radial-gradient(620px 380px at 96% 12%, color-mix(in srgb, var(--brand-600) 20.0%, transparent), transparent 62%);
   border-color: color-mix(in srgb, var(--brand-400) 22.0%, transparent);
