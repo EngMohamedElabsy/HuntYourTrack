@@ -247,6 +247,24 @@ function loadJSON(url) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
       });
       els.more.addEventListener('click', function () { paint(false); });
+      /* The row reads as one target, so it behaves as one: a click anywhere on it opens the
+         provider. The name stays the real link, so the keyboard, a middle-click and a copy of the
+         address all still work, and anything inside the row that has its own job (a link, a
+         button, a field) keeps it. A hand-added provider has no page, and its row does nothing. */
+      els.list.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var target = e.target;
+        if (!target || !target.closest) return;
+        if (target.closest('a, button, input, select, textarea, label, summary')) return;
+        var row = target.closest('.hyt-prov-row');
+        var link = row && row.querySelector('.hyt-prov-name a');
+        if (!link) return;
+        var href = link.getAttribute('href');
+        /* The site is served under a subpath on the live host, and a bare assignment to location
+           drops it, so the row navigates through the one helper that keeps the API base - the same
+           rule tests/navigation-api-base.test.js enforces on every page. */
+        if (href && window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
+      });
       filtered = ALL.slice();
       paint(true);
     }).catch(function () {
