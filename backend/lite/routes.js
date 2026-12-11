@@ -30,6 +30,11 @@ const pipelineGithub = require('../lib/pipeline-github');
 const pipelineGuards = require('../lib/pipeline-guards');
 const pipelineConnections = require('../lib/pipeline-connections');
 
+/* Compared against when no account matches the address, so a login for an unknown address costs
+   the same as a wrong password and response time cannot reveal which addresses exist. Built once
+   when this module loads, from a value nothing can supply. */
+const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRounds);
+
 const ApiError = http.ApiError;
 const asyncHandler = http.asyncHandler || ((fn) => fn);
 const paged = http.paged;
@@ -576,7 +581,10 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
   const password = String(body.password || '');
   if (!email || !password) throw new ApiError(400, 'Email and password are required.');
   const user = loadState().users.find((u) => u.email === email);
-  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+  /* Always one comparison: against the account's hash when there is one, otherwise against
+     NO_ACCOUNT_HASH. Same 401 either way. */
+  const ok = bcrypt.compareSync(password, user ? user.password_hash : NO_ACCOUNT_HASH);
+  if (!ok || !user) {
     throw new ApiError(401, 'Invalid email or password.');
   }
   /* Checked after the password, so the answer cannot be used to discover which addresses
