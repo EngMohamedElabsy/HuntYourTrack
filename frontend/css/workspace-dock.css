@@ -1695,7 +1695,19 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   .hyt-account-menu-pin { width: 44px; height: 44px; }
 }
 .hyt-account-menu-pin:hover { background: rgba(14, 165, 233, 0.10); color: var(--color-primary, #0284C7); }
-.hyt-account-menu-pin.is-pinned { color: var(--color-primary, #0284C7); }
+/* Pinned and not pinned have to be tellable apart at a glance, and colour alone is not enough:
+   the pinned control gets a filled pin and a tinted seat, the unpinned one stays a quiet outline. */
+.hyt-account-menu-pin.is-pinned {
+  color: var(--color-primary, #0284C7);
+  background: color-mix(in srgb, var(--color-primary, #0284C7) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary, #0284C7) 38%, transparent);
+}
+.hyt-account-menu-pin.is-pinned:hover {
+  background: color-mix(in srgb, var(--color-primary, #0284C7) 22%, transparent);
+}
+.hyt-account-menu-pin.is-pinned .hyt-account-menu-pin-ico path {
+  fill: color-mix(in srgb, var(--color-primary, #0284C7) 30%, transparent);
+}
 .hyt-account-menu-pin:focus-visible {
   outline: 2px solid var(--color-primary, #0284C7);
   outline-offset: 2px;
