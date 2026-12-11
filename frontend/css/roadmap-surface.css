@@ -306,3 +306,38 @@
         .hyt-band-add { position: absolute; height: 26px; padding: 0 .6rem; white-space: nowrap; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
         .hyt-band-add:hover { background: var(--color-muted); }
         @media (max-width: 720px) { .hyt-band-add { display: none; } }
+
+        /* ── Full screen: the crowded plan, given the viewport ─────────────────
+              The panel becomes the screen, the tools stay reachable, and the canvas keeps
+              every box, arrow and position it had. Nothing is scaled up to fill: the free
+              canvas gets more room at the scale it was already at, and Layers keeps its own
+              height and lets the panel scroll, because a tree squeezed into a phone's height
+              is the one thing this button must not do. */
+        html.hyt-full-lock, html.hyt-full-lock body { overflow: hidden; }
+        /* above the site bar, the dock (60) and the phone dock (240): a plan that is full screen with
+           the navigation sitting on top of its own toolbar is not full screen. */
+        #hyt-plan-panel.is-full { position: fixed; inset: 0; z-index: 1000; display: block; overflow: auto; padding: .55rem .8rem .7rem; background: var(--color-background); }
+        /* The graph gets the screen, not a share of it: the search, join, settings and own-box
+           bars stand down while the plan is full, and the layout bar stays because it carries
+           the zoom, the fit and the way back. */
+        #hyt-plan-panel.is-full .hyt-rm-bar,
+        #hyt-plan-panel.is-full .hyt-join-bar,
+        #hyt-plan-panel.is-full .hyt-settings-bar,
+        #hyt-plan-panel.is-full .hyt-own-bar { display: none; }
+        /* the demo banner is the page's, not the plan's, and it would sit over the toolbar */
+        html.hyt-full-lock #hyt-api-notice { display: none; }
+        #hyt-plan-panel.is-full .hyt-rm-status, #hyt-plan-panel.is-full .hyt-rm-orphans { margin: .4rem 0 0; }
+        /* the graph's own inset belongs to the page; full screen is the screen */
+        #hyt-plan-panel.is-full #hyt-graph { padding: 0; }
+        #hyt-plan-panel.is-full .hyt-cv { border-radius: var(--radius-md); }
+        .hyt-full-btn.is-on { color: var(--color-primary); border-color: var(--color-primary); }
+        @media (max-width: 720px) {
+            #hyt-plan-panel.is-full { padding: .45rem .5rem .55rem; }
+            /* a phone's layout bar wraps to two rows and would eat a fifth of the screen: in
+               full screen it keeps the zoom, the fit and the way out, and the layout switch
+               and the reset wait on the page behind */
+            #hyt-plan-panel.is-full .hyt-layout-switch,
+            #hyt-plan-panel.is-full #hyt-reset-layout,
+            #hyt-plan-panel.is-full .hyt-rm-templates-label,
+            #hyt-plan-panel.is-full .hyt-save-state { display: none; }
+        }
