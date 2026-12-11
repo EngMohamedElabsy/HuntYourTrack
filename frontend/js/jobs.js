@@ -219,13 +219,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return !!(window.HYT_SERVER && window.HYT_SERVER.on() && window.HYT_SERVER.token && window.HYT_SERVER.token());
   }
 
-  function askToSignIn() {
-    var here = window.location.pathname + window.location.search + window.location.hash;
-    if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
-      window.HYT_AUTH_OVERLAY.open('auth.html?error=save_requires_account&redirect=' + encodeURIComponent(here));
-    }
-  }
-
   function paintSave(btn, saved) {
     if (!btn) return;
     btn.classList.toggle('is-active', !!saved);
@@ -261,11 +254,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function toggleSave(btn, id) {
+    /* the id is read from the button: it is a url now, and a url typed into an inline handler is
+       a quoting accident waiting to happen. The second argument is kept for any caller that
+       already holds the id. */
+    if (!id && btn && btn.getAttribute) id = btn.getAttribute('data-job-id') || '';
+    if (!id) return;
     if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
       window.HYT_API_REQUIRED.say('Saving a job');
       return;
     }
-    if (!signedIn()) { askToSignIn(); return; }
+    /* Signed out, the posting is saved in this browser, which is what the banner on the page
+       promises. This used to open the sign-in card and write nothing, so the button answered a
+       press with an overlay and no save. The account is written only when there is a session. */
+    var authed = signedIn();
     var s = savedJobs();
     var added;
     if (s.has(id)) { s.delete(id); added = false; }
@@ -274,6 +275,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
     /* The title travels with the save so the dashboard can name the posting. A server that holds
        the job row joins the title itself; the demo store keeps what the page knew. */
+    if (!authed) return;
     var call = added
       ? window.HYT_SERVER.saves.add('job', id, { label: (btn && btn.getAttribute('data-job-title')) || null })
       : window.HYT_SERVER.saves.list('job').then(function (rows) {
@@ -326,7 +328,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + '<div class="hyt-job-actions">'
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on their site ↗</a>'
-      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
+      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
       + '</div></div>';
   }
@@ -380,7 +382,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (j.source === 'manual'
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '<span class="hyt-job-live-tag">Live posting</span>') + '</div></div>'
-      + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
+      + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
@@ -393,9 +395,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '</dl>'
       + '<div class="hyt-job-actions">'
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on their site ↗</a>'
-      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
+      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
-      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
+      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
       + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">'
@@ -699,14 +701,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* stable id per posting: the details page reads the same file in the same order */
       /* the id comes from the posting's landing URL, not from where it sits in this list:
          a second consumer with a different filter used to name a different posting "job-199" */
-      (function () {
-        var taken = new Set();
-        ALL.forEach(function (j) {
-          j.__jid = (window.HYT_CATALOG && window.HYT_CATALOG.jobIdentity)
-            ? window.HYT_CATALOG.jobIdentity(j, taken)
-            : ('job-' + (j.landed_url || j.apply_url || '').replace(/[^a-z0-9]+/gi, '-').toLowerCase());
-        });
-      })();
+      ALL.forEach(function (j) { j.__jid = window.HYT_CATALOG.jobIdentity(j); });
+      /* a save made before the browser and the server shared one id rule reads `job-<slug>` and
+         matches nothing here: translate it to the id the account holds rather than showing the
+         person a save that no longer points at anything */
+      if (typeof window.HYT_CATALOG.migrateLegacyJobSaves === 'function') {
+        window.HYT_CATALOG.migrateLegacyJobSaves(ALL);
+      }
       fillSelect(els.country, distinct(countryOf));
       fillSelect(els.remote, distinct(workplaceKey));
       (function fillTypes() {

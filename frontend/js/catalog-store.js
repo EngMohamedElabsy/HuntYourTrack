@@ -335,39 +335,64 @@
         }
     ];
 
-    // A posting's identity comes from its landing URL, not from its position in a filtered
-    // array. Two consumers that filter the same file differently must still name the same
-    // posting the same way, and "job-199" named two different postings depending on who was
-    // counting. Every row in data/jobs-live.json carries a unique landed_url (512 rows, 512
-    // distinct when this was written), so the URL is the identity; the slug keeps it readable
-    // in a log or a bug report, and a short hash is appended only if two rows ever share a URL.
-    function shortHash(text) {
-        let h = 5381;
-        for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
-        return h.toString(36).slice(0, 6);
-    }
-
     // the rule the jobs page applies: a link a visitor can open, and nothing the collector
     // marked stale because its own page answered 404 or 410
     function usableJob(j) {
         return !!(j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale);
     }
 
-    function jobIdentity(j, taken) {
+    /* A posting's identity is the id the account stores it under, and there is one rule for it:
+       js/job-identity.js, which backend/lib/job-identity.js re-exports. This function used to
+       build `job-<slug of the url>` here, so the browser named a posting something the server had
+       never held: POST /saves answered "Job not found" for every job, and the save stayed in the
+       browser that made it. The second argument is accepted and ignored, because the callers that
+       passed a `taken` set only ever needed it to keep two postings apart, and the stored id is
+       already unique per posting (verified over all 2,500 rows by tests/job-identity.test.js). */
+    function jobIdentity(j) {
+        const rule = window.HYT_JOB_IDENTITY;
+        if (!rule || typeof rule.jobExternalId !== 'function') {
+            throw new Error('js/job-identity.js must load before js/catalog-store.js: without it a posting has no id the account can store.');
+        }
+        return rule.jobExternalId(j);
+    }
+
+    /* The ids this browser stored for saved postings before the rule above was shared. They read
+       `job-<slug>`, they match no posting any more, and a person who saved three jobs last week
+       would see them listed as three saves that are not shown. Each one is translated back to the
+       posting it named, once, and the store is rewritten: a format we retired must not leave
+       people reading a lie about their own saves. */
+    function legacyJobSlug(j) {
         const url = String((j && (j.landed_url || j.apply_url)) || '');
-        let slug = url.replace(/^https?:\/\//i, '').toLowerCase()
+        const slug = url.replace(/^https?:\/\//i, '').toLowerCase()
             .replace(/^www\./, '')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '')
             .slice(0, 60)
             .replace(/-+$/, '');
-        if (!slug) slug = 'posting';
-        let id = `job-${slug}`;
-        if (taken) {
-            if (taken.has(id)) id = `${id}-${shortHash(url)}`;
-            taken.add(id);
-        }
-        return id;
+        return 'job-' + (slug || 'posting');
+    }
+
+    /* Returns the number of ids rewritten, and writes only when something changed. `rows` is the
+       postings the caller already holds, so this never fetches anything. */
+    function migrateLegacyJobSaves(rows) {
+        if (!Array.isArray(rows) || !rows.length) return 0;
+        const stored = safeReadJson('hyt_job_saved_v1', []);
+        if (!Array.isArray(stored) || !stored.length) return 0;
+        const byLegacy = new Map();
+        rows.forEach((j) => {
+            const slug = legacyJobSlug(j);
+            if (!byLegacy.has(slug)) byLegacy.set(slug, jobIdentity(j));
+        });
+        let changed = 0;
+        const next = Array.from(new Set(stored.map((id) => {
+            const key = String(id);
+            const mapped = byLegacy.get(key);
+            if (!mapped || mapped === key) return key;
+            changed++;
+            return mapped;
+        })));
+        if (changed) safeWriteJson('hyt_job_saved_v1', next);
+        return changed;
     }
 
     let _coursesCache = VERIFIED_CORE_SEED.slice();
@@ -415,6 +440,10 @@
         }
     }
 
+    /* the list a visitor's saves go to before there is an account (getUserScopedKey appends
+       `_guest` when nobody is signed in), named here so the offer card reads the same key */
+    const GUEST_FAVORITES_KEY = 'hyt_favorites_v1_guest';
+
     function getUserScopedKey(baseKey) {
         const user = getCurrentUser();
         const suffix = user && user.email ? '_' + user.email.toLowerCase().replace(/[^a-z0-9@._-]/g, '') : '_guest';
@@ -448,17 +477,28 @@
        build and a signed-out visitor use. */
     let _serverFavs = null;
 
+    /* A save row's own `id` is the row's number in `saved_items`, not the id of anything a page
+       can draw. This used to fall back to it when the join came back empty, which put a number
+       into the favourites that matches no course and no posting: the map counted it as a save it
+       could not draw and every card read it as unsaved. A row with no external id names nothing,
+       so it is dropped here and counted, and the caller can say how many it could not place.
+       Provider saves are not favourites either: following a provider is HYT_FOLLOWS, which the
+       map reads directly, so a `provider` row belongs to neither list. */
     function favListsFromRows(rows) {
         const courses = [];
         const opportunities = [];
+        let unplaceable = 0;
         (Array.isArray(rows) ? rows : []).forEach((row) => {
             if (!row) return;
-            const external = row.course_external || row.internship_external || row.job_external;
-            const key = String(external || row.id);
             const type = row.item_type || row.itemType;
+            if (type !== 'course' && type !== 'internship' && type !== 'job') return;
+            const external = row.course_external || row.internship_external || row.job_external;
+            if (!external) { unplaceable++; return; }
+            const key = String(external);
             if (type === 'course') courses.push(key);
-            else if (type === 'internship' || type === 'job') opportunities.push(key);
+            else opportunities.push(key);
         });
+        favListsFromRows.unplaceable = unplaceable;
         return { courses, opportunities };
     }
 
@@ -632,8 +672,7 @@
                 .then((r) => (r.ok ? r.json() : null))
                 .then((file) => {
                     const raw = (file && Array.isArray(file.jobs)) ? file.jobs : (Array.isArray(file) ? file : []);
-                    const taken = new Set();
-                    _jobsCache = raw.filter(usableJob).map((j) => { j.__jid = jobIdentity(j, taken); return j; });
+                    _jobsCache = raw.filter(usableJob).map((j) => { j.__jid = jobIdentity(j); return j; });
                     return _jobsCache;
                 })
                 .catch(() => { _jobsCache = []; return _jobsCache; });
@@ -685,12 +724,31 @@
            drawn from two different lists. */
         setServerFavorites(lists) {
             if (!lists) return null;
+            const prev = _serverFavs;
             _serverFavs = {
                 courses: Array.isArray(lists.courses) ? lists.courses.slice() : [],
                 opportunities: Array.isArray(lists.opportunities) ? lists.opportunities.slice() : []
             };
             safeWriteJson(getUserScopedKey(FAVORITES_KEY), _serverFavs);
             this.syncFavButtons(document);
+            /* The account's rows arrive after the page has drawn itself, and a surface that drew
+               from the browser mirror keeps drawing from it until it hears something. The roadmap's
+               map is one: it reads saves when its tab opens, which is usually before this call
+               returns, so without this line a student on a new browser sat looking at the sample
+               map while their account held saves. Every reader listens for this event; it is the
+               same one a bookmark toggle fires. */
+            /* Only when the rows actually changed. The roadmap's refresh asks the account for its
+               saves, which lands here, which tells the map to refresh, which asks again: without
+               this comparison that is a loop, and with it the second pull is silent and the page
+               settles. */
+            var same = prev &&
+                prev.courses.join('\u0001') === _serverFavs.courses.join('\u0001') &&
+                prev.opportunities.join('\u0001') === _serverFavs.opportunities.join('\u0001');
+            if (!same) {
+                window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', {
+                    detail: { type: 'server', source: 'hydrate', favs: _serverFavs }
+                }));
+            }
             return _serverFavs;
         },
 
@@ -704,6 +762,147 @@
             } catch (e) {
                 return null;
             }
+        },
+
+        /* Saves made before there was an account, offered to the account they just made.
+         *
+         * A visitor with no session saves to this browser (hyt_favorites_v1_guest). Signing in
+         * reads the account's rows instead, so those saves stop being shown: a person who saved
+         * three things and then made an account watched them disappear. Moving them into the
+         * account on our own would be a write they did not ask for, so the page asks, once, and
+         * only when there is something to ask about.
+         *
+         * It runs after the account's rows are in (refreshFavorites resolved), so nothing is
+         * offered that the account already holds, and it is skipped entirely for a brand new
+         * account, which is empty by definition. */
+        /* What is saved in this browser, and what each thing is. The type is not guessed: every id
+           came out of a list that already says what it holds. The mirror's `courses` are courses,
+           its `opportunities` are internships (a posting is never written there; the jobs page
+           keeps postings in its own key), and `hyt_job_saved_v1` is postings by definition. */
+        guestSaves() {
+            const mirror = safeReadJson(GUEST_FAVORITES_KEY, null);
+            const courses = (mirror && Array.isArray(mirror.courses)) ? mirror.courses.filter(Boolean) : [];
+            const internships = (mirror && Array.isArray(mirror.opportunities)) ? mirror.opportunities.filter(Boolean) : [];
+            const jobs = safeReadJson('hyt_job_saved_v1', []);
+            return {
+                courses,
+                internships,
+                jobs: Array.isArray(jobs) ? jobs.filter(Boolean) : []
+            };
+        },
+
+        async offerGuestSaves() {
+            if (!isAuthenticated()) return false;
+            let justSignedUp = false;
+            try {
+                justSignedUp = window.sessionStorage.getItem('hyt_just_signed_up') === '1';
+                if (justSignedUp) window.sessionStorage.removeItem('hyt_just_signed_up');
+                if (window.sessionStorage.getItem('hyt_guest_saves_declined') === '1') return false;
+            } catch (e) { /* storage blocked: no card, nothing to offer */ }
+            if (justSignedUp) return false;
+            const guest = this.guestSaves();
+            const have = this.getFavorites();
+            const fresh = {
+                courses: guest.courses.filter((id) => !have.courses.includes(id)),
+                internships: guest.internships.filter((id) => !have.opportunities.includes(id)),
+                jobs: guest.jobs.filter((id) => !have.opportunities.includes(id))
+            };
+            const total = fresh.courses.length + fresh.internships.length + fresh.jobs.length;
+            if (!total) return false;
+            this.renderGuestSavesCard(fresh, total);
+            return true;
+        },
+
+        /* The card. Built here rather than in a stylesheet because it is one small thing on
+           whatever page the person lands on, and it uses the same tokens as the rest of the site. */
+        renderGuestSavesCard(fresh, total) {
+            if (document.getElementById('hyt-guest-saves-card')) return;
+            const card = document.createElement('section');
+            card.id = 'hyt-guest-saves-card';
+            card.setAttribute('role', 'dialog');
+            card.setAttribute('aria-label', 'Saved in this browser');
+            /* On a phone the dock owns the bottom of the screen, so the card sits above it rather
+               than under it: same tokens the auth page uses for the same reason. */
+            const narrow = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
+            const bottom = narrow
+                ? 'calc(var(--hyt-dock-h, 60px) + var(--hyt-dock-inset, 12px) + 1rem)'
+                : '1.25rem';
+            card.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:' + bottom + ';z-index:2147483000;'
+                + 'max-width:min(92vw,30rem);padding:1rem 1.1rem;border-radius:var(--radius-lg);'
+                + 'border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);'
+                + 'box-shadow:0 12px 32px color-mix(in srgb, var(--color-foreground) 18%, transparent);'
+                + 'display:flex;flex-direction:column;gap:.7rem;font-size:.9rem;line-height:1.4;';
+            const line = document.createElement('p');
+            line.style.cssText = 'margin:0;';
+            line.textContent = 'You saved ' + total + (total === 1 ? ' thing' : ' things')
+                + ' in this browser. Add ' + (total === 1 ? 'it' : 'them') + ' to your account?';
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap;';
+            const add = document.createElement('button');
+            add.type = 'button';
+            add.className = 'btn btn-primary btn-sm';
+            add.textContent = total === 1 ? 'Add it' : 'Add them';
+            const no = document.createElement('button');
+            no.type = 'button';
+            no.className = 'btn btn-secondary btn-sm';
+            no.textContent = 'Not now';
+            row.appendChild(add);
+            row.appendChild(no);
+            card.appendChild(line);
+            card.appendChild(row);
+            document.body.appendChild(card);
+            if (add.focus) add.focus();
+
+            no.addEventListener('click', () => {
+                try { window.sessionStorage.setItem('hyt_guest_saves_declined', '1'); } catch (e) { /* private mode */ }
+                card.remove();
+            });
+            add.addEventListener('click', async () => {
+                add.disabled = true;
+                no.disabled = true;
+                line.textContent = 'Adding them to your account...';
+                const left = await this.addGuestSaves(fresh);
+                const failed = left.courses.length + left.internships.length + left.jobs.length;
+                if (failed) {
+                    add.disabled = false;
+                    no.disabled = false;
+                    line.textContent = failed + (failed === 1 ? ' save' : ' saves')
+                        + ' could not be added to your account. ' + (failed === 1 ? 'It is' : 'They are')
+                        + ' still kept in this browser.';
+                    return;
+                }
+                card.remove();
+                await this.refreshFavorites();
+                window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type: 'guest', added: true } }));
+            });
+        },
+
+        /* Written through the same path a save takes when there is a session, so the account's
+           rows are the account's own shape. Each id is sent as the type of the list it came from
+           and nothing else: no second attempt under another type, because a save that lands in the
+           wrong collection is worse than one that is still waiting in this browser. Whatever did
+           not land stays in its list, so a failed save is offered again rather than lost. */
+        async addGuestSaves(fresh) {
+            if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
+                return { courses: fresh.courses, internships: fresh.internships, jobs: fresh.jobs };
+            }
+            const send = async (itemType, id) => {
+                try { await window.HYT_SERVER.saves.add(itemType, id); return true; }
+                catch (e) { return false; }
+            };
+            const left = { courses: [], internships: [], jobs: [] };
+            for (const id of fresh.courses) {
+                if (!(await send('course', id))) left.courses.push(id);
+            }
+            for (const id of fresh.internships) {
+                if (!(await send('internship', id))) left.internships.push(id);
+            }
+            for (const id of fresh.jobs) {
+                if (!(await send('job', id))) left.jobs.push(id);
+            }
+            safeWriteJson(GUEST_FAVORITES_KEY, { courses: left.courses, opportunities: left.internships });
+            safeWriteJson('hyt_job_saved_v1', left.jobs);
+            return left;
         },
 
         /* Repaint every bookmark already in the page from the store. The catalogue draws
@@ -730,19 +929,14 @@
                 window.HYT_API_REQUIRED.say(type === 'course' ? 'Saving a course' : 'Saving an internship');
                 return null;
             }
-            /* Signed out there is no account to save to, so this is not a save. It used to write
-               the id into a guest list in this browser and let the button say "Saved in
-               Favorites" while the header still said Sign In: the account never heard about it,
-               and the save was gone the moment the person signed in. The card opens instead, the
-               line under the control says what pressing it needs, and null keeps every caller
-               from painting a saved state for something that did not happen. */
-            if (!isAuthenticated()) {
-                var here = window.location.pathname + window.location.search + window.location.hash;
-                if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
-                    window.HYT_AUTH_OVERLAY.open('auth.html?error=save_requires_account&redirect=' + encodeURIComponent(here));
-                }
-                return null;
-            }
+            /* Signed out, the save goes to this browser and nowhere else, and the button says so.
+               It used to open the sign-in card and store nothing, which left a control that did
+               nothing under a banner reading "Demo session - what you save stays in this browser":
+               the page promised the save and the press produced no key at all. The mirror is keyed
+               per visitor (hyt_favorites_v1_guest with no session), so the guest's saves are their
+               own list and signing in reads the account's rows instead of overwriting it. The
+               account is written only when there is a session to write it to. */
+            const authed = isAuthenticated();
             const favs = this.getFavorites();
             const isOpp = type === 'internship' || type === 'opportunity';
             const list = isOpp ? favs.opportunities : favs.courses;
@@ -760,8 +954,10 @@
             }
             window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type, id, added, favs } }));
             // Server mode: the same save is recorded on the account, so it follows the
-            // student to another device and the saved grid can be read back from it.
-            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+            // student to another device and the saved grid can be read back from it. With no
+            // session there is nothing to record it against, and the request would only be
+            // refused, so the browser mirror above is the whole save.
+            if (authed && window.HYT_SERVER && window.HYT_SERVER.on()) {
                 const itemType = isOpp ? 'internship' : 'course';
                 const call = added
                     ? window.HYT_SERVER.saves.add(itemType, id)
@@ -3280,9 +3476,17 @@
     /* The account's saves, once, for every page that draws a bookmark. A failure leaves
        the browser mirror in charge, which is what the static build runs on. */
     if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-        Promise.resolve().then(() => CatalogStore.refreshFavorites()).catch(() => {});
+        Promise.resolve()
+            .then(() => CatalogStore.refreshFavorites())
+            /* after the account's rows are in, and never before: the card must not offer a save
+               the account already holds */
+            .then(() => CatalogStore.offerGuestSaves())
+            .catch(() => {});
     }
     window.HYT_CATALOG.jobIdentity = jobIdentity;
+    /* the pages that hold the postings call this once, so a save written before the id rule was
+       shared is translated to the id the account holds rather than reported as a dead save */
+    window.HYT_CATALOG.migrateLegacyJobSaves = migrateLegacyJobSaves;
     window.HYT_CATALOG.usableJob = usableJob;
     // The store does not read the catalog by itself. Every page that lists course rows asks for
     // it and waits (courses, provider, details, profile, student, search), and the home page's

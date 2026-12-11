@@ -15,7 +15,10 @@ test('a query only a job posting matches returns that posting, and its link open
   expect(cardTitle.length).toBeGreaterThan(3);
 
   await firstLink.click();
-  await expect(page).toHaveURL(/details\.html\?type=job&id=job-/);
+  /* the id is the posting's stored id (its apply url, encoded), not a display slug: this used to
+     expect `id=job-`, which was the browser's own format and named nothing the account could
+     hold. What matters is that the link opens the posting it came from, which is the line below. */
+  await expect(page).toHaveURL(/details\.html\?type=job&id=/);
   await expect(page.locator('#details-root')).toContainText(cardTitle, { timeout: 25000 });
 });
 

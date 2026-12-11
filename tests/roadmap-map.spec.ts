@@ -15,7 +15,18 @@ import { test, expect, Page } from '@playwright/test';
  *   - the plan canvas is still on the page, untouched, behind the first tab.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 const EMAIL = 'map.spec@huntyourtrack.local';
+/* The plan is stored per track, and the page picks the track from the first catalogue row when
+   the URL names none. Read that row rather than hard-coding a track name that a data refresh
+   would move out from under this test. */
+const FIRST_TRACK = (() => {
+  const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'courses-catalog.json'), 'utf8'));
+  const rows = Array.isArray(file) ? file : (file.courses || []);
+  return String(rows[0].track || '');
+})();
 // a real course from the shipped catalogue that lists its skills (Python, Docker)
 const SAVED_COURSE = 'coursera-iGYdtQA7EfGQkhLpkq4N-Q';
 
@@ -189,4 +200,92 @@ test('the student dashboard mounts the same roadmap, Plan and Map', async ({ pag
 
   await page.locator('#hyt-tab-map').click();
   await expect.poll(async () => page.locator('#hyt-map-panel .hyt-map-node').count(), { timeout: 45000 }).toBeGreaterThan(3);
+});
+
+/* The four cases below are the ones where the map was quietly wrong rather than empty: a save the
+   catalogue could not name vanished with no line, an internship was read and thrown away, and a
+   plan lost a box without saying so. Each assertion is the sentence a person would have wanted to
+   read on the page. */
+
+const DEAD_COURSE = 'course-gone-forever';
+// a real internship from the shipped file that lists skills (Figma, Internship, Early Career)
+const SAVED_INTERNSHIP = 'opp-gh-figma-6178851004';
+
+test('a saved course the catalogue no longer has is counted, and said out loud', async ({ page }) => {
+  await page.addInitScript(([email, courseId]) => {
+    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
+    localStorage.setItem('hyt_favorites_v1_' + email, JSON.stringify({ courses: [courseId], opportunities: [] }));
+  }, [EMAIL, DEAD_COURSE]);
+  await openMap(page);
+
+  const meta = await page.evaluate(() => {
+    const g = (window as any).HYT_ROADMAP_MAP.graph;
+    return { unmatched: g.meta.unmatched, own: g.meta.own, savedCourseNodes: g.meta.savedCourseNodes };
+  });
+  expect(meta.unmatched.course).toBe(1);
+  expect(meta.own).toBe(true);
+  expect(meta.savedCourseNodes).toBe(0);
+
+  // the rail does not claim the saves it cannot draw
+  const rail = page.locator('#hyt-map-rail');
+  await expect(rail).toContainText('1 saved item is not on this map');
+  await expect(rail).toContainText('no longer in the catalogue');
+  await expect(rail).toContainText('none of the courses on this map is one you saved');
+  // and nothing on the canvas pretends to be that save
+  await expect(page.locator('.hyt-map-card .hyt-map-chip.is-saved')).toHaveCount(0);
+});
+
+test('a saved internship joins the map, marked Saved, and counts as a save', async ({ page }) => {
+  await page.addInitScript(([email, oppId]) => {
+    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
+    localStorage.setItem('hyt_favorites_v1_' + email, JSON.stringify({ courses: [], opportunities: [oppId] }));
+  }, [EMAIL, SAVED_INTERNSHIP]);
+  await openMap(page);
+
+  const card = page.locator(`[data-node="j:${SAVED_INTERNSHIP}"]`);
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Saved');
+
+  const meta = await page.evaluate(() => {
+    const g = (window as any).HYT_ROADMAP_MAP.graph;
+    return { own: g.meta.own, unmatched: g.meta.unmatched, savedJobs: g.meta.savedJobs };
+  });
+  expect(meta.own).toBe(true);
+  expect(meta.unmatched.internship).toBe(0);
+  expect(meta.savedJobs).toBe(1);
+
+  // the course line still tells the truth: no course here is one they saved
+  await expect(page.locator('#hyt-map-rail')).toContainText('none of the courses on this map is one you saved');
+});
+
+test('the plan keeps a box whose course left the catalogue, and says so', async ({ page }) => {
+  await page.addInitScript(([email, deadId, track]) => {
+    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
+    localStorage.setItem('hyt_roadmap_v2::u-map::' + track, JSON.stringify({
+      ids: [deadId], pos: {}, edges: [], notes: {}, custom: {}, layers: 1, layout: 'canvas', track
+    }));
+  }, [EMAIL, DEAD_COURSE, FIRST_TRACK]);
+  await page.goto('/pages/roadmap.html');
+  await expect(page.locator('#hyt-plan-panel')).toBeVisible();
+
+  const notice = page.locator('#hyt-rm-orphans');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('no longer in the catalogue');
+  await expect(notice).toContainText('The box is kept');
+
+  // kept: the id is still in the saved plan, not silently pruned on the next render
+  const kept = await page.evaluate((track) => {
+    const raw = localStorage.getItem('hyt_roadmap_v2::u-map::' + track) || '{}';
+    return (JSON.parse(raw).ids || []).length;
+  }, FIRST_TRACK);
+  expect(kept).toBe(1);
+
+  // and the person can clear it themselves
+  await notice.getByRole('button', { name: 'Remove it' }).click();
+  await expect(notice).toBeHidden();
+  const after = await page.evaluate((track) => {
+    const raw = localStorage.getItem('hyt_roadmap_v2::u-map::' + track) || '{}';
+    return (JSON.parse(raw).ids || []).length;
+  }, FIRST_TRACK);
+  expect(after).toBe(0);
 });
