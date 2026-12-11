@@ -122,7 +122,7 @@
 
     function menuHtml(role, portal) {
         var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
-        return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
+        return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
             + buttonRow('bell', 'Notifications', false)
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
             + linkRow('saved', 'Saved items', savedHref, false)
@@ -176,9 +176,23 @@
         }
     }
 
+    /* The id the audits and the older code look for follows the menu that is actually open. A page
+       that draws two bars (index.html draws one at each width) has two menus, and the one behind
+       the other bar is not the one anybody means when they ask for the account menu by id. */
+    function claimMenuId(menu) {
+        if (!menu || menu.id === 'hyt-account-menu') return;
+        var current = document.getElementById('hyt-account-menu');
+        if (current && current !== menu) current.removeAttribute('id');
+        menu.id = 'hyt-account-menu';
+    }
+
+    /* The chip and the menu are drawn again on every mount, so their handlers belong to those
+       elements and are attached on every mount. Only the document-level listeners are attached
+       once per host, and they look the host's current menu up when they run rather than closing
+       over the one this call saw. Returning early here on a second mount - which is what this
+       function used to do - left the freshly drawn chip and menu with no handlers at all: a chip
+       that opens nothing, on a page that had just learned who was signed in. */
     function bind(host, portal) {
-        if (host.getAttribute('data-bound') === '1') return;
-        host.setAttribute('data-bound', '1');
         var chip = host.querySelector('.hyt-account-chip');
         var menu = host.querySelector('.hyt-account-menu');
         if (!chip || !menu) return;
@@ -302,6 +316,7 @@
         applyPinsToBar();
 
         function open() {
+            claimMenuId(menu);
             menu.hidden = false;
             paintRows();
             chip.setAttribute('aria-expanded', 'true');
@@ -320,12 +335,15 @@
             e.stopPropagation();
             if (menu.hidden) open(); else close(true);
         });
-        document.addEventListener('click', function (e) {
-            if (!host.contains(e.target)) close(false);
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' || e.key === 'Esc') close(true);
-        });
+        if (host.getAttribute('data-bound') !== '1') {
+            host.setAttribute('data-bound', '1');
+            document.addEventListener('click', function (e) {
+                if (!host.contains(e.target)) closeHost(host);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' || e.key === 'Esc') closeHost(host);
+            });
+        }
 
         var bell = menu.querySelector('[data-menu-key="bell"] .hyt-account-menu-item');
         if (bell) bell.addEventListener('click', function () {
@@ -362,6 +380,11 @@
         var portal = base() + PORTALS[role];
         fixSavedLink(role);
         host.innerHTML = chipHtml(user, role) + menuHtml(role, portal);
+        /* One menu per page carries the id older code and the audits look for. The first menu drawn
+           on a page takes it; a page that draws two bars keeps the second on its class and its
+           data-hyt-account-menu mark, so a lookup by id can never land on the menu that is hidden
+           behind the other bar. */
+        if (!document.getElementById('hyt-account-menu')) host.querySelector('.hyt-account-menu').id = 'hyt-account-menu';
         bind(host, portal);
         return host;
     }
@@ -465,7 +488,30 @@ function ensureBell(bar) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fitNavIcons(); });
     window.addEventListener('load', function () { fitNavIcons(); });
 
-    window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser, ensureBell: ensureBell };
+    /* Close whatever menu this host is drawing now. The document-level listeners are attached once
+       per host, and a host whose account area was drawn again has a different menu than the one
+       they were attached beside. */
+    function closeHost(host) {
+        var menu = host.querySelector('.hyt-account-menu');
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        var chip = host.querySelector('.hyt-account-chip');
+        if (chip) chip.setAttribute('aria-expanded', 'false');
+    }
+
+    /* A bar drawn before the session existed, or restored from the back/forward cache after a
+       sign-in on another page, is a bar that says "Sign in" to someone who is signed in. Both are
+       the same fix: draw the account area again from the session the browser holds. */
+    function refreshMounted() {
+        var hosts = document.querySelectorAll('.hyt-account-mount');
+        for (var i = 0; i < hosts.length; i++) mount(hosts[i], {});
+    }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) refreshMounted(); });
+    window.addEventListener('storage', function (e) {
+        if (!e.key || /^hyt_(token|mock_user|session_user|user)$/.test(e.key)) refreshMounted();
+    });
+
+    window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser, ensureBell: ensureBell, refresh: refreshMounted };
     /* the content pages draw their bar from their own markup and never reach the account mount,
        so the notification control is put in place here on a first load as well */
     function ensureBarBellNow() {
