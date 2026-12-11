@@ -12,7 +12,7 @@
      half - the "fast, then slow" reading. A radius that grows linearly puts the leading edge at a
      constant speed across the page, so the sweep arrives evenly and every layer below finishes on
      the same frame. */
-  --hyt-theme-ease: linear;
+  --hyt-theme-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   /* The chrome does not ride the full sweep. The bar fades over 43% of it and starts immediately,
      because the wave begins inside the bar at the theme control. The dock and the panel wait until
      55% of the sweep, so they resolve as the wave reaches the left side instead of before it. Both
@@ -2089,24 +2089,10 @@ html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
    viewport centre. */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-/* The sweep's leading edge is soft: a radial mask whose solid part ends at 94% of the radius and
-   fades out by the full radius, so it reads as a crescent crossing the page rather than a wipe. The
-   radius is a registered length so the gradient itself interpolates. */
-@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-html.hyt-reveal-sweep::view-transition-new(root) {
-  animation: hyt-theme-sweep var(--hyt-theme-dur, 280ms) var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
-  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
-  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
-}
-@keyframes hyt-theme-sweep {
-  from { --hyt-sweep-r: 0px; }
-  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
-}
-/* The bar, the dock and the notification panel are the fixed chrome. They do not sit inside the
-   swept image - they paint above it and flip the moment the theme attribute changes, which is why
-   the bar read dark at its left end while the page beside it was still the old surface. Naming
-   them pulls each into the transition as its own snapshot, so they cross-fade on the same clock as
-   the sweep instead of arriving before it. */
+/* The sweep itself is defined once, in style.css, so every page runs the same clock and the
+   same curve. This file used to carry a second copy at a shorter duration and a different
+   ease, so the reveal on a page that loads this file did not match the one on a page that
+   does not. The chrome names below are the part that belongs to this file. */
 #hyt-shared-topbar { view-transition-name: hyt-chrome-bar; }
 #hyt-side-dock { view-transition-name: hyt-chrome-dock; }
 #hyt-notif-panel { view-transition-name: hyt-chrome-panel; }
