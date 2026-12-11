@@ -309,6 +309,33 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
 
    The same hierarchy guards the delete route applies run here, because a suspended head is the
    same loss as a deleted one for everybody who answers to it. */
+/* Taking a course out of the catalogue, and putting it back - the decision the report row makes.
+   courses.visibility already exists (migration 002) and the catalogue, the provider pages and the
+   detail route all read it, so this writes the one column they agree on. A state, not a delete:
+   saves and follows that point at the course stay, and the report it answers is closed in the
+   same step so the queue and the catalogue cannot disagree about whether anything was decided. */
+router.patch('/admin/courses/:id/visibility', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const visibility = String((req.body || {}).visibility || '').toLowerCase();
+  if (!['visible', 'hidden'].includes(visibility)) throw new ApiError(400, 'visibility must be "visible" or "hidden".');
+  const key = String(req.params.id);
+  const row = /^\d+$/.test(key)
+    ? await one('SELECT id, external_id FROM courses WHERE id = ?', [Number(key)])
+    : await one('SELECT id, external_id FROM courses WHERE external_id = ?', [key]);
+  if (!row) throw new ApiError(404, 'Course not found.');
+  await queryAll('UPDATE courses SET visibility = ? WHERE id = ?', [visibility, row.id]);
+  let report = null;
+  const reportId = (req.body || {}).reportId;
+  if (reportId) {
+    await queryAll(
+      'UPDATE reports SET status = ?, resolved_at = ?, resolved_by = ? WHERE id = ?',
+      [visibility === 'hidden' ? 'actioned' : 'open', visibility === 'hidden' ? new Date() : null, visibility === 'hidden' ? req.user.id : null, Number(reportId)]
+    );
+    report = await one('SELECT * FROM reports WHERE id = ?', [Number(reportId)]);
+  }
+  await mongo.logEvent('course.visibility', { actorId: req.user.id, courseId: row.id, externalId: row.external_id, visibility, reportId: reportId || null });
+  res.json({ success: true, course: { id: row.external_id || row.id, visibility }, report });
+}));
+
 router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');
