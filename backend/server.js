@@ -46,7 +46,7 @@ function createServer(options = {}) {
 }
 
 async function start() {
-    const { mode, reason } = await resolveMode();
+    const { mode, reason, hint } = await resolveMode();
     const app = createApp({ mode });
 
     if (mode === 'lite') {
@@ -54,6 +54,7 @@ async function start() {
         const s = store();
         console.log('[mode] lite — no MySQL, no MongoDB, no Docker needed');
         console.log(`[mode] ${reason}`);
+        for (const line of hint || []) console.log(`[mode] ${line}`);
         console.log(`[mode] dataset: ${env.dataDir}`);
         console.log(
             `[mode] loaded in ${s.loadMs}ms: ${s.counts.providers} providers, ${s.counts.courses} courses, ` +
