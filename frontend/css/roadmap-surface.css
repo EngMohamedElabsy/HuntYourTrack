@@ -17,6 +17,8 @@
         .hyt-rm-status { min-height: 1.15rem; margin: .55rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
         .hyt-status-action { border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-primary); border-radius: var(--radius-md); padding: .1rem .5rem; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
         .hyt-rm-keys { margin: .15rem 0 0; font-size: .74rem; color: var(--color-muted-foreground); }
+        .hyt-rm-orphans { margin: .3rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+        .hyt-rm-orphans[hidden] { display: none; }
         .hyt-rm-keys kbd { font-family: inherit; font-size: .72rem; font-weight: 700; border: 1px solid var(--color-border); border-bottom-width: 2px; border-radius: var(--radius-xs); padding: 0 .3rem; background: var(--color-muted); }
         .hyt-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -82,6 +84,13 @@
         .hyt-node .hyt-node-courses a:hover { color: var(--color-primary); }
         .hyt-node .hyt-node-courses a span { display: block; color: var(--color-muted-foreground); font-size: .68rem; }
         .hyt-node .hyt-node-more { margin: .3rem 0 0; font-size: .68rem; color: var(--color-muted-foreground); }
+        /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
+           open, and says the sentence the arrow will make before the arrow exists. */
+        .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+        .hyt-join-field { display: inline-flex; align-items: center; gap: .35rem; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground); min-width: 0; }
+        .hyt-join-field select { max-width: 15rem; min-width: 0; height: 30px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .8rem; font-weight: 600; }
+        @media (max-width: 720px) { .hyt-join-field { flex: 1 1 100%; } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
+        .hyt-join-why { flex-basis: 100%; margin: 0; font-size: .78rem; color: var(--color-muted-foreground); }
         .hyt-own-bar { display: block; padding: .3rem .8rem; margin: 0 0 .6rem; }
         .hyt-own-summary { cursor: pointer; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
         .hyt-own-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-top: .5rem; }
