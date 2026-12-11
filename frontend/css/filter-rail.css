@@ -86,7 +86,30 @@
      and Reset - the one control that undoes what the reader just did - sat at the end of it, out of
      sight. It sticks to the foot of the window while the panel is in view, so it stays reachable
      however long the facet list gets, and it does not push the first facet down. */
-  .hyt-filter-toolbar.is-open .hyt-filter-reset-btn {
+  /* The count line, mirrored into the head of the open panel. A filter whose number is out of
+     sight is a control with no feedback; the line below the rail stays for the settled state. */
+  .hyt-filter-toolbar.is-open .hyt-filter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 0 0.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .hyt-filter-head-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .hyt-filter-head-count { font-size: 0.8rem; opacity: 0.78; }
+
+  /* The footer is a bar, not a button floating over a form: the panel's own surface runs the full
+     width behind it with a hairline along the top, so a facet passes under it instead of showing
+     through around a control. Above the dock, not above the window edge - the dock is 64px tall
+     with a 12px inset, so a footer pinned to the window edge lands underneath it. */
+  .hyt-filter-toolbar.is-open .hyt-filter-foot {
     position: sticky;
     /* Above the dock, not above the window edge: a footer pinned to the window lands underneath
        the dock and disappears. Both numbers are measured by js/dock.js at this viewport, because
@@ -94,7 +117,13 @@
        the inset it publishes already includes the safe area, so it is not added again here. */
     bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 0.75rem);
     z-index: 1;
-    box-shadow: var(--shadow-md);
+    background: var(--color-card-solid);
+    border-top: 1px solid var(--color-border);
+    padding: 0.5rem 0 0.25rem;
+  }
+  .hyt-filter-toolbar.is-open .hyt-filter-foot .hyt-filter-reset-btn {
+    position: static;
+    box-shadow: none;
   }
 
   /* Room under the last facet for the pinned button and the dock, so the panel can be scrolled
