@@ -26,9 +26,17 @@
  * captioner is not part of this module.
  */
 
+const { classifyImages } = require('./image-roles');
+
 const HTML_HEAD_CHARS = 30000; // enough for <head> and the title, which the soft-404 rule reads
 const TEXT_CHARS = 20000;
 const MIN_TEXT_CHARS = 500;
+/* A refusal is not a page that needs a browser. Measured on a 60-page sweep of one board that had
+ * just answered 200 to 200 pages: the board started answering 403 to everything, and escalating
+ * each one into a headless browser spent 100 s and 49 browser launches to come back with the same
+ * 403 and 17 dead sessions. A browser does not undo a rate limit, so a refusal stops at the tier
+ * that received it and the record says it was refused rather than unreadable. */
+const REFUSAL_STATUS = new Set([401, 403, 429, 451, 503]);
 
 /** Resolve a possibly relative address against the page it was found on. */
 function absoluteUrl(src, base) {
@@ -115,7 +123,7 @@ function salaryOf(baseSalary) {
  * Read one page's HTML into a record. Pure: no network, no browser, no globals.
  * Everything it returns is stated by the page; nothing is filled in from a default.
  */
-function parsePage(html, url) {
+function parsePage(html, url, options = {}) {
     const { load } = require('cheerio');
     const source = String(html || '');
     const $ = load(source);
@@ -165,6 +173,17 @@ function parsePage(html, url) {
         images.push({ src: ogImage, alt: '', width: 0, height: 0, from: 'og:image' });
     }
 
+    /* What each image is. The page names its own organisation in three places (schema.org
+       hiringOrganization, og:site_name) and the caller names the row's company; together they are
+       what tells the employer's mark from the board's. */
+    const orgNames = Array.from(new Set([
+        ...(options.orgNames || []),
+        jobPosting ? textOf(jobPosting.hiringOrganization) : '',
+        $('meta[property="og:site_name"]').attr('content') || ''
+    ].map((name) => String(name || '').trim()).filter(Boolean)));
+    const classified = classifyImages(images, { orgNames });
+    const employerMark = classified.images.find((image) => image.role === 'logo') || null;
+
     $('script, style, noscript, template').remove();
     const main = $('main').length ? $('main') : ($('article').length ? $('article') : $('body'));
     const text = main.text().replace(/\s+/g, ' ').trim().slice(0, TEXT_CHARS);
@@ -180,8 +199,12 @@ function parsePage(html, url) {
         ogImage,
         text,
         textChars: text.length,
-        images,
-        imagesWithAlt: images.filter(i => i.alt).length,
+        images: classified.images,
+        imagesWithAlt: classified.images.filter(i => i.alt).length,
+        // one count per role, so a record says what the page's images are and not only how many
+        imageRoles: classified.roles,
+        // the employer's own mark when the page publishes one, with the rule that found it
+        employerMark: employerMark ? { src: employerMark.src, alt: employerMark.alt, rule: employerMark.rule } : null,
         jobPosting: jobPosting
             ? {
                 title: textOf(jobPosting.title),
@@ -195,7 +218,9 @@ function parsePage(html, url) {
             }
             : null,
         // No structured record and nothing readable: this page needs the browser tier.
-        needsBrowser: !jobPosting && text.length < MIN_TEXT_CHARS
+        needsBrowser: !jobPosting && text.length < MIN_TEXT_CHARS,
+        // the server refused the request rather than serving a page we could not read
+        refused: false
     };
 }
 
@@ -224,8 +249,29 @@ function summarise(records) {
         ogImage: filled(r => r.ogImage),
         images: list.reduce((total, r) => total + (r.images || []).length, 0),
         imagesWithAlt: list.reduce((total, r) => total + (r.imagesWithAlt || 0), 0),
-        pagesWithImages: list.filter(r => (r.images || []).length > 0).length
+        pagesWithImages: list.filter(r => (r.images || []).length > 0).length,
+        // pages the server refused: blocked, not empty, and not a reason to start a browser
+        refused: list.filter(r => r.refused).length,
+        // what the images are, summed over the pages: the count that says a page's pictures are
+        // marks and banners rather than photographs of the posting
+        employerMark: list.filter(r => r.employerMark).length,
+        roles: list.reduce((total, r) => {
+            for (const [role, count] of Object.entries(r.imageRoles || {})) total[role] = (total[role] || 0) + count;
+            return total;
+        }, {})
     };
+}
+
+/**
+ * Record a refusal on the record, and stop it being sent to the browser tier.
+ * Exported so the rule can be pinned by a test rather than only by a live block.
+ */
+function settleRefusal(record, status) {
+    if (REFUSAL_STATUS.has(Number(status))) {
+        record.needsBrowser = false;
+        record.refused = true;
+    }
+    return record;
 }
 
 /**
@@ -245,11 +291,19 @@ async function readPages(urls, options = {}) {
     const concurrency = Math.max(1, Number(options.concurrency) || 4);
     const retries = Number.isFinite(options.retries) ? Number(options.retries) : 2;
     const wanted = Array.from(new Set((urls || []).filter(Boolean)));
+    /* the row's own company, when the caller has one, so an alt text that names the employer can be
+       told from one that names the job board. Keyed by the URL asked for. */
+    const orgNamesFor = (url) => {
+        const source = options.orgNames;
+        if (!source) return [];
+        if (typeof source.get === 'function') return source.get(url) || [];
+        return source[url] || [];
+    };
     const records = new Map();
     if (!wanted.length) return records;
 
     const handle = ({ html, url, status, finalUrl, tier }) => {
-        const parsed = parsePage(html, finalUrl || url);
+        const parsed = settleRefusal(parsePage(html, finalUrl || url, { orgNames: orgNamesFor(url) }), status);
         records.set(url, {
             ...parsed,
             url,
@@ -336,8 +390,33 @@ async function readPages(urls, options = {}) {
     return records;
 }
 
+/**
+ * Does the page still show the posting the row claims?
+ *
+ * The row's own sentence says a page answered; this says whether the page that answered is the
+ * posting, by looking for the row's title and the row's company in what the page says. It is a
+ * text test on purpose: a schema.org JobPosting is used when the page publishes one, but a board
+ * that publishes none (greenhouse does not) still has to be checkable.
+ */
+function plain(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function postingIdentity(record, row) {
+    const role = plain(row && row.title);
+    const company = plain(row && row.company);
+    const page = plain([(record && record.title) || '', (record && record.text) || ''].join(' '));
+    return {
+        showsRole: Boolean(role) && page.includes(role),
+        showsCompany: Boolean(company) && page.includes(company),
+        basis: record && record.jobPosting ? 'schema.org JobPosting and the page text' : 'the page text'
+    };
+}
+
 module.exports = {
     parsePage,
+    postingIdentity,
+    settleRefusal,
     readPages,
     summarise,
     findJobPosting,

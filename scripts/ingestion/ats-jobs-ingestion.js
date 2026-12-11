@@ -15,7 +15,8 @@
  *
  * Usage:
  *   node scripts/ingestion/ats-jobs-ingestion.js [--max-per-board=25] [--max-total=1200]
- *                                                [--verify-pages=0] [--concurrency=6]
+ *                                                [--verify-pages=0] [--page-reader=0]
+ *                                                [--pages-only] [--concurrency=6]
  */
 
 const fs = require('fs');
@@ -203,13 +204,15 @@ function parseArgs(argv) {
     // maxPerBoard is null by default: the per-board limit comes from the allocation below, so the
     // policy lives here rather than in a flag a workflow can drift from. --max-per-board=N still
     // overrides it for a one-off run.
-    const args = { maxPerBoard: null, maxTotal: MAX_FILE_ROWS, maxFileRows: MAX_FILE_ROWS, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
+    const args = { maxPerBoard: null, maxTotal: MAX_FILE_ROWS, maxFileRows: MAX_FILE_ROWS, verifyPages: 0, pageReader: 0, pagesOnly: false, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
         else if (flag === 'max-total') args.maxTotal = Number(value);
         else if (flag === 'max-file-rows') args.maxFileRows = Number(value);
         else if (flag === 'verify-pages') args.verifyPages = Number(value);
+        else if (flag === 'page-reader') args.pageReader = Number(value);
+        else if (flag === 'pages-only') args.pagesOnly = true;
         else if (flag === 'concurrency') args.concurrency = Number(value);
         else if (flag === 'refresh-only') args.refreshOnly = true;
         else if (flag === 'stale-check') args.staleCheck = Number(value);
@@ -1511,7 +1514,12 @@ function keepStrongerVerdict(previous, incoming) {
     const before = String((previous && previous.verification) || '');
     const after = String((incoming && incoming.verification) || '');
     if (!before.startsWith('page loaded') || !after.startsWith('ATS feed returned')) return incoming;
-    return Object.assign({}, incoming, { verification: previous.verification });
+    const kept = Object.assign({}, incoming, { verification: previous.verification });
+    // The page record is what the page said on the day it was read. A feed run never looks at the
+    // page, so it cannot replace it and must not drop it: the row keeps the record and its read_at
+    // until a later page read writes a newer one.
+    if (previous.page) kept.page = previous.page;
+    return kept;
 }
 
 function mergeRows(existing, incoming) {
@@ -1687,9 +1695,117 @@ async function verifyPages(rows, limit) {
     });
 }
 
+/*
+ * Read posting pages as documents, for a bounded number of rows.
+ *
+ * verifyPages above asks one question - did the address answer 200 - and records the answer. This
+ * asks the page what it is: its own title, the company it names, the location and dates it
+ * publishes, and what each of its images is, and it writes that record onto the row as `page`.
+ * The verdict sentence is rebuilt rather than appended, so it starts with the page sighting: a
+ * feed sighting does not outrank a page load (keepStrongerVerdict), and that rule reads the first
+ * words of the sentence.
+ *
+ * Bounded on purpose. One board answered 200 to 200 pages in 8.9 s and then refused 403 to every
+ * request for the next hour; a run reads the rows it is given, at a cadence the board tolerates,
+ * and says how many it refused rather than retrying into a block.
+ */
+async function readPostingPages(rows, limit) {
+    const { readPages, postingIdentity } = require('./lib/page-reader');
+    const targets = rows.filter((row) => row.apply_url).slice(0, limit);
+    if (!targets.length) return;
+    const orgNames = new Map(targets.map((row) => [row.apply_url, [row.company]]));
+    const started = Date.now();
+    const records = await readPages(targets.map((row) => row.apply_url), { browser: 'auto', concurrency: 2, orgNames });
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
+    const day = new Date().toISOString().slice(0, 10);
+    const PAGE_SENTENCE = /^page loaded[^;]*;\s*/;
+    let marked = 0;
+    let refused = 0;
+    let unanswered = 0;
+    let withoutRole = 0;
+    for (const row of targets) {
+        const record = records.get(row.apply_url);
+        if (!record) { unanswered += 1; continue; }
+        const identity = postingIdentity(record, row);
+        const roles = record.imageRoles || {};
+        row.page = {
+            read_at: day,
+            status: record.status,
+            tier: record.tier || '',
+            final_url: record.finalUrl || '',
+            // the page's own <title>, decoded once: the site escapes what it prints, so a stored
+            // "&amp;" would reach a reader as the entity (scripts/ci/verify-data-counts.js fails on it)
+            title: toPlainText(record.title || ''),
+            company: record.jobPosting ? record.jobPosting.company : '',
+            location: record.jobPosting ? record.jobPosting.location : '',
+            employment_type: record.jobPosting ? record.jobPosting.employmentType : '',
+            posted_date: record.jobPosting ? record.jobPosting.datePosted : '',
+            salary: record.jobPosting ? record.jobPosting.salary : '',
+            text_chars: record.textChars || 0,
+            images: (record.images || []).length,
+            images_with_alt: record.imagesWithAlt || 0,
+            image_roles: roles,
+            employer_mark: record.employerMark ? record.employerMark.src : '',
+            shows_role: identity.showsRole,
+            shows_company: identity.showsCompany,
+        };
+        if (record.refused) { refused += 1; continue; }
+        if (record.status !== 200 || !identity.showsRole) { withoutRole += 1; continue; }
+        const rest = String(row.verification || '').replace(PAGE_SENTENCE, '');
+        row.verification = `page loaded HTTP 200 on ${day} and shows the role${identity.showsCompany ? ' and the company' : ''}${rest ? `; ${rest}` : ''}`;
+        row.last_seen = { date: day, how: 'page' };
+        marked += 1;
+    }
+    const read = targets.length;
+    console.log(`[Jobs] page reader: ${read} page(s) read in ${seconds}s, ${marked} confirmed as the posting (role and company on the page), ${withoutRole} answered but did not show the role, ${refused} refused by the server, ${unanswered} with no record`);
+}
+
+/*
+ * A run that only reads pages.
+ *
+ * The feed half is what moves the file's population, and a run that exists to find out what the
+ * pages say must not move it: this reads the rows the file already holds, asks their pages, writes
+ * the page record and the verdict sentence, and rebuilds the meta block from the rows so the two
+ * counters that describe verification (meta.verified_by_page_load, meta.last_seen.by_page) stay
+ * true. Every other counter is carried over from the file's own meta, because this run saw no
+ * board and can neither confirm nor contradict what the last one saw.
+ */
+async function runPagesOnly(args) {
+    const rows = readExisting();
+    if (!rows.length) {
+        console.error(`[Jobs] pages-only: ${path.relative(ROOT_DIR, OUT_FILE)} holds no rows, so there is nothing to read`);
+        return;
+    }
+    const meta = readExistingMeta();
+    const normalised = normaliseStaleRows(rows);
+    if (normalised) console.log(`[Jobs] normalised ${normalised} stale row(s)`);
+    backfillLastSeen(rows);
+    await readPostingPages(rows, args.pageReader > 0 ? args.pageReader : rows.length);
+    assertDescriptionShape(rows, 'the file');
+    const ordered = orderJobRows(rows);
+    // one definition of the meta block, and one definition of what a file can carry over from the
+    // run that wrote it: both live in the recompute tool, which the check in `npm test` uses too
+    const { boardStatsFromMeta, RUN_ONLY } = require(path.join(ROOT_DIR, 'scripts', 'ci', 'recompute-jobs-meta.js'));
+    const rebuilt = buildMeta(ordered, boardStatsFromMeta(meta), {
+        fetchedThisRun: meta.fetched_this_run || 0,
+        duplicateKeys: meta.duplicate_urls_skipped || 0,
+        overTotalCap: meta.dropped_over_total_cap || 0,
+    });
+    for (const key of RUN_ONLY) {
+        if (Object.prototype.hasOwnProperty.call(meta, key)) rebuilt[key] = meta[key];
+        else delete rebuilt[key];
+    }
+    const written = writeDataset({ meta: rebuilt, jobs: ordered });
+    console.log(`[Jobs] pages-only: ${ordered.length} row(s), ${rebuilt.verified_by_page_load} confirmed by their own page, ${rebuilt.last_seen.by_page} last seen on a page; wrote ${path.relative(ROOT_DIR, written.shipped)} and ${path.relative(ROOT_DIR, written.registry)}`);
+}
+
 async function main() {
     const args = parseArgs(process.argv);
     loadKeywords();
+    if (args.pagesOnly) {
+        await runPagesOnly(args);
+        return;
+    }
     console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard ? `${args.maxPerBoard} per board` : 'per-board limits from the allocation'}, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
 
     // A field backfill refreshes the rows the file already holds and adds none. The file's
@@ -1789,6 +1905,7 @@ async function main() {
 
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
+    if (args.pageReader > 0) await readPostingPages(rows, args.pageReader);
 
 
     // The rows this run did not see from their feed, checked against their own page. The cap keeps
