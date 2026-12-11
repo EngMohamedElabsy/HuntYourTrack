@@ -311,6 +311,27 @@
      product has no account at all. */
   var READ_ONLY_LINE_DEMO = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
   var READ_ONLY_LINE_ADMIN_DEMO = 'Preview: shipped data. Admin provisioning is off in this demo.';
+  /* The same console for a reader with no session. The console renders whole either way, which is
+     the demo's model, but a visitor arriving by URL was never told they were a visitor: the figures
+     and the named administrators read as a console they were inside. This line says what they are
+     looking at and offers the way in, and it is used only when nothing is signed in. */
+  var READ_ONLY_LINE_ADMIN_VISITOR = 'You are not signed in. This is a preview of the admin console on the shipped data, and admin provisioning is off in the demo.';
+  /* A session this browser holds, of either kind: the API's token, or the demo session local-api.js
+     keeps. The account surfaces are read-only on this host whether or not somebody is signed in, so
+     the bar alone cannot say which of the two it is - and "you are not signed in" over a signed-in
+     administrator's own console is the same mistake in the other direction. */
+  function sessionHeld() {
+    try {
+      if (window.HYT_API && typeof window.HYT_API.getToken === 'function' && window.HYT_API.getToken()) return true;
+    } catch (err) { /* a broken token read is not a session */ }
+    try {
+      var keys = ['hyt_token', 'hyt_session_user', 'hyt_mock_user', 'hyt_user'];
+      for (var i = 0; i < keys.length; i += 1) {
+        if (window.localStorage.getItem(keys[i]) || window.sessionStorage.getItem(keys[i])) return true;
+      }
+    } catch (err) { return false; }
+    return false;
+  }
   var READ_ONLY_STYLE_ID = 'hyt-readonly-style';
 
   function injectReadOnlyStyles() {
@@ -319,8 +340,14 @@
     style.id = READ_ONLY_STYLE_ID;
     style.textContent = [
       '#hyt-readonly-bar{position:sticky;top:0;z-index:9200;padding:.42rem 1rem;background:var(--neutral-900);',
-      'color:var(--color-foreground);border-bottom:1px solid var(--color-border);font-family:inherit;',
+      /* the bar is a dark band in both themes, so its ink is the palette\'s white and not the theme\'s
+         foreground: in the light theme that token is near-black, and the one line that says what the
+         page is was rendering #0f172a on #0f172a - present in the DOM, invisible on the screen */
+      'color:var(--neutral-0);border-bottom:1px solid var(--color-border);font-family:inherit;',
       'font-size:.8rem;line-height:1.3;text-align:center;letter-spacing:.01em;}',
+      '#hyt-readonly-bar .hyt-readonly-signin{color:var(--neutral-0);margin-left:.5rem;font-weight:700;',
+      'text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}',
+      '#hyt-readonly-bar .hyt-readonly-signin:hover{opacity:.86;}',
       '.hyt-readonly-reason{margin:.45rem 0 0;font-size:.82rem;line-height:1.45;color:var(--warn-700);font-weight:600;}',
       '.hyt-readonly-off{opacity:.42 !important;filter:grayscale(.5);cursor:not-allowed;box-shadow:none !important;}',
       '.hyt-readonly-off:hover{transform:none !important;}',
@@ -330,7 +357,10 @@
   }
 
   function readOnly(kind) {
-    var line = kind === 'admin-demo' ? READ_ONLY_LINE_ADMIN_DEMO : kind === 'demo' ? READ_ONLY_LINE_DEMO : READ_ONLY_LINE;
+    var adminVisitor = kind === 'admin-demo' && !sessionHeld();
+    var line = adminVisitor ? READ_ONLY_LINE_ADMIN_VISITOR
+      : kind === 'admin-demo' ? READ_ONLY_LINE_ADMIN_DEMO
+      : kind === 'demo' ? READ_ONLY_LINE_DEMO : READ_ONLY_LINE;
     whenBody(function () {
       if (document.getElementById('hyt-readonly-bar')) return;
       injectReadOnlyStyles();
@@ -339,6 +369,23 @@
       bar.className = 'hyt-readonly-bar';
       bar.setAttribute('role', 'status');
       bar.textContent = line;
+      /* The admin console renders whole for a reader with no session, which is the demo's model.
+         What it did not do was say so where the reader arrives: the console opened on figures and
+         named administrators with nothing above the header telling a visitor they were a visitor.
+         The line this page already carries now carries that too, and one control offers the way in.
+         It is the read-only bar, so it exists only while nothing is signed in: an administrator who
+         is signed in gets no band telling them they are not. */
+      if (adminVisitor) {
+        var signIn = document.createElement('a');
+        signIn.className = 'hyt-readonly-signin';
+        signIn.href = (/\/pages\/[^/]*$/.test(window.location.pathname) ? 'auth.html' : 'pages/auth.html')
+          + '?redirect=admin';
+        if (window.HYT_NAV && typeof window.HYT_NAV.withApiBase === 'function') {
+          signIn.href = window.HYT_NAV.withApiBase(signIn.href);
+        }
+        signIn.textContent = 'Sign in as an administrator';
+        bar.append(document.createTextNode(' '), signIn);
+      }
       document.body.insertBefore(bar, document.body.firstChild);
       document.documentElement.setAttribute('data-read-only', 'true');
       /* This line is the page's own account of what it is showing, so it supersedes the session
