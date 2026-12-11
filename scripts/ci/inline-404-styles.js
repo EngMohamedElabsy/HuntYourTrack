@@ -209,6 +209,10 @@ async function main() {
   const check = process.argv.includes('--check');
   const server = await startServer();
   const browser = await launchBrowser();
+  // The rules below are Chrome's own serialisation of the stylesheets, so the browser that
+  // produced them is part of the record: a version bump changes this line, and --check ignores
+  // it, which keeps a browser upgrade from reading as a stylesheet change.
+  const browserVersion = browser.version();
   let css;
   try {
     const page = await browser.newPage();
@@ -239,6 +243,7 @@ async function main() {
     '<style data-404-inline>',
     '/* Only the rules this page renders, cut from css/system.css, css/fonts.css, css/style.css,',
     '   css/landing.css, css/screens.css and css/motion.css. Regenerate with: node scripts/ci/inline-404-styles.js */',
+    '/* Serialised by Chrome ' + browserVersion + ' - this line is ignored by --check. */',
     css.trim(),
     '</style>',
     END,
@@ -254,7 +259,8 @@ async function main() {
   const next = html.slice(0, startAt) + block + html.slice(endAt + END.length);
 
   if (check) {
-    if (next === html) {
+    const withoutVersionLine = (text) => text.replace(/^.*Serialised by Chrome .*$/gm, '');
+    if (withoutVersionLine(next) === withoutVersionLine(html)) {
       console.log(`404.html styles are current (${Math.round(block.length / 1024)}KB inline)`);
       return 0;
     }
