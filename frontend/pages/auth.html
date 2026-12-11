@@ -109,7 +109,10 @@
  <div class="auth-forms-container">
  
  <!-- Login Form -->
- <form id="login-form" class="auth-form" onsubmit="handleLoginSubmit(event)">
+ <form id="login-form" class="auth-form" onsubmit="handleLoginSubmit(event)" novalidate>
+ <!-- novalidate: the browser's own validation stops a malformed address before the handler runs, so
+      the page said nothing at all - a person got a native bubble, and a driver or a screenshot got
+      silence. validateCredentials() already answers both cases in the page's own words. -->
  <div class="auth-fields">
  <div class="form-group">
  <label for="login-email" data-i18n="loginEmailLabel">University / Work Email</label>
@@ -153,7 +156,10 @@
  </form>
 
  <!-- Signup Form -->
- <form id="signup-form" class="auth-form form-hidden" onsubmit="handleSignupSubmit(event)">
+ <!-- novalidate: handleSignupSubmit() already answers a bad name, address, password or role in the
+      page's own words, but the browser's own check ran first and refused without a sentence anyone
+      could see. A mistyped address on signup got the same silence the login form had. -->
+ <form id="signup-form" class="auth-form form-hidden" onsubmit="handleSignupSubmit(event)" novalidate>
  <div class="auth-fields">
  <div class="form-group">
  <label for="signup-name" data-i18n="signupNameLabel">Full Name</label>
@@ -210,6 +216,20 @@
 
  <div class="auth-status-line" id="auth-status" role="status" aria-live="polite"></div>
 
+ <!-- Only on the host with no server, and only there: this block says which accounts this site has
+      and offers the one account that is not created for you. README publishes the two below, and
+      before this block existed nothing on this host created them, so the table was wrong exactly
+      where it is most likely to be tried. -->
+ <div class="auth-demo" id="auth-demo" hidden style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid rgba(148,163,184,.25);font-size:.86rem;line-height:1.5;">
+  <p style="margin:0 0 .6rem;">This site runs without a server, so the accounts live in this browser.
+   <strong>student@huntyourtrack.local</strong> and <strong>employer@huntyourtrack.local</strong>, password
+   <strong>HuntYourTrack2026!</strong>, are created the first time you sign in as them. An account you
+   register here is kept in this browser too: clear this site's data, or open the site on another device,
+   and the account and everything saved to it are gone - nothing leaves this browser.</p>
+  <button type="button" class="btn btn-secondary btn-sm" id="demo-admin-create">Create the demo administrator for this browser</button>
+  <p id="demo-admin-note" hidden style="margin:.55rem 0 0;"></p>
+ </div>
+
  </section>
  </div>
  </main>
@@ -230,5 +250,43 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+    <script>
+    /* The demo accounts, on the host that has no server. The two published ones are created by the
+       first sign-in attempt with them; the administrator is not, because a published password with
+       admin scope must be asked for. This button is the asking, and it says what it will create. */
+    (function demoAccountsNotice() {
+      var api = window.HYT_LOCAL_API;
+      if (!api || typeof api.active !== 'function' || !api.active()) return;
+      var box = document.getElementById('auth-demo');
+      var btn = document.getElementById('demo-admin-create');
+      var note = document.getElementById('demo-admin-note');
+      if (box) box.hidden = false;
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        fetch('/api/v1/demo/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+          .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+          .then(function (res) {
+            var body = res.body || {};
+            if (note) {
+              note.hidden = false;
+              note.textContent = body.success
+                ? (body.created ? 'Created ' : 'Already here: ') + body.email + ' (' + body.password + '). Signing you in.'
+                : 'The demo administrator could not be created: ' + (body.message || body.error || 'no reason given');
+            }
+            if (!body.success) { btn.disabled = false; return; }
+            var email = document.getElementById('login-email');
+            var pass = document.getElementById('login-password');
+            var submit = document.getElementById('login-submit-btn');
+            if (email && pass && submit) {
+              email.value = body.email;
+              pass.value = body.password;
+              submit.click();
+            }
+          })
+          .catch(function () { btn.disabled = false; if (note) { note.hidden = false; note.textContent = 'The demo administrator could not be created.'; } });
+      });
+    })();
+    </script>
 </body>
 </html>
