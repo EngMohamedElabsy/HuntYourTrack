@@ -71,12 +71,13 @@ test('a thin night fails and names the count, the floor and the shortfall', () =
     assert.match(out.stderr, /The repository was not committed/);
 });
 
-test('a run a few rows short of the floor still passes, because churn is real', () => {
+test('a run one row short of the floor fails: the floor is the count, and it moves in a commit', () => {
     const t = tree();
     const rows = JSON.parse(fs.readFileSync(path.join(REAL_DATA, 'courses-catalog.json'), 'utf-8'));
-    truncateCatalogue(t.data, rows.length - 50);
+    truncateCatalogue(t.data, rows.length - 1);
     const out = run(['--check'], t.data, t.floor);
-    assert.equal(out.status, 0, out.stderr);
+    assert.equal(out.status, 1);
+    assert.match(out.stderr, /courses \d+ is below the floor: 10241, and there is no tolerance, short by 1/);
 });
 
 test('a floor file that is missing fails the run instead of skipping the check', () => {
@@ -136,5 +137,29 @@ test('the shipped floor file covers every count the run measures', () => {
         assert.ok(Number.isFinite(Number(doc.counts[name].floor)), `${name} has a number`);
         assert.ok(Number.isFinite(Number(doc.counts[name].tolerance)), `${name} has a tolerance`);
         assert.ok(String(doc.counts[name].why || '').length > 20, `${name} says why in a line`);
+    }
+});
+
+/* The floor is a record of what shipped, not a number that may sit below it. The nightly raises it
+   in the commit that moves the data, so on a committed tree every floor equals the count the files
+   hold. This is what a stale floor fails: 5,304 stayed in the file while the site shipped 5,297 and
+   then 5,346, and with a 5% tolerance the guard printed ok the whole time. */
+test('every floor equals the count the shipped files hold', (t) => {
+    /* A tree without frontend/data cannot be checked, and it must not read as checked: the six
+       files and the two shard folders below are what the script measures. A fresh clone before an
+       export, or a CI job that checks out the large files sparsely, skips here with the reason
+       printed, rather than passing on an empty tree. */
+    const needed = [...FILES, 'descriptions', 'job-descriptions'];
+    const missing = needed.filter((name) => !fs.existsSync(path.join(REAL_DATA, name)));
+    if (missing.length) {
+        t.skip(`frontend/data is not in this checkout (${missing.join(', ')}), so the shipped floor cannot be checked here`);
+        return;
+    }
+    const out = run(['--check'], REAL_DATA, REAL_FLOOR);
+    assert.equal(out.status, 0, out.stderr);
+    const lines = [...out.stdout.matchAll(/ok floor (\w+): (\d+) >= (\d+)/g)];
+    assert.equal(lines.length, 8, `expected a line per count, got:\n${out.stdout}`);
+    for (const [, name, actual, floor] of lines) {
+        assert.equal(Number(floor), Number(actual), `${name}: the floor says ${floor}, the files hold ${actual}; run node scripts/ci/data-floor.js --raise in the commit that moves the count`);
     }
 });

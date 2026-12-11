@@ -44,3 +44,39 @@ test('every board\'s included count is the number of its rows in the file, and n
     assert.deepStrictEqual(wrong, [], 'included must equal the rows the file holds for the board');
     assert.ok(!doc.meta.boards.some((b) => b.company === 'search'), 'the amazon board is labelled Amazon, not by its url path');
 });
+
+/* The check is only worth running in CI if it still catches a count that drifted, and if it does
+   not fail on the two keys no row can prove: the day the file was written and the sentence that
+   quotes it. Both directions are held here against a copy of the shipped file, so the guard is
+   proven to bite on a count and proven not to bite on the calendar. */
+test('the meta check fails on a drifted count and passes on an old date', () => {
+    const { spawnSync } = require('child_process');
+    const os = require('os');
+    const script = path.join(__dirname, '..', 'scripts', 'ci', 'recompute-jobs-meta.js');
+    const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'jobs-live.json'), 'utf-8'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-meta-'));
+    const file = path.join(tmp, 'jobs-live.json');
+
+    const run = () => spawnSync(process.execPath, [script, '--check'], { env: { ...process.env, JOBS_FILE: file }, encoding: 'utf-8' });
+
+    // a file written long ago, with a count that no longer matches its rows
+    const drifted = JSON.parse(JSON.stringify(shipped));
+    drifted.meta.generated = '2020-01-01';
+    drifted.meta.notes = String(drifted.meta.notes || '').replace(/\b\d{4}-\d{2}-\d{2}\b/g, '2020-01-01');
+    const counted = Object.keys(drifted.meta).find((k) => typeof drifted.meta[k] === 'number');
+    assert.ok(counted, 'the shipped meta carries at least one count');
+    drifted.meta[counted] = Number(drifted.meta[counted]) + 7;
+    fs.writeFileSync(file, JSON.stringify(drifted));
+    const bad = run();
+    assert.strictEqual(bad.status, 1, 'a drifted count must fail the check');
+    assert.match(bad.stderr, new RegExp(counted), 'the failure names the count that drifted');
+    assert.doesNotMatch(bad.stderr, /generated|notes/, 'a date cannot be the reason the check fails');
+
+    // the same old file with its counts corrected
+    drifted.meta[counted] = Number(drifted.meta[counted]) - 7;
+    fs.writeFileSync(file, JSON.stringify(drifted));
+    const good = run();
+    assert.strictEqual(good.status, 0, `an old file with correct counts must pass: ${good.stderr}`);
+    assert.match(good.stdout, /meta matches the rows/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+});
