@@ -552,6 +552,14 @@
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
                     countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`;
                 }
+                /* Every path that changes the list ends here - the first paint, a filter, a query,
+                   the reset - so the answer is brought clear of the phone dock at this one place
+                   instead of at each input, where a path added later would silently miss it. The
+                   callback is a frame because the line has just been given its text, and its height
+                   is what decides whether the dock covers it. */
+                if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') {
+                    requestAnimationFrame(function () { window.HYT_DOCK.keepClear(countEl); });
+                }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && editionView) {
                     noteEl.textContent = 'These are not translations of catalogue rows: most of them come from providers the English catalogue does not carry at all, and each card opens its provider\u2019s page. The catalogue itself lists '
@@ -621,11 +629,6 @@
             const other = source === pageInput ? topbarInput : pageInput;
             if (other && other.value !== source.value) other.value = source.value;
             applyCoursesFilters(1);
-            /* the answer to the query is printed right here: on a phone the dock covers the bottom
-               of the viewport, so the line is brought clear of it rather than left half under it */
-            if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') {
-                window.HYT_DOCK.keepClear(document.getElementById('courses-results-count'));
-            }
         }
 
         function resetCoursesFilters() {
