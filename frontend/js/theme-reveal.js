@@ -144,7 +144,7 @@
             if (fade) {
                 el.style.opacity = String(1 - p);
             } else {
-                var mask = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + Math.max(0, r - feather) + 'px, #000 ' + r + 'px)';
+                var mask = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + Math.max(0, r - feather) + 'px, black ' + r + 'px)';
                 el.style.webkitMaskImage = mask;
                 el.style.maskImage = mask;
             }
