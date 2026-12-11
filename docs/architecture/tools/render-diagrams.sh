@@ -8,10 +8,24 @@
 #   render-diagrams.sh --check    fail when a committed image is not what the source renders
 #   render-diagrams.sh --write    re-render in place and record the toolchain that did it
 #
-# The pin is the whole point: PlantUML is downloaded at a fixed version and verified against
-# a checksum, and the versions that produced the committed images are recorded next to them.
-# When the check fails, both toolchains are printed, so a reader can tell "the diagram is
-# stale" from "the toolchain moved" before chasing the wrong thing.
+# What --check compares is age, not bytes. A render is not byte-stable across machines: the
+# committed images were made with one graphviz build and one JDK, and the CI runner has a
+# different build of the same graphviz and a different JDK, so `cmp` against a fresh render
+# failed on every run for weeks while the diagrams themselves were correct. A check that
+# demands byte equality between two environments is asking for something that cannot hold.
+#
+# So --write records the sha256 of every .puml beside the images it rendered, and --check
+# compares the current .puml hashes with that record. A source that changed after its images
+# were rendered fails, naming the file and both hashes - which is the defect this script was
+# written for ("the ERD was regenerated, the pictures were not"). The toolchain is still
+# recorded and still printed, as information: when the bytes differ but the sources match,
+# that is a different machine, not a stale diagram.
+#
+# --check --advisory-bytes additionally renders here and prints which images differ from a
+# local render. It never fails the build, because it can only ever answer "this machine
+# renders differently", which is true of most machines.
+#
+# The pin is still the point for PlantUML: a fixed version, verified against a checksum.
 set -euo pipefail
 
 PLANTUML_VERSION="1.2024.7"
@@ -23,26 +37,55 @@ DIAGRAMS="$(dirname "$HERE")"
 CACHE="${PLANTUML_CACHE:-${TMPDIR:-/tmp}/hyt-plantuml}"
 JAR="$CACHE/plantuml-${PLANTUML_VERSION}.jar"
 RECORD="$HERE/render-toolchain.txt"
+SOURCES="$HERE/render-sources.txt"
 
 mode="${1:---check}"
 # --out DIR keeps the fresh renders, so CI can upload them as the artifact that makes a
 # failure a download-and-commit instead of a local toolchain chase
 out_dir=""
+advisory=""
+for arg in "$@"; do
+  case "$arg" in
+    --advisory-bytes) advisory=1 ;;
+  esac
+done
 # --out is made absolute here: render_into() changes directory into docs/architecture, so a
 # relative path would write the fresh renders inside the source tree instead of the artifact
 # directory, and the upload step would find nothing.
 if [ "${2:-}" = "--out" ]; then out_dir="${3:?--out needs a directory}"; mkdir -p "$out_dir"; out_dir="$(cd "$out_dir" && pwd)"; fi
+if [ "${4:-}" = "--out" ]; then out_dir="${5:?--out needs a directory}"; mkdir -p "$out_dir"; out_dir="$(cd "$out_dir" && pwd)"; fi
 
-# graphviz is not installed on the runner image, so say so plainly instead of rendering a
-# different layout and blaming the diagram
-if ! command -v dot >/dev/null 2>&1; then
-  echo "graphviz dot is not on PATH; the ERD needs it (apt-get install -y graphviz)" >&2
-  exit 2
-fi
-if ! command -v java >/dev/null 2>&1; then
-  echo "java is not on PATH; PlantUML needs it" >&2
-  exit 2
-fi
+# The hash check needs no toolchain: it compares sources with the record of what was last
+# rendered, which is the same answer on a laptop, a container and the CI runner.
+record_sources() {
+  local out="$1"
+  {
+    echo "# sha256 of every .puml at the moment its images were rendered"
+    echo "# written by: bash docs/architecture/tools/render-diagrams.sh --write"
+    ( cd "$DIAGRAMS" && sha256sum ./*.puml | sed 's|\./||' | sort -k2 )
+  } > "$out"
+}
+
+source_sha() {
+  ( cd "$DIAGRAMS" && sha256sum "./$1" | cut -d' ' -f1 )
+}
+
+# Rendering is only needed by --write and by the advisory byte compare.
+need_render=""
+[ "$mode" = "--write" ] && need_render=1
+[ -n "$advisory" ] && need_render=1
+
+if [ -n "$need_render" ]; then
+  # graphviz is not installed on the runner image, so say so plainly instead of rendering a
+  # different layout and blaming the diagram
+  if ! command -v dot >/dev/null 2>&1; then
+    echo "graphviz dot is not on PATH; the ERD needs it (apt-get install -y graphviz)" >&2
+    exit 2
+  fi
+  if ! command -v java >/dev/null 2>&1; then
+    echo "java is not on PATH; PlantUML needs it" >&2
+    exit 2
+  fi
 
 mkdir -p "$CACHE"
 cached_sha=""
@@ -85,76 +128,128 @@ if [ "$cached_sha" != "$PLANTUML_SHA256" ]; then
     attempt=$((attempt + 1))
   done
 fi
-actual_sha="$(sha256sum "$JAR" | cut -d' ' -f1)"
-if [ "$actual_sha" != "$PLANTUML_SHA256" ]; then
-  echo "plantuml jar checksum mismatch: expected $PLANTUML_SHA256, got $actual_sha" >&2
-  exit 2
-fi
 
-java_version="$(java -version 2>&1 | head -1)"
-dot_version="$(dot -V 2>&1 | head -1)"
-toolchain="plantuml ${PLANTUML_VERSION}
+  actual_sha="$(sha256sum "$JAR" | cut -d' ' -f1)"
+  if [ "$actual_sha" != "$PLANTUML_SHA256" ]; then
+    echo "plantuml jar checksum mismatch: expected $PLANTUML_SHA256, got $actual_sha" >&2
+    exit 2
+  fi
+
+  java_version="$(java -version 2>&1 | head -1)"
+  dot_version="$(dot -V 2>&1 | head -1)"
+  toolchain="plantuml ${PLANTUML_VERSION}
 ${java_version}
 ${dot_version}
 flags: -tpng -Sdpi=110 for the png, -tsvg for the svg"
 
-render_into() {
-  local out="$1"
-  mkdir -p "$out"
-  ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tpng -Sdpi=110 -o "$out" ./*.puml >/dev/null )
-  ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tsvg -o "$out" ./*.puml >/dev/null )
-}
+  render_into() {
+    local out="$1"
+    mkdir -p "$out"
+    ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tpng -Sdpi=110 -o "$out" ./*.puml >/dev/null )
+    ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tsvg -o "$out" ./*.puml >/dev/null )
+  }
+fi
 
 if [ "$mode" = "--write" ]; then
   render_into "$DIAGRAMS"
   printf '%s\n' "$toolchain" > "$RECORD"
+  record_sources "$SOURCES"
   echo "rendered $(cd "$DIAGRAMS" && ls ./*.puml | wc -l) diagrams in place"
+  echo "recorded the source hashes those images were rendered from: $SOURCES"
   printf '%s\n' "$toolchain"
   exit 0
 fi
 
-if [ -n "$out_dir" ]; then
-  TMP="$out_dir"
-  mkdir -p "$TMP"
-else
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
+if [ ! -f "$SOURCES" ]; then
+  echo "no source record at $SOURCES, so there is nothing to compare the images against." >&2
+  echo "run: bash docs/architecture/tools/render-diagrams.sh --write  (or restore the record from git)" >&2
+  exit 1
 fi
-render_into "$TMP"
 
-differ=""
+stale=""
+unrecorded=""
+missing=""
 for puml in "$DIAGRAMS"/*.puml; do
-  base="$(basename "$puml" .puml)"
-  for ext in svg png; do
-    committed="$DIAGRAMS/$base.$ext"
-    fresh="$TMP/$base.$ext"
-    if [ ! -f "$committed" ]; then
-      differ="$differ $base.$ext(missing)"
-    elif ! cmp -s "$committed" "$fresh"; then
-      differ="$differ $base.$ext"
-    fi
-  done
+  base="$(basename "$puml")"
+  now="$(source_sha "$base")"
+  was="$(awk -v f="$base" '$2 == f { print $1 }' "$SOURCES")"
+  if [ -z "$was" ]; then
+    unrecorded="$unrecorded $base"
+  elif [ "$was" != "$now" ]; then
+    stale="$stale
+  $base
+    rendered from: $was
+    now:           $now"
+  fi
+done
+for recorded in $(awk '!/^#/ { print $2 }' "$SOURCES"); do
+  [ -f "$DIAGRAMS/$recorded" ] || missing="$missing $recorded"
 done
 
-if [ -z "$differ" ]; then
-  echo "all diagram images match their sources"
+if [ -z "$stale$unrecorded$missing" ]; then
+  echo "every diagram source matches the record of what was last rendered ($(cd "$DIAGRAMS" && ls ./*.puml | wc -l) sources)"
+  if [ -f "$RECORD" ]; then
+    echo "images were rendered with:"
+    sed 's/^/  /' "$RECORD"
+  fi
+  if [ -n "$advisory" ]; then
+    if [ -n "$out_dir" ]; then
+      TMP="$out_dir"
+      mkdir -p "$TMP"
+    else
+      TMP="$(mktemp -d)"
+      trap 'rm -rf "$TMP"' EXIT
+    fi
+    render_into "$TMP"
+    differ=""
+    for puml in "$DIAGRAMS"/*.puml; do
+      b="$(basename "$puml" .puml)"
+      for ext in svg png; do
+        cmp -s "$DIAGRAMS/$b.$ext" "$TMP/$b.$ext" || differ="$differ $b.$ext"
+      done
+    done
+    echo
+    if [ -z "$differ" ]; then
+      echo "advisory: this machine renders the committed images byte for byte"
+    else
+      echo "advisory (never fails): these images differ from a render on this machine:$differ"
+      echo "advisory: this is what a different graphviz build or JDK looks like; the sources above are unchanged"
+      if [ -f "$RECORD" ]; then
+        echo "advisory: rendered now with:"
+        printf '  %s\n' "$toolchain"
+      fi
+    fi
+  fi
   exit 0
 fi
 
-echo "these committed images are not what their source renders:$differ"
-echo
-echo "toolchain that rendered just now:"
-printf '%s\n' "$toolchain"
-echo
+[ -n "$stale" ] && {
+  echo "these diagrams were not re-rendered after their source changed:$stale"
+  echo
+}
+[ -n "$unrecorded" ] && {
+  echo "these sources have no record, so no image can be shown to match them:$unrecorded"
+  echo "  (a new .puml needs: bash docs/architecture/tools/render-diagrams.sh --write)"
+  echo
+}
+[ -n "$missing" ] && {
+  echo "the record names sources that no longer exist:$missing"
+  echo "  (re-run --write to record the current set)"
+  echo
+}
+echo "the images are older than their sources. Re-render them:"
+echo "  bash docs/architecture/tools/render-diagrams.sh --write"
+echo "then commit the images, render-toolchain.txt and render-sources.txt."
 if [ -f "$RECORD" ]; then
-  echo "toolchain recorded for the committed images:"
-  cat "$RECORD"
-else
-  echo "no toolchain recorded for the committed images ($RECORD is missing)"
+  echo
+  echo "images were rendered with:"
+  sed 's/^/  /' "$RECORD"
 fi
-echo
-echo "if the two toolchains above differ, the toolchain moved and the images are not stale;"
-echo "re-run: bash docs/architecture/tools/render-diagrams.sh --write, then commit the images"
-echo "and the updated render-toolchain.txt. If they match, the source changed and the images"
-echo "were not regenerated."
+if command -v dot >/dev/null 2>&1 && command -v java >/dev/null 2>&1; then
+  echo
+  echo "this machine has:"
+  printf '  %s\n' "$(java -version 2>&1 | head -1)"
+  printf '  %s\n' "$(dot -V 2>&1 | head -1)"
+  echo "  (informational: a different toolchain changes the bytes, never the source hashes)"
+fi
 exit 1

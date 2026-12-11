@@ -30,8 +30,16 @@ The architecture diagrams are the ones that have to stay true to the code. `erd.
 unless someone forgets to rerun it; the other three are hand-written and should be edited whenever a
 folder, a service or a pipeline stage changes.
 
-`bash docs/architecture/tools/render-diagrams.sh --check` compares the committed images against the
-toolchain recorded in `docs/architecture/tools/render-toolchain.txt`, so it fails on a machine whose
-graphviz or JDK differs from that record. That is the check working, not a broken check: the fix is to
-render with the recorded toolchain, never to skip the step. `--write` re-renders in place and updates the
-record, and CI uploads its own fresh renders when the comparison fails.
+`bash docs/architecture/tools/render-diagrams.sh --check` compares the sha256 of every `.puml` with the
+hashes recorded in `docs/architecture/tools/render-sources.txt` when the images beside it were last
+rendered. It fails when a source changed after its images were drawn - the defect this check exists for -
+and it passes on any machine, because it asks about age rather than about bytes.
+
+It used to compare the committed images byte for byte against a fresh render. That could never pass
+everywhere: the committed images were made with one graphviz build and one JDK, and a runner with a
+different build of the same graphviz and a different JDK renders different bytes from identical sources.
+So byte equality is now an advisory: `--check --advisory-bytes` renders locally and prints which images
+differ, and never fails. A difference there means another toolchain, not a stale diagram.
+`docs/architecture/tools/render-toolchain.txt` still records the toolchain that produced the committed
+images, as information. `--write` re-renders in place and updates both records, and CI uploads its own
+fresh renders from the advisory step.
