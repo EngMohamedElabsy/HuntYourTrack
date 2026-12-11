@@ -22,6 +22,30 @@
   display: none;
 }
 
+/* The count line, mirrored into the head of the open panel. A filter whose number is out of
+   sight is a control with no feedback; the line below the rail stays for the settled state.
+
+   The label is its own line and the count wraps under it, at every width. These rules used to sit
+   inside the phone media query, so at 1440 they never applied and the head fell back to plain
+   block layout: the two spans are adjacent in the markup, nothing separates them, and the desktop
+   rail drew "FiltersShowing 1-24 of 10,526 records" as one word, with the count running to four
+   lines in a 268px rail. A column with a gap fixes the join and gives the count the full width. */
+.hyt-filter-toolbar .hyt-filter-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0 0 0.5rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.hyt-filter-head-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hyt-filter-head-count { font-size: 0.8rem; opacity: 0.78; }
+
 @media (max-width: 768px) {
   .hyt-filters-toggle {
     display: inline-flex;
@@ -86,24 +110,6 @@
      and Reset - the one control that undoes what the reader just did - sat at the end of it, out of
      sight. It sticks to the foot of the window while the panel is in view, so it stays reachable
      however long the facet list gets, and it does not push the first facet down. */
-  /* The count line, mirrored into the head of the open panel. A filter whose number is out of
-     sight is a control with no feedback; the line below the rail stays for the settled state. */
-  .hyt-filter-toolbar.is-open .hyt-filter-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0 0 0.5rem;
-    margin-bottom: 0.25rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .hyt-filter-head-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .hyt-filter-head-count { font-size: 0.8rem; opacity: 0.78; }
 
   /* The footer is a bar, not a button floating over a form: the panel's own surface runs the full
      width behind it with a hairline along the top, so a facet passes under it instead of showing
