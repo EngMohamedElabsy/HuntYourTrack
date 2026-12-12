@@ -13,6 +13,8 @@ const { SAMPLE_TEXT, SAMPLE_FILENAME } = require('./sample');
 const match = require('./match');
 const analyse = require('./analyse');
 
+const { refuseUnknown } = require('../lib/body-keys');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -45,6 +47,12 @@ function httpError(status, message) {
   return err;
 }
 
+/* The keys the analyze routes read. A CV is the one body where a dropped key is silent and
+   expensive: a caller that posted `cvText` instead of `text` used to get a 200 back with nothing in
+   it. The file itself arrives as the multipart field `file`, and multer refuses any other file field
+   by name, so only the text fields are checked here. */
+const ANALYZE_KEYS = ['text', 'sample'];
+
 let indexCache = null;
 
 /** Build the matching index once per dataset and reuse it, so a CV check is fast. */
@@ -75,6 +83,7 @@ function createCvRouter({ mode = 'full' } = {}) {
   }
 
   async function readInput(req) {
+    refuseUnknown('A CV', req.body, ANALYZE_KEYS);
     if (req.file) {
       const out = await extract(req.file.buffer, req.file.originalname, req.file.mimetype);
       return {
@@ -208,6 +217,7 @@ function createCvRouter({ mode = 'full' } = {}) {
   // The onboarding card posts CV text here; in lite mode this used to answer 501.
   router.post('/cv/parse-keywords', async (req, res, next) => {
     try {
+      refuseUnknown('CV text', req.body, ['text']);
       const text = String((req.body || {}).text || '');
       if (!text.trim()) throw httpError(400, 'CV text is required.');
       const catalogue = await loadCatalogue(mode);
@@ -263,4 +273,4 @@ function createCvRouter({ mode = 'full' } = {}) {
   return router;
 }
 
-module.exports = { createCvRouter, TRACK_KEYWORDS };
+module.exports = { createCvRouter, TRACK_KEYWORDS, ANALYZE_KEYS };
