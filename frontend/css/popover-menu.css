@@ -216,7 +216,8 @@
       hytMenuFade 150ms ease-out both;
   }
 
-  .hyt-menu-item {
+  /* Long lists animate once at panel level, not once per offscreen option. */
+  .hyt-menu-panel:not(.hyt-menu-many-rows) .hyt-menu-item {
     animation: hytMenuItemIn 180ms ease-out both;
     animation-delay: calc(var(--hyt-menu-i, 0) * 12ms);
   }
@@ -228,9 +229,9 @@
    user has turned motion off is the newest animation on the site contradicting the oldest switch,
    so the class removes it exactly as the OS preference does. */
 body.hyt-reduced-motion .hyt-menu-panel.is-open,
-body.hyt-reduced-motion .hyt-menu-item,
+body.hyt-reduced-motion .hyt-menu-panel .hyt-menu-item,
 .hyt-menu-panel.is-still,
-.hyt-menu-panel.is-still .hyt-menu-item {
+.hyt-menu-panel.is-still.is-open .hyt-menu-item {
   animation: none;
 }
 
