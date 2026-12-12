@@ -84,7 +84,7 @@ test('Not now leaves the save alone, writes nothing, and does not ask again this
 test('each save is sent as the type of the list it came from, with no second attempt', async ({ page }) => {
   const posts = await armAccount(page);
   await page.addInitScript(() => {
-    localStorage.setItem('hyt_favorites_v1_guest', JSON.stringify({ courses: ['coursera-iGYdtQA7EfGQkhLpkq4N-Q'], opportunities: ['opp-gh-figma-6178851004'] }));
+    localStorage.setItem('hyt_favorites_v1_guest', JSON.stringify({ courses: ['coursera-iGYdtQA7EfGQkhLpkq4N-Q'], opportunities: ['opp-microsoft-2027'] }));
     localStorage.setItem('hyt_job_saved_v1', JSON.stringify(['https://jobs.smartrecruiters.com/leoni1/744000166442379']));
   });
   await page.goto('/pages/courses.html' + API);
@@ -98,7 +98,7 @@ test('each save is sent as the type of the list it came from, with no second att
   const sent = posts.map((p) => p.itemType + ' ' + p.id).sort();
   expect(sent).toEqual([
     'course coursera-iGYdtQA7EfGQkhLpkq4N-Q',
-    'internship opp-gh-figma-6178851004',
+    'internship opp-microsoft-2027',
     'job https://jobs.smartrecruiters.com/leoni1/744000166442379',
   ]);
   // exactly three requests: nothing is retried under another type
