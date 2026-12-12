@@ -17,6 +17,37 @@ import { test, expect } from '@playwright/test';
 
 const CARD_ACTION = '.opp-footer-actions a.btn-primary, .hyt-card-actions a.btn-primary';
 
+/* Application state is per account and it outlives a page: the specs below sign in and apply, and
+ * the lite server keeps those rows for the whole run. So the two tests that open a details page and
+ * expect the in-app apply to still be there start from an account that has applied to nothing.
+ *
+ * The first attempt at this fix failed for that reason, and the failure is worth writing down: the
+ * in-app apply really does disappear once a student has applied to that posting (that is the
+ * product behaving correctly), so a run in which an earlier spec had already applied to
+ * opp-microsoft-2027 left no node for this file to find. Isolation is the fix, not a dead node put
+ * back for the test to click - an instrument that needs the product to lie is measuring the wrong
+ * thing.
+ *
+ * A fresh address per run, because the state file survives between runs on a machine that has one:
+ * a fixed address would collide with itself the second time the suite ran here.
+ */
+function freshStudentEmail(): string {
+  return `apply-label-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
+}
+
+async function signUpFreshStudent(page: import('@playwright/test').Page): Promise<string> {
+  const email = freshStudentEmail();
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('Apply Label Student');
+  await page.locator('#signup-email').fill(email);
+  await page.locator('#signup-password').fill(DEMO_PASSWORD);
+  await page.locator('#signup-role').selectOption('student');
+  await page.locator('#signup-submit-btn').click();
+  await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  return email;
+}
+
 test('the label rule still says where a link goes, in all three directions', async ({ page }) => {
   await page.goto('/pages/internships.html');
   await expect(page.locator('.hyt-unified-card').first()).toBeAttached({ timeout: 20000 });
@@ -132,15 +163,9 @@ test('no control on a details page is a link to nowhere', async ({ page }) => {
 });
 
 test('the in-app apply is a real action, and the off-site link is a real link', async ({ page }) => {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 15000 }
-  );
+  /* An account that has applied to nothing, so this posting still offers the apply it is here to
+     measure. See signUpFreshStudent above for why the demo student cannot be used. */
+  await signUpFreshStudent(page);
 
   await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
   await expect(page.locator('#details-apply-in-app')).toBeAttached({ timeout: 20000 });
@@ -205,15 +230,9 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
 });
 
 test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 15000 }
-  );
+  /* Same isolation as above: this test also needs the in-app apply to be offered, and an account
+     that has already applied to this posting would not be offered it. */
+  await signUpFreshStudent(page);
 
   await page.goto(`${LITE}/pages/details.html?type=internship&id=post-demo-data-analyst&api=${LITE}`);
   await page.waitForTimeout(2000);
