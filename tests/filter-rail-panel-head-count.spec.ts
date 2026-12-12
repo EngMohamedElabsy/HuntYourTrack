@@ -1,140 +1,133 @@
 import { test, expect, Page } from '@playwright/test';
 
-/* An open filter panel on a phone covers the count line, because that line lives below the rail.
-   A filter whose number is out of sight is a control with no feedback: you pick a discipline and
-   the page gives you nothing until you close the panel. The count is mirrored into the head of the
-   open panel, and it must agree with the line it mirrors - two numbers that disagree are worse than
-   one that is hidden. */
+/* An open filter panel on a phone covers the results column, and the count that tells you what a
+   filter did lives in that column. A filter whose number is out of sight is a control with no
+   feedback: you pick a discipline and the page gives you nothing until you close the panel.
 
-const openRail = async (page: Page) => {
-  const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await fold.isVisible().catch(() => false)) {
-    await fold.click({ force: true });
-    await page.waitForTimeout(400);
-  }
-};
+   The count used to be a line above the grid and the head mirrored it. The line is gone (#1930):
+   the catalogue publishes its sentence on the document element (data-catalogue-count) and
+   announces it (hyt:catalogue-count), and the rail's head is now the only place the number is
+   shown while a panel is open. So the head must carry that sentence itself, and it must be the
+   sentence the page published for the list it is looking at - a head showing a stale number is
+   worse than a hidden one. */
 
-const numbers = (page: Page) => page.evaluate(() => {
+const headState = (page: Page) => page.evaluate(() => {
   const head = document.querySelector('.hyt-filter-head');
-  const headCount = document.querySelector('.hyt-filter-head-count');
-  const line = document.getElementById('courses-results-count');
-  const rest = document.getElementById('hyt-filter-rest');
-  const fold = document.querySelector('.hyt-filter-toggle, .hyt-filters-toggle');
-  const r = head ? head.getBoundingClientRect() : null;
-  return {
-    headInPanel: !!head && !!rest && rest.contains(head),
-    headVisible: !!r && r.height > 0,
-    headCountText: headCount ? (headCount.textContent || '').trim() : null,
-    lineText: line ? (line.textContent || '').trim() : null,
-    headIsFirstChild: !!(head && rest && rest.firstElementChild === head),
-  };
-});
-
-test('the open panel head shows the count, and it agrees with the line', async ({ page }) => {
-  await page.goto('/pages/courses.html');
-  await page.waitForTimeout(2500);
-
-  const before = await numbers(page);
-  expect(before.headInPanel, 'the head is built inside the panel it belongs to').toBe(true);
-  expect(before.headIsFirstChild, 'and it sits at the top of the panel').toBe(true);
-
-  await openRail(page);
-  await page.waitForTimeout(300);
-
-  await page.selectOption('#filter-discipline', { index: 1 });
-  await page.waitForTimeout(800);
-
-  const after = await numbers(page);
-  // eslint-disable-next-line no-console
-  console.log('PANEL-HEAD ' + JSON.stringify(after));
-
-  expect(after.headVisible, 'open, the head is on screen').toBe(true);
-  expect(after.headCountText, 'it carries a number').toMatch(/\d/);
-  expect(after.lineText, 'the line below the rail is still there').toMatch(/Showing/);
-
-  // the head mirrors the line: the same "Showing 1-24 of N" sentence
-  const headPart = after.headCountText!.replace(/\s+/g, ' ');
-  const linePart = after.lineText!.replace(/\s+/g, ' ');
-  expect(linePart.startsWith(headPart), `the head mirrors the line: head "${headPart}" / line "${linePart.slice(0, headPart.length + 12)}"`).toBe(true);
-});
-
-/* Where the count belongs depends on the width, and this test pins both sides of that line.
-
-   At 1100px and up the rail is a column beside the list and #courses-results-count already sits
-   beside the view switch, so the head was repeating a sentence the reader had just read - in a
-   239px head inside a 260px rail, which is why that copy wrapped to three lines. At that width the
-   head's job is to label the panel and the count belongs next to the results it counts.
-
-   Below 1100 the rail folds and the real line sits below nine facets, so the head keeps the mirror:
-   an open panel that covers the count line is a control with no feedback.
-
-   Both halves are asserted, so this test fails if either copy disappears at the width where it is
-   supposed to be there - which is stronger than the version it replaces, not a relaxation of it. */
-
-const headShape = (page: Page) => page.evaluate(() => {
   const label = document.querySelector('.hyt-filter-head-label');
   const count = document.querySelector('.hyt-filter-head-count');
-  const line = document.getElementById('courses-results-count');
-  const visible = (el: Element | null) => {
+  const rest = document.getElementById('hyt-filter-rest');
+  const dock = document.getElementById('hyt-dock');
+  const box = (el: Element | null) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) };
+  };
+  const shown = (el: Element | null) => {
     if (!el) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
   };
-  const l = label ? label.getBoundingClientRect() : null;
-  const c = count ? count.getBoundingClientRect() : null;
-  const lh = count ? (parseFloat(getComputedStyle(count).lineHeight) || 16) : 16;
+  const d = dock ? dock.getBoundingClientRect() : null;
   return {
+    published: document.documentElement.getAttribute('data-catalogue-count') || '',
+    headInPanel: !!head && !!rest && rest.contains(head),
+    headIsFirstChild: !!(head && rest && rest.firstElementChild === head),
+    headBox: box(head),
+    headShown: shown(head),
     labelText: label ? (label.textContent || '').trim() : null,
     countText: count ? (count.textContent || '').trim() : null,
-    countVisible: visible(count),
-    lineVisible: visible(line),
-    lineText: line ? (line.textContent || '').trim() : null,
-    labelBottom: l ? l.bottom : 0,
-    labelLeft: l ? l.left : 0,
-    countTop: c ? c.top : 0,
-    countLeft: c ? c.left : 0,
-    countLines: c && c.height ? Math.round(c.height / lh) : 0,
+    countShown: shown(count),
+    dockBox: d && d.height > 0 ? { top: Math.round(d.top), bottom: Math.round(d.bottom) } : null,
+    oldLine: !!document.getElementById('courses-results-count'),
   };
 });
 
-test('the head gives its label a line of its own and the count wraps under it', async ({ page }) => {
-  // below 1100: the rail folds, the mirror is the reader's only count while the panel is open
-  await page.setViewportSize({ width: 900, height: 900 });
+const openCourses = async (page: Page) => {
   await page.goto('/pages/courses.html');
-  await page.waitForTimeout(3000);
+  await page.waitForFunction(() => /Showing\s+\d/.test(document.documentElement.getAttribute('data-catalogue-count') || ''), null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+};
+
+const openRail = async (page: Page) => {
+  const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
+  if (await fold.count() && await fold.isVisible().catch(() => false)) {
+    await fold.click({ force: true });
+    await page.waitForTimeout(400);
+  }
+};
+
+test('on a phone the open panel head carries the published count, and nothing covers it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openCourses(page);
   await openRail(page);
-  await page.waitForTimeout(400);
 
-  const narrow = await headShape(page);
-  // eslint-disable-next-line no-console
-  console.log('HEAD-SHAPE-NARROW ' + JSON.stringify(narrow));
+  const before = await headState(page);
+  expect(before.headInPanel, 'the head is built inside the panel it belongs to').toBe(true);
+  expect(before.headIsFirstChild, 'and it sits at the top of the panel').toBe(true);
+  expect(before.labelText, 'the label is the word Filters').toBe('Filters');
 
-  expect(narrow.labelText, 'the label is the word Filters').toBe('Filters');
-  expect(narrow.countVisible, 'below 1100 the head keeps its mirror').toBe(true);
-  expect(narrow.countText, 'the count carries the results sentence').toMatch(/Showing \d/);
+  await page.selectOption('#filter-discipline', { index: 1 });
+  await page.waitForTimeout(800);
+
+  const after = await headState(page);
+  expect(after.headShown, 'open, the head is on screen').toBe(true);
+  expect(after.countText, 'the head carries the sentence the catalogue published').toBe(after.published);
+  expect(after.countText, 'and that sentence carries a number').toMatch(/Showing\s+\d/);
+  expect(after.countText, 'the filter changed the number the head shows').not.toBe(before.published);
+  expect(after.countText, 'so the head is not repeating the pre-filter count').not.toBe(before.countText);
+  expect(after.headBox!.top, `the head starts on screen: ${JSON.stringify(after.headBox)}`).toBeGreaterThanOrEqual(0);
+  expect(after.dockBox, 'the dock is drawn at phone width').not.toBeNull();
   expect(
-    narrow.countTop,
-    `the count starts on its own line below the label: label ends ${narrow.labelBottom.toFixed(1)}, count starts ${narrow.countTop.toFixed(1)}`,
-  ).toBeGreaterThanOrEqual(narrow.labelBottom);
-  expect(
-    Math.abs(narrow.countLeft - narrow.labelLeft),
-    `and it is aligned with the label, not beside it: label left ${narrow.labelLeft.toFixed(1)}, count left ${narrow.countLeft.toFixed(1)}`,
-  ).toBeLessThan(2);
-  expect(narrow.lineVisible, 'and the line the panel covers is still on the page').toBe(true);
+    after.headBox!.bottom,
+    `and the head ends above the dock's top edge, so no bar covers it: head ${JSON.stringify(after.headBox)} dock ${JSON.stringify(after.dockBox)}`,
+  ).toBeLessThanOrEqual(after.dockBox!.top);
 });
 
-test('at 1100 and up the head labels the panel and the count sits beside the view switch', async ({ page }) => {
+test('the head follows the list it is reporting on, reading after reading', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openCourses(page);
+  await openRail(page);
+
+  const load = await headState(page);
+  expect(load.countText, 'before any filter the head already carries the first paint count').toBe(load.published);
+
+  await page.selectOption('#filter-discipline', { index: 1 });
+  await page.waitForTimeout(800);
+  const one = await headState(page);
+  expect(one.countText, 'the first filter lands in the head').toBe(one.published);
+  expect(one.published, 'and it is a different sentence from the first paint').not.toBe(load.published);
+
+  await page.selectOption('#filter-discipline', { index: 2 });
+  await page.waitForTimeout(800);
+  const two = await headState(page);
+  expect(two.countText, 'the second filter lands in the head too').toBe(two.published);
+  expect(two.published, 'and the list changed again').not.toBe(one.published);
+});
+
+test('at 1440 the head labels the panel and its count agrees with the page, and no dock covers it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/pages/courses.html');
-  await page.waitForTimeout(3000);
+  await openCourses(page);
 
-  const wide = await headShape(page);
-  // eslint-disable-next-line no-console
-  console.log('HEAD-SHAPE-WIDE ' + JSON.stringify(wide));
-
+  const wide = await headState(page);
   expect(wide.labelText, 'the label is still the word Filters').toBe('Filters');
-  expect(wide.countVisible, 'at 1100 and up the head does not repeat the count').toBe(false);
-  expect(wide.lineVisible, 'the count is beside the view switch instead').toBe(true);
-  expect(wide.lineText, 'and it is the results sentence').toMatch(/Showing \d/);
+  expect(wide.headShown, 'the head is on the page at desktop width').toBe(true);
+  /* Above 1100 the rail is a column beside the list, so the head does not repeat the count: the
+     number stays in the head for anything reading the page, and the reader sees it beside the
+     results. The assertion is that the two agree, whichever of them is painted. */
+  expect(wide.countText, 'the head still carries the published sentence').toBe(wide.published);
+  expect(wide.countShown, 'but at 1100 and up it does not paint it').toBe(false);
+  expect(wide.dockBox, 'there is no dock at desktop width to cover it').toBeNull();
+  expect(wide.headBox!.top, 'and the head is on screen').toBeGreaterThanOrEqual(0);
+});
+
+test('the count line above the list is gone at both widths', async ({ page }) => {
+  for (const [w, h] of [[375, 812], [1440, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await openCourses(page);
+    await expect(page.locator('#courses-results-count'), `no #courses-results-count at ${w}`).toHaveCount(0);
+    const state = await headState(page);
+    expect(state.oldLine, `and no element with that id anywhere at ${w}`).toBe(false);
+    expect(state.published, 'while the count itself is still published for the page to read').toMatch(/Showing\s+\d/);
+  }
 });
