@@ -1223,7 +1223,7 @@
 .hyt-cat-tab[aria-selected="true"] {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-background, #0B0F19);
+  color: var(--color-background);
   box-shadow: var(--shadow-xs);
 }
 .hyt-cat-tab:focus-visible {
