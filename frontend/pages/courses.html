@@ -277,7 +277,6 @@
 
         <section aria-live="polite">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading the catalogue...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
                     <button type="button" class="hyt-view-btn sys-press active" data-view="grid" aria-pressed="true" onclick="setCoursesViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
                     <button type="button" class="hyt-view-btn sys-press" data-view="list" aria-pressed="false" onclick="setCoursesViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
@@ -605,14 +604,22 @@
             `).join('');
         }
 
+        /* The catalogue's sentence is a fact the page owns, not a line a reader sees: the rail's
+           head shows it, and it is announced here so the rail never has to scrape the screen for
+           it. Written to the document element so it survives a re-render of the list. */
+        function publishCatalogueCount(sentence) {
+            const text = sentence ? String(sentence) : '';
+            document.documentElement.setAttribute('data-catalogue-count', text);
+            window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: text } }));
+        }
+
         // The store keeps VERIFIED_CORE_SEED when it cannot read the catalog. Five rows that are
         // not the catalog must never be drawn as one, so the page says so and offers the only
         // thing that can help: another load.
         function showCatalogueUnavailable() {
             const grid = document.getElementById('courses-results-grid');
-            const countEl = document.getElementById('courses-results-count');
             const noteEl = document.getElementById('courses-count-note');
-            if (countEl) countEl.textContent = 'The catalogue did not load';
+            publishCatalogueCount('The catalogue did not load');
             if (noteEl) noteEl.textContent = 'The course file did not arrive, so there is nothing honest to list here yet.';
             if (!grid) return;
             grid.removeAttribute('aria-busy');
@@ -621,7 +628,6 @@
 
         function renderCoursesPage() {
             const grid = document.getElementById('courses-results-grid');
-            const countEl = document.getElementById('courses-results-count');
             const pagEl = document.getElementById('courses-pagination');
             if (!grid || !window.HYT_CARDS) return;
             grid.removeAttribute('aria-busy');
@@ -647,7 +653,7 @@
             const start = (currentCoursesPage - 1) * COURSES_PAGE_SIZE;
             const slice = filteredCourses.slice(start, start + COURSES_PAGE_SIZE);
 
-            if (countEl) {
+            {
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
                 // the same pool the filters read: the catalogue plus the rows an administrator added
                 const nLocal = pool.filter(c => c && c.compact === true).length;
@@ -681,11 +687,11 @@
                     const providerPart = `${fmtN(listProviders)} provider${listProviders === 1 ? '' : 's'}`;
                     const cataloguePart = catTotal ? ` the ${countOf(catTotal, 'catalogue course', 'catalogue courses')}` : ' the catalogue';
                     if (total === listTotal) {
-                        countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
-                            + ` \u00b7 the whole list: ${countOf(listTotal, 'course', 'courses')} from ${providerPart}, its own catalogue and not counted in` + cataloguePart;
+                        publishCatalogueCount( `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
+                            + ` \u00b7 the whole list: ${countOf(listTotal, 'course', 'courses')} from ${providerPart}, its own catalogue and not counted in` + cataloguePart);
                     } else {
-                        countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'matching Arabic-language course', 'matching Arabic-language courses')}`
-                            + ` \u00b7 out of ${countOf(listTotal, 'course', 'courses')} in this catalogue, which comes from ${providerPart} and is not counted in` + cataloguePart;
+                        publishCatalogueCount( `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'matching Arabic-language course', 'matching Arabic-language courses')}`
+                            + ` \u00b7 out of ${countOf(listTotal, 'course', 'courses')} in this catalogue, which comes from ${providerPart} and is not counted in` + cataloguePart);
                     }
                 } else {
                     // The parts describe the rows the total counts. They used to be counted over the
@@ -701,15 +707,7 @@
                     if (shownLocal) recordParts.push(countOf(shownLocal, 'Arabic-language course', 'Arabic-language courses'));
                     if (shownHand) recordParts.push(countOf(shownHand, 'added by admin', 'added by admin'));
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
-                    countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`;
-                }
-                /* Every path that changes the list ends here - the first paint, a filter, a query,
-                   the reset - so the answer is brought clear of the phone dock at this one place
-                   instead of at each input, where a path added later would silently miss it. The
-                   callback is a frame because the line has just been given its text, and its height
-                   is what decides whether the dock covers it. */
-                if (window.HYT_DOCK && typeof window.HYT_DOCK.keepClear === 'function') {
-                    requestAnimationFrame(function () { window.HYT_DOCK.keepClear(countEl); });
+                    publishCatalogueCount(`Showing ${rangeText(total, start, slice.length)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`);
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && arabicCatalogue) {
