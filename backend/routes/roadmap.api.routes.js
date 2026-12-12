@@ -16,6 +16,7 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
+const { refuseUnknown } = require('../lib/body-keys');
 
 const router = express.Router();
 
@@ -82,9 +83,19 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
+/* The keys this route reads. Everything else used to be dropped in silence: a caller that posted
+   { track, plan } got "roadmap must be a JSON object" and no hint that `plan` was the problem, and a
+   caller that posted { track, roadmap, steps } had `steps` thrown away without a word. */
+const ROADMAP_KEYS = ['track', 'roadmap'];
+
 router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the roadmap as application/json.');
-  const body = req.body || {};
+  let body;
+  try {
+    body = refuseUnknown('A roadmap', req.body, ROADMAP_KEYS);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
   const track = trackOf(body.track);
   const roadmap = body.roadmap;
   if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
@@ -106,3 +117,4 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
 }));
 
 module.exports = router;
+module.exports.ROADMAP_KEYS = ROADMAP_KEYS;

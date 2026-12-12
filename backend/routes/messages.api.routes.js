@@ -11,6 +11,7 @@ const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const mongo = require('../db/mongo');
+const { threadBody, replyBody, reactionBody } = require('../lib/message-body');
 
 const router = express.Router();
 
@@ -144,10 +145,17 @@ const pairKeyOf = (a, b) => (a && b ? [Math.min(Number(a), Number(b)), Math.max(
  * carries a unique index (033_thread_pair.sql) and the loser's duplicate-key error is caught here
  * and turned into the same append. Both halves are needed and both are here. */
 router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
-  const body = req.body || {};
+  /* The keys this route reads, and a 400 naming any other one: a dropped key here changed where a
+     message was filed, not just what it said. See backend/lib/message-body.js. */
+  let body;
+  try {
+    body = threadBody(req.body);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
   const category = CATEGORIES.has(body.category) ? body.category : 'support';
-  const subject = String(body.subject || 'New conversation').slice(0, 255);
-  const text = body.message || body.text ? String(body.message || body.text) : '';
+  const subject = body.subject;
+  const text = body.text;
   let otherId = null;
   if (body.participantEmail) {
     const other = await one('SELECT id FROM app_users WHERE email = ?', [String(body.participantEmail).toLowerCase()]);
@@ -255,9 +263,14 @@ router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
 
 // POST /messages accepts the shape the existing admin page sends: { threadId, sender, senderName, text }
 router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
-  const body = req.body || {};
-  const threadId = String(body.threadId || body.thread_id || '');
-  const text = String(body.text || body.body || body.message || '').trim();
+  let body;
+  try {
+    body = replyBody(req.body);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
+  const threadId = body.threadId;
+  const text = body.text;
   if (!threadId) throw new ApiError(400, 'threadId is required.');
   if (!text) throw new ApiError(400, 'Message text is required.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
@@ -297,7 +310,12 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
  * stacking, and an empty emoji removes it. Two people reacting at the same instant cannot
  * collide, because the key is on the pair and not on the emoji. */
 router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res) => {
-  const body = req.body || {};
+  let body;
+  try {
+    body = reactionBody(req.body);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
   const message = await one('SELECT * FROM messages WHERE id = ?', [String(req.params.id)]);
   if (!message) throw new ApiError(404, 'Message not found.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [message.thread_id]);
@@ -305,7 +323,7 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
   if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
 
-  const emoji = body.emoji === undefined || body.emoji === null ? '' : String(body.emoji).trim().slice(0, 24);
+  const emoji = String(body.emoji || '').trim().slice(0, 24);
   if (!emoji) {
     await queryAll('DELETE FROM message_reactions WHERE message_id = ? AND reactor_id = ?', [message.id, req.user.id]);
   } else {
