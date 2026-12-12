@@ -66,11 +66,20 @@ cleared site-data folder starts with none of it, so run this on the machine you 
 
 4. Sign out and leave the browser on the home page, signed out, at 1280x720.
 
-If he presents from the local stack instead, the pre-flight is the same three steps against
-`npm start` (`DATABASE_MODE=lite SEED_DEMO_ADMIN=true LITE_ADMIN_PASSWORD='DemoAdmin2026!' npm start`,
-<http://127.0.0.1:3000/>), with one difference: the admin seat there is
-`admin@huntyourtrack.local`, and in lite mode the admin password is fixed by the **first** seed of
-the database volume, not by the current `.env`.
+If he presents from the local stack instead, the pre-flight is the same three steps against a plain
+`npm start` (<http://127.0.0.1:3000/>): no environment variable, no generated password. A lite boot
+creates four seats and prints them with what each one can do:
+
+| Seat | Password | What it does in the demo |
+| --- | --- | --- |
+| `student@huntyourtrack.local` | `HuntYourTrack2026!` | browse, save a track, apply to a posting |
+| `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publish a posting, which then waits for approval |
+| `provider@huntyourtrack.local` | `HuntYourTrack2026!` | read one provider page and its courses |
+| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | approve, revoke and take down postings |
+
+The admin password is fixed by the **first** boot that creates the seats: if `.data/lite-state.json`
+already carries an administrator seeded under an older command, it keeps that password. Delete
+`.data/lite-state.json` for the state described here.
 
 ## 1. Home - the claim, then the numbers (0:00) [both]
 
