@@ -285,11 +285,24 @@ html.hyt-theme-anim body * {
 }
 
 @media (max-width: 768px) {
+  /* The reveal opens over the bar, not into it: the public header's own rule (screens.css) takes
+     the wordmark out of the flow below 768 so a tap on the mark cannot move the search field or
+     the account chip sideways. This bar left it in the flow, so at 375 the name was 134px of
+     layout between the mark and the chip and at 700 it pushed the search field along. Same
+     geometry as the public bar: absolutely placed, opening into the gap to the right of the mark. */
+  .hyt-ws-topbar .brand-wrapper { position: relative; }
   .hyt-ws-topbar .brand-title {
+    position: absolute;
+    left: calc(100% + 0.5rem);
+    top: 50%;
+    transform: translateY(-50%);
     max-width: 0;
     opacity: 0;
     margin-inline-start: 0;
-    transform: translateX(-8px);
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
   }
   .hyt-ws-topbar .brand-wrapper:hover .brand-title,
   .hyt-ws-topbar .brand-wrapper:focus .brand-title,
@@ -297,10 +310,17 @@ html.hyt-theme-anim body * {
   .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title {
     max-width: 195px;
     opacity: 1;
-    margin-inline-start: 0.6rem;
-    transform: translateX(0);
   }
+  /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
+     reaching whatever control the overlay happens to be covering */
   .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
+}
+
+/* One size for the name at phone width, the public header's: 11px, which is what clears the
+   controls beside it at 360, 375 and 390 (screens.css). This bar was 1.15rem here, so the same
+   element was 18.4px on the dashboards and 11px on every other page at the same width. */
+@media (max-width: 430px) {
+  .hyt-ws-topbar .brand-title { font-size: 11px; }
 }
 
 .hyt-ws-topbar .brand-word-hunt,
