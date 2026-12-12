@@ -1599,6 +1599,16 @@
         const button = document.getElementById('submit-verify-btn');
         if (evidence) evidence.style.display = isQuiz ? 'none' : '';
         if (course) course.style.display = isQuiz ? '' : 'none';
+        /* The example in the field follows the evidence the student picked: a Coursera verify URL
+           sitting in the box under "GitHub capstone repository" was the page telling them one thing
+           while the dropdown said another. Both examples are obviously placeholders, not a real
+           issuer's page. */
+        const input = document.getElementById('verify-evidence-input');
+        if (input) {
+          input.placeholder = method === 'github_project'
+            ? 'https://github.com/your-username/your-capstone'
+            : 'https://coursera.org/verify/...';
+        }
         if (button) button.textContent = isQuiz ? 'Load assessment' : 'Check and save';
         verifyState.quizId = null;
         verifyState.questions = [];
