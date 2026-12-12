@@ -482,7 +482,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (oppsCount) oppsCount.textContent = '';
       // the section is emptied, so the sentence that dates its count goes with it: a snapshot line
       // under no heading dates nothing
-      var oppsNote = document.getElementById('hyt-provider-opps-note');
       if (oppsNote) oppsNote.hidden = true;
       if (oppsRoot) oppsRoot.innerHTML = '';
       grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Asking the server for that page...</p>';
@@ -589,16 +588,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var title = document.getElementById('hyt-provider-opps-title');
     var count = document.getElementById('hyt-provider-opps-count');
     if (!root) return;
-    fetch(HYT_DATA_BASE + 'opportunities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (opps) {
+    fetch(HYT_DATA_BASE + 'opportunities.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (opps) {
+      title.textContent = 'Internships & opportunities from ' + provider.name;
+      var oppsNote = document.getElementById('hyt-provider-opps-note');
+      if (!Array.isArray(opps)) {
+        count.textContent = '';
+        if (oppsNote) oppsNote.hidden = true;
+        root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Could not load internships and opportunities. Try again.</p>';
+        return;
+      }
       var key = normName(provider.name);
-      var mine = (opps || []).filter(function (o) {
+      var mine = opps.filter(function (o) {
         var org = normName(o.orgName || o.orgNameEn || o.org || o.company);
         return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
       });
-      title.textContent = 'Internships & opportunities from ' + provider.name;
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
       // no rows, no count: the sentence that dates the count would be dating an empty section
-      var oppsNote = document.getElementById('hyt-provider-opps-note');
       if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
         root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
