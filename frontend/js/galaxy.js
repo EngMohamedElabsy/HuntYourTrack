@@ -16,7 +16,62 @@
 (function (window, document) {
   'use strict';
 
+  /* The five levels used to be five hardcoded hexes copied from the reference component: two
+     blues, a green (#12B981) and an orange (#F0A020) that belonged to no palette we ship. The
+     legend beside the map read CSS tokens and the canvas read these literals, so the two only
+     agreed by coincidence - change the palette and the legend moved while the map stayed put.
+     That is why orange dots were visible on a blue product.
+     All five come off the theme's accent ramp now, one step per level, re-read whenever
+     data-theme or data-palette changes. The levels are separated by LIGHTNESS rather than by hue:
+     one accent cannot give five tellable-apart hues, and inventing four more is how the green and
+     the orange got here. Field is deepest, internship lightest, and the node radius the map
+     already has does the rest of the separating.
+     This deliberately reverses the decision recorded in open PR #1581 ("the globe is neutral with
+     orange pins"), at the user's request on 12 Dec (telegram 101937988). It is not a regression
+     against that branch; that branch was never merged and stays open. */
+  /* The five levels used to be five hardcoded hexes copied from the reference component: two
+     blues, a green (#12B981) and an orange (#F0A020) that belonged to no palette we ship. The
+     legend beside the map read CSS tokens and the canvas read these literals, so the two agreed
+     only by coincidence - change the accent and the legend moved while the map stayed put. That is
+     why orange dots were visible on a blue product.
+
+     The colours now live in CSS on .hyt-gx-stage as --gx-l1..--gx-l5, a lightness ladder off
+     --brand, and BOTH the legend swatches and this canvas read them from the same place. The
+     canvas reads the RESOLVED background of the five legend swatches rather than
+     getPropertyValue on a custom property, because an unregistered custom property returns its
+     token stream ("color-mix(...)") and not a colour. It re-reads at the top of every draw, so
+     there is no observer, no repaint hook and no ordering to get wrong.
+
+     The map is its own dark navy card in every theme, so the ladder is built for a dark ground and
+     deliberately does not follow light/dark: a ramp that followed the theme would stop matching
+     the ground it is drawn on.
+
+     This reverses the decision recorded in open PR #1581 ("the globe is neutral with orange pins")
+     at the user's request on 12 Dec (telegram 101937988). That branch was never merged and stays
+     open; this is not a regression against it. */
   var COLORS = { field: '#2F76F0', subtrack: '#4A87F5', track: '#8FB0F4', course: '#12B981', opp: '#F0A020' };
+  var LEGEND_ORDER = ['field', 'subtrack', 'track', 'course', 'opp'];
+
+  // a color-mix resolves to the modern `color(srgb r g b / a)` form, and the 2D context does not
+  // take that string, so it is normalised to rgb() before it is handed to fillStyle
+  function toRgb(c) {
+    var m = String(c).match(/^color\(srgb\s+([^)]+)\)$/);
+    if (!m) return c;
+    var a = m[1].split(/[\s\/]+/).filter(Boolean).map(Number);
+    if (a.length < 3) return c;
+    return 'rgb(' + Math.round(a[0] * 255) + ',' + Math.round(a[1] * 255) + ',' + Math.round(a[2] * 255) + ')';
+  }
+  function readColors() {
+    var dots = document.querySelectorAll('.hyt-gx-legend i');
+    if (!dots.length) return false;
+    for (var i = 0; i < LEGEND_ORDER.length && i < dots.length; i++) {
+      var c = window.getComputedStyle(dots[i]).backgroundColor;
+      if (c) COLORS[LEGEND_ORDER[i]] = toRgb(c);
+    }
+    return true;
+  }
+  readColors();
+
   var CX = 520, CY = 330, RX = 336, RY = 250;
 
   // eight seats per hemisphere, as in the reference
@@ -360,6 +415,8 @@
         });
       });
     }
+    // test hook: the drawn node count, so geometry can be proven rather than asserted
+    window.hytGalaxyNodeCount = nodes.length;
 
     var courseRows = [];
     model.fields.forEach(function (f) {
@@ -519,6 +576,7 @@
     /* ---------- drawing ---------- */
 
     function draw(force) {
+      readColors();
       if (!graph) return;
       var ease = calm ? 1 : 0.16;
       var moving = false;
@@ -782,6 +840,8 @@
 
     /* ---------- hit test ---------- */
 
+    // exposed so the palette observer can repaint the map after a theme or palette switch
+    window.hytGalaxyRepaint = function () { try { draw(true); } catch (e) {} };
     function hit(mx, my) {
       var nodes = graph.nodes, best = -1, bd = touchMode ? 32 : 24;
       var cached = sxArr && sxArr.length === nodes.length;
