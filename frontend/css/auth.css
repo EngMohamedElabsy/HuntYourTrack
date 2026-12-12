@@ -38,7 +38,11 @@ body.auth-page {
     font-family: var(--font-heading);
     font-weight: 700;
     font-size: 1.25rem;
-    color: var(--color-primary-dark);
+    /* The theme's own ink, not the accent: this anchor is the lockup, and every other page reads
+       --color-foreground here. It said var(--color-primary-dark), which resolved to #0369a1, so
+       the product's name on the auth page was the one page of eighteen painted in the brand
+       colour - measured at 1440, rgb(3,105,161), against rgb(15,23,42) on the other twelve. */
+    color: var(--color-foreground);
     text-decoration: none;
 }
 
