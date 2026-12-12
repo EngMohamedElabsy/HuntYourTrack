@@ -231,6 +231,16 @@
                             </div>
                         </div>
                     </div>
+                    <!-- What the Egyptian numbers are, under the globe that prints them, and only while
+                         the globe is naming Egypt: hero-galaxy.js unhides this when the country under
+                         the pointer or at the centre of the disc is Egypt, and hides it otherwise, so
+                         a globe pointed at Sudan never carries a paragraph about Egypt. The rail prints
+                         the total and marks the typed part, and the chip prints the split, but neither
+                         says why the providers based there add nothing - and that is the question this
+                         answers. The words are not here: js/egypt-note.js builds them from the counts
+                         it reads, and hero-galaxy.js fills this paragraph once they are in, so no
+                         number can be typed into the sentence and drift from the data. -->
+                    <p class="hyt-egypt-note" id="hyt-egypt-note" hidden></p>
                 </div>
             </div>
 
@@ -926,6 +936,7 @@
     <script src="js/server-mode.js"></script>
     <script src="js/ocean-background.js"></script>
     <script src="js/galaxy.js"></script>
+    <script src="js/egypt-note.js"></script>
     <script src="js/hero-galaxy.js"></script>
     <script src="js/hero-card-drag.js"></script>
     <script src="js/opportunity-label.js"></script>
