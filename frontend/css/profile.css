@@ -236,7 +236,46 @@ body:not([data-pf-mode="owner"]) .pf-head { max-width: 820px; margin-inline: aut
 /* What a shared link carries, said once on the page that explains it. */
 .pf-carries { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--text-muted); }
 
+/* The short link itself: a URL in a box a student can select and copy by hand if their browser
+   will not copy for them. Monospace because a URL is read character by character, and it wraps
+   rather than running off the card. */
+.pf-short-link {
+  width: 100%;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: var(--text);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.pf-short-link[hidden] { display: none; }
+/* A button the page hides is hidden. `.sys-btn` sets its own display, which beats the default
+   `[hidden]` rule, so "Switch it off" stayed on the card before a link existed. */
+.pf-side-actions .sys-btn[hidden] { display: none; }
+
 /* ── a phone ────────────────────────────────────────────────────────────── */
+
+/* One column, in the order a student needs it: their profile, then the things they can do to it,
+   then the sections. On a phone the side column came last, which put "Copy link" below three
+   sections - findable only by someone who already knew it was there. display: contents lets the
+   two containers' children take part in one order without moving a single element in the markup. */
+@media (max-width: 999px) {
+  .pf-col-main, .pf-col-side { display: contents; }
+  /* align-items: stretch, because the desktop rule sets `start` for a grid, where it means the
+     block axis. In a column flex container the same value sizes every item to its content, so an
+     empty section - "Nothing listed here." - drew 226px wide under a 335px profile card. */
+  .pf-layout { display: flex; flex-direction: column; gap: var(--space-4); align-items: stretch; }
+  /* Plain descendants, not children: `>` matches the DOM tree, and the cards' DOM parent is still
+     the column div, which display: contents has only taken out of the layout. */
+  .pf-layout .sys-stamp, .pf-layout .pf-self-bar, .pf-layout .pf-empty-page { order: 0; }
+  .pf-layout .pf-card { order: 1; }
+  .pf-layout .pf-side-card { order: 2; }
+  .pf-layout .pf-section { order: 3; }
+  .pf-layout .pf-foot-note { order: 4; }
+}
 
 @media (max-width: 700px) {
   .pf-title { font-size: var(--text-2xl); }
