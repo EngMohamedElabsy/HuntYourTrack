@@ -27,9 +27,14 @@ async function dropdownCourseCount(page) {
   return num(match ? match[1] : '0');
 }
 
+/* The cell exists from the first frame and holds an ellipsis until the query has run, so being
+   attached proves nothing and num() reads that ellipsis as zero. This used to be the whole wait,
+   which made the assertion measure how fast the counts filled rather than whether the two surfaces
+   agree: one run in eighteen read "0" against a dropdown that had counted 934. Wait for the cell to
+   hold digits instead - the placeholder never does, and a genuine zero does. */
 async function tabCount(page, tab: string) {
   const cell = page.locator(`#tab-count-${tab}`);
-  await expect(cell).toBeAttached({ timeout: 30000 });
+  await expect(cell).toHaveText(/^[\d,]+$/, { timeout: 60000 });
   return num(await cell.textContent());
 }
 
@@ -48,17 +53,9 @@ for (const query of QUERIES) {
 
     await input.press('Enter');
     await expect(page).toHaveURL(/q=/, { timeout: 15000 });
-    // the tabs start at 0 and are filled once the catalogue has loaded and the query has run; the
-    // results root is the thing that appears when that has happened, empty state included
-    await page.waitForFunction(
-      () => {
-        const root = document.getElementById('search-results-root');
-        return !!root && root.innerHTML.trim().length > 0;
-      },
-      undefined,
-      { timeout: 60000 }
-    );
-
+    /* The results root is not a readiness signal: it ships with a "Searching..." paragraph inside
+       it, so "the root has content" is true before the query has run. tabCount() is what waits for
+       the counts, by requiring the cell to hold digits rather than its placeholder. */
     const courses = await tabCount(page, 'courses');
 
     expect(courses, `the results page counts ${courses} courses for "${query}", the dropdown counted ${dropdownCount}`).toBe(dropdownCount);
