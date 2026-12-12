@@ -7,9 +7,9 @@
   "rows_covered_by_a_flag": 6527,
   "rows_naming_a_country": 7348,
   "source": "lipis/flag-icons (MIT), 4x3, minified; sprite at frontend/assets/flags/flags.svg",
-  "values": 206,
+  "values": 209,
   "with_flag": 196,
-  "without_flag": 116,
+  "without_flag": 13,
   "with_emoji_code": 206,
   "with_sprite_flag": 196,
   "country_values_in_providers": 200,
@@ -1728,5 +1728,23 @@
   "kind": "country",
   "x": 13,
   "y": 13
+ },
+ "Global": {
+  "code": "global",
+  "count": 1085,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Remote / global": {
+  "code": "remote-global",
+  "count": null,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Central Asia": {
+  "code": "central-asia",
+  "count": 103,
+  "flag": false,
+  "kind": "bucket"
  }
 }
