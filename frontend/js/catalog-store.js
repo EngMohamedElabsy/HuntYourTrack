@@ -1837,6 +1837,13 @@
         // the pointer-follow tilt writes an inline transform on the card, and a click puts the
         // pointer on the card, so a tilted card turned over 4.1x2.5px larger than its front at 390.
         // The tilt's transform is cleared here and the tilt itself stands down while flipped.
+        // Clearing is not enough on its own: the tilt schedules its write one frame ahead, so a
+        // frame already in flight lands after this and leaves the card tilted while flipped.
+        // Cancel it here as well.
+        if (card.__tiltRaf) {
+            cancelAnimationFrame(card.__tiltRaf);
+            card.__tiltRaf = null;
+        }
         card.style.transform = '';
         card.dataset.flipAngle = String(angle);
         const inner = card.querySelector('.hyt-3d-inner');
