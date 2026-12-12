@@ -1058,11 +1058,18 @@
                sentence, and the sentence is the action.
                'system' is resolved here rather than named, because a press from System goes to the
                mode that is not currently on screen. */
-            var dark = resolvedTheme(prefs.theme) === 'dark';
+            /* The mode ON SCREEN, not the stored one. With a palette applied the page paints the
+               palette's own mode while the stored preference can say the other one, so a label read
+               from prefs announced the theme the reader was already looking at: measured on the
+               deployed build at 15:47, dark on screen and the button said "Switch to dark theme".
+               The attribute is what is painted; the preference is the fallback for a page that has
+               not painted yet. */
+            var shown = document.documentElement.getAttribute('data-theme') || resolvedTheme(prefs.theme);
+            var dark = shown === 'dark';
             var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
             themeBtn.setAttribute('aria-label', label);
             themeBtn.title = label;
-            themeBtn.setAttribute('data-theme-state', resolvedTheme(prefs.theme));
+            themeBtn.setAttribute('data-theme-state', shown);
         }
     }
 
