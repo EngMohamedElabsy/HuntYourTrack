@@ -1611,7 +1611,12 @@
         }
     }
 
-    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
+    /* palettes is the list of names this build actually ships. The theme switch asks it before it
+       restores a remembered palette: a name that no longer exists - EMBER was removed for being
+       DRIFT's twin - would otherwise be written to the root, answer no stylesheet, and drop the
+       page to the light base instead of northwave. One list, read from the same object the panel
+       draws its cards from. */
+    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs, palettes: Object.keys(PALETTES) };
 
     function initBarPins() {
         var menu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
