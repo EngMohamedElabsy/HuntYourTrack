@@ -210,6 +210,30 @@ function loadJSON(url) {
       country: document.getElementById('hyt-prov-country'), has: document.getElementById('hyt-prov-has'), list: document.getElementById('hyt-prov-list'),
       count: document.getElementById('hyt-prov-count'), more: document.getElementById('hyt-prov-more'), lead: document.getElementById('hyt-prov-lead') };
     if (!els.list) return;
+    /* The row reads as one target, so it behaves as one: a click anywhere on it opens the
+       provider. The name stays the real link, so the keyboard, a middle-click and a copy of the
+       address all still work, and anything inside the row that has its own job (a link, a
+       button, a field) keeps it. A hand-added provider has no page, and its row does nothing.
+
+       Attached here rather than after the full registry lands, because this page paints twelve
+       rows from providers-first.json first: those rows were on screen and inert until the
+       5,300-row file arrived, and a click on one of them left the reader on the directory
+       (tests/card-surface.spec.ts: "a provider row opens its provider from a click on the row
+       body"). Nothing in this handler reads ALL, so there is nothing to wait for. */
+    els.list.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest('a, button, input, select, textarea, label, summary')) return;
+      var row = target.closest('.hyt-prov-row');
+      var link = row && row.querySelector('.hyt-prov-name a');
+      if (!link) return;
+      var href = link.getAttribute('href');
+      /* The site is served under a subpath on the live host, and a bare assignment to location
+         drops it, so the row navigates through the one helper that keeps the API base - the same
+         rule tests/navigation-api-base.test.js enforces on every page. */
+      if (href && window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
+    });
     /* The slice and the registry are two requests that finish in either order, and the slice used to
        land after a failed registry: twelve cards under "First 12 providers while the full registry
        loads..." painted over the sentence saying the load had failed. A claim that something is
@@ -287,24 +311,9 @@ function loadJSON(url) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
       });
       els.more.addEventListener('click', function () { paint(false); });
-      /* The row reads as one target, so it behaves as one: a click anywhere on it opens the
-         provider. The name stays the real link, so the keyboard, a middle-click and a copy of the
-         address all still work, and anything inside the row that has its own job (a link, a
-         button, a field) keeps it. A hand-added provider has no page, and its row does nothing. */
-      els.list.addEventListener('click', function (e) {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var target = e.target;
-        if (!target || !target.closest) return;
-        if (target.closest('a, button, input, select, textarea, label, summary')) return;
-        var row = target.closest('.hyt-prov-row');
-        var link = row && row.querySelector('.hyt-prov-name a');
-        if (!link) return;
-        var href = link.getAttribute('href');
-        /* The site is served under a subpath on the live host, and a bare assignment to location
-           drops it, so the row navigates through the one helper that keeps the API base - the same
-           rule tests/navigation-api-base.test.js enforces on every page. */
-        if (href && window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
-      });
+      /* the row's click handler is attached once, above, before anything is painted: it used to
+         be attached here, so the twelve rows the first paint draws did nothing when they were
+         clicked until the full registry landed */
       filtered = ALL.slice();
       paint(true);
     }).catch(function () {
