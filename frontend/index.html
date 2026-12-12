@@ -1957,11 +1957,15 @@
         // The rows an administrator added by hand ship in their own file, and the courses page pages
         // over them beside the catalogue. The front door counts the same list, and names the two
         // parts in the sentence, so the two pages cannot print one word with two totals.
+        /* The sources line dates the hand-added part of the course figure from that file, so the
+           line is repainted once the file has answered - the heavy pass may already have run. */
+        var paintSourceDates = null;
         if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
             window.HYT_MANUAL.forKind('course').then(function (rows) {
                 HAND_ADDED_COURSES = Array.isArray(rows) ? rows.length : 0;
                 setCount('handadded', HAND_ADDED_COURSES);
                 paintBrowsableCourses();
+                if (typeof paintSourceDates === 'function') paintSourceDates();
             }).catch(function () {});
         }
         // The big files are for the sections below the fold: they start after first paint so
@@ -2094,15 +2098,27 @@
             var arabicTxt = fmtDate(arabicChecked);
             var gen = res[7] && res[7].generated ? res[7].generated : '';
             var genTxt = fmtDate(gen);
+            /* the browsable list is the catalogue plus the hand-added rows, and those rows carry
+               their own, older date: name that part with the date its file records */
+            var handTxt = '';
+            if (HAND_ADDED_COURSES) {
+                var handDay = (window.HYT_MANUAL && typeof window.HYT_MANUAL.generated === 'function') ? window.HYT_MANUAL.generated() : '';
+                handTxt = ' \u00b7 ' + HAND_ADDED_COURSES.toLocaleString('en-US') + ' hand-added rows'
+                    + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded');
+            }
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
+            paintSourceDates = function () {
             document.querySelectorAll('[data-generated-date]').forEach(function (el) {
                 if (!gen) { el.style.display = 'none'; return; }
                 if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalog, providers and internships dated ' + genTxt; return; }
                 el.textContent = 'Catalog, providers and internships dated ' + genTxt
+                    + handTxt
                     + (arabicTxt ? ' · Arabic list last checked ' + arabicTxt : '')
                     + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
                     + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
             });
+            };
+            paintSourceDates();
             /* The snapshot note under the courses heading is the courses page's sentence, and that
                page dates it; this one said "a snapshot" and left the day out, so the figure over it
                could not say when it was counted. The same field, read at render time: a date typed
