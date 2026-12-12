@@ -310,7 +310,10 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
     border: var(--border-w) solid color-mix(in srgb, var(--brand-500) 26%, var(--color-border));
     border-left: var(--border-w-accent) solid var(--brand-600);
     border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+    /* The base is the page colour, not transparent: at 8-12% over a transparent base the
+       workspace's star field painted straight through this note and put particles on the
+       sentence (seen at 375 and 1440 in dark). Same hue and weight, opaque. */
+    background: color-mix(in srgb, var(--brand-500) 8%, var(--color-background));
     font-size: 0.92rem;
     line-height: 1.55;
     color: var(--color-foreground);
@@ -377,7 +380,7 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
 }
 [data-theme="dark"] .hyt-ws-body .hyt-student-empty,
 [data-theme="dark"] .hyt-ws-body .hyt-empty-note {
-    background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+    background: color-mix(in srgb, var(--brand-500) 12%, var(--color-background));
 }
 
 /* -- The accent carries a real share of the workspace ------------------------
