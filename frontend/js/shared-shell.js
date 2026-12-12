@@ -896,6 +896,14 @@
         var write = function () {
             try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
             applyAppearance();
+            /* The row's ring is set on the live cards (aria-checked and is-on), but the tick is
+               markup and exists only once a card is built: for the moment after a pick the ring said
+               PEARL while the tick still said NORTHWAVE, on the one screen a reader is looking at.
+               The theme switch's restore path already rebuilds the row; the pick path rebuilds it
+               here, the same way writeCustomColor does, so both paths land the same state. Measured
+               before this on the local build at 1440 and 375: after pressing the PEARL card, pearl
+               had aria-checked=true and no tick while northwave had aria-checked=false and a tick. */
+            if (key === 'palette') renderAppearance();
             // The dock paints its own body classes from the same store, including the two booleans
             // the panel's Motion and Density rows project onto. Re-applying here is what makes a
             // choice made in the panel reach the rail on the same click.
@@ -1611,7 +1619,12 @@
         }
     }
 
-    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
+    /* palettes is the list of names this build actually ships. The theme switch asks it before it
+       restores a remembered palette: a name that no longer exists - EMBER was removed for being
+       DRIFT's twin - would otherwise be written to the root, answer no stylesheet, and drop the
+       page to the light base instead of northwave. One list, read from the same object the panel
+       draws its cards from. */
+    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs, palettes: Object.keys(PALETTES) };
 
     function initBarPins() {
         var menu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
