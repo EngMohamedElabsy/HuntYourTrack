@@ -271,6 +271,7 @@ const PUBLIC_PAGES = {
   'roadmap.html': 'draws this browser\'s plan, calls no account endpoint',
   'onboarding.html': 'draws this browser\'s choices and calls the public keyword parser',
   'cv-match.html': 'the CV check: reads a CV and ranks it against the published catalogue, no account endpoint',
+  'profile.html': 'a student\'s shared profile: the link carries the profile in its fragment, so a reader with no account and no server reads exactly what they were sent',
 };
 
 /* The two maps above say what each page is for. The directory says which pages exist, and until
