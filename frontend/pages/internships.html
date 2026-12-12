@@ -416,9 +416,18 @@
             const slice = filteredOpps.slice(start, start + OPP_PAGE_SIZE);
 
             if (countEl) {
+                /* The list is the catalogue plus the postings an employer submitted, and the two are
+                   not the same figure: a page that prints one total without its parts showed 310 in
+                   the banner and 311 here on the same boot. Name the parts, the way the courses page
+                   names the catalogue and the hand-added rows. */
+                const posted = filteredOpps.filter((o) => o && o.source === 'employer').length;
+                const fromCatalogue = total - posted;
+                const parts = posted
+                    ? ` · ${fromCatalogue.toLocaleString()} from the catalogue + ${posted.toLocaleString()} posted by ${posted === 1 ? 'an employer' : 'employers'}`
+                    : '';
                 countEl.textContent = total === 0
                     ? 'No internships or programs match these filters'
-                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} internships & programs`;
+                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} internships & programs${parts}`;
             }
 
             if (slice.length === 0) {
