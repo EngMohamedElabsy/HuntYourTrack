@@ -1,0 +1,113 @@
+'use strict';
+/**
+ * A posting the board no longer lists is not offered, and the verdict that says so comes from the
+ * board's inventory rather than from a status.
+ *
+ *   node --test tests/opportunity-link-health.test.js
+ *
+ * The rules are driven with fixture inventories, so the test says what a verdict means without
+ * asking a live board: Greenhouse answers 200 with its own job-not-found page for a posting it has
+ * closed, so a status-only rule would call that posting live forever.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { classifyRow, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
+
+const ROOT = path.join(__dirname, '..');
+const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
+
+test('the board a link points at, and the posting id it names', () => {
+    assert.deepStrictEqual(boardOf('https://job-boards.greenhouse.io/figma/jobs/6178851004'), { kind: 'greenhouse', org: 'figma', id: '6178851004' });
+    assert.deepStrictEqual(boardOf('https://boards.greenhouse.io/figma'), { kind: 'greenhouse', org: 'figma', id: null });
+    assert.deepStrictEqual(boardOf('https://stripe.com/careers/listing/x?gh_jid=8186442'), null, 'a company page is not a board this pass reads');
+    assert.deepStrictEqual(boardOf('https://jobs.lever.co/palantir/774cf5c9-bf6a-4d77-bf60-d50ef1beb1a0'), { kind: 'lever', org: 'palantir', id: '774cf5c9-bf6a-4d77-bf60-d50ef1beb1a0' });
+    assert.deepStrictEqual(boardOf('https://jobs.ashbyhq.com/cohere'), { kind: 'ashby', org: 'cohere', id: null });
+    assert.deepStrictEqual(boardOf('https://jobs.smartrecruiters.com/AECOM2/744000165832033'), { kind: 'smartrecruiters', org: 'AECOM2', id: '744000165832033' });
+});
+
+test('a posting the board lists is open, by id or by the title the row carries', () => {
+    const board = { kind: 'ashby', org: 'dandy', id: 'd43558e9-8e51-4980-b00d-39275063f099' };
+    const live = inventory([{ id: 'd43558e9-8e51-4980-b00d-39275063f099', title: 'Summer 2027 Internship - Software Engineering Intern' }]);
+    assert.strictEqual(classifyRow({ title: 'Summer 2027 Internship - Software Engineering Intern' }, board, live).state, 'open');
+
+    const root = { kind: 'ashby', org: 'cohere', id: null };
+    assert.strictEqual(classifyRow({ title: 'Research Internship (Winter 2027)' }, root, inventory([{ id: 'x', title: 'Research Internship' }])).state, 'open',
+        'a board root whose board lists the title is open, with or without the year in the row');
+});
+
+test('a posting id the board has retired is closed when no posting carries the title', () => {
+    const board = { kind: 'greenhouse', org: 'wppmedia', id: '5424224008' };
+    const verdict = classifyRow({ title: 'WPP Media | 2027 Internship Programme' },
+        board, inventory([{ id: '5496576008', title: '2027 Summer Associate Program - Client Facing (Media) Functions' }]));
+    assert.strictEqual(verdict.state, 'closed');
+    assert.match(verdict.why, /lists 1 postings and none has id 5424224008/);
+});
+
+test('a retired id whose role is still open is repointed, not thrown away', () => {
+    const board = { kind: 'smartrecruiters', org: 'AECOM2', id: '744000165789624' };
+    const verdict = classifyRow({ title: 'Civil Engineering Intern' }, board, inventory([{ id: '744000166733920', title: 'Civil Engineering Intern' }]));
+    assert.strictEqual(verdict.state, 'repointed');
+    assert.strictEqual(verdict.posting.id, '744000166733920');
+});
+
+test('a title is compared whole: a longer role is not the role, and an empty key matches nothing', () => {
+    const board = { kind: 'smartrecruiters', org: 'AECOM2', id: '744000165832033' };
+    assert.strictEqual(classifyRow({ title: 'Structural Engineering Intern' }, board,
+        inventory([{ id: '744000166367426', title: 'Structural Engineer' }])).state, 'closed',
+    '"Structural Engineer" is a prefix of "Structural Engineering Intern" and is a different job');
+    assert.strictEqual(titleKey('專管工程師 / 專管助理 (新竹南寮)'), '', 'a title with no Latin characters normalises to nothing');
+    assert.strictEqual(classifyRow({ title: 'Apprentice Environmental Practitioner' }, board,
+        inventory([{ id: '1', title: '專管工程師 / 專管助理 (新竹南寮)' }])).state, 'closed',
+    'an empty key must not match every posting on the board');
+});
+
+test('nothing is written when the board did not answer, answered partly, or lists nothing', () => {
+    const board = { kind: 'greenhouse', org: 'figma', id: '6178851004' };
+    assert.strictEqual(classifyRow({ title: 'Data Engineer Intern (2027)' }, board, { status: 403, postings: [], complete: false }).state, 'unproven',
+        'a refusal is not a closed posting');
+    assert.strictEqual(classifyRow({ title: 'Data Engineer Intern (2027)' }, board, { status: 200, postings: [{ id: '1', title: 'x' }], complete: false, total: 147 }).state, 'unproven',
+        'a partial inventory proves nothing about a posting that is not in it');
+    assert.strictEqual(classifyRow({ title: 'Data Engineer Intern (2027)' }, board, inventory([])).state, 'unproven',
+        'a board that lists nothing at all is a board to look at, not a verdict on every row');
+    assert.strictEqual(classifyRow({ title: 'x' }, null, null).state, 'unproven');
+});
+
+test('the shipped catalogue holds no closed posting, and every archived row says what closed it', () => {
+    const shipped = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'opportunities.json'), 'utf8'));
+    const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'opportunities.json'), 'utf8'));
+    const archive = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'closed-postings.json'), 'utf8'));
+    assert.ok(Array.isArray(shipped) && shipped.length > 0);
+    assert.deepStrictEqual(registry, shipped, 'the seed input and the shipped file are the same rows');
+    const closed = shipped.filter((row) => row.closure && row.closure.state === 'closed');
+    assert.deepStrictEqual(closed.map((row) => row.id), [], 'a row the boards have closed is not in the catalogue');
+    const ids = new Set(shipped.map((row) => row.id));
+    for (const row of archive.rows) {
+        assert.ok(!ids.has(row.id), `${row.id} is archived and shipped at the same time`);
+        assert.ok(row.closure && row.closure.state === 'closed', `${row.id} is archived without a closure record`);
+        assert.match(String(row.closure.checkedAt || ''), /^\d{4}-\d{2}-\d{2}$/, `${row.id} is archived without the day it was decided`);
+        assert.ok(String(row.closure.why || '').length > 20, `${row.id} is archived without the answer that closed it`);
+        assert.ok(String(row.closure.asked || '').startsWith('https://'), `${row.id} is archived without the address that was asked`);
+    }
+    const counts = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'counts.json'), 'utf8'));
+    assert.strictEqual(counts.internships, shipped.length, 'the internship figure is the catalogue it counts');
+});
+
+test('a saved card for a closed posting gets the reason, not "not found"', () => {
+    /* The catalogue no longer holds the row, so the details page is where a bookmark lands. It
+       reads the shipped archive before it gives up, and the three things it prints have to be on
+       the row: what was asked, when, and the answer. */
+    const shippedArchive = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'closed-postings.json'), 'utf8'));
+    const registryArchive = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'closed-postings.json'), 'utf8'));
+    assert.deepStrictEqual(shippedArchive, registryArchive, 'the archive the page reads is the record the pass writes');
+    for (const row of shippedArchive.rows) {
+        assert.ok(row.closure.board, `${row.id}: the page prints which board was asked`);
+        assert.ok(row.closure.why, `${row.id}: the page prints what the board answered`);
+        assert.ok(row.title, `${row.id}: the page prints the title the row had`);
+    }
+    const details = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'details.html'), 'utf8');
+    assert.ok(details.includes("closed-postings.json"), 'the details page reads the archive');
+    assert.ok(/closedRow/.test(details) && /Posting closed/.test(details), 'and says the posting closed instead of nothing matches the id');
+});
