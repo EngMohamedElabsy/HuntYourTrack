@@ -2071,7 +2071,25 @@
             } else if (COURSES_IN_CATALOGUE && courses !== COURSES_IN_CATALOGUE) {
                 console.warn('[HYT] counts.json says ' + COURSES_IN_CATALOGUE + ' courses, the catalog file has ' + courses);
             }
+            /* The band and the banner must agree. counts.json counts the harvested catalogue (310);
+               the list also carries a posting an employer submitted (1), so the band printed 311
+               beside the banner's 310 and neither said why. One total, with its parts named. */
             setCount('internships', opps.length);
+            (function () {
+                var posted = (opps || []).filter(function (o) { return o && o.source === 'employer'; }).length;
+                var fromCatalogue = opps.length - posted;
+                document.querySelectorAll('[data-count="internships"]').forEach(function (el) {
+                    var label = el.parentElement && el.parentElement.querySelector('span');
+                    if (!label) return;
+                    /* Every place this figure is printed says which figure it is. This band counts the
+                       file it just read, so it names that part; the internships board prints the
+                       list's total and names its own parts. One screen, two numbers, both explained. */
+                    label.textContent = posted
+                        ? 'internships & programs · ' + fromCatalogue.toLocaleString() + ' from the catalogue + '
+                            + posted.toLocaleString() + ' posted by ' + (posted === 1 ? 'an employer' : 'employers')
+                        : 'internships & programs from the catalogue';
+                });
+            })();
             setCount('arabic', arabic.length);
             // The provider figure's check, the same shape as the catalog's: counts.json owns the
             // number, and the list this pass just read is the list the export counted. When the two
