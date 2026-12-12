@@ -293,7 +293,7 @@ function openOpportunityApply(oppId) {
                         Cancel
                     </button>
                     <button type="button" id="confirm-apply-btn" class="btn btn-primary" onclick="submitApplication('${opp.id}', ${postingOnPlatform})" style="font-weight: 700; padding: 0.65rem 1.4rem;">
-                        ${postingOnPlatform ? 'Confirm & Submit' : 'Save to my applications'}
+                        ${postingOnPlatform ? 'Confirm & Submit' : 'Mark as applied'}
                     </button>
                 </div>
             </div>
@@ -465,7 +465,7 @@ async function submitApplication(oppId, postingOnPlatform) {
     const submitBtn = document.getElementById('confirm-apply-btn');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'Sending...';
+        submitBtn.innerText = postingOnPlatform ? 'Sending...' : 'Recording...';
     }
 
     // The application lives on the account. Nothing is written to this device, and a
@@ -493,13 +493,13 @@ async function submitApplication(oppId, postingOnPlatform) {
     if (done) done.style.display = 'block';
 
     if (error) {
-        if (title) title.textContent = 'The application was not sent';
+        if (title) title.textContent = postingOnPlatform ? 'The application was not sent' : 'The application was not recorded';
         if (copy) {
             copy.textContent = demoSession()
                 ? 'Nothing was recorded: ' + String((error && error.message) || error) + '. Nothing was saved in this browser either, so try again.'
                 : 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
         }
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Confirm & Submit'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = postingOnPlatform ? 'Confirm & Submit' : 'Mark as applied'; }
         return;
     }
     if (demoSession()) {
@@ -608,8 +608,19 @@ function init3DTiltCards() {
 
             if (rafId) cancelAnimationFrame(rafId);
             rafId = requestAnimationFrame(() => {
+                rafId = null;
+                card.__tiltRaf = null;
+                // The frame lands a beat after the pointer moved, and a click in that beat can
+                // flip or pick the card up. Both checks above ran before the click, so re-check
+                // here or a stale write tilts a card the student is already reading: a tilted
+                // card loses about a third of the hit area of every control on its back face
+                // (214/324 points on the back bookmark at 375 and 1440), and a press that
+                // misses falls through to the card link and opens the details page.
+                if (window.HYT_CARD_DRAGGING || card.classList.contains('is-dragging')) return;
+                if (card.classList.contains('is-flipped')) return;
                 card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-2px)`;
             });
+            card.__tiltRaf = rafId;
         };
 
         const onMouseLeave = () => {

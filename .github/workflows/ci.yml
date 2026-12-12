@@ -269,9 +269,45 @@ jobs:
       # Every test file carries --test-timeout=60000 from the npm script: a read that never
       # answers now fails by name in a minute instead of holding the step open until the job is
       # killed. Nothing is skipped by that - a healthy test finishes in seconds.
+      # The step carries its own deadline. A step that is killed by the JOB timeout runs no further
+      # steps, so nothing after it can say why it died; a step that times out itself fails like any
+      # other step and the summary below still runs. 10 minutes is twelve times the healthy runtime
+      # of this suite (45-60s measured on CI and locally), so it cannot fire on a slow runner.
       - name: Run the node test suite
+        timeout-minutes: 10
         run: |
-          npm test
+          set -o pipefail
+          stdbuf -oL -eL npm test 2>&1 | tee node-output.txt
+
+      # Same lesson the browser job already carries: a red job that says only "exit code 1" costs a
+      # turn to whoever has to find out why, and the job log is admin-only. A stalled node suite was
+      # exactly that - ten runs on 2026-12-12 were cancelled at twenty minutes without one line
+      # saying which command held the step open. This puts the failing test names, any per-test
+      # timeout, and the last lines before the step died on the run page, where anyone can read them.
+      - name: Name the failing tests on the run page
+        if: failure()
+        run: |
+          {
+            echo '## Node suite failures'
+            echo ''
+            echo '```'
+            grep -E '^(not ok|# (tests|pass|fail|cancelled))|timed out' node-output.txt | head -120 || true
+            echo '```'
+            echo ''
+            echo '### The last lines before it stopped'
+            echo ''
+            echo '```'
+            tail -40 node-output.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the node suite output when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-test-output
+          path: node-output.txt
+          retention-days: 7
 
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
   team-metrics:
