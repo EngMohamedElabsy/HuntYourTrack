@@ -482,6 +482,12 @@ body { overflow-x: clip; }
 }
 .landing-nav .hyt-notif-wrap { display: none; }
 .landing-nav .hyt-notif-wrap.has-unread, .landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
+@media (max-width: 480px){
+.landing-nav .hyt-account-mount .hyt-notif-wrap { display: none !important; }
+}
+@media (max-width: 390px){
+.landing-nav .nav-cta-group > a.nav-util-btn { display: none; }
+}
 .hyt-menu-pin { flex: 0 0 auto; margin-inline-start: auto; width: 28px; height: 28px; padding: 0px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s; }
 .hyt-menu-pin[aria-pressed="false"]:hover { color: var(--color-primary, var(--brand-600)); background: color-mix(in srgb, var(--brand-600) 8.0%, transparent); }
 .hyt-menu-pin[aria-pressed="true"] svg path { fill: currentcolor; }
@@ -491,6 +497,7 @@ body { overflow-x: clip; }
 .hyt-bar-pin-slot:empty { display: none; }
 @media (max-width: 768px){
 .landing-nav .nav-container, .landing-nav .nav-cta-group { min-width: 0px; }
+.landing-nav .hyt-account-mount { min-width: 0px; }
 .landing-nav .hyt-account-chip { min-width: 0px; max-width: min(9.5rem, -244px + 100vw); }
 .landing-nav .hyt-account-chip .user-avatar-circle, .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
 .landing-nav .hyt-account-chip .user-name-text { min-width: 0px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
