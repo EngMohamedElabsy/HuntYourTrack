@@ -2609,7 +2609,10 @@
                     (/\bcisco\b/i.test(fieldText) && /\bnetwork/i.test(fieldText)) ||
                     /\bcisco\b/i.test(fieldText);
             }
-            return new RegExp(`\\b${escaped}\\b`, 'i').test(fieldText);
+            /* A query is typed one letter at a time. The boundary belongs at the front of the
+               word only, so "Pho" finds "Phone" and "Photography" while the reader is still
+               typing, and "one" still does not match inside "phone". */
+            return new RegExp(`(^|[^a-z0-9])${escaped}`, 'i').test(fieldText);
         }
         return fieldText.toLowerCase().includes(token.toLowerCase());
     }
@@ -2625,10 +2628,14 @@
         for (const tok of tokens) {
             let tokScore = 0;
             if (tokenMatchesField(title, tok)) tokScore += 12;
-            if (tokenMatchesField(trackMeta, tok)) tokScore += 8;
+            /* A one- or two-letter query is a person starting a word, not a description search:
+               matching it against the long description made "p" return the whole catalogue, and
+               matching it nowhere made "p" return nothing. Title and organisation are what a
+               half-typed word is actually about. */
+            if (tok.length >= 2 && tokenMatchesField(trackMeta, tok)) tokScore += 8;
             if (tokenMatchesField(orgMeta, tok)) tokScore += 4;
-            if (tokenMatchesField(desc, tok)) tokScore += 1;
-            if (tokScore === 0) return 0; // ALL tokens must match with word-boundary accuracy
+            if (tok.length >= 3 && tokenMatchesField(desc, tok)) tokScore += 1;
+            if (tokScore === 0) return 0; // every token must match, at the start of a word
             totalScore += tokScore;
         }
         return totalScore;
