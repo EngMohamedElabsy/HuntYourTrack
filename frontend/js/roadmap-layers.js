@@ -100,6 +100,28 @@
   /* ── the layout ──────────────────────────────────────────────────────────────
      Bands are full-width rows, a box belongs to exactly one band, and a band is as tall as
      its tallest row. Input is data, output is coordinates: no measuring, no DOM. */
+  /* One wrap for both measuring and painting: a line is never measured by one rule and painted by
+     another, which is how the layer name and its count ended up on the same baseline. */
+  function wrapLines(text, width) {
+    var chars = Math.max(12, Math.floor((Number(width) || 0) / 6.2));
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [];
+    var line = '';
+    words.forEach(function (w) {
+      if (line && (line + ' ' + w).length > chars) { lines.push(line); line = w; }
+      else line = line ? line + ' ' + w : w;
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  var EMPTY_HINT = 'Put a box in this layer with the Layer menu on any course card, or add one of your own.';
+
+  /* The sentence a roadmap says when it has nothing on it. One definition, because the plan band
+     reserves room for the wrapped lines and the draw paints them: two copies of this string is how
+     the first cut of this change sized a band for one line and painted three. */
+  var EMPTY_PLAN = 'Nothing here yet. Add a box of your own, or search a course above.';
+
   function layout(opts) {
     var o = opts || {};
     /* The floor is the narrowest canvas this layout will draw into. At 320 a 375px phone (298px
@@ -137,21 +159,54 @@
        draw uses. It used to be the constant HEAD + 26 = 114, which assumed one line; at 44 characters
        the sentence is always four lines on a narrow band, so its last ink landed 15px inside the
        first card. A constant taller header would just be wrong somewhere else. */
-    function bandHead() { return authored ? HEAD : (Math.max(HEAD + 26, Number(o.planHead) || 0) || HEAD + 26); }
+    /* The Add button a band can carry is HTML drawn over the canvas, not part of the SVG, so the
+       layout has to leave it room by hand. Measured on the real surface, .btn.btn-sm is 44px tall
+       and the draw puts its top 44px below the last line of the band's own text. */
+    var ADD_BTN = 44, ADD_GAP = 8;
+
+    /* Room under a plan band's sentence for its empty state: the draw puts EMPTY_PLAN 22px below
+       the last line of the sentence, wraps it to the band, and the Add button 22px below that.
+       planHead already carries the sentence, so this is only what comes after it. */
+    function planEmptyRoom(textW) {
+      var n = wrapLines(EMPTY_PLAN, textW).length;
+      return 15 + (n - 1) * 17 + 22 + ADD_BTN + ADD_GAP;
+    }
+
+    /* A band's header is as tall as the text it will paint, measured by the same wrap the draw uses.
+       A layer band carries its name at 48 and its blurb from 66 in 17px lines, then the count and,
+       when the band is empty, the hint below that. A band whose boxes are steps draws none of it -
+       only the kicker and the count - so it keeps the constant HEAD. This used to answer HEAD for
+       every authored band, which made the measurement below unreachable in the one case it was
+       written for: an authored layer band kept 88px while the wrapped blurb and hint needed 170. */
+    function bandHead(band, hasStep) {
+      var kind = band && band.kind;
+      if ((kind === 'layer' || kind === 'loose') && !hasStep) {
+        var textW = band.w - pad * 2;
+        var lines = band.blurb ? wrapLines(band.blurb, textW).length : 0;
+        var tail = band.empty ? 24 + wrapLines(EMPTY_HINT, textW).length * 17 : 22;
+        return Math.max(HEAD, 66 + Math.max(1, lines) * 17 + tail);
+      }
+      if (authored) return HEAD;
+      return Math.max(HEAD + 26, Number(o.planHead) || 0) || HEAD + 26;
+    }
 
     function place(band, items) {
       band.x = gutter;
       band.y = y;
       band.w = width - gutter;
       band.boxes = [];
+      band.empty = !items.length;
+      var hasStep = items.some(function (b) { return !!b.step; });
       if (!items.length) {
-        band.h = bandHead() + (authored ? 54 : 84);
+        /* the header carries everything the band paints; the plan band is the one band with a
+           button under its text, so it is the one band that asks for more than its header */
+        band.h = bandHead(band, false) + (band.kind === 'plan' ? planEmptyRoom(band.w - pad * 2) : 0);
         y += band.h + BAND_GAP;
         return;
       }
       var rows = [];
       for (var i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
-      var rowY = y + bandHead();
+      var rowY = y + bandHead(band, hasStep);
       rows.forEach(function (row) {
         var rowH = 0;
         row.forEach(function (b) { rowH = Math.max(rowH, Number(b.h) || 140); });
@@ -166,9 +221,23 @@
     }
 
     if (authored) {
-      var root = { kind: 'root', boxes: [], x: gutter, y: 0, w: width - gutter, h: 96 };
+      /* A plan with an authored ladder but nothing on it still has to say it is empty: the per-layer
+         counts are not a statement about the plan, and on a cleared roadmap they were the only thing
+         speaking. The notice band goes above the family band so it is the first thing read. */
+      if (o.notice) {
+        var notice = { kind: 'notice', boxes: [], x: gutter, y: 0, w: width - gutter };
+        /* 30 to the first line, 14 from the last line to the button, then the button itself */
+        notice.h = 30 + wrapLines(o.notice, notice.w - pad * 2).length * 17 + 14 + ADD_BTN + ADD_GAP;
+        bands.push(notice);
+        y = notice.h + BAND_GAP;
+      }
+      /* the family's tagline wraps under its name, so the root band grows with it */
+      var taglineLines = o.familyTagline ? wrapLines(o.familyTagline, width - gutter - pad * 2).length : 1;
+      var root = { kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter, h: 96 + Math.max(0, taglineLines - 1) * 17 };
       bands.push(root);
-      y = root.h + BAND_GAP;
+      /* from the root's own top, not from 0: a notice above it already moved the root down, and
+         resetting y to root.h dropped the notice's height from every band below it */
+      y = root.y + root.h + BAND_GAP;
       layers.forEach(function (l) {
         var band = { kind: 'layer', n: l.n, name: l.name, blurb: l.blurb };
         place(band, byLayer[l.n] || []);
@@ -204,6 +273,9 @@
     layersFor: layersFor,
     layerOfBox: layerOfBox,
     catalogueCarriesLayers: catalogueCarriesLayers,
-    layout: layout
+    layout: layout,
+    wrapLines: wrapLines,
+    EMPTY_HINT: EMPTY_HINT,
+    EMPTY_PLAN: EMPTY_PLAN
   };
 }));
