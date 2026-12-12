@@ -635,14 +635,6 @@
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
-                        ${/* The same action in the header, for the widths where the panel is below the
-                              article: measured 2198px of an 812px viewport at 375 before this control
-                              existed, against 393px of 900 at 1440. It calls the same handler as the
-                              panel's button and reads the same state, so the two can never disagree,
-                              and it is display:none above 960px, where the panel is already in view. */
-                          `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
-                        </button>`}
                         ${isJob
                             ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
                             : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
@@ -653,6 +645,17 @@
                             <span>${isJob ? LBL.jobType(item.employmentType) : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
                             <span>${isJob ? (item.location || '') : (isCourse ? LBL.language(item.language) : (item.locationEn || item.location || ''))}</span>
                         </div>
+                        ${/* The same action in the header, for the widths where the panel is below the
+                              article: measured 2198px of an 812px viewport at 375 before this control
+                              existed, against 393px of 900 at 1440. It calls the same handler as the
+                              panel's button and reads the same state, so the two can never disagree,
+                              and it is display:none above 960px, where the panel is already in view.
+                              It sits BELOW the description, not between the title and it: on a phone
+                              the reading order was title, Save to Favorites, description, so the one
+                              thing that says what the posting is came after a button. */
+                          `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
+                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
+                        </button>`}
                     </article>
 
                     ${factsBlock}
@@ -807,6 +810,17 @@
                             Report Issue
                         </button>
 
+                        ${/* Where the primary button sends the reader. "Apply on partner site" says
+                              what happens; it does not say where, and a reader about to leave the
+                              site deserves the destination named before they click. Read from the
+                              href the button already carries, so the two cannot disagree, and
+                              printed only when there is an address. */
+                          actionUrl ? (() => {
+                            let host = '';
+                            try { host = new URL(actionUrl).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
+                            return host ? `<p id="details-apply-host" style="margin:.6rem 0 0;font-size:.78rem;color:var(--color-muted-foreground);">Opens <strong>${host.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</strong> in a new tab.</p>` : '';
+                          })() : ''}
+
                         <!-- A link that navigates away is not a peer of the button that saves, so it
                              is a quiet line under the stack rather than a fourth full-width button. -->
                         <a href="student.html#saved" style="align-self: center; margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted-foreground); text-decoration: underline;">View saved favorites &amp; progress</a>
@@ -882,14 +896,32 @@
                    itself rather than telling the reader anything. The card carries what the hero
                    does not: who published it, and when it closes. */
                 return [
-                    ['Published by', item.orgName || ''],
+                    ['Faculty', item.faculty || ''],
                     ['Deadline', closeDate]
                 ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
             }
+            /* Every fact the record states, and none it does not. The title, the organisation, the
+               place and the type are printed in the header, so they are not repeated here; what a
+               reader could not find anywhere else on the page - the region, the language, when it
+               ends, what it pays, which faculty it targets - is what this card is for. A record
+               with none of them draws no card at all (factsBlock checks). */
+            const dayOf = (v) => {
+                if (!v) return '';
+                const d = new Date(v);
+                return isNaN(d.getTime()) ? String(v)
+                    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            };
+            const endsOn = dayOf(item.endDate);
+            const closesOn = dayOf(item.deadline);
             return [
                 ['Pay', item.stipendEn || item.stipend || ''],
-                ['Location', item.locationEn || item.location || ''],
-                ['Term', item.termEn || item.term || '']
+                ['Region', item.region || ''],
+                ['Language', LBL.language(item.language) || ''],
+                ['Term', item.termEn || item.term || ''],
+                ['Faculty', item.faculty || ''],
+                ['Ends', endsOn],
+                /* the closing date is its own fact only when it is not the same day as the end */
+                ['Deadline', closesOn === endsOn ? '' : closesOn]
             ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
         }
 
