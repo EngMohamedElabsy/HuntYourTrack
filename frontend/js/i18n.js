@@ -540,6 +540,22 @@ class I18nManager {
       shellThemeBtn.setAttribute("data-theme-state", isDark ? "dark" : "light");
     }
 
+    /* Every control that is the theme switch, not just the two the shell knows by id. The landing
+       page's own bar carries one at the widths where the shell bar is not rendered; it is the same
+       sentence and the same glyph, kept in step here so there is one place that decides them. */
+    document.querySelectorAll("[data-hyt-theme-label]").forEach((el) => {
+      const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+      el.setAttribute("aria-label", label);
+      el.setAttribute("title", label);
+      el.setAttribute("aria-pressed", isDark ? "true" : "false");
+      const glyph = el.querySelector("svg");
+      if (glyph) {
+        glyph.outerHTML = isDark
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      }
+    });
+
     const unifiedThemeIcon = document.getElementById("theme-btn-icon");
     if (unifiedThemeIcon) {
       const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
