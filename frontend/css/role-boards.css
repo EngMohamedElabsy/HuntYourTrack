@@ -540,6 +540,14 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
        wide layout and the screen-reader sequence are untouched. */
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-header { order: 1; }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis { order: 2; }
+    /* The sentence that says where the eight figures came from is a grid child of the same
+       section. It had no span and no order, so on a phone it landed in one 18px column - a
+       column of single words - and, sorting at order 0, it opened the page above the console
+       header. It now spans the row and reads directly under the figures it explains. */
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis-source {
+        grid-column: 1 / -1;
+        order: 2;
+    }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 { order: 3; }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts { order: 4; }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-recent-activity) { order: 5; }
