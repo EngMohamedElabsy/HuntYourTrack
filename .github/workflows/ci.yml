@@ -73,9 +73,22 @@ jobs:
       - name: Jobs meta matches the rows it ships with
         run: node scripts/ci/recompute-jobs-meta.js --check
 
-      # The ERD is generated from the migrations, and the generator's own --check
-      # mode fails when the committed diagram no longer matches the schema. It went
-      # stale once already (two connector tables missing, title still saying 31).
+      # TWO CHECKS, TWO DIFFERENT FAILURES - do not delete one as a duplicate of the other.
+      #
+      #   ERD matches the migrations   the .puml was generated FROM the schema, so it goes
+      #                                stale when a migration lands and nobody regenerates.
+      #                                It went stale once already: two connector tables
+      #                                missing, title still saying 31.
+      #   Diagram images are not older the images are drawn FROM the .puml, so they lag it
+      #   than their sources           when the puml changes and nobody re-renders. A patch
+      #                                that adds a column to the puml and not to the images
+      #                                passes the first check and fails this one.
+      #
+      # So a schema change needs BOTH: `make-erd.py` then `render-diagrams.sh --write`, in
+      # the same commit. `node scripts/ci/prepare-generated.js` runs the style guard, the
+      # 404 inliner, the ERD and the diagrams in one command and asserts all four are
+      # current - use it rather than the four pieces, because running three of four is how
+      # a red gets shipped.
       - name: ERD matches the migrations
         run: |
           python3 docs/architecture/tools/make-erd.py --check
