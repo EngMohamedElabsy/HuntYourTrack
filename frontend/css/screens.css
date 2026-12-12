@@ -4083,13 +4083,12 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0; }
   /* three classes so this beats the later landing.css lockup rule on specificity */
   .landing-nav .brand-wrapper .brand-title {
-    position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%);
+    position: absolute; inset-inline: 0 auto; top: calc(100% + 0.5rem); transform: none;
     display: inline-flex; max-width: 0; opacity: 0; margin-inline-start: 0; overflow: hidden;
     white-space: nowrap; pointer-events: none;
     transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
   }
   .landing-nav .brand-wrapper:hover .brand-title,
-  .landing-nav .brand-wrapper:focus .brand-title,
   .landing-nav .brand-wrapper:focus-visible .brand-title,
   .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
   /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
@@ -4103,33 +4102,6 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
 }
 
-/* The shared profile page is the one page whose phone bar has room for the name.
-
-   The collapse above exists because a catalogue bar at 375 is carrying six destinations, a search
-   field, a bookmark, the theme switch and Sign In, and the wordmark is what gives way. This page
-   carries none of the first three: it is the link a student sends a company, opened on a phone,
-   and the lockup there is logo plus theme plus Sign In. What was left was the wordmark's slot -
-   an absolutely positioned box with no width - which is the squashed box beside the logo. The name
-   is shown in place instead, at the size the reveal already uses at this width, and it stays a
-   link home like the mark beside it. */
-@media (max-width: 768px) {
-  body:has(.pf-shell) .landing-nav .brand-wrapper .brand-title {
-    position: static;
-    transform: none;
-    max-width: 195px;
-    opacity: 1;
-    margin-inline-start: 0.45rem;
-    pointer-events: auto;
-  }
-  body:has(.pf-shell) .landing-nav .brand-wrapper { min-width: 0; }
-}
-/* At 320 the row does not fit with the name in it: the nav's contents measured 279px inside a
-   268px bar and Sign In was cut at the window edge. Below 341 the name is deliberately absent
-   rather than squashed, and the mark is the lockup - the same choice the catalogue bar makes at
-   every phone width, made here on the only width where it is forced. */
-@media (max-width: 340px) {
-  body:has(.pf-shell) .landing-nav .brand-wrapper .brand-title { display: none; }
-}
 /* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
    reveal is the thing that gives way: the chip takes 12px back from it, which is "Moham..." at
    360 and "Moha..." at 349 instead of "Moh..." and "Mo...". */
@@ -4142,28 +4114,9 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 210px)); }
   .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
 }
-/* With the bell pinned at these widths the row has room for the mark, the theme control, the bell
-   and a chip carrying the avatar, the name and the caret, and nothing left for the wordmark: 82px
-   of the bar's 323 is all that is left for the name and the reveal together, and "Mohamed" alone
-   takes 65 of it. So the name keeps the row and the reveal paints over the controls instead of
-   pushing them: it is already absolutely positioned, it gets the bar's own surface so the wordmark
-   is legible on top of them, and it stops before the account chip and inside the bar's edge. The
-   logo is never a dead tap. */
+/* With the bell pinned, reserve room for it beside the account. The wordmark opens below. */
 @media (max-width: 430px) {
   .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 199px)); }
-  .landing-nav.has-bar-pin .brand-wrapper { z-index: 3; }
-  .landing-nav.has-bar-pin .brand-wrapper .brand-title {
-    box-sizing: border-box; z-index: 4; padding: 0.15rem 0.4rem; border-radius: var(--radius-md);
-    background: var(--color-card, var(--neutral-0));
-    box-shadow: var(--shadow-md);
-    font-size: clamp(9px, calc((100vw - 271px) * 0.1366), 12px);
-  }
-  .landing-nav.has-bar-pin .brand-wrapper:hover .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper:focus .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper:focus-visible .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title {
-    max-width: calc(100vw - 258px); opacity: 1;
-  }
 }
 /* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
    the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the

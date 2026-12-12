@@ -285,17 +285,13 @@ html.hyt-theme-anim body * {
 }
 
 @media (max-width: 768px) {
-  /* The reveal opens over the bar, not into it: the public header's own rule (screens.css) takes
-     the wordmark out of the flow below 768 so a tap on the mark cannot move the search field or
-     the account chip sideways. This bar left it in the flow, so at 375 the name was 134px of
-     layout between the mark and the chip and at 700 it pushed the search field along. Same
-     geometry as the public bar: absolutely placed, opening into the gap to the right of the mark. */
+  /* Keep the wordmark out of the row so opening it cannot move the controls. */
   .hyt-ws-topbar .brand-wrapper { position: relative; }
   .hyt-ws-topbar .brand-title {
     position: absolute;
-    left: calc(100% + 0.5rem);
-    top: 50%;
-    transform: translateY(-50%);
+    inset-inline: 0 auto;
+    top: calc(100% + 0.5rem);
+    transform: none;
     max-width: 0;
     opacity: 0;
     margin-inline-start: 0;
@@ -305,7 +301,6 @@ html.hyt-theme-anim body * {
     transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
   }
   .hyt-ws-topbar .brand-wrapper:hover .brand-title,
-  .hyt-ws-topbar .brand-wrapper:focus .brand-title,
   .hyt-ws-topbar .brand-wrapper:focus-visible .brand-title,
   .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title {
     max-width: 195px;
