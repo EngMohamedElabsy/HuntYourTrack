@@ -2981,6 +2981,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           applyView();
         } else {
           render();
+          /* The layers view writes an inline height of its own while the panel is the screen, so
+             the height captured on the way in is put back after that render. Without this the
+             canvas came back 16px taller at 1440 and 237px at 375, and the status line promises
+             the reader comes back to exactly here. */
+          cv.style.height = back.height || '';
         }
       }
       syncFullButton();
