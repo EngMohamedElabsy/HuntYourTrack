@@ -408,9 +408,44 @@
                 item.orgName = item.orgName || '';
             }
 
+            /* Postings the employers have taken down, read once per page load and only after the
+               catalogue has failed to answer, so a live posting never pays for the request. The
+               file is the archive scripts/ci/opportunity-link-health.js keeps beside the catalogue:
+               the row it removed, the board that said it was gone, and the day it asked. */
+            const closedPostingById = (() => {
+                let asked = null;
+                return (wanted) => {
+                    if (!wanted) return Promise.resolve(null);
+                    if (!asked) {
+                        const url = '../data/closed-postings.json';
+                        asked = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP(url) : fetch(url))
+                            .then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
+                    }
+                    return asked.then((doc) => {
+                        const rows = doc && Array.isArray(doc.rows) ? doc.rows : [];
+                        return rows.find((row) => row && String(row.id) === String(wanted)) || null;
+                    });
+                };
+            })();
+
             if (!item) {
                 const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
+                /* A saved card or an old link lands here, and "nothing matches id" tells a person
+                   nothing about what happened. When the archive holds the row, the page says the
+                   posting closed, what was asked, when, and the way back to the list - which is the
+                   difference between a deletion and an answer. */
+                const closedRow = askedId ? await closedPostingById(askedId) : null;
+                if (closedRow && root0) {
+                    const record = closedRow.closure || {};
+                    const clean = (v) => String(v || '').replace(/[<>&"]/g, '');
+                    const day = clean(record.checkedAt);
+                    const board = clean(record.board);
+                    const why = clean(record.why);
+                    root0.innerHTML = `<article class="details-hero-card"><p style="margin:0 0 .4rem;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted-foreground);">Closed posting</p><h1 style="font-size:1.4rem;margin:0 0 .5rem;">${clean(closedRow.title)}</h1><p style="color:var(--color-muted-foreground);margin:0 0 .5rem;">${closedRow.orgName ? clean(closedRow.orgName) + ' · ' : ''}This posting has closed.</p><p id="details-missing-reason" style="color:var(--warn-700);font-weight:600;margin:0 0 1rem;">${day ? 'We checked on ' + day + '. ' : ''}The board no longer lists this posting${board ? ' (' + board + ')' : ''}${why ? ': ' + why : '.'}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="internships.html">Browse open internships</a><a class="btn btn-secondary" href="courses.html">Browse all courses</a></div></article>`;
+                    document.title = 'Posting closed · HuntYourTrack';
+                    return;
+                }
                 const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
                 const sub = askedId
                     ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
