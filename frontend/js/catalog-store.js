@@ -3266,7 +3266,7 @@
             box.id = 'hyt-follow-say';
             box.setAttribute('role', 'status');
             box.style.cssText = 'position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:9500;' +
-                'max-width:min(34rem,92vw);padding:.75rem 1rem;border-radius:12px;background:var(--neutral-900);color:var(--color-foreground);' +
+                'width:max-content;max-width:min(420px,calc(100vw - 2rem));box-sizing:border-box;padding:.75rem 1rem;border-radius:12px;background:var(--neutral-900);color:var(--neutral-50);' +
                 'font-size:.9rem;line-height:1.45;box-shadow:var(--shadow-lg);';
             document.body.appendChild(box);
         }

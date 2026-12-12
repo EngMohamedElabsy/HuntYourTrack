@@ -40,3 +40,50 @@ test('--grad-brand-soft has no stop light enough to fail white text', () => {
     `14px label needs. Found: ${value}`
   );
 });
+
+// A dark surface must not take its text colour from --color-foreground.
+//
+// catalog-store.js's follow toast, api-required.js's "needs the full version" toast and its
+// read-only bar all painted `background: var(--neutral-900)` and then `color: var(--color-foreground)`.
+// In the light theme --color-foreground resolves to #0f172a, the same value as --neutral-900, so all
+// three rendered their sentence at 1:1 contrast: a person pressed Follow, the site answered, and the
+// answer was invisible - including "Could not follow X", the one that matters. Measured on the
+// running app at bcb150ce: #hyt-follow-say computed color rgb(15,23,42) on rgb(15,23,42).
+//
+// auth.css already has the right pattern for the same surface (background --neutral-900, color
+// --neutral-50, 15.9:1). This asserts that no surface styles a --neutral-900 background with a
+// --color-* foreground, and names the file and the rule when one does.
+const JS_DIR = path.join(__dirname, '..', 'frontend', 'js');
+const CSS_DIR = path.join(__dirname, '..', 'frontend', 'css');
+
+function darkSurfaceOffenders() {
+  const found = [];
+  for (const file of fs.readdirSync(JS_DIR).filter((f) => f.endsWith('.js'))) {
+    const text = fs.readFileSync(path.join(JS_DIR, file), 'utf8');
+    const at = /background:\s*var\(--neutral-900\)/g;
+    let m;
+    while ((m = at.exec(text)) !== null) {
+      // the same style string, which is a run of adjacent '...' literals joined by +
+      const window = text.slice(m.index, m.index + 260);
+      const colour = window.match(/color:\s*var\((--color-[a-z-]+)\)/);
+      if (colour) found.push(`${file}: ${colour[1]} on a --neutral-900 background`);
+    }
+  }
+  for (const file of fs.readdirSync(CSS_DIR).filter((f) => f.endsWith('.css'))) {
+    const text = fs.readFileSync(path.join(CSS_DIR, file), 'utf8');
+    for (const rule of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const body = rule[2];
+      if (!/background(-color)?\s*:\s*var\(--neutral-900\)/.test(body)) continue;
+      const colour = body.match(/(?<!-)color\s*:\s*var\((--color-[a-z-]+)\)/);
+      if (colour) found.push(`${file}: ${colour[1]} on a --neutral-900 background (${rule[1].trim().slice(0, 60)})`);
+    }
+  }
+  return found;
+}
+
+test('no surface puts a --color-* text token on a --neutral-900 background', () => {
+  assert.deepStrictEqual(darkSurfaceOffenders(), [],
+    'a --color-* token can resolve to the same value as --neutral-900 (in the light theme '
+    + '--color-foreground is #0f172a), which renders the text invisible. Use a fixed light token '
+    + 'such as --neutral-50, the way frontend/css/auth.css does for the same surface.');
+});
