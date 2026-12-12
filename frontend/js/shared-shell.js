@@ -500,9 +500,17 @@
             // control says "not pinned" even while an unread has the bell on the bar.
             var on = pinned.indexOf(key) >= 0;
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            btn.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + PIN_LABELS[key] + (on ? ' from the bar' : ' beside the account'));
-            btn.title = on ? 'Hide from the bar' : 'Show beside account';
+            /* The same words the public bar's copy of this control uses, so one state does not
+               read two ways depending on which half of the site drew the menu. */
+            btn.setAttribute('aria-label', on
+                ? PIN_LABELS[key] + ' is kept in the bar. Press to take it out.'
+                : 'Keep ' + PIN_LABELS[key] + ' in the bar');
+            btn.title = on ? 'Kept in the bar' : 'Keep in the bar';
             btn.classList.toggle('is-pinned', on);
+            /* The row says it as well: the pin glyph cannot say "pinned" on a phone, and the
+               public bar's row already spells it out, so the two menus describe one state alike. */
+            var row = document.querySelector('[data-menu-key="' + key + '"] .hyt-account-menu-item span');
+            if (row) row.textContent = on ? PIN_LABELS[key] + ' \u00b7 pinned' : PIN_LABELS[key];
         });
     }
 
