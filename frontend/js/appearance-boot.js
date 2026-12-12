@@ -44,6 +44,20 @@
        in shared-shell.js and opened in NORTHWAVE, while home, courses, internships, roadmap and
        auth - which load this file and not the shell - opened in the old blue. Measured on a fresh
        profile at 09:49: student/admin/employer dark #080F1B, the other five light #F8FAFC. */
+    /* A STORED PALETTE OUTLIVES THE DEFAULT IT WAS STORED AGAINST. Northwave's ground changed from
+       #080F1B to a neutral near-black and its brand from azure to crimson on 12 Dec; a browser that
+       had already opened the site held palette "northwave" and would have loaded the new build and
+       still painted the old navy, because nothing told it the palette it stored is not the palette
+       that now ships. So the store carries a version, and a store written before this one drops its
+       palette and takes the default. This is the second exception to "this file never writes the
+       store" (hyt_theme is the first) and it is deliberate: a palette change a returning browser
+       does not get is a palette change nobody sees. */
+    var PALETTE_VERSION = 2;
+    if (prefs.paletteVersion !== PALETTE_VERSION) {
+        prefs.palette = DEFAULTS.palette;
+        prefs.paletteVersion = PALETTE_VERSION;
+        try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+    }
     var palette = prefs.palette || DEFAULTS.palette;
     if (palette && palette !== 'none') root.setAttribute('data-palette', palette);
     else root.removeAttribute('data-palette');
@@ -84,9 +98,25 @@
        data-density and nothing else, and the same preferences changed nothing; student.html
        carried the full set and its card border went from 0px to 2px. This runs before first
        paint on every page, so the choice is there when the first card is drawn. */
+    /* Text size. The Interface panel writes one key, textSize, and this is the half of it that
+       runs before the first stylesheet: without it a public page - courses, explore, providers,
+       auth, the home page, none of which load the shell - would paint at 100% and stay there,
+       which is the same fault the comment above describes for corners and card edge. The old
+       two-step typeScale is read as its nearest step, so a stored "Large" is a Large step rather
+       than a preference silently dropped on the next load. */
+    var TEXT_STEPS = { sm: 1, md: 1, lg: 1, xl: 1, xxl: 1 };
+    var textSize = prefs.textSize;
+    if (!TEXT_STEPS[textSize]) {
+        textSize = prefs.typeScale === 'large' ? 'lg' : 'md';
+        if (prefs.typeScale !== undefined) {
+            prefs.textSize = textSize;
+            delete prefs.typeScale;
+            try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+        }
+    }
     var ROOT_ATTRS = {
         'data-typeface': prefs.typeface,
-        'data-type-scale': prefs.typeScale,
+        'data-text-size': textSize,
         'data-focus-ring': prefs.focusRing,
         'data-selection': prefs.selection,
         'data-transparency': prefs.transparency,

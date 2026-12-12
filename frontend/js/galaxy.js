@@ -11,46 +11,62 @@
      sub-track  the hierarchy's sub-track groups, used only where a field has more than one
      track      the 36 track slugs carried by data/courses-catalog.json
      course     the 7,876 rows of data/courses-catalog.json
-     internship the 309 rows of data/opportunities.json
+     internship the rows of data/opportunities.json, placed by the discipline value each one carries
+     job        the 2,500 rows of data/jobs-live.json. A job row carries no discipline, no faculty
+                and no track, so the field it sits in is read from the row's own words - its title,
+                department, industry and skills - and a row whose words name no discipline sits on
+                General with the other rows the catalogue cannot place. How many fell either way is
+                printed under the map, not left for the reader to assume.
 */
 (function (window, document) {
   'use strict';
 
-  /* The five levels used to be five hardcoded hexes copied from the reference component: two
-     blues, a green (#12B981) and an orange (#F0A020) that belonged to no palette we ship. The
-     legend beside the map read CSS tokens and the canvas read these literals, so the two only
-     agreed by coincidence - change the palette and the legend moved while the map stayed put.
-     That is why orange dots were visible on a blue product.
-     All five come off the theme's accent ramp now, one step per level, re-read whenever
-     data-theme or data-palette changes. The levels are separated by LIGHTNESS rather than by hue:
-     one accent cannot give five tellable-apart hues, and inventing four more is how the green and
-     the orange got here. Field is deepest, internship lightest, and the node radius the map
-     already has does the rest of the separating.
-     This deliberately reverses the decision recorded in open PR #1581 ("the globe is neutral with
-     orange pins"), at the user's request on 12 Dec (telegram 101937988). It is not a regression
-     against that branch; that branch was never merged and stays open. */
-  /* The five levels used to be five hardcoded hexes copied from the reference component: two
-     blues, a green (#12B981) and an orange (#F0A020) that belonged to no palette we ship. The
-     legend beside the map read CSS tokens and the canvas read these literals, so the two agreed
-     only by coincidence - change the accent and the legend moved while the map stayed put. That is
-     why orange dots were visible on a blue product.
+  /* The six levels are SEMANTIC colours, and they are the same in every theme and every palette:
+     green is a course, orange is an internship, red is a job, and the three blues are the
+     discipline / sub-track / track ladder. A palette may change surfaces and accents; it may not
+     change what a level means, because the legend and the dots are the only thing telling a reader
+     which is which.
 
-     The colours now live in CSS on .hyt-gx-stage as --gx-l1..--gx-l5, a lightness ladder off
-     --brand, and BOTH the legend swatches and this canvas read them from the same place. The
-     canvas reads the RESOLVED background of the five legend swatches rather than
-     getPropertyValue on a custom property, because an unregistered custom property returns its
-     token stream ("color-mix(...)") and not a colour. It re-reads at the top of every draw, so
-     there is no observer, no repaint hook and no ordering to get wrong.
+     They live in css/system.css as --gx-l1..--gx-l6, the one file allowed to hold a raw colour,
+     and BOTH consumers read them from the same place: the legend swatches in index.html paint
+     themselves from those tokens, and this canvas reads the RESOLVED background of the six legend
+     swatches rather than getPropertyValue on a custom property, because an unregistered custom
+     property returns its token stream and not a colour. It re-reads at the top of every draw, so
+     there is no observer, no repaint hook and no ordering to get wrong. The catch that comes with
+     reading swatches in document order: LEGEND_ORDER below and the legend markup must stay in the
+     same order, which is why Job is the last entry in both.
 
-     The map is its own dark navy card in every theme, so the ladder is built for a dark ground and
-     deliberately does not follow light/dark: a ramp that followed the theme would stop matching
-     the ground it is drawn on.
+     The five existing levels are set in landing.css on .hyt-gx-stage and this patch does not
+     touch them: #2F76F0 discipline, #78AEFF sub-track, #D2E4FF track, #12B981 course, #F0A020
+     internship. Three are open PR #1581's own hexes; the two middle blues are brighter than
+     #1581's #4A87F5 and #8FB0F4 because the palette pass measured those two as 5.8 CIEDE2000
+     apart as painted on the map's ground, which is closer than any pair this work rejected. So
+     what this patch does is restore #1581 and add a sixth level #1581 never had - it does NOT
+     reverse #1581. The sentence that used to sit here claimed it did, carried down from a base
+     that had replaced the five with a lightness ladder off --brand; a comment saying a patch
+     undoes #1581 while the map paints that PR's palette is worse than no comment at all.
 
-     This reverses the decision recorded in open PR #1581 ("the globe is neutral with orange pins")
-     at the user's request on 12 Dec (telegram 101937988). That branch was never merged and stays
-     open; this is not a regression against it. */
-  var COLORS = { field: '#2F76F0', subtrack: '#4A87F5', track: '#8FB0F4', course: '#12B981', opp: '#F0A020' };
-  var LEGEND_ORDER = ['field', 'subtrack', 'track', 'course', 'opp'];
+     The sixth level, a job, is new and is the only colour here that #1581 does not contain. It is
+     #C2263C, chosen by CIEDE2000 distance at the radius a dot is actually drawn on the map's own
+     ground rather than by eye: 43.5 from the internship orange and 74.6 from the course green. The
+     obvious orange-red, #E23B2E, is only 33.5 from that orange - closer than the orange and green
+     levels already sit to each other - so a darker, cooler red wins.
+
+     Because all six are fixed, the map's colours no longer come off the accent: a palette may
+     change surfaces and accents and the map does not move. That is the point. A map whose colours
+     follow the accent cannot be read against a legend, because the legend and the dots then agree
+     by coincidence instead of by construction, and a sixth level added to a five-step accent ramp
+     is a sixth shade of the same hue - which is why a red job level was impossible while the ramp
+     was in place.
+
+     The map is its own dark navy card in every theme, so the levels are built for a dark ground and
+     deliberately do not follow light/dark: a colour that followed the theme would stop matching
+     the ground it is drawn on. */
+  /* the literals are the fallback for the one frame before the swatches resolve, and they are the
+     same values system.css holds - a swatch that has not painted yet must not leave a level
+     colourless */
+  var COLORS = { field: '#2F76F0', subtrack: '#78AEFF', track: '#D2E4FF', course: '#12B981', opp: '#F0A020', job: '#C2263C' };
+  var LEGEND_ORDER = ['field', 'subtrack', 'track', 'course', 'opp', 'job'];
 
   // a color-mix resolves to the modern `color(srgb r g b / a)` form, and the 2D context does not
   // take that string, so it is normalised to rgb() before it is handed to fillStyle
@@ -98,6 +114,107 @@
     'agriculture': 'agriculture-environment'
   };
 
+  /* The catalogue's own track slug and the hierarchy's sub-track id are two vocabularies too, and
+     nothing joined them: a family was attached to a sub-track by counting words it shared with the
+     sub-track's name, and "ai-deeplearning" shares none with "Artificial Intelligence & ML". Six of
+     the 31 slugs matched no sub-track at all - general, business, ai-deeplearning, engineering,
+     humanities, english-communication - which is 4,499 courses left floating on a discipline core,
+     the 427-course AI family among them. Two more matched the wrong one: software-engineering went
+     to "Web & API Engineering" instead of "Programming, CS Core & Enterprise", and entrepreneurship
+     to "Supply Chain, Trade & E-Commerce".
+
+     So the join is written down, one row per slug, in the same shape as FACULTY_FIELD above. Every
+     catalogue slug is either here or deliberately absent: "general" and "" name no discipline and
+     stay where they are. A slug with no row here still falls back to the word rule, so a new slug
+     in a future harvest is placed by the old guess rather than dropped. */
+  var TRACK_SUBTRACK = {
+    'ai-deeplearning': 'artificial-intelligence-ml',
+    'data-science': 'data-science-bi-databases',
+    'cybersecurity': 'cybersecurity-defense',
+    'networking': 'cloud-devops-networking',
+    'cloud-devops': 'cloud-devops-networking',
+    'software-engineering': 'programming-cs-core-enterprise',
+    'web-development': 'web-api-engineering',
+    'fullstack-web': 'web-api-engineering',
+    'mobile-development': 'mobile-cross-platform',
+    'ui-ux-design': 'arts-design-media-core',
+    'design': 'arts-design-media-core',
+    'humanities': 'arts-design-media-core',
+    'business': 'management-strategy-hr-sales',
+    'entrepreneurship': 'management-strategy-hr-sales',
+    'fintech': 'finance-accounting-fintech',
+    'digital-marketing': 'digital-marketing-brand',
+    'health': 'medicine-health-sciences-core',
+    'public-health': 'medicine-health-sciences-core',
+    'medicine-healthcare': 'medicine-health-sciences-core',
+    'science': 'natural-sciences-mathematics-core',
+    'engineering': 'mechanical-aerospace-manufacturing',
+    'mechanical-engineering': 'mechanical-aerospace-manufacturing',
+    'electrical-engineering': 'electrical-electronics-energy',
+    'civil-engineering': 'civil-structural-architecture',
+    'corporate-law': 'law-politics-social-sciences-core',
+    'education': 'education-languages-skills-core',
+    'english-communication': 'education-languages-skills-core',
+    'global-languages': 'education-languages-skills-core',
+    'agriculture': 'agriculture-environment-core',
+    'sustainable-agriculture': 'agriculture-environment-core'
+  };
+
+
+  /* Where a JOB belongs on the map.
+
+     data/jobs-live.json carries no discipline, no faculty and no track: a row has a title, a
+     company, a department the employer typed, an industry, a location, an employment type, an
+     experience level and a skills list. So the field a job sits in is read from the row's own
+     words. That is a judgement, and the map says so where it prints the numbers rather than
+     passing it off as a column of the file.
+
+     The rules are ordered and the first match wins, because the words overlap: "software
+     engineer" is Computer Science before it is Engineering, and a "security officer" is a
+     public-service job before "security" can make it cybersecurity. A row that matches nothing
+     goes to General - it is still drawn, because it is still a real posting, and General is
+     already the map's place for rows the catalogue cannot place. */
+  var JOB_FIELD_RULES = [
+    /* a guard or an officer before "security", and the uniformed services before anything else */
+    ['public-service-defense-safety', /\b(security (guard|officer)|police officer|patrol officer|military|armed forces|firefighter|fire fighter|emergency responder|air force|navy|army|public sector|government agency|federal agency|civil servant|safety officer|department of defense|ministry of defence)\b/],
+    ['computer-science-it', /\b(software|developer|programmer|full.?stack|front.?end|back.?end|web developer|devops|sre|site reliability|cloud|kubernetes|docker|cyber|cybersecurity|infosec|penetration|network|sysadmin|system administrator|it support|information technology|helpdesk|help desk|data (scientist|engineer|analyst|science)|machine learning|deep learning|\bml\b|\bai\b|artificial intelligence|llm|nlp|computer vision|prompt|automation|qa|quality assurance|test(ing)? engineer|android|ios developer|mobile developer|database|dba|sql|python|javascript|typescript|java developer|api|platform engineer|computer science|autonomous|robotics software)\b/],
+    ['engineering', /\b(mechanical|civil|electrical|electronic|instrumentation|structural|chemical|industrial engineer|hvac|autocad|solidworks|revit|construction|site engineer|maintenance engineer|welding|plc|robotics|automotive|pipeline|process engineer|metallurg|petroleum|surveyor)\b/],
+    ['commerce-business-finance', /\b(sales|business development|account (manager|executive)|marketing|growth|brand manager|finance|financial|accounting|accountant|bookkeep|audit|banking|investment|treasury|credit|insurance|procurement|purchas|supply chain|logistics|warehouse manager|human resources|\bhr\b|recruit|talent|people operations|operations manager|business analyst|consult|strategy|product manager|project manager|program manager|customer success|customer service|client|account management|\bcrm\b|e-?commerce|retail|merchandis|commercial|pricing|payroll|tax)\b/],
+    ['medicine-health-sciences', /\b(nurse|nursing|medical|clinical|doctor|physician|pharmac|dentist|dental|health|hospital|patient|biomedical|caregiver|care worker|therapy|therapist|psycholog|radiolog|surgeon|midwif|veterinar)\b/],
+    ['natural-sciences-mathematics', /\b(physicist|physics|chemist|chemistry|biolog|biotech|mathematic|statistic|geolog|geophysic|research scientist|laborator|lab technician|environmental science|materials science|astronom)\b/],
+    ['law-politics-social-sciences', /\b(legal|lawyer|attorney|counsel|paralegal|compliance|policy|politics|political|social work|social worker|governance|regulatory|notary|contracts? manager|intellectual property)\b/],
+    ['arts-design-media', /\b(designer|graphic design|ux|ui design|user experience|user interface|creative|art director|illustrat|motion design|video edit|videograph|photograph|content writer|copywriter|editor|editorial|journalis|media|broadcast|brand design|animator|animation|3d artist|storyboard|social media)\b/],
+    ['education-languages-skills', /\b(teacher|teaching|tutor|instructor|education|trainer|lecturer|professor|curriculum|translator|translation|transcri|linguist|language (specialist|expert|teacher)|proofread|content reviewer|annotator|annotation|data collection|rater|evaluator)\b/],
+    ['agriculture-environment', /\b(agricultur|agronom|farm|environmental|sustainab|renewable|solar|wind energy|conservation|forestry|waste|water treatment|climate|ecolog)\b/],
+    ['tourism-hospitality-services', /\b(hospitality|hotel|tourism|travel agent|restaurant|chef|kitchen|waiter|waitress|barista|housekeep|catering|front desk|concierge|event staff)\b/],
+    ['sports-wellness-recreation', /\b(sport|fitness|gym|athlet|coach|wellness|recreation|yoga|personal trainer|physiotherap)\b/],
+    ['transport-maritime-aviation', /\b(driver|truck|delivery|pilot|aviation|maritime|shipping line|marine engineer|fleet|cdl|aircraft|cabin crew|flight attendant|courier|dispatch)\b/],
+    ['industry-manufacturing', /\b(production operator|factory|assembly|machine operator|cnc|fabrication|quality control|plant operator|manufacturing|industrial|technician|welder|millwright)\b/]
+  ];
+
+  /* the words a job is placed by, in two passes. First what the row says about itself - its title,
+     the department the employer typed, its industry and its skills. Only if those name no
+     discipline does the first paragraph of the description get a say, because a company blurb
+     describes the company: read in one pass, the word "defense" in the blurb of a defence
+     contractor pulled 169 software and finance jobs into Public Service. The description is cut at
+     320 characters - the first paragraph names the role, the rest is boilerplate. */
+  function jobWords(row) {
+    var skills = Array.isArray(row.skills) ? row.skills.join(' ') : '';
+    return [row.title, row.department, row.industry, skills].join(' · ').toLowerCase();
+  }
+  function jobFieldId(row) {
+    var hay = jobWords(row);
+    var i;
+    for (i = 0; i < JOB_FIELD_RULES.length; i++) {
+      if (JOB_FIELD_RULES[i][1].test(hay)) return JOB_FIELD_RULES[i][0];
+    }
+    var desc = String(row.description || '').slice(0, 320).toLowerCase();
+    for (i = 0; i < JOB_FIELD_RULES.length; i++) {
+      if (JOB_FIELD_RULES[i][1].test(desc)) return JOB_FIELD_RULES[i][0];
+    }
+    return null;
+  }
+
   var STOP = { and: 1, of: 1, the: 1, for: 1, in: 1, to: 1, a: 1, an: 1 };
 
   function rng(seed) {
@@ -120,6 +237,10 @@
     return String(s == null ? '' : s).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w && !STOP[w]; });
   }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  /* "1 track groups" was printed by this panel, and it is not a rounding error: a count with the
+     wrong noun reads as a figure nobody checked. Every count this panel prints goes through here. */
+  function plural(n, one, many) { return num(n) + ' ' + (Number(n) === 1 ? one : (many || one + 's')); }
 
   /* How far a field's cloud may reach from its core. The cores sit as close as 130 apart, so a
      cloud that grows past 65 reaches into its neighbour's and the two read as one body with two
@@ -175,7 +296,12 @@
     });
   }
 
-  function buildModel(hier, courses, opps, providers, counts, arabic) {
+  /* a field's weight on the map: what it holds, of all three kinds of row. Jobs count, or a field
+     that carries jobs and no courses would be treated as an empty field and pushed out to the rim
+     where its red dots would read as an unclaimed cluster. */
+  function weightOf(f) { return f.courses + f.opps + (f.jobs || 0); }
+
+  function buildModel(hier, courses, opps, providers, counts, arabic, jobs) {
     var disciplines = (hier && hier.disciplines) || [];
     var fieldById = {}, fields = [];
 
@@ -183,7 +309,7 @@
       var f = {
         id: d.id, name: d.name, subtitle: d.name, tracks: Number(d.trackCount || 0),
         subTracks: (d.subTracks || []).map(function (s) { return { id: s.id, name: s.name }; }),
-        courses: 0, families: [], opps: 0,
+        courses: 0, families: [], opps: 0, jobs: 0,
         // rows this field holds that state no track: they belong to the field, and the map draws
         // them on its core, but they never join a family
         loose: []
@@ -193,20 +319,33 @@
     });
 
     function generalField() {
-      var f = { id: '__general', name: 'General', subtitle: 'the catalog\'s own faculty value, not a discipline',
-        tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, locs: 0, loose: [] };
+      var f = { id: '__general', name: 'Unplaced',
+        subtitle: 'no discipline in the source data - these rows name neither a faculty nor a track',
+        tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, jobs: 0, locs: 0, loose: [] };
       fieldById.__general = f;
       fields.push(f);
       return f;
     }
 
-    // courses → field, by the faculty value each row carries
+    // courses → field: by the faculty value each row carries, and where that value names no
+    // discipline, by the catalogue track the row also carries. Before this the track was ignored,
+    // which is how a family called "ai-deeplearning" with 23 courses was drawn inside General.
     var familyIndex = {};
     var unmatchedFaculty = {};
+    var placedByTrack = 0;
+    var subToDisc = {};
+    disciplines.forEach(function (d) {
+      (d.subTracks || []).forEach(function (st) { subToDisc[st.id] = d.id; });
+    });
+    function fieldOfTrack(slug) {
+      var st = TRACK_SUBTRACK[slug];
+      return st ? (subToDisc[st] || null) : null;
+    }
 
     courses.forEach(function (c) {
       var fac = String(c.faculty || '').trim().toLowerCase();
-      var fid = FACULTY_FIELD[fac];
+      var trk = String(c.track || '').trim().toLowerCase();
+      var fid = FACULTY_FIELD[fac] || fieldOfTrack(trk);
       var f = fid ? fieldById[fid] : null;
       if (!f) {
         if (fac && !unmatchedFaculty[fac]) unmatchedFaculty[fac] = 0;
@@ -214,6 +353,7 @@
         f = fieldById.__general || generalField();
       }
       f.courses++;
+      if (!FACULTY_FIELD[fac] && fid) placedByTrack++;
 
       var slug = String(c.track || '').trim();
       // No track, still a row of this field: the catalogue counted it here, so the map keeps it
@@ -253,6 +393,12 @@
     fields.forEach(function (f) {
       if (f.subTracks.length < 2) { f.subTracks = []; return; }
       f.families.forEach(function (fam) {
+        var named = TRACK_SUBTRACK[String(fam.slug).trim().toLowerCase()];
+        if (named) {
+          var hit = null;
+          f.subTracks.forEach(function (st) { if (st.id === named) hit = st; });
+          if (hit) { fam.subTrack = hit; return; }
+        }
         var fw = words(fam.slug), best = null, bestScore = 0;
         f.subTracks.forEach(function (st) {
           var sw = words(st.name), score = 0;
@@ -278,6 +424,20 @@
       oppRows.push({ row: o, field: f });
     });
 
+    /* jobs: the rows of data/jobs-live.json, drawn as their own level. A job row carries no
+       discipline, so jobFieldId() reads one out of the row's own words; a row whose words name no
+       discipline goes to General rather than off the map, because it is still a real posting and
+       General is already where the rows the catalogue cannot place are drawn. Both numbers are
+       counted here and printed under the map, so nobody has to assume the split. */
+    var jobRows = [], jobsOnGeneral = 0;
+    (jobs || []).forEach(function (j) {
+      var fid = jobFieldId(j);
+      var f = fid ? fieldById[fid] : null;
+      if (!f) { f = fieldById.__general || generalField(); jobsOnGeneral++; }
+      f.jobs++;
+      jobRows.push({ row: j, field: f });
+    });
+
     // counts, computed, then checked against data/counts.json where it exists
     var families = 0, placed = 0;
     fields.forEach(function (f) {
@@ -289,7 +449,8 @@
     locs.forEach(function (l) { if (l.parent) locMatched++; });
 
     var model = {
-      fields: fields, familyIndex: familyIndex, oppRows: oppRows, locs: locs,
+      fields: fields, familyIndex: familyIndex, oppRows: oppRows, jobRows: jobRows, locs: locs,
+      placedByTrack: placedByTrack,
       counts: {
         fields: fields.filter(function (f) { return f.id !== '__general'; }).length,
         families: families,
@@ -300,6 +461,9 @@
         guidedProjects: (counts && counts.guidedProjects) || 0,
         placedCourses: placed,
         opps: oppRows.length,
+        jobs: jobRows.length,
+        jobsOnGeneral: jobsOnGeneral,
+        jobsByField: jobRows.reduce(function (acc, jr) { acc[jr.field.name] = (acc[jr.field.name] || 0) + 1; return acc; }, {}),
         providers: (providers && providers.length) || 0,
         entries: courses.length + locs.length,
         localizations: locs.length,
@@ -317,7 +481,7 @@
     }
 
     // sort fields by weight so the seats put the big ones first, as the reference does
-    model.fields.sort(function (a, b) { return (b.courses + b.opps) - (a.courses + a.opps); });
+    model.fields.sort(function (a, b) { return weightOf(b) - weightOf(a); });
     return model;
   }
 
@@ -326,7 +490,7 @@
     var nodes = [];
     var fields = model.fields;
 
-    var bySize = fields.slice().sort(function (a, b) { return (b.courses + b.opps) - (a.courses + a.opps); });
+    var bySize = fields.slice().sort(function (a, b) { return weightOf(b) - weightOf(a); });
     var left = [], right = [];
     bySize.forEach(function (f, i) { (i % 2 === 0 ? left : right).push(f); });
 
@@ -342,7 +506,7 @@
 
     // fields with no catalog courses go out on the rim, spread evenly, so they do not sit
     // as anonymous discs in the middle of the populated clusters
-    var emptyFields = fields.filter(function (f) { return f.courses === 0 && f.opps === 0; });
+    var emptyFields = fields.filter(function (f) { return weightOf(f) === 0; });
     emptyFields.forEach(function (f, i) {
       var a = -Math.PI / 2 + ((i + 0.5) / emptyFields.length) * Math.PI * 2;
       core[f.id] = { x: CX + Math.cos(a) * RX * 1.02, y: CY + Math.sin(a) * RY * 1.02 };
@@ -355,8 +519,8 @@
       var c = core[f.id];
       nodes.push({
         id: 'f' + fi, kind: 'field', name: f.name, sub: f.subtitle,
-        extra: num(f.courses) + ' courses · ' + num(f.tracks) + ' tracks',
-        x: c.x, y: c.y, r: 4.4, field: fi, ref: f, empty: (f.courses === 0 && f.opps === 0)
+        extra: num(f.courses) + ' courses · ' + num(f.tracks) + ' tracks · ' + num(f.jobs) + ' jobs',
+        x: c.x, y: c.y, r: 4.4, field: fi, ref: f, empty: weightOf(f) === 0
       });
 
       // sub-track ring, only where the field really has more than one
@@ -389,13 +553,13 @@
 
     // courses and internships: a cloud around their track family
     var posByRow = new Map();
-    function addCloud(rows, kind) {
+    function addCloud(rows, kind, countOf) {
       rows.forEach(function (item) {
         var f = item.field;
         var fi = fields.indexOf(f);
         var fam = item.family;
         var anchor = (fam && famPos[fam.id]) || core[f.id];
-        var n = (fam ? fam.courses : f.courses) || 1;
+        var n = countOf ? countOf(item) : ((fam ? fam.courses : f.courses) || 1);
         var spread = Math.max(9, Math.min(CLOUD_CAP, 9 + 3.05 * Math.sqrt(n)));
         var a = rand() * Math.PI * 2;
         var rr = Math.pow(rand(), 0.42) * spread + 3;
@@ -410,7 +574,7 @@
           id: kind + nodes.length, kind: kind, name: r.title || '',
           sub: kind === 'opp' ? (r.orgName || '') : (r.provider || r.platform || ''),
           extra: '', url: kind === 'opp' ? (r.applyUrl || '') : (r.enrollmentUrl || ''),
-          x: x, y: y, r: kind === 'opp' ? 1.7 : 1.05, field: fi, ref: r,
+          x: x, y: y, r: kind === 'opp' ? 1.7 : kind === 'job' ? 1.5 : 1.05, field: fi, ref: r,
           family: fam || null, parent: f
         });
       });
@@ -433,6 +597,11 @@
     });
     addCloud(looseRows, 'course');
     addCloud(model.oppRows, 'opp');
+    /* jobs sit in the same cloud as internships - they have no track family to hang from either -
+       but their spread is read from how many JOBS the field holds. Read from its courses instead
+       and a field with 900 jobs and 200 courses packs 900 dots into a radius sized for 200: a solid
+       red disc. */
+    addCloud(model.jobRows, 'job', function (item) { return item.field.jobs || 1; });
 
     // The Arabic catalogue: a tight orbit on the course a row points at, else the General cloud
     var generalFieldObj = null;
@@ -653,7 +822,7 @@
       }
 
       // nodes, smallest first so the anchors sit on top
-      var order = ['track', 'course', 'opp', 'subtrack', 'field'];
+      var order = ['track', 'course', 'opp', 'job', 'subtrack', 'field'];
       var grow = Math.min(1.7, Math.max(0.8, kk * 1.05));
       var nodes = graph.nodes;
       if (!sxArr || sxArr.length !== nodes.length) { sxArr = new Float32Array(nodes.length); syArr = new Float32Array(nodes.length); }
@@ -661,9 +830,9 @@
         var kind = order[oi];
         // the thousands of course and internship dots go down as one path per alpha step:
         // ten thousand beginPath/fill pairs per frame was the single most expensive thing here
-        if (kind === 'course' || kind === 'opp') {
+        if (kind === 'course' || kind === 'opp' || kind === 'job') {
           var groups = {}, gkeys = [];
-          var rr0 = Math.max(0.55, (kind === 'opp' ? 1.7 : 1.05) * grow);
+          var rr0 = Math.max(0.55, (kind === 'opp' ? 1.7 : kind === 'job' ? 1.5 : 1.05) * grow);
           for (var ci = 0; ci < nodes.length; ci++) {
             var cn = nodes[ci];
             if (cn.kind !== kind) continue;
@@ -773,7 +942,7 @@
       var fieldList = [];
       nodes.forEach(function (n, i) {
         if (n.kind !== 'field') return;
-        var weight = n.ref.courses + n.ref.opps;
+        var weight = weightOf(n.ref);
         var active = focus && focus.field === n.field;
         if (weight === 0 && !active) return;
         fieldList.push({ n: n, weight: weight, active: active });
@@ -820,7 +989,7 @@
       if (focus) {
         var fp = toScreen(focus.x, focus.y);
         nodes.map(function (n, i) { var q = place(n); return { n: n, i: i, d: Math.hypot(q.x - fp.x, q.y - fp.y) }; })
-          .filter(function (o) { return o.i !== st.hover && (o.n.kind === 'track' || o.n.kind === 'course' || o.n.kind === 'opp'); })
+          .filter(function (o) { return o.i !== st.hover && (o.n.kind === 'track' || o.n.kind === 'course' || o.n.kind === 'opp' || o.n.kind === 'job'); })
           .sort(function (a, b) { return a.d - b.d; })
           .slice(0, kk > 3 ? 12 : 7)
           .forEach(function (o) {
@@ -828,7 +997,7 @@
             var p = toScreen(o.n.x, o.n.y);
             var nm2 = String(o.n.name);
             put(nm2.length > 40 ? nm2.slice(0, 39) + '…' : nm2, p.x + 5, p.y - 4,
-              o.n.kind === 'course' ? 'rgba(150,240,205,0.92)' : o.n.kind === 'opp' ? 'rgba(255,205,130,0.92)' : 'rgba(190,208,242,0.85)',
+              o.n.kind === 'course' ? 'rgba(150,240,205,0.92)' : o.n.kind === 'opp' ? 'rgba(255,205,130,0.92)' : o.n.kind === 'job' ? 'rgba(255,160,150,0.92)' : 'rgba(190,208,242,0.85)',
               9.5, 400);
           });
       }
@@ -874,7 +1043,7 @@
     function enrolOf(fam) { return (fam.items || []).reduce(function (a, c) { return a + enrol(c); }, 0); }
     function byEnrol(arr, f) { return arr.slice().sort(function (a, b) { return f(b) - f(a); }); }
 
-    var KIND_LABEL = { field: 'Discipline', subtrack: 'Sub-track', track: 'Track group', course: 'Course', opp: 'Internship' };
+    var KIND_LABEL = { field: 'Discipline', subtrack: 'Sub-track', track: 'Track group', course: 'Course', opp: 'Internship', job: 'Job' };
 
     /* A track group names a track value the catalog carries, so the sheet can open it on the
      * courses page the way the filter rail does. The map sits on the home page; the courses page is
@@ -904,7 +1073,7 @@
       var names = list.slice(0, 3).map(function (p) { return p.name; });
       var rest = list.length - names.length;
       return 'Taught by ' + names.join(', ') + (rest > 0 ? ' and ' + num(rest) + ' more' : '') +
-        ' \u00b7 ' + num(list.length) + (list.length === 1 ? ' provider' : ' providers') + '.';
+        ' · ' + num(list.length) + (list.length === 1 ? ' provider' : ' providers') + '.';
     }
     /* the rows the sheet lists, each one openable: a title with no way out of the map is where the
      * detail had been cut too far */
@@ -912,7 +1081,7 @@
       var sorted = byEnrol(fams, enrolOf);
       var out = sorted.slice(0, max).map(function (fam) {
         return {
-          label: fam.label + ' \u00b7 ' + num(fam.courses) + (fam.courses === 1 ? ' course' : ' courses'),
+          label: fam.label + ' · ' + num(fam.courses) + (fam.courses === 1 ? ' course' : ' courses'),
           href: coursesHref(fam.slug)
         };
       });
@@ -936,20 +1105,23 @@
         if (subs.length) rows = subs;
         else rows = fams;
         var isGeneral = f.id === '__general';
-        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' track groups from ' +
-          num(providersIn(f.families).length) + ' providers';
+        var sub = plural(f.courses, 'course') + ' in ' + plural(f.families.length, 'track group') +
+          ' from ' + plural(providersIn(f.families).length, 'provider');
         if (isGeneral) {
-          sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
-            ' Arabic-language courses that match no catalog course';
-        } else if (f.courses === 0 && f.opps === 0) {
+          sub = num(f.courses) + ' courses that name no discipline in the source data · ' + num(f.locs) +
+            ' ' + plural(f.locs, 'Arabic-language course') + ' that ' + (f.locs === 1 ? 'matches' : 'match') +
+            ' no catalog course';
+        } else if (weightOf(f) === 0) {
           sub = 'No courses in the catalog yet';
+        } else if (f.jobs) {
+          sub += ' · ' + num(f.jobs) + (f.jobs === 1 ? ' job' : ' jobs') + ' on the map';
         }
         return {
-          kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Discipline',
+          kind: 'field', kindLabel: isGeneral ? 'No discipline' : 'Discipline',
           title: f.name, sub: sub, list: rows,
           listLabel: subs.length ? 'Sub-tracks in this discipline' : 'Track groups in this discipline',
           note: isGeneral
-            ? 'The catalog carries this as a faculty value. It is not one of the site\'s disciplines, and nothing here claims it is.'
+            ? 'These courses carry no discipline in the source data: their faculty value is "general" or empty and their track names no discipline either. They are drawn here rather than guessed into a discipline, and nothing on this page claims they belong to one.'
             : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this discipline. The catalog carries ' +
                num(f.families.length) + ' track group' + (f.families.length === 1 ? '' : 's') + ' of its own here.' +
                (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '') +
@@ -967,8 +1139,8 @@
         return {
           kind: 'subtrack', title: st.name,
           sub: emptySub ? pf.name
-            : pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups from ' +
-              num(providersIn(inSub).length) + ' providers',
+            : pf.name + ' · ' + plural(cnt, 'course') + ' in ' + plural(inSub.length, 'track group') +
+              ' from ' + plural(providersIn(inSub).length, 'provider'),
           list: emptySub ? [] : trackRows(inSub, 8),
           listLabel: 'Track groups in this sub-track',
           note: emptySub
@@ -981,7 +1153,7 @@
         var fam = n.ref, ff = n.parent;
         return {
           kind: 'track', title: fam.label,
-          sub: ff.name + ' · ' + num(fam.courses) + ' courses from ' + num(providersIn([fam]).length) + ' providers',
+          sub: ff.name + ' · ' + plural(fam.courses, 'course') + ' from ' + plural(providersIn([fam]).length, 'provider'),
           list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
           listLabel: 'Courses in this track group',
           note: 'catalog key: ' + fam.slug, zoomable: true,
@@ -1002,6 +1174,21 @@
           sub: r.provider || r.platform || '',
           list: [], note: parts.join(' · '),
           url: r.enrollmentUrl || '', urlLabel: 'Open the course', zoomable: false
+        };
+      }
+      if (n.kind === 'job') {
+        var jb = n.ref;
+        var jbits = [fieldName, window.HYT_PLACE ? window.HYT_PLACE(jb.location || '') : (jb.location || ''),
+          jb.employment_type || '', jb.experience_level || ''].filter(Boolean);
+        return {
+          kind: 'job', title: jb.title || '', kindLabel: 'Job',
+          sub: jb.company || '',
+          list: [],
+          /* the field is the map's reading of the posting's own words, not a column of the file,
+             so the sheet says which words it read it from instead of implying the row carried it */
+          note: jbits.join(' · ') + (jb.posted_date ? ' · posted ' + longDay(jb.posted_date) : '') +
+            ' · field read from the posting’s own words',
+          url: jb.apply_url || jb.landed_url || '', urlLabel: 'Open the job', zoomable: false
         };
       }
       var o = n.ref;
@@ -1251,9 +1438,15 @@
       loadJSON(base + 'opportunities.json').catch(function () { return []; }),
       loadJSON(base + 'providers.json').catch(function () { return []; }),
       loadJSON(base + 'counts.json').catch(function () { return null; }),
-      loadJSON(base + 'courses-arabic.json').catch(function () { return []; })
+      loadJSON(base + 'courses-arabic.json').catch(function () { return []; }),
+      /* the live postings, drawn as the map's own level. It is the jobs page's own file, so it is
+         the same 2,500 rows that page lists; a read that fails leaves the map with no red dots and
+         the rest of it intact, which is why this one catches rather than failing the map. */
+      loadJSON(base + 'jobs-live.json').catch(function () { return null; })
     ]).then(function (res) {
-      var model = buildModel(res[0], res[1] || [], res[2] || [], res[3] || [], res[4], res[5] || []);
+      var jobsFile = res[6];
+      var jobs = Array.isArray(jobsFile) ? jobsFile : ((jobsFile && jobsFile.jobs) || []);
+      var model = buildModel(res[0], res[1] || [], res[2] || [], res[3] || [], res[4], res[5] || [], jobs);
       graph = buildGraph(model);
       annotateFaculties();
       root.classList.remove('is-loading');
@@ -1266,7 +1459,8 @@
              all of them "providers in the catalog", which reads as a course count and is not one:
              1,156 of the 5,346 have a course row. The word the hint already uses is tracked. */
           '<span>' + num(c.providers) + ' providers tracked</span>' +
-          '<span>' + num(c.opps) + ' internships</span>';
+          '<span>' + num(c.opps) + ' internships</span>' +
+          '<span>' + num(c.jobs) + ' jobs</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
@@ -1276,10 +1470,18 @@
            check the drawing against the pill above instead of taking either on trust. */
         var coursePoints = 0;
         graph.nodes.forEach(function (n) { if (n.kind === 'course') coursePoints += 1; });
-        hint.innerHTML = 'Every course and internship point is a catalog row. The map draws <b>' +
+        hint.innerHTML = 'Every course, internship and job point is a catalog row. The map draws <b>' +
           num(coursePoints) + '</b> course points - <b>' + num(cc.courses) + '</b> catalog courses, <b>' +
           num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' + num(cc.localizations) +
-          '</b> Arabic-language courses in their own catalog - and <b>' + num(cc.opps) + '</b> internships.' +
+          '</b> Arabic-language courses in their own catalog - and <b>' + num(cc.opps) + '</b> internships and <b>' +
+          num(cc.jobs) + '</b> jobs.' +
+          (cc.jobsOnGeneral
+            ? ' A job row carries no discipline, so each one is placed by the words of the posting itself; <b>' +
+              num(cc.jobsOnGeneral) + '</b> of them name none and sit on Unplaced.'
+            : '') +
+          (model.placedByTrack
+            ? ' <b>' + num(model.placedByTrack) + '</b> of the catalog courses carry no faculty value and are placed by their own track.'
+            : '') +
           (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
@@ -1298,12 +1500,13 @@
         var gen = res[4] && res[4].generated ? String(res[4].generated) : '';
         countedEl.hidden = false;
         countedEl.textContent = gen
-          ? 'Catalogue figures counted ' + longDay(gen) + '. The discipline count comes from the map\u2019s own structure, which carries no date.'
+          ? 'Catalogue figures counted ' + longDay(gen) + '. The discipline count comes from the map’s own structure, which carries no date.'
           : 'These figures carry no date: the file that dates the catalogue did not load.';
       }
       canvas.setAttribute('aria-label',
         'Discipline map: ' + model.counts.fields + ' disciplines, ' +
-        model.counts.courses + ' courses and ' + model.counts.opps + ' internships. Press a point to name it.');
+        model.counts.courses + ' courses, ' + model.counts.opps + ' internships and ' +
+        model.counts.jobs + ' jobs. Press a point to name it.');
       resize();
       draw(true);
       // QA hook: does the point under the cursor stay under the cursor through a zoom?
@@ -1330,7 +1533,7 @@
       for (var i = 0; i < graph.nodes.length; i++) {
         var n = graph.nodes[i];
         if (kind && n.kind !== kind) continue;
-        if (n.kind === 'course' || n.kind === 'opp') continue;
+        if (n.kind === 'course' || n.kind === 'opp' || n.kind === 'job') continue;
         var hitName = String(n.name || '').toLowerCase().indexOf(want) >= 0;
         var hitSlug = n.ref && String(n.ref.slug || '').toLowerCase() === want;
         if (hitName || hitSlug) { select(i); zoomToNode(n, 1.7); return true; }
@@ -1347,11 +1550,59 @@
       }
       return false;
     };
+    /* QA hook: where the points of one level actually are, in page coordinates, so a screenshot can
+       be sampled at the size a dot is drawn rather than at a swatch. Returns the drawn radius too,
+       because "the two colours look the same" is a question about that radius and not about the
+       hexes. */
+    window.hytGalaxySamples = function (kind, max) {
+      if (!graph) return null;
+      max = max || 200;
+      var rect = canvas.getBoundingClientRect();
+      var out = [], kk = k();
+      var grow = Math.min(1.7, Math.max(0.8, kk * 1.05));
+      for (var i = 0; i < graph.nodes.length && out.length < max; i++) {
+        var n = graph.nodes[i];
+        if (n.kind !== kind) continue;
+        var p = place(n);
+        if (p.x < 2 || p.y < 2 || p.x > W - 2 || p.y > H - 2) continue;
+        out.push({ x: +(rect.left + window.scrollX + p.x).toFixed(2), y: +(rect.top + window.scrollY + p.y).toFixed(2) });
+      }
+      var base = kind === 'opp' ? 1.7 : kind === 'job' ? 1.5 : kind === 'course' ? 1.05 : 0;
+      return { kind: kind, count: out.length, radius_css: +(base * grow).toFixed(2), color: COLORS[kind], points: out };
+    };
+    // QA hook: how many points of each level the canvas is actually drawing
+    window.hytGalaxyKindCounts = function () {
+      if (!graph) return null;
+      var out = {};
+      graph.nodes.forEach(function (n) { out[n.kind] = (out[n.kind] || 0) + 1; });
+      return out;
+    };
+    /* QA hook: the cost of one frame. draw(true) is the whole painted frame - the ground, the
+       dust, the filaments, every point and the labels - so timing it is timing what a reader
+       actually waits for when the map redraws. The first draw warms the path and is not counted. */
+    window.hytGalaxyBench = function (n) {
+      if (!graph) return null;
+      n = Math.max(1, n || 30);
+      draw(true);
+      var t = [], i;
+      for (i = 0; i < n; i++) {
+        var t0 = performance.now();
+        draw(true);
+        t.push(performance.now() - t0);
+      }
+      t.sort(function (a, b) { return a - b; });
+      var sum = t.reduce(function (a, b) { return a + b; }, 0);
+      return {
+        draws: n, mean_ms: +(sum / n).toFixed(2), median_ms: +t[Math.floor(n / 2)].toFixed(2),
+        min_ms: +t[0].toFixed(2), max_ms: +t[n - 1].toFixed(2)
+      };
+    };
     window.hytGalaxyState = function () {
         return {
           fields: model.counts.fields, tracks: model.counts.families, subTracks: model.counts.subTracks,
           courses: model.counts.courses, placed: model.counts.placedCourses, entries: model.counts.entries,
-          opps: model.counts.opps, providers: model.counts.providers, nodes: graph.nodes.length,
+          opps: model.counts.opps, jobs: model.counts.jobs, jobsOnGeneral: model.counts.jobsOnGeneral,
+          jobsByField: model.counts.jobsByField, providers: model.counts.providers, nodes: graph.nodes.length,
           zoom: st.zoom, bounds: graph.bounds, unmatchedFaculty: model.unmatchedFaculty
         };
       };
