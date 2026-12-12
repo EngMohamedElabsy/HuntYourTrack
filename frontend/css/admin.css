@@ -1172,3 +1172,12 @@
   vertical-align: middle;
 }
 .hyt-kebab-menu button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* Console-only controls: the toolbars and the account search live on admin.html alone. */
+.panel-card .toolbar, .panel-card .toolbar > div { justify-content: flex-start !important; }
+#admin-status-pills, #admin-role-pills { justify-content: flex-start !important; }
+#admin-user-search { min-width: 260px; max-width: 360px; }
+
+/* One quiet line under a panel saying which source answered its figures, once per panel rather
+   than a stamp per tile. */
+.hyt-figure-source { margin: .55rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--color-muted-foreground); }
