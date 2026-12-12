@@ -33,7 +33,9 @@ function arg(name, fallback) {
   const i = process.argv.indexOf('--' + name);
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
-const CELL = arg('cell', '40x30').split('x').map(Number);
+/* the defaults are the committed sheet's geometry, so a bare --check compares against what is
+   actually in the tree instead of rebuilding a different size and calling it out of date */
+const CELL = arg('cell', '60x45').split('x').map(Number);
 const COLS = Number(arg('cols', '14'));
 const CHECK = process.argv.includes('--check');
 
