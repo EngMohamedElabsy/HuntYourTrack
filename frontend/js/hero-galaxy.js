@@ -421,6 +421,38 @@
     return parts.join(' · ');
   }
 
+  /* The chip's second line is the count sentence, and on a phone that sentence is longer than the
+     card. It used to be drawn as one line whatever its width, so the card clipped it mid-phrase:
+     the reader got the course count, then a separator, and then nothing, which reads as a number
+     that was cut off rather than a short one. The line is wrapped at its own word
+     boundaries, with the " · " separator kept at the end of the line it closes rather than left at
+     the start of the next, and the chip grows by one line's height for each extra line. */
+  function wrapChipLines(text, maxW) {
+    /* Break at the chip's own separators first - each " · " closes one count - so a line never ends
+       on half a count and the next never starts with the rest of it. Only a single count wider than
+       the card is broken on its spaces, and then inside the line already open. */
+    var parts = String(text).split(' \u00b7 ');
+    var lines = [], line = '';
+    var fits = function (v) { return ctx.measureText(v).width <= maxW; };
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (!fits(part)) {
+        var words = part.split(' ');
+        for (var j = 0; j < words.length; j++) {
+          var nextWord = line ? line + ' ' + words[j] : words[j];
+          if (line && !fits(nextWord)) { lines.push(line); line = words[j]; }
+          else line = nextWord;
+        }
+        continue;
+      }
+      var nextPart = line ? line + ' \u00b7 ' + part : part;
+      if (line && !fits(nextPart)) { lines.push(line); line = part; }
+      else line = nextPart;
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [String(text)];
+  }
+
   function drawChip() {
     lastChip = null;
     var focus = active || center;
@@ -434,9 +466,12 @@
     ctx.font = '700 12px system-ui, -apple-system, "Segoe UI", sans-serif';
     var wName = ctx.measureText(name).width;
     ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    var wSub = ctx.measureText(sub).width;
+    /* the chip may be as wide as the card less its margin, and the text has 10px of padding a side */
+    var subLines = wrapChipLines(sub, Math.max(60, W - 12 - 20));
+    var wSub = 0;
+    for (var li = 0; li < subLines.length; li++) wSub = Math.max(wSub, ctx.measureText(subLines[li]).width);
     var w = Math.min(W - 12, Math.max(wName, wSub) + 20);
-    var h = 40;
+    var h = 40 + (subLines.length - 1) * 14;
     var x, y;
     if (atCentre) {
       // along the bottom of the disc: the Reset view chip owns the top left, the country rail the
@@ -456,7 +491,7 @@
       // and never over the stat strip either: a short wide card has little room above it
       y = Math.min(y, H - stripH - h - 6);
     }
-    lastChip = { name: name, sub: sub, x: x, y: y, w: w, h: h };
+    lastChip = { name: name, sub: sub, lines: subLines, x: x, y: y, w: w, h: h };
     ctx.save();
     ctx.shadowColor = 'rgba(8,16,30,0.22)';
     ctx.shadowBlur = 12;
@@ -476,7 +511,43 @@
     ctx.fillText(name, x + 10, y + 17);
     ctx.fillStyle = T.muted;
     ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText(sub, x + 10, y + 32);
+    for (var k = 0; k < subLines.length; k++) ctx.fillText(subLines[k], x + 10, y + 32 + k * 14);
+  }
+
+  /* The paragraph under the card states the Egyptian numbers, and its words are not in the markup:
+     js/egypt-note.js builds them from the counts it reads - country-courses.json, earth-pins.json
+     and the hand-added rows in manual-postings.json, the three files the chip above it counts. One
+     computation, two surfaces: this paragraph and the chip cannot print different numbers, and
+     neither of them carries a number typed into copy. If a file does not arrive the note stays
+     empty, which is the honest answer to "how many" when nothing was read. */
+  function fillEgyptNote() {
+    if (!egyptNoteEl || !window.HYT_EGYPT_NOTE || typeof window.HYT_EGYPT_NOTE.load !== 'function') return;
+    window.HYT_EGYPT_NOTE.load(HYT_DATA_BASE).then(function (c) {
+      if (!c || !egyptNoteEl) return;
+      var b = document.createElement('b');
+      b.textContent = window.HYT_EGYPT_NOTE.lead(c);
+      egyptNoteEl.textContent = '';
+      egyptNoteEl.appendChild(b);
+      egyptNoteEl.appendChild(document.createTextNode(' ' + window.HYT_EGYPT_NOTE.body(c)));
+    }).catch(function () { /* no sentence rather than a sentence of numbers nobody read */ });
+  }
+
+  /* The Egyptian paragraph under the card is about one country, so it is on the page only while
+     that country is the one the chip is naming: the country under the pointer, or the one at the
+     centre of the disc. A paragraph about Egypt under a globe pointed at Sudan is the page
+     contradicting its own chip, and on a landing page it explains one country to a visitor who is
+     looking at another. The words and the numbers live in the markup; this only decides whether
+     they are on screen, and only writes when the answer changes. */
+  var egyptNoteEl = document.getElementById('hyt-egypt-note');
+  var egyptNoteOn = null;
+  function syncEgyptNote() {
+    if (!egyptNoteEl) return;
+    var focus = active || center;
+    var on = !!(focus && norm(focus.n) === 'egypt');
+    if (on === egyptNoteOn) return;
+    egyptNoteOn = on;
+    if (on) egyptNoteEl.removeAttribute('hidden');
+    else egyptNoteEl.setAttribute('hidden', '');
   }
 
   function drawRail() {
@@ -552,6 +623,7 @@
     drawSelectionEdge();
     drawRail();
     drawChip();
+    syncEgyptNote();
     if (window.__hytGlobeProbe) window.__hytGlobeProbe({ center: center ? center.n : null, active: active ? active.n : null, flying: !!flight, chip: lastChip, rail: lastRail, W: W, H: H, cx: cx, cy: cy, R: R });
     if (!painted) { painted = true; window.__hytGlobeFirstPaint = Math.round(performance.now()); }
   }
@@ -776,6 +848,7 @@
       var byCountry = (res[3] && res[3].jobsByCountry) || {};
       setDots(byCountry);
       size();   // the stat strip has its real height once the counts are in
+      fillEgyptNote();
       render();
     }).catch(function () { render(); });
   }
