@@ -70,6 +70,33 @@
       "reason": "merged into mit-learn-5137: the same course, 18.01 Single Variable Calculus at MIT, read once by the scrape (fall 2006) and once by the feed (fall 2005). The survivor takes this row's track science, faculty general and language English, which only this row carried.",
       "removed": "2026-12-11",
       "mergedInto": "mit-learn-5137"
+    },
+    {
+      "id": "course-thndr-0962de",
+      "title": "Check it out >",
+      "provider": "Thndr",
+      "url": "https://thndr.app/learn/egx/",
+      "why": "not a course: the title is the link's own label (\"Check it out >\"), not a course name. The page is a learn-hub landing page.",
+      "evidence": "the row's title and enrollmentUrl, read against the catalogue on 2026-12-12; the row carries no description, no level and no duration",
+      "removedOn": "2026-12-12"
+    },
+    {
+      "id": "course-arab-academy-for-science-d80c17",
+      "title": "Certificates & Secured Documents Online Services",
+      "provider": "Arab Academy for Science and Technology and Maritime Transport",
+      "url": "https://www.aast.edu/en/certificates/",
+      "why": "not a course: a page of document and certificate services the academy offers, not a course a student can take.",
+      "evidence": "the row's title and enrollmentUrl (an /en/certificates/ index) read against the catalogue on 2026-12-12",
+      "removedOn": "2026-12-12"
+    },
+    {
+      "id": "course-maharatech-9dc2e7",
+      "title": "New On MaharaTechPreview Course",
+      "provider": "MaharaTech",
+      "url": "https://maharatech.gov.eg/course/view.php?id=2383",
+      "why": "not a course: the page is the platform's \"new on MaharaTech\" listing, and the harvested title is the listing's own words rather than a course name.",
+      "evidence": "the row's title and enrollmentUrl read against the catalogue on 2026-12-12; the row carries no description, no level and no duration",
+      "removedOn": "2026-12-12"
     }
   ]
 }
