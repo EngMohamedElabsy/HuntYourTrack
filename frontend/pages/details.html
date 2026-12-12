@@ -287,13 +287,32 @@
                 ]);
             } catch (e) {}
 
+            /* The demo store's own reader, and only when this browser is the one keeping it. */
+            const demoPostingById = (wantedId) => {
+                try {
+                    const api = window.HYT_LOCAL_API;
+                    if (!api || typeof api.active !== 'function' || !api.active()) return null;
+                    if (typeof api.postingById !== 'function') return null;
+                    return api.postingById(wantedId) || null;
+                } catch (e) { return null; }
+            };
+
             let item = null;
             if (id) {
                 if (type === 'internship') {
                     item = store.getOpportunityById(id) ||
                         (window.hytOpportunities && window.hytOpportunities.opportunities
                             ? window.hytOpportunities.opportunities.find(o => o.id === id || o._id === id)
-                            : null);
+                            : null) ||
+                        /* A posting an employer published in this browser and an admin approved is
+                           merged into opportunities.json by data-cache.js, which is how the board and
+                           the details page are meant to see it. On a cold load of this URL - a
+                           bookmark, a pasted link, the address a notification carries - the
+                           catalogue has not been read yet and the merge has not happened, so the
+                           page said "Nothing open" about a post the same browser was holding.
+                           local-api.js already exposes the reader for exactly this: one row by id,
+                           a synchronous read of the store the page's own data lives in. */
+                        demoPostingById(id);
                 } else {
                     item = shardCourse || handAddedCourse || store.getCourseById(id);
                 }
@@ -376,6 +395,17 @@
                     type = 'internship';
                     item = altOpp;
                 }
+            }
+
+            /* A posting an employer published in this browser is the demo store's row, and the
+               store keeps its fields under its own names: `region` is the place, `orgName` the
+               publisher, `deadline` the closing date. This page reads the catalogue's names, so a
+               hand-published row rendered as a title over an empty column - the place was missing
+               from the line under the title and every fact tile was empty. Normalised once, here,
+               rather than teaching each string below a second set of names. */
+            if (item && item.source === 'demo') {
+                item.location = item.location || item.region || '';
+                item.orgName = item.orgName || '';
             }
 
             if (!item) {
@@ -689,7 +719,14 @@
                         if (pic) return `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
                             <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
                         </div>`;
-                        return `<div style="border-radius: var(--radius-xl); height: 175px; margin-bottom: 1.15rem; background: var(--color-muted); display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--color-muted-foreground);">${provider}</div>`;
+                        /* No mark and no picture: 175px of empty panel with one word in the middle
+                           is a photo slot waiting for a photo that will never come - the employer
+                           who published this posting in this browser has no logo anywhere. The name
+                           keeps its place as a compact mark instead, at the height of a line. */
+                        return `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
+                            <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${String(provider || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?'}</span>
+                            <strong style="font-size:1rem;">${provider}</strong>
+                        </div>`;
                     })()}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
@@ -826,6 +863,29 @@
             // A missing fact is absent, not announced: a row with no value is not printed, so a
             // visitor is not led into the page by three "Not stated" lines. The label is Pay
             // because the source states a category ("Paid internship"), not an amount.
+            /* A posting published in this browser carries none of the catalogue's fields and three
+               of its own. Without this the page had no facts at all to print, so a hand-published
+               post was a title, its text and then nothing: the column under it stayed empty while
+               the page knew the place, who published it and when it closes. Only the fields the row
+               states are printed, the same rule as everywhere else in this function. */
+            if (item.source === 'demo') {
+                /* this function has no access to the renderer's fmtDate, so the date is formatted
+                   here the same way it is there */
+                const closeDate = (() => {
+                    if (!item.deadline) return '';
+                    const d = new Date(item.deadline);
+                    return isNaN(d.getTime()) ? String(item.deadline)
+                        : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                })();
+                /* No Location tile: the hero already prints the place on the line under the title,
+                   and a second copy of one value two hundred pixels below it is the page repeating
+                   itself rather than telling the reader anything. The card carries what the hero
+                   does not: who published it, and when it closes. */
+                return [
+                    ['Published by', item.orgName || ''],
+                    ['Deadline', closeDate]
+                ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
+            }
             return [
                 ['Pay', item.stipendEn || item.stipend || ''],
                 ['Location', item.locationEn || item.location || ''],
