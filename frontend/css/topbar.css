@@ -57,6 +57,36 @@
 
 /* The mark's artwork is drawn at one size in both bars: the public header inlines the vector, the
    workspace bar renders the same file as an img whose own attributes say 24px. */
+/* The shell renders the mark as an <img> of assets/favicon.svg, and an external SVG cannot read a
+   custom property: the artwork stayed the same cyan in all sixteen palettes while the tile under it
+   moved to the accent, which is a red-bordered tile with a blue glyph on sage. The img's own paint
+   is turned off and the same file is used as a mask, painted with the ramp - one copy of the
+   artwork, coloured from tokens, no second definition to keep in step.
+
+   This block is a bridge, not a design. The intended end state is that shared-shell.js emits the
+   same inline SVG the public pages already carry (its renderBrandLogo, the <img> at
+   shared-shell.js:68), so the product has one definition of the mark and it reads the ramp
+   directly. When that lands, DELETE this block and the `opacity: 0` on the img with it - do not
+   keep both paths. The inline copy needs no CSS at all: stop-color="var(--brand)" resolves inside
+   inline SVG, and tests/brand-surface-literals.test.js holds it to that. */
+.hyt-ws-topbar .brand-mark { position: relative; }
+.hyt-ws-topbar .brand-mark > img { opacity: 0; }
+.hyt-ws-topbar .brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--brand-700) 0%, var(--brand) 55%, var(--brand-300) 100%);
+  -webkit-mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
+  mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .hyt-ws-topbar .brand-mark::after {
+    -webkit-mask-size: 29px 29px;
+    mask-size: 29px 29px;
+  }
+}
+
 .hyt-ws-topbar .brand-mark .brand-h-svg,
 .hyt-ws-topbar .brand-mark > img {
   width: 32px;
@@ -80,19 +110,19 @@
   width: 46px;
   height: 46px;
   border-radius: var(--radius-xl);
-  background-color: var(--brand-50);
-  background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
-  border: 1px solid color-mix(in srgb, var(--brand-500) 32.0%, transparent);
+  /* --brand-50 is declared once, at system.css:48, and no palette block redefines it: it is the
+     same sky blue in all sixteen, so the plate was the one part of the tile that never moved. The
+     plate is the accent at 6% over the card instead, which is the same near-white in the default
+     palette and the palette's own hue everywhere else. */
+  background-color: color-mix(in srgb, var(--brand) 6%, var(--color-card));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-300) 14%, transparent));
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
   box-shadow: var(--shadow-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
-}
-
-[data-theme="dark"] .hyt-ws-topbar .brand-mark {
-  background-color: color-mix(in srgb, var(--neutral-900) 72.0%, transparent);
 }
 
 .hyt-ws-topbar .brand-wrapper:hover .brand-mark,
