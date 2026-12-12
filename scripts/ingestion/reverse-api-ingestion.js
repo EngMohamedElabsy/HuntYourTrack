@@ -1291,49 +1291,23 @@ async function ingestLiveBoardInternships(maxItems = 55) {
         await sleep(80);
     }
 
-    // 1. The Muse Public Internships API (level=Internship)
-    for (let page = 1; page <= 2 && collected.length < maxItems; page++) {
-        try {
-            const stat = statSource('muse');
-            stat.requested += 1;
-            const res = await fetchUrl(`https://www.themuse.com/api/public/jobs?level=Internship&page=${page}`);
-            if (res.status === 200 && res.body) {
-                let payload;
-                try {
-                    payload = JSON.parse(res.body);
-                } catch (err) {
-                    recordError('muse', 'answered with something that is not JSON');
-                    continue;
-                }
-                const jobs = Array.isArray(payload.results) ? payload.results : [];
-                stat.fetched += jobs.length;
-                for (const job of jobs) {
-                    if (collected.length >= maxItems) break;
-                    const loc = (job.locations || []).map(l => l.name).join(', ');
-                    const cats = (job.categories || []).map(c => c.name);
-                    const museCompany = job.company && job.company.name;
-                    // Skip rather than invent a title, a company or a location.
-                    if (!job.name || !museCompany || !loc) { countReject('muse', 'missing title, company or location'); continue; }
-                    await tryPushBoardJob({
-                        source: 'muse',
-                        id: `opp-muse-${job.id}`,
-                        title: job.name,
-                        company: museCompany,
-                        url: job.refs && job.refs.landing_page,
-                        location: loc,
-                        description: job.contents || '',
-                        tags: cats,
-                        remote: loc.toLowerCase().includes('flexible') || loc.toLowerCase().includes('remote')
-                    });
-                }
-            } else {
-                recordError('muse', `HTTP ${res.status}`);
-            }
-        } catch (err) {
-            recordError('muse', err.message);
-            console.warn(`[Internship Board] The Muse page ${page} warning: ${err.message}`);
-        }
-    }
+    /* 1. The Muse Public Internships API - REMOVED 2026-12-12, because the source is gone.
+     *
+     * This block called https://www.themuse.com/api/public/jobs?level=Internship&page=1..2 for two
+     * postings a run. Asked directly on 2026-12-12: every path under that address answers 404 with
+     * their own Next.js error page (<html id="__next_error__">), with and without level, page or an
+     * api_key, and api.themuse.com does not resolve at all. So it was not a quiet source or a
+     * refusal - there is nothing there to call.
+     *
+     * Nothing was lost by removing it: no shipped row carries an opp-muse- id in any copy of
+     * opportunities.json, so the source had been returning nothing it could keep. It was still
+     * failing into the run report every night, which is worse than a missing source: a check that
+     * is always red teaches a reader to skip the check.
+     *
+     * Removed rather than disabled, so nobody re-enables it from a stale list. If The Muse issues a
+     * keyed API later, the block is in this file's history under 2026-12-12 and the shape above is
+     * what it needs: a title, a company, a location, and never an invented one.
+     */
 
     // 2. Arbeitnow Public API (pages 1-3)
     for (let page = 1; page <= 3 && collected.length < maxItems; page++) {
