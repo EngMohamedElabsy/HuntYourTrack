@@ -3058,25 +3058,38 @@
            between neighbours. One hue per subject - blue for what the catalog carries, teal for
            the provider registry, rose for the jobs board, violet for the people who use it - so
            the strip reads as four families instead of eight unrelated numbers. */
-        /* Which source the eight figures above came from, said once under the panel. It is written
-           from what renderAdminKpis actually used, not from what was available, so it stays true
-           when the two sources disagree: counts.json supplies a figure only when the key is there,
-           and the export supplies the rest. The accounts tile is not in this line - it is filled
-           later from the server's account list. */
-        function renderAdminKpiSource(counts, partial) {
+        /* Which source each figure above came from, said once under the panel.
+         *
+         * The tally is read off the cards that were actually drawn: every card carries the source
+         * its own value came from, and this counts those markers. It used to count a hand-written
+         * list of counts.json keys, which is not the same question - that list named localisations,
+         * which is no card's value, and left out providersWithCourses, which is one - so the line
+         * read "6 of the eight" and was right only by coincidence. It also said "the rest are
+         * counted from the catalogue export", which was false for the accounts tile: that figure is
+         * the accounts stored in this browser, not the export. Both sources are now named, each by
+         * the cards that use it, so a card that changes its source moves this sentence with it. */
+        function renderAdminKpiSource(cards, counts, partial) {
             const el = document.getElementById('admin-kpis-source');
             if (!el) return;
             const c = counts || {};
-            const fromCounts = ['courses', 'providers', 'jobs', 'internships', 'localisations', 'logos']
-                .filter((k) => c[k] != null).length;
+            const total = cards.length;
+            const fromCounts = cards.filter((card) => card.from === 'counts').length;
+            const fromExport = cards.filter((card) => card.from === 'export').map((card) => card.label);
+            const fromDevice = cards.filter((card) => card.from === 'device').map((card) => card.label);
+            const listOf = (names) => (names.length === 1
+                ? names[0]
+                : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
             const bits = [];
             if (fromCounts) {
-                bits.push(fromCounts + ' of the eight figures are counted from data/counts.json'
+                bits.push(fromCounts + ' of the ' + total + ' figures are counted from data/counts.json'
                     + (c.generated ? ', computed ' + c.generated : ''));
+            } else {
+                bits.push('None of the ' + total + ' figures comes from data/counts.json');
             }
-            bits.push(fromCounts
-                ? 'the rest are counted from the catalogue export in this browser'
-                : 'all eight are counted from the catalogue export in this browser');
+            const rest = [];
+            if (fromExport.length) rest.push(listOf(fromExport) + ' from the catalogue export in this browser');
+            if (fromDevice.length) rest.push(listOf(fromDevice) + ' from the accounts stored on this device');
+            if (rest.length) bits.push('the rest are counted here: ' + rest.join(', and '));
             if (partial) bits.push('the export is still arriving, so the figures that come from it are still short');
             el.textContent = bits.join('; ') + '.';
         }
@@ -3084,7 +3097,6 @@
         function renderAdminKpis(d, counts, postingsByDay, partial) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
-            renderAdminKpiSource(counts, partial);
             const V = window.HYT_VOCAB;
             const n = (v) => Number(v || 0).toLocaleString();
             const c = counts || {};
@@ -3108,30 +3120,37 @@
             const spark = (V && postingsByDay && postingsByDay.last14 && postingsByDay.last14.length >= 3)
                 ? V.spark(postingsByDay.last14, { color: 'var(--v5)', label: 'Postings by the day they were posted, last 14 days' })
                 : '';
-            root.innerHTML = [
-                kpiCard({ id: 'kpi-accounts', accent: 'var(--v3)', icon: 'accounts',
+            /* Each card names the source its own value came from, and the sentence under the
+               panel counts these markers. A card whose value falls back to the export says so
+               here, in the same expression that chooses its value. */
+            const cards = [
+                { id: 'kpi-accounts', from: 'device', accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
-                    value: '—', basis: 'every registered account this console can count, split by the role it holds' }),
-                kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
+                    value: '—', basis: 'every registered account this console can count, split by the role it holds' },
+                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
                     /* The value is the catalogue's own count; the front door prints the browsable
                        total, which adds the rows an administrator typed in. The basis names both
                        sets the value leaves out, so the two numbers reconcile. */
-                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
-                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
+                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' },
+                { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
+                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' },
+                { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses), basis: partial
                         ? 'carry at least one course, of the ' + n(c.providers != null ? c.providers : providers.length) + ' providers in the registry'
-                        : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') }),
-                kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
-                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
-                kpiCard({ accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
-                    value: n(opps), basis: 'listed in the opportunities catalogue' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
-                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
-                kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
-                    value: n(marks), basis: 'distinct provider marks on file' })
-            ].join('')
+                        : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') },
+                { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
+                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark },
+                { from: c.internships != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
+                    value: n(opps), basis: 'listed in the opportunities catalogue' },
+                /* this one is counted in the browser from the provider records, and falls back to
+                   counts.json only when the export carries no provider countries at all */
+                { from: countries.size ? 'export' : (c.countries != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
+                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' },
+                { from: c.logos != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
+                    value: n(marks), basis: 'distinct provider marks on file' }
+            ];
+            renderAdminKpiSource(cards, counts, partial);
+            root.innerHTML = cards.map(kpiCard).join('')
                 /* the strip is eight figures off the catalogue, and the date under it is the
                    catalogue's own: counts.json "generated", the day those figures were computed */
                 + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue · <span data-counts-date></span>.</p>';

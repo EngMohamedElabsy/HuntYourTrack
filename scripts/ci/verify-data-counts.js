@@ -368,6 +368,49 @@ if (shardMissing || shardMismatch) {
   console.error(`SHARDS: ${shardMissing} excerpt(s) with no full text in their shard, ${shardMismatch} whose shard text does not continue the excerpt.`);
 }
 
+const titleRows = (() => {
+  try {
+    const doc = readJson('frontend/data/courses-catalog.json');
+    return Array.isArray(doc) ? doc : doc.courses || doc.records || [];
+  } catch (err) {
+    return [];
+  }
+})();
+
+/*
+ * A title that ends with a bracket it never closes is a title something cut in half.
+ *
+ * Four rows arrived that way in the initial import: "Esame di prova CompTIA Project+ (PK0",
+ * "Full-Time Programs (A", "Master Télécommunications et Multimédia (M", "...(M.A. EFA". Each one
+ * stops exactly where a trailing hyphen and code were removed, which is the signature of a
+ * transformation, not of a page. There is no such transformation in this tree: nothing in scripts,
+ * backend or frontend touches the tail of a course title, and git log finds no commit in which any
+ * of the four was whole, so the cut predates the repository's own history and there is no stripper
+ * here to fix. The durable protection is therefore a door rather than a repair: the four titles
+ * were read back from their own pages and corrected in database/registry/course-corrections.json,
+ * and this refuses to ship a new one.
+ *
+ * The count is in the failure line, so the next one is easy to find, and the check reads the
+ * shipped catalogue, which is what a reader sees.
+ */
+const unclosedTitles = titleRows.filter((row) => {
+  const title = String((row && row.title) || '');
+  const opens = (title.match(/[([{]/g) || []).length;
+  const closes = (title.match(/[)\]}]/g) || []).length;
+  return opens > closes;
+});
+console.log(`titles: ${unclosedTitles.length} of ${titleRows.length} end with a bracket they never close`);
+if (unclosedTitles.length > 0) {
+  for (const row of unclosedTitles.slice(0, 10)) {
+    console.error(`CUT-TITLE ${row.id}: ${JSON.stringify(String(row.title).slice(-40))} (${row.provider})`);
+  }
+  console.error('');
+  console.error(`${unclosedTitles.length} of ${titleRows.length} course titles end with a bracket they never close: a`);
+  console.error('title cut in half by whatever removed its tail. Read each one back from its own page, correct');
+  console.error('it in database/registry/course-corrections.json, then reseed and run npm run data:export.');
+  process.exit(1);
+}
+
 if (failures > 0) {
   console.error('');
   console.error(`${failures} data file(s) disagree with counts.json. The site would print one number and`);
@@ -1762,14 +1805,6 @@ console.log(`ok course ids: every row in both copies of the catalogue has its ow
  * hyphen, a chevron, a guillemet, or a row that is nothing but punctuation.
  */
 const separatorStart = /^[\u2014\u2013:;>\u00bb\-\u2022|/]+$/u;
-const titleRows = (() => {
-  try {
-    const doc = readJson('frontend/data/courses-catalog.json');
-    return Array.isArray(doc) ? doc : doc.courses || doc.records || [];
-  } catch (err) {
-    return [];
-  }
-})();
 const punctuationTitles = titleRows.filter((row) => {
   const title = String((row && row.title) || '');
   return title.length > 0 && !/^[\p{L}\p{N}]/u.test(title);
@@ -1784,6 +1819,8 @@ if (scrapedStarts.length > 0) {
     console.log(`  separator start: ${JSON.stringify(String(row.title).slice(0, 60))} (${row.provider})`);
   }
 }
+
+
 
 /*
  * The README's figures are a copy of the files, and a copy drifts. When this check was written three
