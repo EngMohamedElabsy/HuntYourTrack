@@ -299,11 +299,11 @@ html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; 
    Scoped to northwave, which is the shipped default and the only dark palette we ship. */
 /* The ground and this palette's semantic inks are DARK-ONLY, which is why the selector carries the
    theme first: html[data-theme="dark"][data-palette="northwave"] is the same page block as
-   html[data-palette="northwave"], written in a different attribute order, so it is still one block
+   the plain palette selector, written in a different attribute order, so it is still one block
    per palette rather than a duplicate. Written this way the light block's own surfaces win
    untouched at #f8fafc; without it the dark ground was later in the file at equal specificity and
    light mode rendered black. */
-html[data-theme="dark"][data-palette="northwave"]:root:root {
+html[data-palette="northwave"]:root:root {
   /* placed AFTER the accent presets on purpose: a preset sets --brand at (0,3,1), and a named
      theme must own its brand outright or a person picks the theme and silently gets blue. */
   --brand-50:  color-mix(in srgb, var(--brand-500) 12%, #fff);
@@ -341,14 +341,7 @@ html[data-theme="dark"][data-palette="northwave"]:root:root {
   --accent-2-600:     var(--brand-600);
   --accent-2-900:     var(--brand-900);
 
-  --text:             #F8FAFC;
-  --text-muted:       #A9B6C6;
-  --text-subtle:      #8494A6;
-  --text-inverse:     #080F1B;
 
-  --border:           rgba(255, 255, 255, 0.10);
-  --border-strong:    rgba(255, 255, 255, 0.18);
-  --border-brand:     var(--brand-500);
 
   --state-ok:         var(--success-500);
   --state-ok-soft:    rgba(16, 185, 129, 0.14);
@@ -389,12 +382,29 @@ html[data-theme="dark"][data-palette="northwave"]:root:root {
   --hyt-accent:       var(--brand-500);
   --hyt-accent-deep:  color-mix(in srgb, var(--brand-500) 78%, #000);
 
-  --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
 
   /* The neutral ground. It lives here, with the palette, so a palette has exactly one page
      block: the guard in tests/palette-registry.test.js holds the four lists to one set, and a
      second block for the same palette is how two grounds drift apart. */
+  --brand-ink:        #0A0A0B;
+  --scrim:            rgba(5, 5, 6, 0.62);
+}
+
+/* The GROUND and the ink that has to flip with it, dark-only. Everything above describes a colour
+   the product USES and applies in both themes; this block is the half that cannot, because a light
+   page with a #0A0A0B ground is not a light page. Theme-first in the selector so it stays one page
+   block per palette - html[data-theme="dark"][data-palette="northwave"] is the same block written in
+   a different attribute order, and tests/palette-registry.test.js counts page blocks by palette. */
+html[data-theme="dark"][data-palette="northwave"]:root:root {
+  --text:             #F8FAFC;
+  --text-muted:       #A9B6C6;
+  --text-subtle:      #8494A6;
+  --text-inverse:     #080F1B;
+  --border:           rgba(255, 255, 255, 0.10);
+  --border-strong:    rgba(255, 255, 255, 0.18);
+  --border-brand:     var(--brand-500);
+  --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --surface:          #0A0A0B;
   --surface-raised:   #131315;
   --surface-sunken:   #0D0D0E;
@@ -404,8 +414,6 @@ html[data-theme="dark"][data-palette="northwave"]:root:root {
   --glass-strong:     rgba(10, 10, 11, 0.95);
   --glass-tint:        color-mix(in srgb, #131315 58%, transparent);
   --glass-tint-strong: color-mix(in srgb, #131315 78%, transparent);
-  --brand-ink:        #0A0A0B;
-  --scrim:            rgba(5, 5, 6, 0.62);
 }
 
 /* ── 3c. Inks that were chosen for a light surface ───────────────────────────────────────────
