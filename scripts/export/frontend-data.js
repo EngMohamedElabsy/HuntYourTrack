@@ -114,6 +114,7 @@ const NOT_EXPORTED = {
   'manual-postings.json': 'the manual posting queue an admin edits by hand (employer_postings is the table, and it is written by the admin tool)',
   'course-instructors.json': 'the instructor names Coursera\'s public API returns for each of its courses, written by scripts/ingestion/coursera-instructors.js; the file carries the date it was read, and the details page prints that date beside the names',
   'jobs-demo.json': 'a demo fixture for the jobs page',
+  'students.json': 'the demo directory a build with no server answers /profiles from, built by scripts/build/students-demo.js out of the seeded demo seats; nothing has been published on a static host, so there is no table behind it',
   'company-logos.json': 'a build artefact of the logo pipeline',
   'covers-manifest.json': 'a build artefact of the cover pipeline',
   'sync-diff.json': 'the output of the sync comparison, not data',
