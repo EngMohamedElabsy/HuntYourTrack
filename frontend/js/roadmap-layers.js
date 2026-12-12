@@ -102,7 +102,11 @@
      its tallest row. Input is data, output is coordinates: no measuring, no DOM. */
   function layout(opts) {
     var o = opts || {};
-    var width = Math.max(320, Math.round(Number(o.width) || 900));
+    /* The floor is the narrowest canvas this layout will draw into. At 320 a 375px phone (298px
+       canvas) got bands 22px wider than the surface, so the track family's right-hand line and
+       every layer count were drawn past the edge with nothing to scroll to. The layout gets the
+       width it is given; 220 is where a card stops being a card. */
+    var width = Math.max(220, Math.round(Number(o.width) || 900));
     var nodeW = Math.max(180, Math.round(Number(o.nodeW) || 360));
     /* a phone has no room for the desktop gutter: the trunk moves in and the band keeps
        enough width for one card, which is what a phone shows anyway */
