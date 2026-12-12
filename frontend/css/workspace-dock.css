@@ -244,6 +244,14 @@ html.hyt-theme-anim body * {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
 }
 
+/* The lockup's ink. `:where(a)` in system.css is a zero-specificity global that colours every
+   anchor with --brand-strong, and the public pages beat it because their .brand-wrapper rules set a
+   colour. This bar styled the wrapper's layout and never its colour, so the anchor kept the global
+   one: measured on the three workspace pages, the product's own name read rgb(7,89,133) in light and
+   rgb(14,165,233) in dark while the same name on index, courses, profile and roadmap read
+   rgb(15,23,42) / rgb(248,250,252). One declaration, the same token every other page uses. */
+.hyt-ws-topbar .brand-wrapper { color: var(--color-foreground); }
+
 .hyt-ws-topbar .brand-wrapper:hover .brand-mark,
 .hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
   transform: scale(1.06);
@@ -1884,7 +1892,11 @@ body.hyt-ws-body { font-size: var(--size-body, 1rem); }
    only, so it is not a body face. */
 .hyt-ws-body h1, .hyt-ws-body h2, .hyt-ws-body h3,
 .hyt-ws-body h4, .hyt-ws-body h5, .hyt-ws-body h6,
-.hyt-ws-body .hyt-ws-title, .hyt-ws-body .brand-title {
+/* .brand-title is deliberately NOT in this list. It was, and the row then owned the weight of the
+   product's own name: on the three workspace pages .brand-title computed 650 from --weight-display
+   while the same element on every public page computed 800, which is the weight the lockup is drawn
+   at. A settings row about headings must not reach the mark. */
+.hyt-ws-body .hyt-ws-title {
   font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif) !important;
   /* The weight and the tracking have to answer the same way the face does. The workspace pages
      pin their section headings to 800 in their own <style> (student.html, .hyt-section-head h1),

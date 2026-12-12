@@ -125,6 +125,14 @@
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
 }
 
+/* The lockup's ink. `:where(a)` in system.css is a zero-specificity global that colours every
+   anchor with --brand-strong, and the public pages beat it because their .brand-wrapper rules set a
+   colour. This bar styled the wrapper's layout and never its colour, so the anchor kept the global
+   one: measured on the three workspace pages, the product's own name read rgb(7,89,133) in light and
+   rgb(14,165,233) in dark while the same name on index, courses, profile and roadmap read
+   rgb(15,23,42) / rgb(248,250,252). One declaration, the same token every other page uses. */
+.hyt-ws-topbar .brand-wrapper { color: var(--color-foreground); }
+
 .hyt-ws-topbar .brand-wrapper:hover .brand-mark,
 .hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
   transform: scale(1.06);
