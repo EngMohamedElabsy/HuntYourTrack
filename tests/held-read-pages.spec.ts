@@ -100,13 +100,11 @@ test('the search page states no count over a list it never drew when the provide
  *
  * Pages whose primary content is not a list (admin, cv-match, employer, onboarding, student,
  * roadmap, and the four that read no data) are not in this table: "draw the container" has no
- * meaning for a dashboard or a form. Two pages that DO have a list fail this rule today and are
- * reported rather than listed here, because their sentence has not landed yet:
- *   /pages/internships.html  #opp-results-grid stays empty with no statement when
- *                            opportunities.json never answers
+ * meaning for a dashboard or a form. One page that DOES have a list still fails this rule and is
+ * reported rather than listed here, because its sentence has not landed yet:
  *   /pages/details.html      #details-root keeps its static "Loading details..." forever when
  *                            courses-catalog.json never answers
- * Add each to the table in the same commit as its sentence.
+ * Add it to the table in the same commit as its sentence.
  */
 type Listed = { path: string; hold: string; container: string };
 
@@ -114,6 +112,7 @@ const LISTS: Listed[] = [
   { path: '/pages/courses.html', hold: 'courses-catalog.json', container: '#courses-results-grid' },
   { path: '/pages/explore.html', hold: 'courses-catalog.json', container: '#courses-results-grid' },
   { path: '/pages/jobs.html', hold: 'jobs-live.json', container: '#hyt-job-list' },
+  { path: '/pages/internships.html', hold: 'opportunities.json', container: '#opp-results-grid' },
   { path: '/pages/providers.html', hold: 'providers.json', container: '#hyt-prov-list' },
   { path: '/pages/provider.html?id=coursera', hold: 'providers.json', container: '#hyt-provider-courses' },
   { path: '/pages/search.html?q=python', hold: 'providers.json', container: '#search-results-root' },
@@ -138,6 +137,12 @@ for (const entry of LISTS) {
           return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
         };
         const box = document.querySelector(selector);
+        /* A child that only says "Loading details..." is the page's placeholder, not a drawn row:
+           details.html ships one inside #details-root, and counting it made this assertion pass on
+           a page that had drawn nothing at all. A pending word is neither a draw nor a statement. */
+        const drawn = box
+          ? Array.from(box.children).filter((k) => !/^(loading|searching|reading)\b/i.test((k.textContent || '').trim())).length
+          : -1;
         let statement = '';
         document.querySelectorAll('main *').forEach((el) => {
           if (statement || el.children.length > 0) return;
@@ -145,7 +150,7 @@ for (const entry of LISTS) {
           if (!t || t.length > 160 || !visible(el)) return;
           if (TRUTH.test(t) && !PENDING.test(t)) statement = t.slice(0, 100);
         });
-        return { children: box ? box.children.length : -1, statement };
+        return { children: drawn, statement };
       }, entry.container);
       if (seen.children > 0 || seen.statement) break;
     }

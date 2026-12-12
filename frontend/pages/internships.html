@@ -469,6 +469,18 @@
             applyOppFilters(1);
         }
 
+        /* A read that never answers is not a slow read. Without a deadline the grid below stayed
+           empty with no sentence, and the page's own empty state - "No internships or programs
+           match these filters" - would be a lie about a read that never answered. 10s is longer
+           than this file takes on a phone and shorter than a reader's patience; the same shape
+           provider.js uses for its directory read. */
+        function withDeadline(promise, ms, label) {
+            return new Promise(function (resolve, reject) {
+                const timer = setTimeout(function () { reject(new Error(label + ' did not answer within ' + ms + 'ms')); }, ms);
+                promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             setOppViewMode(localStorage.getItem('hyt_view_mode') || 'grid');
             if (window.HYT_CATALOG) {
@@ -494,7 +506,18 @@
                     pageQ.addEventListener('input', () => syncOppQuery(pageQ));
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
-                    await window.hytOpportunities.syncFromBackend();
+                    try {
+                        await withDeadline(window.hytOpportunities.syncFromBackend(), 10000, 'opportunities.json');
+                    } catch (err) {
+                        /* One statement, not an empty grid and not the "match these filters" line:
+                           that one describes a read that answered and found nothing, which is not
+                           what happened here. */
+                        const failedGrid = document.getElementById('opp-results-grid');
+                        if (failedGrid) failedGrid.innerHTML = '<p class="hyt-rm-none">The internships list did not answer. Reload the page to try again.</p>';
+                        const failedCount = document.getElementById('opp-results-count');
+                        if (failedCount) failedCount.textContent = '';
+                        return;
+                    }
                 }
                 buildOppFilterOptions();
                 const orgSel = document.getElementById('opp-org');
