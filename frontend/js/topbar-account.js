@@ -574,12 +574,27 @@ function ensureBell(bar) {
         host.insertBefore(wrap, host.firstChild);
     }
     var btn = wrap.querySelector('.hyt-notif-bell-btn');
-    if (btn && !btn.getAttribute('data-hyt-bell-wired')) {
+    /* A bar drawn by shared-shell.js already carries an inline onclick that calls the same
+       toggle; wiring this listener as well ran it twice per click, so the panel opened and
+       closed again and the bell looked dead (index.html at 375). Bind only a bell that has
+       no handler of its own. */
+    if (btn && !btn.getAttribute('data-hyt-bell-wired') && !btn.getAttribute('onclick')) {
         btn.setAttribute('data-hyt-bell-wired', '1');
         btn.addEventListener('click', function () {
             if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown) {
                 window.HYT_NOTIFICATIONS.toggleDropdown(btn);
+                return;
             }
+            /* This page loads no notifications module (cv-match.html, profile.html), so the
+               click used to do nothing at all. It now goes where the account menu's own
+               Notifications row goes: the workspace, where the bell has its panel. */
+            var chipEl = document.getElementById('hyt-ws-profile-chip');
+            /* The chip is an anchor only for a guest; on a signed-in page it is a button with no
+               href, so the default below is the path a signed-in student actually takes. A wrong
+               destination is worse than a generic one, so this does not guess a role. */
+            var dest = (chipEl && chipEl.getAttribute('href')) || (base() + 'student.html#overview');
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(dest); return; }
+            window.location.href = dest;
         });
     }
     wrap.style.display = 'inline-flex';
