@@ -172,7 +172,7 @@ function openOpportunityDetails(oppId) {
                     Close
                 </button>
                 <button type="button" class="btn btn-primary" onclick="closeOpportunityDetails(); openOpportunityApply('${opp.id}')" style="font-weight: 700; padding: 0.65rem 1.4rem;">
-                    Apply Now & Start Track →
+                    ${opp.postingOnPlatform === true ? 'Apply Now & Start Track →' : 'Track this application →'}
                 </button>
             </div>
         </div>
@@ -224,6 +224,13 @@ function openOpportunityApply(oppId) {
 
     const title = opp.titleEn || opp.title || '';
     const orgName = opp.orgNameEn || opp.orgName || '';
+    /* Whether this target is a posting on HuntYourTrack or a catalogue listing from a provider.
+       The server says so (postingOnPlatform), rather than the page inferring it from an id or from
+       a source string whose meaning lives in another file. Everything the dialog says about what
+       pressing the button does depends on this: an application to a posting reaches the employer,
+       and a catalogue listing is a record the student keeps. */
+    const postingOnPlatform = opp.postingOnPlatform === true;
+    const providerName = orgName || 'the provider';
 
     // Identity comes exclusively from the session the server accepted. The guard's copy is the
     // first source; the public catalogs are not behind guard.js, so there it is the session
@@ -240,6 +247,10 @@ function openOpportunityApply(oppId) {
     const overlay = document.createElement('div');
     overlay.id = 'hyt-opp-apply-modal';
     overlay.className = 'opp-modal-overlay';
+    /* The success copy names the provider. It is read here, where the record is in hand, and carried
+       on the dialog, so the submit handler does not have to re-derive it (or reach for a variable
+       that is not in its scope - which is how the first attempt threw and left the copy blank). */
+    overlay.dataset.providerName = providerName;
     overlay.innerHTML = `
         <div class="opp-modal-dialog" style="max-width: 540px;" role="dialog" aria-modal="true" aria-labelledby="hyt-apply-dialog-title">
             <button type="button" class="opp-modal-close-btn" onclick="closeOpportunityApply()" aria-label="Close">&times;</button>
@@ -268,17 +279,17 @@ function openOpportunityApply(oppId) {
 
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--color-foreground);">
-                        Brief Cover Note to Employer:
+                        ${postingOnPlatform ? 'Brief Cover Note to Employer:' : 'Your note (kept with your record):'}
                     </label>
-                    <textarea id="apply-cover-note" rows="3" class="form-control" style="width: 100%; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); padding: 0.65rem; font-family: inherit; font-size: 0.88rem;" placeholder="Briefly describe your passion and relevant project experiences..."></textarea>
+                    <textarea id="apply-cover-note" rows="3" class="form-control" style="width: 100%; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); padding: 0.65rem; font-family: inherit; font-size: 0.88rem;" placeholder="${postingOnPlatform ? 'Briefly describe your passion and relevant project experiences...' : 'Why this one interests you - only you can see this.'}"></textarea>
                 </div>
 
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
                     <button type="button" class="btn btn-secondary" onclick="closeOpportunityApply()">
                         Cancel
                     </button>
-                    <button type="button" id="confirm-apply-btn" class="btn btn-primary" onclick="submitApplication('${opp.id}')" style="font-weight: 700; padding: 0.65rem 1.4rem;">
-                        Confirm & Submit
+                    <button type="button" id="confirm-apply-btn" class="btn btn-primary" onclick="submitApplication('${opp.id}', ${postingOnPlatform})" style="font-weight: 700; padding: 0.65rem 1.4rem;">
+                        ${postingOnPlatform ? 'Confirm & Submit' : 'Save to my applications'}
                     </button>
                 </div>
             </div>
@@ -428,7 +439,7 @@ function apiOffMessage(what) {
     return what + ' needs an account on the full version of the site. Nothing was sent or saved.'
 }
 
-async function submitApplication(oppId) {
+async function submitApplication(oppId, postingOnPlatform) {
     if (apiIsOff()) {
         const form = document.getElementById('apply-step-form');
         const offStep = document.getElementById('apply-step-off');
@@ -483,9 +494,26 @@ async function submitApplication(oppId) {
         showToast('Application saved in this browser.', 'success');
         return;
     }
-    if (title) title.textContent = 'Application sent';
-    if (copy) copy.textContent = 'The server recorded the application. It is also listed in your student workspace.';
-    showToast('Application sent.', 'success');
+    /* A posting on this platform really does reach its employer, so "sent" is true there and stays.
+       A catalogue listing does not: the provider has no account here and nothing is forwarded, so
+       the dialog says what actually happened and names the action that does reach them. Saying
+       "Application sent" for a listing with no recipient was the demo's centre claiming something
+       untrue, in the moment a student believes they have applied for a job. */
+    if (postingOnPlatform) {
+        if (title) title.textContent = 'Application sent';
+        if (copy) copy.textContent = 'The server recorded the application. It is also listed in your student workspace.';
+        showToast('Application sent.', 'success');
+        return;
+    }
+    const modal = document.getElementById('hyt-opp-apply-modal');
+    const namedProvider = (modal && modal.dataset && modal.dataset.providerName) || 'the provider';
+    if (title) title.textContent = 'Recorded in your workspace';
+    if (copy) {
+        copy.textContent = 'This is a catalogue listing from ' + namedProvider + ', not a posting on HuntYourTrack. '
+            + 'We saved it to your applications so you can track it. We do not send it to ' + namedProvider
+            + ' - use their Apply Now link to apply to them.';
+    }
+    showToast('Saved to your applications.', 'success');
 }
 window.submitApplication = submitApplication;
 

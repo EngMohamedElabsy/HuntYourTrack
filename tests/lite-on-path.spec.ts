@@ -133,14 +133,27 @@ async function openApply(page: Page): Promise<string> {
   return id;
 }
 
-test('an application the server recorded says it was recorded', async ({ page }) => {
+/* THE EXPECTED WORDS CHANGED, and this is why, because an assertion edited with no reason reads as
+ * a test bent to fit the code. The first opportunity on the internships page is a CATALOGUE listing
+ * from a provider who has no account here. Applying to it never reached anybody: the request wrote
+ * one row and created no notification, thread, message or mail. The dialog answered "Application
+ * sent", which named a recipient that does not exist. It now says what happened and names the action
+ * that does reach the provider. The posting path still says "Application sent" - a posting here
+ * really does reach its employer - and it is covered by the copy test in tests/apply-copy.test.js.
+ */
+test('a catalogue application says it was recorded, not sent', async ({ page }) => {
   await signIn(page, 'student@huntyourtrack.local');
   await page.waitForURL(/student\.html/);
   const id = await openApply(page);
 
   await page.click('#confirm-apply-btn');
-  await expect(page.locator('#apply-success-title')).toHaveText('Application sent');
-  await expect(page.locator('#apply-success-copy')).toHaveText('The server recorded the application. It is also listed in your student workspace.');
+  await expect(page.locator('#apply-success-title')).toHaveText('Recorded in your workspace');
+  const copy = page.locator('#apply-success-copy');
+  await expect(copy).toContainText('not a posting on HuntYourTrack');
+  await expect(copy).toContainText('We saved it to your applications so you can track it');
+  await expect(copy).toContainText('We do not send it to');
+  await expect(copy).toContainText('use their Apply Now link to apply to them');
+  await expect(copy).not.toContainText('Application sent');
 
   const stored = await page.evaluate(async () => {
     const base = (window as any).HYT_API_CONFIG.baseUrl;
