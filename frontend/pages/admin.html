@@ -1780,6 +1780,17 @@
             };
             try { Object.values(JSON.parse(localStorage.getItem('hyt_registered_users') || '{}')).forEach(add); } catch (e) {}
             try { if (window.HYT_PERMS) window.HYT_PERMS.accounts().forEach(add); } catch (e) {}
+            /* The administrator reading the page is an account on this device as well. The People
+               table has always drawn that seat - getAdminUsersList() adds it from the session -
+               and this count did not, so the card printed two over a table of three and the bars
+               reached two. Same source, same rule, counted here: a seat the page lists is a seat
+               the card counts. */
+            try {
+                const signedIn = JSON.parse(localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user') || 'null');
+                if (signedIn && signedIn.email && !window.HYT_ADMIN_SERVER_USERS) {
+                    add({ email: signedIn.email, name: signedIn.name, role: 'admin', perms: signedIn.scopes || [] });
+                }
+            } catch (e) {}
             const c = { admins: 0, students: 0, employers: 0, byRole: [] };
             const seenRoles = {};
             rows.forEach(function (u) {
