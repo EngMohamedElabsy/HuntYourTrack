@@ -500,6 +500,11 @@
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
                         dropdownId: 'hyt-topbar-search-dropdown',
+                        /* This board renders internships, so its box searches internships. It used to
+                           pull the whole 10,520-course catalogue into memory the moment the field
+                           took focus, on a page that can never draw a course - see the freeze note
+                           in catalog-store.js. */
+                        hydrateOnFocus: false,
                         onInput: () => syncOppQuery(document.getElementById('hyt-topbar-search-input'))
                     });
                 }

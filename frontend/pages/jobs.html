@@ -219,6 +219,9 @@
         window.HYT_TOPBAR_SEARCH.mount({
           inputId: 'hyt-topbar-search-input',
           dropdownId: 'hyt-topbar-search-dropdown',
+          /* A jobs board draws jobs. Hydrating the 10,520-course catalogue on focus is what made a
+             phone-width keystroke hang here; the dropdown offers jobs and providers instead. */
+          hydrateOnFocus: false,
           onInput: apply,
           onSubmit: apply
         });
