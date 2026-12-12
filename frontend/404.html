@@ -109,8 +109,8 @@ body { font-family: var(--font-main); background-color: var(--color-background);
 .landing-nav { view-transition-name: hyt-navbar; }
 .brand-wrapper { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; cursor: pointer; transition: transform 0.2s; }
 .brand-wrapper:hover { transform: translateY(-1px); }
-.brand-mark { width: 46px; height: 46px; border-radius: var(--radius-xl); display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(135% 135% at 20% 20%, rgba(99, 102, 241, 0.25) 0%, rgba(0, 242, 254, 0.15) 100%); border: 1px solid rgba(0, 242, 254, 0.35); box-shadow: var(--shadow-xs); color: var(--color-foreground); transition: 0.25s; flex-shrink: 0; }
-.brand-wrapper:hover .brand-mark { box-shadow: var(--shadow-xs); border-color: rgba(0, 242, 254, 0.6); }
+.brand-mark { width: 46px; height: 46px; border-radius: var(--radius-xl); display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(135% 135% at 20% 20%, color-mix(in srgb, var(--brand) 25%, transparent) 0%, color-mix(in srgb, var(--brand-300) 15%, transparent) 100%); border: 1px solid color-mix(in srgb, var(--brand-300) 35%, transparent); box-shadow: var(--shadow-xs); color: var(--color-foreground); transition: 0.25s; flex-shrink: 0; }
+.brand-wrapper:hover .brand-mark { box-shadow: var(--shadow-xs); border-color: color-mix(in srgb, var(--brand-300) 60%, transparent); }
 .brand-title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.03em; display: inline-flex; unicode-bidi: isolate; align-items: baseline; line-height: 1; flex-direction: row !important; direction: ltr !important; }
 .brand-word-hunt { color: var(--color-foreground); font-weight: 800; }
 .brand-word-your { color: var(--brand-600); font-weight: 600; margin: 0px 1px; }
@@ -247,7 +247,7 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 .nav-container { max-width: 1400px; margin: 0px auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: nowrap; }
 .brand-wrapper { display: inline-flex; align-items: center; gap: 0px; text-decoration: none; color: var(--color-foreground); flex-shrink: 0; border-radius: var(--radius-xl); padding: 0.15rem 0.25rem; transition: opacity 0.25s; }
 .brand-wrapper:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: var(--radius-xl); background: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14)); border: 1px solid color-mix(in srgb, var(--brand-500) 32.0%, transparent); color: var(--color-foreground); box-shadow: var(--shadow-md); flex-shrink: 0; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: var(--radius-xl); background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-300) 14%, transparent)); border: 1px solid color-mix(in srgb, var(--brand-500) 32.0%, transparent); color: var(--color-foreground); box-shadow: var(--shadow-md); flex-shrink: 0; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s; }
 .brand-mark .hyt-logo-arrow { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 .brand-wrapper:hover .brand-mark, .brand-wrapper:focus-visible .brand-mark, .brand-wrapper.is-expanded .brand-mark { transform: scale(1.06); box-shadow: var(--shadow-xs); }
 .brand-wrapper:hover .brand-mark .hyt-logo-arrow, .brand-wrapper:focus-visible .brand-mark .hyt-logo-arrow, .brand-wrapper.is-expanded .brand-mark .hyt-logo-arrow { transform: translate(2px, -1.5px); }
@@ -598,9 +598,9 @@ body { overflow-x: clip; }
                 <span class="brand-mark">
                     <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                         <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
+                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
+                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
                         </defs>
                         <g transform="skewX(-9) translate(8, 0)">
                             <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
