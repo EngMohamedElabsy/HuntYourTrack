@@ -1086,7 +1086,7 @@
       pills.push('<span class="hyt-fy-pill">Nothing set yet: add a target role, a few skills, or a CV</span>');
     }
     if (counts) {
-      pills.push('<span class="hyt-fy-pill">' + fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) +
+      pills.push('<span class="hyt-fy-pill" id="hyt-fy-fit-pill">' + fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) +
         ' internships · ' + fmtN(counts.jobs) + ' jobs fit you</span>');
     }
     return pills.join('');
@@ -1225,7 +1225,10 @@
     var inner = opt('all', allLabel, 0, selected) + entries.map(function (e) {
       return opt(e.value, e.label, e.count, selected);
     }).join('');
-    return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + '</label>' +
+    /* the number beside each choice is that discipline's whole catalogue count, not what fits
+       this profile: "General (3,853)" next to a list of 97 read as a contradiction, so the label
+       says which question the numbers answer. */
+    return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + ' (catalog totals)</label>' +
       '<select id="' + id + '" data-fy-filter="' + key + '">' + inner + '</select></div>';
   }
 
@@ -1471,6 +1474,28 @@
       '<a href="#" data-fy-open-profile="1">Set up my profile</a>';
   }
 
+  /* Every number on this page answers one question: how many fit me, with the filters this view
+     has on. The strip above the tabs used to print the fit counts from before the tab's own
+     filters, so it promised a whole-catalogue course count directly above a panel reading "Nothing
+     here fits yet" - three numbers on one screen and the biggest one wrong. The badge on the
+     active tab and the strip both read what the panel lists now, not the pool behind it. */
+  function refreshFitPill() {
+    var pill = document.getElementById('hyt-fy-fit-pill');
+    if (!pill) return;
+    var ctx = context();
+    if (!ctx || ctx.empty) return;
+    var counts = {};
+    var filtered = false;
+    TABS.forEach(function (t) {
+      var pool = scoredPool(t.id);
+      var list = applyFilters(t.id, pool);
+      counts[t.id] = list.length;
+      if (list.length !== pool.length) filtered = true;
+    });
+    pill.textContent = fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) + ' internships · '
+      + fmtN(counts.jobs) + ' jobs fit you' + (filtered ? ' with these filters' : '');
+  }
+
   function renderTab(tab) {
     var grid = document.getElementById('hyt-fy-grid-' + tab);
     var countEl = document.getElementById('hyt-fy-count-' + tab);
@@ -1491,7 +1516,8 @@
     var pool = scoredPool(tab);
 
     var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
-    if (chip) chip.textContent = fmtN(pool.length);
+    if (chip) chip.textContent = fmtN(applyFilters(tab, pool).length);
+    refreshFitPill();
 
     if (!ctx || ctx.empty) {
       if (countEl) countEl.textContent = '';
@@ -1922,7 +1948,7 @@
       for (var j = 0; j < marks.length; j++) marks[j].parentNode.removeChild(marks[j]);
     }
     decorateAll(document);
-    if (CATALOG && CATALOGUE.on) renderRecommendedView();
+    if (CATALOG && CATALOG.on) renderRecommendedView();
   }
 
   /* ── the public catalog, for someone who is signed in ───────────────── */
@@ -2012,7 +2038,7 @@
     var page = cataloguePage();
     var host = ensureCatalogueHost();
     if (!host) return;
-    CATALOGUE.on = on;
+    CATALOG.on = on;
     var ids = page === 'courses'
       ? ['courses-results-count', 'courses-count-note', 'courses-results-grid', 'courses-pagination']
       : ['opp-results-count', 'opp-results-grid', 'opp-pagination'];
@@ -2054,8 +2080,8 @@
     var total = scored.length;
     var size = 12;
     var pages = Math.max(1, Math.ceil(total / size));
-    var pageNo = Math.min(CATALOGUE.state.page, pages);
-    CATALOGUE.state.page = pageNo;
+    var pageNo = Math.min(CATALOG.state.page, pages);
+    CATALOG.state.page = pageNo;
     var slice = scored.slice((pageNo - 1) * size, (pageNo - 1) * size + size);
 
     var note = total
@@ -2108,20 +2134,20 @@
     btn.addEventListener('click', function () {
       var on = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      CATALOGUE.state.page = 1;
+      CATALOG.state.page = 1;
       setCatalogueView(on);
     });
 
     // the recommended view follows the page's own controls, so narrowing the search narrows both
     toolbar.querySelectorAll('select, input').forEach(function (el) {
       el.addEventListener('change', function () {
-        if (!CATALOGUE.on) return;
-        CATALOGUE.state.page = 1;
+        if (!CATALOG.on) return;
+        CATALOG.state.page = 1;
         renderRecommendedView();
       });
       el.addEventListener('input', debounce(function () {
-        if (!CATALOGUE.on) return;
-        CATALOGUE.state.page = 1;
+        if (!CATALOG.on) return;
+        CATALOG.state.page = 1;
         renderRecommendedView();
       }, 220));
     });
@@ -2129,8 +2155,8 @@
     var search = document.getElementById('hyt-topbar-search-input');
     if (search) {
       search.addEventListener('input', debounce(function () {
-        if (!CATALOGUE.on) return;
-        CATALOGUE.state.page = 1;
+        if (!CATALOG.on) return;
+        CATALOG.state.page = 1;
         renderRecommendedView();
       }, 220));
     }
@@ -2138,7 +2164,7 @@
     document.addEventListener('click', function (e) {
       var pageBtn = e.target.closest('[data-fy-page-tab="cat"]');
       if (!pageBtn) return;
-      CATALOGUE.state.page = parseInt(pageBtn.getAttribute('data-fy-page'), 10) || 1;
+      CATALOG.state.page = parseInt(pageBtn.getAttribute('data-fy-page'), 10) || 1;
       renderRecommendedView();
     });
   }
