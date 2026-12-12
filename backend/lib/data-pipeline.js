@@ -575,7 +575,7 @@ const PROVENANCE = [
   { file: 'job-descriptions/', writer: 'scripts/ingestion/ats-jobs-ingestion.js', from: 'the posting bodies the boards return' },
   { file: 'courses-arabic.json', writer: 'scripts/export/frontend-data.js', from: 'the Arabic localisations table' },
   { file: 'counts.json', writer: 'scripts/export/frontend-data.js', from: 'the files it writes in the same run, counted after they are built' },
-  { file: 'skill-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the skill index (database/registry/skill-list.json) and the course table' },
+  { file: 'skill-courses.json', writer: 'scripts/build/skill-courses.js', from: 'the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does' },
   { file: 'country-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the course table, grouped by country' },
   { file: 'region-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the course table, grouped by the regions of the world it names' },
   { file: 'tracks-hierarchy.json', writer: 'scripts/export/frontend-data.js', from: 'the tracks table' },
