@@ -3211,6 +3211,24 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
   transform: translateX(0);
 }
 
+/* A view transition's overlay is a full-page snapshot tree that sits above the document, and unless
+   it is told otherwise it is hit-testable. For the whole length of the theme reveal it then takes
+   every press on the page: the control under it never sees the click. That is the fault that made
+   the theme toggle work once per load - four presses on the catalogue read
+   light,dark,dark,dark,dark at a 200ms gap and at a 600ms gap, applyTheme was entered once, and on
+   presses two to four the click's target was the document element rather than the button. The
+   snapshots are pictures; nothing inside them can be pressed, so nothing in them may answer a
+   press meant for the page underneath. Every pseudo-element selector is listed because the group
+   and the image pair are boxes of their own, and a rule that names only the root leaves them
+   answering. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
 /* The theme reveal: the new frame arrives as one circle growing out of the point that was pressed,
    so the switch reads as light arriving rather than a repaint. theme-reveal.js sets
    --hyt-reveal-x/y/r before the transition starts and takes the class off when it ends. Without the
