@@ -1551,7 +1551,10 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
    the type or the bar padding; the margin would be about 2px and the next font metric would break
    it silently. */
 @media (max-width: 389px) {
-  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { display: none; }
+  /* The capsule's own bookmark control is what leaves for room. A pinned Saved mark carries this
+     same id but lives inside #hyt-bar-pins, one level down, so the child combinator keeps this
+     rule off it: hiding it left the pin reading "kept in the bar" with nothing in the bar. */
+  .hyt-ws-user-cluster > #hyt-ws-bookmarks-btn { display: none; }
 }
 @media (max-width: 359px) {
   .hyt-ws-user-cluster #hyt-ws-user-name,
