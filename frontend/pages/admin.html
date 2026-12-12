@@ -3825,6 +3825,11 @@
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
+        function pendingApprovalActions(postId) {
+            return '<button type="button" class="btn btn-secondary btn-sm" data-appr="approved_permanent" data-post="' + postId + '" aria-label="Approve posting permanently">Approve</button>'
+                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '" aria-label="Reject posting">Reject</button>';
+        }
+
         /* A count of the approval queue is only a count once something counted it. Until the
            server answers, this console prints a dash where that figure goes - the same rule the
            student's KPI tiles and the employer overview already follow. In the demo the browser IS
@@ -3915,7 +3920,7 @@
                             <div class="hyt-appr-meta">Posted by <strong>${A.posterLabel(p)}</strong> · ${p.seat || 'Employer seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
                             <div class="hyt-appr-meta">${[p.resubmittedAt ? 'Resubmitted ' + A.when(p.resubmittedAt) : '', A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
                         </div>
-                        <div class="hyt-appr-actions">${approvalActions(p.id)}</div>
+                        <div class="hyt-appr-actions">${pendingApprovalActions(p.id)}</div>
                     </div>`;
                 }).join('');
             }
