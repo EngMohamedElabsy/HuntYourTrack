@@ -221,6 +221,37 @@ body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].activ
 
 body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-section-head,
 body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-readonly-reason,
+/* The approval row's four labels are not the same length ("Revoked" and "Approved permanently"),
+   so the single-line ones put their figure one line higher than the two-line one and the row's
+   numbers stop lining up - the same fault the stat row had. The label box reserves two lines, so
+   all four figures sit on one line whatever the words are. The words are not shortened to fit. */
+.hyt-appr-cards .hyt-kpi8-label {
+    display: block;
+    min-height: 2.3em;
+    line-height: 1.15;
+}
+
+/* "الكلام داخل في بعضه" - the text is running into itself. The figure and its basis were sitting
+   on the card's 0.35rem gap, which is a gap for a label and a value, not for a 1.75rem number and
+   the sentence explaining it. Room is taken here rather than the type being shrunk to fit. */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi8 .hyt-kpi8-value {
+    margin: 0.45rem 0 0;
+    line-height: 1.05;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi8 .hyt-kpi8-basis {
+    margin-top: 0.5rem;
+    line-height: 1.5;
+}
+
+/* the provenance sentence under the row: it belongs to all four cards, so it needs air above it
+   to say so, and the line itself needs leading to be read as a sentence and not as a caption */
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > #emp-kpi-source {
+    margin: 1rem 0 0;
+    line-height: 1.65;
+}
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi8,
 body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid,
 body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > #emp-board-card,
 body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
