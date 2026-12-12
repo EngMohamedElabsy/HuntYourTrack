@@ -355,13 +355,19 @@
                 return 'Providers in these results (' + n + ')';
             };
 
+            /* Declared here, above the first append, and not down with the rest of the list below.
+               The pending line appends before the list is built, and a `let` is not hoisted out of
+               its temporal dead zone: with the declaration after this block, every first pass where
+               the provider index was still in flight threw "Cannot access 'html' before
+               initialization", so the page never drew its results and sat on "Searching…" until
+               that read resolved - and stayed there if it never did. Do not move it back down. */
+            let html = '';
             if (providersPending) {
                 html += `<div class="hyt-sd-empty" id="hyt-providers-pending">Searching the provider directory…</div>`;
             }
 
             const root = document.getElementById('search-results-root');
             const viewClass = currentView === 'list' ? 'hyt-unified-grid hyt-list-view' : 'hyt-unified-grid';
-            let html = '';
             if (typoSuggestion) {
                 const safeRaw = rawInput.replace(/</g, '&lt;');
                 const safeSug = typoSuggestion.replace(/</g, '&lt;').replace(/'/g, '&#39;');
