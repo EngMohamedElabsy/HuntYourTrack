@@ -285,12 +285,30 @@
       var heroPanel = document.querySelector('.auth-visual-hero');
       var formPanel = document.querySelector('.auth-form-panel');
       var noteHome = box ? box.parentNode : null;
+      var noteBody = box ? box.querySelector('.auth-demo-body') : null;
       var wideViewport = window.matchMedia('(min-width: 851px)');
+      /* The administrator button and the line that answers it are not reading material, so they are
+         not behind the disclosure. Below 851px the paragraph is what the tap hides; the button sits
+         under the summary and is drawn on the page, because it is the only control that creates the
+         account a judge needs to approve a posting, and the refusal they get for signing in as it
+         before it exists names this control and nothing else. At 851px and up the note is open in
+         the hero and the button stays inside it, where it has always been. */
+      function placeDemoActions(wide) {
+        if (!btn || !noteBody || !box || !noteHome) return;
+        var after = wide ? null : box.nextSibling;
+        var items = [btn, note];
+        for (var i = 0; i < items.length; i++) {
+          if (!items[i]) continue;
+          if (wide) noteBody.appendChild(items[i]);
+          else noteHome.insertBefore(items[i], after);
+        }
+      }
       function placeDemoNote() {
         if (!box || !heroPanel || !noteHome) return;
         var wide = wideViewport.matches;
         var target = wide ? heroPanel : noteHome;
         if (box.parentNode !== target) target.appendChild(box);
+        placeDemoActions(wide);
         /* The note is a disclosure on a phone and always open at 851px and up. Below 851 it starts
            shut so the card ends just after the form instead of 256px past it; above 851 the summary
            is not drawn and the hero has the room for the whole paragraph, so it stays open. */
