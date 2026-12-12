@@ -296,6 +296,8 @@ function openOpportunityApply(oppId) {
                         ${postingOnPlatform ? 'Confirm & Submit' : 'Save to my applications'}
                     </button>
                 </div>
+
+                <p id="apply-form-note" role="status" style="display: none; margin: 0.9rem 0 0; font-size: 0.84rem; line-height: 1.5; color: var(--color-foreground);"></p>
             </div>
 
             <div id="apply-step-off" class="apply-step" style="display: none;">
@@ -468,21 +470,45 @@ async function submitApplication(oppId, postingOnPlatform) {
         submitBtn.innerText = 'Sending...';
     }
 
+    // The note is read here so the answer below can tell the student what happened to it.
+    const noteEl = document.getElementById('apply-cover-note');
+    const coverNote = noteEl && noteEl.value ? noteEl.value.trim() : '';
+    const inlineNote = document.getElementById('apply-form-note');
+    if (inlineNote) { inlineNote.textContent = ''; inlineNote.style.display = 'none'; }
+
     // The application lives on the account. Nothing is written to this device, and a
     // failure is reported as a failure.
     let error = null;
+    let result = null;
     try {
         // the note is the candidate's own words and the employer screen renders it, so it is sent with
         // the application instead of being typed into a field that went nowhere
-        const noteEl = document.getElementById('apply-cover-note');
-        const coverNote = noteEl && noteEl.value ? noteEl.value.trim() : '';
         /* The type of the thing applied to, not the word "internship" for everything.
            This call sent 'internship' whatever the opportunity was, so a Job was filed as an
            internship on both stacks and the stored record was wrong even where a screen happened to
            match it. */
-        await window.HYT_SERVER.applications.add(applyTargetType(), oppId, coverNote || null);
+        result = await window.HYT_SERVER.applications.add(applyTargetType(), oppId, coverNote || null);
     } catch (e) {
         error = e;
+    }
+
+    // The server answers 200 with alreadyApplied when this account already has an application to
+    // this posting. Nothing new was written, so a note typed now was not recorded either. The
+    // dialog keeps the form up, leaves the note in the box and says that, instead of a green
+    // "Application sent" over text the row does not have.
+    if (!error && result && result.alreadyApplied) {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Confirm & Submit';
+        }
+        if (inlineNote) {
+            inlineNote.textContent = coverNote
+                ? 'You already applied to this posting. Nothing new was recorded, so the note you typed was not added; your application on file is unchanged.'
+                : 'You already applied to this posting. Nothing was sent twice.';
+            inlineNote.style.display = 'block';
+        }
+        showToast('You already applied to this posting.', 'info');
+        return;
     }
 
     const title = document.getElementById('apply-success-title');
