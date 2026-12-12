@@ -117,9 +117,16 @@
     var SHORT = {
         'Profile Settings': 'Settings',
         'CV & ATS': 'CV',
-        /* "My map" read like a map, and the dock already carries a separate Roadmap tile, so the
-           two read as one thing shortened two ways. Progress is the group this destination sits in. */
-        'My Roadmap': 'Progress',
+        /* "My map" read like a map, and the dock carried a separate Roadmap tile beside this one,
+           so the two read as one thing shortened two ways. This used to print "Progress", which is
+           the group the destination sits in - a word that means something else, so a reader looking
+           for their roadmap did not find it. It says Roadmap now, and the dock's own row keeps the
+           two apart by never carrying two tiles with the same short name (js/dock.js). */
+        'My Roadmap': 'Roadmap',
+        /* "Course records" came out as "Course re...", which reads as text that did not fit. The
+           console's own word for the section is Courses. */
+        'Course records': 'Courses',
+        'People & Access': 'People',
         'Support Chat': 'Support',
         /* The page is "Achievements & Certificates". Nine characters is the most a 54px tile
            holds, and "Achievements" came out as "Achievem...", which reads as text that did not
