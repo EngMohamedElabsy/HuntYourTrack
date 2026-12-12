@@ -193,3 +193,35 @@ test('a plan nested past the limit is refused in a sentence, and the limit itsel
   assert.equal(crash.status, 400, JSON.stringify(crash.body));
   assert.match(String(crash.body.message), /is not a plan/);
 });
+
+test('GET without a track names the account\'s newest plan, and says empty when there is none', async () => {
+  const token = await register(`latest-${Date.now()}@example.com`);
+
+  /* nothing saved at all is its own answer, not an empty plan */
+  const none = await call('/api/v1/roadmap', { headers: auth(token) });
+  assert.equal(none.status, 200, JSON.stringify(none.body));
+  assert.equal(none.body.empty, true);
+  assert.equal(none.body.track, null);
+  assert.equal(none.body.roadmap, null);
+
+  /* two tracks, written with a gap, so only an ORDER BY can return the second one */
+  const older = { ids: ['a'], updatedAt: 1 };
+  const newer = { ids: ['b', 'c'], updatedAt: 2 };
+  await call('/api/v1/roadmap', { method: 'PUT', headers: auth(token), body: JSON.stringify({ track: 'web', roadmap: older }) });
+  /* a full second: updated_at has no fractional seconds, so this gap is what makes the clock the
+     thing that decides, rather than the tie-break */
+  await new Promise((r) => setTimeout(r, 1100));
+  await call('/api/v1/roadmap', { method: 'PUT', headers: auth(token), body: JSON.stringify({ track: 'cybersecurity', roadmap: newer }) });
+
+  const latest = await call('/api/v1/roadmap', { headers: auth(token) });
+  assert.equal(latest.status, 200, JSON.stringify(latest.body));
+  assert.equal(latest.body.empty, false);
+  assert.equal(latest.body.track, 'cybersecurity');
+  assert.deepEqual(latest.body.roadmap.ids, ['b', 'c']);
+
+  /* asking about one track is unchanged, and ?track= is still the empty track and still a 400 */
+  const web = await call('/api/v1/roadmap?track=web', { headers: auth(token) });
+  assert.deepEqual(web.body.roadmap.ids, ['a']);
+  const blank = await call('/api/v1/roadmap?track=', { headers: auth(token) });
+  assert.equal(blank.status, 400);
+});

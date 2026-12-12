@@ -3,6 +3,7 @@
  * One saved roadmap per account per track.
  *
  *   GET  /roadmap?track=<track>   -> { success, roadmap }   roadmap is null when nothing is stored
+ *   GET  /roadmap                 -> the same for the track saved most recently, named in the body
  *   PUT  /roadmap  { track, roadmap }  -> { success }
  *
  * The roadmap page draws from the browser's own copy first and saves here as well,
@@ -41,6 +42,32 @@ function payloadOf(raw) {
 }
 
 router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  /* No ?track= means "whichever track I was last on". A browser that has never opened this account
+     has no track to ask about, and the catalogue's first track is not the person's: without this the
+     page opened an empty canvas on a track they had never chosen while their plan sat under another.
+     Only an absent parameter means latest - ?track= is still the empty track, and still a 400. */
+  if (req.query.track === undefined) {
+    const latest = await one(
+      'SELECT track, payload, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
+      [req.user.id]
+    );
+    /* empty is its own answer: a client that cannot tell "nothing saved" from "could not read"
+       draws an empty canvas and means it */
+    /* updated_at is a DATETIME with no fractional seconds, so two tracks saved in the same second
+       tie on it; id is the row's write order and decides that case. It cannot decide a re-save of
+       the SAME track - the row is updated in place, so id keeps its first write - and within one
+       second only updated_at could, and cannot. Recorded here rather than fixed: a migration to
+       DATETIME(3) is not worth it for this filter. */
+    if (!latest) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, empty: true });
+    return res.json({
+      success: true,
+      track: latest.track,
+      roadmap: payloadOf(latest.payload),
+      updatedAt: latest.updated_at,
+      empty: false,
+    });
+  }
   const track = trackOf(req.query.track);
   const row = await one(
     'SELECT payload, updated_at FROM user_roadmaps WHERE user_id = ? AND track = ?',

@@ -88,6 +88,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
 
+  /* Which track the person is on, remembered per account. The plan is stored per track, so
+     without this every page load opened the catalogue's first track: a plan drawn on any other
+     track was gone after a reload, and the dashboard's Roadmap section and pages/roadmap.html
+     read like two different roadmaps. Both surfaces mount this same file, so one memory of the
+     track is what keeps them on the same saved plan. */
+  function trackMemoryKey() { return 'hyt_roadmap_track::' + userKey(); }
+
+  function rememberedTrack() {
+    var t = '';
+    try { t = window.localStorage.getItem(trackMemoryKey()) || ''; } catch (e) { t = ''; }
+    /* Trust it only while this account still holds a plan under that track, so a cleared or
+       renamed track falls back to the catalogue's first track instead of opening empty. */
+    return t && readJson(storeKey(t)) ? t : '';
+  }
+
+  function rememberTrack(track) {
+    try { if (track) window.localStorage.setItem(trackMemoryKey(), track); } catch (e) { /* no store */ }
+  }
+
   /* Where a roadmap built with nobody signed in lives. Once there is a session the page reads the
      account's key instead, so that record is never looked at again unless something adopts it. */
   function guestKey(track) {
@@ -188,8 +207,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return s;
   }
 
+  /* A save that would write what is already written is not a change: boot, a re-layout and a
+     section opening all save, and each one stamped a fresh updatedAt and queued a PUT - one write
+     per view of a plan nobody touched. The snapshot is the fields a person can change; if none of
+     them moved, nothing is stamped and nothing is sent. */
+  function planSnapshot() {
+    return JSON.stringify([state.ids, state.pos, state.notes, state.custom, state.done,
+      state.edges, state.layers, state.nums, state.seq]);
+  }
+
+  var lastSavedSnap = null;
+
   function save(opts) {
+    var snap = planSnapshot();
+    if (snap === lastSavedSnap) return;
+    lastSavedSnap = snap;
     state.updatedAt = Date.now();
+    rememberTrack(state.track);
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
     setSaveState(remote);
     if (!opts || !opts.localOnly) queueApiPush();
@@ -248,10 +282,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { return false; }
   }
 
-  function apiGet() {
+  /* latest === true asks the account which track holds its newest plan instead of asking about one
+     track: a browser that has never opened this account has no track to ask about. */
+  function apiGet(latest) {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve(null);
-    var url = base + API_PATH + '?track=' + encodeURIComponent(state.track || '');
+    var url = base + API_PATH + (latest ? '' : '?track=' + encodeURIComponent(state.track || ''));
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
     return window.fetch(url, {
@@ -263,6 +299,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return res.json();
     }).then(function (body) {
       if (!body) return null;
+      if (latest) return body;
       return body.roadmap || body.data || (body.success && body.roadmap) || null;
     }).catch(function () { return null; }).then(function (v) {
       if (timer) clearTimeout(timer);
@@ -276,9 +313,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     apiTimer = setTimeout(apiPush, 900);
   }
 
+  /* What the page drew for a track, taken after the layout has run, so a reconcile can tell a
+     plan nobody has touched from the person's own work. */
+  function markSeed() {
+    state.seeded = {
+      track: state.track,
+      ids: state.ids.join('|'),
+      edges: state.edges.length,
+      pos: JSON.stringify(state.pos || {}),
+      done: JSON.stringify(state.done || {})
+    };
+  }
+
+  function isUntouchedSeed() {
+    if (!state.seeded || state.seeded.track !== state.track) return false;
+    return state.ids.join('|') === state.seeded.ids
+      && state.edges.length === state.seeded.edges
+      && JSON.stringify(state.pos || {}) === state.seeded.pos
+      && JSON.stringify(state.done || {}) === state.seeded.done;
+  }
+
+  /* A ladder the page drew for a track is not the person's work, and it carries a fresh updatedAt,
+     so it used to be pushed on every plain load - one write per view of a plan nobody edited, and
+     the write that made a seeded track look like the track they were last on. An edited plan is
+     not an untouched seed and still pushes on every change. */
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
+    if (isUntouchedSeed()) return;
     var body = JSON.stringify({ track: state.track || '', roadmap: state });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
@@ -1567,7 +1629,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* ── view: pan and zoom ──────────────────────────────────────────────────── */
 
+  /* A pan that leaves the content's right or bottom edge outside the canvas is a sentence cut in
+     half: the family's own line sits at the band's right end, so 28px of pan is enough to hide it.
+     When the content fits inside the canvas the pan is clamped so it does; when it does not fit the
+     person pans, which is what the canvas is for. */
+  function clampViewToCanvas() {
+    if (!el.cv || !el.world) return;
+    var box = el.cv.getBoundingClientRect();
+    var content = flowBox && flowBox.w ? flowBox : null;
+    var k = state.view.k || 1;
+    if (!content) return;
+    var roomX = box.width - content.w * k;
+    var roomY = box.height - content.h * k;
+    var x = Math.min(0, Math.max(roomX > 0 ? 0 : roomX, state.view.x));
+    var y = Math.min(0, Math.max(roomY > 0 ? 0 : roomY, state.view.y));
+    if (x !== state.view.x || y !== state.view.y) { state.view.x = x; state.view.y = y; }
+  }
+
   function applyView() {
+    clampViewToCanvas();
     if (el.world) {
       el.world.style.transform = 'translate(' + state.view.x + 'px,' + state.view.y + 'px) scale(' + state.view.k + ')';
     }
@@ -2148,7 +2228,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* the tree is laid out from the canvas width, so a phone that rotates, a window that is
      resized, or a dashboard section that becomes visible has to lay it out again */
   var layersWidth = 0;
+  /* The canvas changes width without the window changing: a scrollbar arrives, a dock measures
+     itself, a section opens, phone browser chrome hides on scroll. This listened to window resize
+     alone with a 12px threshold, so a canvas that narrowed kept bands laid out for its old width.
+     A ResizeObserver on the canvas follows the surface itself instead of guessing when it settled;
+     it re-attaches when the canvas element is rebuilt. */
   function watchLayersWidth() {
+    var cv = el.cv;
+    if (!cv) return;
+    if (watchLayersWidth.observed === cv) return;
+    watchLayersWidth.observed = cv;
+    if (typeof ResizeObserver === 'function') {
+      if (watchLayersWidth.ro) watchLayersWidth.ro.disconnect();
+      watchLayersWidth.ro = new ResizeObserver(function () {
+        if (state.layout !== 'layers') return;
+        var w = Math.round(cv.getBoundingClientRect().width);
+        if (!w || Math.abs(w - layersWidth) < 1) return;
+        if (watchLayersWidth.raf) return;
+        watchLayersWidth.raf = window.requestAnimationFrame(function () {
+          watchLayersWidth.raf = 0;
+          render();
+        });
+      });
+      watchLayersWidth.ro.observe(cv);
+      return;
+    }
     if (watchLayersWidth.done) return;
     watchLayersWidth.done = true;
     var timer = null;
@@ -2157,7 +2261,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (timer) clearTimeout(timer);
       timer = setTimeout(function () {
         var w = el.cv ? Math.round(el.cv.getBoundingClientRect().width) : 0;
-        if (w && Math.abs(w - layersWidth) > 12) render();
+        if (w && Math.abs(w - layersWidth) > 1) render();
       }, 180);
     });
   }
@@ -2173,7 +2277,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var m = measure(c.id);
       return { id: c.id, layer: layerOf(c), h: m.h || 150, step: !!c.step };
     });
-    var width = Math.max(340, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
+    /* The 340 floor is a desktop floor: a phone canvas is narrower than that (298 at 375px), and a
+       band laid out at 340 inside a 298 canvas runs off its own edge - the track family's right-hand
+       line cut in half on every phone. The layout gets the canvas it has. */
+    var width = Math.max(220, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
     layersWidth = width;
     watchLayersWidth();
     var narrow = width < 520;
@@ -2538,11 +2645,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var had = !!readJson(storeKey(next));
     load(next);
     state.track = next;
+    rememberTrack(next);
     if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
     else if (!had) fitView();
+    if (!had) markSeed();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
@@ -3143,12 +3252,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       CATALOG_INDEX = indexCatalogue(CATALOG);
       LADDERS = res[1] || null;
       layerCountCache = {};
-      var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
+      var remembered = rememberedTrack();
+      var track = state.track || remembered || (CATALOG[0] && CATALOG[0].track) || '';
       var record = readJson(storeKey(track));
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
+      rememberTrack(track);
       if (!hadRecord) state.layout = 'layers';
       if (!hadRecord && !state.ids.length) seedTrack(track);
       renderRail();
@@ -3170,6 +3281,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         applyView();
       }
       else ensureVisibleView();
+      if (!hadRecord) markSeed();
       if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
         setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
       }
@@ -3196,13 +3308,53 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
         var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length);
         if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) return;
-        if ((Number(remoteDoc.updatedAt) || 0) <= (state.updatedAt || 0)) { apiPush(); return; }
+        /* A load is not a change. This branch used to push the local plan back whenever it looked
+           newer than the server's, and because boot's own save() stamps a fresh updatedAt the local
+           copy always looked newer: one write per view, on every load, and the shape that makes two
+           devices look like they are fighting over one document. `<=` to `<` was not enough - the
+           timestamp moves during boot - so the load now never writes. A real change pushes when it
+           happens; the cost of removing this is that an edit made with the server unreachable stays
+           local until the next change, which is stated in the patch body. */
+        if ((Number(remoteDoc.updatedAt) || 0) < (state.updatedAt || 0)) return;
         var incoming = adopt(remoteDoc, blank());
         incoming.track = state.track || incoming.track;
         incoming.layout = state.layout;
         state = incoming;
+        lastSavedSnap = planSnapshot();
         render();
         setSaveState('server');
+      }).then(function () {
+        /* Nothing stored in this browser: the account may still hold a plan, on a track this
+           browser has never been on. Ask which track was saved last and open it, so a fresh device
+           shows the plan instead of an empty canvas on the catalogue's first track. The switch
+           adopts the account's payload directly rather than going through changeTrack(), whose
+           save() would write this browser's empty default track back over the account. */
+        if (hadRecord || !hasToken()) return null;
+        return apiGet(true).then(function (latest) {
+          /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
+          if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
+          if (latest.track === state.track && state.ids.length) return;
+          /* the named track has to be one this page can open: a stored row can outlive its track in
+             the catalogue, and opening that id would draw a plan under a track nobody can select */
+          var known = CATALOG.some(function (c) { return c && c.track === latest.track; });
+          if (!known) {
+            announce('Your newest saved plan is on "' + latest.track + '", which the catalog no longer lists. Showing ' + (state.track || 'the first track') + ' instead.');
+            return;
+          }
+          var incoming = adopt(latest.roadmap, blank());
+          incoming.track = latest.track;
+          incoming.layout = state.layout;
+          state = incoming;
+          rememberTrack(latest.track);
+          renderRail();
+          syncTrackSelect();
+          render();
+          if (latest.roadmap.view && isFinite(latest.roadmap.view.k)) applyView();
+          else if (ladderForTrack(latest.track)) { stackChain(); freshView(); }
+          else fitView();
+          save({ localOnly: true });
+          setSaveState('server');
+        });
       });
     }).catch(function () {
       var host = document.getElementById('hyt-graph');
