@@ -129,6 +129,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (legacy && (!legacy.track || legacy.track === track)) stored = legacy;
     }
     state = adopt(stored, next);
+    rememberRecordedWidth(state);
     if (!state.track) state.track = track || '';
     return state;
   }
@@ -1656,11 +1657,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   /* the width the stored view was recorded at, kept with the view itself */
+  /* The width the view was RECORDED at, captured before anything can rewrite it. applyView() stamps
+     state.view.w with the canvas's current width on every render, and the check used to run after a
+     render - so it compared the record against the width it had just been overwritten with, the
+     difference was always zero, and the branch could never fire. Nothing here may read state.view.w. */
+  var recordedViewWidth = 0;
+
+  function rememberRecordedWidth(doc) {
+    recordedViewWidth = Number(doc && doc.view && doc.view.w) || 0;
+  }
+
   function viewWidthMoved() {
-    var w = Number(state.view && state.view.w) || 0;
-    if (!w || !el.cv) return false;
+    if (!recordedViewWidth || !el.cv) return false;
     var now = Math.round(el.cv.getBoundingClientRect().width);
-    return now > 0 && Math.abs(now - w) > 40;
+    return now > 0 && Math.abs(now - recordedViewWidth) > 40;
   }
 
   function applyView() {
@@ -3301,6 +3311,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          than the canvas, so the box a person had just placed was drawn up and to the left of the
          point they dropped it on. Fit belongs to a canvas with no view of its own yet, and to the
          Fit button. If you are tempted to fit here, that is this bug again. */
+      /* WHAT FIT MEANS HERE, so the next lane does not have to guess: fitView scales the plan's
+         content box to the canvas (never above 1, so a two-box plan is not blown up to fill a
+         laptop) and centres it. It is not "recentre at whatever scale you had". A view recorded on
+         another screen is re-fitted once by that definition and the new width is written back. */
       else if (hadView && viewWidthMoved()) {
         /* A scale and offset recorded on a phone are not a desktop view: applying them unchanged
            left a 1440 page showing a stamp in the corner with controls a few pixels wide. The
@@ -3366,6 +3380,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            local until the next change, which is stated in the patch body. */
         if ((Number(remoteDoc.updatedAt) || 0) < (state.updatedAt || 0)) return;
         var incoming = adopt(remoteDoc, blank());
+        rememberRecordedWidth(incoming);
         incoming.track = state.track || incoming.track;
         incoming.layout = state.layout;
         state = incoming;
@@ -3394,6 +3409,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             return;
           }
           var incoming = adopt(latest.roadmap, blank());
+          rememberRecordedWidth(incoming);
           incoming.track = latest.track;
           incoming.layout = state.layout;
           state = incoming;
