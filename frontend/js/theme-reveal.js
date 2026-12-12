@@ -143,13 +143,13 @@
         var clean = function () {
             if (entry.cleaned) return;
             entry.cleaned = true;
-            root.classList.remove('hyt-reveal-sweep');
+            root.classList.remove('hyt-reveal-sweep', 'hyt-theme-snapshot');
             clearGeometry(root);
             if (active === entry) active = null;
         };
         entry.clean = clean;
         try {
-            root.classList.add('hyt-reveal-sweep');
+            root.classList.add('hyt-reveal-sweep', 'hyt-theme-snapshot');
             var t = document.startViewTransition(mutate);
             entry.transition = t;
             active = entry;
@@ -157,7 +157,7 @@
             window.setTimeout(clean, DURATION + 400);
             return true;
         } catch (e) {
-            root.classList.remove('hyt-reveal-sweep');
+            root.classList.remove('hyt-reveal-sweep', 'hyt-theme-snapshot');
             clearGeometry(root);
             active = null;
             mutate();
