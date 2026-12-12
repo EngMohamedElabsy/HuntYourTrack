@@ -96,12 +96,18 @@ async function getOpportunitiesList(req, res, query = {}) {
 
         const total = opportunities.length;
         const items = opportunities.slice(skip, skip + limit);
+        /* The total names its parts. This list is the harvested catalogue plus the employer postings
+           an admin approved, and counts.json counts only the first: without the split the page
+           printed 310 in one place and 311 in another and neither said why. */
+        const totalPostings = opportunities.filter((o) => o && o.source === 'employer').length;
 
         return sendJSON(res, 200, {
             success: true,
             page,
             limit,
             total,
+            totalCatalogue: total - totalPostings,
+            totalPostings,
             totalPages: Math.max(1, Math.ceil(total / limit)),
             count: items.length,
             opportunities: items
