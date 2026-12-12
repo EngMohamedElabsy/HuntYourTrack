@@ -287,13 +287,32 @@
                 ]);
             } catch (e) {}
 
+            /* The demo store's own reader, and only when this browser is the one keeping it. */
+            const demoPostingById = (wantedId) => {
+                try {
+                    const api = window.HYT_LOCAL_API;
+                    if (!api || typeof api.active !== 'function' || !api.active()) return null;
+                    if (typeof api.postingById !== 'function') return null;
+                    return api.postingById(wantedId) || null;
+                } catch (e) { return null; }
+            };
+
             let item = null;
             if (id) {
                 if (type === 'internship') {
                     item = store.getOpportunityById(id) ||
                         (window.hytOpportunities && window.hytOpportunities.opportunities
                             ? window.hytOpportunities.opportunities.find(o => o.id === id || o._id === id)
-                            : null);
+                            : null) ||
+                        /* A posting an employer published in this browser and an admin approved is
+                           merged into opportunities.json by data-cache.js, which is how the board and
+                           the details page are meant to see it. On a cold load of this URL - a
+                           bookmark, a pasted link, the address a notification carries - the
+                           catalogue has not been read yet and the merge has not happened, so the
+                           page said "Nothing open" about a post the same browser was holding.
+                           local-api.js already exposes the reader for exactly this: one row by id,
+                           a synchronous read of the store the page's own data lives in. */
+                        demoPostingById(id);
                 } else {
                     item = shardCourse || handAddedCourse || store.getCourseById(id);
                 }
@@ -376,6 +395,17 @@
                     type = 'internship';
                     item = altOpp;
                 }
+            }
+
+            /* A posting an employer published in this browser is the demo store's row, and the
+               store keeps its fields under its own names: `region` is the place, `orgName` the
+               publisher, `deadline` the closing date. This page reads the catalogue's names, so a
+               hand-published row rendered as a title over an empty column - the place was missing
+               from the line under the title and every fact tile was empty. Normalised once, here,
+               rather than teaching each string below a second set of names. */
+            if (item && item.source === 'demo') {
+                item.location = item.location || item.region || '';
+                item.orgName = item.orgName || '';
             }
 
             if (!item) {
@@ -605,14 +635,6 @@
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
-                        ${/* The same action in the header, for the widths where the panel is below the
-                              article: measured 2198px of an 812px viewport at 375 before this control
-                              existed, against 393px of 900 at 1440. It calls the same handler as the
-                              panel's button and reads the same state, so the two can never disagree,
-                              and it is display:none above 960px, where the panel is already in view. */
-                          `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
-                        </button>`}
                         ${isJob
                             ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
                             : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
@@ -623,6 +645,17 @@
                             <span>${isJob ? LBL.jobType(item.employmentType) : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
                             <span>${isJob ? (item.location || '') : (isCourse ? LBL.language(item.language) : (item.locationEn || item.location || ''))}</span>
                         </div>
+                        ${/* The same action in the header, for the widths where the panel is below the
+                              article: measured 2198px of an 812px viewport at 375 before this control
+                              existed, against 393px of 900 at 1440. It calls the same handler as the
+                              panel's button and reads the same state, so the two can never disagree,
+                              and it is display:none above 960px, where the panel is already in view.
+                              It sits BELOW the description, not between the title and it: on a phone
+                              the reading order was title, Save to Favorites, description, so the one
+                              thing that says what the posting is came after a button. */
+                          `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
+                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
+                        </button>`}
                     </article>
 
                     ${factsBlock}
@@ -689,7 +722,14 @@
                         if (pic) return `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
                             <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
                         </div>`;
-                        return `<div style="border-radius: var(--radius-xl); height: 175px; margin-bottom: 1.15rem; background: var(--color-muted); display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--color-muted-foreground);">${provider}</div>`;
+                        /* No mark and no picture: 175px of empty panel with one word in the middle
+                           is a photo slot waiting for a photo that will never come - the employer
+                           who published this posting in this browser has no logo anywhere. The name
+                           keeps its place as a compact mark instead, at the height of a line. */
+                        return `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
+                            <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${String(provider || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?'}</span>
+                            <strong style="font-size:1rem;">${provider}</strong>
+                        </div>`;
                     })()}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
@@ -770,6 +810,17 @@
                             Report Issue
                         </button>
 
+                        ${/* Where the primary button sends the reader. "Apply on partner site" says
+                              what happens; it does not say where, and a reader about to leave the
+                              site deserves the destination named before they click. Read from the
+                              href the button already carries, so the two cannot disagree, and
+                              printed only when there is an address. */
+                          actionUrl ? (() => {
+                            let host = '';
+                            try { host = new URL(actionUrl).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
+                            return host ? `<p id="details-apply-host" style="margin:.6rem 0 0;font-size:.78rem;color:var(--color-muted-foreground);">Opens <strong>${host.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</strong> in a new tab.</p>` : '';
+                          })() : ''}
+
                         <!-- A link that navigates away is not a peer of the button that saves, so it
                              is a quiet line under the stack rather than a fourth full-width button. -->
                         <a href="student.html#saved" style="align-self: center; margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted-foreground); text-decoration: underline;">View saved favorites &amp; progress</a>
@@ -826,10 +877,51 @@
             // A missing fact is absent, not announced: a row with no value is not printed, so a
             // visitor is not led into the page by three "Not stated" lines. The label is Pay
             // because the source states a category ("Paid internship"), not an amount.
+            /* A posting published in this browser carries none of the catalogue's fields and three
+               of its own. Without this the page had no facts at all to print, so a hand-published
+               post was a title, its text and then nothing: the column under it stayed empty while
+               the page knew the place, who published it and when it closes. Only the fields the row
+               states are printed, the same rule as everywhere else in this function. */
+            if (item.source === 'demo') {
+                /* this function has no access to the renderer's fmtDate, so the date is formatted
+                   here the same way it is there */
+                const closeDate = (() => {
+                    if (!item.deadline) return '';
+                    const d = new Date(item.deadline);
+                    return isNaN(d.getTime()) ? String(item.deadline)
+                        : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                })();
+                /* No Location tile: the hero already prints the place on the line under the title,
+                   and a second copy of one value two hundred pixels below it is the page repeating
+                   itself rather than telling the reader anything. The card carries what the hero
+                   does not: who published it, and when it closes. */
+                return [
+                    ['Faculty', item.faculty || ''],
+                    ['Deadline', closeDate]
+                ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
+            }
+            /* Every fact the record states, and none it does not. The title, the organisation, the
+               place and the type are printed in the header, so they are not repeated here; what a
+               reader could not find anywhere else on the page - the region, the language, when it
+               ends, what it pays, which faculty it targets - is what this card is for. A record
+               with none of them draws no card at all (factsBlock checks). */
+            const dayOf = (v) => {
+                if (!v) return '';
+                const d = new Date(v);
+                return isNaN(d.getTime()) ? String(v)
+                    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            };
+            const endsOn = dayOf(item.endDate);
+            const closesOn = dayOf(item.deadline);
             return [
                 ['Pay', item.stipendEn || item.stipend || ''],
-                ['Location', item.locationEn || item.location || ''],
-                ['Term', item.termEn || item.term || '']
+                ['Region', item.region || ''],
+                ['Language', LBL.language(item.language) || ''],
+                ['Term', item.termEn || item.term || ''],
+                ['Faculty', item.faculty || ''],
+                ['Ends', endsOn],
+                /* the closing date is its own fact only when it is not the same day as the end */
+                ['Deadline', closesOn === endsOn ? '' : closesOn]
             ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
         }
 
