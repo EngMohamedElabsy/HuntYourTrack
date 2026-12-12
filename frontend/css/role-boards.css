@@ -513,19 +513,27 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     align-self: start;
 }
 
+/* The chart board moved to its own destination, and it used to hold columns 1-9 while these two
+   panels sat in 10-12 as a sticky side column. With the board gone the side column was the whole
+   page: 317px of content against 975px of empty white, and the left half of the overview was a
+   hole from the source line down. The panels take the width the board left behind, two across. */
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
-    grid-column: 10 / span 3;
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
-    position: sticky;
-    top: var(--space-4);
     align-content: start;
 }
 
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-recent-activity) {
-    grid-column: 1 / span 9;
+    grid-column: 1 / -1;
     margin: 0;
+}
+
+@media (max-width: 900px) {
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 > .panel-card {
