@@ -601,6 +601,12 @@ html[data-theme="nebula"]:root:root {
    Two families and one mono. The pages used to load eight.                    */
 :root:root {
   --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  /* The product's own name, and nothing else. --font-display moves with the appearance row's
+     Typeface setting, so the lockup read Sora on every public page and Inter on the three
+     workspace pages, where the shell writes data-typeface. A brand face is not a reading
+     preference: this token is declared once, no typeface block redefines it, and the one consumer
+     is .brand-wrapper .brand-title in style.css. */
+  --font-brand:   'Sora', 'Inter', 'Cairo', sans-serif;
   --font-sans:    'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif;
   --font-arabic:  'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
   --font-mono:    'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
