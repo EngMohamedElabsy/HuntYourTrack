@@ -252,7 +252,9 @@ body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].activ
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: var(--kpi-accent, var(--v1));
+  /* the bar is the accent on every card: a bar that differs invisibly is a signal nobody can read,
+     and a bar that is identical everywhere is honest decoration */
+  background: var(--brand);
 }
 .hyt-kpi8-top { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
 .hyt-kpi8-icon {
@@ -263,8 +265,11 @@ body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].activ
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--kpi-accent, var(--v1)) 14%, var(--color-card));
-  color: var(--kpi-accent, var(--v1));
+  /* and the plate is the accent too. The slot colour never carried anything a reader needed: every
+     card names its own family in its title, in words, before the eye reaches the colour. The slots
+     stay defined so a future card that genuinely needs a family colour can be re-pointed. */
+  background: color-mix(in srgb, var(--brand) 14%, var(--color-card));
+  color: var(--brand);
 }
 .hyt-kpi8-icon svg { width: 22px; height: 22px; display: block; }
 .hyt-kpi8-label {
