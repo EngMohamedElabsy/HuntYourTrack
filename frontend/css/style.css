@@ -100,8 +100,7 @@ html[lang="en"] body {
 [dir="ltr"] h4,
 [dir="ltr"] h5,
 [dir="ltr"] h6,
-[dir="ltr"] .hero-headline,
-[dir="ltr"] .brand-title {
+[dir="ltr"] .hero-headline {
     /* The display face the settings panel picks. It reads the token when the shell has set one
        (data-typeface on <html>) and falls back to Inter exactly as before on every page that
        has no token, so nothing moves until someone chooses a typeface. This rule is !important,
@@ -211,6 +210,28 @@ html[lang="ar"] body {
 .brand-word-hunt {
     color: var(--color-foreground);
     font-weight: 800;
+}
+
+/* ── The lockup's name: one face, one size ───────────────────────────────────
+   The product's own name was set three ways in the header bar. index.html read 20px, the
+   catalogue pages 17.6px (a 1200-1499 band rule in screens.css that the home page's bar, being
+   #hyt-shared-topbar rather than .landing-nav, never matched), and the three workspace pages
+   18.4px - and, worse, in a different typeface: the workspace shell writes data-typeface from the
+   appearance row, so the dashboards resolved --font-display to Inter while every public page
+   resolved it to Sora. The same wordmark was literally a different font depending on the page.
+
+   The name is the brand, not the reader's choice of reading face: workspace-dock.css already
+   keeps the Typeface row off .brand-title for its weight, and the family has to answer the same
+   way. So it is pinned here, once, for both bars, and the size is the catalogue pages' 17.6px.
+   The phone widths keep their own rules (11px at 430 and below), which is why this starts at 431. */
+.brand-wrapper .brand-title {
+    font-family: var(--font-brand);
+    /* the tracking the display list used to give it, kept so the name measures the same */
+    letter-spacing: -0.02em;
+}
+
+@media (min-width: 431px) {
+    .brand-wrapper .brand-title { font-size: 1.1rem !important; }
 }
 
 .brand-word-your {
@@ -1927,6 +1948,9 @@ img {
 .hyt-appr-mini { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; padding: .5rem .65rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-background); }
 .hyt-appr-mini-title { font-weight: 700; font-size: .86rem; }
 .hyt-appr-mini-when { margin-left: auto; font-size: .76rem; color: var(--color-muted-foreground, var(--neutral-500)); }
+@media (max-width: 640px) {
+  #admin-approvals-queue .hyt-appr-actions { order: -1; flex: 1 0 100%; }
+}
 [data-theme="dark"] .hyt-appr-row { background: var(--color-card); }
 [data-theme="dark"] .hyt-appr-pill.is-wait { color: var(--neutral-600); }
 [data-theme="dark"] .hyt-appr-pill.is-ok { color: var(--brand-600); }
@@ -2285,9 +2309,9 @@ img {
 input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 19px;
-    height: 19px;
-    flex: 0 0 19px;
+    /* The size lives in system.css, one rule for every width: 24px, and 24 as the basis too,
+       because a flex item's basis beats its width. This block carried 19px and was dead - the
+       system rule outranks it everywhere - so it is gone rather than left as a second answer. */
     margin: 0;
     border: 2px solid var(--color-border, var(--neutral-300));
     border-radius: var(--radius-xs);
@@ -3286,6 +3310,14 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
    The edge is crisp on purpose. The old mask was opaque only to 0.72r and faded out at r, a 325px
    band when the circle was 1160px across, and that soft band is why the boundary read as an arc
    crossing the screen instead of a circle growing. */
+/* The snapshot supplies the motion. Let the live page settle to the new theme in one
+   change, rather than running its own color, background and shadow transitions under
+   the snapshot. Those extra transitions can keep a full viewport repainting on every frame. */
+html.hyt-theme-snapshot,
+html.hyt-theme-snapshot *,
+html.hyt-theme-snapshot *::before,
+html.hyt-theme-snapshot *::after { transition: none !important; }
+
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
   animation: hyt-theme-sweep var(--hyt-theme-dur, 500ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) both;
@@ -3388,3 +3420,42 @@ html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
 }
 #what-fits-you .wfy-actions .btn { padding: 0.7rem 1.4rem; }
 body.hyt-has-session #what-fits-you { display: none; }
+
+
+/* Header mark boxes have one owner. The signed-in rail is 24px, while the compact phone dock
+   remains at its native 18px, but its marks are a set and its optical scales are reset at phone
+   widths. The SVG artwork may use its own viewBox; per-icon dimensions do not size the glyphs.
+   The logo and navigation-list opener are separate controls. */
+.landing-nav .nav-menu .nav-link > svg,
+.landing-nav .nav-cta-group a[aria-label="Saved Favorites"] > svg,
+.hyt-ws-nav-links > a > svg,
+.hyt-ws-topbar a[aria-label="Saved Favorites"] > svg {
+    inline-size: 24px !important;
+    block-size: 24px !important;
+}
+.hyt-dock-tile .hyt-dock-ico > svg {
+    inline-size: 18px !important;
+    block-size: 18px !important;
+}
+.hyt-side-dock .hyt-dock-btn > svg {
+    inline-size: 24px !important;
+    block-size: 24px !important;
+    transform: none !important;
+}
+@media (max-width: 768px) {
+    .hyt-side-dock .hyt-dock-btn > svg {
+        inline-size: 18px !important;
+        block-size: 18px !important;
+    }
+}
+
+/* Reveal below the mark so the full name stays clear of the header controls. */
+@media (max-width: 768px) {
+  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: 5; }
+  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper .brand-title {
+    padding-block: 0.25rem;
+    background: var(--color-card);
+    box-shadow: 0 0 0 0.25rem var(--color-card), var(--shadow-md);
+    border-radius: var(--radius-sm);
+  }
+}

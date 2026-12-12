@@ -122,7 +122,7 @@
       }).join('') +
       '</div>' +
       '<div class="mnav-foot">' +
-      '<button type="button" id="hyt-mnav-theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Appearance</button>' +
+      '<button type="button" id="hyt-mnav-theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span data-hyt-theme-label></span></button>' +
       '<button type="button" id="hyt-mnav-account"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>' +
       '</div>';
     document.body.appendChild(sheet);
@@ -136,7 +136,16 @@
         close();
       });
     });
+    /* The row was labelled "Appearance" and flipped the theme when pressed: a menu row that names a
+       panel and does not open one. It says what it does now, in the same sentence as the bar's
+       control, and the sentence is filled by i18n.js from the live theme. */
     var th = sheet.querySelector('#hyt-mnav-theme');
+    if (th) {
+      var span = th.querySelector('[data-hyt-theme-label]');
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (span) span.textContent = dark ? 'Switch to light theme' : 'Switch to dark theme';
+      th.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
     if (th) th.addEventListener('click', function () {
       if (window.hytI18n && window.hytI18n.toggleTheme) window.hytI18n.toggleTheme();
       else if (typeof window.toggleAppTheme === 'function') window.toggleAppTheme();

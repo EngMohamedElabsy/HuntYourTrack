@@ -870,8 +870,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
       } catch (e) {}
       if (els.reset) els.reset.addEventListener('click', function () {
-        [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) { el.value = ''; });
-        shownCount = {}; render();
+        window.hytFilterRail.reset('hyt-job-q', ['country']);
+        drawFiltered();
       });
       render();
       hydrateSaves();
