@@ -137,6 +137,14 @@
     if (!post) return 'Partner Organization';
     return post.org || post.orgName || 'Partner Organization';
   }
+  /* The queue row prints who is hiring. When a posting carries no organisation it says so in a
+     sentence rather than leaving a gap: an empty cell in an approval queue reads as "we do not
+     know" without admitting it. orgLabel keeps the placeholder the decision record prints, and
+     both read the same two fields, so the two lines cannot disagree about the organisation. */
+  function orgLine(post) {
+    var name = post && (post.org || post.orgName);
+    return name ? String(name) : 'No organisation named on this posting';
+  }
   /* Who published the row, which is not the organisation it is for. The queue prints this and the
      board prints the organisation: "Posted by Nadia Fahmy" over a card that reads "Fahmy
      Consulting". A record with no poster name (an older row, or the lite store) falls back to the
@@ -242,7 +250,7 @@
   window.HYT_APPROVALS = {
     POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, queueMode: queueMode, sync: sync, decidedFromQueue: decidedFromQueue,
     lastSyncedAt: function () { return lastSyncedAt; },
-    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, posterLabel: posterLabel, pending: pending, decided: decided,
+    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, orgLine: orgLine, posterLabel: posterLabel, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };
 })();
