@@ -2833,6 +2833,23 @@ html[data-focus-ring="strong"] :focus-visible {
     box-shadow: var(--shadow-xs) !important;
 }
 
+/* The designed highlight, on by default.
+ *
+ * It used to be reachable only through the appearance preference, and the preference's default
+ * is "default", so the shipped page handed selection to the browser: a highlight that is the
+ * browser's grey-blue, drawn over a near-black theme it was never mixed for. A highlight has to
+ * stand out from the surface it sits on, so the accent mix is the base rule now, and the
+ * preference still wins when it is set. */
+::selection {
+    background: color-mix(in srgb, var(--color-primary) 34%, transparent);
+    color: var(--color-foreground);
+}
+
+html[data-selection="default"] ::selection {
+    background: color-mix(in srgb, var(--color-primary) 34%, transparent);
+    color: var(--color-foreground);
+}
+
 html[data-selection="accent"] ::selection {
     background: color-mix(in srgb, var(--color-primary) 32%, transparent);
     color: var(--color-foreground);
