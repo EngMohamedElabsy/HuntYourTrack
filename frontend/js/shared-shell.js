@@ -151,7 +151,7 @@
                     </form>
 
                     <div class="hyt-ws-user-cluster">
-                        <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                        <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme(event)">
                             <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                         </button>
                         <!-- At rest the bar is the theme switch and the avatar. Anything else here is
@@ -619,7 +619,7 @@
            from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
         { key: 'palette', label: 'Palettes', caption: 'One saturated colour, the rest neutral, and the corners follow the palette. Each strip is the measured share of a rendered page - ground, card, accent, ink - counted at 1440 on the home page and the dashboard, 11 December 2026.',
           gallery: true,
-          options: [['none', 'Current'],
+          options: [['none', 'Current'], ['northwave', 'NORTHWAVE'],
                     ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
                     ['blue', 'BLUE'], ['pink', 'PINK'],
                     ['sage', 'SAGE'], ['brown', 'BROWN'],
@@ -676,8 +676,8 @@
           options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
     var APPEARANCE_DEFAULTS = {
-        theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
-        palette: 'none',
+        theme: 'dark', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        palette: 'northwave',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
         focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
@@ -1115,6 +1115,12 @@
        hex twice. Both are fixed by pointing those tokens at what we paint. */
     var PALETTES = {
         'none':        { name: 'Current', group: 'current', radius: null, bars: [] },
+        /* Counted from a full-page render of index.html in NORTHWAVE at 1440 on 12 Dec, every pixel
+           bucketed to the nearest of the four tokens: ground 58.2, card 35.2, accent 3.7, ink 3.0.
+           Home only - the dashboard's own screenshot stops at the viewport, so its figures are not
+           in these four numbers and the row caption's "home page and the dashboard" is true of the
+           other thirteen palettes and not of this one. */
+        'northwave': { name: 'NORTHWAVE', group: 'current', radius: 18, bars: [['var(--pal-1)', 58.2, 'ground'], ['var(--pal-2)', 35.2, 'card'], ['var(--pal-3)', 3.7, 'accent'], ['var(--pal-4)', 3.0, 'ink']] },
         'volt': { name: 'VOLT', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 66.2, 'ground'], ['var(--pal-2)', 27.8, 'card'], ['var(--pal-3)', 2.1, 'accent'], ['var(--pal-4)', 3.8, 'ink']] },
         'pearl': { name: 'PEARL', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 67.5, 'ground'], ['var(--pal-2)', 26.4, 'card'], ['var(--pal-3)', 4.8, 'accent'], ['var(--pal-4)', 1.3, 'ink']] },
         'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, bars: [['var(--pal-1)', 65.7, 'ground'], ['var(--pal-2)', 27.7, 'card'], ['var(--pal-3)', 4.0, 'accent'], ['var(--pal-4)', 2.5, 'ink']] },
@@ -1134,6 +1140,7 @@
        choosing one opens its own mode instead of leaving the visitor to find out. The theme row
        still works afterwards: this only writes the mode at the moment of choosing. */
     var PALETTE_MODE = {
+        'northwave': 'dark',
         'volt': 'dark', 'pearl': 'dark', 'bloom': 'dark', 'drift': 'dark', 'pink': 'dark',
         'lime': 'dark', 'night-violet': 'dark', 'charcoal': 'dark',
         'blue': 'light', 'sage': 'light', 'brown': 'light', 'lavender': 'light', 'oat': 'light'

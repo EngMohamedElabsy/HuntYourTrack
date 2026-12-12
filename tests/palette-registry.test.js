@@ -24,7 +24,11 @@ function lists() {
   const shell = read('frontend/js/shared-shell.js');
   const css = read('frontend/css/system.css');
   const reg = shell.slice(shell.indexOf('var PALETTES = {'), shell.indexOf('var PALETTE_GROUPS'));
-  const row = shell.slice(shell.indexOf("key: 'palette'"), shell.indexOf('gallery: true') + 400);
+  /* The row used to be sliced by a character count from `gallery: true` - 400 of them, which was
+     exactly enough for thirteen palettes and one short of fourteen. Adding NORTHWAVE pushed OAT
+     and CHARCOAL past the end and the guard reported them missing from a list they were still
+     in. A count is the wrong shape for this: the row ends where the next row begins. */
+  const row = shell.slice(shell.indexOf("key: 'palette'"), shell.indexOf("{ key: 'theme'"));
   return {
     registry: set([...reg.matchAll(/'([a-z-]+)':\s*\{ name:/g)].map((m) => m[1])),
     options: set([...row.matchAll(/\['([a-z-]+)', '/g)].map((m) => m[1])),

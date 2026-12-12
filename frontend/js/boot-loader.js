@@ -100,7 +100,11 @@
             var mirror = window.localStorage.getItem('hyt_theme');
             if (mirror === 'dark' || mirror === 'light') return mirror;
         } catch (e) {}
-        return 'light';
+        /* Nothing stored at all: the product's default, which is NORTHWAVE and therefore dark. This
+           was the fourth place a default lived and the one that kept the public pages light after
+           appearance-boot and the shell had both been moved - measured on a fresh profile at 09:50,
+           home/courses/internships/roadmap/auth read data-theme=light over a #080F1B page. */
+        return 'dark';
     }
 
     /* The browser's own chrome (the address bar on a phone) is tinted by the theme-color meta.
