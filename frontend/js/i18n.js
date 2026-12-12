@@ -602,13 +602,19 @@ class I18nManager {
      it did not land on the theme he started from.
      This lives in toggleTheme and not in applyTheme, because applyTheme also runs on page load to
      restore a stored theme and would wipe the stored palette on every visit. */
-  restoreDefaultPalette() {
+  /* returnTheme is the theme the catalogue palette was ON SCREEN in when this press took it away,
+     and it is stored beside paletteLast because the return trip is only the trip back to that
+     theme: see restorePalette. */
+  restoreDefaultPalette(returnTheme) {
     try {
       var root = document.documentElement;
       var DEFAULT_PALETTE = "northwave";
       var prefs = {};
       try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
-      if (prefs.palette && prefs.palette !== "none" && prefs.palette !== DEFAULT_PALETTE) prefs.paletteLast = prefs.palette;
+      if (prefs.palette && prefs.palette !== "none" && prefs.palette !== DEFAULT_PALETTE) {
+        prefs.paletteLast = prefs.palette;
+        if (returnTheme) prefs.paletteLastTheme = returnTheme;
+      }
       prefs.palette = DEFAULT_PALETTE;
       root.setAttribute("data-palette", DEFAULT_PALETTE);
       try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
@@ -620,6 +626,31 @@ class I18nManager {
       if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
       if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
       window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: DEFAULT_PALETTE } }));
+    } catch (e) {}
+  }
+
+  /* The return trip, which is what paletteLast was written for and never used. A student picks
+     PEARL, presses the switch, and the palette goes back to northwave - correct, because a palette
+     paints its own surface and the press has to be visible. Pressing the switch back used to land
+     on northwave again, so the palette row lit NORTHWAVE and told them their choice had been
+     something it was not. Measured on the deployed build at ?v=a63c4ce7a85c: PEARL active, two
+     presses, data-palette northwave with the ring on NORTHWAVE.
+     This runs only on the press that returns to the theme the palette was chosen in, and only for
+     a palette that still exists; every other press keeps the clearing behaviour, so the mode always
+     moves. It puts the palette attribute and the store back and then lets the shell repaint the
+     row, which is the same path restoreDefaultPalette takes in the other direction. */
+  restorePalette(name) {
+    try {
+      var root = document.documentElement;
+      var prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
+      prefs.palette = name;
+      root.setAttribute("data-palette", name);
+      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.apply === "function") window.HYT_APPEARANCE.apply();
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
+      if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
+      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: name } }));
     } catch (e) {}
   }
 
@@ -699,10 +730,30 @@ class I18nManager {
        So northwave and "none" stay exactly as they are, a catalogue palette is replaced by northwave
        in the direction of the press, and restoreDefaultPalette keeps the catalogue one in paletteLast
        so the panel can put it back with one press. */
+    /* paletteLast is only the trip back when the press is landing on the theme that palette was
+       chosen in, and only when it still names a palette that exists. Everything else keeps the
+       clearing behaviour above, so the press always moves the mode and never reads as dead. */
+    var stored = {};
+    try { stored = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { stored = {}; }
+    var lastPalette = stored.paletteLast;
+    /* A name that this build no longer ships is not a palette: EMBER was removed for being DRIFT's
+       twin, and writing it back put a value on the root that no stylesheet answers, which dropped
+       the page to the light base instead of northwave. The list comes from the shell that draws the
+       palette cards; a page without the shell has no row to be right about, so it keeps the plain
+       clearing behaviour. */
+    var knownPalettes = (window.HYT_APPEARANCE && window.HYT_APPEARANCE.palettes) || null;
+    var returnToPalette = !hadPalette
+      && typeof lastPalette === "string"
+      && lastPalette !== ""
+      && lastPalette !== "none"
+      && lastPalette !== "northwave"
+      && !!knownPalettes && knownPalettes.indexOf(lastPalette) !== -1
+      && stored.paletteLastTheme === nextTheme;
     var mutate = function () {
       self.applyTheme(nextTheme);
       self.pinTheme();
-      if (hadPalette) self.restoreDefaultPalette();
+      if (hadPalette) self.restoreDefaultPalette(shownTheme);
+      else if (returnToPalette) self.restorePalette(lastPalette);
     };
     /* The circle grows out of the control that was pressed, and it does it without a view
        transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events

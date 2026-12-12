@@ -120,6 +120,13 @@
             <p class="cvm-note" id="cvm-log-note">Each line is a stage that ran, with what it found and how long it took.</p>
             <ol class="cvm-log" id="cvm-log" aria-live="polite"></ol>
             <p class="cvm-total" id="cvm-total" hidden></p>
+            <!-- The catalogue ids behind the report are the check's own record, not the
+                 reader's: they live here, folded away, instead of in a column of the gap
+                 table where they pushed the course off a phone screen. -->
+            <details class="cvm-run-ids" id="cvm-run-ids" hidden>
+                <summary>Record ids for this run</summary>
+                <ul class="cvm-ids" id="cvm-run-ids-list"></ul>
+            </details>
         </section>
 
         <section id="cvm-results" hidden>
@@ -150,7 +157,6 @@
                             <th scope="col">Missing skill</th>
                             <th scope="col">Asked for by</th>
                             <th scope="col">Course that teaches it</th>
-                            <th scope="col">Course id</th>
                         </tr>
                     </thead>
                     <tbody id="cvm-gaps"></tbody>

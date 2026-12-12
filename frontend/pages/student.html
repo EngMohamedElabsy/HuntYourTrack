@@ -407,7 +407,7 @@
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Applied Internship">Applied Internships</div>
+          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Application Recorded">Applications Recorded</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
@@ -422,7 +422,7 @@
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
+          <div class="hyt-kpi-label">Overlap with the postings the CV check ranked highest</div>
           <!-- A dash with no sentence under it is a figure that cannot account for itself: it
                could mean no CV, a CV the service refused, or a number that failed to arrive.
                This line says which, and the scoring path below keeps it true. -->
@@ -489,6 +489,14 @@
             var surf = window.HYT_ROADMAP_SURFACE;
             var host = document.getElementById('student-strip-roadmap');
             if (!C || !host || !surf || typeof surf.summary !== 'function') return;
+            /* A plan the page could not read is not a plan to count. The ladder is still drawn
+               below - a page has to draw something - but the figures above it would describe a
+               roadmap nobody saved, so they are replaced by the one honest sentence. */
+            if (typeof surf.source === 'function' && surf.source() === 'unread') {
+              host.innerHTML = C.strip([{ label: 'roadmap', value: 'Not read from your account',
+                basis: 'the plan could not be read just now, so no figure above it would be about your plan' }]);
+              return;
+            }
             var rows = (surf.summary() || []).filter(function (r) { return r && r.value != null && r.value !== ''; });
             host.innerHTML = rows.length ? C.strip(rows) : '';
           }
@@ -962,10 +970,12 @@
         if (role) known.push('your target role (' + role + ')');
         if (skills.length) known.push(skills.length + ' skill' + (skills.length === 1 ? '' : 's') + ' on your profile');
         if (faculty) known.push('the faculty on your account');
-        if (savedTracks.length) known.push(savedTracks.length + ' track' + (savedTracks.length === 1 ? '' : 's') + ' from the courses you saved');
+        if (savedTracks.length) known.push(savedTracks.length === 1
+          ? 'the track of the course you saved'
+          : savedTracks.length + ' tracks of the courses you saved');
         if (!known.length) {
           grid.innerHTML = '';
-          say('Nothing is picked here yet: this card chooses from what it knows about you, and it knows nothing so far - no target role, no skills, no faculty on your account, no saved course. Set your target role in For you above, or save a course, and the picks start here.');
+          say('Nothing is picked here yet: this card knows nothing about you so far, so pick a faculty in Settings or save a course and the picks fill in.');
           return;
         }
 
@@ -1003,20 +1013,57 @@
           return words.some((w) => PREFERRED_LANGS.indexOf(w) >= 0) ? 'match' : 'other';
         };
         const rank = (s) => s.fit - (langState(s.record) === 'other' ? LANG_PENALTY : 0);
+        /* A profile with no role and no skills has nothing to rank by but the faculty and the saved
+           tracks, so fit alone leaves every record in that faculty tied and the sort falls back to
+           catalogue order: the first four courses on one shelf. That is the one mode this changes,
+           and it changes only the order and the fill, never what a card is allowed to claim:
+             - a saved track outranks a faculty-only match;
+             - a record in another language never takes a slot an equal one could;
+             - a record that lists skills comes first, because its card can say what is still
+               missing and which course closes it, and one that lists none cannot;
+             - the row is filled one track and one provider at a time, so six cards are six places
+               to start rather than six from one shelf.
+           Every other profile sorts and fills exactly as it did. */
+        const silentProfile = !role && !skills.length;
+        const byFit = (a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct);
+        const byTitle = (a, b) => String(a.record.title || '').localeCompare(String(b.record.title || ''));
+        const byEvidence = (a, b) => ((b.trackSignal || 0) - (a.trackSignal || 0))
+          || ((langState(a.record) === 'other' ? 1 : 0) - (langState(b.record) === 'other' ? 1 : 0))
+          || ((b.hasSkillData ? 1 : 0) - (a.hasSkillData ? 1 : 0))
+          || (b.fit - a.fit) || (b.pct - a.pct) || byTitle(a, b);
+        const providerOf = (r) => String(r.provider || r.platform || r.orgName || '').trim().toLowerCase();
+        const trackOf = (r) => String(r.track || '').trim().toLowerCase();
         const pick = (records, kind, n) => {
           const seenSeries = new Set();
+          const seenProviders = new Set();
+          const seenTracks = new Set();
           const out = [];
-          records
+          const scored = records
             .map((r) => matcher.scoreRecord(r, kind, ctx))
             .filter((s) => s && s.recommended)
-            .sort((a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct))
-            .forEach((s) => {
+            .sort(silentProfile ? byEvidence : byFit);
+          /* One track and one provider at a time applies to a card that a faculty alone put here.
+             A card the saved track itself put here is the track the student already chose, so
+             spreading away from it would be the opposite of listening. */
+          const take = (onePerProvider, onePerTrack) => {
+            scored.forEach((s) => {
               if (out.length >= n) return;
               const key = seriesKey(s.record);
               if (seenSeries.has(key)) return;
+              const provider = providerOf(s.record);
+              if (onePerProvider && provider && seenProviders.has(provider)) return;
+              const track = trackOf(s.record);
+              const facultyOnly = (s.trackSignal || 0) < 1;
+              if (onePerTrack && facultyOnly && track && seenTracks.has(track)) return;
               seenSeries.add(key);
+              if (provider) seenProviders.add(provider);
+              if (facultyOnly && track) seenTracks.add(track);
               out.push(s);
             });
+          };
+          take(silentProfile, silentProfile);
+          if (silentProfile && out.length < n) take(false, true);
+          if (silentProfile && out.length < n) take(false, false);
           return out;
         };
         const courses = (window.HYT_CATALOG.getAllCourses() || []).filter((c) => c && !c.compact);
@@ -1032,6 +1079,10 @@
            look different: a card with one matched skill and no role word keeps the plain sentence. */
         const roleText = role.toLowerCase();
         const why = (s) => {
+          /* A card the matcher picked on the faculty or a saved track carries the sentence that
+             says so, and it is printed as it was written: the embellishment below is for a skill
+             match, and adding to it here is how a card starts claiming a match it never made. */
+          if (s.recReason) return s.recReason;
           const base = (s.reasons && s.reasons.length ? s.reasons[0] : '');
           const matched = Array.isArray(s.matched) ? s.matched : [];
           if (!base || !matched.length) return base;
@@ -2292,14 +2343,23 @@
                 : '';
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
-                : 'Average fit of the postings shown beside it.');
+                : 'Average overlap of the postings this check ranked highest.');
             }
             var kpi = document.getElementById('kpi-ats-score');
             var kpiNote = document.getElementById('kpi-ats-note');
             if (kpi && ats !== null) kpi.textContent = String(ats);
             if (kpiNote) kpiNote.textContent = ats !== null
-              ? (data.atsScoreBasis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+              ? (data.atsScoreBasis || 'Average overlap of the postings this check ranked highest, out of 100 on the last CV read.')
               : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
+            /* The cards beside this tile are scored against the profile, so the check's own
+               skills are written there and the grid is redrawn. A CV that changes nothing beside
+               it is the same broken promise as a course that cannot be opened. */
+            if (window.HYT_FOR_YOU && typeof window.HYT_FOR_YOU.cvFromCheck === 'function') {
+              try {
+                window.HYT_FOR_YOU.cvFromCheck(data, file.name);
+                if (typeof renderRecommended === 'function') renderRecommended();
+              } catch (err) { /* the panel above already carries the answer; a redraw is not worth a failure */ }
+            }
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
               var ringEl = document.getElementById('cv-ats-ring');
@@ -2389,7 +2449,7 @@
 
         fill('student-strip-saved', [
           { value: num('kpi-saved-count'), label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
-          { value: num('kpi-applied-count'), label: 'applications sent', one: 'application sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+          { value: num('kpi-applied-count'), label: 'applications recorded', one: 'application recorded', basis: 'on this account', goto: 'student-applications-list', empty: 'Nothing recorded' }
         ]);
 
         fill('student-strip-cv', [
