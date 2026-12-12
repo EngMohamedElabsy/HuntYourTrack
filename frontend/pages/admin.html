@@ -2714,6 +2714,27 @@
         /* A flag is a report. With a server it goes into the server's queue, so the moderation
            panel reads it back; with none it is kept in this browser, which the note under the
            table says. */
+        /* Where a Flag press says what happened to it. The success case is the new row in the
+           moderation queue, which is easy to miss on another section; a refusal used to be
+           silence, and silence reads exactly like success. */
+        function adminCourseActionStatus(text, color) {
+            const host = document.getElementById('admin-courses-table');
+            if (!host) return;
+            let p = document.getElementById('admin-courses-action-status');
+            if (!p) {
+                p = document.createElement('p');
+                p.id = 'admin-courses-action-status';
+                p.setAttribute('role', 'status');
+                p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;font-weight:600;';
+                const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
+                anchor.parentNode.insertBefore(p, anchor.nextSibling);
+            }
+            p.style.color = color || 'var(--color-muted-foreground)';
+            p.textContent = text;
+        }
+
+        /* Answers true when the flag reached the queue, so the caller can undo its own mark
+           instead of leaving a row that says FLAGGED over a server that never heard of it. */
         async function pushAdminFlagReport(title, provider, reason, entity) {
             if (adminServerOn() && entity && entity.type && entity.id) {
                 try {
@@ -2723,10 +2744,19 @@
                         reason: reason || 'flagged-by-admin',
                         details: `${title}${provider ? ' · ' + provider : ''} — flagged from the admin console`
                     });
-                } catch (err) { /* nothing was filed, and the panel shows no new row */ }
+                    adminCourseActionStatus('Flagged: "' + title + '" is in the reports queue on the server.', 'var(--success-600)');
+                } catch (err) {
+                    adminCourseActionStatus('Flag did not reach the reports queue, so this row is not flagged on the server: '
+                        + String((err && err.message) || err) + '.', 'var(--danger-600)');
+                    return false;
+                }
                 if (typeof renderAdminReports === 'function') renderAdminReports();
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
-                return;
+                return true;
+            }
+            if (adminServerOn() && entity && (!entity.type || !entity.id)) {
+                adminCourseActionStatus('This row carries no course id, so it cannot be flagged to the server. Nothing was sent.', 'var(--warn-700)');
+                return false;
             }
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             if (reports.some((r) => r.courseTitle === title && (r.status || 'open') === 'open')) return;
@@ -2743,12 +2773,23 @@
             if (typeof renderAdminReports === 'function') renderAdminReports();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
-        function flagAdminCourse(title, provider, courseId) {
+        async function flagAdminCourse(title, provider, courseId) {
             const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const wasFlagged = map['course:' + title] === 'flagged';
             map['course:' + title] = wasFlagged ? 'ok' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
-            if (!wasFlagged) pushAdminFlagReport(title, provider, null, { type: 'course', id: courseId });
+            if (!wasFlagged) {
+                const filed = await pushAdminFlagReport(title, provider, null, { type: 'course', id: courseId });
+                /* A flag that the queue never received is not a flag: the row goes back to what the
+                   server knows, and the line under the table says why. */
+                if (filed === false) {
+                    const after = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+                    after['course:' + title] = 'ok';
+                    localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(after));
+                    renderAdminCourseDirectory();
+                    return;
+                }
+            }
             renderAdminCourseDirectory();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
