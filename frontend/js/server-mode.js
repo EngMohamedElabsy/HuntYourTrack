@@ -138,6 +138,12 @@
         var data = await request('GET', '/applications');
         return (data && data.applications) || [];
       },
+      /* Withdrawing is the student's own act on their own row, so it goes through the application
+         status route and nowhere else. The page has no other way to take an application back. */
+      withdraw: async function (applicationId) {
+        needSession();
+        return request('PATCH', '/applications/' + encodeURIComponent(applicationId) + '/status', { status: 'withdrawn' });
+      },
       add: async function (targetType, id, coverNote) {
         needSession();
         return request('POST', '/applications', { targetType: targetType, id: id, coverNote: coverNote || null });

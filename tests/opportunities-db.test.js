@@ -172,3 +172,42 @@ test('an application to a posting accepts the type it stores, and the older spel
   assert.equal((await call('/applications', { method: 'POST', headers: json(first.token), body: JSON.stringify({ targetType: 'posting', id: 'no-such-posting' }) })).status, 404);
   assert.equal((await call('/applications', { method: 'POST', headers: json(first.token), body: JSON.stringify({ targetType: 'nonsense', id }) })).status, 400);
 });
+
+test('a withdrawn application stays on the employer record and refuses a decision', async () => {
+  const employer = await account('employer');
+  const admin = await account('admin');
+  const student = await account('student');
+  const json = (token) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
+
+  const created = await call('/opportunities', {
+    method: 'POST',
+    headers: json(employer.token),
+    body: JSON.stringify({ title: `Withdraw test posting ${Date.now()}`, kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+  });
+  const id = created.body.posting.id;
+  postingIds.push(id);
+  assert.equal((await call(`/approvals/${id}`, { method: 'PATCH', headers: json(admin.token), body: JSON.stringify({ decision: 'approved_permanent' }) })).status, 200);
+
+  const applied = await call('/applications', { method: 'POST', headers: json(student.token), body: JSON.stringify({ targetType: 'posting', id, coverNote: 'then take it back' }) });
+  assert.equal(applied.status, 201);
+  const applicationId = applied.body.application.id;
+
+  /* The student takes it back through the same status route the page now offers a control for. */
+  const withdrawn = await call(`/applications/${applicationId}/status`, { method: 'PATCH', headers: json(student.token), body: JSON.stringify({ status: 'withdrawn' }) });
+  assert.equal(withdrawn.status, 200);
+
+  /* The employer keeps the record and loses the decision: the row is there, the controls are not,
+     and the route refuses one even if a client asks anyway. */
+  const list = await call('/employer/applicants', { headers: json(employer.token) });
+  const row = list.body.applicants.find((a) => a.id === applicationId);
+  assert.ok(row, 'a withdrawn application stays on the employer record');
+  assert.equal(row.status, 'withdrawn');
+  assert.equal(list.body.counts.withdrawn >= 1, true);
+
+  const decision = await call(`/employer/applicants/${applicationId}`, { method: 'PATCH', headers: json(employer.token), body: JSON.stringify({ status: 'accepted' }) });
+  assert.equal(decision.status, 409);
+  assert.match(decision.body.error, /withdrew this application/);
+
+  const rows = await queryAll('SELECT status FROM applications WHERE id = ?', [applicationId]);
+  assert.deepStrictEqual(rows.map((r) => r.status), ['withdrawn'], 'the refused decision changed nothing');
+});
