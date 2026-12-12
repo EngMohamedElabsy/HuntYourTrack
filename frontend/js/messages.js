@@ -22,6 +22,9 @@
   'use strict';
   var KEY = 'hyt_threads_v1';
   var ROLES = { student: 'Student', employer: 'Employer', provider: 'Provider', admin: 'Admin' };
+  /* The message a person has armed a reply to, per thread, while they type. This is a draft, not a
+     message: it lives here so a re-render (a poll, a re-mount) puts the quote back where it was. */
+  var pendingQuote = {};
 
   /* ---------------------------------------------------------------- local store */
   function all() {
@@ -162,11 +165,13 @@
     for (var i = 0; i < list.length; i++) {
       if (list[i].id !== threadId) continue;
       var now = new Date().toISOString();
+      var target = p.replyToId ? quotedIn(list[i], p.replyToId) : null;
       list[i].messages.push({
         id: id('msg'), from: p.from === 'admin' ? 'admin' : 'user',
         name: p.name || (p.from === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
         role: p.from === 'admin' ? 'admin' : (list[i].role || 'student'),
-        text: String(p.text || '').trim(), at: now
+        text: String(p.text || '').trim(), at: now,
+        replyTo: target, reactions: []
       });
       list[i].updatedAt = now;
       if (p.from === 'admin') { list[i].readByAdmin = true; list[i].readByUser = false; }
@@ -176,6 +181,42 @@
     }
     return null;
   }
+  /* What a reply quotes, as the thread stores it: the target's name and its words, copied at the
+     moment of the reply, so the quote keeps reading even if the target is later removed. */
+  function quotedIn(thread, messageId) {
+    var msgs = (thread && thread.messages) || [];
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].id === messageId) {
+        return { id: msgs[i].id, name: msgs[i].name || 'Account', text: msgs[i].text || '' };
+      }
+    }
+    return null;
+  }
+
+  /* One reaction per person per message: setting the emoji you already have clears it, which is
+     what the panel asks for by sending an empty emoji. */
+  function react(messageId, threadId, emoji, who) {
+    if (serverOn()) return serverReact(messageId, emoji);
+    var list = all();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id !== threadId) continue;
+      var msgs = list[i].messages || [];
+      for (var j = 0; j < msgs.length; j++) {
+        if (msgs[j].id !== messageId) continue;
+        var reactions = msgs[j].reactions || (msgs[j].reactions = []);
+        var name = (who && who.name) || 'Account';
+        var at = -1;
+        for (var k = 0; k < reactions.length; k++) if (reactions[k].by === name) { at = k; break; }
+        if (!emoji) { if (at >= 0) reactions.splice(at, 1); }
+        else if (at >= 0) reactions[at].emoji = emoji;
+        else reactions.push({ by: name, emoji: emoji });
+        save(list);
+        return list[i];
+      }
+    }
+    return null;
+  }
+
   function unreadForAdmin() {
     if (serverOn()) return unreadIn(cachedThreads(), 'admin');
     return all().filter(function (t) { return !t.readByAdmin; }).length;
@@ -235,6 +276,8 @@
      wrote, name is the account, at is the server's timestamp. read is kept so the unread
      rules below can be the same ones the local store uses. */
   function toMessage(row) {
+    var reply = row.reply_to
+      || (row.reply_to_id ? { id: row.reply_to_id, sender_name: row.reply_sender_name, body: row.reply_to_body } : null);
     return {
       id: String(row.id),
       from: row.sender_role === 'admin' ? 'admin' : 'user',
@@ -242,7 +285,15 @@
       role: row.sender_role || 'student',
       text: row.body || '',
       at: row.created_at,
-      read: !!row.read_at
+      read: !!row.read_at,
+      replyTo: reply && reply.id != null
+        ? { id: String(reply.id), name: reply.sender_name || reply.name || 'Account', text: reply.body != null ? reply.body : (reply.text || '') }
+        : null,
+      /* one entry per person: {by, emoji, mine}. The server says which one is the reader's,
+         because the panel does not know the reader's account id. */
+      reactions: (row.reactions || []).map(function (r) {
+        return { by: r.reactor_name || 'Account', emoji: r.emoji, mine: !!r.mine };
+      })
     };
   }
 
@@ -311,8 +362,9 @@
         var id = String(row.id);
         var was = known[id];
         /* The list row already carries the count and the last message time, so a thread that
-           has not moved keeps the transcript it was drawn with. */
-        if (was && was.messageCount === row.message_count && was.lastMessageAt === row.last_message_at) return was;
+           has not moved keeps the transcript it was drawn with. A reaction moves neither, so the
+           panel marks the thread stale when it writes one and this read comes back for it. */
+        if (was && !was.stale && was.messageCount === row.message_count && was.lastMessageAt === row.last_message_at) return was;
         return send('GET', '/threads/' + encodeURIComponent(id)).then(function (detail) {
           return toThread(row, (detail && detail.messages) || []);
         });
@@ -340,7 +392,9 @@
   }
 
   function serverReply(threadId, p) {
-    return send('POST', '/messages', { threadId: threadId, text: String(p.text || '').trim() }).then(function (out) {
+    var payload = { threadId: threadId, text: String(p.text || '').trim() };
+    if (p.replyToId) payload.replyToId = String(p.replyToId);
+    return send('POST', '/messages', payload).then(function (out) {
       /* The reply is in. Marking the other side's messages read is what the local store does
          on a reply, and a failure there must not turn a sent reply into an error the writer
          sees: the message is already stored. */
@@ -350,6 +404,19 @@
 
   function serverMarkRead(threadId) {
     return send('POST', '/threads/' + encodeURIComponent(threadId) + '/read');
+  }
+
+  function serverReact(messageId, emoji) {
+    return send('POST', '/messages/' + encodeURIComponent(messageId) + '/reactions', { emoji: emoji || '' });
+  }
+
+  /* A reaction is not a message: it moves neither the count nor the last-message time the list
+     read compares, so the thread that holds it has to be marked for a re-read by hand. Without
+     this the chip would be written to the server and never drawn. */
+  function markThreadStale(threadId) {
+    (cache.threads || []).forEach(function (t) {
+      if (String(t.id) === String(threadId)) t.stale = true;
+    });
   }
 
   /* ---------------------------------------------------------------------- panel */
@@ -380,6 +447,94 @@
           <span class="text-muted" data-status style="font-size:.82rem;"></span>
         </div>
       </form>`;
+  }
+
+  /* ------------------------------------------------------------------- messages
+     A message is the control. There is no button and no bar on it: the arrow at its corner
+     appears under a pointer (and on keyboard focus), a double-tap or double-click opens the
+     reaction picker, and a swipe to the right on a phone arms a reply - the gestures the person
+     asked for, in the two shapes a phone and a mouse each understand. */
+  /* The picker a chat app puts over a message. Five, not fifteen: a quick reaction is a reflex,
+     and every one of these has a glyph on a plain phone, a Mac and a Linux desktop alike. */
+  var EMOJIS = ['👍', '❤️', '😂', '😮', '😢'];
+  var ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>';
+  var SEND_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
+
+  function clip(s, n) {
+    s = String(s == null ? '' : s);
+    return s.length > n ? s.slice(0, n - 1).replace(/\s+$/, '') + '…' : s;
+  }
+
+  /* The reaction this reader has on this message, if any. The server answers `mine`; the local
+     store has no account ids, so there the name is the identity. */
+  function myReaction(m, who) {
+    var list = m.reactions || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].mine || (who && who.name && list[i].by === who.name)) return list[i].emoji;
+    }
+    return '';
+  }
+
+  /* Chips are grouped by emoji the way a chat app groups them: one chip per emoji with a count.
+     The row is always in the layout when there is a reaction, and the bubble reserves nothing for
+     it when there is not - so adding a reaction never moves the message above it. The names ride
+     on the chip itself (title and aria-label), because the person reading a chip is usually not the
+     person who reacted: without them the admin would see an anonymous thumb. */
+  function chipsHtml(m, who) {
+    var list = m.reactions || [];
+    if (!list.length) return '';
+    var groups = [];
+    var byEmoji = {};
+    list.forEach(function (r) {
+      if (!byEmoji[r.emoji]) { byEmoji[r.emoji] = { emoji: r.emoji, count: 0, mine: false, names: [] }; groups.push(byEmoji[r.emoji]); }
+      byEmoji[r.emoji].count += 1;
+      if (r.by) byEmoji[r.emoji].names.push(r.by);
+      if (r.mine || (who && who.name && r.by === who.name)) byEmoji[r.emoji].mine = true;
+    });
+    return '<div class="hyt-msg-reactions">' + groups.map(function (g) {
+      var who2 = g.names.length ? g.names.join(', ') : 'Somebody';
+      var label = g.emoji + (g.count > 1 ? ' ' + g.count : '') + ', reacted by ' + who2;
+      return '<button type="button" class="hyt-msg-chip' + (g.mine ? ' is-mine' : '') + '" data-chip="' + esc(g.emoji) + '"'
+        + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + esc(g.emoji)
+        + (g.count > 1 ? '<span>' + g.count + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function bubbleHtml(m, viewer, who) {
+    var isAdmin = m.from === 'admin';
+    var own = viewer === 'admin' ? isAdmin : !isAdmin;
+    var quote = m.replyTo
+      ? '<button type="button" class="hyt-msg-quoted" data-goto-msg="' + esc(m.replyTo.id) + '" aria-label="Go to the message this answers">'
+        + '<span class="hyt-msg-quoted-name">' + esc(m.replyTo.name || 'Account') + '</span>'
+        + '<span class="hyt-msg-quoted-text">' + esc(clip(m.replyTo.text, 140)) + '</span>'
+        + '</button>'
+      : '';
+    return '<div class="hyt-msg-bubble' + (own ? ' is-own' : '') + '" data-msg="' + esc(m.id) + '" data-mine="' + esc(myReaction(m, who)) + '" tabindex="0">'
+      + quote
+      + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
+      + '<div class="hyt-msg-bubble-text">' + esc(m.text) + '</div>'
+      + chipsHtml(m, who)
+      + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
+      + '</div>';
+  }
+
+  /* One composer per conversation, at its foot: a round send button, and the quoted message
+     inside it while a reply is armed. This replaces the bar that sat under every thread with an
+     input and a Send button - the thing that read as a control on every message. */
+  function composerHtml(t, viewer) {
+    var armed = pendingQuote[String(t.id)];
+    return '<form class="hyt-msg-composer" data-composer="' + esc(t.id) + '"' + (armed ? ' data-reply-to="' + esc(armed.id) + '"' : '') + '>'
+      + '<div class="hyt-msg-composer-quote" data-quote' + (armed ? '' : ' hidden') + '>'
+      + '<span class="hyt-msg-composer-quote-bar" aria-hidden="true"></span>'
+      + '<span class="hyt-msg-composer-quote-text" data-quote-text>' + (armed ? esc(armed.name + ': ' + clip(armed.text, 120)) : '') + '</span>'
+      + '<button type="button" class="hyt-msg-composer-quote-x" data-quote-cancel aria-label="Cancel reply">×</button>'
+      + '</div>'
+      + '<div class="hyt-msg-composer-row">'
+      + '<textarea data-composer-input rows="1" placeholder="' + (viewer === 'admin' ? 'Reply to ' + esc(t.name || 'this account') : 'Message') + '" aria-label="Message"></textarea>'
+      + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
+      + '</div>'
+      + '<span class="text-muted" data-status style="font-size:.82rem;"></span>'
+      + '</form>';
   }
 
   /* One renderer for all three workspaces. */
@@ -430,20 +585,9 @@
             <span class="hyt-msg-thread-when">${when(t.updatedAt)}${unread ? ' · new reply' : ''}</span>
           </header>
           <div class="hyt-msg-body">
-            ${t.messages.map(function (m) {
-              var isAdmin = m.from === 'admin';
-              var own = viewer === 'admin' ? isAdmin : !isAdmin;
-              return `<div class="hyt-msg-bubble${own ? ' is-own' : ''}">
-                  <div class="hyt-msg-bubble-head">${esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account'))} · ${when(m.at)}</div>
-                  <div>${esc(m.text)}</div>
-                </div>`;
-            }).join('')}
+            ${t.messages.map(function (m) { return bubbleHtml(m, viewer, who); }).join('')}
           </div>
-          <form class="hyt-msg-reply" data-reply="${t.id}">
-            <input type="text" placeholder="${viewer === 'admin' ? 'Reply to ' + esc(t.name || 'this account') + '...' : 'Write a reply...'}" aria-label="Reply" required />
-            <button type="submit" class="btn btn-primary btn-sm">Send</button>
-            <span class="text-muted" data-status style="font-size:.82rem;"></span>
-          </form>
+          ${composerHtml(t, viewer)}
         </article>`;
     }).join('');
     wire(host, viewer, who);
@@ -481,15 +625,15 @@
         snap.compose = { subject: subject ? subject.value : '', body: body ? body.value : '' };
       }
     }
-    Array.prototype.forEach.call(host.querySelectorAll('[data-reply]'), function (form) {
-      var input = form.querySelector('input');
-      if (input && input.value) snap.replies[form.getAttribute('data-reply')] = input.value;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-composer]'), function (form) {
+      var input = form.querySelector('[data-composer-input]');
+      if (input && input.value) snap.replies[form.getAttribute('data-composer')] = input.value;
     });
     var active = document.activeElement;
     if (active && host.contains(active)) {
       if (active.matches('[data-compose] [data-subject]')) snap.focus = 'compose-subject';
       else if (active.matches('[data-compose] [data-body]')) snap.focus = 'compose-body';
-      else if (active.matches('[data-reply] input')) snap.focus = 'reply:' + active.closest('[data-reply]').getAttribute('data-reply');
+      else if (active.matches('[data-composer] [data-composer-input]')) snap.focus = 'composer:' + active.closest('[data-composer]').getAttribute('data-composer');
       if (snap.focus && typeof active.selectionStart === 'number') snap.caret = active.selectionStart;
     }
     return snap;
@@ -507,13 +651,13 @@
       }
     }
     Object.keys(snap.replies).forEach(function (threadId) {
-      var input = host.querySelector('[data-reply="' + threadId + '"] input');
-      if (input) input.value = snap.replies[threadId];
+      var input = host.querySelector('[data-composer="' + threadId + '"] [data-composer-input]');
+      if (input) { input.value = snap.replies[threadId]; autoGrow(input); }
     });
     if (!snap.focus) return;
     var el = snap.focus === 'compose-subject' ? host.querySelector('[data-compose] [data-subject]')
       : snap.focus === 'compose-body' ? host.querySelector('[data-compose] [data-body]')
-        : host.querySelector('[data-reply="' + snap.focus.slice(6) + '"] input');
+        : host.querySelector('[data-composer="' + snap.focus.slice(9) + '"] [data-composer-input]');
     if (!el) return;
     el.focus();
     if (snap.caret != null && typeof el.setSelectionRange === 'function') {
@@ -616,21 +760,23 @@
         });
       });
     }
-    Array.prototype.forEach.call(host.querySelectorAll('[data-reply]'), function (form) {
+    Array.prototype.forEach.call(host.querySelectorAll('[data-composer]'), function (form) {
+      var input = form.querySelector('[data-composer-input]');
+      var status = form.querySelector('[data-status]');
+      var threadId = form.getAttribute('data-composer');
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var input = form.querySelector('input');
-        var status = form.querySelector('[data-status]');
         var text = (input.value || '').trim();
         if (!text) return;
         var payload = {
           from: viewer === 'admin' ? 'admin' : 'user',
           name: viewer === 'admin' ? 'HuntYourTrack Admin' : (who.name || 'Account'),
-          text: text
+          text: text,
+          replyToId: form.getAttribute('data-reply-to') || null
         };
-        var threadId = form.getAttribute('data-reply');
         var done = function () {
-          if (input) input.value = '';
+          if (input) { input.value = ''; autoGrow(input); }
+          delete pendingQuote[String(threadId)];
           if (host.__hytRerender) host.__hytRerender(); else location.reload();
         };
         if (!serverOn()) { reply(threadId, payload); done(); return; }
@@ -639,11 +785,284 @@
           if (status) status.textContent = 'Not sent: ' + reason(err);
         });
       });
+      if (input) {
+        autoGrow(input);
+        input.addEventListener('input', function () { autoGrow(input); });
+        /* Enter sends and Shift+Enter starts a line, the way a chat app does it. */
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            if (form.requestSubmit) form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          }
+        });
+      }
+      var cancel = form.querySelector('[data-quote-cancel]');
+      if (cancel) cancel.addEventListener('click', function () {
+        delete pendingQuote[String(threadId)];
+        form.removeAttribute('data-reply-to');
+        var q = form.querySelector('[data-quote]');
+        if (q) q.hidden = true;
+        if (input) input.focus();
+      });
+    });
+
+    bindGestures(host, viewer, who);
+  }
+
+  /* ---------------------------------------------------------------- gestures
+     A phone gets a double-tap and a swipe; a mouse gets a double-click, a right-click and the
+     arrow that appears when it is over a message. They are handled separately on purpose: a
+     dblclick event also fires after a double-tap in some mobile browsers, and a handler that
+     trusted both would open the picker twice. */
+  function bubbleOf(node) {
+    while (node && node.nodeType === 1) {
+      if (node.classList.contains('hyt-msg-bubble')) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function threadIdOf(node) {
+    var article = node && node.closest ? node.closest('[data-thread]') : null;
+    return article ? article.getAttribute('data-thread') : '';
+  }
+
+  function autoGrow(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight || 0, 140) + 'px';
+  }
+
+  function pickerFor(host) {
+    var el = host.querySelector('[data-picker]');
+    if (el) return el;
+    /* the picker is placed against the panel, so the panel has to be the containing block */
+    if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    el = document.createElement('div');
+    el.className = 'hyt-msg-picker';
+    el.setAttribute('data-picker', '');
+    el.setAttribute('role', 'menu');
+    el.setAttribute('aria-label', 'React to this message');
+    el.hidden = true;
+    el.innerHTML = EMOJIS.map(function (e) {
+      return '<button type="button" role="menuitem" data-emoji="' + e + '" aria-label="React ' + e + '">' + e + '</button>';
+    }).join('') + '<button type="button" role="menuitem" class="hyt-msg-picker-reply" data-picker-reply aria-label="Reply to this message">' + ARROW_SVG + '</button>';
+    host.appendChild(el);
+    return el;
+  }
+
+  function closePicker(host) {
+    var el = host.querySelector('[data-picker]');
+    if (el) el.hidden = true;
+  }
+
+  function openPicker(host, bubble) {
+    if (!bubble) return;
+    var el = pickerFor(host);
+    var msgId = bubble.getAttribute('data-msg');
+    el.setAttribute('data-for', msgId);
+    el.setAttribute('data-thread', threadIdOf(bubble));
+    el.hidden = false;
+    var hostRect = host.getBoundingClientRect();
+    var bRect = bubble.getBoundingClientRect();
+    /* The picker is placed against its own containing block, not against the panel by assumption:
+       an ancestor with a position of its own would make every left/top here land in the wrong
+       place. offsetParent is that containing block, and both rects are read in the same frame. */
+    var block = el.offsetParent || host;
+    var blockRect = block.getBoundingClientRect();
+    var w = el.offsetWidth || 240;
+    var h = el.offsetHeight || 42;
+    var left = bRect.left - blockRect.left + (bRect.width / 2) - (w / 2);
+    left = Math.max(4, Math.min(left, Math.max(4, hostRect.width - w - 4)));
+    var top = bRect.top - blockRect.top - h - 8;
+    if (top < 0) top = bRect.bottom - blockRect.top + 8;
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    /* the click that follows the tap that opened this would otherwise be read as "a click
+       outside the picker" and close it again, so the opening gesture is remembered here */
+    host.__hytPickerAt = Date.now();
+    var mine = bubble.getAttribute('data-mine') || '';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-emoji]'), function (b) {
+      var on = b.getAttribute('data-emoji') === mine;
+      b.classList.toggle('is-current', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var first = el.querySelector('[data-emoji]');
+    if (first && first.focus) first.focus();
+  }
+
+  /* Arming a reply puts the quoted message inside that conversation's composer and leaves the
+     caret where the words go. Nothing is sent and nothing is stored until Send. */
+  function armReply(host, bubble) {
+    if (!bubble) return;
+    var msgId = bubble.getAttribute('data-msg');
+    var threadId = threadIdOf(bubble);
+    if (!threadId || !msgId) return;
+    var textEl = bubble.querySelector('.hyt-msg-bubble-text');
+    var headEl = bubble.querySelector('.hyt-msg-bubble-head');
+    var name = headEl ? String(headEl.textContent || '').split('·')[0].replace(/\s+$/, '') : 'Account';
+    var text = textEl ? textEl.textContent : '';
+    pendingQuote[String(threadId)] = { id: msgId, name: name, text: text };
+    var form = host.querySelector('[data-composer="' + threadId + '"]');
+    if (!form) return;
+    form.setAttribute('data-reply-to', msgId);
+    var quote = form.querySelector('[data-quote]');
+    var quoteText = form.querySelector('[data-quote-text]');
+    if (quote) quote.hidden = false;
+    if (quoteText) quoteText.textContent = name + ': ' + clip(text, 120);
+    var input = form.querySelector('[data-composer-input]');
+    if (input) {
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { /* not a text field */ }
+    }
+    bubble.classList.add('is-replying-to');
+    window.setTimeout(function () { bubble.classList.remove('is-replying-to'); }, 900);
+  }
+
+  /* Clicking the quote in a reply goes back to the message it answers, so a long thread is
+     navigable without scrolling and guessing. */
+  function gotoMessage(host, msgId) {
+    var target = host.querySelector('[data-msg="' + msgId + '"]');
+    if (!target) return;
+    if (target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    target.classList.add('is-flash');
+    window.setTimeout(function () { target.classList.remove('is-flash'); }, 1200);
+  }
+
+  function reactTo(host, viewer, who, emoji) {
+    var picker = host.querySelector('[data-picker]');
+    if (!picker) return;
+    var msgId = picker.getAttribute('data-for');
+    var threadId = picker.getAttribute('data-thread');
+    var bubble = host.querySelector('[data-msg="' + msgId + '"]');
+    var mine = bubble ? bubble.getAttribute('data-mine') : '';
+    var next = emoji === mine ? '' : emoji;
+    closePicker(host);
+    if (!threadId || !msgId) return;
+    var redraw = function () { if (host.__hytRerender) host.__hytRerender(); };
+    if (!serverOn()) { react(msgId, threadId, next, who); redraw(); return; }
+    markThreadStale(threadId);
+    Promise.resolve(react(msgId, threadId, next, who)).then(redraw).catch(function (err) {
+      var status = host.querySelector('[data-composer="' + threadId + '"] [data-status]');
+      if (status) status.textContent = 'Reaction not saved: ' + reason(err);
+      markThreadStale(threadId);
+      redraw();
+    });
+  }
+
+  function bindGestures(host, viewer, who) {
+    if (host.__hytGestures) return;
+    host.__hytGestures = true;
+    var DOUBLE_MS = 320;
+    var SWIPE_PX = 56;
+    var last = { id: '', at: 0 };
+    var swipe = null;
+    var lastTouch = 0;
+
+    host.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      var bubble = bubbleOf(e.target);
+      if (!bubble) return;
+      if (e.target.closest && e.target.closest('[data-reply-arrow],[data-chip]')) return;
+      swipe = { bubble: bubble, x: e.clientX, y: e.clientY, moved: false, id: bubble.getAttribute('data-msg') };
+    });
+
+    host.addEventListener('pointermove', function (e) {
+      if (!swipe || e.pointerType !== 'touch') return;
+      var dx = e.clientX - swipe.x;
+      var dy = e.clientY - swipe.y;
+      if (!swipe.moved && Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx)) return;   /* a scroll, not a swipe */
+      swipe.moved = true;
+      if (dx > 0) swipe.bubble.style.transform = 'translateX(' + Math.min(dx, SWIPE_PX + 8) + 'px)';
+      /* The reply is armed the moment the finger crosses the threshold, not when it lifts:
+         a touch's pointerup can arrive without the position it ended at, and a gesture that
+         only completed on a coordinate it cannot read would never complete. */
+      if (!swipe.armed && dx >= SWIPE_PX) {
+        swipe.armed = true;
+        armReply(host, swipe.bubble);
+      }
+    });
+
+    host.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'touch' || !swipe) return;
+      var s = swipe;
+      swipe = null;
+      s.bubble.style.transform = '';
+      if (s.moved) {
+        last = { id: '', at: 0 };
+        return;
+      }
+      lastTouch = Date.now();
+      var now = Date.now();
+      if (last.id === s.id && now - last.at < DOUBLE_MS) {
+        last = { id: '', at: 0 };
+        openPicker(host, s.bubble);
+      } else {
+        last = { id: s.id, at: now };
+      }
+    });
+
+    host.addEventListener('pointercancel', function () {
+      if (!swipe) return;
+      swipe.bubble.style.transform = '';
+      swipe = null;
+    });
+
+    host.addEventListener('dblclick', function (e) {
+      /* a double-tap already opened the picker on a phone; this is the mouse's own route */
+      if (Date.now() - lastTouch < 700) return;
+      var bubble = bubbleOf(e.target);
+      if (!bubble) return;
+      if (e.target.closest && e.target.closest('[data-reply-arrow],[data-chip]')) return;
+      e.preventDefault();
+      openPicker(host, bubble);
+    });
+
+    host.addEventListener('contextmenu', function (e) {
+      var bubble = bubbleOf(e.target);
+      if (!bubble) return;
+      e.preventDefault();
+      openPicker(host, bubble);
+    });
+
+    host.addEventListener('click', function (e) {
+      var picker = host.querySelector('[data-picker]');
+      var emoji = e.target.closest ? e.target.closest('[data-emoji]') : null;
+      if (emoji) { e.preventDefault(); reactTo(host, viewer, who, emoji.getAttribute('data-emoji')); return; }
+      var replyBtn = e.target.closest ? e.target.closest('[data-picker-reply]') : null;
+      if (replyBtn) {
+        e.preventDefault();
+        var forId = picker ? picker.getAttribute('data-for') : '';
+        closePicker(host);
+        var target = forId ? host.querySelector('[data-msg="' + forId + '"]') : null;
+        if (target) armReply(host, target);
+        return;
+      }
+      var arrow = e.target.closest ? e.target.closest('[data-reply-arrow]') : null;
+      if (arrow) { e.preventDefault(); armReply(host, bubbleOf(arrow)); return; }
+      var chip = e.target.closest ? e.target.closest('[data-chip]') : null;
+      if (chip) { e.preventDefault(); openPicker(host, bubbleOf(chip)); return; }
+      var quoted = e.target.closest ? e.target.closest('[data-goto-msg]') : null;
+      if (quoted) {
+        e.preventDefault();
+        /* a double-tap on a reply's quote is a reaction gesture, not a jump */
+        if (Date.now() - (host.__hytPickerAt || 0) > 400) gotoMessage(host, quoted.getAttribute('data-goto-msg'));
+        return;
+      }
+      if (picker && !picker.hidden && !(e.target.closest && e.target.closest('[data-picker]'))) {
+        if (Date.now() - (host.__hytPickerAt || 0) > 400) closePicker(host);
+      }
+    });
+
+    host.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePicker(host);
     });
   }
 
   window.HYT_MESSAGES = {
-    KEY: KEY, all: all, mine: mine, create: create, reply: reply, startWith: startWith, mount: mount,
+    KEY: KEY, all: all, mine: mine, create: create, reply: reply, react: react, startWith: startWith, mount: mount,
     unreadFor: unreadFor, unreadForAdmin: unreadForAdmin, unreadMessages: unreadMessages,
     markRead: markRead, when: when, roles: ROLES,
     serverMode: serverOn

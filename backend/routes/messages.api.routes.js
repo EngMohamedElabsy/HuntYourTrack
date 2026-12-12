@@ -27,11 +27,18 @@ async function syncThreadDoc(threadId) {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   if (!thread) return;
   const messages = await queryAll(
-    `SELECT m.id, m.sender_id, m.sender_role, m.body, m.created_at, u.full_name AS sender_name
+    `SELECT m.id, m.sender_id, m.sender_role, m.body, m.reply_to_id, m.created_at, u.full_name AS sender_name
        FROM messages m LEFT JOIN app_users u ON u.id = m.sender_id
-      WHERE m.thread_id = ? ORDER BY m.created_at ASC`,
+      WHERE m.thread_id = ? ORDER BY m.created_at ASC, m.id ASC`,
     [threadId]
   );
+  const reactions = messages.length
+    ? await queryAll(
+        `SELECT message_id, reactor_id, emoji FROM message_reactions
+          WHERE message_id IN (${messages.map(() => '?').join(',')})`,
+        messages.map((m) => m.id)
+      )
+    : [];
   const participants = await queryAll(
     `SELECT id, uuid, full_name, role, email FROM app_users WHERE id IN (?, ?)`,
     [thread.participant_a || 0, thread.participant_b || 0]
@@ -53,6 +60,8 @@ async function syncThreadDoc(threadId) {
           senderName: m.sender_name,
           senderRole: m.sender_role,
           body: m.body,
+          replyToId: m.reply_to_id || null,
+          reactions: reactions.filter((r) => String(r.message_id) === String(m.id)).map((r) => ({ reactorId: r.reactor_id, emoji: r.emoji })),
           at: m.created_at,
         })),
         updatedAt: new Date(),
@@ -69,11 +78,11 @@ async function syncThreadDoc(threadId) {
  * thread's count did not know about, or a thread with a message and a count of zero - a state that
  * half-happened with nothing telling the page. It is the same transaction for the ordinary reply and
  * for the reuse path below, so both are equally safe. */
-async function appendToThread(threadId, user, text) {
+async function appendToThread(threadId, user, text, replyToId) {
   return transaction(async (conn) => {
     const [result] = await conn.execute(
-      'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
-      [threadId, user.id, user.role, String(text).slice(0, 8000)]
+      'INSERT INTO messages (thread_id, sender_id, sender_role, body, reply_to_id) VALUES (?, ?, ?, ?, ?)',
+      [threadId, user.id, user.role, String(text).slice(0, 8000), replyToId || null]
     );
     await conn.execute(
       'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
@@ -81,6 +90,45 @@ async function appendToThread(threadId, user, text) {
     );
     return result.insertId;
   });
+}
+
+/* The messages of one thread, each carrying the words it quotes and the reactions people put on
+   it, in two reads rather than one per message. `mine` is decided here because the panel does not
+   know the reader's account id, and a chip that cannot say whether it is yours cannot be undone. */
+async function readThreadMessages(threadId, viewerId) {
+  const rows = await queryAll(
+    `SELECT m.*, u.full_name AS sender_name,
+            rm.body AS reply_to_body, ru.full_name AS reply_sender_name
+       FROM messages m
+       LEFT JOIN app_users u  ON u.id  = m.sender_id
+       LEFT JOIN messages  rm ON rm.id = m.reply_to_id
+       LEFT JOIN app_users ru ON ru.id = rm.sender_id
+      WHERE m.thread_id = ? ORDER BY m.created_at ASC, m.id ASC`,
+    [threadId]
+  );
+  const reactions = rows.length
+    ? await queryAll(
+        `SELECT r.message_id, r.reactor_id, r.emoji, u.full_name AS reactor_name
+           FROM message_reactions r LEFT JOIN app_users u ON u.id = r.reactor_id
+          WHERE r.message_id IN (${rows.map(() => '?').join(',')})
+          ORDER BY r.created_at ASC, r.id ASC`,
+        rows.map((m) => m.id)
+      )
+    : [];
+  return rows.map((m) => ({
+    ...m,
+    reply_to: m.reply_to_id
+      ? { id: m.reply_to_id, sender_name: m.reply_sender_name || null, body: m.reply_to_body || null }
+      : null,
+    reactions: reactions
+      .filter((r) => String(r.message_id) === String(m.id))
+      .map((r) => ({
+        reactor_id: r.reactor_id,
+        reactor_name: r.reactor_name || null,
+        emoji: r.emoji,
+        mine: viewerId !== undefined && viewerId !== null && String(r.reactor_id) === String(viewerId),
+      })),
+  }));
 }
 
 /** '<lower id>:<higher id>', the key that says two accounts are the same conversation. */
@@ -195,11 +243,7 @@ router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   if (!thread) throw new ApiError(404, 'Thread not found.');
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
   if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
-  const messages = await queryAll(
-    `SELECT m.*, u.full_name AS sender_name FROM messages m LEFT JOIN app_users u ON u.id = m.sender_id
-      WHERE m.thread_id = ? ORDER BY m.created_at ASC`,
-    [thread.id]
-  );
+  const messages = await readThreadMessages(thread.id, req.user.id);
   let doc = null;
   try {
     doc = await mongo.collections().threads.findOne({ _id: thread.id });
@@ -221,9 +265,18 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
   if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
 
-  const messageId = await appendToThread(threadId, req.user, text);
+  /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
+     quote the reader of this thread cannot open, so it is refused here rather than stored. */
+  let replyToId = null;
+  if (body.replyToId !== undefined && body.replyToId !== null && String(body.replyToId) !== '') {
+    const target = await one('SELECT id FROM messages WHERE id = ? AND thread_id = ?', [String(body.replyToId), threadId]);
+    if (!target) throw new ApiError(400, 'That message is not in this conversation.');
+    replyToId = target.id;
+  }
+
+  const messageId = await appendToThread(threadId, req.user, text, replyToId);
   await syncThreadDoc(threadId);
-  await mongo.logEvent('message.create', { actorId: req.user.id, threadId, messageId });
+  await mongo.logEvent('message.create', { actorId: req.user.id, threadId, messageId, replyToId });
   res.status(201).json({
     success: true,
     message: {
@@ -233,8 +286,52 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
       senderName: req.user.full_name,
       senderRole: req.user.role,
       text,
+      replyToId,
       createdAt: new Date().toISOString(),
     },
+  });
+}));
+
+/* One reaction per person per message, which is the unique key on message_reactions
+ * (message_id, reactor_id): a second emoji from the same person REPLACES the first instead of
+ * stacking, and an empty emoji removes it. Two people reacting at the same instant cannot
+ * collide, because the key is on the pair and not on the emoji. */
+router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const message = await one('SELECT * FROM messages WHERE id = ?', [String(req.params.id)]);
+  if (!message) throw new ApiError(404, 'Message not found.');
+  const thread = await one('SELECT * FROM message_threads WHERE id = ?', [message.thread_id]);
+  if (!thread) throw new ApiError(404, 'Thread not found.');
+  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
+
+  const emoji = body.emoji === undefined || body.emoji === null ? '' : String(body.emoji).trim().slice(0, 24);
+  if (!emoji) {
+    await queryAll('DELETE FROM message_reactions WHERE message_id = ? AND reactor_id = ?', [message.id, req.user.id]);
+  } else {
+    await queryAll(
+      `INSERT INTO message_reactions (message_id, reactor_id, emoji) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE emoji = VALUES(emoji), updated_at = NOW()`,
+      [message.id, req.user.id, emoji]
+    );
+  }
+  await syncThreadDoc(message.thread_id);
+  await mongo.logEvent('message.reaction', { actorId: req.user.id, threadId: message.thread_id, messageId: message.id, emoji: emoji || null });
+  const reactions = await queryAll(
+    `SELECT r.reactor_id, r.emoji, u.full_name AS reactor_name FROM message_reactions r
+       LEFT JOIN app_users u ON u.id = r.reactor_id
+      WHERE r.message_id = ? ORDER BY r.created_at ASC, r.id ASC`,
+    [message.id]
+  );
+  res.json({
+    success: true,
+    messageId: message.id,
+    reactions: reactions.map((r) => ({
+      reactor_id: r.reactor_id,
+      reactor_name: r.reactor_name || null,
+      emoji: r.emoji,
+      mine: String(r.reactor_id) === String(req.user.id),
+    })),
   });
 }));
 

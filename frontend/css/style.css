@@ -1958,7 +1958,7 @@ img {
   background: var(--color-background); color: var(--color-foreground); font: inherit; font-size: .9rem;
 }
 .hyt-msg-compose-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
-.hyt-msg-thread { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); padding: 1rem; margin-bottom: .9rem; }
+.hyt-msg-thread { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); padding: 1rem; margin-bottom: .9rem; position: relative; }
 .hyt-msg-thread.is-unread { border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); }
 .hyt-msg-thread-head { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: .7rem; }
 .hyt-msg-thread-head strong { font-size: .98rem; }
@@ -2032,12 +2032,129 @@ img {
 /* Dark surface: the same three tones, chosen for the darker row rather than inherited from the
    light one. OPEN and RESOLVED were light-surface values that only happened to survive here. */
 
-.hyt-msg-body { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
-.hyt-msg-bubble { padding: .55rem .75rem; border-radius: var(--radius-xl); background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; }
+.hyt-msg-body { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.15rem; }
+.hyt-msg-bubble { padding: .55rem .75rem; border-radius: var(--radius-xl); background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; position: relative; }
 .hyt-msg-bubble.is-own { align-self: flex-end; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border)); }
 .hyt-msg-bubble-head { font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); margin-bottom: .2rem; }
-.hyt-msg-reply { display: flex; gap: .5rem; }
-.hyt-msg-reply input { flex: 1; padding: .55rem .8rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground); font-size: .88rem; }
+/* ── Support chat: the message is the control ──────────────────────────────────
+   One composer per conversation at its foot, with the quoted message inside it; the reaction
+   picker floats over the panel; the reply arrow appears only under a pointer or on keyboard
+   focus. Nothing is drawn on every message at rest. */
+.hyt-msg-composer { display: flex; flex-direction: column; gap: .4rem; }
+.hyt-msg-composer-row { display: flex; gap: .5rem; align-items: flex-end; }
+.hyt-msg-composer textarea {
+  flex: 1; min-width: 0; resize: none; padding: .55rem .85rem; border-radius: 20px;
+  border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground);
+  font: inherit; font-size: .88rem; line-height: 1.35; max-height: 140px; overflow-y: auto;
+  outline: none; transition: border-color .12s ease, box-shadow .12s ease;
+}
+.hyt-msg-composer textarea:focus {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+.hyt-msg-send {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--color-primary); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: filter .12s ease, transform .12s ease;
+}
+.hyt-msg-send:hover { filter: brightness(1.06); }
+.hyt-msg-send:active { transform: scale(.95); }
+.hyt-msg-composer-quote {
+  display: flex; align-items: center; gap: .5rem; padding: .3rem .45rem .3rem .55rem;
+  border-radius: var(--radius-lg); border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+}
+.hyt-msg-composer-quote[hidden] { display: none; }
+.hyt-msg-composer-quote-bar { flex: 0 0 3px; align-self: stretch; border-radius: 2px; background: var(--color-primary); }
+.hyt-msg-composer-quote-text {
+  flex: 1; min-width: 0; font-size: .8rem; color: var(--color-muted-foreground, var(--neutral-500));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hyt-msg-composer-quote-x {
+  flex: 0 0 auto; border: 0; background: transparent; cursor: pointer; padding: 0 .25rem;
+  color: var(--color-muted-foreground, var(--neutral-500)); font-size: 1.15rem; line-height: 1;
+}
+
+/* The arrow sits in the bubble's own corner and takes no room: it is absolutely positioned, so a
+   message's box is the same before and after it is revealed. */
+.hyt-msg-bubble:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent); outline-offset: 2px; }
+/* A double-tap on a message must open the picker, not zoom the page, and a sideways swipe must
+   reach the panel instead of being swallowed as a pan. pan-y keeps the thread scrolling. */
+.hyt-msg-bubble { touch-action: pan-y; }
+.hyt-msg-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hyt-msg-arrow {
+  position: absolute; top: -11px; right: 6px; width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 1px solid var(--color-border); background: var(--color-card);
+  color: var(--color-muted-foreground, var(--neutral-500));
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  opacity: 0; transform: scale(.9); transition: opacity .12s ease, transform .12s ease;
+  pointer-events: none; z-index: 2;
+}
+.hyt-msg-bubble:hover .hyt-msg-arrow,
+.hyt-msg-bubble:focus-within .hyt-msg-arrow,
+.hyt-msg-arrow:focus-visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+/* a touch screen has no hover, so there the arrow is never drawn: the double-tap and the swipe
+   are the two routes, and the picker carries the same arrow for a reply */
+@media (hover: none) { .hyt-msg-arrow { display: none; } }
+
+/* The quote inside a sent message. */
+.hyt-msg-quoted {
+  display: block; width: 100%; text-align: left; cursor: pointer; margin-bottom: .35rem;
+  border: 0; border-left: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: .22rem .5rem;
+}
+.hyt-msg-quoted-name { display: block; font-size: .72rem; font-weight: 700; color: var(--color-primary); }
+.hyt-msg-quoted-text {
+  display: block; font-size: .78rem; color: var(--color-muted-foreground, var(--neutral-500));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Reaction chips: one per emoji, hanging off the message's own bottom edge, out of the flow -
+   so putting a reaction on a message never changes that message's box or moves the one below it. */
+.hyt-msg-reactions { position: absolute; bottom: -8px; left: 10px; display: flex; gap: .3rem; }
+.hyt-msg-bubble.is-own .hyt-msg-reactions { left: auto; right: 10px; }
+.hyt-msg-chip {
+  display: inline-flex; align-items: center; gap: .2rem; padding: .08rem .45rem; cursor: pointer;
+  border-radius: var(--radius-pill); border: 1px solid var(--color-border);
+  background: var(--color-card); font-size: .8rem; line-height: 1.55;
+}
+.hyt-msg-chip span { font-size: .72rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-msg-chip.is-mine {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
+}
+
+/* The picker, placed over the panel above (or below) the message it belongs to. */
+.hyt-msg-picker {
+  position: absolute; z-index: 40; display: flex; align-items: center; gap: .1rem;
+  padding: .28rem .32rem; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border); background: var(--color-card);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .18);
+}
+.hyt-msg-picker[hidden] { display: none; }
+.hyt-msg-picker button {
+  border: 0; background: transparent; cursor: pointer; font-size: 1.12rem; line-height: 1;
+  padding: .22rem .28rem; border-radius: 50%; transition: background .1s ease, transform .1s ease;
+}
+.hyt-msg-picker button:hover { transform: scale(1.15); }
+.hyt-msg-picker button:hover, .hyt-msg-picker button:focus-visible { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.hyt-msg-picker button.is-current { background: color-mix(in srgb, var(--color-primary) 20%, transparent); }
+.hyt-msg-picker-reply {
+  margin-left: .18rem; padding-left: .45rem !important; border-left: 1px solid var(--color-border) !important;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0 !important; color: var(--color-primary);
+  display: inline-flex; align-items: center;
+}
+.hyt-msg-bubble.is-replying-to { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent); }
+.hyt-msg-bubble.is-flash { animation: hyt-msg-flash 1.2s ease; }
+@keyframes hyt-msg-flash {
+  0%, 100% { box-shadow: none; }
+  30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyt-msg-arrow, .hyt-msg-send, .hyt-msg-picker button { transition: none; }
+  .hyt-msg-bubble.is-flash { animation: none; }
+}
 
 /* ── Admin: numbers view tiles ────────────────────────────────────────────── */
 .hyt-num-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
