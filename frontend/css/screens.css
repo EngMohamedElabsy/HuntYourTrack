@@ -30,6 +30,7 @@
   background-image: var(--gd-mesh-1), var(--gd-mesh-2), var(--gd-mesh-3);
   background-attachment: fixed;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .ms-fade-up {
@@ -50,6 +51,7 @@
 /* ---------- Screen 1: Splash Screen ---------- */
 .splash-viewport {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1381,6 +1383,10 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 .hyt-topbar-search-wrap:focus-within {
   border-color: var(--color-primary);
   box-shadow: var(--shadow-xs);
+  /* The field inside gives up its own ring (outline: none !important below), so the ring has to
+     be drawn here or a keyboard visitor loses it on the one control every page carries. */
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .hyt-topbar-search-wrap input {
@@ -3382,7 +3388,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 
 /* --- richer cards: full detail set on the front face, roomier list rows --- */
 .hyt-card-skills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .1rem; }
-.hyt-skill-chip { font-size: .66rem; font-weight: 650; padding: .2rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); color: var(--brand-700); border: 1px solid color-mix(in srgb, var(--brand-500) 20.0%, transparent); white-space: nowrap; }
+.hyt-skill-chip { font-size: .66rem; font-weight: var(--weight-semi); padding: .2rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); color: var(--brand-700); border: 1px solid color-mix(in srgb, var(--brand-500) 20.0%, transparent); white-space: nowrap; }
 [data-theme="dark"] .hyt-skill-chip { background: color-mix(in srgb, var(--brand-400) 14.0%, transparent); color: var(--brand-300); border-color: color-mix(in srgb, var(--brand-400) 26.0%, transparent); }
 .hyt-sched-row { flex-wrap: wrap; }
 .hyt-card-org-row--actions .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
@@ -3412,7 +3418,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-cat-tab-ico { flex: 0 0 auto; opacity: .8; }
 .hyt-back-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
 .hyt-back-note { display: block; margin-top: .35rem; font-size: .74rem; opacity: .8; }
-.hyt-back-track { font-weight: 650; text-transform: none; color: var(--color-primary, var(--brand-600)); }
+.hyt-back-track { font-weight: var(--weight-semi); text-transform: none; color: var(--color-primary, var(--brand-600)); }
 .hyt-card-schedule:not(:has(span)) { display: none; }
 /* a sparse cover should not read as an empty box: centre its content */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; }
@@ -3442,7 +3448,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     gap: .42rem;
     margin: .1rem 0 .3rem;
     font-size: .78rem;
-    font-weight: 650;
+    font-weight: var(--weight-semi);
     letter-spacing: .01em;
     color: var(--color-muted-foreground, var(--neutral-500));
     min-width: 0;
