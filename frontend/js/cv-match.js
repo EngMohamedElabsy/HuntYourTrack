@@ -561,7 +561,7 @@
         if (day(coursesStamp)) parts.push('the courses are dated ' + day(coursesStamp));
         if (day(jobsStamp)) parts.push('the postings ' + day(jobsStamp));
         if (!parts.length) return;
-        el.textContent = 'Catalog: the rows that ship with this site - ' + parts.join(', and ')
+        el.textContent = 'Catalogue: the rows that ship with this site - ' + parts.join(', and ')
           + '. The check compares your CV with those rows and nothing newer.';
         el.hidden = false;
       })
