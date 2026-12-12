@@ -2265,7 +2265,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            were drawn over each other - two texts that never checked each other's width. */
         var tailY = b.y + 66 + Math.max(1, blurbLines.length) * 17;
         if (b.kind === 'layer') {
-          g.appendChild(svgText('hyt-band-count', b.x + inset, hasStep ? b.y + 24 : tailY,
+          /* A band whose boxes are steps draws no name and no blurb, so its count takes the line
+             under the kicker. It used to sit at b.y + 24, which is the kicker's own baseline and its
+             own x: "LAYER 1" and "1 box" were painted on top of each other, 33x13px of overlap on
+             every layer band with a box in it, and at reading size it looked like a rule struck
+             through the label. Before the count moved to the left, it was end-anchored at the far
+             right of the band, which is why this could not happen. */
+          g.appendChild(svgText('hyt-band-count', b.x + inset, hasStep ? b.y + 44 : tailY,
             n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet'));
           /* a layer with room in it says so: the button opens the own-box form with this
              layer already chosen, so adding to a layer is one click and not a hunt */
