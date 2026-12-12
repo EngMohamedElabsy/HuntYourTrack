@@ -3000,7 +3000,7 @@
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
             body: JSON.stringify({ participantId: id })
         }).then((r) => (r.ok ? r.json() : null))
-            .then(() => { window.location.href = getAssetPrefix() + 'pages/student.html#messages'; })
+            .then(() => { window.HYT_NAV.go(getAssetPrefix() + 'pages/student.html#messages'); })
             .catch(() => {});
     }
 
