@@ -2424,8 +2424,15 @@ main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count {
 /* At 0.85 the count composites down to 4.14 on pearl and 4.04 on sage, so the tinted head keeps it
    at full opacity; the smaller size is what separates it from the label. */
 main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 1; }
+/* The coloured strip across the top of every catalogue card is withdrawn.
+ *
+ * His words: the coloured line above every card. It was a 6px border-top on both faces, so it
+ * drew on the front and on the back, on every card of every catalogue page, and it said nothing
+ * a reader could act on - the card's own tag already names the discipline. The dashboard patch
+ * took the same strip off the dashboard's cards; this takes it off the catalogue's. Card height
+ * drops by the 6px the border occupied, which is the whole of the layout change. */
 main.explore-shell .hyt-3d-card .hyt-3d-face {
-  border-top: 6px solid var(--color-primary);
+  border-top: 0;
 }
 
 main.explore-shell > .explore-header,
