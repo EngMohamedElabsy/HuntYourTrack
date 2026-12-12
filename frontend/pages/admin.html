@@ -1115,11 +1115,23 @@
                 const list = window.HYT_ADMIN_SERVER_USERS;
                 const s = res[1] && res[1].users ? res[1].users : null;
                 const countRole = function (role) { return list.filter(function (u) { return u.role === role; }).length; };
+                /* Every role the rows actually carry, not the three this page used to name: a
+                   provider account is a registered account, and a breakdown that drops it makes the
+                   total and the bars disagree in front of the person counting them. */
+                const rolesHere = {};
+                list.forEach(function (u) {
+                    const r = String((u && u.role) || 'student').toLowerCase();
+                    rolesHere[r] = (rolesHere[r] || 0) + 1;
+                });
+                const byRoleHere = (res[1] && Array.isArray(res[1].usersByRole) && res[1].usersByRole.length)
+                    ? res[1].usersByRole.map(function (r) { return { role: String(r.role || '').toLowerCase(), count: Number(r.count) || 0 }; })
+                    : Object.keys(rolesHere).map(function (r) { return { role: r, count: rolesHere[r] }; });
                 window.HYT_ADMIN_SERVER_COUNTS = {
                     total: s && typeof s.total === 'number' ? s.total : list.length,
                     admins: s && typeof s.admins === 'number' ? s.admins : countRole('admin'),
                     students: s && typeof s.students === 'number' ? s.students : countRole('student'),
-                    employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer')
+                    employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer'),
+                    byRole: byRoleHere
                 };
                 window.HYT_ADMIN_ACCOUNTS_PENDING = false;
                 window.HYT_ADMIN_USERS_READ_AT = Date.now();
@@ -1768,14 +1780,19 @@
             };
             try { Object.values(JSON.parse(localStorage.getItem('hyt_registered_users') || '{}')).forEach(add); } catch (e) {}
             try { if (window.HYT_PERMS) window.HYT_PERMS.accounts().forEach(add); } catch (e) {}
-            const c = { admins: 0, students: 0, employers: 0 };
+            const c = { admins: 0, students: 0, employers: 0, byRole: [] };
+            const seenRoles = {};
             rows.forEach(function (u) {
                 const isAdmin = !!(u && u.perms) || /^adm-/.test(String((u && u.id) || ''));
                 const r = isAdmin ? 'admin' : String((u && u.role) || 'student').toLowerCase();
                 if (r === 'admin') c.admins++;
                 else if (r === 'employer') c.employers++;
-                else c.students++;
+                else if (r === 'student') c.students++;
+                /* Counted here whatever it is, so the browser path and the server path hand the
+                   breakdown the same shape and the same arithmetic. */
+                seenRoles[r] = (seenRoles[r] || 0) + 1;
             });
+            c.byRole = Object.keys(seenRoles).map(function (r) { return { role: r, count: seenRoles[r] }; });
             c.total = rows.length;
             c.local = true;
             return c;
@@ -1884,7 +1901,7 @@
                     basis.textContent = accountsPending
                         ? 'reading the account count from the server'
                         : (Number.isFinite(totalAccounts)
-                            ? 'admins, students and employers' + accountsSource
+                            ? 'every registered account, split by the role it holds' + accountsSource
                             : 'the server did not answer with an account count');
                 }
                 const label = card && card.querySelector('.hyt-kpi8-label');
@@ -1913,13 +1930,36 @@
                             : 'The server did not answer with account counts, so there is nothing to split by role here.')
                         + '</p>';
                 } else {
-                const adm = srv.admins, stu = srv.students, emp = srv.employers;
+                /* The rows come from the roles the count actually carries. A hardcoded three both
+                   hid a fourth role and left the bars short of the total, so a reader who added
+                   them up found 3 of 4; a fifth role would have done the same. Any role the source
+                   reports gets its own row, and a remainder that the rows cannot account for is
+                   shown as its own row rather than disappearing from the chart. */
+                const roleRows = (function () {
+                    const named = { admin: 'Admins', student: 'Students', employer: 'Employers', provider: 'Providers' };
+                    const colours = {
+                        admin: 'var(--hyt-role-admin)', student: 'var(--hyt-role-student)',
+                        employer: 'var(--hyt-role-employer)', provider: 'var(--hyt-role-provider, var(--brand-600))'
+                    };
+                    const order = ['admin', 'student', 'employer', 'provider'];
+                    let list = Array.isArray(srv.byRole) ? srv.byRole : [];
+                    if (!list.length) {
+                        list = [{ role: 'admin', count: srv.admins || 0 }, { role: 'student', count: srv.students || 0 }, { role: 'employer', count: srv.employers || 0 }];
+                    }
+                    const rows = list.map(function (r) {
+                        const key = String((r && r.role) || '').toLowerCase();
+                        const label = named[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) + 's' : 'Role not stated');
+                        return { key, label, count: Number(r && r.count) || 0, color: colours[key] || 'var(--neutral-500)' };
+                    }).sort(function (a, b) {
+                        const ia = order.indexOf(a.key), ib = order.indexOf(b.key);
+                        return ((ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib)) || a.label.localeCompare(b.label);
+                    });
+                    const sum = rows.reduce(function (n, r) { return n + r.count; }, 0);
+                    if (sum < (Number(srv.total) || 0)) rows.push({ key: 'other', label: 'Other roles', count: (Number(srv.total) || 0) - sum, color: 'var(--neutral-500)' });
+                    return rows;
+                })();
                 const total = Math.max(1, srv.total);
-                rolesRoot.innerHTML = [
-                    { label: 'Admins', count: adm, color: 'var(--hyt-role-admin)' },
-                    { label: 'Students', count: stu, color: 'var(--hyt-role-student)' },
-                    { label: 'Employers', count: emp, color: 'var(--hyt-role-employer)' }
-                ].map(r => `
+                rolesRoot.innerHTML = roleRows.map(r => `
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;margin-bottom:0.3rem;">
                             <span>${r.label}</span>
@@ -3060,7 +3100,7 @@
             root.innerHTML = [
                 kpiCard({ id: 'kpi-accounts', accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
-                    value: '—', basis: 'admins, students and employers this console can count' }),
+                    value: '—', basis: 'every registered account this console can count, split by the role it holds' }),
                 kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
                     /* The value is the catalogue's own count; the front door prints the browsable
                        total, which adds the rows an administrator typed in. The basis names both
