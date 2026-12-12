@@ -571,11 +571,22 @@ class I18nManager {
   }
 
   toggleTheme() {
+    /* A palette paints its own surface, so flipping the mode under one changes nothing anyone can
+       see: the attribute moves and the page stays the same colour, which reads as a dead button.
+       clearPalette's own comment above has said since it was written that this control is the way
+       back to the site's own colours, and nothing called it, so the promise was dead code. A
+       reader who has chosen a palette gets the original look back on this press; the palette is
+       kept in paletteLast rather than destroyed, so the panel's Current card can put it back, and
+       the next press changes the mode. With no palette applied this is the plain mode flip it
+       always was. */
+    var root = document.documentElement;
+    var appliedPalette = root.getAttribute("data-palette");
+    if (appliedPalette && appliedPalette !== "none") {
+      this.clearPalette();
+      return;
+    }
     const isCurrentDark = this.theme === "dark";
     const nextTheme = isCurrentDark ? "light" : "dark";
-    // the mode control changes the mode only: clearing the palette here threw the palette away on
-    // one press and dropped the page back to the site's own colours. clearPalette stays for the
-    // panel's Current card, which is the control that should reach it.
     this.applyTheme(nextTheme);
   }
 
