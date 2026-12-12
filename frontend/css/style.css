@@ -3440,3 +3440,14 @@ body.hyt-has-session #what-fits-you { display: none; }
         block-size: 18px !important;
     }
 }
+
+/* Reveal below the mark so the full name stays clear of the header controls. */
+@media (max-width: 768px) {
+  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: 5; }
+  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper .brand-title {
+    padding-block: 0.25rem;
+    background: var(--color-card);
+    box-shadow: 0 0 0 0.25rem var(--color-card), var(--shadow-md);
+    border-radius: var(--radius-sm);
+  }
+}
