@@ -146,4 +146,52 @@
       return { baseUrl: window.HYT_API_CONFIG.baseUrl, useServer: window.HYT_API_CONFIG.useServer };
     }
   };
+
+  /* A page that throws before it draws shows an empty frame, and an empty frame passes every test
+     we have: there is nothing in it to assert against. This is the one thing that turns that into a
+     sentence. It lives here because this file is the only script every page loads before anything
+     paints.
+     Two conditions keep it from covering a page that is working: the error has to arrive before the
+     document has finished loading, and the body has to have no visible text at that moment. A page
+     that has drawn its frame and then throws is a different fault and keeps its own error. */
+  function sayCouldNotStart(message) {
+    if (window.__hytBootErrorShown) return;
+    var body = document.body;
+    if (!body) return;
+    /* innerText, not textContent: textContent counts the source of a <script> as text, so a page
+       whose only child is the script that threw would look painted and get nothing. */
+    var painted = String(body.innerText || '').replace(/\s+/g, '');
+    if (painted.length > 0) return;
+    window.__hytBootErrorShown = true;
+    /* The markup is a class and a few elements; every colour, radius and size lives in
+       css/screens.css next to the other surfaces, so this box follows the theme like everything
+       else. It is the last thing a reader sees when the product has failed, and a white card on a
+       dark page would be the wrong last impression. */
+    var box = document.createElement('div');
+    box.id = 'hyt-boot-error';
+    box.className = 'hyt-boot-error';
+    box.setAttribute('role', 'alert');
+    var h = document.createElement('h1');
+    h.className = 'hyt-boot-error-title';
+    h.textContent = 'This page could not start';
+    var p1 = document.createElement('p');
+    p1.className = 'hyt-boot-error-say';
+    p1.textContent = 'Something failed before the page could draw itself. Reloading usually clears it; if it does not, the address above is the one to send us.';
+    var p2 = document.createElement('p');
+    p2.className = 'hyt-boot-error-detail';
+    p2.textContent = String(message || 'no message').slice(0, 160);
+    box.appendChild(h); box.appendChild(p1); box.appendChild(p2);
+    body.appendChild(box);
+  }
+  window.addEventListener('error', function (event) {
+    if (document.readyState === 'complete') return;
+    sayCouldNotStart(event && event.message);
+  }, true);
+  /* The error listener is the fast path: it knows the message. This is the guarantee. If the page
+     has finished parsing and there is still no visible text on it, nothing drew, whatever the
+     reason - a script that threw, a script that never arrived, a render that returned early. The
+     reader gets a sentence instead of an empty frame. */
+  document.addEventListener('DOMContentLoaded', function () {
+    sayCouldNotStart('the page did not draw');
+  });
 })();

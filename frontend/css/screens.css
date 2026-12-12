@@ -4049,3 +4049,30 @@ body { overflow-x: clip; }
   .landing-nav .nav-container { justify-content: space-between; }
   .landing-nav .nav-cta-group { margin-left: auto; }
 }
+/* The one screen a reader sees when everything else has failed. A page that throws before it draws
+   leaves an empty body, and this is what fills it: the sentence, in the product's own surfaces and
+   its own tokens, so it reads as the site saying it could not start rather than a stray white card
+   left behind by a script. It follows the theme because every value here is a token. */
+.hyt-boot-error {
+  max-width: 36rem;
+  margin: 16vh auto;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl, 1rem);
+  font-family: var(--font-body, inherit);
+}
+.hyt-boot-error-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.25rem;
+}
+.hyt-boot-error-say { margin: 0 0 0.75rem; }
+.hyt-boot-error-detail {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground);
+  word-break: break-word;
+}
