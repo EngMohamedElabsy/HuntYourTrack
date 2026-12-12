@@ -435,7 +435,10 @@ const HYT_TRANSLATIONS = {
 class I18nManager {
   constructor() {
     this.currentLang = "en";
-    this.theme = localStorage.getItem("hyt_theme") || "light";
+    /* The mirror is empty on a first visit, and the product's default is NORTHWAVE, which is a dark
+       theme. "light" here was the third place a default lived, and the one that put the public
+       pages back on the old blue after the other two had been changed. */
+    this.theme = localStorage.getItem("hyt_theme") || "dark";
   }
 
   init() {
@@ -587,7 +590,7 @@ class I18nManager {
     } catch (e) {}
   }
 
-  toggleTheme() {
+  toggleTheme(evt) {
     /* A palette paints its own surface, so flipping the mode under one changes nothing anyone can
        see: the attribute moves and the page stays the same colour, which reads as a dead button.
        clearPalette's own comment above has said since it was written that this control is the way
@@ -598,13 +601,29 @@ class I18nManager {
        always was. */
     var root = document.documentElement;
     var appliedPalette = root.getAttribute("data-palette");
-    if (appliedPalette && appliedPalette !== "none") {
-      this.clearPalette();
-      return;
+    var hadPalette = !!(appliedPalette && appliedPalette !== "none");
+    const nextTheme = this.theme === "dark" ? "light" : "dark";
+    var self = this;
+    /* One press, both halves. It used to clear the palette and return, so the mode stayed where the
+       palette had left it and a reader needed a second press to reach light - measured on 12 Dec at
+       09:46: data-palette went from volt to absent and data-theme was dark before and dark after, on
+       courses, index and student, in both directions. The palette and the mode are one answer to one
+       press: the palette goes back in paletteLast and the mode flips. */
+    var mutate = function () {
+      if (hadPalette) self.clearPalette();
+      self.applyTheme(nextTheme);
+    };
+    /* The circle grows out of the control that was pressed, and it does it without a view
+       transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events
+       off, applies the change underneath, and uncovers it with a growing clip-path circle. The old
+       view-transition version made the page deaf for its length - four presses 200ms apart landed
+       once - which is why that one is gone and this one is a plain element. */
+    var origin = (evt && (evt.currentTarget || evt.target)) || document.getElementById("hyt-theme-btn");
+    if (window.HYTThemeReveal && typeof window.HYTThemeReveal.run === "function") {
+      window.HYTThemeReveal.run(mutate, origin);
+    } else {
+      mutate();
     }
-    const isCurrentDark = this.theme === "dark";
-    const nextTheme = isCurrentDark ? "light" : "dark";
-    this.applyTheme(nextTheme);
   }
 
   bindGlobalControls() {
