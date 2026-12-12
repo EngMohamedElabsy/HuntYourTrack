@@ -213,7 +213,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      them moved, nothing is stamped and nothing is sent. */
   function planSnapshot(st) {
     var v = st || state;
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq]);
+    /* Everything a person can change and the page must remember: the boxes and what they say, the
+       positions they dragged them to, the view they left the canvas at, and whether the step
+       numbers are on. showNums and view were missing here for one cut, and the cost was a numbers
+       toggle that came back on and a canvas that jumped 248px on reload - the page and the saved
+       state disagreeing, which is the fault this whole night has been about. */
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq,
+      v.showNums, v.view && [v.view.x, v.view.y, v.view.k]]);
   }
 
   var lastSavedSnap = null;
@@ -1697,7 +1703,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.view.x = pad - b.x * k2 + (fitsX ? (rect.width - pad * 2 - b.w * k2) / 2 : 0);
     state.view.y = pad - b.y * k2 + (fitsY ? (rect.height - pad * 2 - b.h * k2) / 2 : 0);
     applyView();
-    save();
+    /* a fit is derived: the page positioned the canvas, the person did not. It is kept on this
+       device and not pushed to the account - a fit on every load was one write per view. */
+    save({ localOnly: true });
   }
 
   function resetLayout() {
@@ -2312,6 +2320,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       window.requestAnimationFrame(function () { renderLayers.retried = false; render(); });
     }
     if (el.world) el.world.style.transform = 'translate(0px,0px) scale(1)';
+    /* The layout writes positions and the world transform on every draw, and those are derived:
+       they must not look like an edit the person made, or every draw would push. A drag or a pan
+       saves before it renders, so the derived writes are marked here, after them. */
+    lastSavedSnap = planSnapshot();
     if (el.cv) {
       el.cv.style.backgroundSize = '22px 22px';
       el.cv.style.backgroundPosition = '0px 0px';
@@ -3282,6 +3294,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       else ensureVisibleView();
       if (!hadRecord) markSeed();
+      /* Boot's own fit and opening view are derived writes by the same definition as the layout's:
+         the page positioned the canvas, the person did not. Marking them saved here is what keeps a
+         load from writing while a pan, which happens after this line, still does. */
+      lastSavedSnap = planSnapshot();
       if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
         setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
       }
