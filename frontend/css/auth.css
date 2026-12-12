@@ -429,6 +429,11 @@ body.auth-page {
         border-radius: 0 0 var(--radius-lg) var(--radius-lg);
         background: var(--color-background, var(--neutral-50));
     }
+    /* The create-the-administrator button lives outside the disclosure here, directly under the
+       summary, so it is on the page without a tap. It needs the gap the body would have given it. */
+    .auth-demo + #demo-admin-create {
+        margin-top: .65rem;
+    }
     @media (prefers-reduced-motion: reduce) {
         .auth-demo > .auth-demo-summary::before { transition: none; }
     }
