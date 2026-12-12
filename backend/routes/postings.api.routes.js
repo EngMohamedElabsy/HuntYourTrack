@@ -130,8 +130,8 @@ router.get('/approvals', requireAuth, requireRole('admin'), requireScope('approv
     : [];
   const nameOfDecider = new Map(deciders.map((u) => [String(u.id), u.full_name || u.email || null]));
   api.forEach((p) => { if (p.approval && p.approval.by) p.approval.byName = nameOfDecider.get(String(p.approval.by)) || null; });
-  const pending = api.filter((p) => p.approval.status === 'pending');
-  const decided = api.filter((p) => p.approval.status !== 'pending');
+  const pending = api.filter((p) => postings.isQueueStatus(p.approval && p.approval.status));
+  const decided = api.filter((p) => !postings.isQueueStatus(p.approval && p.approval.status));
   res.json({
     success: true,
     count: api.length,
@@ -168,8 +168,8 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
     : [];
   const nameOf = new Map(deciders.map((u) => [String(u.id), u.full_name || u.email || null]));
   api.forEach((p) => { if (p.approval && p.approval.by) p.approval.byName = nameOf.get(String(p.approval.by)) || null; });
-  const pending = api.filter((p) => p.approval.status === 'pending');
-  const decided = api.filter((p) => p.approval.status !== 'pending');
+  const pending = api.filter((p) => postings.isQueueStatus(p.approval && p.approval.status));
+  const decided = api.filter((p) => !postings.isQueueStatus(p.approval && p.approval.status));
   res.json({
     success: true,
     count: api.length,
