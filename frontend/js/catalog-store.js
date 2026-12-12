@@ -3536,6 +3536,9 @@
                             targetOrg: '',
                             title: row.title || 'Update',
                             body: row.body || '',
+                            /* The row's own destination, when the server set one: a report
+                               notification has to open the thread it is about. */
+                            link: row.link || '',
                             read: !!row.readAt,
                             createdAt: row.createdAt || new Date().toISOString()
                         });
@@ -3556,8 +3559,12 @@
            anywhere, with nothing on the panel saying they existed. The list is the person's own
            notifications and the panel scrolls, so it lists all of them; the store already caps the
            stored list at 120. */
+        /* The panel and its header count the same thing: what is waiting. A row leaves the list
+           when it is read, so a header reading "Notifications (0)" can never sit above a row that
+           is still there - which is what it did, because the count was unread while the list drew
+           every row the account had ever received. Both halves read this one predicate. */
         visibleItems() {
-            return this.getForCurrentUser();
+            return this.getForCurrentUser().filter(n => !n.read);
         },
         unreadVisible() {
             return this.visibleItems().filter(n => !n.read).length;
@@ -3760,13 +3767,18 @@
                 </div>
                 ${this._readAllError ? '<div class="hyt-nd-error">' + escapeHtml(this._readAllError) + '</div>' : ''}
                 <div class="hyt-nd-list">
-                    ${items.length ? items.map(n => `
-                        <div class="hyt-nd-item ${n.read ? 'is-read' : 'is-unread'}">
+                    ${items.length ? items.map(n => {
+                        const inner = `
                             <strong>${escapeHtml(n.title)}</strong>
                             <p>${escapeHtml(n.body)}</p>
-                            <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-                        </div>
-                    `).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
+                            <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>`;
+                        const cls = 'hyt-nd-item ' + (n.read ? 'is-read' : 'is-unread');
+                        /* A row with a destination opens the thing it is about, and opening it
+                           clears the bell the same way reading a message does. */
+                        return n.link
+                            ? `<a class="${cls}" style="display:block;text-decoration:none;color:inherit;" href="${escapeHtml(n.link)}" onclick="window.HYT_NOTIFICATIONS.markAllRead()">${inner}</a>`
+                            : `<div class="${cls}">${inner}</div>`;
+                    }).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
                 </div>
             `;
         }
