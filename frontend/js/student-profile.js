@@ -592,7 +592,8 @@
         card.appendChild(h('p', 'pf-side-body',
             'The link carries this profile inside it, so it opens on a phone or a laptop that has never '
             + 'seen this site. Anyone you send it to can read it, and a link you have already sent keeps '
-            + 'the copy it was made from.'));
+            + 'the copy it was made from. Copying a new one does not cancel an old one: nothing can call a '
+            + 'link back, so send it the way you would send the profile itself.'));
 
         var actions = h('div', 'pf-side-actions');
         var copy = h('button', 'sys-btn sys-btn--primary', 'Copy link');

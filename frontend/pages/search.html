@@ -98,6 +98,14 @@
                 <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
                     Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, jobs and providers.
                 </p>
+                <!-- What this search does not cover, said before anybody searches for it. A company
+                     that types a student's name used to get "No results found" and no reason, which
+                     reads as "that person is not here" rather than "people are not searched". There
+                     is no directory of students on any build: a profile is a link a student sends,
+                     and this is the page it opens on. -->
+                <p id="search-page-people" style="margin: 0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.9rem;">
+                    People are not in this search. There is no directory of students to browse: a student's profile is a link they send you, and it opens on <a href="profile.html">the profile page</a>.
+                </p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
                 <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, or @provider..." oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
@@ -490,7 +498,10 @@
             }
 
             if (!html) {
-                html = `<div class="panel" style="padding: 3rem; text-align: center;">No results found for "<strong>${rawInput.replace(/</g, '&lt;')}</strong>". Try another keyword or clear your search.</div>`;
+                /* The sentence names what was searched, because the reader who found nothing is
+                   often looking for a person, and "No results found" answers the wrong question:
+                   nobody searched people, so the row was never going to be there. */
+                html = `<div class="panel" style="padding: 3rem; text-align: center;">No results found for "<strong>${rawInput.replace(/</g, '&lt;')}</strong>". This search covers courses, internships, jobs and providers, not people: a student's profile is a link they send you, and it opens on <a href="profile.html">the profile page</a>. Try another keyword or clear your search.</div>`;
             }
 
             root.innerHTML = html;
