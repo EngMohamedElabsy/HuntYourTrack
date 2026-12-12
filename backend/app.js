@@ -19,6 +19,7 @@ const { createCvRouter } = require('./cv/router');
 const dataRoutes = require('./routes/data.api.routes');
 const roadmapRoutes = require('./routes/roadmap.api.routes');
 const postingsRoutes = require('./routes/postings.api.routes');
+const employersRoutes = require('./routes/employers.api.routes');
 const providerRoutes = require('./routes/provider.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
 const rateLimit = require('./lib/rate-limit');
@@ -171,6 +172,7 @@ function createApp(options = {}) {
     api.use(cvRoutes);                  // /cv/generate (template CV)
     api.use(dataRoutes);                // /data/*.json (DB-backed mirrors)
     api.use(postingsRoutes);            // POST /opportunities, GET /approvals, PATCH /approvals/:id
+    api.use(employersRoutes);           // GET /employers/me/followers
     api.use(providerRoutes);            // /provider/me, /provider/courses (the account's own provider only)
   }
 
