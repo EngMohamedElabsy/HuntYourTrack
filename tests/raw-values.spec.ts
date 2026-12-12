@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { waitForSearchResults } from './search-results-ready';
+import { waitForJobBoardFiltered } from './job-board-ready';
 
 /* A rendered page never shows a stored value.
  *
@@ -27,10 +28,12 @@ function offendingLines(text: string) {
 test('the jobs board prints no stored value on a card', async ({ page }) => {
   await page.goto('/pages/jobs.html');
   await expect(page.locator('.hyt-job-card').first()).toBeVisible({ timeout: 25000 });
-  await page.waitForTimeout(600);
-  /* a company whose postings carry the stored spelling this defect was found on */
+  /* a company whose postings carry the stored spelling this defect was found on. The fixed 600ms
+     and 900ms sleeps around it were guesses at the board's redraw; the read waits for the board to
+     say it is filtered to that company instead (tests/job-board-ready.ts), so these assertions can
+     only be satisfied by that company's cards. */
   await page.fill('#hyt-job-q', 'Synapse Analytics');
-  await page.waitForTimeout(900);
+  await waitForJobBoardFiltered(page, 'Synapse Analytics');
   const cards = await page.locator('.hyt-job-card').count();
   expect(cards).toBeGreaterThan(0);
   const text = await page.evaluate(() =>
