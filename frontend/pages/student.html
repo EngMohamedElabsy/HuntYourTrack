@@ -422,7 +422,7 @@
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
+          <div class="hyt-kpi-label">Overlap with the postings the CV check ranked highest</div>
           <!-- A dash with no sentence under it is a figure that cannot account for itself: it
                could mean no CV, a CV the service refused, or a number that failed to arrive.
                This line says which, and the scoring path below keeps it true. -->
@@ -2300,14 +2300,23 @@
                 : '';
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
-                : 'Average fit of the postings shown beside it.');
+                : 'Average overlap of the postings this check ranked highest.');
             }
             var kpi = document.getElementById('kpi-ats-score');
             var kpiNote = document.getElementById('kpi-ats-note');
             if (kpi && ats !== null) kpi.textContent = String(ats);
             if (kpiNote) kpiNote.textContent = ats !== null
-              ? (data.atsScoreBasis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+              ? (data.atsScoreBasis || 'Average overlap of the postings this check ranked highest, out of 100 on the last CV read.')
               : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
+            /* The cards beside this tile are scored against the profile, so the check's own
+               skills are written there and the grid is redrawn. A CV that changes nothing beside
+               it is the same broken promise as a course that cannot be opened. */
+            if (window.HYT_FOR_YOU && typeof window.HYT_FOR_YOU.cvFromCheck === 'function') {
+              try {
+                window.HYT_FOR_YOU.cvFromCheck(data, file.name);
+                if (typeof renderRecommended === 'function') renderRecommended();
+              } catch (err) { /* the panel above already carries the answer; a redraw is not worth a failure */ }
+            }
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
               var ringEl = document.getElementById('cv-ats-ring');
