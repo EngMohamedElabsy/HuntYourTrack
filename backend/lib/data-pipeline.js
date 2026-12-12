@@ -595,7 +595,7 @@ const PROVENANCE = [
   { file: 'covers-manifest.json', writer: 'no script in this repository writes it', from: 'the cover harvest\'s verdict map: course id, the image URL its own source publishes, and the file it was saved as. scripts/covers/harvest-covers.js keeps its own record at database/registry/covers.json; nothing in the repository writes this copy, and the nightly workflow does not touch it' },
   { file: 'jobs-demo.json', writer: 'no script in this repository writes it', from: 'a demo fixture for the jobs page' },
   { file: 'constellation.json', writer: 'authored content', from: 'the constellation graphic on the landing page' },
-  { file: 'earth-pins.json', writer: 'authored content', from: 'the map pins on the landing page' },
+  { file: 'earth-pins.json', writer: 'scripts/build/earth-pins.js', from: 'frontend/data/providers.json, counted by country' },
   { file: 'earth-landmask.json', writer: 'authored content', from: 'the land mask behind the earth pins' },
   { file: 'world-countries-110m.json', writer: 'authored content', from: 'the world outline the globe draws' },
   { file: 'strip-marks.json', writer: 'authored content', from: 'the marks on the home page strip' },
