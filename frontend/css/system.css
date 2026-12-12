@@ -282,6 +282,122 @@ html[data-accent="amber"]:root:root { --brand: #b45309; --brand-strong: #92400e;
 html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --brand-strong: #b45309; }
 html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
 
+/* ── 3b. Northwave - the reel's third frame, built as a real theme ─────────────────────────
+   Midnight Ink #080F1B as the base, Azure Blue #329DD2 as the working accent, Vermilion Orange
+   #FF4C2B as the second accent that punctuates rather than fills. This is the one closest to the
+   product's own identity (navy, blue, orange), so it is built first and measured first.
+   The ramp is derived from the azure the same way the accent presets derive theirs: mix toward
+   white for the light steps, toward black for the dark ones, so the button gradient and the ring
+   move with the hue instead of being hand-picked. */
+html[data-palette="northwave"]:root:root {
+  /* placed AFTER the accent presets on purpose: a preset sets --brand at (0,3,1), and a named
+     theme must own its brand outright or a person picks the theme and silently gets blue. */
+  --brand-50:  color-mix(in srgb, #329DD2 12%, #fff);
+  --brand-100: color-mix(in srgb, #329DD2 22%, #fff);
+  --brand-200: color-mix(in srgb, #329DD2 40%, #fff);
+  --brand-300: color-mix(in srgb, #329DD2 55%, #fff);
+  --brand-400: color-mix(in srgb, #329DD2 62%, #fff);
+  --brand-500: #329DD2;
+  --brand-600: color-mix(in srgb, #329DD2 88%, #000);
+  --brand-700: color-mix(in srgb, #329DD2 78%, #000);
+  --brand-800: color-mix(in srgb, #329DD2 66%, #000);
+  --brand-900: color-mix(in srgb, #329DD2 54%, #000);
+  --brand-950: color-mix(in srgb, #329DD2 42%, #000);
+
+  --brand:            #329DD2;
+  --brand-strong:     color-mix(in srgb, #329DD2 88%, #000);
+  --brand-ink:        #080F1B;
+  --brand-soft:       color-mix(in srgb, #329DD2 16%, transparent);
+  --color-primary:    #329DD2;
+  --btn-grad-end:     color-mix(in srgb, #329DD2 80%, #fff);
+  --grad-brand:       linear-gradient(135deg, #329DD2 0%, color-mix(in srgb, #329DD2 80%, #fff) 100%);
+  --grad-brand-soft:  linear-gradient(135deg, color-mix(in srgb, #329DD2 72%, #fff) 0%, #329DD2 100%);
+  --edge-grad-end:    #FF4C2B;
+  --sweep-end:        #FF4C2B;
+
+  /* the second accent: vermilion, used for punctuation (chips, marks, the reveal), never for a
+     large fill under small text */
+  --color-accent:     #FF4C2B;
+  --accent-2-500:     #FF4C2B;
+  --accent-2-600:     color-mix(in srgb, #FF4C2B 88%, #000);
+  --accent-2-900:     color-mix(in srgb, #FF4C2B 54%, #000);
+
+  --surface:          #080F1B;
+  --surface-raised:   #0E1726;
+  --surface-sunken:   #0B1320;
+  --surface-field:    #121C2C;
+  --surface-overlay:  #0E1726;
+
+  --text:             #F8FAFC;
+  --text-muted:       #A9B6C6;
+  --text-subtle:      #8494A6;
+  --text-inverse:     #080F1B;
+
+  --border:           rgba(255, 255, 255, 0.10);
+  --border-strong:    rgba(255, 255, 255, 0.18);
+  --border-brand:     #329DD2;
+
+  --state-ok:         var(--success-500);
+  --state-ok-soft:    rgba(16, 185, 129, 0.14);
+  --state-warn:       var(--warn-500);
+  --state-warn-soft:  rgba(245, 158, 11, 0.14);
+  /* the danger ink, as a token rather than a per-component override: .hyt-account-menu-out and
+     every other "danger" label read --danger-700, which is #b91c1c and 2.78:1 on this theme's
+     raised surface. Here the same token carries the light end of the same hue, so the fourth
+     instance - wherever it is - is fixed by the same line. */
+  --danger-600:       #ef4444;
+  --danger-700:       #f87171;
+  --state-danger:     var(--danger-500);
+  --state-danger-soft:rgba(239, 68, 68, 0.14);
+  /* the moderation queue's two tone inks, carried into this theme rather than derived from the
+     accent: they were chosen by measuring the ink against the TINTED WASH it sits on, not against
+     the surface, and a green and a blue chosen for a tinted wash are not colours an accent ramp
+     can produce. Dark values only here because northwave is a dark theme; the light pair lives
+     with the other state tokens. If the wash percentage moves, these must be re-measured against
+     the composited chip - on paper #047857 reads 5.48 and in the render it read 4.49, which is
+     exactly the error this comment exists to prevent. */
+  --tone-open-ink:     #38bdf8;
+  --tone-resolved-ink: #34d399;
+  --state-info:       #329DD2;
+  --state-info-soft:  rgba(50, 157, 210, 0.14);
+
+  --ring:             color-mix(in srgb, #329DD2 40%, transparent);
+  --scrim:            rgba(3, 8, 16, 0.62);
+
+  --color-secondary:  var(--surface-sunken);
+  --color-card:       var(--surface-raised);
+  --color-card-solid: var(--surface-raised);
+  --color-muted:      rgba(255, 255, 255, 0.06);
+  --color-glow-2:     color-mix(in srgb, #329DD2 25%, transparent);
+  --color-glow-3:     rgba(50, 157, 210, 0.20);
+  --hyt-grad-primary: var(--grad-brand);
+  --hyt-grad-accent:  var(--grad-brand-soft);
+  --hyt-ink:          var(--text);
+  --hyt-accent:       #329DD2;
+  --hyt-accent-deep:  color-mix(in srgb, #329DD2 78%, #000);
+
+  --glass:          rgba(14, 23, 38, 0.78);
+  --glass-strong:   rgba(8, 15, 27, 0.95);
+  --glass-tint:        color-mix(in srgb, #0E1726 58%, transparent);
+  --glass-tint-strong: color-mix(in srgb, #0E1726 78%, transparent);
+  --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
+}
+
+/* ── 3c. Inks that were chosen for a light surface ───────────────────────────────────────────
+   These components ink from the brand ramp's 700 step, which is right on white and is 1.17:1 on a
+   dark raised surface. On a theme with a dark base the ink has to come from the light end of the
+   same ramp. Scoped per theme rather than changed globally, because on a light theme 700 is
+   correct and 300 would be unreadable. */
+[data-palette="northwave"] .hyt-tag-pill,
+[data-palette="northwave"] .hyt-skill-chip,
+[data-palette="northwave"] .hyt-clean-cover-track,
+[data-palette="northwave"] .tag-pill {
+  color: var(--brand-300);
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
 /* the sweep end: the right end of a brand-to-emerald sweep - the accent edge, the metric
    number and the job-card monogram. An accent ends the sweep on its own ramp, the base ramp
    keeps the emerald. Keyed on the attribute rather than written into each preset block, so a
@@ -1501,6 +1617,7 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
 [data-pal-card="night-violet"] { --pal-1: #0B0614; --pal-2: #16141C; --pal-3: #E07FC0; --pal-4: #F2F0FA; }
 [data-pal-card="oat"] { --pal-1: #F3ECE4; --pal-2: #E5DFD9; --pal-3: #C0502A; --pal-4: #2B211C; }
 [data-pal-card="charcoal"] { --pal-1: #0C0906; --pal-2: #171514; --pal-3: #FFB23F; --pal-4: #F4EDE4; }
+[data-pal-card="northwave"] { --pal-1: #080F1B; --pal-2: #0E1726; --pal-3: #329DD2; --pal-4: #F8FAFC; }
 
 /* The appearance panel is the screen a reader opens to choose a colour, so it wears the palette's
    own glass rather than the shell's white one. .hyt-panel-card paints --gd-surface-glass, which is
