@@ -2931,6 +2931,97 @@
 
     /* One ranking rule, two surfaces. The results page asks this same object, so the provider
        order a reader sees in the dropdown is the order they see after pressing Enter. */
+    /* People: a student finds another student by name. The accounts live on the server, not in
+       the catalogue bundle, so this is the one section of the dropdown that asks the API. It
+       renders nothing at all when nobody is signed in, and it says "no one by that name" only
+       after the answer has arrived - a sentence that says nobody exists, printed while the
+       request is still in flight, is a lie the reader takes as fact. */
+    function peopleToken() {
+        try { return window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+    }
+
+    function apiBase() {
+        /* the same two sources api-config.js reads: ?api= on the page, then the stored override.
+           Reading only one of them made the people section talk to the wrong origin on a page
+           opened with ?api=, which is exactly how a local proof is set up. */
+        let stored = '';
+        try {
+            stored = new URLSearchParams(window.location.search).get('api') || window.localStorage.getItem('hytApiBase') || '';
+        } catch (e) { stored = ''; }
+        const origin = String(stored || '').replace(/\/+$/, '').replace(/\/api\/v1$/, '');
+        return origin + '/api/v1';
+    }
+
+    function renderPeople(dropdown, q) {
+        const slot = dropdown.querySelector('#hyt-sd-people');
+        if (!slot) return;
+        const token = peopleToken();
+        if (!token) { slot.innerHTML = ''; return; }
+        slot.innerHTML = '<div class="hyt-sd-section-label">People</div><div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">Searching…</div>';
+        fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                const still = dropdown.querySelector('#hyt-sd-people');
+                if (!still) return;
+                const people = (data && data.people) || [];
+                if (!people.length) {
+                    still.innerHTML = '<div class="hyt-sd-section-label">People</div>' +
+                        '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">No one by that name</div>';
+                    return;
+                }
+                still.innerHTML = '<div class="hyt-sd-section-label">People (' + people.length + ')</div>' +
+                    people.map((p) => `
+                        <div class="hyt-sd-item" tabindex="0" role="button" data-person-id="${escapeHtml(p.id)}">
+                            <span class="hyt-sd-badge is-provider">PERSON</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(p.name)}</strong>
+                                <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
+                            </span>
+                            <button type="button" class="hyt-people-msg" data-message-id="${escapeHtml(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
+                        </div>`).join('');
+                still.querySelectorAll('[data-message-id]').forEach((btn) => {
+                    btn.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        startPersonThread(btn.getAttribute('data-message-id'));
+                    });
+                });
+            })
+            .catch(() => { const s2 = dropdown.querySelector('#hyt-sd-people'); if (s2) s2.innerHTML = ''; });
+    }
+
+    /* Message: open the thread through the route that already exists, then land in the messages
+       area. Nothing is composed here - the reader writes the first line in the thread. */
+    function startPersonThread(id) {
+        const token = peopleToken();
+        if (!token || !id) return;
+        fetch(apiBase() + '/threads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ participantId: id })
+        }).then((r) => (r.ok ? r.json() : null))
+            .then(() => { window.location.href = getAssetPrefix() + 'pages/student.html#messages'; })
+            .catch(() => {});
+    }
+
+    /* One implementation of people search, two surfaces. The results page asks this object rather
+       than repeating the fetch, the token read and the "no one by that name" rule. */
+    window.HYT_PEOPLE = {
+        token: peopleToken,
+        signedIn: () => !!peopleToken(),
+        search: (q) => {
+            const token = peopleToken();
+            if (!token || String(q || '').trim().length < 2) return Promise.resolve([]);
+            return fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
+                .then((r) => (r.ok ? r.json() : null))
+                /* null, not []: a request that failed and a search that found nobody are different
+                   facts, and only the second one may be printed as "No one by that name". */
+                .then((d) => (d && Array.isArray(d.people) ? d.people : null))
+                .catch(() => null);
+        },
+        message: startPersonThread
+    };
+
     window.HYT_PROVIDER_SEARCH = {
         load: loadProvidersOnce,
         isLoaded: () => _providersLoaded,
@@ -3038,6 +3129,9 @@
                 const effectiveQuery = suggestion || q;
 
                 let html = '';
+                if (q.length >= 2 && peopleToken()) {
+                    html += '<div id="hyt-sd-people"></div>';
+                }
                 if (providerRes.length > 0) {
                     html += `<div class="hyt-sd-section-label">Providers (${providerRes.length})</div>`;
                     html += providerRes.slice(0, 3).map((p, i) => {
@@ -3112,6 +3206,7 @@
 
                 dropdown.innerHTML = html;
                 openDropdown();
+                renderPeople(dropdown, q);
             };
 
             mountMobileSearchToggle(input, dropdown);
