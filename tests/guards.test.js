@@ -272,6 +272,7 @@ const PUBLIC_PAGES = {
   'onboarding.html': 'draws this browser\'s choices and calls the public keyword parser',
   'cv-match.html': 'the CV check: reads a CV and ranks it against the published catalogue, no account endpoint',
   'profile.html': 'a student\'s shared profile: the link carries the profile in its fragment, so a reader with no account and no server reads exactly what they were sent',
+  'students.html': 'the directory of published profiles: a reader with no account reads the list of students who chose to publish, which is the point of publishing',
 };
 
 /* The two maps above say what each page is for. The directory says which pages exist, and until

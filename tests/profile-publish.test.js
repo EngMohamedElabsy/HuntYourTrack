@@ -149,6 +149,49 @@ test('publishing again rotates: the old id stops resolving and the new one opens
   await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
 });
 
+test('the directory lists published profiles and its count matches its rows', async () => {
+  await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
+  const before = await json('/api/v1/profiles');
+  assert.equal(before.status, 200);
+  const baseline = before.body.published;
+  await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
+  const after = await json('/api/v1/profiles');
+  assert.equal(after.body.published, baseline + 1, 'the count is the number of published profiles');
+  assert.equal(after.body.profiles.length, after.body.published, 'the sentence and the list cannot disagree');
+  const mine = after.body.profiles.find((p) => p.name === 'Nour Abdelrahman');
+  assert.ok(mine, 'a published profile appears in the directory');
+  assert.match(String(mine.id), /^[A-Za-z0-9_-]{22}$/);
+  assert.equal(mine.achievements, 1);
+  const served = JSON.stringify(after.body);
+  assert.ok(served.indexOf('@example.com') === -1, 'no email in the directory');
+  assert.ok(served.indexOf(userId) === -1, 'no account id in the directory');
+});
+
+test('unpublishing takes the student out of the directory and the count down with them', async () => {
+  const listed = await json('/api/v1/profiles');
+  const had = listed.body.published;
+  await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
+  const after = await json('/api/v1/profiles');
+  assert.equal(after.body.published, had - 1);
+  assert.ok(!after.body.profiles.some((p) => p.name === 'Nour Abdelrahman'), 'an unpublished student is not listed, not even as a name');
+});
+
+test('an administrator account cannot publish, so it can never appear in the directory', async () => {
+  const reg = await json('/api/v1/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: `admin-${process.pid}@example.com`, password: 'HuntYourTrack2026!', name: 'An Admin', role: 'admin' })
+  });
+  if (reg.status !== 201) return; // an install that refuses public admin registration has no admin to test here
+  const res = await json('/api/v1/profile/publish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${reg.body.token}` },
+    body: JSON.stringify({ payload: payloadFor({ name: 'An Admin' }) })
+  });
+  assert.equal(res.status, 403);
+  const listed = await json('/api/v1/profiles');
+  assert.ok(!listed.body.profiles.some((p) => p.name === 'An Admin'));
+});
+
 test('an id that is not the shape of a link is refused without reaching the store', async () => {
   const res = await json('/api/v1/profiles/' + encodeURIComponent('../../etc/passwd'));
   assert.equal(res.status, 404);
