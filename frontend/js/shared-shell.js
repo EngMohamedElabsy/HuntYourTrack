@@ -19,7 +19,7 @@
     // one instead of dropping to bare words. Paths are the ones index.html uses.
     function wsNavIcon(paths) {
         const shapes = String(paths || '').split('|').map((d) => (d.charAt(0) === '<' ? d : '<path d="' + d + '"/>')).join('');
-        return '<svg class="hyt-ws-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
+        return '<svg class="hyt-ws-nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
     }
 
     // Line icons for the account menu. Same stroke weight as the workspace nav icons so the
@@ -159,7 +159,7 @@
                              bell showed itself when something unread arrived. -->
                         <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
                         ${publicMode ? `<a href="${savedHref}" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                         </a>` : ''}
                         <div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:${opts.guest ? 'none' : 'inline-flex'};">
                             <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
