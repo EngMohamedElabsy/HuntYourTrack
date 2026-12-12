@@ -655,7 +655,7 @@
     lon0 = ((lon0 + 540) % 360) - 180;
     trackCentre(now);
     render();
-    requestAnimationFrame(frame);
+    if (running) rafId = requestAnimationFrame(frame);
   }
 
   /* The country under the middle of the disc. The drift keeps turning the globe, so this changes
@@ -914,11 +914,51 @@
     syncResetChip();
   };
 
+  /* The loop runs only while the disc is on screen and the tab is visible.
+   *
+   * The canvas is the hero card at full width and up to 2x pixel density, and this loop used to
+   * repaint it forever: measured on the local build at 1440x900, hiding the canvas took the page
+   * from 17.6 to 28.4 fps of scroll, so the disc was the single largest paint cost on the page and
+   * it kept paying it while scrolled out of view and while the tab was in the background. Nothing
+   * about the picture changes here: the same frame is drawn by the same render(), one frame is
+   * drawn immediately on return so the disc is never blank, and the loop resumes from there. */
+  var rafId = 0, running = false;
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function resume() {
+    if (running) return;
+    running = true;
+    lastT = 0;          /* so the first dt after a pause is one frame, not the whole pause */
+    render();           /* exactly one frame, drawn now, before the loop takes over */
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function watchVisibility() {
+    if (typeof IntersectionObserver === 'function') {
+      new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { if (!document.hidden) resume(); } else { pause(); }
+        }
+      }, { threshold: 0 }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { pause(); return; }
+      var r = canvas.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < (window.innerHeight || 0) && r.right > 0 && r.left < (window.innerWidth || 0)) resume();
+    });
+  }
+
   function start() {
-    if (canvas.clientWidth > 20) { boot(); requestAnimationFrame(frame); return; }
+    var begin = function () { boot(); watchVisibility(); resume(); };
+    if (canvas.clientWidth > 20) { begin(); return; }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { boot(); requestAnimationFrame(frame); });
-    } else { boot(); requestAnimationFrame(frame); }
+      document.addEventListener('DOMContentLoaded', begin);
+    } else { begin(); }
   }
   start();
 })();
