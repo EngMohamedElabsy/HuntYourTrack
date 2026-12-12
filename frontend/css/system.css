@@ -1920,6 +1920,46 @@ html[data-theme] .hyt-card {
 /* the band's hue arrives as an inline --hyt-cover-hue per card (241, a blue), so a stylesheet
    rule cannot win it without !important. The two declarations below are the only !important in
    this block and they are here because the alternative is a JS change to every card renderer. */
+/* ── Background tints: what is allowed, and what each one is for ───────────────────────────────
+   The owner's rule, 18:11, after he called a coloured wash a halo twice on two different cards:
+     1. no wash on a card surface, ever;
+     2. one tinted band is allowed on a section header, because a band separates one thing from
+        another instead of colouring a surface;
+     3. every tint that stays has to be able to say what it separates.
+   Card surfaces are flat below, in every sheet that paints one: the KPI tiles and number tiles
+   (dash-shapes.css and dashboard-surfaces.css both gave them a corner wash and an accent shadow),
+   the panel cards, the course cover, and the flip card's back. The one tint that stays is the
+   section bar, drawn flat so it reads as a band and not as a glow out of a corner - it separates
+   the section head from the body under it, which is the sentence rule 3 asks for.
+   The cover needed this rule to beat three separate declarations - style.css paints two radials and
+   a linear gradient on it twice, once with !important, and screens.css paints a hue-hashed jacket -
+   so it is one rule here rather than an edit in each of them. */
+html[data-theme] .hyt-ws-body .hyt-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-ws-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-num-tile,
+html[data-theme] .hyt-ws-body .hyt-panel-card,
+html[data-theme] .hyt-ws-body .panel-card,
+html[data-theme] .hyt-3d-card.is-gold-celebration .hyt-3d-back {
+  /* !important because this rule is the one place the product decides what a card surface may
+     paint, and it has to beat four sheets that each paint one: a 12% accent radial and a 3% ink
+     radial on the KPI tiles (dash-shapes.css, dashboard-surfaces.css, and a second one later in
+     this same sheet), an 8% accent radial on the panels, and the cover's two radials plus a
+     linear gradient, one of which is already marked important. Without it the rule silently
+     loses to whichever of them is later in the cascade, which is how a wash survives an audit. */
+  background-image: none !important;
+}
+/* the tiles' own shadow carried the accent at 55% under a 26px blur - a coloured glow under a card
+   is the same fault as a wash on it, so it takes the card shadow every other card uses. */
+html[data-theme] .hyt-ws-body .hyt-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-ws-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-num-tile {
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme] .hyt-section-head.hyt-sec-bar {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--color-foreground) 4%, var(--color-card));
+}
+
 /* The cover is a flat surface, not a glow. It carried a violet radial wash out of its top-left
    corner, and the owner saw it on a phone in the light theme (17:41): "في هاله كده مش عايزه" - a
    halo he did not want. Measured before this on the deployed build: a radial-gradient from
