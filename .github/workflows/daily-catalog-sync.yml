@@ -144,6 +144,15 @@ jobs:
       - name: Hand-added link health
         run: npm run manual:health
 
+      # The internships catalogue points at employers' own boards, and nothing in the repository
+      # asked those boards anything after a row was written. This pass reads each board's own
+      # inventory and moves a posting the board no longer lists out of the catalogue, whole, into
+      # database/registry/closed-postings.json beside the answer that closed it. It runs after the
+      # export for the same reason the step above does: the drift it finds shows up as a diff in the
+      # next commit rather than as a card that opens a dead posting.
+      - name: Internship postings the boards have taken down
+        run: npm run opportunities:health
+
       # One page, written by the pipeline: per source what came back and what was dropped and why,
       # per group the count and the change, what is empty, what repeats, what is dead. It runs
       # before the guard so a night the guard rejects still leaves the page that explains it.
