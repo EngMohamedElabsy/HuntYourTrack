@@ -461,7 +461,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="post-form-heading">Post New Opportunity</h1>
-          <p class="text-muted" id="publish-intro">Publish an internship or free partner course directly to the HuntYourTrack catalog. On the deployed site, which has no server, an approved posting appears in this browser's catalog and nowhere else.</p>
+          <p class="text-muted" id="publish-intro">Publish an internship or free partner course directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved posting appears in this browser's catalog and nowhere else.</p>
         </div>
       </div>
       <div class="hyt-panel-card">
@@ -1947,7 +1947,7 @@
                deployed site, which has no server, an approved posting appears in this browser's
                catalog and nowhere else" while the page was talking to one. */
             if (introEl && window.HYT_SERVER && window.HYT_SERVER.live()) {
-              introEl.textContent = 'Publish an internship or free partner course directly to the HuntYourTrack catalog. It goes to admin review, and appears on the jobs board once an admin approves it.';
+              introEl.textContent = 'Publish an internship or free partner course directly to the HuntYourTrack catalogue. It goes to admin review, and appears on the jobs board once an admin approves it.';
             }
             return;
           }
@@ -1956,7 +1956,7 @@
              same defect one level up, so the sentence changes with the selector. */
           var intro = document.getElementById('publish-intro');
           if (intro) {
-            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalog. On the deployed site, which has no server, an approved internship appears in this browser\'s catalog and nowhere else. A free course needs the full version of the site.';
+            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved internship appears in this browser\'s catalog and nowhere else. A free course needs the full version of the site.';
           }
           var option = document.getElementById('post-kind-course');
           var note = document.getElementById('post-kind-note');
@@ -1968,7 +1968,7 @@
           if (select) select.setAttribute('aria-describedby', 'post-kind-note');
           if (note) {
             note.hidden = false;
-            note.textContent = 'With no server behind this page only an internship can be published, and it appears in this browser\'s catalog. A free course needs the full version of the site.';
+            note.textContent = 'With no server behind this page only an internship can be published, and it appears in this browser\'s catalogue. A free course needs the full version of the site.';
           }
         })();
 
