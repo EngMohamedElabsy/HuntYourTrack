@@ -206,9 +206,12 @@
                     <!-- The order this page receives is the catalogue's own, with approved postings led
                          to the front by the /opportunities handler; the page applies no sort of its own for
                          this option (js/api-data.js asks for no sort parameter). It used to say "Newest /
-                         Deadline", naming two sorts the page never performed. It keeps its value because
-                         choosing it after A-Z or Track genuinely restores the server order. -->
-                    <option value="newest">Default order (approved postings first)</option>
+                         Deadline", naming two sorts the page never performed, and then "Default order
+                         (approved postings first)", naming a set the static build cannot contain - an
+                         approved posting lives on the server and a deployed site has none. The label says
+                         what the option does now; it keeps its value because choosing it after A-Z or
+                         Track genuinely restores the server order. -->
+                    <option value="newest">Default order</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
                 </select>
