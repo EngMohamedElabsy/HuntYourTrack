@@ -19,7 +19,10 @@ async function pick(page: Page, id: string, value: string) {
   const panel = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
   await panel.locator(`[role=option][data-value=${JSON.stringify(value)}]`).click();
   await expect(selected).toHaveValue(value);
-  await expect(trigger).toHaveText(await option.textContent() || '');
+  /* The trigger carries the option's mark before its label when a mark renders - a flag on the
+     country facets, for one - so the label is the tail of the trigger's text, not all of it. */
+  const label = (await option.textContent() || '').trim();
+  expect(((await trigger.textContent()) || '').trim().endsWith(label)).toBe(true);
 }
 
 async function expectDefaults(page: Page) {
