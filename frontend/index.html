@@ -2043,12 +2043,19 @@
             // catalog that holds no free course are different claims, and only one of them is worth
             // printing.
             if (Array.isArray(res[0])) paintFreeVerdicts(base);
-            // course counts per country, for the globe rail: computed, never typed
+            // Course counts per country, computed rather than typed. The region field carries three
+            // kinds of value - a country, a region of the world, and the harvest's "could not name
+            // it" label - and a block that says BY COUNTRY may only carry the first. The nine region
+            // labels below are the same nine backend/lib/dataset-files.js keeps out of
+            // country-courses.json, which is the file the globe rail draws from; this map has to
+            // agree with it, or the page holds two answers to one question.
+            var REGION_LABELS = { 'north america': 1, 'europe': 1, 'east asia': 1, 'oceania': 1, 'south asia': 1, 'southeast asia': 1, 'latin america & caribbean': 1, 'middle east & north africa': 1, 'sub-saharan africa': 1 };
             var perCountry = {};
             base.forEach(function (c) {
                 var k = c && c.region ? String(c.region).trim() : '';
                 if (!k || k === 'Global' || k === 'Other / not recorded') return;
                 if (k === 'USA' || k === 'US' || k === 'United States of America') k = 'United States';
+                if (REGION_LABELS[k.toLowerCase()]) return;
                 perCountry[k] = (perCountry[k] || 0) + 1;
             });
             window.HYT_COUNTRY_COURSES = perCountry;

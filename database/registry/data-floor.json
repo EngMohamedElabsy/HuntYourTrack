@@ -39,9 +39,9 @@
       "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
     },
     "countryKeys": {
-      "floor": 145,
+      "floor": 136,
       "tolerance": 0,
-      "why": "the globe loses a country when its last course goes, which is a data question and not a churn one"
+      "why": "the globe loses a country when its last course goes, which is a data question and not a churn one. Lowered 2026-12-12 from 145 to 136 by a decided change, not a slide: nine keys in country-courses.json were regions of the world (North America 809, Europe 64, East Asia 28, Middle East & North Africa 7, Oceania 6, Latin America & Caribbean 5, South Asia 4, Southeast Asia 3, Sub-Saharan Africa 2) listed as peers of countries under a COURSES BY COUNTRY heading. They moved to region-courses.json, which carries all 928 rows, and not one country left the country file: 145 - 9 = 136."
     }
   }
 }
