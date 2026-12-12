@@ -269,10 +269,15 @@ class OpportunitiesManager {
     }
 
     init() {
+        /* Whether the list already in memory came from a real read (this visit or an earlier one)
+           or is the built-in sample set. A page that cannot reach the file needs to know the
+           difference before it decides what to draw. */
+        this.fromStored = false;
         const stored = localStorage.getItem(this.storageKey);
         if (stored) {
             try {
                 this.opportunities = JSON.parse(stored);
+                this.fromStored = Array.isArray(this.opportunities) && this.opportunities.length > 0;
             } catch (e) {
                 this.opportunities = DEFAULT_OPPORTUNITIES;
                 this.save();
@@ -336,13 +341,17 @@ class OpportunitiesManager {
     }
 
     async syncFromBackend() {
+        /* What this read found, returned to the caller that has to decide whether to try again.
+           A caller cannot tell "the file answered with the list" from "the file did not answer and
+           the stored list is still on screen" by looking at the grid afterwards. */
+        const read = { ok: false, shipped: false, count: 0 };
         const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
         let incoming = [];
         try {
             const resp = await (window.HYT_FETCH_RESP || fetch)(`${prefix}data/opportunities.json`);
             if (resp.ok) {
                 const json = await resp.json();
-                if (Array.isArray(json) && json.length > 0) incoming = json;
+                if (Array.isArray(json) && json.length > 0) { incoming = json; read.shipped = true; }
             }
         } catch (e) {}
 
@@ -386,9 +395,77 @@ class OpportunitiesManager {
             }));
             this.pruneExpired();
             this.save();
+            this.fromStored = true;
             this.renderCatalog("opportunities-catalog-container");
             window.dispatchEvent(new CustomEvent("hyt:opportunitiesUpdated"));
         }
+
+        read.count = incoming.length;
+        /* There is a list to draw when this read answered, or when a list from an earlier visit is
+           already in hand. Neither means the page has nothing honest to show. */
+        read.ok = incoming.length > 0 || this.fromStored === true;
+        return read;
+    }
+
+    /* The page's first load used to rest on one read with one deadline: a cold cache, a slow link
+       or one dropped connection and the grid said "The internships list did not answer. Reload the
+       page to try again." - advice that costs the reader the whole download again, and on the page
+       that proves the internships half of the product.
+     *
+     * Measured on the deployed build, 2026-12-12: a fresh session whose read of
+     * data/opportunities.json was held past ten seconds ended on that sentence at 1440 and at 375,
+     * with an empty grid and an empty count line; the same session with the file answering in
+     * 1.6s drew 18 cards and "Showing 1-18 of 310 internships & programs".
+     *
+     * So the read gets a deadline per attempt and is tried again with a short backoff. On a slow
+     * but working link the second attempt waits on the request already in flight (js/data-cache.js
+     * hands every caller the same one) instead of asking for the file again; on a dropped
+     * connection the cache drops the failed entry and the retry is a fresh request.
+     *
+     * It rejects only after the last attempt, so the page's honest sentence still exists. It just
+     * takes more than one lost race to reach it. */
+    async ensureLoaded(options) {
+        const opts = options || {};
+        const attempts = Math.max(1, Number(opts.attempts) || 3);
+        const perAttempt = Math.max(250, Number(opts.attemptTimeoutMs) || 8000);
+        const backoff = Math.max(0, Number(opts.backoffMs) || 600);
+        let lastError = null;
+
+        for (let attempt = 1; attempt <= attempts; attempt += 1) {
+            let timer = null;
+            try {
+                const pending = this.syncFromBackend();
+                /* A deadline can abandon this promise; a rejection that arrives after the race is
+                   over must not surface as an unhandled rejection in the console. */
+                pending.catch(function () {});
+                const read = await Promise.race([
+                    pending,
+                    new Promise(function (_resolve, reject) {
+                        timer = setTimeout(function () {
+                            reject(new Error('opportunities.json did not answer within ' + perAttempt + 'ms'));
+                        }, perAttempt);
+                    })
+                ]);
+                if (read && read.ok) return read;
+                lastError = new Error('opportunities.json answered without a list');
+            } catch (err) {
+                lastError = err;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+            /* A page that stays silent while it waits is the state tests/held-read-pages.spec.ts
+               was written to catch: an empty list and nothing saying why. So the caller is told
+               about a failed attempt as it happens, and can say what is going on before the last
+               one is spent. */
+            if (attempt < attempts && typeof opts.onAttempt === 'function') {
+                try { opts.onAttempt(attempt, lastError, attempts); } catch (e) {}
+            }
+            if (attempt < attempts && backoff > 0) {
+                await new Promise(function (resolve) { setTimeout(resolve, backoff * attempt); });
+            }
+        }
+
+        throw lastError || new Error('opportunities.json did not arrive');
     }
 
     calculateCountdown(endDateStr) {
