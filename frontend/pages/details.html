@@ -830,7 +830,7 @@
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
+                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-commit ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
                             ${(() => {
                                 // The label names the action, not the provider. "Enroll free on
                                 // Massachusetts Institute of Technology →" measured 346px in this
@@ -862,7 +862,7 @@
                               action rather than one that goes nowhere. */
                           (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? (signedIn
-                                ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                                ? `<button type="button" id="details-apply-in-app" class="btn btn-commit ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
                                 /* Signed out, the sign-in is an offer and not a second way to apply:
                                    it is a line of text with the link inline, so the primary above
                                    it stays the only control that reads as "apply". With an address
