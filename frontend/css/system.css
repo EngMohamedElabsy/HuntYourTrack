@@ -1920,12 +1920,28 @@ html[data-theme] .hyt-card {
 /* the band's hue arrives as an inline --hyt-cover-hue per card (241, a blue), so a stylesheet
    rule cannot win it without !important. The two declarations below are the only !important in
    this block and they are here because the alternative is a JS change to every card renderer. */
+/* The cover is a flat surface, not a glow. It carried a violet radial wash out of its top-left
+   corner, and the owner saw it on a phone in the light theme (17:41): "في هاله كده مش عايزه" - a
+   halo he did not want. Measured before this on the deployed build: a radial-gradient from
+   rgb(175,155,224) at 0% to white at 100% in light, and from rgb(106,91,133) to rgb(19,19,21) in
+   dark. The provider's logo, the card's track chip and the initials watermark are the cover's
+   content and they stay; the coloured aura behind them goes.
+   The ink moves with the surface: the cover's own rule paints its text --neutral-0 because the
+   jacket it used to wear was a dark field, and on a flat light surface that made the provider's
+   name white on white - measured at 0.82 alpha over white. On a flat surface the cover's ink is
+   the page's ink. */
 html[data-theme] .hyt-card-media.hyt-card-clean-cover {
   background-color: var(--surface-raised) !important;
-  background-image: radial-gradient(120% 90% at 10% 0%,
-    color-mix(in srgb, var(--role-chip) 48%, var(--surface-raised)) 0%,
-    color-mix(in srgb, var(--role-chip) 16%, var(--surface-raised)) 55%,
-    var(--surface-raised) 100%) !important;
+  background-image: none !important;
+  color: var(--color-foreground) !important;
+}
+html[data-theme] .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-glyph {
+  color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+}
+/* The provider's name keeps the weight it had (82%) and takes the surface's ink instead of white,
+   for the same reason: 82% white is a name on a dark jacket and nothing at all on a flat one. */
+html[data-theme] .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge {
+  color: color-mix(in srgb, var(--color-foreground) 82%, transparent) !important;
 }
 
 /* The two large blue areas that are not doing a role, found by looking at the frame rather than at
