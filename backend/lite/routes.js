@@ -1785,8 +1785,10 @@ router.post('/reports/:id/reply', adminOnly, adminScope('moderate_reports'), (re
   state.messages.push(message);
   thread.lastMessageAt = message.createdAt;
   /* The student's bell stops saying they are caught up: the reply is one row, pointing at the
-     Support panel that now holds it. Reading the bell clears it, like every other row. */
-  state.notifications.unshift({
+     Support panel that now holds it. Reading the bell clears it, like every other row.
+     A reply sent as part of a decision does not ring twice: the decision already wrote its own row
+     carrying the same words, and two rows saying one thing is how a bell stops being read. */
+  if (body.notify !== false) state.notifications.unshift({
     id: nextId(),
     userId: reporter.id,
     kind: 'report_reply',
@@ -2205,6 +2207,9 @@ router.patch('/reports/:id', adminOnly, adminScope('moderate_reports'), (req, re
   const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
   if (!report) return next(new ApiError(404, 'Report not found.'));
   const status = String((req.body && req.body.status) || '');
+  /* The words the admin typed beside the decision, when there were any. They are the decision the
+     student reads; the generated sentence is only the floor for a decision taken without them. */
+  const note = String((req.body && req.body.note) || '').trim().slice(0, 500);
   if (!REPORT_STATUSES.includes(status)) {
     return next(new ApiError(400, `status must be one of ${REPORT_STATUSES.join(', ')}.`));
   }
@@ -2221,9 +2226,11 @@ router.patch('/reports/:id', adminOnly, adminScope('moderate_reports'), (req, re
       userId: decidedFor,
       kind: 'report_decision',
       title: status === 'actioned' ? 'Your report was resolved' : 'Your report was dismissed',
-      body: (report.reason || 'Your report') + ' on '
+      /* The admin's own sentence when they wrote one; otherwise a floor that still names the record
+         and says a person looked at it. Never both, and never the generated line under their words. */
+      body: note || ((report.reason || 'Your report') + ' on '
         + ((store().courseById.get(String(report.targetId)) || {}).title || report.targetId || 'a catalogue record')
-        + (status === 'actioned' ? ' - an admin has acted on it.' : ' - an admin looked at it and closed it.'),
+        + (status === 'actioned' ? ' - an admin has acted on it.' : ' - an admin looked at it and closed it.')),
       link: 'student.html#support',
       readAt: null,
       createdAt: report.decidedAt,
