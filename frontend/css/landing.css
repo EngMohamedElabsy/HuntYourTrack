@@ -2526,7 +2526,13 @@
 [data-theme="dark"] .hyt-hero-holds { background: rgba(12,20,38,.72); box-shadow: var(--shadow-lg); }
 [data-theme="dark"] .hyt-hero-holds.is-docked { background: var(--neutral-900); border-top-color: rgba(120,170,255,.22); color: var(--neutral-100); }
 
-.hyt-provider-strip { margin: 1.5rem auto 0; max-width: 1180px; padding: 0 1.25rem; }
+/* The provider strip sits on the hero's own left edge.
+ *
+ * It was a 1180px box centred in a 1440px page, so its label began at x=130 while the hero
+ * headline, the hero paragraph and every section title began at x=104 - three content edges
+ * on one page, 26px apart, which is what the owner meant by too many alignment lines. The
+ * width here is the hero container's own, so the two share one edge at every width. */
+.hyt-provider-strip { margin: 1.5rem auto 0; max-width: 1232px; padding: 0 1.25rem; }
 .hyt-provider-strip-label { margin: 0 0 .7rem; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted-foreground); }
 .hyt-provider-strip-track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.4rem 2rem; padding: 1rem 2.4rem; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .hyt-provider-mark { display: inline-flex; align-items: center; justify-content: center; height: 40px; }
