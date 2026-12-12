@@ -155,9 +155,20 @@
      the dashboard's first marks. Everything left over is in All, so nothing is lost. */
   function defaultsFor(r) {
     if (r && onRolePage(r)) {
-      return roleItems(r)
-        .filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; })
-        .slice(0, 5);
+      var m = model();
+      var own = roleItems(r)
+        .filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; });
+      /* A role can name what leads its own row (see leadFor in the model). The named ones keep
+         the order they are named in and the rest follow in the sheet's order, so a destination
+         moves to the bar without the sheet's groups reordering underneath it. */
+      var lead = m && m.leadFor ? m.leadFor(r) : [];
+      if (lead.length) {
+        var byId = {};
+        own.forEach(function (i) { byId[i.id] = i; });
+        own = lead.map(function (id) { return byId[id]; }).filter(Boolean)
+          .concat(own.filter(function (i) { return lead.indexOf(i.id) < 0; }));
+      }
+      return own.slice(0, 5);
     }
     var list = publicItemsFor(r);
     if (!r) return list;
