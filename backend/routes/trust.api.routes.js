@@ -20,6 +20,20 @@ function priorityFor(reason) {
   return 2;
 }
 
+/* What makes two conversations the same conversation, the same three cases the lite stack keeps
+   in threadPairKey: a report is one conversation keyed by the report; a pair of accounts is keyed
+   by the pair; a conversation with the platform itself is keyed by the person. message_threads
+   .pair_key is unique (033, 034), so this is the definition the database enforces. */
+function threadPairKey({ userId, participantId, reportId } = {}) {
+  if (reportId !== undefined && reportId !== null && String(reportId) !== '') return 'report:' + String(reportId);
+  if (participantId !== undefined && participantId !== null && String(participantId) !== '') {
+    const low = Math.min(Number(userId), Number(participantId));
+    const high = Math.max(Number(userId), Number(participantId));
+    return low + ':' + high;
+  }
+  return userId === undefined || userId === null ? null : 'platform:' + userId;
+}
+
 router.post('/reports', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const entityType = String(body.entityType || body.type || '').toLowerCase();
@@ -35,6 +49,32 @@ router.post('/reports', requireAuth, asyncHandler(async (req, res) => {
   const queue = await queryAll(
     'INSERT INTO moderation_queue (report_id, target_type, target_id, action, priority, notes) VALUES (?, ?, ?, ?, ?, ?)',
     [result.insertId, entityType, entityId.slice(0, 140), 'review', priorityFor(reason), body.details || null]
+  );
+  /* The report opens its thread here, in the same call, so the student's Support lists it from
+     the moment it is filed, with its status, and an admin's reply lands in a thread that exists. */
+  const threadId = require('crypto').randomUUID();
+  await queryAll(
+    `INSERT INTO message_threads
+       (id, subject, category, routed_to, status, created_by, participant_a, participant_b,
+        message_count, last_message_at, pair_key, report_id, course_external)
+     VALUES (?, ?, 'student_admin', 'admin', 'open', ?, ?, NULL, 0, NOW(), ?, ?, ?)`,
+    [threadId, ('Report: ' + (entityId || 'a catalogue record')).slice(0, 250),
+     req.user.id, req.user.id, threadPairKey({ reportId: result.insertId }), result.insertId, entityId]
+  );
+  await queryAll(
+    'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
+    [threadId, req.user.id, 'student',
+     (reason + (body.details || body.message ? ': ' + String(body.details || body.message) : '')).slice(0, 8000)]
+  );
+  await queryAll(
+    'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?',
+    [threadId]
+  );
+  /* The admins hear about the report through the notification path their bell already reads. */
+  await queryAll(
+    `INSERT INTO notifications (user_id, kind, title, body, link, read_at)
+     SELECT id, 'report_filed', ?, ?, 'admin.html#reports', NULL FROM app_users WHERE role = 'admin'`,
+    [('New report: ' + entityId).slice(0, 120), (reason + (body.details || body.message ? ': ' + String(body.details || body.message) : '')).slice(0, 500)]
   );
   await mongo.logEvent('report.create', {
     actorId: req.user.id,
@@ -94,6 +134,53 @@ async function applyModerationAction(targetType, targetId, action) {
   }
   return applied;
 }
+
+/* A report's conversation, in the thread store the Support Chat already reads.
+   One thread per report, found by report_id and created the first time an administrator answers,
+   so a decision with words and a decision without them land in the same place.
+   pair_key is 'report:<id>' - not the account-pair form and not 'platform:<participant_a>' - because
+   two reports by the same student are two conversations and must not collide on the pair index. */
+router.post('/reports/:id/reply', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+  const text = String((req.body || {}).message || '').trim().slice(0, 8000);
+  if (!text) throw new ApiError(400, 'A reply needs a message.');
+  const report = await one('SELECT * FROM reports WHERE id = ?', [Number(req.params.id)]);
+  if (!report) throw new ApiError(404, 'Report not found.');
+  const reporter = report.reporter_id ? await one('SELECT id, full_name, email FROM app_users WHERE id = ?', [report.reporter_id]) : null;
+  if (!reporter) throw new ApiError(409, 'The account that filed this report is no longer here, so there is nobody to reply to.');
+
+  const reportId = String(report.id);
+  const courseExternal = String(report.entity_id || '');
+  let thread = await one('SELECT * FROM message_threads WHERE report_id = ? LIMIT 1', [report.id]);
+  let created = false;
+  if (!thread) {
+    const id = require('crypto').randomUUID();
+    await queryAll(
+      `INSERT INTO message_threads
+         (id, subject, category, routed_to, status, created_by, participant_a, participant_b,
+          message_count, last_message_at, pair_key, report_id, course_external)
+       VALUES (?, ?, 'student_admin', 'admin', 'open', ?, ?, ?, 0, NOW(), ?, ?, ?)`,
+      [id, ('Report: ' + (report.entity_title || courseExternal || 'a catalogue record')).slice(0, 250),
+       reporter.id, reporter.id, req.user.id, threadPairKey({ reportId }), report.id, courseExternal]
+    );
+    thread = await one('SELECT * FROM message_threads WHERE id = ?', [id]);
+    created = true;
+  }
+  /* A thread that opened with the report has no admin on it yet; the first reply puts one there. */
+  await queryAll('UPDATE message_threads SET participant_b = COALESCE(participant_b, ?) WHERE id = ?', [req.user.id, thread.id]);
+  const result = await queryAll(
+    'INSERT INTO messages (thread_id, sender_id, sender_role, body) VALUES (?, ?, ?, ?)',
+    [thread.id, req.user.id, 'admin', text]
+  );
+  await queryAll('UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?', [thread.id]);
+  const message = await one('SELECT * FROM messages WHERE id = ?', [result.insertId]);
+  /* The student's bell stops saying they are caught up: one row, pointing at the thread. */
+  await queryAll(
+    'INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, ?, NULL)',
+    [reporter.id, 'report_reply', 'Reply on your report', text.slice(0, 500), 'student.html#support']
+  );
+  await mongo.logEvent('report.reply', { actorId: req.user.id, reportId: report.id, threadId: thread.id, created });
+  res.status(created ? 201 : 200).json({ success: true, thread, message, created });
+}));
 
 router.patch('/reports/:id', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
