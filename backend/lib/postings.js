@@ -9,6 +9,11 @@
 const crypto = require('crypto');
 
 const DECISIONS = ['approved_permanent', 'approved_once', 'revoked'];
+/* Every status a posting can carry. `pending` is the queue; DECISIONS are the answers. A value
+   outside this set is not an answer, so it belongs in the queue where a person will see it - the
+   split used to test only for 'pending', which filed an unreadable status among the decided. */
+const STATUSES = ['pending', ...DECISIONS];
+const isQueueStatus = (s) => s === 'pending' || !STATUSES.includes(String(s));
 const LIVE = ['approved_permanent', 'approved_once'];
 const MAX_TITLE = 255;
 const MAX_TEXT = 4000;
@@ -183,4 +188,4 @@ function toOpportunity(row) {
   };
 }
 
-module.exports = { DECISIONS, LIVE, newId, normalize, dateOnly, toApi, toOpportunity };
+module.exports = { DECISIONS, STATUSES, LIVE, isQueueStatus, newId, normalize, dateOnly, toApi, toOpportunity };

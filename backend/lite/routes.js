@@ -1615,10 +1615,16 @@ function threadRow(t) {
     category: t.category || 'support',
     routed_to: 'admin',
     /* A report thread answers with the report's own status: the admin decides the report, and the
-       student reads that decision on the thread, so the two cannot drift apart. */
+       student reads that decision on the thread, so the two cannot drift apart.
+     *
+     * The chain that used to sit here - report, then the thread's own status, then the word 'open' -
+     * is gone. It meant that a thread whose report row could not be found, or whose own status was
+     * missing, answered 'open': the page then told a student their resolved report was open again,
+     * which is the fault this row exists to prevent. A thread with no readable status answers
+     * 'unknown', and the pill says so. */
     status: t.reportId
-      ? (((loadState().reports || []).find((r) => String(r.id) === String(t.reportId)) || {}).status || t.status || 'open')
-      : (t.status || 'open'),
+      ? (((loadState().reports || []).find((r) => String(r.id) === String(t.reportId)) || {}).status || 'unknown')
+      : (t.status || 'unknown'),
     participant_a: t.userId,
     participant_b: t.participantId || null,
     participant_a_name: t.userName || null,
@@ -2039,7 +2045,9 @@ router.get('/admin/team', adminOnly, adminScope('manage_users'), (req, res) => {
       id: r.uuid || r.id,
       name: r.full_name,
       email: r.email,
-      status: r.status || 'active',
+      /* accounts.status is NOT NULL DEFAULT 'active', so a row that arrives without one is a
+         fault and not an active account. */
+      status: r.status,
       headId: head ? (head.uuid || head.id) : null,
       headName: head ? head.full_name : null,
       subAdmins: subs.map((s) => ({ id: s.uuid || s.id, name: s.full_name, email: s.email })),
@@ -2738,8 +2746,8 @@ router.get('/approvals', adminOnly, adminScope('approve_posts'), (req, res) => {
     const who = s.users.find((u) => String(u.id) === String(p.approval.by));
     p.approval.byName = who ? (who.full_name || who.name || who.email || null) : null;
   });
-  const pending = api.filter((p) => p.approval.status === 'pending');
-  const decided = api.filter((p) => p.approval.status !== 'pending');
+  const pending = api.filter((p) => postingsLib.isQueueStatus(p.approval && p.approval.status));
+  const decided = api.filter((p) => !postingsLib.isQueueStatus(p.approval && p.approval.status));
   res.json({
     success: true,
     mode: 'lite',
@@ -2821,7 +2829,7 @@ function employerApplicantRows(s, user) {
      (migration 027). A state file written by either layer reads the same way. A draft was never
      submitted, so it is not an applicant. */
   return (s.applications || [])
-    .filter((a) => (a.target_type === 'internship' || a.target_type === 'posting')
+    .filter((a) => (a.target_type === 'internship' || a.target_type === 'posting' || a.target_type === 'job')
       && byPosting.has(String(a.target_id))
       && a.status !== 'draft')
     .map((a) => {
