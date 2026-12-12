@@ -140,6 +140,20 @@
       .hyt-cards-grid > * { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
       @media (prefers-reduced-motion: reduce) { .hyt-cards-grid { scroll-behavior: auto; } }
     }
+    /* The saved grid is a row of cards elsewhere, but a saved list is something a student scans
+       rather than browses: at phone width it is one column, so every card is fully on screen.
+       As a horizontal rail it parked the second card off the right edge - 253px cards in a 301px
+       scroller - where a wheel would not move it, and half a course title was all a student saw. */
+    @media (max-width: 700px) {
+      #student-saved-grid {
+        grid-auto-flow: row;
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-columns: auto;
+        overflow-x: visible;
+        scroll-snap-type: none;
+        scroll-behavior: auto;
+      }
+    }
     .hyt-two-col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -386,23 +400,17 @@
 
       <div class="hyt-kpi-grid" id="hyt-kpi-grid">
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="saved" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-saved-label" data-one="Saved Item">Saved Items</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Applied Internship">Applied Internships</div>
+          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Application Recorded">Applications Recorded</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge green" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
           <!-- The tile beside this one carries a sentence under its dash and says why it has no
@@ -412,11 +420,9 @@
           <div class="hyt-kpi-note" id="kpi-verified-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;"></div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
+          <div class="hyt-kpi-label">Overlap with the postings the CV check ranked highest</div>
           <!-- A dash with no sentence under it is a figure that cannot account for itself: it
                could mean no CV, a CV the service refused, or a number that failed to arrive.
                This line says which, and the scoring path below keeps it true. -->
@@ -483,6 +489,14 @@
             var surf = window.HYT_ROADMAP_SURFACE;
             var host = document.getElementById('student-strip-roadmap');
             if (!C || !host || !surf || typeof surf.summary !== 'function') return;
+            /* A plan the page could not read is not a plan to count. The ladder is still drawn
+               below - a page has to draw something - but the figures above it would describe a
+               roadmap nobody saved, so they are replaced by the one honest sentence. */
+            if (typeof surf.source === 'function' && surf.source() === 'unread') {
+              host.innerHTML = C.strip([{ label: 'roadmap', value: 'Not read from your account',
+                basis: 'the plan could not be read just now, so no figure above it would be about your plan' }]);
+              return;
+            }
             var rows = (surf.summary() || []).filter(function (r) { return r && r.value != null && r.value !== ''; });
             host.innerHTML = rows.length ? C.strip(rows) : '';
           }
@@ -677,16 +691,12 @@
           <p class="text-muted">Changes persist across sign-out and sign-in sessions.</p>
         </div>
       </div>
-      <!-- The profile a student can send: the page that carries it, reachable from where they
-           already keep their name and photo. -->
-      <div class="hyt-panel-card" id="student-public-profile-card" style="margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-        <div>
-          <h3 style="margin:0 0 .25rem;font-size:1.02rem;">Your public profile</h3>
-          <p class="text-muted" style="margin:0;font-size:.88rem;">Your achievements, certificates, courses and track on one page, with a link you can send to a friend or a company.</p>
-        </div>
-        <a href="profile.html" class="btn btn-primary" id="open-public-profile-btn">Open my profile &rarr;</a>
-      </div>
+      <!-- Grouped by what a person came here to change: the account they are, the look of the
+           site, what it tells them about, and how they sign in. Each group is a full-width title
+           and the cards under it, so a reader can skip a group without reading it. -->
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
       <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Your profile</h2>
         <form id="student-settings-form" onsubmit="return false">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
@@ -737,9 +747,54 @@
             <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+      </div>
 
-        <form id="student-password-form" onsubmit="return false" style="margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--color-border);">
-          <h3 style="font-size:1rem;margin:0 0 0.85rem;">Password</h3>
+      <!-- The profile a student can send: the page that carries it, reachable from where they
+           already keep their name and photo. -->
+      <div class="hyt-panel-card" id="student-public-profile-card" style="margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 .25rem;font-size:1.02rem;">Your public profile</h3>
+          <p class="text-muted" style="margin:0;font-size:.88rem;">Your achievements, certificates, courses and track on one page, with a link you can send to a friend or a company.</p>
+        </div>
+        <a href="profile.html" class="btn btn-primary" id="open-public-profile-btn">Open my profile &rarr;</a>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
+        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
+        <div id="settings-onboarding-answers"></div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
+      <div id="hyt-appearance-slot"></div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
+        <div id="stu-pref-rows"></div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
+        <div id="stu-notify-rows"></div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
+            rowsHost: 'stu-pref-rows',
+            notifyHost: 'stu-notify-rows',
+            notify: [["notifyFollows", "Courses and internships from providers you follow", "New postings from the providers on your follow list."], ["notifyOpps", "Internship deadlines closing soon", "A nudge before an application you saved closes."], ["notifyMessages", "Replies from admin support", "When an administrator answers a support thread."]]
+          });
+        });
+      </script>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Password</h2>
+        <form id="student-password-form" onsubmit="return false">
           <div class="hyt-form-grid">
             <div class="hyt-field">
               <label for="settings-current-password">Current Password</label>
@@ -756,36 +811,6 @@
           </div>
         </form>
       </div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
-        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
-        <div id="settings-onboarding-answers"></div>
-      </div>
-
-      <div id="hyt-appearance-slot"></div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
-        <div id="stu-pref-rows"></div>
-      </div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
-        <div id="stu-notify-rows"></div>
-      </div>
-
-      <script>
-        document.addEventListener('DOMContentLoaded', function () {
-          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
-            rowsHost: 'stu-pref-rows',
-            notifyHost: 'stu-notify-rows',
-            notify: [["notifyFollows", "Courses and internships from providers you follow", "New postings from the providers on your follow list."], ["notifyOpps", "Internship deadlines closing soon", "A nudge before an application you saved closes."], ["notifyMessages", "Replies from admin support", "When an administrator answers a support thread."]]
-          });
-        });
-      </script>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Devices</h2>
@@ -809,6 +834,7 @@
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-viz.js"></script>
   <script src="../js/dash-charts.js"></script>
+  <script src="../js/icons.js"></script>
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
@@ -944,10 +970,12 @@
         if (role) known.push('your target role (' + role + ')');
         if (skills.length) known.push(skills.length + ' skill' + (skills.length === 1 ? '' : 's') + ' on your profile');
         if (faculty) known.push('the faculty on your account');
-        if (savedTracks.length) known.push(savedTracks.length + ' track' + (savedTracks.length === 1 ? '' : 's') + ' from the courses you saved');
+        if (savedTracks.length) known.push(savedTracks.length === 1
+          ? 'the track of the course you saved'
+          : savedTracks.length + ' tracks of the courses you saved');
         if (!known.length) {
           grid.innerHTML = '';
-          say('Nothing is picked here yet: this card chooses from what it knows about you, and it knows nothing so far - no target role, no skills, no faculty on your account, no saved course. Set your target role in For you above, or save a course, and the picks start here.');
+          say('Nothing is picked here yet: this card knows nothing about you so far, so pick a faculty in Settings or save a course and the picks fill in.');
           return;
         }
 
@@ -985,20 +1013,57 @@
           return words.some((w) => PREFERRED_LANGS.indexOf(w) >= 0) ? 'match' : 'other';
         };
         const rank = (s) => s.fit - (langState(s.record) === 'other' ? LANG_PENALTY : 0);
+        /* A profile with no role and no skills has nothing to rank by but the faculty and the saved
+           tracks, so fit alone leaves every record in that faculty tied and the sort falls back to
+           catalogue order: the first four courses on one shelf. That is the one mode this changes,
+           and it changes only the order and the fill, never what a card is allowed to claim:
+             - a saved track outranks a faculty-only match;
+             - a record in another language never takes a slot an equal one could;
+             - a record that lists skills comes first, because its card can say what is still
+               missing and which course closes it, and one that lists none cannot;
+             - the row is filled one track and one provider at a time, so six cards are six places
+               to start rather than six from one shelf.
+           Every other profile sorts and fills exactly as it did. */
+        const silentProfile = !role && !skills.length;
+        const byFit = (a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct);
+        const byTitle = (a, b) => String(a.record.title || '').localeCompare(String(b.record.title || ''));
+        const byEvidence = (a, b) => ((b.trackSignal || 0) - (a.trackSignal || 0))
+          || ((langState(a.record) === 'other' ? 1 : 0) - (langState(b.record) === 'other' ? 1 : 0))
+          || ((b.hasSkillData ? 1 : 0) - (a.hasSkillData ? 1 : 0))
+          || (b.fit - a.fit) || (b.pct - a.pct) || byTitle(a, b);
+        const providerOf = (r) => String(r.provider || r.platform || r.orgName || '').trim().toLowerCase();
+        const trackOf = (r) => String(r.track || '').trim().toLowerCase();
         const pick = (records, kind, n) => {
           const seenSeries = new Set();
+          const seenProviders = new Set();
+          const seenTracks = new Set();
           const out = [];
-          records
+          const scored = records
             .map((r) => matcher.scoreRecord(r, kind, ctx))
             .filter((s) => s && s.recommended)
-            .sort((a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct))
-            .forEach((s) => {
+            .sort(silentProfile ? byEvidence : byFit);
+          /* One track and one provider at a time applies to a card that a faculty alone put here.
+             A card the saved track itself put here is the track the student already chose, so
+             spreading away from it would be the opposite of listening. */
+          const take = (onePerProvider, onePerTrack) => {
+            scored.forEach((s) => {
               if (out.length >= n) return;
               const key = seriesKey(s.record);
               if (seenSeries.has(key)) return;
+              const provider = providerOf(s.record);
+              if (onePerProvider && provider && seenProviders.has(provider)) return;
+              const track = trackOf(s.record);
+              const facultyOnly = (s.trackSignal || 0) < 1;
+              if (onePerTrack && facultyOnly && track && seenTracks.has(track)) return;
               seenSeries.add(key);
+              if (provider) seenProviders.add(provider);
+              if (facultyOnly && track) seenTracks.add(track);
               out.push(s);
             });
+          };
+          take(silentProfile, silentProfile);
+          if (silentProfile && out.length < n) take(false, true);
+          if (silentProfile && out.length < n) take(false, false);
           return out;
         };
         const courses = (window.HYT_CATALOG.getAllCourses() || []).filter((c) => c && !c.compact);
@@ -1014,6 +1079,10 @@
            look different: a card with one matched skill and no role word keeps the plain sentence. */
         const roleText = role.toLowerCase();
         const why = (s) => {
+          /* A card the matcher picked on the faculty or a saved track carries the sentence that
+             says so, and it is printed as it was written: the embellishment below is for a skill
+             match, and adding to it here is how a card starts claiming a match it never made. */
+          if (s.recReason) return s.recReason;
           const base = (s.reasons && s.reasons.length ? s.reasons[0] : '');
           const matched = Array.isArray(s.matched) ? s.matched : [];
           if (!base || !matched.length) return base;
@@ -2274,14 +2343,23 @@
                 : '';
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
-                : 'Average fit of the postings shown beside it.');
+                : 'Average overlap of the postings this check ranked highest.');
             }
             var kpi = document.getElementById('kpi-ats-score');
             var kpiNote = document.getElementById('kpi-ats-note');
             if (kpi && ats !== null) kpi.textContent = String(ats);
             if (kpiNote) kpiNote.textContent = ats !== null
-              ? (data.atsScoreBasis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+              ? (data.atsScoreBasis || 'Average overlap of the postings this check ranked highest, out of 100 on the last CV read.')
               : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
+            /* The cards beside this tile are scored against the profile, so the check's own
+               skills are written there and the grid is redrawn. A CV that changes nothing beside
+               it is the same broken promise as a course that cannot be opened. */
+            if (window.HYT_FOR_YOU && typeof window.HYT_FOR_YOU.cvFromCheck === 'function') {
+              try {
+                window.HYT_FOR_YOU.cvFromCheck(data, file.name);
+                if (typeof renderRecommended === 'function') renderRecommended();
+              } catch (err) { /* the panel above already carries the answer; a redraw is not worth a failure */ }
+            }
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
               var ringEl = document.getElementById('cv-ats-ring');
@@ -2371,7 +2449,7 @@
 
         fill('student-strip-saved', [
           { value: num('kpi-saved-count'), label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
-          { value: num('kpi-applied-count'), label: 'applications sent', one: 'application sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+          { value: num('kpi-applied-count'), label: 'applications recorded', one: 'application recorded', basis: 'on this account', goto: 'student-applications-list', empty: 'Nothing recorded' }
         ]);
 
         fill('student-strip-cv', [
@@ -2444,5 +2522,6 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+  <script src="../js/brand-lockup.js"></script>
 </body>
 </html>

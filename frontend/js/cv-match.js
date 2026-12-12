@@ -468,8 +468,8 @@
         /* "The closest postings ask for nothing the CV is missing" is only true when there
          * are postings. With none, the table said something about rows that do not exist. */
         gapBody.innerHTML = matches.length
-          ? '<tr><td colspan="4"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>'
-          : '<tr><td colspan="4"><p class="cvm-empty">No posting could be compared with this CV, so there is no gap to name and no course to offer.</p></td></tr>';
+          ? '<tr><td colspan="3"><p class="cvm-empty">The closest postings ask for nothing the CV is missing, so there is no gap to close.</p></td></tr>'
+          : '<tr><td colspan="3"><p class="cvm-empty">No posting could be compared with this CV, so there is no gap to name and no course to offer.</p></td></tr>';
       }
       gaps.forEach(function (gap) {
         var shownAskers = matches.filter(function (m) {
@@ -488,14 +488,21 @@
             + (gap.courseEvidence ? '&ldquo;' + esc(gap.courseEvidence) + '&rdquo;' : 'it mentions the skill.')
             + '</span>';
         }
+        /* The course name is the link, and it opens this site's own details page for that
+         * course - the same details.html?type=course&id= every other course card on the site
+         * uses - so "this gap, then this course" can be followed without leaving the
+         * catalogue. A course with no catalogue id falls back to its own url rather than a
+         * dead '#', and a course with neither is printed as text. */
+        var courseHref = course && course.id
+          ? 'details.html?type=course&id=' + encodeURIComponent(course.id)
+          : (course && /^https?:\/\//i.test(String(course.url || '')) ? String(course.url) : '');
         var courseCell = course
-          ? '<a href="' + esc(course.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(course.title) + '</a>'
+          ? (courseHref
+            ? '<a href="' + esc(courseHref) + '">' + esc(course.title) + '</a>'
+            : '<span>' + esc(course.title) + '</span>')
             + '<span class="cvm-gap-provider">' + esc([course.provider, course.platform].filter(Boolean).join(' · ')) + '</span>'
             + basis
           : '<span class="cvm-gap-none">' + esc(gap.note || 'No course in the catalog teaches this specifically.') + '</span>';
-        var idCell = course
-          ? '<code>' + esc(course.id) + '</code>' + (course.rowId !== undefined && course.rowId !== null ? ' · courses.id <code>' + esc(course.rowId) + '</code>' : '')
-          : '—';
         tr.innerHTML = ''
           + '<td>' + esc(gap.skill) + '</td>'
           /* The count is how many of the postings nearest the top ask for this skill. It is
@@ -510,10 +517,25 @@
             ? ', ' + shownAskers + ' in the ten shown'
             : ', none in the ten shown')
           + '</td>'
-          + '<td class="cvm-gap-course">' + courseCell + '</td>'
-          + '<td class="cvm-gap-ids">' + idCell + '</td>';
+          + '<td class="cvm-gap-course">' + courseCell + '</td>';
         gapBody.appendChild(tr);
       });
+    }
+
+    /* The catalogue ids the gap table used to print in its own column. Kept as the check's
+     * record, folded into the card that already says what the check did, so a reader sees
+     * the report and an engineer can still trace a row back to courses.id. */
+    var runIds = $('cvm-run-ids');
+    var runIdsList = $('cvm-run-ids-list');
+    if (runIds && runIdsList) {
+      var idRows = gaps.filter(function (g) { return g.course; }).map(function (g) {
+        var c = g.course;
+        return '<li>' + esc(g.skill) + ': <code>' + esc(c.id) + '</code>'
+          + (c.rowId !== undefined && c.rowId !== null ? ' · courses.id <code>' + esc(c.rowId) + '</code>' : '')
+          + '</li>';
+      });
+      runIdsList.innerHTML = idRows.join('');
+      runIds.hidden = !idRows.length;
     }
 
     var gapNote = $('cvm-gap-note');

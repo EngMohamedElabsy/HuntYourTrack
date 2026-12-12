@@ -1,4 +1,5 @@
 'use strict';
+const { classifyPage } = require('../../scripts/ci/manual-link-health.js');
 /*
  * Import a CSV of factual cards.
  *
@@ -419,10 +420,19 @@ async function importCsv(root, options = {}) {
             editedBy: '',
             editedAt: '',
         };
+        /* The verdict, stamped by the same rule the health pass uses: where the request landed, not
+           what status it returned. Without it a new import recreates the state the 457 rows were in -
+           a status standing in for a check, and "checked" printed for a page that answered at a
+           sign-in wall. */
         const verification = {
             checkedAt: checked.checkedAt,
             status: checked.status,
             finalUrl: checked.finalUrl,
+            verdict: classifyPage(
+                { status: checked.status, finalUrl: checked.finalUrl, pageTitle: checked.pageTitle || '', text: checked.text || '' },
+                { title: normalised.entry.title || normalised.entry.name || '' },
+                1,
+            ),
             note: checked.handChecked ? `hand checked: ${handCheckNote}` : checked.note,
         };
         const row = manual.buildRow(normalised.entry, { manual: meta, verification, finalUrl: checked.finalUrl });

@@ -78,6 +78,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The public page: what this address has always shown, for a reader with no provider seat. */
   function renderPublicPage(id) {
+    /* The page said nothing while it read. providers.json is asked for at load and the grid sat
+       empty under "Courses in the catalog" until it landed - measured, asked at 245ms, landed at
+       6245ms, and for those six seconds the box had no children, no count and no sentence, which
+       reads as a broken page rather than a slow one. One line, replaced by the grid the moment the
+       read lands; the honest statement for a read that never lands is still the 10s deadline. */
+    var loadingGrid = document.getElementById('hyt-provider-courses');
+    if (loadingGrid) loadingGrid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s course catalogue\u2026</p>';
+    /* the box under it waits on the same read, and one helpful box over a silent one reads worse
+       than two silent ones: the reader can see that the page knows how to say it and did not */
+    var loadingOpps = document.getElementById('hyt-provider-opps');
+    if (loadingOpps) loadingOpps.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s internships and opportunities\u2026</p>';
     Promise.all([
       withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
@@ -471,7 +482,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (oppsCount) oppsCount.textContent = '';
       // the section is emptied, so the sentence that dates its count goes with it: a snapshot line
       // under no heading dates nothing
-      var oppsNote = document.getElementById('hyt-provider-opps-note');
       if (oppsNote) oppsNote.hidden = true;
       if (oppsRoot) oppsRoot.innerHTML = '';
       grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Asking the server for that page...</p>';
@@ -578,16 +588,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var title = document.getElementById('hyt-provider-opps-title');
     var count = document.getElementById('hyt-provider-opps-count');
     if (!root) return;
-    fetch(HYT_DATA_BASE + 'opportunities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (opps) {
+    fetch(HYT_DATA_BASE + 'opportunities.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (opps) {
+      title.textContent = 'Internships & opportunities from ' + provider.name;
+      var oppsNote = document.getElementById('hyt-provider-opps-note');
+      if (!Array.isArray(opps)) {
+        count.textContent = '';
+        if (oppsNote) oppsNote.hidden = true;
+        root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Could not load internships and opportunities. Try again.</p>';
+        return;
+      }
       var key = normName(provider.name);
-      var mine = (opps || []).filter(function (o) {
+      var mine = opps.filter(function (o) {
         var org = normName(o.orgName || o.orgNameEn || o.org || o.company);
         return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
       });
-      title.textContent = 'Internships & opportunities from ' + provider.name;
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
       // no rows, no count: the sentence that dates the count would be dating an empty section
-      var oppsNote = document.getElementById('hyt-provider-opps-note');
       if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
         root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
