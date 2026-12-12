@@ -25,6 +25,11 @@
   /* The message a person has armed a reply to, per thread, while they type. This is a draft, not a
      message: it lives here so a re-render (a poll, a re-mount) puts the quote back where it was. */
   var pendingQuote = {};
+  /* The reaction this reader has just asked for, per message, until the write is answered. A
+     bubble is a picture of the last read, and a second double-tap can arrive before that read
+     lands; without this the picker would still show the state before the first tap, and the
+     second tap would send the same emoji again instead of clearing it. */
+  var pendingReaction = {};
 
   /* ---------------------------------------------------------------- local store */
   function all() {
@@ -465,6 +470,8 @@
   /* The reaction this reader has on this message, if any. The server answers `mine`; the local
      store has no account ids, so there the name is the identity. */
   function myReaction(m, who) {
+    var asked = pendingReaction[String(m && m.id)];
+    if (asked) return asked.emoji;
     var list = m.reactions || [];
     for (var i = 0; i < list.length; i++) {
       if (list[i].mine || (who && who.name && list[i].by === who.name)) return list[i].emoji;
@@ -662,6 +669,15 @@
        and a re-mount alike. */
     var snapshot = draftsOf(host);
     var scroll = scrollOf(host);
+    /* A redraw must not take an open picker away. The picker is a child of the panel, so
+       replacing the panel's markup destroyed it - and a poll, a read landing after a reaction,
+       or a reply that arrives while the reader is choosing all do that. The reader then sees the
+       picker shut under their finger and their second tap lands on the message instead. The
+       message it belongs to is remembered here and put back after the draw. */
+    var openPickerFor = (function () {
+      var el = host.querySelector('[data-picker]');
+      return el && !el.hidden ? el.getAttribute('data-for') : '';
+    })();
 
     if (!threads.length) {
       host.__hytOpen = '';
@@ -691,6 +707,10 @@
     sizeChat(host);
     watchComposer(host);
     if (open) noteRead(host, open, viewer);
+    if (openPickerFor) {
+      var still = host.querySelector('[data-msg="' + openPickerFor + '"]');
+      if (still) openPicker(host, still, who);
+    }
 
   }
 
@@ -1092,7 +1112,7 @@
     if (el) el.hidden = true;
   }
 
-  function openPicker(host, bubble) {
+  function openPicker(host, bubble, who) {
     if (!bubble) return;
     var el = pickerFor(host);
     var msgId = bubble.getAttribute('data-msg');
@@ -1117,9 +1137,12 @@
     /* the click that follows the tap that opened this would otherwise be read as "a click
        outside the picker" and close it again, so the opening gesture is remembered here */
     host.__hytPickerAt = Date.now();
-    var mine = bubble.getAttribute('data-mine') || '';
+    /* what this reader has chosen is read from the conversation, not from the bubble: a bubble
+       is one render behind whenever a write is still in flight, and a picker that marks nothing
+       tells the reader their reaction was not recorded. */
+    var current = myReactionNow(msgId, who) || bubble.getAttribute('data-mine') || '';
     Array.prototype.forEach.call(el.querySelectorAll('[data-emoji]'), function (b) {
-      var on = b.getAttribute('data-emoji') === mine;
+      var on = b.getAttribute('data-emoji') === current;
       b.classList.toggle('is-current', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -1166,24 +1189,82 @@
     window.setTimeout(function () { target.classList.remove('is-flash'); }, 1200);
   }
 
+  /* The reaction on a message right now, from the conversation the panel draws rather than from
+     the bubble. The server says which one is the reader's; the local store has no account ids,
+     so there the name is the identity - the same rule myReaction uses. */
+  function myReactionNow(messageId, who) {
+    var m = messageIn(serverOn() ? cachedThreads() : all(), messageId);
+    return m ? myReaction(m, who) : '';
+  }
+
+  function messageIn(threads, messageId) {
+    for (var i = 0; i < (threads || []).length; i++) {
+      var msgs = threads[i].messages || [];
+      for (var j = 0; j < msgs.length; j++) {
+        if (String(msgs[j].id) === String(messageId)) return msgs[j];
+      }
+    }
+    return null;
+  }
+
+  /* The write, applied to the conversation before it is sent: one reaction per person, the emoji
+     replaced or removed. Without it the chip would arrive only after a server round trip, and a
+     second double-tap inside that window would act on the state before the first one. */
+  function setReactionNow(messageId, emoji, who) {
+    pendingReaction[String(messageId)] = { emoji: emoji };
+    var m = messageIn(cachedThreads(), messageId);
+    if (!m) return;
+    var list = m.reactions || (m.reactions = []);
+    var name = (who && who.name) || '';
+    var at = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].mine || (name && list[i].by === name)) { at = i; break; }
+    }
+    if (!emoji) { if (at >= 0) list.splice(at, 1); return; }
+    if (at >= 0) { list[at].emoji = emoji; list[at].mine = true; return; }
+    list.push({ by: name || 'You', emoji: emoji, mine: true });
+  }
+
+  /* One write at a time per message, in the order the taps happened: two taps in quick succession
+     used to race, so the row the server kept was not always the one the reader last asked for. */
+  var reactionWrites = {};
+  function writeReaction(messageId, emoji) {
+    var key = String(messageId);
+    var previous = reactionWrites[key] || Promise.resolve();
+    var next = previous.catch(function () { return null; }).then(function () {
+      return serverReact(key, emoji);
+    });
+    reactionWrites[key] = next.catch(function () { return null; });
+    return next;
+  }
+
   function reactTo(host, viewer, who, emoji) {
     var picker = host.querySelector('[data-picker]');
     if (!picker) return;
     var msgId = picker.getAttribute('data-for');
     var threadId = picker.getAttribute('data-thread');
-    var bubble = host.querySelector('[data-msg="' + msgId + '"]');
-    var mine = bubble ? bubble.getAttribute('data-mine') : '';
-    var next = emoji === mine ? '' : emoji;
     closePicker(host);
     if (!threadId || !msgId) return;
-    var redraw = function () { if (host.__hytRerender) host.__hytRerender(); };
-    if (!serverOn()) { react(msgId, threadId, next, who); redraw(); return; }
+    /* the emoji the reader already has decides whether this tap sets or clears it, and it is read
+       from the conversation, so a second double-tap before the first write is answered still
+       clears instead of repeating. */
+    var current = myReactionNow(msgId, who);
+    var next = emoji === current ? '' : emoji;
+    var repaint = function () { render(host, viewer, who, serverOn() ? cachedThreads() : mine(viewer, who)); };
+    var reread = function () { if (host.__hytRerender) host.__hytRerender(); };
+    if (!serverOn()) { react(msgId, threadId, next, who); repaint(); return; }
+    setReactionNow(msgId, next, who);
+    repaint();
     markThreadStale(threadId);
-    Promise.resolve(react(msgId, threadId, next, who)).then(redraw).catch(function (err) {
+    writeReaction(msgId, next).then(function () {
+      delete pendingReaction[String(msgId)];
+      reread();
+    }).catch(function (err) {
+      delete pendingReaction[String(msgId)];
       var status = host.querySelector('[data-composer="' + threadId + '"] [data-status]');
       if (status) status.textContent = 'Reaction not saved: ' + reason(err);
       markThreadStale(threadId);
-      redraw();
+      reread();
     });
   }
 
@@ -1234,7 +1315,7 @@
       var now = Date.now();
       if (last.id === s.id && now - last.at < DOUBLE_MS) {
         last = { id: '', at: 0 };
-        openPicker(host, s.bubble);
+        openPicker(host, s.bubble, who);
       } else {
         last = { id: s.id, at: now };
       }
@@ -1253,14 +1334,14 @@
       if (!bubble) return;
       if (e.target.closest && e.target.closest('[data-reply-arrow],[data-chip]')) return;
       e.preventDefault();
-      openPicker(host, bubble);
+      openPicker(host, bubble, who);
     });
 
     host.addEventListener('contextmenu', function (e) {
       var bubble = bubbleOf(e.target);
       if (!bubble) return;
       e.preventDefault();
-      openPicker(host, bubble);
+      openPicker(host, bubble, who);
     });
 
     host.addEventListener('click', function (e) {
@@ -1279,7 +1360,7 @@
       var arrow = e.target.closest ? e.target.closest('[data-reply-arrow]') : null;
       if (arrow) { e.preventDefault(); armReply(host, bubbleOf(arrow)); return; }
       var chip = e.target.closest ? e.target.closest('[data-chip]') : null;
-      if (chip) { e.preventDefault(); openPicker(host, bubbleOf(chip)); return; }
+      if (chip) { e.preventDefault(); openPicker(host, bubbleOf(chip), who); return; }
       var quoted = e.target.closest ? e.target.closest('[data-goto-msg]') : null;
       if (quoted) {
         e.preventDefault();
