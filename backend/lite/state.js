@@ -23,6 +23,8 @@ function emptyState() {
     reports: [],
     threads: [],
     messages: [],
+    // one row per person per message: the lite twin of message_reactions and its unique key
+    reactions: [],
     roadmaps: {},
     applications: [],
     postings: [],
