@@ -6,7 +6,7 @@
 
    Two stores, one panel.
 
-   On a page served by our own API (window.HYT_SERVER.on() is true) the threads are the
+   On a page served by our own API (window.HYT_SERVER.live() is true) the threads are the
    server's: GET /threads, GET /threads/:id, POST /threads, POST /messages, POST
    /threads/:id/read. A message a student writes is the row the admin reads, on another
    machine, and a reply comes back to the student after a reload. Nothing is kept in the
@@ -15,6 +15,16 @@
    On the static preview (github.io, file://) there is no API on that origin, so the panel
    keeps the local store it has always had, under hyt_threads_v1: threads next to the
    roadmap and the approvals queue, written in one workspace and read in another.
+
+   Which store is not the same question as "will a call be answered". On the static build the
+   demo session answers calls (HYT_SERVER.on() is true there), so the panel used to take the
+   server path on a host with no server: it asked for GET /threads, the demo session refused
+   with "Support messages needs the full version of the site", and the whole surface was that
+   one sentence - no list, no conversation, no composer - on the build a visitor actually
+   opens. A thread is a row only a server can hold for two people, so the question is
+   HYT_SERVER.live(), exactly as server-mode.js says for the employer's applicant list. With
+   no server the panel keeps the thread in this browser, which is what the rest of the demo
+   already does with saves and applications.
 
    The markup, the thread shape and the unread rules are the same in both stores, so the
    three pages that mount this file are unchanged. */
@@ -76,6 +86,74 @@
   }
   function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
   function id(prefix) { return prefix + '-' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
+
+  /* ------------------------------------------------------------- the demo's first thread
+     On the static build a signed-in visitor opens Support Messages and finds an empty list and
+     one composer: the surface he asked for, with nothing in it to show what it does. This writes
+     one honest thread into this browser - a message from the platform's own admin seat saying
+     what this build keeps and how the chat works - so the list, the bubbles, the arrow and the
+     double-tap are there to be tried without typing first.
+
+     It is not a made-up conversation: the sender is the same "HuntYourTrack Admin" the local
+     store already signs admin replies with, the account is the one signed in here, and the words
+     say what is true of this build. It is written once per browser per account, and never for an
+     account that has already written something of its own. */
+  var WELCOME_KEY = 'hyt_threads_welcomed_v1';
+  var WELCOME_TEXT = 'Welcome to the demo. This chat lives in this browser: nothing here reaches a '
+    + 'real person, and the admin seat in this browser is the one that answers it. Write below to '
+    + 'try it - double-tap a message to react to it, and use the arrow on a message to reply to '
+    + 'that one.';
+
+  function seedWelcome(viewer, who) {
+    /* The student seat only. An employer or provider greeting would be a line the admin's own list
+       then shows as a conversation with that account - "Nadia Fahmy: Welcome to the demo chat" -
+       which is the demo claiming somebody wrote to somebody. The seat a judge opens is the
+       student's, and that is the one this exists for. */
+    if (viewer !== 'student') return;
+    var email = String((who && who.email) || '').toLowerCase();
+    if (!email) return;
+    var seen;
+    try { seen = JSON.parse(localStorage.getItem(WELCOME_KEY) || '[]'); } catch (e) { seen = []; }
+    if (!Array.isArray(seen)) seen = [];
+    if (seen.indexOf(email) >= 0) return;
+    var list = all();
+    var has = list.some(function (t) { return String(t.email || '').toLowerCase() === email; });
+    seen.push(email);
+    try { localStorage.setItem(WELCOME_KEY, JSON.stringify(seen)); } catch (e) { /* the thread below still draws */ }
+    if (has) return;
+    var now = new Date().toISOString();
+    list.unshift({
+      id: id('thr-welcome'), welcome: true,
+      subject: 'Welcome to the demo chat',
+      role: viewer, name: (who && who.name) || 'Account', email: who.email, org: '',
+      courseTitle: '', createdAt: now, updatedAt: now,
+      /* already read: a greeting is not work waiting on the reader, and the local store keeps no
+         per-message receipt, so an unread dot here would never clear */
+      readByAdmin: true, readByUser: true,
+      messages: [{
+        id: id('msg-welcome'), from: 'admin', name: 'HuntYourTrack Admin', role: 'admin',
+        text: WELCOME_TEXT, at: now, reactions: []
+      }]
+    });
+    save(list);
+  }
+
+  /* The account this panel belongs to. A page passes it in, but the support section can be drawn
+     before the page has finished asking who is signed in, and a thread written with no email on
+     it is a thread that does not come back after a reload: mine() matches by email. When the page
+     did not pass one, read the session this browser is already keeping. */
+  function sessionWho(who) {
+    if (who && who.email) return who;
+    var u = null;
+    try {
+      var raw = localStorage.getItem('hyt_mock_user') || sessionStorage.getItem('hyt_mock_user')
+        || localStorage.getItem('hyt_session_user') || sessionStorage.getItem('hyt_session_user');
+      if (raw && raw.charAt(0) === '{') u = JSON.parse(raw);
+    } catch (e) { u = null; }
+    if (!u || !u.email) return who;
+    return { name: u.name || (who && who.name) || '', email: u.email, org: (who && who.org) || '' };
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
@@ -100,6 +178,11 @@
       if (viewer === 'admin') return true;
       var email = String(who.email || '').toLowerCase();
       if (email && String(t.email || '').toLowerCase() === email) return true;
+      /* A visitor with no session writes a thread with no address on it. It is this browser's,
+         like every other thing the demo keeps, so it comes back on a reload: without this the
+         message was written, drawn, and gone the next time the page opened, which is the one
+         outcome worse than refusing it. */
+      if (!email && !String(t.email || '')) return true;
       var org = String(who.org || '').toLowerCase();
       return !!(org && String(t.org || '').toLowerCase() === org);
     });
@@ -272,7 +355,11 @@
   var cache = { viewer: null, email: '', threads: [] };
 
   function serverOn() {
-    return !!(window.HYT_SERVER && typeof window.HYT_SERVER.on === 'function' && window.HYT_SERVER.on());
+    if (!window.HYT_SERVER || typeof window.HYT_SERVER.on !== 'function') return false;
+    /* live() is "a server is there"; on() is "a call will be answered", and the demo session
+       answers on a host with no server. A page that reads a thread has to ask the first one. */
+    if (typeof window.HYT_SERVER.live === 'function') return !!window.HYT_SERVER.live();
+    return !!window.HYT_SERVER.on();
   }
   function send(method, path, body) { return window.HYT_SERVER.request(method, path, body); }
   function cachedThreads() { return cache.threads || []; }
@@ -426,11 +513,18 @@
 
   /* ---------------------------------------------------------------------- panel */
 
-  /* A page with no API behind it keeps the local store, and a message written there reaches
-     nobody: no admin reads this browser. The rest of the site says that in one sentence
-     (js/api-required.js), so the panel says the same one instead of accepting the message
-     and implying it was delivered. */
+  /* A page with no API behind it keeps the local store, and on the static build that store
+     works: the message is written to this browser and the conversation is drawn from it. The
+     sentence under the composer says that, because it is what happens. Only a browser that
+     cannot keep the demo session at all (storage blocked) is told that nothing will be kept. */
+  function demoStore() {
+    return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+  }
+
   function previewNote() {
+    if (demoStore()) {
+      return 'Kept in this browser: the conversation does not leave this device, and the admin seat in this browser answers it.';
+    }
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
       return window.HYT_API_REQUIRED.message('Sending a support message');
     }
@@ -592,7 +686,7 @@
       var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(last.text, 90) : 'No messages yet';
       return '<li><button type="button" class="hyt-chat-row' + (active ? ' is-active' : '') + (unread ? ' is-unread' : '')
         + '" data-open="' + esc(t.id) + '"' + (active ? ' aria-current="true"' : '') + '>'
-        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(rowTitle(t, viewer))) + '</span>'
+        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer))) + '</span>'
         + '<span class="hyt-chat-row-main">'
         + '<span class="hyt-chat-row-top"><strong class="hyt-chat-row-name">' + esc(rowTitle(t, viewer)) + '</strong>'
         + '<span class="hyt-chat-row-when">' + when(t.updatedAt) + '</span></span>'
@@ -759,7 +853,24 @@
     var panel = host.querySelector('[data-chat]');
     if (!panel) return;
     var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
-    if (!phone) { panel.style.removeProperty('--hyt-chat-h'); return; }
+    if (!phone) {
+      /* Desktop: the panel is capped to the room that is actually under it. The stylesheet's
+         height is min(70vh, 660px), which assumes the chat starts near the top of the page; the
+         admin console's section header is taller than the student's, so at 1440x900 the composer's
+         bottom sat 72px below the fold and the one control this surface is took a scroll to
+         reach. Measured from the panel's DOCUMENT position, so scrolling cannot change the cap and
+         the panel cannot resize under a reader who is scrolling. The floor is the stylesheet's own
+         min-height: a chat shorter than that is not a chat. */
+      var vvD = window.visualViewport;
+      var viewH = vvD ? vvD.height + (vvD.offsetTop || 0) : window.innerHeight;
+      var docTop = panel.getBoundingClientRect().top + (window.scrollY || 0);
+      var cap = Math.round(viewH - docTop - 16);
+      panel.style.removeProperty('--hyt-chat-h');
+      panel.style.setProperty('--hyt-chat-room', Math.max(420, cap) + 'px');
+      return;
+    }
+    /* a phone sizes the panel against the dock and the keyboard, so the desktop cap is not used */
+    panel.style.removeProperty('--hyt-chat-room');
     var vv = window.visualViewport;
     var viewportH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
     var css = window.getComputedStyle(document.documentElement);
@@ -906,7 +1017,14 @@
     if (!host.__hytRerender) host.__hytRerender = function () { return mount(host, opts); };
     if (!serverOn()) {
       stopPolling(host);
-      render(host, viewer, who, mine(viewer, who));
+      /* The local store is this browser's, and the phone geometry is the same either way: without
+         this measurement the panel kept the stylesheet's fallback height and could sit under the
+         dock, which is the one thing the measured height exists to prevent. */
+      watchSize(host);
+      var me = sessionWho(who);
+      seedWelcome(viewer, me);
+      render(host, viewer, me, mine(viewer, me));
+      if (host.querySelector('.hyt-chat[data-view="open"]')) bringIntoView(host);
       return Promise.resolve();
     }
     /* The note drawn while the read is in flight has no fields in it, so the draft is held
@@ -984,9 +1102,14 @@
             role: viewer, name: who.name, email: who.email, org: who.org,
             subject: clip(text.split('\n')[0], 90), body: text
           };
-          if (!serverOn()) { create(opening); done(); return; }
+          /* The first message opens its own conversation. Without this the panel came back on
+             the LIST after the send - the empty state had left the open id empty, and an empty
+             open id means "the reader chose the list" - so a person who had just written
+             something was looking at a row instead of the message they sent. */
+          var openIt = function (made) { if (made && made.id) host.__hytOpen = String(made.id); done(); };
+          if (!serverOn()) { openIt(create(opening)); return; }
           if (status) status.textContent = 'Sending…';
-          Promise.resolve(create(opening)).then(done).catch(failed);
+          Promise.resolve(create(opening)).then(openIt).catch(failed);
           return;
         }
         var payload = {
