@@ -2003,17 +2003,20 @@ html[data-theme] input[type="checkbox"]:checked::after {
 html[data-theme="light"] input[type="checkbox"]:checked::after {
   border-color: #FFFFFF;
 }
-@media (max-width: 760px) {
-  html[data-theme] input[type="checkbox"] {
-    width: 24px;
-    height: 24px;
-  }
-  html[data-theme] input[type="checkbox"]:checked::after {
-    left: 7px;
-    top: 3px;
-    width: 6px;
-    height: 11px;
-  }
+/* 24px at every width, not only on a phone. It was 24 below 760px and 19 above it, and 19 is under
+   the 24px target minimum everywhere: the complaint was that the boxes are too small, not that they
+   are too small on phones. The basis is set with the width because a flex item's basis beats its
+   width - the phone rule raised the height of a box sitting in a label and left it 19 wide. */
+html[data-theme] input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+html[data-theme] input[type="checkbox"]:checked::after {
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
 }
 
 /* ── 15. The component families the role rules did not reach ──────────────────────────────────
