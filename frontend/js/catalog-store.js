@@ -4051,10 +4051,17 @@
     if (!btn || btn.dataset.hytConfirm === '1') return;
     btn.dataset.hytConfirm = '1';
     btn.addEventListener('click', function (e) {
-      var count = document.querySelectorAll('[data-rm-node], .hyt-rm-node').length;
+      /* The count comes from the plan, not from a DOM class: this selector was written against
+         node markup the surface no longer uses, so it matched nothing and the dialog told a person
+         with five boxes in front of them that nothing would be removed - a guard that reports zero
+         looks like it checked. The wording also promised the opposite of what the canvas does: the
+         clear pushes an undo snapshot and offers Undo, so the sentence says so. */
+      var plan = window.HYT_ROADMAP && window.HYT_ROADMAP.state;
+      var count = plan && Array.isArray(plan.ids) ? plan.ids.length
+        : document.querySelectorAll('#hyt-graph .hyt-cv-nodes > *').length;
       var msg = count
-        ? 'Clear this roadmap? ' + count + ' saved ' + (count === 1 ? 'course' : 'courses') + ' will be removed. This cannot be undone.'
-        : 'Clear this roadmap? This cannot be undone.';
+        ? 'Clear this roadmap? ' + count + ' ' + (count === 1 ? 'box' : 'boxes') + ' will be removed from this track. You can undo it.'
+        : 'Clear this roadmap? There is nothing on this track to remove.';
       if (!window.confirm(msg)) {
         e.preventDefault();
         e.stopImmediatePropagation();

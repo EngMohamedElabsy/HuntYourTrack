@@ -101,8 +101,10 @@
             </div>
         </details>
 
-        <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
+        <!-- the status line sits ABOVE the canvas: an announcement rendered under a tall canvas is
+             an announcement nobody sees, which is how "Roadmap cleared" with its Undo went unread -->
         <p id="hyt-rm-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+        <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
         <!-- A box whose course left the catalogue is not drawn, and the plan keeps it: this line
              says how many and offers to remove them, instead of the plan losing them in silence. -->
         <p id="hyt-rm-orphans" class="hyt-rm-orphans" role="status" hidden></p>
