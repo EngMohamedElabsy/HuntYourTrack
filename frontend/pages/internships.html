@@ -481,17 +481,41 @@
             applyOppFilters(1);
         }
 
-        /* A read that never answers is not a slow read. Without a deadline the grid below stayed
-           empty with no sentence, and the page's own empty state - "No internships or programs
-           match these filters" - would be a lie about a read that never answered. 10s is longer
-           than this file takes on a phone and shorter than a reader's patience; the same shape
-           provider.js uses for its directory read. */
-        function withDeadline(promise, ms, label) {
-            return new Promise(function (resolve, reject) {
-                const timer = setTimeout(function () { reject(new Error(label + ' did not answer within ' + ms + 'ms')); }, ms);
-                promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
-            });
+        /* How many rows the grid was last drawn from. A list that lands after the page has already
+           drawn its answer repaints once; a list that has not changed does not repaint at all. */
+        let oppPaintedFrom = -1;
+        function oppListLength() {
+            return (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllOpportunities === 'function')
+                ? window.HYT_CATALOG.getAllOpportunities().length : 0;
         }
+        /* While a retry is still in flight the page says so, in the grid, in a sentence a reader can
+           act on. An empty panel with nothing written on it is the one state that is never true:
+           it looks like a catalogue that answered with nothing. tests/held-read-pages.spec.ts holds
+           opportunities.json open and fails any page that draws nothing and says nothing. */
+        function paintOppRetrying(attempt, error, attempts) {
+            const grid = document.getElementById('opp-results-grid');
+            if (!grid || grid.children.length > 0) return;
+            grid.innerHTML = '<p class="hyt-rm-none">The internships list did not answer yet. Trying again, attempt '
+                + (attempt + 1) + ' of ' + attempts + '.</p>';
+            const count = document.getElementById('opp-results-count');
+            if (count && !count.textContent.trim()) count.textContent = 'Waiting for the list\u2026';
+        }
+
+        function paintOppList(page) {
+            buildOppFilterOptions();
+            applyOppFilters(page || 1);
+            oppPaintedFrom = oppListLength();
+        }
+
+        /* The list can still arrive after this page has drawn its answer: a read that resolves past
+           the last attempt, or the second read opportunities.js starts as it loads. When it does,
+           draw the real list rather than leave "did not answer" over a grid that now has data. */
+        window.addEventListener('hyt:opportunitiesUpdated', function () {
+            if (!window.hytOpportunities || !window.HYT_CATALOG) return;
+            const now = oppListLength();
+            if (!now || now === oppPaintedFrom) return;
+            paintOppList(currentOppPage);
+        });
 
         document.addEventListener('DOMContentLoaded', async () => {
             setOppViewMode(localStorage.getItem('hyt_view_mode') || 'grid');
@@ -524,13 +548,26 @@
                     if (topbarInput && topbarInput.value) pageQ.value = topbarInput.value;
                     pageQ.addEventListener('input', () => syncOppQuery(pageQ));
                 }
-                if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
+                if (window.hytOpportunities && typeof window.hytOpportunities.ensureLoaded === 'function') {
                     try {
-                        await withDeadline(window.hytOpportunities.syncFromBackend(), 10000, 'opportunities.json');
+                        /* One read with one deadline and the page gave up: measured on the deployed
+                           build on 2026-12-12, a fresh session whose read of the data file was held
+                           past ten seconds ended on the sentence below at 1440 and at 375, and the
+                           reload it asked for paid for the whole page again. The read now gets a
+                           deadline per attempt and a short backoff between them, so a cold cache or
+                           one dropped connection is something the page absorbs instead of handing
+                           back to the reader. */
+                        await window.hytOpportunities.ensureLoaded({
+                            attempts: 3,
+                            attemptTimeoutMs: 8000,
+                            backoffMs: 600,
+                            onAttempt: paintOppRetrying
+                        });
                     } catch (err) {
                         /* One statement, not an empty grid and not the "match these filters" line:
                            that one describes a read that answered and found nothing, which is not
-                           what happened here. */
+                           what happened here. Reached only when every attempt is gone. */
+                        oppPaintedFrom = 0;
                         const failedGrid = document.getElementById('opp-results-grid');
                         if (failedGrid) failedGrid.innerHTML = '<p class="hyt-rm-none">The internships list did not answer. Reload the page to try again.</p>';
                         const failedCount = document.getElementById('opp-results-count');
@@ -554,6 +591,7 @@
                     });
                 }
                 applyOppFilters(1);
+                oppPaintedFrom = oppListLength();
             }
         });
     </script>
