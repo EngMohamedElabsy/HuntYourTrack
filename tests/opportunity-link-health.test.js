@@ -94,3 +94,20 @@ test('the shipped catalogue holds no closed posting, and every archived row says
     const counts = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'counts.json'), 'utf8'));
     assert.strictEqual(counts.internships, shipped.length, 'the internship figure is the catalogue it counts');
 });
+
+test('a saved card for a closed posting gets the reason, not "not found"', () => {
+    /* The catalogue no longer holds the row, so the details page is where a bookmark lands. It
+       reads the shipped archive before it gives up, and the three things it prints have to be on
+       the row: what was asked, when, and the answer. */
+    const shippedArchive = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'closed-postings.json'), 'utf8'));
+    const registryArchive = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'closed-postings.json'), 'utf8'));
+    assert.deepStrictEqual(shippedArchive, registryArchive, 'the archive the page reads is the record the pass writes');
+    for (const row of shippedArchive.rows) {
+        assert.ok(row.closure.board, `${row.id}: the page prints which board was asked`);
+        assert.ok(row.closure.why, `${row.id}: the page prints what the board answered`);
+        assert.ok(row.title, `${row.id}: the page prints the title the row had`);
+    }
+    const details = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'details.html'), 'utf8');
+    assert.ok(details.includes("closed-postings.json"), 'the details page reads the archive');
+    assert.ok(/closedRow/.test(details) && /Posting closed/.test(details), 'and says the posting closed instead of nothing matches the id');
+});
