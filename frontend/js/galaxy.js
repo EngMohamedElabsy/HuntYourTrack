@@ -1108,9 +1108,9 @@
         var sub = plural(f.courses, 'course') + ' in ' + plural(f.families.length, 'track group') +
           ' from ' + plural(providersIn(f.families).length, 'provider');
         if (isGeneral) {
-          sub = num(f.courses) + ' courses that name no discipline in the source data · ' + num(f.locs) +
-            ' ' + plural(f.locs, 'Arabic-language course') + ' that ' + (f.locs === 1 ? 'matches' : 'match') +
-            ' no catalog course';
+          sub = plural(f.courses, 'course') + ' that ' + (f.courses === 1 ? 'names' : 'name') +
+            ' no discipline in the source data · ' + plural(f.locs, 'Arabic-language course') + ' that ' +
+            (f.locs === 1 ? 'matches' : 'match') + ' no catalog course';
         } else if (weightOf(f) === 0) {
           sub = 'No courses in the catalog yet';
         } else if (f.jobs) {
