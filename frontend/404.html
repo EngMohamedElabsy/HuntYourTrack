@@ -474,7 +474,8 @@ body { overflow-x: clip; }
 .landing-nav .nav-link .nav-ico { width: 24px; height: 24px; }
 .landing-nav .nav-txt { display: inline-block; max-width: 0px; margin-left: 0px; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 0.86rem; font-weight: 600; line-height: 1.2; transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s; }
 .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 160px; margin-left: 0.4rem; opacity: 1; }
-.landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap; }
+.landing-nav .brand-title { display: inline-block; max-width: 0px; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s; }
+.landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title, .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; }
 }
 .hyt-account-mount { position: relative; display: inline-flex; align-items: center; }
 .hyt-account-chip { cursor: pointer; font-family: inherit; }
