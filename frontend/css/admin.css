@@ -1061,10 +1061,12 @@
    327px wrapper (1,278px of horizontal travel) and its first table is 812px inside the
    same 327px. Every thead was static and every first column was static, so scrolling the
    458 rows took the column names away and scrolling right took away the record's own
-   name, and the only affordance was a 2px overlay scrollbar. Three changes, no markup
-   and no script: the head sticks to the top of its own scrolling wrapper, the first
-   column sticks to the left edge, and the wrapper fades its right edge while there is
-   still something to the right of it. */
+   name, and the only affordance was a 2px overlay scrollbar. Two changes, no markup
+   and no script: the head sticks to the top of its own scrolling wrapper, and the
+   wrapper fades its right edge while there is still something to the right of it.
+   The first column used to stick to the left edge as well. That pin is gone: scrolled
+   right it sat on top of the row's own controls and cut the column beside it, and the
+   owner called it the overlap he meant. The row now scrolls as one piece. */
 /* Scoped to the admin sections rather than to one table class: the catalogue's three
    tables and the users table are .data-table, the courses table is drawn by a helper and
    is not, and the fix has to hold for every table a section can show. */
@@ -1077,17 +1079,6 @@
   background: var(--color-card-solid, var(--color-card, var(--neutral-0)));
   box-shadow: inset 0 -1px 0 var(--color-border, color-mix(in srgb, var(--neutral-900) 8%, transparent));
 }
-
-/* the row has to keep saying which record it is while the table is scrolled sideways */
-.hyt-ws-section tbody td:first-child,
-.hyt-ws-section thead th:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  background: var(--color-card-solid, var(--color-card, var(--neutral-0)));
-}
-
-.hyt-ws-section thead th:first-child { z-index: 4; }
 
 /* One type scale for every admin table (D1): the console drew cell text at three sizes.
    .hyt-table inherited the page 16px, .data-table set 0.88rem, and two of its own columns
