@@ -43,7 +43,12 @@ test('with no MongoDB the API answers the same list the site shows', async () =>
     const res = await fetch(`${base}/api/v1/opportunities?limit=1`);
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.total, live(read(SITE)).length, 'the fallback answers the count the site shows');
+    /* The list is the catalogue plus the employer postings an admin approved, and the answer says
+       which is which. Asserting the catalogue figure alone made this test fail the moment a posting
+       was seeded - the product was right and the expectation was wrong. */
+    const posted = Number(body.totalPostings) || 0;
+    assert.equal(body.total, live(read(SITE)).length + posted, 'the fallback answers the count the site shows, plus the postings it merges');
+    assert.equal(Number(body.totalCatalogue), live(read(SITE)).length, 'and it names the catalogue part of its own total');
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
     if (previous !== undefined) process.env.MONGO_URI = previous;
