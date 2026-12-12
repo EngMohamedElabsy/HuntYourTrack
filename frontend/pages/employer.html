@@ -1439,12 +1439,19 @@
               + '</td>'
               + '<td data-label="Track">' + escHtml(a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set') + '</td>'
               + '<td data-label="Status">' + escHtml(label) + '</td>'
-              + '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
-              + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'
-              + '<button type="button" class="btn btn-primary btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Accepted"' + decided('Accepted') + '>Accept</button>'
-              + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Rejected"' + decided('Rejected') + '>Reject</button>'
-              + '<button type="button" class="btn btn-outline btn-sm" data-message-app-id="' + escHtml(a.id) + '">Message</button>'
-              + '</div></td></tr>';
+              /* A withdrawn application is a record, not a queue item: the student took it back, so
+                 the row stays (the employer did receive it) and the decision controls come off. The
+                 route refuses a decision on one too, so a control left here would be a promise the
+                 server would break. */
+              + (String(a.status) === 'withdrawn'
+                ? '<td class="hyt-applicant-actions"><span class="text-muted" style="font-size:.82rem;">The student withdrew this application. No decision to record.</span></td>'
+                : '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'
+                  + '<button type="button" class="btn btn-primary btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Accepted"' + decided('Accepted') + '>Accept</button>'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Rejected"' + decided('Rejected') + '>Reject</button>'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-message-app-id="' + escHtml(a.id) + '">Message</button>'
+                  + '</div></td>')
+              + '</tr>';
           }).join('');
         }
         renderEmployerExecutiveOverview();
