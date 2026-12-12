@@ -363,7 +363,7 @@
                that read resolved - and stayed there if it never did. Do not move it back down. */
             let html = '';
             /* People: the same section the header box shows, for the same query, from the same
-               route. A slot rather than a heading - the heading exists only once the answer does. */
+               route. The shared renderer fills this slot with loading, results, or an error. */
             if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2 && (currentTab === 'all' || currentTab === 'courses')) {
                 html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
             }
@@ -504,21 +504,11 @@
                satisfies before any data exists, so a count read at that moment was a zero that
                answered a question nobody had finished asking. */
             root.setAttribute('data-search-ready', '1');
-            (function fillPeople() {
-                const slot = document.getElementById('hyt-search-people');
-                if (!slot || !window.HYT_PEOPLE) return;
-                slot.innerHTML = '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">Searching for people…</div>';
-                window.HYT_PEOPLE.search(cleanQuery).then((people) => {
-                    const still = document.getElementById('hyt-search-people');
-                    if (!still) return;
-                    if (people === null) { still.innerHTML = ''; return; }
-                    if (!people.length) {
-                        still.innerHTML = '<h2 style="font-size:1.15rem;font-weight:800;margin:0 0 0.85rem;">People</h2>'
-                            + '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">No one by that name</div>';
-                        return;
-                    }
-                    still.innerHTML = '<h2 style="font-size:1.15rem;font-weight:800;margin:0 0 0.85rem;">People (' + people.length + ')</h2>'
-                        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.9rem;">'
+            const peopleSlot = document.getElementById('hyt-search-people');
+            if (peopleSlot && window.HYT_PEOPLE) {
+                window.HYT_PEOPLE.render(peopleSlot, cleanQuery,
+                    (label) => '<h2 style="font-size:1.15rem;font-weight:800;margin:0 0 0.85rem;">' + label + '</h2>',
+                    (people) => '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.9rem;">'
                         + people.map((p) => `
                             <div class="panel" style="padding:1rem;display:flex;align-items:center;gap:0.75rem;">
                                 <div style="min-width:0;">
@@ -526,12 +516,8 @@
                                     <div style="font-size:0.78rem;color:var(--color-muted-foreground);">${escapeHtmlText([p.faculty, p.department].filter(Boolean).join(' · '))}</div>
                                 </div>
                                 <button type="button" data-message-id="${escapeHtmlText(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
-                            </div>`).join('') + '</div>';
-                    still.querySelectorAll('[data-message-id]').forEach((btn) => {
-                        btn.addEventListener('click', () => window.HYT_PEOPLE.message(btn.getAttribute('data-message-id')));
-                    });
-                }).catch(() => { const still = document.getElementById('hyt-search-people'); if (still) still.innerHTML = ''; });
-            })();
+                            </div>`).join('') + '</div>');
+            }
             if (window.HYT_CARDS) window.HYT_CARDS.startLiveTimers();
         }
 

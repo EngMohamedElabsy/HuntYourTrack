@@ -1505,6 +1505,12 @@
         </article>`;
     }
 
+    /* Keep unknown-region buckets for filters, not as places on cards or details. */
+    function recordedRegion(value) {
+        const region = String(value || '').trim();
+        return /^(global|worldwide|world|all|any|online|other(?:\s*\/\s*not recorded)?|not recorded)$/i.test(region) ? '' : region;
+    }
+
     /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
        provider its own courses: the provider page already drops Follow from its own actions, and a
        card offering to follow the reader's own provider is the same wrongness one level down. */
@@ -1614,11 +1620,8 @@
         // it is (Internship or Training) in that same slot, so both card types open on one cover
         const typeChip = isJob ? 'Job' : oppChip(item.type);
         const coverLabel = isCourse ? trackLabel : typeChip;
-        // no region on the record means no region chip. "Global" is not a region a person can
-        // picture, so it is treated as no region whether we made it up or the source did.
-        const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
-        const regionRaw = String(item.region || '').trim();
-        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : (window.HYT_PLACE ? window.HYT_PLACE(regionRaw) : regionRaw);
+        const region = recordedRegion(item.region);
+        const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         // the provider's own facts: how long it takes, what level it is, how it was rated
         const levelLabel = item.level ? String(item.level).trim() : '';
@@ -2995,7 +2998,8 @@
        after the answer has arrived - a sentence that says nobody exists, printed while the
        request is still in flight, is a lie the reader takes as fact. */
     function peopleToken() {
-        try { return window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+        try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; }
+        catch (e) { return ''; }
     }
 
     function apiBase() {
@@ -3010,42 +3014,61 @@
         return origin + '/api/v1';
     }
 
+    async function searchPeople(q) {
+        const token = peopleToken();
+        if (!token || String(q || '').trim().length < 2) return { state: 'idle' };
+        try {
+            const response = await fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } });
+            if (response.status === 501) return { state: 'unsupported' };
+            if (response.ok) {
+                const data = await response.json();
+                if (data && Array.isArray(data.people)) return { state: 'loaded', people: data.people };
+            }
+        } catch (e) { /* No answer, not an empty answer. */ }
+        return { state: 'failed' };
+    }
+
+    /* The two surfaces lay out the rows differently, but share every search state and its copy.
+       Paint only the original slot: a later keystroke (or tab switch) may have replaced it. */
+    async function renderPeopleSlot(slot, q, heading, rows) {
+        const status = (text) => '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">' + text + '</div>';
+        const title = heading('People');
+        slot.innerHTML = title + status('Searching for people…');
+        const result = await searchPeople(q);
+        if (!slot.isConnected) return;
+        if (result.state === 'idle') { slot.innerHTML = ''; return; }
+        if (result.state === 'unsupported') {
+            slot.innerHTML = title + status('People search needs the full version of the site.');
+        } else if (result.state === 'failed') {
+            slot.innerHTML = title + status('Could not search for people. Try again.');
+        } else if (!result.people.length) {
+            slot.innerHTML = title + status('No one by that name');
+        } else {
+            slot.innerHTML = heading('People (' + result.people.length + ')') + rows(result.people);
+            slot.querySelectorAll('[data-message-id]').forEach((btn) => {
+                btn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    startPersonThread(btn.getAttribute('data-message-id'));
+                });
+            });
+        }
+    }
+
     function renderPeople(dropdown, q) {
         const slot = dropdown.querySelector('#hyt-sd-people');
         if (!slot) return;
-        const token = peopleToken();
-        if (!token) { slot.innerHTML = ''; return; }
-        slot.innerHTML = '<div class="hyt-sd-section-label">People</div><div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">Searching…</div>';
-        fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-                const still = dropdown.querySelector('#hyt-sd-people');
-                if (!still) return;
-                const people = (data && data.people) || [];
-                if (!people.length) {
-                    still.innerHTML = '<div class="hyt-sd-section-label">People</div>' +
-                        '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">No one by that name</div>';
-                    return;
-                }
-                still.innerHTML = '<div class="hyt-sd-section-label">People (' + people.length + ')</div>' +
-                    people.map((p) => `
-                        <div class="hyt-sd-item" tabindex="0" role="button" data-person-id="${escapeHtml(p.id)}">
-                            <span class="hyt-sd-badge is-provider">PERSON</span>
-                            <span class="hyt-sd-item-text">
-                                <strong>${escapeHtml(p.name)}</strong>
-                                <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
-                            </span>
-                            <button type="button" class="hyt-people-msg" data-message-id="${escapeHtml(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
-                        </div>`).join('');
-                still.querySelectorAll('[data-message-id]').forEach((btn) => {
-                    btn.addEventListener('click', (ev) => {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        startPersonThread(btn.getAttribute('data-message-id'));
-                    });
-                });
-            })
-            .catch(() => { const s2 = dropdown.querySelector('#hyt-sd-people'); if (s2) s2.innerHTML = ''; });
+        return renderPeopleSlot(slot, q,
+            (label) => '<div class="hyt-sd-section-label">' + label + '</div>',
+            (people) => people.map((p) => `
+                <div class="hyt-sd-item" tabindex="0" role="button" data-person-id="${escapeHtml(p.id)}">
+                    <span class="hyt-sd-badge is-provider">PERSON</span>
+                    <span class="hyt-sd-item-text">
+                        <strong>${escapeHtml(p.name)}</strong>
+                        <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
+                    </span>
+                    <button type="button" class="hyt-people-msg" data-message-id="${escapeHtml(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
+                </div>`).join(''));
     }
 
     /* Message: open the thread through the route that already exists, then land in the messages
@@ -3062,22 +3085,9 @@
             .catch(() => {});
     }
 
-    /* One implementation of people search, two surfaces. The results page asks this object rather
-       than repeating the fetch, the token read and the "no one by that name" rule. */
     window.HYT_PEOPLE = {
-        token: peopleToken,
         signedIn: () => !!peopleToken(),
-        search: (q) => {
-            const token = peopleToken();
-            if (!token || String(q || '').trim().length < 2) return Promise.resolve([]);
-            return fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
-                .then((r) => (r.ok ? r.json() : null))
-                /* null, not []: a request that failed and a search that found nobody are different
-                   facts, and only the second one may be printed as "No one by that name". */
-                .then((d) => (d && Array.isArray(d.people) ? d.people : null))
-                .catch(() => null);
-        },
-        message: startPersonThread
+        render: renderPeopleSlot
     };
 
     window.HYT_PROVIDER_SEARCH = {
@@ -3589,6 +3599,7 @@
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        recordedRegion,
         jobIdentity,
         usableJob,
         // the job card opens on the employer's mark too, so the mark builder is shared
