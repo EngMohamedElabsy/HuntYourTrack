@@ -3116,9 +3116,15 @@
 
             mountMobileSearchToggle(input, dropdown);
 
+            /* A page that renders internships or jobs does not need the 10,520-course catalogue to
+               answer its own search, and pulling it into a board that will never draw a course is
+               how a phone-width board ended up holding an order of magnitude more data than it can
+               show. Pages whose dropdown does search courses leave this on (the default); a board
+               page passes hydrateOnFocus: false and its dropdown offers what the page has. */
+            const hydrateOnFocus = options.hydrateOnFocus !== false;
             input.addEventListener('focus', () => {
                 renderDropdown(input.value);
-                if (_coursesCache.length <= VERIFIED_CORE_SEED.length) {
+                if (hydrateOnFocus && _coursesCache.length <= VERIFIED_CORE_SEED.length) {
                     CatalogStore.syncCatalog().then(() => {
                         if (document.activeElement === input) renderDropdown(input.value);
                     }).catch(() => {});
