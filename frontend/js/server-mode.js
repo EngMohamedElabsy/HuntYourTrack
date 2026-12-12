@@ -92,6 +92,11 @@
   }
 
   var server = {
+    /* Employer reads that are not about one posting. */
+    employers: {
+      followers: async function () { needSession(); return request('GET', '/employers/me/followers'); },
+    },
+
     on: on,
     live: live,
     demo: demo,
