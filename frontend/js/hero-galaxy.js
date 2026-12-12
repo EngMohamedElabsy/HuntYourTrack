@@ -90,12 +90,28 @@
     } catch (e) { return fallback; }
   }
 
-  /* The globe is part of the page, not a picture beside it. Every colour it draws is read from the
-     palette's own tokens: the sphere is the palette's card, the ocean behind it is the palette's
-     ground, the land is the palette's sunken surface, and the pins and the highlight are the
-     palette's one accent. The literals below are only the fallback for the first frame, before the
-     tokens are painted, and for a page with no palette at all. Before this the sphere carried a blue
-     and an amber of its own on all thirteen palettes, which is why it read as its own colour world. */
+  /* The globe's own values, from PR #1581 (feat/palette-v6, "the globe is neutral with orange pins"),
+     which the owner edited by hand and which was never merged. #1621 kept the structure - the sphere
+     and the land follow the theme, the whole drawing is repainted when the palette changes - and
+     dropped the second half of his instruction: "leave the orange pins alone because they are what
+     makes the map read". So the artwork below is his, per theme, and the ink, the chip, the rim and
+     the graticule stay on the page's tokens as #1621 left them.
+
+     His comment, verbatim: "The sphere is neutral and the pins are orange, in every palette." The
+     sphere stops, the land and its edge, the pins and the selected country are his values; nothing
+     else here is a colour this change touches. */
+  var GLOBE_ART = {
+    dark: { oceanIn: '#1e293b', oceanOut: '#090d16', land: '#334155', landEdge: '#64748b',
+            dot: '251,146,60', dotOff: 'rgba(251,146,60,0.55)', hi: 'rgba(251,146,60,0.58)',
+            hiEdge: '#fdba74' },
+    light: { oceanIn: '#f1f5f9', oceanOut: '#e2e8f0', land: '#cbd5e1', landEdge: '#94a3b8',
+             dot: '194,65,12', dotOff: 'rgba(194,65,12,0.5)', hi: 'rgba(194,65,12,0.42)',
+             hiEdge: '#c2410c' }
+  };
+
+  /* The rest of the drawing is the page's, not the globe's: the ink, the chip and the two faint
+     accent lines read the palette the page is painting with. The literals below are only the fallback
+     for the first frame, before the tokens are painted, and for a page with no palette at all. */
   var GLOBE_FALLBACK = {
     dark: { oceanIn: '#10233c', oceanOut: '#081120', land: '#24374f', dot: '251,146,60',
             label: '#eef4ff', muted: 'rgba(206,226,255,0.62)', hiEdge: '#7dd3fc' },
@@ -128,17 +144,16 @@
     var f = GLOBE_FALLBACK[dark ? 'dark' : 'light'];
     var cs = getComputedStyle(document.documentElement);
     var card = token(cs, '--color-card', f.oceanIn);
-    var ground = token(cs, '--color-background', f.oceanOut);
-    var sunken = token(cs, '--surface-sunken', f.land);
     var accent = token(cs, '--color-primary', f.hiEdge);
     var ink = token(cs, '--color-foreground', f.label);
     var quiet = token(cs, '--color-muted-foreground', f.muted);
+    var art = GLOBE_ART[dark ? 'dark' : 'light'];
     return {
-      oceanIn: card, oceanOut: ground, land: sunken, landEdge: alpha(quiet, 0.75),
+      oceanIn: art.oceanIn, oceanOut: art.oceanOut, land: art.land, landEdge: art.landEdge,
       border: alpha(quiet, 0.34), grat: alpha(accent, 0.10), rim: alpha(accent, 0.30),
-      dot: rgbTriple(accent, f.dot), dotOff: alpha(accent, 0.55), label: ink,
+      dot: art.dot, dotOff: art.dotOff, label: ink,
       chip: alpha(card, 0.95), chipEdge: alpha(quiet, 0.28), muted: alpha(quiet, 0.62),
-      hi: alpha(accent, 0.42), hiEdge: accent
+      hi: art.hi, hiEdge: art.hiEdge
     };
   }
   var T = palette();
