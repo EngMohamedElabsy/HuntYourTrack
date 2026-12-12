@@ -809,6 +809,7 @@
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-viz.js"></script>
   <script src="../js/dash-charts.js"></script>
+  <script src="../js/cv-result-store.js"></script>
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
@@ -849,6 +850,20 @@
         const list = Array.isArray(skills) ? skills.filter(Boolean) : [];
         // nothing read means nothing shown: no sample keywords stand in for a document
         if (!list.length) {
+          /* A stored result is a reading, so this empty state must not claim nothing has been
+             read: it prints the kept result and its age instead. This render runs on load with an
+             empty list, before or after the restore, and the two must agree whichever order they
+             land in. */
+          const kept = window.HYT_CV_RESULT && typeof window.HYT_CV_RESULT.load === 'function'
+            ? window.HYT_CV_RESULT.load() : null;
+          if (kept) {
+            const age = window.HYT_CV_RESULT.ageText(kept.at);
+            listEl.textContent = 'The last CV you checked' + (age ? ', ' + age : '') + ': '
+              + kept.score + (kept.max ? ' of ' + kept.max : '') + ' overlap, from ' + kept.skills
+              + ' skill' + (kept.skills === 1 ? '' : 's') + ' matched across ' + kept.postings
+              + ' posting' + (kept.postings === 1 ? '' : 's') + '. Choose a CV above to check it again.';
+            return;
+          }
           // The sentence has to be true at the moment it is read: choosing the file is the request
           // (the change handler reads and scores it), and the Check this CV button only appears after
           // that, so an instruction to press it sent the reader looking for a control not on the page.
@@ -1823,7 +1838,56 @@
       document.addEventListener('hyt:read-only', frameAsPreview);
       frameAsPreview();
 
+      /* What the last CV check read, put back on the page before the student does anything.
+         The tile and the CV card both read window.HYT_LAST_ATS, so restoring that one object
+         keeps them on the same number; the sentences around it say when it was read, because a
+         score with no age reads as a score from a moment ago. */
+      function restoreCvResult() {
+        const S = window.HYT_CV_RESULT;
+        if (!S || typeof S.load !== 'function') return;
+        const saved = S.load();
+        if (!saved) return;
+        const age = S.ageText(saved.at);
+        window.HYT_LAST_ATS = {
+          score: saved.score, max: saved.max, basis: saved.basis,
+          skills: saved.skills, postings: saved.postings
+        };
+        const kpi = document.getElementById('kpi-ats-score');
+        if (kpi) kpi.textContent = String(saved.score);
+        const note = document.getElementById('kpi-ats-note');
+        if (note) {
+          note.textContent = (saved.basis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+            + (age ? ' The CV was ' + age + '.' : '');
+        }
+        const label = document.getElementById('ats-score-label');
+        if (label) label.textContent = 'The last CV you checked' + (age ? ', ' + age : '');
+        const head = document.getElementById('cv-ats-head');
+        if (head) head.style.display = 'block';
+        const big = document.getElementById('cv-ats-score-big');
+        if (big) big.textContent = String(saved.score) + (saved.max ? '% overlap' : '');
+        const basisEl = document.getElementById('cv-ats-basis');
+        if (basisEl) {
+          basisEl.textContent = (saved.basis || 'Average fit of the postings shown beside it.')
+            + (age ? ' Kept from the check you ran ' + age.replace(/^read /, '') + '.' : '');
+        }
+        const ringEl = document.getElementById('cv-ats-ring');
+        if (ringEl && window.HYT_CHARTS && saved.max > 0) {
+          ringEl.innerHTML = window.HYT_CHARTS.ring({ value: saved.score, total: saved.max, big: String(saved.score), aria: 'CV readiness ' + saved.score + ' of ' + saved.max });
+          ringEl.style.display = '';
+        }
+        const list = document.getElementById('ats-keywords-list');
+        if (list) {
+          list.textContent = 'This is the result of the last CV you checked' + (age ? ', ' + age : '')
+            + ': ' + saved.score + (saved.max ? ' of ' + saved.max : '') + ' overlap, from '
+            + saved.skills + ' skill' + (saved.skills === 1 ? '' : 's') + ' matched across '
+            + saved.postings + ' posting' + (saved.postings === 1 ? '' : 's')
+            + '. Choose a CV above to check it again.';
+        }
+        if (window.HYT_STUDENT_CHARTS) window.HYT_STUDENT_CHARTS();
+      }
+
       document.addEventListener('DOMContentLoaded', async () => {
+        restoreCvResult();
         /* The devices list: one row per live session, the current one marked, and a button
          * that ends another device's session on the server. */
         (function wireDevices() {
@@ -2284,6 +2348,11 @@
               : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
+              /* Kept for the next visit: the score used to live in this function's memory only,
+                 so a reload put the tile back to "No CV read yet" and the CV page back to
+                 "Nothing checked yet" while the student was still the same person with the same
+                 CV. The store keys the row to the account and stamps when it was read. */
+              if (window.HYT_CV_RESULT) window.HYT_CV_RESULT.save(window.HYT_LAST_ATS);
               var ringEl = document.getElementById('cv-ats-ring');
               if (ringEl && window.HYT_CHARTS && window.HYT_LAST_ATS.max > 0) {
                 ringEl.innerHTML = window.HYT_CHARTS.ring({ value: ats, total: window.HYT_LAST_ATS.max, big: String(ats), aria: 'CV readiness ' + ats + ' of ' + window.HYT_LAST_ATS.max });
