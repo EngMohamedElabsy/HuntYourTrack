@@ -402,7 +402,9 @@ test('a posting is invisible until an admin approves it, then reachable by the s
   const created = await json('/api/v1/opportunities', {
     method: 'POST',
     headers: auth(employer),
-    body: JSON.stringify({ title, kind: 'internship', location: 'Cairo', deadline: '2027-08-31' }),
+    /* the organisation is part of a posting now: the route refuses a body that names only a title
+       (#1837), because a card has to say who is hiring. This fixture predates that rule. */
+    body: JSON.stringify({ title, kind: 'internship', org: 'Cairo Analytics', location: 'Cairo', deadline: '2027-08-31' }),
   });
   assert.equal(created.status, 201);
   const id = created.body.posting.id;
