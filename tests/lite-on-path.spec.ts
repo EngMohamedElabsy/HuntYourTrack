@@ -190,7 +190,7 @@ test('a catalogue application says it was recorded, not sent', async ({ page }) 
   expect(stored).toContain(id);
 });
 
-test('an application the server refused says it was not sent', async ({ page }) => {
+test('an application the server refused says it was not recorded', async ({ page }) => {
   await signIn(page, 'student@huntyourtrack.local');
   await page.waitForURL(/student\.html/);
   await page.route('**/applications', (route) => {
@@ -202,7 +202,10 @@ test('an application the server refused says it was not sent', async ({ page }) 
   await openApply(page);
 
   await page.click('#confirm-apply-btn');
-  await expect(page.locator('#apply-success-title')).toHaveText('The application was not sent');
+  /* The sentence follows the promise. A catalogue internship is not an employer-owned posting, so
+     the page records the application in the student's workspace rather than claiming to send it;
+     the refused path now says what it failed to do. */
+  await expect(page.locator('#apply-success-title')).toHaveText('The application was not recorded');
   const copy = page.locator('#apply-success-copy');
   await expect(copy).toContainText('The server did not record it');
   await expect(copy).toContainText('storage unavailable');
