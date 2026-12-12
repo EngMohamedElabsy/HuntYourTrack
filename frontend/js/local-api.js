@@ -1179,9 +1179,13 @@
    * same rule and the server's exact payload shape, and the page does not know which one
    * answered: atsScore, atsScoreBasis, skills, matches and gaps all come from one function.
    *
-   * One thing is narrower here, and the payload says it in a sentence the page prints: the
-   * shipped index carries the courses the check can offer (179 of 10,270), where the server
-   * searches every course. The postings, and so the score, are the same 2,832. */
+   * Two things are narrower here, and the payload says each in a sentence the page prints.
+   * The postings, and so the score, are the same set the server scores. The courses are not:
+   * this bundle carries the courses the check can offer rather than the whole catalogue, so
+   * the answer for every skill the vocabulary knows travels with the index as courseMap, built
+   * once over the whole catalogue by scripts/build/skill-courses.js. That is what lets a gap
+   * here say "no course in the catalogue covers this" and mean the catalogue rather than this
+   * page's smaller set. */
   var cvLoading = null;
   var cvReadyState = null;
 
@@ -1266,20 +1270,21 @@
         indexMs: indexMs,
         startedAt: started
       });
-      /* One sentence, and it says what is different rather than that something is. The score
-         is computed the same way over the same postings, and the course set is not smaller:
-         the index carries every course that can answer any skill the check can ask about,
-         so the rest of the catalogue could never have been offered here either. Saying
-         "114 of 10,066" alone read as a limitation a reader would notice before they
-         noticed the feature; the number is small because the rule is strict, not because
-         the build is. */
+      /* One sentence, and it has to be true of both halves.
+       *
+       * The postings are the same set the server scores. The courses are not: this page carries
+       * only the ones that can be drawn, so a course lookup run over this page alone answered
+       * "no course in the catalogue covers this" for AWS, C++, CNN, CRM and Cybersecurity while
+       * the catalogue has one for each. That is why the answer for every skill the check can ask
+       * about is computed over the whole catalogue when the build is made and shipped as
+       * courseMap: the sentence below can then say a gap's "none" is about the catalogue. */
       var totalCourses = Number(ready.doc.totals.courses) || 0;
       var shippedCourses = ready.doc.courses.length;
       result.narrowed = 'Scored in this browser against the ' + count(ready.doc.totals.postings)
         + ' postings that ship with the demo' + (ready.stamp ? ', dated ' + ready.stamp : '')
-        + ', by the same rule the full site uses. The course lookup carries the '
-        + count(shippedCourses) + ' courses that can answer a gap - every one the full site could offer, because the other '
-        + count(Math.max(0, totalCourses - shippedCourses)) + ' rows of the catalogue are not about any skill the check can ask for.';
+        + ', by the same rule the full site uses. The course offered for a gap was chosen over all '
+        + count(totalCourses) + ' courses in the catalogue when this build was made, so a gap that says the catalogue has no course is a fact about the catalogue, not about the '
+        + count(shippedCourses) + ' courses this page carries.';
       return reply(200, result);
     }, function () {
       return fail(503, 'The CV check could not load the catalog it matches against, so nothing was scored.');

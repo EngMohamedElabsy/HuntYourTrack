@@ -21,6 +21,9 @@ function fromLite() {
     skills: c.skills || [],
     // the course's own page text: the second piece of evidence a gap can rest on
     description: c.description || null,
+    // the language it is taught in, so a gap is never answered with a course the
+    // student cannot follow (see COURSE_LANGUAGES in match.js)
+    language: c.language || null,
   }));
   const postings = [
     ...store.jobs.map((j) => ({
@@ -52,7 +55,7 @@ function fromLite() {
 async function fromMysql() {
   const { queryAll } = require('../db/mysql');
   const [courseRows, jobRows, jobSkillRows, internRows, internSkillRows] = await Promise.all([
-    queryAll('SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count, description FROM courses'),
+    queryAll('SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count, description, language FROM courses'),
     queryAll('SELECT id, external_id, title, company, location, apply_url FROM jobs WHERE stale = 0'),
     queryAll('SELECT job_id, skill FROM job_skills'),
     queryAll('SELECT id, external_id, title, org_name, location, apply_url FROM internships WHERE stale = 0'),
@@ -87,6 +90,7 @@ async function fromMysql() {
     enrolled: c.enrolled_count,
     skills: skillsByCourse.get(c.id) || [],
     description: c.description || null,
+    language: c.language || null,
   }));
   const postings = [
     ...jobRows.map((j) => ({

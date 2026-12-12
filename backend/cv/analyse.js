@@ -45,12 +45,37 @@ function buildIndex(catalogue) {
    * keeps the two surfaces saying the same thing in the same words. */
   const finder = match.createCourseFinder(catalogue.courses);
   const refusals = (catalogue && catalogue.refusals) || null;
-  const courseFinder = refusals
+  /* The shipped map of answers, when this is the browser.
+   *
+   * The static page cannot search 10,063 courses: it ships a pruned catalogue. Run on that pool
+   * alone, the finder answered "no course in the catalogue covers this" for AWS, C++, CNN, CRM,
+   * Cybersecurity and fifteen other skills that the catalogue does cover, because the course that
+   * covers them is not in the shipped pool. That is the nearest-thing lie inverted, and it is
+   * worse: a student is told to give up on a gap the product could close.
+   *
+   * So scripts/build/skill-courses.js runs the same finder over the whole catalogue once, at build
+   * time, and the shipped index carries its answers. Reading them back means the browser's "none"
+   * is a statement about the catalogue, because that is the set it was computed over. A key the
+   * map does not carry falls through to this pool's own finder, and then the sentence is about
+   * this page's set, which is the only thing it can honestly say. */
+  const answerMap = (catalogue && catalogue.courseMap) || null;
+  const byId = new Map(catalogue.courses.map((c) => [String(c.id), c]));
+  const courseFinder = (refusals || answerMap)
     ? Object.assign({}, finder, {
       find(key) {
+        if (answerMap) {
+          const entry = answerMap[key] || answerMap[match.canonicalSkill(key)];
+          if (entry) {
+            if (entry.none) {
+              return { course: null, basis: null, refused: entry.refused || 'unindexed', why: entry.why || null };
+            }
+            const course = byId.get(String(entry.id));
+            if (course) return { course, basis: entry.basis || 'skill' };
+          }
+        }
         const hit = finder.find(key);
         if (hit && (hit.course || hit.refused)) return hit;
-        const shipped = refusals[key] || refusals[match.canonicalSkill(key)];
+        const shipped = refusals && (refusals[key] || refusals[match.canonicalSkill(key)]);
         return shipped ? { course: null, basis: null, refused: shipped.refused, why: shipped.why } : hit;
       },
     })
@@ -185,8 +210,12 @@ function run(options) {
   const atsScore = matches.length
     ? Math.round(matches.reduce((sum, m) => sum + m.matchScore, 0) / matches.length)
     : null;
+  /* "The postings shown" was false on the dashboard, where the ten rows this averages are not
+   * the cards beside the tile: the tile sat next to a grid scored by another matcher. The
+   * sentence now names the set the number is an average of, and the tile's own label says the
+   * same thing, so the two cannot disagree. */
   const atsScoreBasis = matches.length
-    ? `overlap with the ${matches.length} postings shown: the average of their match percentages, each the share of that posting's listed skills your CV covers. It is not a mark on the CV, and it moves when the catalogue moves.`
+    ? `overlap with the ${matches.length} postings this check ranked highest: the average of their match percentages, each the share of that posting's listed skills your CV covers. It is not a mark on the CV, and it moves when the catalogue moves.`
     : 'no posting in the catalogue asked for five or more skills that this CV answers, so there is no overlap to average';
   const coursesWithSkills = totals.coursesWithSkills;
 

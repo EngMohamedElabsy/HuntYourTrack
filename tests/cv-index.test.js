@@ -21,6 +21,7 @@ process.env.DATABASE_MODE = 'lite';
 const { build, INDEX_FILE, ENGINE_FILE } = require('../scripts/build-cv-index');
 const { loadCatalogue } = require('../backend/cv/source');
 const analyse = require('../backend/cv/analyse');
+const match = require('../backend/cv/match');
 const { SAMPLE_TEXT } = require('../backend/cv/sample');
 
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -279,13 +280,29 @@ test('a course is offered only for a named skill its title is about', async () =
     }
   }
 
-  /* The title half is checked against the whole catalogue rather than the shipped index:
-   * a course the finder can never offer is pruned from the index, so the shipped file has
-   * no candidate left to refuse. On the full catalogue the .NET deployment course is
-   * there, mentions GitHub Actions in its description, and must be refused on its title. */
+  /* The title half, on a catalogue built for the question rather than on today's rows.
+   *
+   * A course that mentions the skill once in its description, under a title about something
+   * else, must be refused on its title: that is the .NET deployment course that used to be
+   * offered for a GitHub Actions gap. A course whose own title names the skill may be offered,
+   * and the catalogue really does hold one ("Automate R scripts with GitHub Actions"), so the
+   * shipped answer is checked the other way round: whatever it offers must have the skill in
+   * its own title. */
+  const synthetic = [{
+    id: 'c-dotnet', rowId: 1, title: 'Deploying .NET applications to the cloud', provider: 'Example',
+    platform: 'Coursera', url: 'https://example.org/dotnet', rating: 4.9, enrolled: 100, skills: [],
+    description: 'This course covers CI/CD for .NET services. It also shows how GitHub Actions can run your pipeline, and how to monitor the deployment afterwards.',
+    language: 'English',
+  }];
+  const syntheticFinder = match.createCourseFinder(synthetic);
+  const onlyMentioned = syntheticFinder.find('github actions');
+  assert.strictEqual(onlyMentioned.course, null, 'a course that only mentions GitHub Actions was offered as if it were about it');
+  assert.strictEqual(onlyMentioned.refused, 'title', 'it should be refused because its title is about something else');
+
   const catalogue = await loadCatalogue('lite');
-  const fullFinder = analyse.buildIndex(catalogue).courseFinder;
-  const mentioned = fullFinder.find('github actions');
-  assert.strictEqual(mentioned.course, null, 'a course that only mentions GitHub Actions was offered as if it were about it');
-  assert.strictEqual(mentioned.refused, 'title', 'it should be refused because its title is about something else');
+  const offered = analyse.buildIndex(catalogue).courseFinder.find('github actions');
+  if (offered.course) {
+    assert.ok(match.titleNamesSkill(offered.course.title, 'github actions'),
+      `a course offered for GitHub Actions must name it in its own title, and this one is "${offered.course.title}"`);
+  }
 });
