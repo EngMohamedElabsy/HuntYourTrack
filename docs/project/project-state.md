@@ -34,8 +34,8 @@ reorganised 2026-12-08)
 
 ## Active Rules & Constraints
 1. **English-only interface:** the interface is English and left to right, with no translated chrome.
-   The catalog still ships 1,757 Arabic-language editions, because those are course titles a provider
-   published in Arabic: the rule is about the interface, not about the rows.
+   The site also ships a separate catalogue of 1,757 Arabic-language courses, because those are
+   course titles a provider published in Arabic: the rule is about the interface, not about the rows.
 2. **Zero Mock Data / Zero Fake Media:** every course, internship and job row is a record the collector read from a provider, and every card's picture comes from the provider's own server. A row is not a claim that its link still answers: the catalogue is a snapshot, and rule 6 says what that does and does not promise.
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
