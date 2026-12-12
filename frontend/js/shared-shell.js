@@ -648,8 +648,12 @@
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
         { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
-        { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
-          options: [['normal', 'Normal'], ['large', 'Large']] },
+        /* One row, five steps, and it moves the root font size - so it reaches the body copy,
+           the headings, the tables, the field labels and the rail in one go instead of the one
+           card a body-size selector would reach. It replaces the two-step Type scale row, which
+           only lifted the workspace's own body size. */
+        { key: 'textSize', label: 'Text size', caption: 'The words on every page: body copy, headings, tables and labels. Small to Largest.',
+          options: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large'], ['xl', 'Larger'], ['xxl', 'Largest']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control. Seen while the theme changes.',
@@ -684,7 +688,7 @@
           options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
     var APPEARANCE_DEFAULTS = {
-        theme: 'dark', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        theme: 'dark', accentColor: 'blue', typeface: 'inter', textSize: 'md',
         palette: 'northwave',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
@@ -735,6 +739,10 @@
            the page paints the default tokens while the picker marks no card at all: the reader
            sees fourteen cards, none of them chosen, and no way to tell whether they picked one. */
         if (out.palette && out.palette !== 'none' && !PALETTES[out.palette]) out.palette = 'none';
+        /* The two-step Type scale row is one five-step Text size row now. A stored "Large" is the
+           Large step, so a choice made in the old panel is the same size on the new one instead of
+           being read as Default and silently shrunk. */
+        if (raw.textSize === undefined && raw.typeScale === 'large') out.textSize = 'lg';
         return out;
     }
     function dockLabelsStored() {
@@ -1011,7 +1019,7 @@
             root.style.removeProperty('--color-primary');
         }
         setRootAttr('data-typeface', prefs.typeface);
-        setRootAttr('data-type-scale', prefs.typeScale);
+        setRootAttr('data-text-size', prefs.textSize);
         setRootAttr('data-focus-ring', prefs.focusRing);
         setRootAttr('data-selection', prefs.selection);
         setRootAttr('data-transparency', prefs.transparency);
@@ -1250,16 +1258,21 @@
 
     // [title, note, weight, keys]. The keys are the rows' own keys, so a row added by another patch
     // joins a group by adding one string here.
+    /* Grouped by what a person came to change, not by which module owns the row. The first group
+       is the whole look in one place - the theme, the palette, the accent, the face, the text
+       size - and Motion joins it instead of standing in a section of its own, because how a page
+       moves is part of how it looks, and he asked for the look and the size together. What is
+       left is what a row changes: the surface it sits on, the layout, the two access signals,
+       and where a message appears. */
     var APPEARANCE_GROUPS = [
-        ['Appearance', '', 'lead',
-            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
+        ['Interface', '', 'lead',
+            ['theme', 'palette', 'accentColor', 'typeface', 'textSize', 'headingScale', 'headingInk',
+             'themeTransition', 'motion']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
             ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
             ['contentWidth', 'density', 'lineHeight', 'dockLabels', 'avatarShape', 'topbar', 'readingBar']],
-        ['Motion', '', 'compact',
-            ['themeTransition', 'motion']],
-        ['Access', '', 'compact',
+        ['Access', 'How keyboard focus and selected text read.', 'compact',
             ['focusRing', 'selection']],
         ['Feedback', '', 'compact',
             ['toast']]
@@ -1362,8 +1375,8 @@
                 + rest.map(function (k) { return rowHtml[k]; }).join('')
                 + '</div></section>';
         }
-        host.innerHTML = '<div class="hyt-appear-head"><h2>Appearance</h2>'
-            + '<p>These change the site itself. They follow you from page to page.</p></div>'
+        host.innerHTML = '<div class="hyt-appear-head"><h2>Interface</h2>'
+            + '<p>The look of the site and the size of its words. These follow you from page to page.</p></div>'
             + '<div class="hyt-appear-groups">' + groups + '</div>';
         host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
             var key = rowEl.getAttribute('data-row');
@@ -1476,20 +1489,11 @@
             options: [['on', 'Frosted'], ['off', 'Solid']],
             current: function () { return boolKey('liquidGlass', false) ? 'on' : 'off'; },
             write: function (v) { var st = ui(); if (st) st.save({ liquidGlass: v === 'on' }); } });
-        rows.push({ key: 'motion', label: 'Motion',
-            caption: 'Animation across the site, including the canvases and the theme sweep.',
-            options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']],
-            current: function () { return appearancePrefs().motion; },
-            write: function (v) { writeAppearance('motion', v); } });
-        rows.push({ key: 'dockLabels', label: 'Rail labels',
-            caption: 'The name of a rail icon on hover. On by default, on every workspace rail on this device.',
-            options: [['on', 'Shown'], ['off', 'Hidden']],
-            current: function () { return appearancePrefs().dockLabels; },
-            write: function (v) {
-                try { localStorage.setItem('hyt_dock_labels', v === 'on' ? '1' : '0'); } catch (e) {}
-                document.body.classList.toggle('hyt-dock-labels-off', v !== 'on');
-                writeAppearance('dockLabels', v);
-            } });
+        /* Motion and Rail labels used to sit here as well, one card below the Interface panel that
+           already carries both rows. Two controls for one setting on one page is the scattering
+           this pass removes: the panel's Motion row (now in the Interface group) and its Dock
+           labels row are the only doors, and this card keeps the two settings the panel has no
+           home for - the rail's own shape and the glass behind it. */
         (spec.notify || []).forEach(function (n) {
             rows.push({ key: n[0], label: n[1], caption: n[2],
                 options: [['on', 'On'], ['off', 'Off']],
