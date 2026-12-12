@@ -139,6 +139,12 @@ function toApi(row) {
     resubmittedAt: row.resubmitted_at ? new Date(row.resubmitted_at).toISOString() : null,
     employerId: row.employer_user_id,
     source: 'employer',
+    /* The one thing the apply dialog must know before it promises anything: an application to this
+       record reaches the employer who published it, because the employer is an account here. A
+       catalogue listing is not, and the dialog says something different for it. A boolean rather
+       than a source string, so the next person adding a source value cannot change the meaning of
+       the apply button by accident. */
+    postingOnPlatform: true,
   };
 }
 
@@ -172,6 +178,7 @@ function toOpportunity(row) {
     thumbnail: null,
     verifiedAt: approved && api.approval.at ? api.approval.at : null,
     source: 'employer',
+    postingOnPlatform: true,
     approval: api.approval,
   };
 }
