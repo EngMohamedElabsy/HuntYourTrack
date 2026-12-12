@@ -1898,18 +1898,12 @@
             if (ro && ro.reason) ro.reason(publish, why);
           }
 
-          /* The two buttons that open the publish form are muted too: a live-looking button that
-             leads to a form that cannot submit is the same dead end as a form that pretends. */
-          [['quick-post-btn', 'Publishing needs an account, so this is off here.'],
-           ['new-posting-from-list-btn', 'Publishing needs an account, so this is off here.']].forEach(([id, why]) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (ro && ro.muteControl) ro.muteControl(el, why);
-          });
-          /* One line under the header row, not one beside each button: the reason belongs to the
-             pair, and two copies of it read like noise. */
-          const overviewHead = document.querySelector('.hyt-ws-section[data-ws-section="overview"] .hyt-section-head');
-          if (overviewHead && ro && ro.reason) ro.reason(overviewHead, 'Publishing needs an account, so this is off here.');
+          /* The buttons that open the publish form stay live in the preview, and every one of them
+             opens it. They were muted once so that a press could not land on a form that cannot
+             submit, and the cost was three ways into one form where the two biggest did nothing
+             and a small arrow in the approval card did the work: a reader who pressed the button
+             above the list they were looking at got silence. The form carries the reason where it
+             belongs, on the submit it cannot press and in the sentence beside it. */
 
           if (ro && ro.watchWrites) {
             ro.watchWrites([
