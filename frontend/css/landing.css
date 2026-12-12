@@ -2926,4 +2926,13 @@
   --gx-l3: #D2E4FF;   /* track      */
   --gx-l4: #12B981;   /* course     */
   --gx-l5: #F0A020;   /* internship */
+  /* The sixth level, a job, is the one colour here that #1581 never had, and it is set beside
+     the other five so there is one place to edit and no second set to drift from. It is fixed
+     rather than mixed for the same reason the five are: a level carries a meaning, so it may not
+     follow the accent. #C2263C by CIEDE2000 at the radius a dot is drawn on the map ground:
+     43.5 from the internship orange and 74.6 from the course green. The obvious orange-red
+     #E23B2E is only 33.5 from that orange - closer than orange and green already sit - so a
+     darker, cooler red wins. 3.20:1 against the lightest point of the map ground, above the
+     3:1 a graphical object needs and the lowest of the six. */
+  --gx-l6: #C2263C;   /* job         */
 }
