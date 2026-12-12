@@ -612,6 +612,13 @@ class I18nManager {
       prefs.palette = DEFAULT_PALETTE;
       root.setAttribute("data-palette", DEFAULT_PALETTE);
       try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+      /* The press has to move the surfaces that were built from the store, not only the attribute:
+         the settings panel's palette row would otherwise keep the catalogue card lit, and the glass
+         tint is re-derived from the palette on every apply. Both are the shell's own functions, and
+         a page that does not load the shell has neither. */
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.apply === "function") window.HYT_APPEARANCE.apply();
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
+      if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
       window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: DEFAULT_PALETTE } }));
     } catch (e) {}
   }
@@ -630,6 +637,20 @@ class I18nManager {
       root.removeAttribute("data-palette");
       try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
       window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: "" } }));
+    } catch (e) {}
+  }
+
+  /* The mode a press chose is a hand choice, and it has to outlive the page: a palette that declares
+     its own mode wins on the next load unless the store says the mode was chosen by hand, which is
+     what themePinned records (shared-shell's applyAppearance reads it). Measured on main before
+     this: press the toggle to light with the default palette, reload, and the page came back dark
+     with prefs.theme still "light" - the press was undone by a reload. */
+  pinTheme() {
+    try {
+      var prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {};
+      if (prefs.themePinned === true) return;
+      prefs.themePinned = true;
+      localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs));
     } catch (e) {}
   }
 
@@ -663,21 +684,30 @@ class I18nManager {
          northwave is on, going light -> the palette leaves, page is the site's light base
          the light base is on, going dark -> northwave comes back
        paletteLast keeps the catalogue palette in every case, so the panel can return to it. */
-    /* One answer now, not three. The palette used to have to leave when the press went towards
-       light, because northwave was a dark palette with no light side: every value it carried,
-       ground included, applied in both themes. Since the palette was split - the colours it
-       describes apply in both themes and only the ground is dark-only - northwave HAS a light
-       side, and dropping the attribute on the way to light threw the accents away with the
-       ground: measured on the deployed build at 15:47, data-palette went from northwave to absent
-       and --brand-500 went from #C2263C to the base blue #0ea5e9, so "Track" in the wordmark
-       turned blue in light and red in dark. The palette now stays and only the mode flips, which
-       is what the control says it does. */
+    /* What one press answers, in one sentence: the mode flips, and a CATALOGUE palette goes back to
+       the site's own. Two measurements say why the catalogue one has to go, and the first is the
+       defect the owner reported as a big problem:
+         - a catalogue palette paints its own surface, so a mode flip under it changes nothing on
+           screen. Measured through the appearance control on main - pearl chosen by clicking its
+           card, not written into the store by hand: dark -> light, and the ground stayed
+           rgb(70, 48, 119). The attribute moved and the page did not, which reads as a dead button.
+         - the palette that stays is northwave, the site's own: it was split so its colours apply in
+           both themes and only its ground is dark-only, so it HAS a light side and the press keeps
+           it. Dropping it on the way to light threw the accents away with the ground - measured at
+           15:47, --brand-500 went from #C2263C to the base blue #0ea5e9, so "Track" in the wordmark
+           turned blue in light and red in dark.
+       So northwave and "none" stay exactly as they are, a catalogue palette is replaced by northwave
+       in the direction of the press, and restoreDefaultPalette keeps the catalogue one in paletteLast
+       so the panel can put it back with one press. */
     var mutate = function () {
       self.applyTheme(nextTheme);
+      self.pinTheme();
+      if (hadPalette) self.restoreDefaultPalette();
     };
     /* The circle grows out of the control that was pressed, and it does it without a view
        transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events
-       off, applies the change underneath, and uncovers it with a growing clip-path circle. The old
+       off, applies the change underneath, and uncovers it with a hole that grows out of the control
+       (a radial-gradient mask; theme-reveal.js carries why a clip-path circle cannot). The old
        view-transition version made the page deaf for its length - four presses 200ms apart landed
        once - which is why that one is gone and this one is a plain element. */
     var origin = (evt && (evt.currentTarget || evt.target)) || document.getElementById("hyt-theme-btn");
