@@ -66,16 +66,20 @@
     color: var(--brand-300);
 }
 
-/* the accent edge: the same brand-to-emerald sweep the primary button uses, so the two
-   surfaces are visibly the same system; the last stop comes from --edge-grad-end, which
-   an accent replaces with its own 900 */
+/* The head's top edge has one owner: system.css paints it with the ink at low weight (the
+   "same defect on the dashboard" block there). An accent-gradient edge used to be declared
+   here as well; it stopped painting the moment that block was written, because
+   html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-section-head::before out-ranks this
+   selector, so the declaration was a coloured band waiting for a specificity change to bring
+   it back. Removed rather than left in place, so the edge cannot come back without a decision.
+   If the edge should ever carry the palette's accent again, the token is --brand-500, with
+   --brand-700 and --edge-grad-end as the gradient's ends, which is what this rule was. */
 .hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
 .hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
     height: var(--border-w-accent);
-    background-image: linear-gradient(90deg, var(--brand-700) 0%, var(--brand-500) 52%, var(--edge-grad-end) 100%);
 }
 
 .hyt-ws-body .hyt-ws-section > .hyt-section-head > div:first-child,
