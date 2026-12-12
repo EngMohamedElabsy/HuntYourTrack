@@ -78,6 +78,14 @@ test('the admin console counts the export and labels the seats it lists', async 
   expect(body).toContain(n(counts.providers));
   expect(body).toContain(n(counts.internships));
 
+  /* The two panels the overview opens with. These were only ever asserted by the retired
+     tests/sprint13-us71-qa.spec.js, which no runner executed: it was a .spec.js, and the Playwright
+     config matches .spec.ts only, so it was kept as a record rather than a suite. The assertion
+     moves here rather than disappearing with the file. */
+  const overview = await page.locator('[data-ws-section="overview"]').innerText();
+  expect(overview).toContain('Needs your attention');
+  expect(overview).toContain('Recent admin activity');
+
   // The user list is this browser's seats, and the line that says so is above the table. It lives
   // on the People & Access page now: the users, seats and provisioning blocks that used to be
   // three destinations are one section, and 'users' is no longer a section id.
