@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForSearchResults } from './search-results-ready';
 
 /* A rendered page never shows a stored value.
  *
@@ -42,7 +43,9 @@ test('the jobs board prints no stored value on a card', async ({ page }) => {
 
 test('search results print the type as words', async ({ page }) => {
   await page.goto('/pages/search.html?q=python');
-  await page.waitForTimeout(2500);
+  /* A fixed 2.5s was a guess at the catalogue read. When it was wrong the page still said
+     "Searching…", the text held no stored tokens, and this passed without having read a card. */
+  await waitForSearchResults(page, 'python');
   const text = await visibleText(page);
   expect(offendingLines(text)).toEqual([]);
 });

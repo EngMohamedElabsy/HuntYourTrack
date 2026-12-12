@@ -1,13 +1,28 @@
 import { test, expect } from '@playwright/test';
+import { waitForSearchResults } from './search-results-ready';
 
 /* The 512 live postings are part of what a visitor is searching. Before this, a query that
    only a posting matched answered "No results found", because the unified search indexed
-   courses and internships and never jobs. */
+   courses and internships and never jobs.
+
+   The wait used to be `not.toHaveText('0')` on the Jobs tab, which the page satisfies before it
+   has counted anything: the slot ships with "…", not "0". So the assertion was true on an unread
+   page, and the card read below it could land on a page that had not rendered. It waits for the
+   page's counted state now, then asserts the count is a real number of postings - see
+   tests/search-results-ready.ts. */
+
+const num = (text: string | null) => Number(String(text || '0').replace(/[^\d]/g, '') || 0);
+
+async function jobCount(page) {
+  return num(await page.locator('#tab-count-jobs').textContent());
+}
 
 test('a query only a job posting matches returns that posting, and its link opens the same posting', async ({ page }) => {
   await page.goto('/pages/search.html?q=' + encodeURIComponent('Cost Control Engineer'));
+  await waitForSearchResults(page, 'Cost Control Engineer');
 
-  await expect(page.locator('#tab-count-jobs')).not.toHaveText('0', { timeout: 25000 });
+  const jobs = await jobCount(page);
+  expect(jobs, `the results page counted ${jobs} job postings for "Cost Control Engineer"`).toBeGreaterThan(0);
   await expect(page.locator('h2', { hasText: /^Jobs \(/ })).toBeVisible();
 
   const firstLink = page.locator('a[href^="details.html?type=job"]').first();
@@ -24,7 +39,7 @@ test('a query only a job posting matches returns that posting, and its link open
 
 test('the All tab names no count, because its old number counted the providers twice', async ({ page }) => {
   await page.goto('/pages/search.html?q=' + encodeURIComponent('Cost Control Engineer'));
-  await expect(page.locator('#tab-count-jobs')).not.toHaveText('0', { timeout: 25000 });
+  await waitForSearchResults(page, 'Cost Control Engineer');
   /* It used to print courses + internships + jobs + providers, and every provider in that tab is
      already inside the course rows above it, so the total counted the same rows twice while
      reading as "results". The tab keeps its name and loses the number. */
