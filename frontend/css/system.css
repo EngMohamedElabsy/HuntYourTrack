@@ -283,9 +283,11 @@ html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --bra
 html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
 
 /* ── 3b. Northwave - the reel's third frame, built as a real theme ─────────────────────────
-   The ground is neutral near-black, not navy (section 12a below sets the five surfaces), and the
-   brand is one crimson: #C2263C, the same red the primary button and the field map's job dot use,
-   so the product has one red rather than three near-reds. Every step of the ramp is mixed off
+   The ground is neutral near-black, not navy, and the brand is one blue: #2563EB. Blue is the
+   product's colour - the logo, the ordinary buttons, the links, the tints. The red did not leave:
+   it moved to the one thing it should always have marked, the button that commits, which is
+   --role-action. The owner's brief of 12 Dec 16:03: blue is the base, red only on the important
+   buttons. Every step of the ramp is mixed off
    --brand-500 rather than off a literal, which is why the whole ramp moves when that one line
    moves - and why the vermilion second accent that used to sit here is gone rather than dimmed
    (see the note over --color-accent below). The owner's sentence of 12 Dec: the button can be red,
@@ -311,7 +313,7 @@ html[data-palette="northwave"]:root:root {
   --brand-200: color-mix(in srgb, var(--brand-500) 40%, #fff);
   --brand-300: color-mix(in srgb, var(--brand-500) 55%, #fff);
   --brand-400: color-mix(in srgb, var(--brand-500) 62%, #fff);
-  --brand-500: #C2263C;
+  --brand-500: #2563EB;
   --brand-600: color-mix(in srgb, var(--brand-500) 88%, #000);
   --brand-700: color-mix(in srgb, var(--brand-500) 78%, #000);
   --brand-800: color-mix(in srgb, var(--brand-500) 66%, #000);
@@ -320,7 +322,7 @@ html[data-palette="northwave"]:root:root {
 
   --brand:            var(--brand-500);
   --brand-strong:     color-mix(in srgb, var(--brand-500) 88%, #000);
-  --brand-ink:        #080F1B;
+  --brand-ink:        #FFFFFF;
   --brand-soft:       color-mix(in srgb, var(--brand-500) 16%, transparent);
   --color-primary:    var(--brand-500);
   --btn-grad-end:     color-mix(in srgb, var(--brand-500) 80%, #fff);
@@ -387,7 +389,7 @@ html[data-palette="northwave"]:root:root {
   /* The neutral ground. It lives here, with the palette, so a palette has exactly one page
      block: the guard in tests/palette-registry.test.js holds the four lists to one set, and a
      second block for the same palette is how two grounds drift apart. */
-  --brand-ink:        #0A0A0B;
+  --brand-ink:        #FFFFFF;
   --scrim:            rgba(5, 5, 6, 0.62);
 }
 
@@ -424,25 +426,19 @@ html[data-theme="dark"][data-palette="northwave"]:root:root {
 /* Scoped per THEME as well as per palette, for the same reason the ground is: 300 is the ink for a
    dark plate and 700 is the ink for a light one. Keyed on the palette alone, a dark plate's ink was
    painted on a light card, and the pills measured 2.08:1 there against 5.52:1 in dark. */
-[data-theme="dark"][data-palette="northwave"] .hyt-tag-pill,
-[data-theme="dark"][data-palette="northwave"] .hyt-skill-chip,
-[data-theme="dark"][data-palette="northwave"] .hyt-clean-cover-track,
-[data-theme="dark"][data-palette="northwave"] .tag-pill {
-  color: var(--brand-300);
-  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
-  background: color-mix(in srgb, var(--brand) 14%, transparent);
-}
-html[data-theme="light"] .hyt-tag-pill,
-html[data-theme="light"] .hyt-skill-chip,
-html[data-theme="light"] .hyt-clean-cover-track,
-html[data-theme="light"] .tag-pill {
-  /* The palette's own ramp is dark-only with the ground, so in light --brand-700 is the base blue
-     ramp and not this palette's red. The role action colour is the red in both themes, so the
-     light ink is taken from it: 78% of the action red toward black, which is where the dark ramp
-     reaches --brand-700. */
-  color: color-mix(in srgb, var(--role-action) 78%, #000);
-  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
-  background: color-mix(in srgb, var(--brand) 10%, transparent);
+/* The badges on a card name which track a thing belongs to, and they are ONE colour: the chip
+   role. Not the brand, because a badge is not the product's colour; not the action, because a
+   badge commits nothing. The owner's brief of 12 Dec: the small badges take one specific colour
+   rather than the mix they had. The mix was two treatments - a brand tint on the pills and the
+   chip role on the chips - and the brand tint was a pale ink on a pale wash in light, 2.08:1.
+   One token in both themes fixes the colour he asked for and the contrast failure with it. */
+html[data-theme] .hyt-tag-pill,
+html[data-theme] .hyt-skill-chip,
+html[data-theme] .hyt-clean-cover-track,
+html[data-theme] .tag-pill {
+  color: var(--role-chip);
+  border-color: color-mix(in srgb, var(--role-chip) 45%, transparent);
+  background: color-mix(in srgb, var(--role-chip) var(--role-chip-wash), transparent);
 }
 
 /* The cover's monogram was a pale tint chosen when the plate under it was dark; the plate is the
@@ -1823,15 +1819,35 @@ html[data-palette]:root:root {
   --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
 }
 
-/* action: one button per page, and it is the only thing painted in the action colour */
-html[data-theme] .btn-primary {
+/* Two kinds of primary button, split by what they DO rather than by size. A button that COMMITS -
+   apply, enrol, publish, save, send, sign in - is the only thing painted in the action colour. A
+   button that NAVIGATES - browse, view, see all, back - takes the brand, which is the product's
+   blue. Before this split every .btn-primary was red, which is what the owner was looking at when
+   he said the red was on all of it. */
+html[data-theme] :is(.btn-commit, .hyt-commit),
+html[data-theme] button.btn-primary[type="submit"],
+html[data-theme] button.btn-primary[type="button"].btn-commit {
   background-image: none;
   background-color: var(--role-action);
   color: var(--role-action-ink);
   border-color: transparent;
 }
+html[data-theme] :is(.btn-commit, .hyt-commit):hover,
+html[data-theme] :is(.btn-commit, .hyt-commit):active,
+html[data-theme] button.btn-primary[type="submit"]:hover,
+html[data-theme] button.btn-primary[type="submit"]:active { background-color: var(--role-action-hover); filter: none; }
+
+html[data-theme] .btn-primary,
+html[data-theme] .sys-btn--primary {
+  background-image: none;
+  background-color: var(--brand);
+  color: var(--brand-ink);
+  border-color: transparent;
+}
 html[data-theme] .btn-primary:hover,
-html[data-theme] .btn-primary:active { background-color: var(--role-action-hover); filter: none; }
+html[data-theme] .btn-primary:active,
+html[data-theme] .sys-btn--primary:hover,
+html[data-theme] .sys-btn--primary:active { background-color: var(--brand-strong); filter: none; }
 
 /* link: text actions, at a size that reads as a word rather than a block */
 html[data-theme] .hyt-follow-btn {
@@ -2005,8 +2021,7 @@ html[data-theme="light"] input[type="checkbox"]:checked::after {
    40, roadmap 32, employer 25, index 24, courses 7, details 2, profile 1. Most of that is not a
    leftover colour, it is a component the role rules never matched - the product has three button
    components, two chip components and a nav state, and the first pass only knew one of each. */
-html[data-theme] .btn-accent,
-html[data-theme] .sys-btn--primary {
+html[data-theme] :is(.btn-commit, .hyt-commit) {
   background: var(--role-action);
   color: var(--role-action-ink);
   border-color: transparent;
