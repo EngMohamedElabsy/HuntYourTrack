@@ -3884,18 +3884,26 @@ body { overflow-x: clip; }
 .hyt-mobile-search-btn { display: none; }
 
 @media (max-width: 768px) {
-  .landing-nav .hyt-mobile-search-btn { display: inline-flex; align-items: center; justify-content: center; }
+  /* the public bar's button and the workspace bar's are the same control: the workspace form sits
+     in the header rather than a nav, so its button is drawn in that row instead */
+  .landing-nav .hyt-mobile-search-btn,
+  .hyt-ws-topbar .hyt-mobile-search-btn { display: inline-flex; align-items: center; justify-content: center; }
   #nav-search-bar.hyt-search-open,
   .hyt-ws-search-form.hyt-search-open,
   .landing-nav.hyt-search-open #nav-search-bar,
   .landing-nav.hyt-search-open .hyt-ws-search-form,
-  nav.hyt-search-open .hyt-ws-search-form {
+  nav.hyt-search-open .hyt-ws-search-form,
+  header.hyt-search-open .hyt-ws-search-form {
     display: flex !important;
     position: absolute;
     left: 0.35rem;
     right: 0.35rem;
     top: calc(100% + 0.35rem);
-    z-index: 1001;
+    /* Above the read-only notice bar, which is sticky at the top of the page with z-index 9200
+       (js/api-required.js). The open field sits at the same place on the page as that bar, so at
+       1001 the notice covered the field: a press on it landed on the notice, the field lost
+       focus, and the next characters went nowhere. Measured at 375 on the dashboard. */
+    z-index: 9300;
     min-width: 0;
     max-width: none;
     padding: 0.4rem;
