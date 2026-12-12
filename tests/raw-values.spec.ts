@@ -62,8 +62,15 @@ test('the courses Region filter labels the unknown-region bucket without changin
   expect(optionText).not.toContain('Other / not recorded');
   await expect(option).toHaveAttribute('value', 'Other / not recorded');
 
+  /* At phone widths the filters live behind a toggle: the trigger exists but has no box until
+     the rail is open, so opening it is part of reaching the menu, not an optional step. */
+  const railToggle = page.locator('.hyt-filter-toggle').first();
+  if (await railToggle.count() && await railToggle.isVisible()) {
+    await railToggle.click();
+    await page.waitForTimeout(400);
+  }
   const trigger = page.locator('.hyt-menu-trigger').filter({ hasText: /Region/i }).first();
-  await trigger.click({ force: true });
+  await trigger.click();
   const panelId = await trigger.getAttribute('aria-controls');
   const row = page.locator(`#${panelId} .hyt-menu-item[data-value="Other / not recorded"]`);
   await expect(row).toHaveText(optionText);
