@@ -2767,7 +2767,7 @@ function employerApplicantRows(s, user) {
      (migration 027). A state file written by either layer reads the same way. A draft was never
      submitted, so it is not an applicant. */
   return (s.applications || [])
-    .filter((a) => (a.target_type === 'internship' || a.target_type === 'posting')
+    .filter((a) => (a.target_type === 'internship' || a.target_type === 'posting' || a.target_type === 'job')
       && byPosting.has(String(a.target_id))
       && a.status !== 'draft')
     .map((a) => {

@@ -240,6 +240,10 @@ function openOpportunityApply(oppId) {
     const overlay = document.createElement('div');
     overlay.id = 'hyt-opp-apply-modal';
     overlay.className = 'opp-modal-overlay';
+    /* What this application is against, for the request that files it. It is known here - it is on
+       the opportunity the dialog was opened from - so it is carried rather than guessed from an id
+       or a title later. */
+    overlay.dataset.targetType = opp.type === 'job' ? 'job' : (opp.type === 'course' ? 'course' : 'internship');
     overlay.innerHTML = `
         <div class="opp-modal-dialog" style="max-width: 540px;" role="dialog" aria-modal="true" aria-labelledby="hyt-apply-dialog-title">
             <button type="button" class="opp-modal-close-btn" onclick="closeOpportunityApply()" aria-label="Close">&times;</button>
@@ -428,6 +432,14 @@ function apiOffMessage(what) {
     return what + ' needs an account on the full version of the site. Nothing was sent or saved.'
 }
 
+/* The type of the application being filed, read from the dialog that was opened. Falls back to
+   'internship' - what every call used to send - only when the dialog is not on the page. */
+function applyTargetType() {
+    const modal = document.getElementById('hyt-opp-apply-modal');
+    const kind = modal && modal.dataset ? String(modal.dataset.targetType || '') : '';
+    return ['job', 'course', 'internship'].includes(kind) ? kind : 'internship';
+}
+
 async function submitApplication(oppId) {
     if (apiIsOff()) {
         const form = document.getElementById('apply-step-form');
@@ -453,7 +465,11 @@ async function submitApplication(oppId) {
         // the application instead of being typed into a field that went nowhere
         const noteEl = document.getElementById('apply-cover-note');
         const coverNote = noteEl && noteEl.value ? noteEl.value.trim() : '';
-        await window.HYT_SERVER.applications.add('internship', oppId, coverNote || null);
+        /* The type of the thing applied to, not the word "internship" for everything.
+           This call sent 'internship' whatever the opportunity was, so a Job was filed as an
+           internship on both stacks and the stored record was wrong even where a screen happened to
+           match it. */
+        await window.HYT_SERVER.applications.add(applyTargetType(), oppId, coverNote || null);
     } catch (e) {
         error = e;
     }
