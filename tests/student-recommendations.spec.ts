@@ -33,15 +33,44 @@ async function signUp(page: import('@playwright/test').Page) {
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
 
+/* The card clears itself and then writes the sentence that says what it is based on, and a read
+ * of its text can land between the two: the assertion then sees "" and reports the sentence as
+ * missing when the card had not finished writing it. On CI that was this file at :59 - "Expected
+ * substring: \"knows nothing\" Received string: \"\"" - with the count assertion above it passing
+ * because the grid was empty for the same reason: the half of the test that had an answer was the
+ * half that could pass without one.
+ *
+ * So nothing here reads the card until it has finished a render. Every branch of renderRecommended
+ * writes the basis line (no matcher, nothing known, cards), so a non-empty basis whose card count
+ * holds still across two frames is the card's own settled state. A card that never writes its
+ * sentence still fails - it times out here instead of answering "" - so the assertions stay
+ * exactly as strict as they were.
+ */
+async function cardSettled(page: import('@playwright/test').Page) {
+  await page.waitForFunction(() => {
+    const basis = document.getElementById('student-recommended-basis');
+    const grid = document.getElementById('student-recommended-grid');
+    if (!basis || !grid) return false;
+    const text = (basis.textContent || '').trim();
+    if (!text) return false;
+    const count = grid.querySelectorAll('.hyt-rec-item').length;
+    const w = window as any;
+    const prev = w.__recSettled;
+    w.__recSettled = { text, count, frames: prev && prev.text === text && prev.count === count ? prev.frames + 1 : 0 };
+    return w.__recSettled.frames >= 2;
+  }, null, { timeout: 15000 });
+}
+
 async function setProfile(page: import('@playwright/test').Page, profile: { targetRole: string; skills: string[] }) {
   await page.evaluate((p) => window.HYT_FOR_YOU.saveProfile(p), profile);
   await page.reload();
   await page.waitForFunction(() => window.HYT_FOR_YOU && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
-  await page.waitForTimeout(400);
+  await cardSettled(page);
 }
 
 async function recommended(page: import('@playwright/test').Page) {
+  await cardSettled(page);
   return page.evaluate(() => {
     const items = Array.from(document.querySelectorAll('#student-recommended-grid .hyt-rec-item'));
     return {
