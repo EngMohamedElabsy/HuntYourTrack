@@ -183,10 +183,18 @@ html[data-theme="light"]:root:root {
   --color-ring:             color-mix(in srgb, var(--brand-600) 35%, transparent);
 
   /* one gradient, two stops of the brand ramp: the hero fill and the primary button */
-  --edge-grad-end:    var(--success-600); /* right end of the accent edge on every section header: emerald on the base ramp, the accent's own 900 when one is chosen */
-  --btn-grad-end:     var(--success-700); /* third stop of the primary button gradient: teal on the base ramp, the accent's own 900 when one is chosen */
+  /* the accent edge ends inside the palette. It used to end on --success-600, so every section
+     header ran brand -> emerald across its own width: a status colour doing a decoration job.
+     a44ea61d (11 Dec) described this as "ends on the accent" and pointed it at emerald. */
+  --edge-grad-end:    var(--brand-800);
+  /* third stop of the primary button gradient. 13682733 (11 Dec) is titled "a primary button that
+     ends on the accent" and set this to --success-700, so every primary button in the product ran
+     blue -> green inside a 44px pill. It ends on the accent's own 900 now. */
+  --btn-grad-end:     var(--brand-900);
   --grad-brand:       linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-900) 100%);
-  --grad-brand-soft:  linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 55%, var(--brand-800) 100%);
+  /* the 55% stop was --brand-600 (#0284c7), and white on it is 4.09:1 - under the 4.5 a 14px
+     label needs. --grad-brand was already clean; only this one kept the light stop. */
+  --grad-brand-soft:  linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-900) 100%);
   --hyt-grad-primary: var(--grad-brand);
   --hyt-grad-accent:  var(--grad-brand-soft);
   --hyt-ink:          var(--text);
@@ -348,7 +356,7 @@ html[data-theme="dark"]:root:root {
   /* the glass tints the appearance panel offers: a surface decision, so it lives here */
   --glass-tint-neutral: color-mix(in srgb, var(--neutral-0) 62%, transparent);
   --glass-tint-cool: color-mix(in srgb, var(--brand-100) 62%, transparent);
-  --glass-tint-warm: color-mix(in srgb, #f6e3c5 62%, transparent);
+  --glass-tint-warm: color-mix(in srgb, var(--brand) 10%, transparent);
 }
 html[data-theme="dark"]:root:root,
 html[data-theme="abyss"]:root:root,
@@ -370,7 +378,7 @@ html[data-theme="nebula"]:root:root {
   --viz-track: color-mix(in srgb, var(--color-muted-foreground) 26%, var(--color-card));
   --glass-tint-neutral: color-mix(in srgb, #131b2e 58%, transparent);
   --glass-tint-cool: color-mix(in srgb, #101d33 58%, transparent);
-  --glass-tint-warm: color-mix(in srgb, #2b1f14 58%, transparent);
+  --glass-tint-warm: color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 /* ── 3c. The field and the one accent ───────────────────────────────────────
