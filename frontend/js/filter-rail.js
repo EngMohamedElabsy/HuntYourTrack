@@ -9,22 +9,23 @@
    the control itself: a select is on when its value is not its first option's, which is the
    placeholder on every one of these rails, and a text or date field is on when it holds anything.
 
-   Clicking it hides it again on the next tick, so a page that resets by assigning values (no
-   change event) still ends up with no Reset showing. */
+   Reset assigns the defaults and updates the custom labels without firing one change event
+   (and one list redraw) per facet. The page then repaints once. */
 (function (window, document) {
     'use strict';
 
+    function firstValue(el) {
+        return el.options.length ? el.options[0].value : '';
+    }
+
+    function isTextOrDate(el) {
+        return /^(search|text|date|month)$/.test(el.type || '');
+    }
+
     function isOn(el) {
         if (!el || el.disabled) return false;
-        if (el.tagName === 'SELECT') {
-            var first = el.options.length ? el.options[0].value : '';
-            return el.value !== first;
-        }
-        var type = (el.type || '').toLowerCase();
-        if (type === 'search' || type === 'text' || type === 'date' || type === 'month') {
-            return String(el.value || '').trim() !== '';
-        }
-        return false;
+        if (el.tagName === 'SELECT') return el.value !== firstValue(el);
+        return isTextOrDate(el) && String(el.value || '').trim() !== '';
     }
 
     function sync(bar) {
@@ -94,9 +95,6 @@
         if (btn) {
             // Hidden before the first paint of the rail: no facet is on, so there is nothing to reset.
             btn.setAttribute('hidden', '');
-            btn.addEventListener('click', function () {
-                setTimeout(function () { sync(bar); }, 0);
-            });
         }
         // capture, so a change from a menu, a native select, a date field or a text box all arrive
         ['change', 'input'].forEach(function (ev) {
@@ -109,7 +107,40 @@
         Array.prototype.forEach.call(document.querySelectorAll('.hyt-filter-toolbar'), wire);
     }
 
-    window.hytFilterRail = { sync: function () { wireAll(); } };
+    function syncControls(bar) {
+        // Programmatic value or label updates don't emit change. Don't build the closed menus.
+        bar.querySelectorAll('select[data-hyt-menu]').forEach(function (el) {
+            if (el.__hytMenu) el.__hytMenu.sync();
+        });
+        sync(bar);
+    }
+
+    function reset(searchId, urlKeys) {
+        var bar = document.querySelector('.hyt-filter-toolbar');
+        if (bar) {
+            bar.querySelectorAll('select, input').forEach(function (el) {
+                if (el.tagName === 'SELECT') {
+                    el.value = firstValue(el);
+                } else if (isTextOrDate(el)) {
+                    el.value = '';
+                }
+            });
+            syncControls(bar);
+        }
+        [searchId, 'hyt-topbar-search-input'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        if (urlKeys && urlKeys.length) {
+            var url = new URL(window.location.href);
+            urlKeys.forEach(function (key) { url.searchParams.delete(key); });
+            if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+        }
+    }
+
+    window.hytFilterRail = { sync: function () {
+        document.querySelectorAll('.hyt-filter-toolbar').forEach(syncControls);
+    }, reset: reset };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAll);
     else wireAll();
 })(window, document);
