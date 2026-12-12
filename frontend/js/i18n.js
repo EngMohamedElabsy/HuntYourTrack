@@ -663,11 +663,17 @@ class I18nManager {
          northwave is on, going light -> the palette leaves, page is the site's light base
          the light base is on, going dark -> northwave comes back
        paletteLast keeps the catalogue palette in every case, so the panel can return to it. */
+    /* One answer now, not three. The palette used to have to leave when the press went towards
+       light, because northwave was a dark palette with no light side: every value it carried,
+       ground included, applied in both themes. Since the palette was split - the colours it
+       describes apply in both themes and only the ground is dark-only - northwave HAS a light
+       side, and dropping the attribute on the way to light threw the accents away with the
+       ground: measured on the deployed build at 15:47, data-palette went from northwave to absent
+       and --brand-500 went from #C2263C to the base blue #0ea5e9, so "Track" in the wordmark
+       turned blue in light and red in dark. The palette now stays and only the mode flips, which
+       is what the control says it does. */
     var mutate = function () {
-      if (hadPalette) { self.restoreDefaultPalette(); self.applyTheme("dark"); return; }
-      if (nextTheme === "light") { self.dropPalette(); self.applyTheme("light"); return; }
-      self.restoreDefaultPalette();
-      self.applyTheme("dark");
+      self.applyTheme(nextTheme);
     };
     /* The circle grows out of the control that was pressed, and it does it without a view
        transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events
