@@ -1,0 +1,156 @@
+'use strict';
+/**
+ * The short profile link, end to end in lite mode: publish, read it with no session, revoke, and
+ * the 404 that a revoked link and a link that never existed must share.
+ *
+ *   npm test
+ *
+ * No MySQL, no browser: the real Express app in lite mode, the real codec the page uses.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+process.env.DATABASE_MODE = 'lite';
+process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-publish-test-${process.pid}.json`);
+
+const { createApp } = require('../backend/app');
+const SHARE = require('../frontend/js/profile-share');
+
+let server;
+let base;
+let token;
+let userId;
+
+const PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+function payloadFor(overrides) {
+  const built = SHARE.build(Object.assign({
+    id: 'student-1',
+    at: Date.now(),
+    name: 'Nour Abdelrahman',
+    department: 'Computer Science',
+    faculty: 'computers-ai',
+    country: 'Egypt',
+    bio: 'Backend and data. Looking for a summer internship.',
+    track: 'Backend Engineering',
+    steps: 12,
+    done: 7,
+    achievements: [{ title: 'Regional robotics finalist', from: 'Ministry of Education', year: '2025' }],
+    certificates: [{ title: 'AWS Cloud Practitioner', from: 'Amazon', year: '2026' }],
+    courses: [{ title: 'CS50', from: 'Harvard', year: '2025' }],
+    links: [{ title: 'GitHub', url: 'https://github.com/nour' }],
+    photo: PHOTO
+  }, overrides || {}));
+  assert.ok(built.payload, 'the test payload has to fit in a link');
+  return built.payload;
+}
+
+async function json(pathname, options) {
+  const res = await fetch(base + pathname, options);
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch (err) { body = { raw: text }; }
+  return { status: res.status, body };
+}
+
+const auth = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
+
+test.before(async () => {
+  const app = createApp({ mode: 'lite' });
+  await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
+  base = `http://127.0.0.1:${server.address().port}`;
+  const reg = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: `publisher-${process.pid}@example.com`, password: 'HuntYourTrack2026!', name: 'Nour Abdelrahman', role: 'student' })
+  });
+  assert.equal(reg.status, 201, 'the test needs an account to publish from');
+  token = reg.body.token;
+  userId = String(reg.body.user.id);
+});
+
+test.after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  try { fs.unlinkSync(process.env.LITE_STATE_FILE); } catch (err) { /* nothing to clean */ }
+});
+
+test('publishing needs a session', async () => {
+  const res = await json('/api/v1/profile/publish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ payload: payloadFor() })
+  });
+  assert.equal(res.status, 401);
+});
+
+test('a payload the server cannot read is refused, and nothing is stored', async () => {
+  const res = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: 'not-a-payload' }) });
+  assert.equal(res.status, 400);
+  const mine = await json('/api/v1/profile/publish', { headers: auth() });
+  assert.equal(mine.body.id, null, 'a refused publish must not leave a link behind');
+});
+
+test('publish from a student, then read the profile by id with no session', async () => {
+  const published = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
+  assert.equal(published.status, 201);
+  assert.match(String(published.body.id), /^[A-Za-z0-9_-]{22}$/, 'the link id is 22 url-safe characters');
+  assert.notEqual(String(published.body.id), userId, 'the link must not be the account id');
+
+  /* No Authorization header at all: this is the browser of somebody who was sent the link. */
+  const read = await json(`/api/v1/profiles/${published.body.id}`);
+  assert.equal(read.status, 200);
+  const decoded = SHARE.decode(read.body.payload);
+  assert.ok(decoded.ok, 'what the server serves has to decode with the page codec');
+  assert.equal(decoded.profile.name, 'Nour Abdelrahman');
+  assert.equal(decoded.profile.photo, PHOTO, 'the photo comes back with the profile');
+  assert.equal(decoded.profile.achievements.length, 1);
+  assert.equal(decoded.profile.links[0].url, 'https://github.com/nour');
+
+  /* and nothing private rides along */
+  const served = JSON.stringify(read.body);
+  assert.ok(served.indexOf('@example.com') === -1, 'no email address in what the link serves');
+  assert.ok(served.indexOf(userId) === -1, 'no account id in what the link serves');
+});
+
+test('the owner can find their live link again', async () => {
+  const mine = await json('/api/v1/profile/publish', { headers: auth() });
+  assert.equal(mine.status, 200);
+  assert.match(String(mine.body.id), /^[A-Za-z0-9_-]{22}$/);
+});
+
+test('switching the link off stops it opening, and it answers exactly like a link that never existed', async () => {
+  const published = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
+  const id = published.body.id;
+  assert.equal((await json(`/api/v1/profiles/${id}`)).status, 200);
+
+  const off = await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
+  assert.equal(off.status, 200);
+  assert.equal(off.body.unpublished, true);
+
+  const revoked = await json(`/api/v1/profiles/${id}`);
+  const never = await json('/api/v1/profiles/aaaaaaaaaaaaaaaaaaaaaa');
+  assert.equal(revoked.status, 404);
+  assert.equal(never.status, 404);
+  assert.deepEqual(revoked.body, never.body, 'a revoked link and a link that never existed must be indistinguishable');
+  assert.ok(!/revok/i.test(JSON.stringify(revoked.body)), 'the refusal must not say the link was switched off');
+});
+
+test('publishing again rotates: the old id stops resolving and the new one opens', async () => {
+  const first = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
+  const second = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor({ name: 'Nour A.' }) }) });
+  assert.notEqual(first.body.id, second.body.id, 'a new publish mints a new id');
+  assert.equal((await json(`/api/v1/profiles/${first.body.id}`)).status, 404, 'the old id stops resolving');
+  const read = await json(`/api/v1/profiles/${second.body.id}`);
+  assert.equal(read.status, 200);
+  assert.equal(SHARE.decode(read.body.payload).profile.name, 'Nour A.');
+  await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
+});
+
+test('an id that is not the shape of a link is refused without reaching the store', async () => {
+  const res = await json('/api/v1/profiles/' + encodeURIComponent('../../etc/passwd'));
+  assert.equal(res.status, 404);
+  assert.equal(res.body.success, false);
+});
