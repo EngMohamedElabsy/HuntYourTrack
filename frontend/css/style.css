@@ -3288,11 +3288,15 @@ html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
   align-items: center;
   padding: 0.06rem 0.4rem;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--brand-500) 15.0%, transparent);
-  /* this mark sits on its own brand tint, not on the page, and at 10.56px it needs the full 4.5:
-     the shared ink mix measured 5.00 on the light tint but 4.17 on the dark one, so the chip pulls
-     further toward the theme's foreground than body-sized accent text does */
-  color: color-mix(in srgb, var(--color-primary) 60%, var(--color-foreground));
+  /* Opaque, not a tint over whatever is behind it. As a 15% wash the chip's contrast depended on the
+     page under it, and on the default NORTHWAVE palette it measured 1.67:1 - #81C2E3 ink on a
+     #E0F0F8 backdrop, a light chip on a light chip, at 10.56px. Over the card it is one known
+     surface in every palette. */
+  background: color-mix(in srgb, var(--brand-500) 15.0%, var(--color-card));
+  /* and the ink is the theme's own foreground rather than a mix toward the primary: the mix was
+     measured at 4.17 on the dark tint, under the 4.5 a 10.56px label needs, and it moved with the
+     accent instead of with the surface it sits on. */
+  color: var(--color-foreground);
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
