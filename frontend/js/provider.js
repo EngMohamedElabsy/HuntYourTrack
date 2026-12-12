@@ -78,6 +78,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The public page: what this address has always shown, for a reader with no provider seat. */
   function renderPublicPage(id) {
+    /* The page said nothing while it read. providers.json is asked for at load and the grid sat
+       empty under "Courses in the catalog" until it landed - measured, asked at 245ms, landed at
+       6245ms, and for those six seconds the box had no children, no count and no sentence, which
+       reads as a broken page rather than a slow one. One line, replaced by the grid the moment the
+       read lands; the honest statement for a read that never lands is still the 10s deadline. */
+    var loadingGrid = document.getElementById('hyt-provider-courses');
+    if (loadingGrid) loadingGrid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s course catalogue\u2026</p>';
+    /* the box under it waits on the same read, and one helpful box over a silent one reads worse
+       than two silent ones: the reader can see that the page knows how to say it and did not */
+    var loadingOpps = document.getElementById('hyt-provider-opps');
+    if (loadingOpps) loadingOpps.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s internships and opportunities\u2026</p>';
     Promise.all([
       withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
