@@ -178,6 +178,12 @@ test('a posting with no organisation still says Partner Organization', async () 
   await A.sync();
   assert.strictEqual(A.orgLabel(A.decided()[0]), PLACEHOLDER, 'the record says Partner Organization when there is no organisation');
   assert.strictEqual(A.orgLabel(null), PLACEHOLDER, 'no row at all still reads as a partner organisation, not an empty space');
+  /* The queue row is the other line: it prints the organisation when there is one, and a sentence
+     when there is not, because a blank cell there reads as "we do not know" without saying it. */
+  assert.strictEqual(A.orgLine({ title: 'A posting', org: 'Fahmy Consulting' }), 'Fahmy Consulting', 'the queue row names the organisation it carries');
+  assert.strictEqual(A.orgLine({ title: 'A posting', orgName: 'Northwind' }), 'Northwind', 'and reads the name the lite store writes');
+  assert.strictEqual(A.orgLine({ title: 'A posting' }), 'No organisation named on this posting', 'a posting with none says so in a sentence');
+  assert.strictEqual(A.orgLine(null), 'No organisation named on this posting', 'and a missing row says the same, not an empty space');
 });
 
 test('both console lines ask the module for the name instead of repeating a fallback', () => {
@@ -193,6 +199,10 @@ test('both console lines ask the module for the name instead of repeating a fall
    * only the name of the accessor moved with the split. The organisation is drawn on the decision
    * record below, still through orgLabel, and that half of the test is unchanged. */
   assert.match(html, /Posted by <strong>\$\{A\.posterLabel\(p\)\}<\/strong>/, 'the queue row asks the module');
+  /* Who is hiring, on the row an approver decides from. The poster line names the person since
+     #1837, so without this the queue never said the organisation at all - the one reader who has
+     to know it was the only one who could not see it. It comes from the module, like the rest. */
+  assert.match(html, /<div class="hyt-appr-meta">\$\{A\.orgLine\(p\)\} · Posted by <strong>/, 'the queue row names who is hiring, through the module');
   assert.match(html, /<div class="hyt-appr-meta">\$\{A\.orgLabel\(p\)\} · \$\{p\.seat \|\| 'Employer seat'\} · decided/, 'the decision record asks the module');
   assert.doesNotMatch(html, /p\.org \|\| \(p\.org \|\| 'Partner Organization'\)/, 'the doubled fallback that printed the placeholder is gone');
 });
