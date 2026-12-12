@@ -1254,7 +1254,9 @@
       var fc = facetCounts(DATA.courses, function (c) { return String(c.faculty || '__none'); });
       var tc = facetCounts(DATA.courses, function (c) { return String(c.track || '__none'); });
       var lc = facetCounts(DATA.courses, function (c) { return String(c.language || 'Not stated'); });
-      var rc = facetCounts(DATA.courses, function (c) { return regionName(c.region); });
+      /* a hand-added row names a world region at most, so its country comes from the provider
+         registry: without it the 457 hand-added Egyptian rows are counted under Global here too */
+      var rc = facetCounts(DATA.courses, function (c) { return regionName(c.region || c.country); });
       html += facetSelect('hyt-fy-f-courses-discipline', 'Discipline', 'courses:discipline',
         entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', S.f.courses.discipline);
       html += facetSelect('hyt-fy-f-courses-subtrack', 'Sub-track', 'courses:subtrack',
@@ -1958,7 +1960,7 @@
     return DATA.courses.filter(function (c) {
       if (f.discipline !== 'all' && (c.faculty || '__none') !== f.discipline) return false;
       if (f.subtrack !== 'all' && (c.track || '__none') !== f.subtrack) return false;
-      if (f.region !== 'all' && regionName(c.region) !== f.region) return false;
+      if (f.region !== 'all' && regionName(c.region || c.country) !== f.region) return false;
       if (f.language !== 'all' && (c.language || 'English') !== f.language) return false;
       if (f.provider !== 'all' && (c.provider || '') !== f.provider) return false;
       return true;
