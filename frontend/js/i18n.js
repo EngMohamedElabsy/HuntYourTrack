@@ -539,6 +539,23 @@ class I18nManager {
       unifiedThemeIcon.innerHTML = isDark ? sunSvg : moonSvg;
     }
 
+    /* The bar button on the catalogue pages is written in the page's own markup, with one crescent
+       path and no state in it, so the two controls in the same corner of two pages disagreed: the
+       workspace bar drew a sun in the dark theme and the catalogue drew the same crescent in both.
+       The glyph is the button's own, so it is replaced here rather than in each page - one path for
+       the moon, the sun's for the light. The label is left to whichever surface owns it (the
+       workspace shell writes "Theme: Dark" there); the catalogue's is a toggle label and not a
+       state claim, so nothing about it is untrue. */
+    const barThemeBtn = document.getElementById("hyt-theme-btn");
+    if (barThemeBtn) {
+      const barGlyph = barThemeBtn.querySelector("svg");
+      if (barGlyph) {
+        const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+        const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        barGlyph.outerHTML = isDark ? sunSvg : moonSvg;
+      }
+    }
+
     // Highlight active theme option in unified dropdown
     document.querySelectorAll(".theme-opt-btn").forEach(btn => {
       const optVal = btn.getAttribute("data-theme-val");
