@@ -188,7 +188,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.track = typeof raw.track === 'string' ? raw.track : '';
     s.updatedAt = Number(raw.updatedAt) || 0;
     if (raw.view && isFinite(raw.view.k)) {
+      /* w is the width the view was recorded at: without it a plan carried from a phone to a
+         desktop cannot tell that its scale belongs to a different screen */
       s.view = { x: Number(raw.view.x) || 0, y: Number(raw.view.y) || 0, k: clampK(Number(raw.view.k) || 1) };
+      if (Number(raw.view.w) > 0) s.view.w = Math.round(Number(raw.view.w));
     }
     var seen = {};
     s.edges = (Array.isArray(raw.edges) ? raw.edges : []).filter(function (e) {
@@ -1652,7 +1655,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (x !== state.view.x || y !== state.view.y) { state.view.x = x; state.view.y = y; }
   }
 
+  /* the width the stored view was recorded at, kept with the view itself */
+  function viewWidthMoved() {
+    var w = Number(state.view && state.view.w) || 0;
+    if (!w || !el.cv) return false;
+    var now = Math.round(el.cv.getBoundingClientRect().width);
+    return now > 0 && Math.abs(now - w) > 40;
+  }
+
   function applyView() {
+    if (el.cv) { state.view.w = Math.round(el.cv.getBoundingClientRect().width) || state.view.w; }
     clampViewToCanvas();
     if (el.world) {
       el.world.style.transform = 'translate(' + state.view.x + 'px,' + state.view.y + 'px) scale(' + state.view.k + ')';
@@ -2529,8 +2541,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     openSteps = {};
     openRail = null;
     if (!L) {
-      var picks = CATALOG.filter(function (c) { return c.track === track; }).slice(0, 4);
-      state.ids = picks.map(function (c) { return c.id; });
+      /* No authored ladder for this track. The band above says so - "this roadmap is what you put
+         in it" - and seeding four catalog courses under that sentence made the page describe
+         something other than what it showed. The plan starts empty, which is what the sentence
+         promises, and the empty state invites the first box. */
+      state.ids = [];
       state.layers = 1;
       save({ localOnly: true });
       return;
@@ -3286,6 +3301,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          than the canvas, so the box a person had just placed was drawn up and to the left of the
          point they dropped it on. Fit belongs to a canvas with no view of its own yet, and to the
          Fit button. If you are tempted to fit here, that is this bug again. */
+      else if (hadView && viewWidthMoved()) {
+        /* A scale and offset recorded on a phone are not a desktop view: applying them unchanged
+           left a 1440 page showing a stamp in the corner with controls a few pixels wide. The
+           person's view is kept when the canvas is the width it was recorded at, and fitted when
+           the surface has changed underneath it. */
+        fitView();
+      }
       else if (hadView) {
         /* the scale is the person's; a phone still gets a canvas tall enough to hold the boxes at
            that scale, which is how a phone plan is meant to be read */
@@ -3349,6 +3371,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         state = incoming;
         lastSavedSnap = planSnapshot();
         render();
+        /* a plan adopted from the account carries a view recorded on some other screen: the same
+           width check the local path uses applies here, or a 375-recorded scale lands at 1440 */
+        if (viewWidthMoved()) fitView();
         setSaveState('server');
       }).then(function () {
         /* Nothing stored in this browser: the account may still hold a plan, on a track this
@@ -3373,6 +3398,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           incoming.layout = state.layout;
           state = incoming;
           rememberTrack(latest.track);
+          if (viewWidthMoved()) fitView();
           renderRail();
           syncTrackSelect();
           render();
