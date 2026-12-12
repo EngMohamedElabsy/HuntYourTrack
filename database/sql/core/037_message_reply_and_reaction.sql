@@ -43,5 +43,5 @@ CREATE TABLE IF NOT EXISTS message_reactions (
   UNIQUE KEY uq_reaction_one_per_person (message_id, reactor_id),
   KEY ix_reactions_message (message_id),
   CONSTRAINT fk_reactions_message FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
-  CONSTRAINT fk_reactions_reactor FOREIGN KEY (reactor_id) REFERENCES app_users(id) ON DELETE SET NULL
+  CONSTRAINT fk_reactions_reactor FOREIGN KEY (reactor_id) REFERENCES accounts (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
