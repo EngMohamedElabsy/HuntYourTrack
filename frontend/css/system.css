@@ -283,44 +283,57 @@ html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --bra
 html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); --brand-200: color-mix(in srgb, var(--brand) 40%, #fff); --brand-300: color-mix(in srgb, var(--brand) 55%, #fff); --brand-400: color-mix(in srgb, var(--brand) 62%, #fff); --brand-500: var(--brand); --brand-600: color-mix(in srgb, var(--brand) 88%, #000); --brand-700: color-mix(in srgb, var(--brand) 78%, #000); --brand-800: color-mix(in srgb, var(--brand) 66%, #000); --brand-900: color-mix(in srgb, var(--brand) 54%, #000); --brand-950: color-mix(in srgb, var(--brand) 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900); }
 
 /* ── 3b. Northwave - the reel's third frame, built as a real theme ─────────────────────────
-   Midnight Ink #080F1B as the base, Azure Blue #329DD2 as the working accent, Vermilion Orange
-   #FF4C2B as the second accent that punctuates rather than fills. This is the one closest to the
-   product's own identity (navy, blue, orange), so it is built first and measured first.
-   The ramp is derived from the azure the same way the accent presets derive theirs: mix toward
-   white for the light steps, toward black for the dark ones, so the button gradient and the ring
-   move with the hue instead of being hand-picked. */
+   The ground is neutral near-black, not navy (section 12a below sets the five surfaces), and the
+   brand is one crimson: #C2263C, the same red the primary button and the field map's job dot use,
+   so the product has one red rather than three near-reds. Every step of the ramp is mixed off
+   --brand-500 rather than off a literal, which is why the whole ramp moves when that one line
+   moves - and why the vermilion second accent that used to sit here is gone rather than dimmed
+   (see the note over --color-accent below). The owner's sentence of 12 Dec: the button can be red,
+   Follow another colour, the chips another, the cards tinted, and make the colours fixed. */
+/* The base is neutral near-black, not navy ────────────────────────────────────────────────────
+   The dark theme's ground was #080F1B, which is a blue: at 1440 the page reads as a dark blue
+   sheet before any accent is painted, and that is the weight the owner is describing when he says
+   the colour has become too big. The base must carry no hue at all, so the role colours below are
+   the only colour on a page. These four surfaces are the whole ground: the page, the raised card,
+   the sunken field and the overlay. Text and borders are unchanged - they were already neutral.
+   Scoped to northwave, which is the shipped default and the only dark palette we ship. */
 html[data-palette="northwave"]:root:root {
   /* placed AFTER the accent presets on purpose: a preset sets --brand at (0,3,1), and a named
      theme must own its brand outright or a person picks the theme and silently gets blue. */
-  --brand-50:  color-mix(in srgb, #329DD2 12%, #fff);
-  --brand-100: color-mix(in srgb, #329DD2 22%, #fff);
-  --brand-200: color-mix(in srgb, #329DD2 40%, #fff);
-  --brand-300: color-mix(in srgb, #329DD2 55%, #fff);
-  --brand-400: color-mix(in srgb, #329DD2 62%, #fff);
-  --brand-500: #329DD2;
-  --brand-600: color-mix(in srgb, #329DD2 88%, #000);
-  --brand-700: color-mix(in srgb, #329DD2 78%, #000);
-  --brand-800: color-mix(in srgb, #329DD2 66%, #000);
-  --brand-900: color-mix(in srgb, #329DD2 54%, #000);
-  --brand-950: color-mix(in srgb, #329DD2 42%, #000);
+  --brand-50:  color-mix(in srgb, var(--brand-500) 12%, #fff);
+  --brand-100: color-mix(in srgb, var(--brand-500) 22%, #fff);
+  --brand-200: color-mix(in srgb, var(--brand-500) 40%, #fff);
+  --brand-300: color-mix(in srgb, var(--brand-500) 55%, #fff);
+  --brand-400: color-mix(in srgb, var(--brand-500) 62%, #fff);
+  --brand-500: #C2263C;
+  --brand-600: color-mix(in srgb, var(--brand-500) 88%, #000);
+  --brand-700: color-mix(in srgb, var(--brand-500) 78%, #000);
+  --brand-800: color-mix(in srgb, var(--brand-500) 66%, #000);
+  --brand-900: color-mix(in srgb, var(--brand-500) 54%, #000);
+  --brand-950: color-mix(in srgb, var(--brand-500) 42%, #000);
 
-  --brand:            #329DD2;
-  --brand-strong:     color-mix(in srgb, #329DD2 88%, #000);
+  --brand:            var(--brand-500);
+  --brand-strong:     color-mix(in srgb, var(--brand-500) 88%, #000);
   --brand-ink:        #080F1B;
-  --brand-soft:       color-mix(in srgb, #329DD2 16%, transparent);
-  --color-primary:    #329DD2;
-  --btn-grad-end:     color-mix(in srgb, #329DD2 80%, #fff);
-  --grad-brand:       linear-gradient(135deg, #329DD2 0%, color-mix(in srgb, #329DD2 80%, #fff) 100%);
-  --grad-brand-soft:  linear-gradient(135deg, color-mix(in srgb, #329DD2 72%, #fff) 0%, #329DD2 100%);
-  --edge-grad-end:    #FF4C2B;
-  --sweep-end:        #FF4C2B;
+  --brand-soft:       color-mix(in srgb, var(--brand-500) 16%, transparent);
+  --color-primary:    var(--brand-500);
+  --btn-grad-end:     color-mix(in srgb, var(--brand-500) 80%, #fff);
+  --grad-brand:       linear-gradient(135deg, var(--brand-500) 0%, color-mix(in srgb, var(--brand-500) 80%, #fff) 100%);
+  --grad-brand-soft:  linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 72%, #fff) 0%, var(--brand-500) 100%);
+  --edge-grad-end:    var(--brand-800);
+  --sweep-end:        var(--brand-800);
 
-  /* the second accent: vermilion, used for punctuation (chips, marks, the reveal), never for a
-     large fill under small text */
-  --color-accent:     #FF4C2B;
-  --accent-2-500:     #FF4C2B;
-  --accent-2-600:     color-mix(in srgb, #FF4C2B 88%, #000);
-  --accent-2-900:     color-mix(in srgb, #FF4C2B 54%, #000);
+  /* One accent, not two. The rule the owner gave on 12 Dec: the theme is black, white and blue;
+     the only orange in the product is the field map's job dots. So the second accent IS the first
+     one - --color-accent is the brand, and the accent-2 steps are the brand's own steps. Everything
+     that read --color-accent keeps its shape and changes hue, which is the point: the wordmark's
+     "Track", the focus ring, the job live tag, the ladder pill, the 404 glow, the details price
+     line, the hero headline's gradient. None of them is a place the owner asked to be orange, and
+     each was orange only because this block made the accent orange. */
+  --color-accent:     var(--brand);
+  --accent-2-500:     var(--brand-500);
+  --accent-2-600:     var(--brand-600);
+  --accent-2-900:     var(--brand-900);
 
   --surface:          #080F1B;
   --surface-raised:   #0E1726;
@@ -335,7 +348,7 @@ html[data-palette="northwave"]:root:root {
 
   --border:           rgba(255, 255, 255, 0.10);
   --border-strong:    rgba(255, 255, 255, 0.18);
-  --border-brand:     #329DD2;
+  --border-brand:     var(--brand-500);
 
   --state-ok:         var(--success-500);
   --state-ok-soft:    rgba(16, 185, 129, 0.14);
@@ -358,23 +371,23 @@ html[data-palette="northwave"]:root:root {
      exactly the error this comment exists to prevent. */
   --tone-open-ink:     #38bdf8;
   --tone-resolved-ink: #34d399;
-  --state-info:       #329DD2;
+  --state-info:       var(--brand-500);
   --state-info-soft:  rgba(50, 157, 210, 0.14);
 
-  --ring:             color-mix(in srgb, #329DD2 40%, transparent);
+  --ring:             color-mix(in srgb, var(--brand-500) 40%, transparent);
   --scrim:            rgba(3, 8, 16, 0.62);
 
   --color-secondary:  var(--surface-sunken);
   --color-card:       var(--surface-raised);
   --color-card-solid: var(--surface-raised);
   --color-muted:      rgba(255, 255, 255, 0.06);
-  --color-glow-2:     color-mix(in srgb, #329DD2 25%, transparent);
-  --color-glow-3:     rgba(50, 157, 210, 0.20);
+  --color-glow-2:     color-mix(in srgb, var(--brand-500) 25%, transparent);
+  --color-glow-3:     color-mix(in srgb, var(--brand-500) 20%, transparent);
   --hyt-grad-primary: var(--grad-brand);
   --hyt-grad-accent:  var(--grad-brand-soft);
   --hyt-ink:          var(--text);
-  --hyt-accent:       #329DD2;
-  --hyt-accent-deep:  color-mix(in srgb, #329DD2 78%, #000);
+  --hyt-accent:       var(--brand-500);
+  --hyt-accent-deep:  color-mix(in srgb, var(--brand-500) 78%, #000);
 
   --glass:          rgba(14, 23, 38, 0.78);
   --glass-strong:   rgba(8, 15, 27, 0.95);
@@ -382,6 +395,21 @@ html[data-palette="northwave"]:root:root {
   --glass-tint-strong: color-mix(in srgb, #0E1726 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
+
+  /* The neutral ground. It lives here, with the palette, so a palette has exactly one page
+     block: the guard in tests/palette-registry.test.js holds the four lists to one set, and a
+     second block for the same palette is how two grounds drift apart. */
+  --surface:          #0A0A0B;
+  --surface-raised:   #131315;
+  --surface-sunken:   #0D0D0E;
+  --surface-field:    #171719;
+  --surface-overlay:  #131315;
+  --glass:            rgba(19, 19, 21, 0.78);
+  --glass-strong:     rgba(10, 10, 11, 0.95);
+  --glass-tint:        color-mix(in srgb, #131315 58%, transparent);
+  --glass-tint-strong: color-mix(in srgb, #131315 78%, transparent);
+  --brand-ink:        #0A0A0B;
+  --scrim:            rgba(5, 5, 6, 0.62);
 }
 
 /* ── 3c. Inks that were chosen for a light surface ───────────────────────────────────────────
@@ -1713,4 +1741,281 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   color: var(--danger-600);
   border-color: var(--danger-600);
   background: color-mix(in srgb, var(--danger-600) 12%, transparent);
+}
+
+/* ── 12. The fixed role colours ────────────────────────────────────────────────────────────────
+   The product is not one colour. Black and white are the base and invert with the theme; on top
+   of that, each JOB has its own colour, and the job keeps its colour whichever palette is picked:
+
+     base        the page: backgrounds, body text, borders      black / white, inverting
+     action      the primary button on a page                   #C2263C, white ink
+     link        secondary text actions (Follow, View details)   one blue, two steps for contrast
+     chip        the small pills: language, level, region        violet, two steps for contrast
+     card        a card's edge and one hairline of colour        never a full repaint
+
+   The values are FIXED. They do not read --brand, and a palette switch does not move them: the
+   owner's complaint was that one palette made the whole product one colour, so the roles are the
+   part that must stay put. The only thing that differs between dark and light is the ink that has
+   to sit on a black ground versus a white one, and each of those is measured, not derived:
+     action  #C2263C  white ink 5.78:1
+     link    #7CC0F5  9.79:1 on midnight; #0A5EA8 6.60:1 on white
+     chip    #C9A9FF  6.65:1 on its own 16% wash over a dark card; #5B2FBF 6.84:1 over a light one
+   The action red is the same #C2263C the field map already paints a job dot with, so the product
+   has one red rather than two, and it is small: a button, never a band.
+   Specificity: the tokens are declared four ways so that they win over a palette block (which is
+   a palette block, which is html[data-palette=<name>]:root:root at (0,3,1)) AND still apply on a
+   page with no palette attribute.
+   The component rules hang off html[data-theme], which every page has, so a rule here beats the
+   component rule it replaces whether or not a palette is selected. */
+:root {
+  --role-action: #C2263C;
+  --role-action-ink: #FFFFFF;
+  --role-action-hover: #A81E30;
+  --role-link: #7CC0F5;
+  --role-chip: #C9A9FF;
+  --role-chip-wash: 16%;
+  --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
+}
+html[data-theme="light"]:root:root,
+html[data-palette][data-theme="light"]:root:root {
+  --role-action: #C2263C;
+  --role-action-ink: #FFFFFF;
+  --role-action-hover: #A81E30;
+  --role-link: #0A5EA8;
+  --role-chip: #5B2FBF;
+  --role-chip-wash: 10%;
+  --role-card-edge: color-mix(in srgb, #0F172A 12%, transparent);
+}
+html[data-palette]:root:root {
+  --role-action: #C2263C;
+  --role-action-ink: #FFFFFF;
+  --role-action-hover: #A81E30;
+  --role-link: #7CC0F5;
+  --role-chip: #C9A9FF;
+  --role-chip-wash: 16%;
+  --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
+}
+
+/* action: one button per page, and it is the only thing painted in the action colour */
+html[data-theme] .btn-primary {
+  background-image: none;
+  background-color: var(--role-action);
+  color: var(--role-action-ink);
+  border-color: transparent;
+}
+html[data-theme] .btn-primary:hover,
+html[data-theme] .btn-primary:active { background-color: var(--role-action-hover); filter: none; }
+
+/* link: text actions, at a size that reads as a word rather than a block */
+html[data-theme] .hyt-follow-btn {
+  color: var(--role-link);
+  border-color: color-mix(in srgb, var(--role-link) 45%, transparent);
+  background: color-mix(in srgb, var(--role-link) 12%, transparent);
+}
+html[data-theme] .hyt-follow-btn:hover { color: var(--role-link); border-color: var(--role-link); }
+
+/* chip: the small pills - language, level, region, kind */
+html[data-theme] .tag-pill,
+html[data-theme] .hyt-kind-chip,
+html[data-theme] .hyt-skill-chip,
+html[data-theme] .role-tag {
+  color: var(--role-chip);
+  background: color-mix(in srgb, var(--role-chip) var(--role-chip-wash), transparent);
+  border-color: color-mix(in srgb, var(--role-chip) 30%, transparent);
+}
+
+/* card: an edge and a hairline of the chip colour along the top. A wash was measured first and it
+   was too heavy - a 4% violet over every card in a grid turns the grid violet, which is the same
+   fault as the blue it replaces. A card stays on the base surface and carries the role as an edge,
+   so a page of cards reads black-and-white with one thin line of colour each. */
+html[data-theme] .hyt-panel-card,
+html[data-theme] .hyt-card {
+  border-color: var(--role-card-edge);
+  box-shadow: inset 0 2px 0 0 color-mix(in srgb, var(--role-chip) 55%, transparent);
+}
+/* the tint the owner asked for, on the header band only: the body of the card stays on the base
+   surface, so three cards in a row read as three cards rather than as three violet rectangles. */
+/* the band's hue arrives as an inline --hyt-cover-hue per card (241, a blue), so a stylesheet
+   rule cannot win it without !important. The two declarations below are the only !important in
+   this block and they are here because the alternative is a JS change to every card renderer. */
+html[data-theme] .hyt-card-media.hyt-card-clean-cover {
+  background-color: var(--surface-raised) !important;
+  background-image: radial-gradient(120% 90% at 10% 0%,
+    color-mix(in srgb, var(--role-chip) 48%, var(--surface-raised)) 0%,
+    color-mix(in srgb, var(--role-chip) 16%, var(--surface-raised)) 55%,
+    var(--surface-raised) 100%) !important;
+}
+
+/* The two large blue areas that are not doing a role, found by looking at the frame rather than at
+   the tokens: the hero's 10px rule across the full width, and the filters panel's header tint. Both
+   were --color-primary at full strength or a saturated tint, and both were the heaviest thing left
+   on the page once the ground went neutral. Neither names a job, so neither gets a role colour:
+   the rule becomes the border colour at the same weight, and the header keeps its tint shape but
+   takes it from the ink instead of the accent. Measured quieter, which is what was asked for. */
+html[data-theme] main.explore-shell > .explore-header::before {
+  background: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+}
+html[data-theme] main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before {
+  background: color-mix(in srgb, var(--color-foreground) 7%, var(--color-card));
+}
+
+/* The same defect on the dashboard: the workspace table's header row was a solid --color-primary
+   band, and every section head carried a 10px accent strip. A table header names a column, not a
+   job, so it takes the ink at low weight like the other two. */
+html[data-theme] .hyt-ws-body .hyt-ws-section table thead th {
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  color: var(--color-muted-foreground);
+  border-color: var(--role-card-edge);
+}
+html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
+html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
+  background: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+}
+
+/* Three more controls and one more decoration, found by shooting the four surfaces.
+   The roadmap's active tab and layout pill, and the details page's secondary save button, are
+   CONTROLS: they are not the primary action, so they do not take the action red, and they are not
+   decoration either, so they do not go neutral. They take the link role - the same colour as
+   Follow - which is what says "this is a control you can press" without competing with the one
+   red button on the screen. The employer KPI tiles' top strip is decoration and takes the ink. */
+html[data-theme] .hyt-rm-tab.is-active {
+  background: color-mix(in srgb, var(--role-link) 16%, transparent);
+  color: var(--role-link);
+}
+html[data-theme] .hyt-layout-btn[aria-pressed="true"],
+html[data-theme] .hyt-layout-btn.is-active {
+  background: color-mix(in srgb, var(--role-link) 16%, transparent);
+  color: var(--role-link);
+  border-color: color-mix(in srgb, var(--role-link) 45%, transparent);
+}
+html[data-theme] .btn-secondary {
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  color: var(--role-link);
+  border-color: color-mix(in srgb, var(--role-link) 45%, transparent);
+}
+html[data-theme] .btn-secondary:hover {
+  background: color-mix(in srgb, var(--role-link) 14%, transparent);
+  border-color: var(--role-link);
+}
+html[data-theme] .hyt-ws-body .hyt-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-ws-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-num-tile {
+  --tile-accent: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+  --tile-accent-soft: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+}
+
+/* the strip itself, not the variable: the :has() rules that give each tile its domain hue set
+   --tile-accent at a specificity my variable declaration cannot beat, so the paint is overridden
+   where it happens instead. */
+html[data-theme] .hyt-ws-body .hyt-kpi-card::after,
+html[data-theme] .hyt-ws-body .hyt-ws-kpi-card::after,
+html[data-theme] .hyt-ws-body .hyt-num-tile::after {
+  background: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+}
+html[data-theme] .hyt-ws-body .hyt-kpi-card,
+html[data-theme] .hyt-ws-body .hyt-ws-kpi-card {
+  background-image: radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--color-foreground) 3%, transparent) 0%, transparent 58%);
+}
+
+/* the employer KPI tiles are .hyt-kpi8-card in role-boards.css, not the .hyt-kpi-card this block
+   first guessed at - the 3px bar is its ::before painted with --brand. Decoration, so ink. */
+html[data-theme] .hyt-kpi8-card::before {
+  background: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+}
+
+/* ── 13. One role accent, for every role ──────────────────────────────────────────────────────
+   --role-accent is what the dashboard's shapes, trend lines, badges and tiles paint with. It used
+   to change hue per role - student took --chart-2 (green #10b981), employer --chart-3 (amber),
+   admin --chart-1 (blue) - which put a fourth and fifth colour into a product whose fixed set is
+   red for the action, blue for the link and violet for the chip. A hue per ROLE also says the
+   wrong thing: the owner asked for colours that mean a KIND of thing, and a student is not a
+   colour. So there is one accent for all four roles, and it is the chip violet: a badge, a trend
+   line and a tile marker are the same kind of object as a chip - a small thing that labels
+   something - so they share its colour rather than inventing one. The role is carried by the
+   label and the content, not by a hue.
+   This is a token change only: nothing here paints a surface, and every dashboard, employer board
+   and admin board already resolves through --role-accent. Declared after the per-role blocks so
+   the later rule wins on equal specificity. */
+html[data-role]:root:root,
+html[data-role]:root {
+  --role-accent: var(--role-chip);
+  --role-accent-soft: color-mix(in srgb, var(--role-chip) 16%, transparent);
+}
+
+/* ── 14. The checkbox is a control, so it is 24px on a phone and takes the link role ────────────
+   Measured on admin.html: 19x19 at BOTH 1440 and 375, appearance:none (a custom box, not a
+   platform default), 2px #64748B border, 4px radius, checked fill #329DD2 with a 5x9.5px tick in
+   #090D16. So it was never a browser default and it did take the accent - but it took --brand,
+   which after this cut is the colour with no job, and 19px is under the 24px touch minimum, which
+   is what "too small" means when a person says it. A ticked box is a selected control, not the
+   page's action, so it takes the link role like Follow and the roadmap's tabs.
+   Tick ink is the ground in dark (9.79:1 on #7CC0F5) and white in light (6.60:1 on #0A5EA8). */
+html[data-theme] input[type="checkbox"]:checked {
+  background: var(--role-link);
+  border-color: var(--role-link);
+}
+html[data-theme] input[type="checkbox"]:checked::after {
+  border-color: #090D16;
+}
+html[data-theme="light"] input[type="checkbox"]:checked::after {
+  border-color: #FFFFFF;
+}
+@media (max-width: 760px) {
+  html[data-theme] input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+  }
+  html[data-theme] input[type="checkbox"]:checked::after {
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 11px;
+  }
+}
+
+/* ── 15. The component families the role rules did not reach ──────────────────────────────────
+   Counted on the running tree at 1440 dark before this: jobs 162 blue elements, admin 77, student
+   40, roadmap 32, employer 25, index 24, courses 7, details 2, profile 1. Most of that is not a
+   leftover colour, it is a component the role rules never matched - the product has three button
+   components, two chip components and a nav state, and the first pass only knew one of each. */
+html[data-theme] .btn-accent,
+html[data-theme] .sys-btn--primary {
+  background: var(--role-action);
+  color: var(--role-action-ink);
+  border-color: transparent;
+}
+html[data-theme] .btn-accent:hover,
+html[data-theme] .sys-btn--primary:hover {
+  background: var(--role-action-hover);
+  border-color: transparent;
+}
+/* the job list's own chip and its live tag: same role as every other chip */
+html[data-theme] .hyt-job-kind {
+  color: var(--role-chip);
+  background: color-mix(in srgb, var(--role-chip) var(--role-chip-wash), transparent);
+  border-color: color-mix(in srgb, var(--role-chip) 30%, transparent);
+}
+html[data-theme] .hyt-job-live-tag,
+html[data-theme] .hyt-job-live-tag.is-manual {
+  color: var(--role-chip);
+}
+/* an active nav item and an active page pill are selected controls: the link role, never a fill of
+   the palette accent */
+html[data-theme] .nav-link.active,
+html[data-theme] .nav-link.active .nav-txt,
+html[data-theme] .nav-link.active svg {
+  color: var(--role-link);
+}
+html[data-theme] .hyt-page-btn.active,
+html[data-theme] .hyt-filter-pill.active {
+  background: color-mix(in srgb, var(--role-link) 16%, transparent);
+  color: var(--role-link);
+  border-color: color-mix(in srgb, var(--role-link) 45%, transparent);
+}
+/* the KPI icon is a marker, so it takes the same accent as the tile it sits in */
+html[data-theme] .hyt-kpi8-icon,
+html[data-theme] .hyt-kpi-icon-badge {
+  color: var(--role-accent);
+  background: color-mix(in srgb, var(--role-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--role-accent) 32%, transparent);
 }
