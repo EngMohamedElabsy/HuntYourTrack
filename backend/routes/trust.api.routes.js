@@ -198,6 +198,24 @@ router.patch('/reports/:id', requireAuth, requireRole('admin'), asyncHandler(asy
       [status === 'actioned' ? 'done' : 'rejected', report.id]
     );
   }
+  /* A decision is news the student has to be able to find. The lite layer has written this row
+     since the report flow existed (backend/lite/routes.js, kind 'report_decision'); the SQL layer
+     wrote none, so a report could be resolved on the real stack and the student's bell stayed
+     silent - the same shape as the reply notification at the top of this file, which was added
+     because a reply with no bell is a reply nobody sees. */
+  if ((status === 'actioned' || status === 'dismissed') && report.reporter_id) {
+    await queryAll(
+      'INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, ?, NULL)',
+      [
+        report.reporter_id,
+        'report_decision',
+        status === 'actioned' ? 'Your report was resolved' : 'Your report was dismissed',
+        (report.reason || 'Your report') + ' on ' + (report.entity_id || 'a catalogue record')
+          + (status === 'actioned' ? ' - an admin has acted on it.' : ' - an admin looked at it and closed it.'),
+        'student.html#support',
+      ]
+    );
+  }
   await mongo.logEvent('report.status', { actorId: req.user.id, reportId: report.id, status });
   res.json({ success: true, report: await one('SELECT * FROM reports WHERE id = ?', [report.id]) });
 }));

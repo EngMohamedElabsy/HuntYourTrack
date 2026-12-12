@@ -1081,7 +1081,9 @@
                         email: String(u.email || '').toLowerCase(),
                         name: u.name || u.email || '',
                         role: String(u.role || 'student').toLowerCase(),
-                        status: u.status || 'active',
+                        /* accounts.status is NOT NULL DEFAULT 'active' (025_account_status.sql), so
+                           an account that arrives without one is a fault, not an active account. */
+                        status: u.status || null,
                         // the scopes the server holds for this account, not a guess from the browser
                         scopes: Array.isArray(u.scopes) ? u.scopes.slice() : [],
                         joined: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
@@ -1413,8 +1415,11 @@
                 return;
             }
             tbody.innerHTML = paged.map(u => {
-                const stBadge = u.status === 'suspended' ? 'suspended' : (u.status === 'pending' ? 'pending' : 'active');
-                const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : 'ACTIVE');
+                /* Anything that is not one of the three words the console knows is printed as the
+                   value it is. The fallback used to be ACTIVE, so a removed or unreadable status
+                   read as a working account. */
+                const stBadge = u.status === 'suspended' ? 'suspended' : (u.status === 'pending' ? 'pending' : (u.status === 'active' ? 'active' : 'pending'));
+                const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : (u.status === 'active' ? 'ACTIVE' : String(u.status || 'STATUS NOT RECORDED').toUpperCase()));
                 return `
                 <tr>
                     <td data-label="User">
@@ -1514,7 +1519,10 @@
 
             const hiddenItems = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
             tbody.innerHTML = paged.map(item => {
-                const status = modMap[item.id] || 'approved';
+                /* modMap is this browser's record of what an admin flagged (ADMIN_MOD_KEY, written
+                   only by the Flag control). An item with no entry has not been reviewed by a human,
+                   so it is not APPROVED: the badge says UNREVIEWED. */
+                const status = modMap[item.id] || 'unreviewed';
                 const removed = hiddenItems.indexOf(item.id) >= 0;
                 const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
                 return `
@@ -1524,7 +1532,7 @@
                         <td><span class="role-tag">${item.kind.toUpperCase()}</span></td>
                         <td>${item.trackRegion}</td>
                         <td>
-                            <span class="status-badge ${removed ? 'suspended' : (status === 'flagged' ? 'pending' : 'active')}">${removed ? 'REMOVED' : (status === 'flagged' ? 'FLAGGED' : 'APPROVED')}</span>
+                            <span class="status-badge ${removed ? 'suspended' : (status === 'approved' ? 'active' : 'pending')}">${removed ? 'REMOVED' : (status === 'flagged' ? 'FLAGGED' : (status === 'approved' ? 'APPROVED' : 'UNREVIEWED'))}</span>
                         </td>
                         <td class="hyt-actions-cell">
                             <div class="hyt-row-actions">
@@ -2266,7 +2274,7 @@
                 { key: 'kind', value: (p) => p.kind || '' },
                 { key: 'location', value: (p) => p.location || '' },
                 { key: 'deadline', value: (p) => p.deadline || '' },
-                { key: 'status', value: (p) => (A.stateOf(p).status || 'pending') },
+                { key: 'status', value: (p) => (A.stateOf(p).status || 'status not recorded') },
                 { key: 'post_id', value: (p) => p.id || '' }
             ];
             const name = window.HYT_EXPORT.exportTable('hunt_your_track_approvals', cols, rows);
@@ -2586,7 +2594,11 @@
             loadAdminData().then((d) => {
                 const term = q.trim().toLowerCase();
                 const state = _providerServerState;
-                const statusOf = (p) => state.status[p.slug] || 'active';
+                /* The row carries the server's own status column (providers.status, NOT NULL
+                   DEFAULT 'active'). The map holds only the paused and blocked rows this console
+                   fetched, so a provider missing from it is not thereby active - and when that
+                   fetch fails the map is empty, which used to paint every provider active. */
+                const statusOf = (p) => state.status[p.slug] || p.status || 'status not recorded';
                 const isFlagged = (p) => state.flagged.indexOf(String(p.slug)) >= 0;
                 const statusF = (document.getElementById('admin-provider-status') || {}).value || 'all';
                 const rows = d.providers.filter((p) => {
@@ -2610,7 +2622,10 @@
                     + stateCounts.active.toLocaleString() + ' active · '
                     + stateCounts.paused.toLocaleString() + ' paused · '
                     + stateCounts.blocked.toLocaleString() + ' blocked · '
-                    + stateCounts.flagged.toLocaleString() + ' flagged';
+                    + stateCounts.flagged.toLocaleString() + ' flagged'
+                    /* A provider whose state nobody recorded is counted in its own bucket, not in
+                       active: this line is quoted out loud. */
+                    + (stateCounts['status not recorded'] ? ' · ' + stateCounts['status not recorded'].toLocaleString() + ' status not recorded' : '');
                 const hp = document.getElementById('health-providers-total');
                 if (hp) hp.textContent = d.providers.length.toLocaleString();
                 const normOrg = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2635,7 +2650,7 @@
                         const href = 'provider.html?id=' + encodeURIComponent(p.slug);
                         const key = JSON.stringify(p.slug).replace(/"/g, '&quot;');
                         const nameKey = JSON.stringify(p.name).replace(/"/g, '&quot;');
-                        return `<tr><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : ''}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${status === 'active' ? 'active' : 'pending'}">${status === 'paused' ? 'PAUSED' : (status === 'blocked' ? 'BLOCKED' : 'ACTIVE')}</span></td>
+                        return `<tr><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : ''}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${status === 'active' ? 'active' : 'pending'}">${status === 'paused' ? 'PAUSED' : (status === 'blocked' ? 'BLOCKED' : (status === 'active' ? 'ACTIVE' : String(status || 'STATUS NOT RECORDED').toUpperCase()))}</span></td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public provider page in a new tab" title="Opens the public provider page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
                             <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" title="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" onclick="setAdminProviderStatus(${key}, '${status === 'paused' ? 'active' : 'paused'}')">${status === 'paused' ? 'Resume' : 'Pause'}</button>
@@ -3525,7 +3540,10 @@
                 revoked: ['hyt-appr-pill is-bad', 'Approval revoked'],
                 pending: ['hyt-appr-pill is-wait', 'Awaiting review']
             };
-            const [cls, text] = map[status] || map.pending;
+            /* A status the console does not recognise is printed as the value it is. The fallback
+               used to be the queue's own word, so a row nobody could read looked like a row that
+               was simply waiting its turn. */
+            const [cls, text] = map[status] || ['hyt-appr-pill is-wait', String(status || 'Status not recorded').toUpperCase()];
             return '<span class="' + cls + '">' + text + '</span>';
         }
 
@@ -3587,7 +3605,7 @@
                     return `
                     <div class="hyt-appr-row" data-post="${p.id}">
                         <div class="hyt-appr-main">
-                            <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}${p.resubmittedAt ? ' <span class="hyt-appr-pill is-wait" title="The employer changed this posting after you approved it, so what is waiting now is not the text you approved">Resubmitted after edit</span>' : ''}
+                            <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill(A.stateOf(p).status || 'pending')}${p.resubmittedAt ? ' <span class="hyt-appr-pill is-wait" title="The employer changed this posting after you approved it, so what is waiting now is not the text you approved">Resubmitted after edit</span>' : ''}
                                 </div>
                             <div class="hyt-appr-meta">Posted by <strong>${A.orgLabel(p)}</strong> · ${p.seat || 'Employer seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
                             <div class="hyt-appr-meta">${[p.resubmittedAt ? 'Resubmitted ' + A.when(p.resubmittedAt) : '', A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
