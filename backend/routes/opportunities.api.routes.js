@@ -68,10 +68,15 @@ router.get('/internships', asyncHandler(async (req, res) => {
   const leading = Math.max(0, Math.min(extra.length - offset, limit));
   const fromCatalogue = limit - leading;
   const catalogueOffset = Math.max(0, offset - extra.length);
+  /* `, i.id` is not decoration. 313 of the catalogue's 332 rows have a NULL deadline, so
+     `ORDER BY deadline ASC` leaves the order of most of the list to the server, and the same row
+     landed on two pages while another never appeared at all: walking every page at limit=20
+     collected 333 rows holding 311 distinct ids, 22 rows served twice and 22 never served. A tie
+     break makes each page a window over one order instead of a window over seventeen of them. */
   const rows = fromCatalogue > 0
     ? await queryAll(
       `SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id
-        WHERE ${whereSql} ORDER BY ${sort} LIMIT ${fromCatalogue} OFFSET ${catalogueOffset}`,
+        WHERE ${whereSql} ORDER BY ${sort}, i.id LIMIT ${fromCatalogue} OFFSET ${catalogueOffset}`,
       params
     )
     : [];
