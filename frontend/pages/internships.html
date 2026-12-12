@@ -203,7 +203,12 @@
             <div class="hyt-filter-item">
                 <label for="opp-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
                 <select id="opp-sort" data-hyt-menu onchange="applyOppFilters(1)">
-                    <option value="newest">Newest / Deadline</option>
+                    <!-- The order this page receives is the catalogue's own, with approved postings led
+                         to the front by the /opportunities handler; the page applies no sort of its own for
+                         this option (js/api-data.js asks for no sort parameter). It used to say "Newest /
+                         Deadline", naming two sorts the page never performed. It keeps its value because
+                         choosing it after A-Z or Track genuinely restores the server order. -->
+                    <option value="newest">Default order (approved postings first)</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
                 </select>
