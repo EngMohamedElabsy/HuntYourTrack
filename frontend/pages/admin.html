@@ -725,7 +725,7 @@
                  sits below the chat, folded shut, and says what it does in its own words. -->
             <details class="panel-card hyt-admin-notify" style="margin-top:1rem;max-width:640px;">
                 <summary style="cursor:pointer;font-weight:700;font-size:1rem;">Send a notification to an account</summary>
-                <p class="text-muted" style="margin:.6rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
+                <p class="text-muted" id="admin-notify-copy" style="margin:.6rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
                 <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
                     <div class="form-group">
                         <label for="admin-notify-title">Title</label>
@@ -4197,13 +4197,30 @@
     /* An admin ping goes to the server, not into this browser's storage: POST /admin/notifications
        writes one notification row per recipient, and the student's bell reads it back through
        GET /notifications. The status line prints what the server stored, with the row ids, so the
-       admin can see it landed rather than trusting the form. */
+       admin can see it landed rather than trusting the form.
+
+       On the static build there is no server and no row: the bell there is the notification store
+       this browser keeps (js/catalog-store.js, HYT_NOTIFICATIONS), so the same form writes into
+       that store and the sentence above the form says so instead of promising a machine that does
+       not exist. Before this the card said "stored against the recipient on the server" over a
+       request that 404'd, and pressing Send stored nothing anywhere. */
     (function () {
         'use strict';
         function token() {
             try { return sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
         }
         function base() { return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, ''); }
+        /* "A server is there", the same question js/messages.js asks: the demo session answers
+           calls on this host, so on() is true here while nothing is listening. */
+        function demoStore() {
+            if (!window.HYT_API_CONFIG || window.HYT_API_CONFIG.useServer) return false;
+            return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+        }
+        function demoCopy() {
+            var el = document.getElementById('admin-notify-copy');
+            if (!el) return;
+            el.textContent = 'Not a message in a conversation: on this build it goes into the recipient\'s bell in this browser, so it is there after a refresh and on no other device. No scheduling, no attachments.';
+        }
 
         function fillRecipients() {
             var sel = document.getElementById('admin-notify-recipient');
@@ -4235,6 +4252,7 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             fillRecipients();
+            if (demoStore()) demoCopy();
             var form = document.getElementById('admin-notify-form');
             if (!form) return;
             form.addEventListener('submit', function (ev) {
@@ -4245,6 +4263,25 @@
                 if (!title || !body) { status('A title and a message are both required.', true); return; }
                 var btn = document.getElementById('admin-notify-send');
                 btn.disabled = true;
+                /* No server on this build: the bell is the store this browser keeps, so the row
+                   goes there and the status says exactly that. */
+                if (demoStore()) {
+                    var who = recipient === 'all' ? 'every student' : recipient;
+                    if (window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.push === 'function') {
+                        window.HYT_NOTIFICATIONS.push({
+                            targetRole: 'student',
+                            targetEmail: recipient === 'all' ? '' : recipient,
+                            title: title,
+                            body: body
+                        });
+                        status('Added to the bell in this browser for ' + who + '. Nothing left this device.');
+                        form.reset();
+                    } else {
+                        status('This browser keeps no notification store, so nothing was saved.', true);
+                    }
+                    btn.disabled = false;
+                    return;
+                }
                 status('Sending…');
                 fetch(base() + '/admin/notifications', {
                     method: 'POST',
