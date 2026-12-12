@@ -3070,6 +3070,26 @@
         search: (q) => searchProviders(_providersCache, q)
     };
 
+    /* Postings in the topbar dropdown. The box offered providers, courses and internships and not
+       one of the 2,500 jobs the site advertises, so typing "python" at the top of the page returned
+       courses and no job - while search.html had searched postings all along. Same shape as the
+       shipped course index: a compact [id, title, company] file, 136KB (26KB gzipped) against
+       jobs-live.json's 2.9MB, fetched on the first keystroke rather than at boot. */
+    let _jobTitles = null;
+    let _jobTitlesLoading = null;
+    function loadJobTitlesOnce() {
+        if (_jobTitles || _jobTitlesLoading) return _jobTitlesLoading || Promise.resolve(_jobTitles || []);
+        const url = getAssetPrefix() + 'data/job-titles.json';
+        const read = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(url)
+            : fetch(url).then(r => (r.ok ? r.json() : null));
+        _jobTitlesLoading = Promise.resolve(read).then((rows) => {
+            _jobTitles = (Array.isArray(rows) ? rows : []).map(r => ({ id: r[0], title: r[1], company: r[2] }));
+            return _jobTitles;
+        }).catch(() => { _jobTitles = []; return _jobTitles; });
+        return _jobTitlesLoading;
+    }
+
     window.HYT_TOPBAR_SEARCH = {
         getRecent() {
             return safeReadJson(RECENT_SEARCHES_KEY, []);
@@ -3103,9 +3123,21 @@
                 dropdown.hidden = true;
             };
 
+            /* The panel is anchored under the field and capped at 440px by CSS, which is taller
+               than what is left of a 375-wide screen once the keyboard is up. A dropdown that
+               scrolls to a See-all row the reader cannot see is the same defect as one with no
+               last row, so the cap follows the viewport the reader actually has. */
+            const fitDropdown = () => {
+                const vv = window.visualViewport;
+                const vh = vv ? vv.height : window.innerHeight;
+                const top = input.getBoundingClientRect().bottom;
+                const room = Math.max(180, Math.round(vh - top - 20));
+                dropdown.style.maxHeight = Math.min(440, room) + 'px';
+            };
             const openDropdown = () => {
                 dropdown.hidden = false;
                 dropdown.classList.add('open');
+                fitDropdown();
             };
 
             const renderDropdown = (rawVal) => {
@@ -3113,9 +3145,9 @@
                 if (!q) {
                     const recents = this.getRecent();
                     if (recents.length === 0) {
-                        dropdown.innerHTML = `<div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div>`;
+                        dropdown.innerHTML = `<div class="hyt-sd-scroll"><div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div></div>`;
                     } else {
-                        dropdown.innerHTML = `
+                        dropdown.innerHTML = `<div class="hyt-sd-scroll">
                             <div class="hyt-sd-header">
                                 <span>Recent searches on this device</span>
                                 <button type="button" class="hyt-sd-clear-btn" data-sd-clear="1">Clear all</button>
@@ -3129,7 +3161,7 @@
                                     <button type="button" class="hyt-sd-remove-btn" data-sd-remove="${escapeHtml(term)}" aria-label="Remove">&times;</button>
                                 </div>
                             `).join('')}
-                        `;
+                        </div>`;
                     }
                     openDropdown();
                     return;
@@ -3137,6 +3169,15 @@
 
                 const courses = CatalogStore.getAllCourses();
                 const opps = CatalogStore.getAllOpportunities();
+                const jobs = _jobTitles || [];
+                /* First keystroke: fetch the postings index, then replace this pass with one that
+                   can see it. Same shape as the providers file, and the same reason - the box must
+                   answer on the first character, not the second. */
+                if (!_jobTitles) {
+                    loadJobTitlesOnce().then(() => {
+                        if (!dropdown.hidden && input.value === rawVal) renderDropdown(rawVal);
+                    });
+                }
                 // the directory arrives after the first keystroke; until it has, no query is
                 // rewritten, because "goog" looks like a typo only to a search that cannot see
                 // providers. The re-render below replaces this pass the moment the file lands.
@@ -3155,7 +3196,8 @@
                    kept returning "good"'s courses. */
                 const courseDirect = window.HYT_SEARCH.searchAndRank(courses, q);
                 const oppDirect = window.HYT_SEARCH.searchAndRank(opps, q);
-                const hasDirectHit = courseDirect.length > 0 || oppDirect.length > 0 || providerRes.length > 0;
+                const jobDirect = window.HYT_SEARCH.searchAndRank(jobs, q);
+                const hasDirectHit = courseDirect.length > 0 || oppDirect.length > 0 || jobDirect.length > 0 || providerRes.length > 0;
                 /* A correction may only rewrite a query that found nothing. "goog" is not a typo
                    for "good" - it is the first four letters of a provider - and the box used to
                    say so and search "good" instead, which silently changed the reader's question. */
@@ -3168,6 +3210,9 @@
                 const oppRes = suggestion
                     ? { items: window.HYT_SEARCH.searchAndRank(opps, suggestion) }
                     : { items: oppDirect };
+                const jobRes = suggestion
+                    ? { items: window.HYT_SEARCH.searchAndRank(jobs, suggestion) }
+                    : { items: jobDirect };
                 const effectiveQuery = suggestion || q;
 
                 let html = '';
@@ -3218,9 +3263,20 @@
                    `primary` at mount; every other page keeps the order it had. */
                 let courseBlock = '';
                 let oppBlock = '';
+                let jobBlock = '';
+                /* Three or four kinds of row at three or four rows each is more than a phone shows
+                   under a field with the keyboard up, so as soon as a third kind has a hit each list
+                   shows two rows and the panel fits without scrolling. The See-all row stays last,
+                   pinned, and reachable even when it does scroll. */
+                const sections = [providerRes.length > 0, courseRes.items.length > 0, oppRes.items.length > 0, jobRes.items.length > 0].filter(Boolean).length;
+                const room = Math.min(440, Math.max(180, Math.round(((window.visualViewport ? window.visualViewport.height : window.innerHeight) - input.getBoundingClientRect().bottom - 20))));
+                const rowsFor = (normal) => {
+                    if (sections >= 3) return Math.min(normal, room >= 400 ? 2 : 1);
+                    return room >= 340 ? normal : Math.min(normal, 2);
+                };
                 if (courseRes.items.length > 0) {
                     courseBlock += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
-                    courseBlock += courseRes.items.slice(0, 4).map(c => `
+                    courseBlock += courseRes.items.slice(0, rowsFor(4)).map(c => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
                             <span class="hyt-sd-badge is-course">COURSE</span>
                             <span class="hyt-sd-item-text">
@@ -3233,7 +3289,7 @@
 
                 if (oppRes.items.length > 0) {
                     oppBlock += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
-                    oppBlock += oppRes.items.slice(0, 3).map(o => `
+                    oppBlock += oppRes.items.slice(0, rowsFor(3)).map(o => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=internship&id=${encodeURIComponent(o.id)}">
                             <span class="hyt-sd-badge is-opp">INTERN</span>
                             <span class="hyt-sd-item-text">
@@ -3244,10 +3300,36 @@
                     `).join('');
                 }
 
-                html += (options.primary === 'internships') ? (oppBlock + courseBlock) : (courseBlock + oppBlock);
+                if (jobRes.items.length > 0) {
+                    jobBlock += `<div class="hyt-sd-section-label">Jobs (${jobRes.items.length})</div>`;
+                    jobBlock += jobRes.items.slice(0, rowsFor(3)).map(j => `
+                        <a class="hyt-sd-item" href="${prefix}pages/details.html?type=job&id=${encodeURIComponent(j.id)}">
+                            <span class="hyt-sd-badge is-job">JOB</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(j.title)}</strong>
+                                <small>${escapeHtml(j.company || '')}</small>
+                            </span>
+                        </a>
+                    `).join('');
+                }
+
+                /* Which kind leads is the page's own answer, not the order the sources happen to be
+                   merged in: the internships board leads with internships, the jobs board with jobs,
+                   and every other page keeps courses first. This is #1911's rule - the board decides
+                   which kind leads - carried through a third kind instead of a second: the line it
+                   shipped (`options.primary === 'internships' ? oppBlock + courseBlock : courseBlock
+                   + oppBlock`) is the same decision expressed for two blocks, and the table below
+                   says exactly that for internships and courses before it adds jobs after them. */
+                const primary = options.primary === 'internships' ? ['internships', 'courses', 'jobs']
+                    : options.primary === 'jobs' ? ['jobs', 'courses', 'internships']
+                    : ['courses', 'internships', 'jobs'];
+                const blocks = { courses: courseBlock, internships: oppBlock, jobs: jobBlock };
+                html += primary.map(k => blocks[k]).join('');
 
                 const wantsArabic = ARABIC_SCRIPT.test(q);
-                const matchedNothing = courseRes.items.length === 0 && oppRes.items.length === 0;
+                /* Jobs count as a hit: the Arabic catalogue row is offered when the box found
+                   nothing, and a query that only matched a job is not nothing. */
+                const matchedNothing = courseRes.items.length === 0 && oppRes.items.length === 0 && jobRes.items.length === 0;
                 if (!html) {
                     html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;
                 }
@@ -3265,13 +3347,17 @@
                         </a>
                     `;
                 }
-                html += `
+                /* The rows scroll; the See-all row does not. It used to be the last thing inside
+                   the scrolling panel, so on a phone with the keyboard up it sat under the last row
+                   and was reachable only by scrolling a list the reader had no reason to think
+                   scrolled. Two boxes: one that scrolls, one that is always there. */
+                const footerHtml = `
                     <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
                         See all results for "${escapeHtml(effectiveQuery)}" →
                     </a>
                 `;
 
-                dropdown.innerHTML = html;
+                dropdown.innerHTML = '<div class="hyt-sd-scroll">' + html + '</div>' + footerHtml;
                 const arabicSlot = dropdown.querySelector('[data-arabic-total]');
                 if (arabicSlot) {
                     arabicCatalogueTotal().then(n => {
