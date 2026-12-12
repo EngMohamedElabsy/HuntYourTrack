@@ -104,11 +104,17 @@
         min-width: 0 !important;
         max-width: none !important;
       }
-      #admin-catalog-subpanel-items > div:first-child {
+      /* Both tables on this page carry the same header shape - a title, the count that belongs to
+         it and an export control - so both get the same phone treatment. Only the catalogue's was
+         covered, and the provider registry's count was squeezed into a column beside an export
+         button that ran off the screen at 375. */
+      #admin-catalog-subpanel-items > div:first-child,
+      #admin-catalog-subpanel-providers > div:first-child {
         flex-direction: column !important;
         align-items: flex-start !important;
       }
-      #admin-catalog-subpanel-items > div:first-child > span {
+      #admin-catalog-subpanel-items > div:first-child > span,
+      #admin-catalog-subpanel-providers > div:first-child > span {
         align-items: flex-start !important;
         flex-wrap: wrap;
         row-gap: 0.5rem;
@@ -328,6 +334,23 @@
                 </div>
             </div>
 
+            <!-- Two tables, one page, one bar. The catalogue and the provider registry used to sit
+                 one under the other, each with its own paging, so the second was reached by
+                 scrolling past the first and its page numbers. This bar is the page's own
+                 sub-top-bar: it names the table on screen and moves to the other one in place,
+                 without a load, and it is the same control at every width. The chosen table is in
+                 the address (?table=providers) beside the section's own #catalog, so Back and a
+                 reload land on the table that was on screen. -->
+            <div class="hyt-cat-switch" role="tablist" aria-label="Which table on this page">
+                <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-items" role="tab"
+                        aria-selected="true" aria-controls="admin-catalog-subpanel-items" tabindex="0"
+                        data-cat-table="items" onclick="setCatalogTable('items')">Catalog items</button>
+                <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-providers" role="tab"
+                        aria-selected="false" aria-controls="admin-catalog-subpanel-providers" tabindex="-1"
+                        data-cat-table="providers" onclick="setCatalogTable('providers')">Providers registry</button>
+                <span class="hyt-cat-switch-now" id="hyt-cat-switch-now" aria-live="polite">Showing: Catalog items</span>
+            </div>
+
             <div class="panel-card" style="margin-bottom:1rem;">
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
                     <input type="search" id="admin-shared-q" class="form-control" style="flex:1;min-width:260px;" placeholder="Search items and providers..." oninput="applyAdminCatalogSharedSearch(this.value)">
@@ -335,7 +358,7 @@
                 </div>
             </div>
 
-            <div class="panel-card" id="admin-catalog-subpanel-items">
+            <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-items" role="tabpanel" aria-labelledby="hyt-cat-tab-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
                     <h3 style="margin:0;font-size:1.02rem;">Catalog items</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
@@ -375,7 +398,7 @@
                 <div id="admin-catalog-pagination" class="hyt-pagination-bar"></div>
             </div>
 
-            <div class="panel-card" id="admin-catalog-subpanel-providers" style="margin-top:1rem;">
+            <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-providers" role="tabpanel" aria-labelledby="hyt-cat-tab-providers" style="margin-top:1rem;" hidden>
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
                     <h3 style="margin:0;font-size:1.02rem;">Providers registry</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
@@ -785,6 +808,10 @@
                 </div>
             </div>
 
+            <!-- Grouped by what a person came here to change: the admin they are, the look of the
+                 console, and what it tells them about. Each group is a full-width title and the
+                 cards under it, so a reader can skip a group without reading it. -->
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
             <div class="panel-card" style="max-width: 620px;">
                 <form id="admin-settings-form" onsubmit="handleAdminSettingsSave(event)" style="display:flex;flex-direction:column;gap:1rem;">
                     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
@@ -808,14 +835,16 @@
                 </form>
             </div>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
             <div id="hyt-appearance-slot"></div>
 
             <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
+              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h3>
+              <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
               <div id="adm-pref-rows"></div>
             </div>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
             <div class="panel-card" style="margin-top:1.25rem;">
               <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h3>
               <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
@@ -832,6 +861,7 @@
               });
             </script>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
                     <div class="panel-card" style="margin-top:1rem;">
                 <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
                 <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>
@@ -877,6 +907,11 @@
     <script>
         const ADMIN_USERS_KEY = 'hyt_admin_users_state_v1';
         const ADMIN_MOD_KEY = 'hyt_catalog_moderation_v1';
+        /* The mark this console prints where a figure is unknown. The em dash is what the KPI
+           strips on this page are typed with, and it is the mark the rest of the site uses for an
+           unread figure; the ellipsis is used here for two things that are neither a figure nor a
+           number. */
+        const ADMIN_UNKNOWN = '\u2014';
         let pendingAdminAvatar = '';
         let _usersPage = 1;
         let _catalogPage = 1;
@@ -891,29 +926,114 @@
             const start = total === 0 ? 0 : (safePage - 1) * pageSize + 1;
             const end = Math.min(total, safePage * pageSize);
 
-            const pages = [];
-            for (let i = 1; i <= totalPages; i++) {
-                if (i === 1 || i === totalPages || Math.abs(i - safePage) <= 1) {
-                    pages.push(i);
-                } else if (pages[pages.length - 1] !== '...') {
-                    pages.push('...');
-                }
-            }
+            /* A table's own paging, in the table's own words. It used to print where it was as a
+               run of numbered buttons ("1 2 … 839"), which reads as if the console were 839 pages
+               long and as if a press moved the whole page rather than fifteen rows of one table.
+               The line now says which rows of this table are on screen, and each control says what
+               pressing it does. Which rows the table holds does not change. */
+            const range = total === 0
+                ? 'No rows'
+                : `Rows ${start.toLocaleString()}–${end.toLocaleString()} of ${total.toLocaleString()}`;
+            const prev = Math.max(1, safePage - 1);
+            const next = Math.min(totalPages, safePage + 1);
             root.innerHTML = `
-                <span class="hyt-page-info">Showing ${start}–${end} of ${total.toLocaleString()}</span>
+                <span class="hyt-page-info">${range}</span>
                 <div class="hyt-page-btns">
-                    <button type="button" class="hyt-page-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="${fnName}(${safePage - 1})">&lt;</button>
-                    ${pages.map(p => p === '...'
-                        ? `<span class="hyt-page-ellipsis">…</span>`
-                        : `<button type="button" class="hyt-page-btn ${p === safePage ? 'active' : ''}" onclick="${fnName}(${p})">${p}</button>`
-                    ).join('')}
-                    <button type="button" class="hyt-page-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="${fnName}(${safePage + 1})">&gt;</button>
+                    <button type="button" class="hyt-page-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="${fnName}(${prev})" aria-label="Show the previous ${pageSize} rows of this table">Previous</button>
+                    <button type="button" class="hyt-page-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="${fnName}(${next})" aria-label="Show the next ${pageSize} rows of this table">Next</button>
                 </div>
             `;
         }
 
         function setUsersPage(p) { _usersPage = p; renderAdminUsersTable(); }
         function setCatalogPage(p) { _catalogPage = p; renderAdminCatalogTable(); }
+        function setProvidersPage(p) { _providersPage = p; renderAdminProviderDirectory(); }
+
+        /* Which of this page's two tables is on screen.
+           One page, two sections: the bar at the top switches between them in place, so neither
+           table is a destination of its own and neither has to be scrolled past to reach the
+           other. The state is in the address beside the section's own hash (?table=providers),
+           which is what this page already does for its sections, so Back, a reload and a bookmark
+           all land on the table that was on screen. */
+        const CAT_TABLE_KEY = 'hyt_admin_catalog_table';
+        let _catTable = 'items';
+
+        function catalogTableFromUrl() {
+            try {
+                const v = new URLSearchParams(window.location.search).get('table');
+                if (v === 'items' || v === 'providers') return v;
+            } catch (e) { /* no URLSearchParams: the default stands */ }
+            return null;
+        }
+
+        function setCatalogTable(which, opts) {
+            const next = which === 'providers' ? 'providers' : 'items';
+            _catTable = next;
+            ['items', 'providers'].forEach((k) => {
+                const on = k === next;
+                const tab = document.getElementById('hyt-cat-tab-' + k);
+                const panel = document.getElementById('admin-catalog-subpanel-' + k);
+                if (tab) {
+                    tab.classList.toggle('is-active', on);
+                    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                    tab.tabIndex = on ? 0 : -1;
+                }
+                if (panel) panel.hidden = !on;
+            });
+            const now = document.getElementById('hyt-cat-switch-now');
+            if (now) now.textContent = 'Showing: ' + (next === 'providers' ? 'Providers registry' : 'Catalog items');
+            try { localStorage.setItem(CAT_TABLE_KEY, next); } catch (e) { /* private mode */ }
+            if (!opts || opts.updateUrl !== false) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('table', next);
+                    if (!url.hash) url.hash = 'catalog';
+                    const how = (opts && opts.replace) ? 'replaceState' : 'pushState';
+                    window.history[how]({ hytCatalogTable: next }, '', url.href);
+                } catch (e) { /* no history API: the table still switches */ }
+            }
+            /* A table drawn while its panel was hidden measured nothing, so the one that has just
+               come on screen is drawn again from the same read. */
+            if (next === 'providers') { try { renderAdminProviderDirectory(); } catch (e) { /* not on this page */ } }
+        }
+
+        /* The bar is a tablist, so the keyboard reaches it the way a tablist is reached: Tab lands
+           on the selected table, the arrow keys move between the two and switch as they go, Home
+           and End jump to either end. */
+        function wireCatalogTableBar() {
+            const bar = document.querySelector('.hyt-cat-switch');
+            if (bar && !bar.__hytWired) {
+                bar.__hytWired = true;
+                const tabs = () => Array.prototype.slice.call(bar.querySelectorAll('.hyt-cat-tab'));
+                bar.addEventListener('keydown', (e) => {
+                    const list = tabs();
+                    const i = list.indexOf(document.activeElement);
+                    if (i < 0) return;
+                    let to = -1;
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % list.length;
+                    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i - 1 + list.length) % list.length;
+                    else if (e.key === 'Home') to = 0;
+                    else if (e.key === 'End') to = list.length - 1;
+                    if (to < 0) return;
+                    e.preventDefault();
+                    const t = list[to];
+                    t.focus();
+                    setCatalogTable(t.getAttribute('data-cat-table'));
+                });
+                /* Back and Forward walk the two tables as well as the sections: the address is the
+                   record of which one was on screen, so a step back through it has to move the bar. */
+                window.addEventListener('popstate', () => {
+                    const t = catalogTableFromUrl();
+                    if (t && t !== _catTable) setCatalogTable(t, { updateUrl: false });
+                });
+            }
+            const fromUrl = catalogTableFromUrl();
+            let remembered = null;
+            if (!fromUrl) { try { remembered = localStorage.getItem(CAT_TABLE_KEY); } catch (e) { remembered = null; } }
+            /* The address always ends up naming the table, so a link copied from the page carries
+               the section the reader was looking at. */
+            setCatalogTable(fromUrl || remembered || 'items', { replace: true });
+        }
 
 
         function filterUsersByRole(role) {
@@ -1882,16 +2002,20 @@
             const flaggedCourses = flagged;
             const flaggedOpps = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
             const pendingApprovals = window.HYT_APPROVALS ? window.HYT_APPROVALS.counts().pending : 0;
+            /* Until the server has answered, the approval row is a dash rather than a zero: a
+               figure read from this browser's copy of a queue the server owns is not a count of
+               that queue. In the demo the browser is the account, and its count stands. */
+            const approvalsAreCounted = approvalsCounted();
             if (attnRoot) {
                 const attnRows = [
                     { label: 'Pending employer approvals', value: pendingEmployers, to: 'approvals', perm: 'approve_posts' },
-                    { label: 'Post approvals waiting', value: pendingApprovals, to: 'approvals', perm: 'approve_posts' },
+                    { label: 'Post approvals waiting', value: approvalsAreCounted ? pendingApprovals : null, to: 'approvals', perm: 'approve_posts' },
                     { label: 'Courses awaiting approval', value: flaggedCourses, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
                 ].filter(r => window.HYT_PERMS.can(r.perm));
                 attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
-                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">${r.value > 0 ? 'routed to ' + window.HYT_PERMS.recipientsLabel(r.perm) + (window.HYT_PERMS.recipientsSource ? ' \u00b7 ' + window.HYT_PERMS.recipientsSource() : '') : 'nothing waiting'}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
+                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">${r.value === null ? 'waiting for the server to answer' : (r.value > 0 ? 'routed to ' + window.HYT_PERMS.recipientsLabel(r.perm) + (window.HYT_PERMS.recipientsSource ? ' \u00b7 ' + window.HYT_PERMS.recipientsSource() : '') : 'nothing waiting')}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value === null ? ADMIN_UNKNOWN : r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
                 /* This line used to end by saying the seeded posts, reports and support threads
                    were invented demo records "labeled as such". There is no seeder for posts,
                    reports or support threads in this frontend or in the lite server, and neither
@@ -1931,7 +2055,7 @@
                 const accountsPending = !!(apiOn && !serverCounts && window.HYT_ADMIN_ACCOUNTS_PENDING);
                 const countsHere = apiOn ? serverCounts : srvCounts;
                 const totalAccounts = Number(countsHere && countsHere.total);
-                kpiAccountsEl.textContent = accountsPending ? '…'
+                kpiAccountsEl.textContent = accountsPending ? ADMIN_UNKNOWN
                     : (Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted');
                 const card = kpiAccountsEl.parentElement;
                 const basis = card && card.querySelector('.hyt-kpi8-basis');
@@ -2065,7 +2189,11 @@
 
         // one catalog-and-providers page: both blocks and the sync health sit together, nothing hides
         function switchAdminCatalogSubtab() {
-            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
+            /* The two tables at the top of this page are the bar's business, not this function's:
+               it used to force both of them on screen, which is what put the catalogue and the
+               provider registry one under the other with a paging bar each. */
+            setCatalogTable(_catTable, { updateUrl: false });
+            ['admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
             });
@@ -2439,6 +2567,10 @@
                     if (sec === 'messages') renderAdminSupportChats();
                 }
             });
+            /* The bar over this page's two tables: drawn from the address on load, then switched in
+               place. Wired before the sections paint so a link that names the provider table opens
+               on it rather than flashing the catalogue first. */
+            wireCatalogTableBar();
             // Permission gate: every section entry point (rail, tab, button, hash) passes through here.
             window.__hytSelectRaw = window.HYT_WORKSPACE.select.bind(window.HYT_WORKSPACE);
             window.HYT_WORKSPACE.select = function (id, opts) {
@@ -2729,6 +2861,10 @@
                 window.__lastProviderRows = rows;
                 window.__providerCourseCounts = {};
                 rows.forEach((r) => { window.__providerCourseCounts[r.slug] = (d.providerCourses[r.slug] || []).length; });
+                const pageSize = 60;
+                const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+                if (_providersPage > totalPages) _providersPage = totalPages;
+                const pagedRows = rows.slice((_providersPage - 1) * pageSize, _providersPage * pageSize);
                 const countEl = document.getElementById('admin-provider-count');
                 if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
                 const blockCount = document.getElementById('admin-provider-block-count');
@@ -2756,7 +2892,7 @@
                 root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
                     <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
                     <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody>${rows.slice(0, 60).map((p) => {
+                    <tbody>${pagedRows.map((p) => {
                         const n = (d.providerCourses[p.slug] || []).length;
                         const oCount = oppCounts[normOrg(p.name)] || 0;
                         const status = statusOf(p);
@@ -2772,8 +2908,11 @@
                             ${canRemove ? `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Deletes this provider on the server" title="Deletes this provider on the server" onclick="removeAdminProvider(${key})">Remove</button>` : ''}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
-                    <p class="hyt-scroll-hint">Scroll the table sideways for the remaining columns.</p>
-                    ${rows.length > 60 ? '<p class="text-muted" style="margin:.6rem 0 0;font-size:.84rem;">Showing the first 60 of ' + rows.length.toLocaleString() + '. Narrow the search to see others.</p>' : ''}`;
+                    <p class="hyt-scroll-hint">Scroll the table sideways for the remaining columns.</p>`;
+                /* The registry pages like the table above it, in rows of its own: it used to print
+                   the first 60 of the 5,346 rows it holds and leave the rest reachable only by
+                   narrowing the search, which is not a way to read a registry. */
+                renderPaginationBar('admin-providers-pagination', rows.length, _providersPage, pageSize, 'setProvidersPage');
             });
         }
 
@@ -3686,11 +3825,26 @@
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
+        /* A count of the approval queue is only a count once something counted it. Until the
+           server answers, this console prints a dash where that figure goes - the same rule the
+           student's KPI tiles and the employer overview already follow. In the demo the browser IS
+           the account, so its own queue is the answer and the figures are printed at once; only a
+           build with a server behind it waits. */
+        function approvalsCounted() {
+            const A = window.HYT_APPROVALS;
+            if (!A) return false;
+            const served = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live());
+            if (!served) return true;
+            if (window.__hytApprovalsReadFailed) return false;
+            return typeof A.lastSyncedAt === 'function' && A.lastSyncedAt() > 0;
+        }
+
         function renderAdminApprovals() {
             const A = window.HYT_APPROVALS;
             const queue = document.getElementById('admin-approvals-queue');
             const logBox = document.getElementById('admin-approvals-log');
             if (!A || !queue) return;
+            const counted = approvalsCounted();
             const c = A.counts();
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
             /* Which queue these four counts came from, and when it was read. A copy of the server's
@@ -3709,18 +3863,29 @@
                     : (A2 && typeof A2.queueMode === 'function' && A2.queueMode()));
                 var when = readAt ? new Date(readAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
                 el.textContent = fromServer
-                    ? (when ? 'From the server\u2019s approval queue, read ' + when + '.' : 'The server\u2019s approval queue has not been read yet.')
+                    ? (window.__hytApprovalsReadFailed
+                        ? 'The server\u2019s approval queue could not be read just now, so nothing is counted here.'
+                        : (counted && when
+                            ? 'From the server\u2019s approval queue, read ' + when + '.'
+                            : 'Waiting for the server\u2019s approval queue; nothing is printed until it answers.'))
                     : 'From this browser\u2019s approval queue; no server is connected.';
             })();
-            set('appr-kpi-pending', c.pending || 0);
-            set('appr-kpi-perm', c.approved_permanent || 0);
-            set('appr-kpi-once', c.approved_once || 0);
-            set('appr-kpi-revoked', c.revoked || 0);
+            set('appr-kpi-pending', counted ? (c.pending || 0) : ADMIN_UNKNOWN);
+            set('appr-kpi-perm', counted ? (c.approved_permanent || 0) : ADMIN_UNKNOWN);
+            set('appr-kpi-once', counted ? (c.approved_once || 0) : ADMIN_UNKNOWN);
+            set('appr-kpi-revoked', counted ? (c.revoked || 0) : ADMIN_UNKNOWN);
             const badge = document.getElementById('pending-employers-count');
-            if (badge) badge.textContent = String(c.pending || 0);
+            if (badge) badge.textContent = counted ? String(c.pending || 0) : ADMIN_UNKNOWN;
 
             const waiting = A.pending();
-            if (!waiting.length) {
+            if (!counted) {
+                /* A queue nobody has read yet is not an empty queue: the browser's copy says
+                   "nothing is waiting" and the server may hold three. A read that failed says so in
+                   the same place, rather than leaving the panel looking like a queue still loading. */
+                queue.innerHTML = window.__hytApprovalsReadFailed
+                    ? '<p class="text-muted" style="margin:0;font-size:.86rem;color:var(--danger-600);">The approval queue did not load from the server, so this list is not shown rather than shown empty.</p>'
+                    : '<p class="text-muted" style="margin:0;font-size:.86rem;">Reading the approval queue from the server. Nothing is printed here until it answers.</p>';
+            } else if (!waiting.length) {
                 queue.innerHTML = `
                     <div class="hyt-empty">
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
@@ -3812,17 +3977,20 @@
         // panels that show it. With the server off this block does nothing.
         if (window.HYT_APPROVALS && window.HYT_APPROVALS.queueMode && window.HYT_APPROVALS.queueMode()) {
             document.addEventListener('hyt:approvalsSynced', () => {
+                window.__hytApprovalsReadFailed = false;
                 try { renderAdminApprovals(); } catch (e) { /* section not on screen yet */ }
                 try { renderAdminEmployees(); } catch (e) { /* section not on screen yet */ }
+                /* the overview's attention rows carry the same figure, and it is a dash there too
+                   until this answer lands */
+                try { refreshAdminKpis(); } catch (e) { /* section not on screen yet */ }
             });
             window.HYT_APPROVALS.sync().catch((err) => {
-                const box = document.getElementById('admin-approvals-queue');
-                if (!box) return;
-                const note = document.createElement('p');
-                note.className = 'text-muted';
-                note.style.cssText = 'margin:0 0 .6rem;color:var(--danger-600);';
-                note.textContent = 'The approval queue did not load from the server: ' + String((err && err.message) || err);
-                box.insertBefore(note, box.firstChild);
+                /* The figures stay a dash rather than becoming this browser's zero, and the panel
+                   says the read failed instead of offering an empty queue. */
+                window.__hytApprovalsReadFailed = true;
+                try { console.warn('[admin] approval queue: ' + String((err && err.message) || err)); } catch (e) { /* no console */ }
+                try { renderAdminApprovals(); } catch (e) { /* section not on screen yet */ }
+                try { refreshAdminKpis(); } catch (e) { /* section not on screen yet */ }
             });
         }
 
