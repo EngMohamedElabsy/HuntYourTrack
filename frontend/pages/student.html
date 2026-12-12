@@ -2280,8 +2280,11 @@
         /* Support counts the conversations the message surface has just drawn, so the strip and the
            list under it are the same rows. */
         const box = document.getElementById('student-support-chats');
-        const threads = box ? box.querySelectorAll('.hyt-msg-thread').length : 0;
-        const unread = box ? box.querySelectorAll('.hyt-msg-thread.is-unread').length : 0;
+        /* The rows of the conversation list, which is what the message surface draws now: one
+           row per conversation, and one row marked unread per conversation with something
+           waiting. Counting the cards of the old layout here would have reported zero. */
+        const threads = box ? box.querySelectorAll('.hyt-chat-row').length : 0;
+        const unread = box ? box.querySelectorAll('.hyt-chat-row.is-unread').length : 0;
         fill('student-strip-support', [
           { value: threads, label: 'conversations', one: 'conversation', basis: 'with Platform Admin', goto: 'student-support-chats', empty: 'No conversations yet' },
           { value: unread, label: 'with a new reply', basis: 'waiting on you', goto: 'student-support-chats', empty: 'Nothing waiting' }
