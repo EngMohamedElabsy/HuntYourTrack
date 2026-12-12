@@ -1115,7 +1115,7 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
         deadline: '2027-06-15',
         applyUrl: 'https://www.nti.sci.eg/summertraining/',
-        localFallbackThumbnail: 'assets/logos/nti logo.jpg',
+        localFallbackThumbnail: '../assets/logos/national-telecommunication-institute.jpg',
     },
     {
         id: 'opp-egypt-iti-2027',
@@ -1125,7 +1125,7 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         desc: 'Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.',
         deadline: '2027-07-01',
         applyUrl: 'https://iti.gov.eg/',
-        localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
+        localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
     },
     {
         id: 'opp-egypt-maharatech-2027',
@@ -1135,7 +1135,7 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         desc: 'Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.',
         deadline: '2027-12-31',
         applyUrl: 'https://maharatech.gov.eg/mod/page/view.php?id=14187',
-        localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
+        localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
     },
     {
         id: 'opp-egypt-creativa-2027',
