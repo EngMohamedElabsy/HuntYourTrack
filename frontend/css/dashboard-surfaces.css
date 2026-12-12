@@ -66,16 +66,20 @@
     color: var(--brand-300);
 }
 
-/* the accent edge: the same brand-to-emerald sweep the primary button uses, so the two
-   surfaces are visibly the same system; the last stop comes from --edge-grad-end, which
-   an accent replaces with its own 900 */
+/* The head's top edge has one owner: system.css paints it with the ink at low weight (the
+   "same defect on the dashboard" block there). An accent-gradient edge used to be declared
+   here as well; it stopped painting the moment that block was written, because
+   html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-section-head::before out-ranks this
+   selector, so the declaration was a coloured band waiting for a specificity change to bring
+   it back. Removed rather than left in place, so the edge cannot come back without a decision.
+   If the edge should ever carry the palette's accent again, the token is --brand-500, with
+   --brand-700 and --edge-grad-end as the gradient's ends, which is what this rule was. */
 .hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
 .hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
     height: var(--border-w-accent);
-    background-image: linear-gradient(90deg, var(--brand-700) 0%, var(--brand-500) 52%, var(--edge-grad-end) 100%);
 }
 
 .hyt-ws-body .hyt-ws-section > .hyt-section-head > div:first-child,
@@ -174,74 +178,26 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
     background: var(--tile-accent);
 }
 
-/* the domain hues, from the badge each tile holds */
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.blue),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.blue),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-blue),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-blue) {
-    --tile-accent: var(--brand-600);
-    --tile-accent-soft: color-mix(in srgb, var(--brand-500) 14%, transparent);
-}
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.purple),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.purple),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-purple),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-purple),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-indigo),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-indigo) {
-    --tile-accent: var(--brand-800);
-    --tile-accent-soft: color-mix(in srgb, var(--brand-800) 13%, transparent);
-}
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.green),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.green),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-green),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-green),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-teal),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-teal) {
-    --tile-accent: var(--success-600);
-    --tile-accent-soft: color-mix(in srgb, var(--success-500) 15%, transparent);
-}
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.amber),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.amber),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-amber),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-amber) {
-    --tile-accent: var(--warn-700);
-    --tile-accent-soft: color-mix(in srgb, var(--warn-500) 16%, transparent);
-}
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.red),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.red),
-.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-red),
-.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-red) {
-    --tile-accent: var(--danger-600);
-    --tile-accent-soft: color-mix(in srgb, var(--danger-500) 13%, transparent);
+/* One accent for a row of tiles, not four.
+   Each tile used to take its hue from the badge it held - brand, brand-deep, success, warn - so a
+   KPI row of four numbers read as four unrelated things and the colours said nothing about the
+   numbers. The accent is the surface's own role colour now; semantic colour is kept for state
+   (danger where something is actually wrong), which is the palette's rule and the reader's:
+   black and white base, one accent per surface, colour reserved for what it means. */
+.hyt-ws-body .hyt-kpi-card,
+.hyt-ws-body .hyt-ws-kpi-card,
+.hyt-ws-body .hyt-num-tile {
+    --tile-accent: var(--role-accent);
+    --tile-accent-soft: var(--role-accent-soft);
 }
 
-/* the badge itself: filled in its hue, white ink on it, so the colour reads at a glance */
-.hyt-ws-body .hyt-kpi-icon-badge.blue,
-.hyt-ws-body .hyt-kpi-icon-badge.is-blue {
-    background: var(--brand-600);
+/* The badge is the accent on the same shape for every tile: filled, white ink, one squircle. */
+.hyt-ws-body .hyt-kpi-icon-badge {
+    background: var(--role-accent);
     color: var(--neutral-0);
-}
-.hyt-ws-body .hyt-kpi-icon-badge.purple,
-.hyt-ws-body .hyt-kpi-icon-badge.is-purple,
-.hyt-ws-body .hyt-kpi-icon-badge.is-indigo {
-    background: var(--brand-800);
-    color: var(--neutral-0);
-}
-.hyt-ws-body .hyt-kpi-icon-badge.green,
-.hyt-ws-body .hyt-kpi-icon-badge.is-green,
-.hyt-ws-body .hyt-kpi-icon-badge.is-teal {
-    background: var(--success-600);
-    color: var(--neutral-0);
-}
-.hyt-ws-body .hyt-kpi-icon-badge.amber,
-.hyt-ws-body .hyt-kpi-icon-badge.is-amber {
-    background: var(--warn-600);
-    color: var(--neutral-0);
-}
-.hyt-ws-body .hyt-kpi-icon-badge.red,
-.hyt-ws-body .hyt-kpi-icon-badge.is-red {
-    background: var(--danger-600);
-    color: var(--neutral-0);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 .hyt-ws-body .hyt-kpi-icon-badge.slate,
 .hyt-ws-body .hyt-kpi-icon-badge.is-slate {
@@ -412,20 +368,7 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
 [data-theme="dark"] .hyt-ws-body .hyt-ws-kpi-card {
     box-shadow: var(--shadow-sm), inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 6%, transparent);
 }
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.blue,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-blue,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.purple,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-purple,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-indigo,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.green,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-green,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-teal,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.amber,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-amber,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.red,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-red,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.slate,
-[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-slate {
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge {
     color: var(--neutral-950);
 }
 [data-theme="dark"] .hyt-ws-body .hyt-ws-section .hyt-sec-eyebrow {

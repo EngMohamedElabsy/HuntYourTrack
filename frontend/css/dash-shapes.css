@@ -38,12 +38,18 @@
 }
 .hyt-ws-body .hyt-num-tile { padding: 1.1rem 1.15rem; }
 
-/* panels: larger corner and a wash from the top-left, so a panel reads as a layer, not a box */
+/* panels: larger corner, flat surface. The wash this carried came out of the top-right corner in
+   the accent colour - the same shape of halo the owner rejected on the course cover (17:41), one
+   page over, so it goes the same way. The card's own surface, edge and shadow do the work of
+   telling a panel from the page; a coloured aura was never doing it. Measured before: a
+   radial-gradient(90% 70% at 100% 0%) of the role accent at 8% over rgb(255,255,255) at 78% in
+   light and over rgb(19,19,21) at 78% in dark. The ink on these cards is the page's own - measured
+   rgb(15,23,42) in light and rgb(248,250,252) in dark, before and after - so nothing about the text
+   had to move with the surface this time. */
 .hyt-ws-body .hyt-panel-card,
 .hyt-ws-body .panel-card {
   border-radius: var(--hyt-panel-radius);
-  background-image:
-    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--role-accent) 8%, transparent) 0%, transparent 60%);
+  background-image: none;
 }
 
 /* chart cards: the panel, plus two thin layers peeking out underneath (stacked sheets) */

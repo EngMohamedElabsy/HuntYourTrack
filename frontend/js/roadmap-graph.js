@@ -930,7 +930,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>'
       : doneButton(c) +
         '<a class="hyt-node-btn" href="details.html?id=' + encodeURIComponent(c.id) + '" title="Details" aria-label="Details for ' + esc(c.title) + '">i</a>' +
-        '<a class="hyt-node-btn" href="' + esc(c.enrollmentUrl || '#') + '" target="_blank" rel="noopener noreferrer" title="Enroll free" aria-label="Enroll free in ' + esc(c.title) + '">&#8599;</a>' +
+        /* The node's ↗ button opens the provider's page in a new tab, and it said "Enroll free" in
+           both its tooltip and its aria-label. A screen reader heard a promise nothing on this page
+           keeps: the roadmap cannot enrol anybody, and the label now says where the press goes. */
+        '<a class="hyt-node-btn" href="' + esc(c.enrollmentUrl || '#') + '" target="_blank" rel="noopener noreferrer" title="Open on the provider\'s site" aria-label="Open ' + esc(c.title) + ' on the provider\'s site">&#8599;</a>' +
         '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Add a note to this step" aria-label="Add a note to ' + esc(c.title) + '">&#9998;</button>' +
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>';
@@ -2764,6 +2767,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
+    /* The own-box form's layer menu names the layers of the track it was built for, so it has to
+       be rebuilt when the track changes: without this line it kept the ladder of whatever track
+       the page opened on. A student who opened on Data Science and switched to Cybersecurity was
+       offered "1. Python foundation ... 5. Applied and production AI" for a box they were adding
+       to a five-layer security path, and on a family with no ladder the menu should have hidden
+       itself and said "Your plan" instead of still offering five layers that track does not have. */
+    ownLayerOptions();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
     else if (!had) fitView();
     if (!had) markSeed();
@@ -2981,6 +2991,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           applyView();
         } else {
           render();
+          /* The layers view writes an inline height of its own while the panel is the screen, so
+             the height captured on the way in is put back after that render. Without this the
+             canvas came back 16px taller at 1440 and 237px at 375, and the status line promises
+             the reader comes back to exactly here. */
+          cv.style.height = back.height || '';
         }
       }
       syncFullButton();
