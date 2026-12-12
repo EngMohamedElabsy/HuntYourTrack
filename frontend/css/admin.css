@@ -1089,6 +1089,50 @@
 
 .hyt-ws-section thead th:first-child { z-index: 4; }
 
+/* One type scale for every admin table (D1): the console drew cell text at three sizes.
+   .hyt-table inherited the page 16px, .data-table set 0.88rem, and two of its own columns
+   sat at 0.8rem and 0.82rem. The catalogue sets its secondary text at 0.82rem, so that is
+   the body size here; the header keeps the 0.72rem the console already uses everywhere, and
+   a button inside a table keeps the 0.78rem the action pills already use. */
+.hyt-ws-section .hyt-table tbody td,
+.hyt-ws-section .data-table tbody td,
+.hyt-ws-section .hyt-users-table tbody td,
+.hyt-ws-section table tbody td small {
+  font-size: 0.82rem;
+}
+
+/* The muted cells carry their own font-size inline from the renderer, so the only
+   stylesheet answer is !important. They are folded in so the console has one body size
+   and no exception: colour carries the hierarchy, not a size 0.32px below the one beside it. */
+.hyt-ws-section table tbody td.text-muted {
+  font-size: 0.82rem !important;
+}
+
+.hyt-ws-section table thead th { font-size: 0.72rem; }
+
+.hyt-ws-section table tbody td .btn,
+.hyt-ws-section table tbody td button {
+  font-size: 0.78rem;
+}
+
+/* The row own controls are never the thing that clips (D5), from tablet width up: the
+   wrapper scrolls and the actions cell keeps to the right edge on the solid token, so the
+   only controls on the row stay whole while the columns behind it pass underneath.
+   Below 768 it does not apply. At a phone width the actions cell is close to half the
+   viewport, and pinning it there covers the row it belongs to instead of revealing it;
+   the table scrolls as it always did and the actions sit at the end of the row. */
+@media (min-width: 768px) {
+  .hyt-ws-section .hyt-table-wrap tbody td.hyt-actions-cell,
+  .hyt-ws-section .table-responsive tbody td.hyt-actions-cell,
+  .hyt-ws-section .hyt-users-table-wrap tbody td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: var(--color-card-solid, var(--color-card, var(--neutral-0)));
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+}
+
 /* The edge fade follows the wrapper's own scroll position, so it is gone by the time the
    last column is in view. A browser without scroll-driven animations keeps a plain edge
    rather than a permanent fade that would be a lie at the end of the table. */
