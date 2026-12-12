@@ -1496,7 +1496,7 @@
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm btn-commit">Enroll</a>
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View course</a>
                 <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
@@ -3524,9 +3524,14 @@
      * course attached. The gate check comes first; the link target itself is unchanged.
      */
     /* A card's CTA is ONE element whose label is chosen at render time, so the colour has to be
-       chosen in the same place: a label that commits - Enrol, Apply - takes the action colour, and a
-       label that only navigates - View course, View project, Visit their site - takes the brand.
-       The owner's brief of 12 Dec: red belongs on the important buttons, apply and enrol. */
+       chosen in the same place: a label that names a commit - Enrol, Apply - takes the action colour,
+       and a label that only navigates - View course, View project, Visit their site - takes the
+       brand. The owner's brief of 12 Dec: red belongs on the important buttons, apply and enrol.
+
+       No course card commits any more: the button is an anchor that opens the provider's page, so
+       the label is "View course" and the card takes the brand. The one label left that starts with
+       an action word is the job card's "Apply on the employer's site", which names the application
+       the reader is going there to make, and it keeps the action colour. */
     function commitClass(label) {
         return /^\s*(enrol|enroll|apply)\b/i.test(String(label || '')) ? ' btn-commit' : '';
     }
@@ -3535,8 +3540,10 @@
         if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.courseLabelFor === 'function') {
             return window.HYT_OPP_LABEL.courseLabelFor(item, url);
         }
+        // the same rule as opportunity-label.js, for a page that did not load it: a card's button
+        // opens a page, so it says so, whatever the row's price is
         if (item.type === 'Guided Project') return 'View project →';
-        return item.isFree === true ? 'Enroll Free →' : 'View course →';
+        return 'View course →';
     }
 
     function opportunityLabel(item, url) {
