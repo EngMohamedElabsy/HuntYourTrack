@@ -410,6 +410,35 @@ function roadmapTrack(value) {
 const roadmapKey = (userId, track) => `${userId}::${track}`;
 
 router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
+  /* No ?track= means "whichever track I was last on": a browser that has never opened this account
+     has no track to ask about, and the catalogue's first track is not the person's. Only an absent
+     parameter means latest - ?track= is still the empty track, and still a 400. */
+  if (req.query.track === undefined) {
+    const prefix = `${req.user.id}::`;
+    const all = loadState().roadmaps || {};
+    let best = null;
+    let bestTrack = null;
+    Object.keys(all).forEach((key) => {
+      if (key.indexOf(prefix) !== 0) return;
+      const record = all[key] || {};
+      const at = Date.parse(record.updatedAt || '') || 0;
+      if (!best || at > best.at || (at === best.at && bestTrack && key.slice(prefix.length) < bestTrack)) {
+        best = { at, record };
+        bestTrack = key.slice(prefix.length);
+      }
+    });
+    res.set('Cache-Control', 'no-store');
+    /* empty is its own answer: a client that cannot tell "nothing saved" from "could not read"
+       draws an empty canvas and means it */
+    if (!best) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, empty: true });
+    return res.json({
+      success: true,
+      track: bestTrack,
+      roadmap: best.record.roadmap,
+      updatedAt: best.record.updatedAt,
+      empty: false,
+    });
+  }
   const track = roadmapTrack(req.query.track);
   const saved = (loadState().roadmaps || {})[roadmapKey(req.user.id, track)] || null;
   res.set('Cache-Control', 'no-store');

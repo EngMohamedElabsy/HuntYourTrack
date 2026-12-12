@@ -88,6 +88,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
 
+  /* Which track the person is on, remembered per account. The plan is stored per track, so
+     without this every page load opened the catalogue's first track: a plan drawn on any other
+     track was gone after a reload, and the dashboard's Roadmap section and pages/roadmap.html
+     read like two different roadmaps. Both surfaces mount this same file, so one memory of the
+     track is what keeps them on the same saved plan. */
+  function trackMemoryKey() { return 'hyt_roadmap_track::' + userKey(); }
+
+  function rememberedTrack() {
+    var t = '';
+    try { t = window.localStorage.getItem(trackMemoryKey()) || ''; } catch (e) { t = ''; }
+    /* Trust it only while this account still holds a plan under that track, so a cleared or
+       renamed track falls back to the catalogue's first track instead of opening empty. */
+    return t && readJson(storeKey(t)) ? t : '';
+  }
+
+  function rememberTrack(track) {
+    try { if (track) window.localStorage.setItem(trackMemoryKey(), track); } catch (e) { /* no store */ }
+  }
+
   /* Where a roadmap built with nobody signed in lives. Once there is a session the page reads the
      account's key instead, so that record is never looked at again unless something adopts it. */
   function guestKey(track) {
@@ -190,6 +209,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function save(opts) {
     state.updatedAt = Date.now();
+    rememberTrack(state.track);
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
     setSaveState(remote);
     if (!opts || !opts.localOnly) queueApiPush();
@@ -248,10 +268,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { return false; }
   }
 
-  function apiGet() {
+  /* latest === true asks the account which track holds its newest plan instead of asking about one
+     track: a browser that has never opened this account has no track to ask about. */
+  function apiGet(latest) {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve(null);
-    var url = base + API_PATH + '?track=' + encodeURIComponent(state.track || '');
+    var url = base + API_PATH + (latest ? '' : '?track=' + encodeURIComponent(state.track || ''));
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
     return window.fetch(url, {
@@ -263,6 +285,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return res.json();
     }).then(function (body) {
       if (!body) return null;
+      if (latest) return body;
       return body.roadmap || body.data || (body.success && body.roadmap) || null;
     }).catch(function () { return null; }).then(function (v) {
       if (timer) clearTimeout(timer);
@@ -276,9 +299,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     apiTimer = setTimeout(apiPush, 900);
   }
 
+  /* What the page drew for a track, taken after the layout has run, so a reconcile can tell a
+     plan nobody has touched from the person's own work. */
+  function markSeed() {
+    state.seeded = {
+      track: state.track,
+      ids: state.ids.join('|'),
+      edges: state.edges.length,
+      pos: JSON.stringify(state.pos || {}),
+      done: JSON.stringify(state.done || {})
+    };
+  }
+
+  function isUntouchedSeed() {
+    if (!state.seeded || state.seeded.track !== state.track) return false;
+    return state.ids.join('|') === state.seeded.ids
+      && state.edges.length === state.seeded.edges
+      && JSON.stringify(state.pos || {}) === state.seeded.pos
+      && JSON.stringify(state.done || {}) === state.seeded.done;
+  }
+
+  /* A ladder the page drew for a track is not the person's work, and it carries a fresh updatedAt,
+     so it used to be pushed on every plain load - one write per view of a plan nobody edited, and
+     the write that made a seeded track look like the track they were last on. An edited plan is
+     not an untouched seed and still pushes on every change. */
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
+    if (isUntouchedSeed()) return;
     var body = JSON.stringify({ track: state.track || '', roadmap: state });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
@@ -2538,11 +2586,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var had = !!readJson(storeKey(next));
     load(next);
     state.track = next;
+    rememberTrack(next);
     if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
     else if (!had) fitView();
+    if (!had) markSeed();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
@@ -3143,12 +3193,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       CATALOG_INDEX = indexCatalogue(CATALOG);
       LADDERS = res[1] || null;
       layerCountCache = {};
-      var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
+      var remembered = rememberedTrack();
+      var track = state.track || remembered || (CATALOG[0] && CATALOG[0].track) || '';
       var record = readJson(storeKey(track));
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
+      rememberTrack(track);
       if (!hadRecord) state.layout = 'layers';
       if (!hadRecord && !state.ids.length) seedTrack(track);
       renderRail();
@@ -3170,6 +3222,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         applyView();
       }
       else ensureVisibleView();
+      if (!hadRecord) markSeed();
       if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
         setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
       }
@@ -3203,6 +3256,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         state = incoming;
         render();
         setSaveState('server');
+      }).then(function () {
+        /* Nothing stored in this browser: the account may still hold a plan, on a track this
+           browser has never been on. Ask which track was saved last and open it, so a fresh device
+           shows the plan instead of an empty canvas on the catalogue's first track. The switch
+           adopts the account's payload directly rather than going through changeTrack(), whose
+           save() would write this browser's empty default track back over the account. */
+        if (hadRecord || !hasToken()) return null;
+        return apiGet(true).then(function (latest) {
+          /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
+          if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
+          if (latest.track === state.track && state.ids.length) return;
+          /* the named track has to be one this page can open: a stored row can outlive its track in
+             the catalogue, and opening that id would draw a plan under a track nobody can select */
+          var known = CATALOG.some(function (c) { return c && c.track === latest.track; });
+          if (!known) {
+            announce('Your newest saved plan is on "' + latest.track + '", which the catalog no longer lists. Showing ' + (state.track || 'the first track') + ' instead.');
+            return;
+          }
+          var incoming = adopt(latest.roadmap, blank());
+          incoming.track = latest.track;
+          incoming.layout = state.layout;
+          state = incoming;
+          rememberTrack(latest.track);
+          renderRail();
+          syncTrackSelect();
+          render();
+          if (latest.roadmap.view && isFinite(latest.roadmap.view.k)) applyView();
+          else if (ladderForTrack(latest.track)) { stackChain(); freshView(); }
+          else fitView();
+          save({ localOnly: true });
+          setSaveState('server');
+        });
       });
     }).catch(function () {
       var host = document.getElementById('hyt-graph');
