@@ -468,16 +468,7 @@
         }
 
         function resetOppFilters() {
-            const topbarInput = document.getElementById('hyt-topbar-search-input');
-            if (topbarInput) topbarInput.value = '';
-            const pageInput = document.getElementById('opp-q');
-            if (pageInput) pageInput.value = '';
-            document.getElementById('opp-discipline').value = 'all';
-            document.getElementById('opp-region').value = 'all';
-            document.getElementById('opp-type').value = 'all';
-            const orgSel = document.getElementById('opp-org'); if (orgSel) orgSel.value = 'all';
-            const dlF = document.getElementById('opp-deadline-from'); if (dlF) dlF.value = '';
-            const dlT = document.getElementById('opp-deadline-to'); if (dlT) dlT.value = '';
+            window.hytFilterRail.reset('opp-q', ['q', 'region']);
             applyOppFilters(1);
         }
 
@@ -590,6 +581,7 @@
                         orgSel.appendChild(opt);
                     });
                 }
+                window.hytFilterRail.sync();
                 applyOppFilters(1);
                 oppPaintedFrom = oppListLength();
             }
