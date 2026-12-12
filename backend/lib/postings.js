@@ -185,6 +185,10 @@ function toOpportunity(row) {
     source: 'employer',
     postingOnPlatform: true,
     approval: api.approval,
+    /* When the employer submitted it. The list leads with the newest submission, and a page that
+       re-sorts what it receives needs a date it can read: this row is the only kind in the list
+       that has one, because a catalogue row carries a deadline and no arrival time. */
+    submittedAt: api.submittedAt,
   };
 }
 

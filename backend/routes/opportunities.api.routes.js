@@ -43,23 +43,42 @@ router.get('/internships', asyncHandler(async (req, res) => {
   const whereSql = where.join(' AND ');
   const sort = req.query.sort === 'newest' ? 'i.created_at DESC' : 'i.deadline ASC';
   const countRow = await one(`SELECT COUNT(*) AS total FROM internships i WHERE ${whereSql}`, params);
-  const rows = await queryAll(
-    `SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id
-      WHERE ${whereSql} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`,
-    params
-  );
-  const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
   // Approved employer postings (database/sql/core/010_employer_postings.sql) join the
   // same list, so a posting an admin approved is reachable from the one read path the
   // page uses. A database that has not run that migration contributes nothing.
+  //
+  // They lead the list and they are merged in BEFORE the window, not appended to each page
+  // after it. Appending meant every page carried them: measured on 992e1aaf at limit=200, page 1
+  // answered 201 rows and page 2 answered 133, 334 rows for 333 ids, with the one approved
+  // posting the last row of both pages. That is also where the row a demo looks for ended up -
+  // after the catalogue on the page it was on - while GET /opportunities, the read the student's
+  // page actually makes, had already been changed to lead with it
+  // (backend/controllers/opportunities.controller.js, held by tests/opportunities-controller-order.test.js).
+  // Same rule here, so the two reads of one list agree.
   let extra = [];
   try {
-    const approved = await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY decided_at DESC");
+    const approved = await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY created_at DESC");
     extra = approved.map(postingsLib.toOpportunity);
   } catch (err) {
     extra = [];
   }
-  res.json(paged(rows.map((r) => internshipOut(r, skills.get(r.id) || [])).concat(extra), countRow.total + extra.length, page, limit, 'opportunities'));
+  /* The window over the merged list. `offset` counts from the first posting, so a page that starts
+     inside the postings takes the rest of them and fills up from the top of the catalogue; a page
+     past them is a catalogue page shifted by how many there are. */
+  const leading = Math.max(0, Math.min(extra.length - offset, limit));
+  const fromCatalogue = limit - leading;
+  const catalogueOffset = Math.max(0, offset - extra.length);
+  const rows = fromCatalogue > 0
+    ? await queryAll(
+      `SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id
+        WHERE ${whereSql} ORDER BY ${sort} LIMIT ${fromCatalogue} OFFSET ${catalogueOffset}`,
+      params
+    )
+    : [];
+  const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
+  const items = extra.slice(offset, offset + leading)
+    .concat(rows.map((r) => internshipOut(r, skills.get(r.id) || [])));
+  res.json(paged(items, countRow.total + extra.length, page, limit, 'opportunities'));
 }));
 
 router.get('/internships/:id', asyncHandler(async (req, res) => {
