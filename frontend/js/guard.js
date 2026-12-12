@@ -80,6 +80,82 @@
        than a card explaining that it cannot be shown. */
     const rendersWithoutServer = !!(script && script.getAttribute('data-static-render') === 'true');
 
+    /* A browser that has signed in before and has now signed out is not a first-time visitor.
+       The preview below is the demo's front door: it is for someone who has never had an
+       account. For someone who just pressed Sign out it is their own workspace still standing
+       - the dashboard they left, with a Sign in button in the corner and an Upload your CV
+       panel in the middle - and the only conclusion available to them is that the sign out did
+       not work. So that state gets a signed-out card, and the workspace is not drawn at all.
+       The mark is the account this browser can sign back in with: the saved-account list the
+       sign-in page offers, or the demo store's own user rows. Nothing here trusts a role or a
+       token; it only answers "has this browser ever had an account". */
+    function hasHadAnAccount() {
+        try {
+            const saved = JSON.parse(window.localStorage.getItem('hyt_saved_emails') || '[]');
+            if (Array.isArray(saved) && saved.length) return true;
+        } catch (err) { /* storage blocked or unreadable: fall through to the next mark */ }
+        try {
+            const demo = JSON.parse(window.localStorage.getItem('hyt_demo_v1') || 'null');
+            if (demo && Array.isArray(demo.users) && demo.users.length) return true;
+        } catch (err) { /* same */ }
+        return false;
+    }
+
+    /* The signed-out state: one card, the way back in, and no workspace behind it. The body
+       stays hidden (the guard's own pending rule already hides it), so nothing of the page is
+       painted before or behind this. */
+    function showSignedOut(surface) {
+        const style = document.createElement('style');
+        style.id = 'hyt-signed-out-style';
+        style.textContent =
+            'html.hyt-auth-pending body{visibility:hidden !important;}'
+            + '#hyt-signed-out{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;'
+            + 'padding:1.5rem;background:var(--color-background);color:var(--color-foreground);visibility:visible;}'
+            + '#hyt-signed-out .hyt-so-card{max-width:34rem;width:100%;padding:1.6rem;border:1px solid var(--color-border);'
+            + 'border-radius:var(--radius-xl);background:var(--color-card);}'
+            + '#hyt-signed-out .hyt-so-tag{margin:0 0 .5rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;'
+            + 'text-transform:uppercase;color:var(--color-primary);}'
+            + '#hyt-signed-out h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3;}'
+            + '#hyt-signed-out p{margin:0 0 .9rem;font-size:.9rem;line-height:1.55;color:var(--color-muted-foreground);}'
+            + '#hyt-signed-out .hyt-so-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem;}'
+            + '#hyt-signed-out a{display:inline-block;padding:.6rem 1rem;border-radius:var(--radius-md);'
+            + 'font-weight:700;font-size:.88rem;text-decoration:none;}'
+            + '#hyt-signed-out a.hyt-so-in{background:var(--color-primary);color:var(--color-background);}'
+            + '#hyt-signed-out a.hyt-so-out{border:1px solid var(--color-border);color:var(--color-foreground);}';
+        (document.head || html).appendChild(style);
+
+        const inPages = /\/pages\//.test(window.location.pathname);
+        const prefix = inPages ? '' : 'pages/';
+        const back = inPages ? '../index.html' : 'index.html';
+        const apiQuery = (function () {
+            try {
+                const q = new URLSearchParams(window.location.search).get('api');
+                return q ? '?api=' + encodeURIComponent(q) : '';
+            } catch (err) { return ''; }
+        })();
+
+        /* this script sits in <head>, so the body may not exist yet: the card waits for it
+           rather than throwing into the guard and leaving a hidden page with nothing on it */
+        if (!document.body) {
+            document.addEventListener('DOMContentLoaded', function () { showSignedOut(surface); }, { once: true });
+            return;
+        }
+        if (document.getElementById('hyt-signed-out')) return;
+
+        const panel = document.createElement('main');
+        panel.id = 'hyt-signed-out';
+        panel.innerHTML =
+            '<div class="hyt-so-card">'
+            + '<p class="hyt-so-tag">Signed out</p>'
+            + '<h1>You are signed out of ' + String(surface || 'this page').replace(/^The /, 'the ').replace(/^This /, 'this ') + '</h1>'
+            + '<p>Nothing of the account is shown while you are signed out. Your saved items and applications are kept on your account, so they come back when you sign in.</p>'
+            + '<div class="hyt-so-actions">'
+            + '<a class="hyt-so-in" href="' + prefix + 'auth.html' + apiQuery + '">Sign in</a>'
+            + '<a class="hyt-so-out" href="' + back + '">Browse the catalog</a>'
+            + '</div></div>';
+        document.body.appendChild(panel);
+    }
+
     function apiIsOff() {
         if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
             return window.HYT_API_REQUIRED.off();
@@ -94,6 +170,7 @@
         // in one line and carries on; anything else says what it needs instead of showing an
         // empty portal, or bouncing to a sign-in form that cannot sign anyone in.
         if (apiIsOff()) {
+            if (rendersWithoutServer && hasHadAnAccount()) { showSignedOut(surfaceName); return null; }
             revealPage();
             if (rendersWithoutServer) {
                 window.HYT_READ_ONLY = true;
@@ -108,6 +185,8 @@
         window.HYT_READ_ONLY = false;
 
         if (!api || typeof api.me !== 'function' || !api.getToken()) {
+            /* signed out after having had an account: the workspace is not drawn at all */
+            if (rendersWithoutServer && hasHadAnAccount()) { showSignedOut(surfaceName); return null; }
             /* No session yet, and this browser can keep one (local-api.js): show the surface as
                the shipped export with its writes off, and one line at the top says to sign in.
                Sending a first-time visitor to a form they did not ask for is worse than showing
