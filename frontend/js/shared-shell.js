@@ -857,7 +857,13 @@
             if (window.HYT_SETTINGS_CARD && window.HYT_SETTINGS_CARD.redrawAll) window.HYT_SETTINGS_CARD.redrawAll();
             if (typeof after === 'function') after();
         };
-        if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
+        /* The theme row writes plainly. It used to open the reveal, and the reveal is withdrawn:
+           while a view transition runs the document cannot be hit-tested, so every control on the
+           page - this row included - answers nothing until it ends. theme-reveal.js carries the
+           measurement and the constraint for bringing it back. The palette row below keeps its
+           reveal; that is the one reveal left on the theme path and the same fault is reported
+           against it rather than quietly carried here. */
+        if (key === 'theme' && resolvedTheme(value) !== before) { write(); return; }
         // A palette is a whole-page repaint, exactly like a theme, so it arrives the same way:
         // the circle grows out of the card that was pressed. Without this the theme animated and
         // the palette snapped, which read as the effect being half-built.
@@ -1060,7 +1066,8 @@
             if (window.HYT_SETTINGS_CARD && window.HYT_SETTINGS_CARD.redrawAll) window.HYT_SETTINGS_CARD.redrawAll();
             renderAppearance(key, 'custom');
         };
-        if (key === 'theme') revealTheme(write); else write();
+        // a custom colour can be the theme's own accent or the palette's; neither opens a reveal now
+        write();
     }
 
     /* One card per palette: the three colours as a stacked bar whose widths are the share of the
@@ -1592,17 +1599,15 @@
     // so the clock is driven off the attribute itself rather than off any one handler. When
     // data-theme changes, every layer animates on the same duration and easing for that window,
     // and the class comes off again when the last of them would have finished.
-    function wrapBarThemeButton() {
-        var btn = document.getElementById('hyt-theme-btn');
-        if (!btn || btn.__hytWrapped) return;
-        var original = btn.onclick;
-        if (typeof original !== 'function') return;
-        btn.onclick = null;
-        btn.__hytWrapped = true;
-        btn.addEventListener('click', function (e) {
-            revealTheme(function () { original.call(btn, e); });
-        });
-    }
+    //
+    // The bar's button is NOT wrapped any more. It used to have its inline onclick taken away and
+    // be re-bound through revealTheme(), so that the shell could wrap the press in its own View
+    // Transition. Two reveals then existed for one press - this one and the one theme-reveal.js
+    // puts around i18n.applyTheme - and the inner one could only ever be skipped. It bought nothing
+    // and it hid the real fault, which was that the transition overlay swallows every press made
+    // while it runs: four presses read light,dark,dark,dark,dark, and removing this wrapper changed
+    // none of the four rows. The button keeps its own onclick and the one reveal in
+    // theme-reveal.js owns the animation for every page, this shell's pages included.
 
     function watchThemeClock() {
         if (window.__hytThemeClock) return;
@@ -1750,7 +1755,6 @@
         applyDockLabelPref();
         bindDockLabelToggles();
         syncThemeStore();
-        wrapBarThemeButton();
         watchThemeClock();
         markActiveNav();
         initBarPins();

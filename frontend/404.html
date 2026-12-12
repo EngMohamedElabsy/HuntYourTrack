@@ -461,6 +461,11 @@ body { overflow-x: clip; }
 .hyt-account-chip { cursor: pointer; font-family: inherit; }
 .hyt-account-menu { position: absolute; top: calc(100% + 8px); right: 0px; z-index: 1200; min-width: 208px; padding: 0.3rem; border-radius: var(--radius-xl); border: 1px solid var(--color-border); background: var(--color-card-solid, var(--neutral-0)); box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 0.1rem; }
 .hyt-account-menu[hidden] { display: none; }
+@media (max-width: 767px){
+.landing-nav .hyt-account-chip .user-name-text, .landing-nav .hyt-account-chip .hyt-demo-mark, .landing-nav .hyt-account-chip .dropdown-caret { display: none; }
+.landing-nav .hyt-account-chip { padding-inline: 0px; gap: 0px; }
+.hyt-account-menu { max-width: calc(100vw - 2 * var(--space-3)); }
+}
 .hyt-account-menu-row { display: flex; align-items: center; border-radius: var(--radius-lg); }
 .hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0px; }
 .hyt-account-menu-item { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0px 0.7rem; border: 0px; border-radius: var(--radius-lg); background: transparent; color: var(--color-foreground); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }

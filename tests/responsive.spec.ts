@@ -91,9 +91,11 @@ async function waitUntilSettled(page: Page, path: string) {
         const tiles = Array.from(document.querySelectorAll('#admin-kpis .hyt-kpi8-card'));
         if (tiles.length < 8) return false;
         if (tiles.some((t) => t.getBoundingClientRect().height < 1)) return false;
-        const charts = document.getElementById('admin-charts');
-        if (!charts || charts.children.length === 0) return false;
-        return charts.getBoundingClientRect().height > 1;
+        /* The chart board is no longer on the overview: it has its own dock destination, so
+           #admin-charts is not drawn here and waiting for it to have children would wait for
+           something this page no longer does. The figures it draws come from the same pass as
+           the KPI row, so the tiles being laid out is the evidence that the pass has landed. */
+        return true;
       },
       null,
       { timeout: 20000 }

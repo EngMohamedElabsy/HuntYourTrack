@@ -520,11 +520,40 @@ class I18nManager {
       themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
     }
 
+    /* The shell's own button (shared-shell.js) was byte-identical in light and dark - one static
+       moon, aria-label "Toggle Dark/Light Mode" - so a press changed the page and nothing on the
+       control said which theme you were in. It names its state and its action now, the way the
+       public button already did. */
+    const shellThemeBtn = document.getElementById("hyt-theme-btn");
+    if (shellThemeBtn) {
+      shellThemeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      shellThemeBtn.setAttribute("title", isDark ? "Switch to light theme" : "Switch to dark theme");
+      shellThemeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      shellThemeBtn.setAttribute("data-theme-state", isDark ? "dark" : "light");
+    }
+
     const unifiedThemeIcon = document.getElementById("theme-btn-icon");
     if (unifiedThemeIcon) {
       const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
       unifiedThemeIcon.innerHTML = isDark ? sunSvg : moonSvg;
+    }
+
+    /* The bar button on the catalogue pages is written in the page's own markup, with one crescent
+       path and no state in it, so the two controls in the same corner of two pages disagreed: the
+       workspace bar drew a sun in the dark theme and the catalogue drew the same crescent in both.
+       The glyph is the button's own, so it is replaced here rather than in each page - one path for
+       the moon, the sun's for the light. The label is left to whichever surface owns it (the
+       workspace shell writes "Theme: Dark" there); the catalogue's is a toggle label and not a
+       state claim, so nothing about it is untrue. */
+    const barThemeBtn = document.getElementById("hyt-theme-btn");
+    if (barThemeBtn) {
+      const barGlyph = barThemeBtn.querySelector("svg");
+      if (barGlyph) {
+        const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+        const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        barGlyph.outerHTML = isDark ? sunSvg : moonSvg;
+      }
     }
 
     // Highlight active theme option in unified dropdown
@@ -559,11 +588,22 @@ class I18nManager {
   }
 
   toggleTheme() {
+    /* A palette paints its own surface, so flipping the mode under one changes nothing anyone can
+       see: the attribute moves and the page stays the same colour, which reads as a dead button.
+       clearPalette's own comment above has said since it was written that this control is the way
+       back to the site's own colours, and nothing called it, so the promise was dead code. A
+       reader who has chosen a palette gets the original look back on this press; the palette is
+       kept in paletteLast rather than destroyed, so the panel's Current card can put it back, and
+       the next press changes the mode. With no palette applied this is the plain mode flip it
+       always was. */
+    var root = document.documentElement;
+    var appliedPalette = root.getAttribute("data-palette");
+    if (appliedPalette && appliedPalette !== "none") {
+      this.clearPalette();
+      return;
+    }
     const isCurrentDark = this.theme === "dark";
     const nextTheme = isCurrentDark ? "light" : "dark";
-    // the mode control changes the mode only: clearing the palette here threw the palette away on
-    // one press and dropped the page back to the site's own colours. clearPalette stays for the
-    // panel's Current card, which is the control that should reach it.
     this.applyTheme(nextTheme);
   }
 

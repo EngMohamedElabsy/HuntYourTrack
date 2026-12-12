@@ -142,6 +142,21 @@ html[lang="ar"] body {
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* A view transition's snapshot overlay is viewport-sized and takes pointer events for its whole
+   duration, so while one is running the page is deaf: every click lands on the overlay instead of
+   the control under it. Measured on index.html - four presses of the theme button from a fresh
+   load gave light,dark,dark,dark,dark at 200ms and 600ms, applyTheme ran once instead of four
+   times, and elementFromPoint at the button's centre returned <html> after the first press.
+   Nothing about a visual reveal needs a click, so the overlay gives them up here. This is not
+   only the theme button: it un-deafens every control on the page during a reveal. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    pointer-events: none;
+}
+
 .landing-nav {
     view-transition-name: hyt-navbar;
 }
@@ -3194,6 +3209,24 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
   opacity: 1;
   margin-inline-start: 0.65rem;
   transform: translateX(0);
+}
+
+/* A view transition's overlay is a full-page snapshot tree that sits above the document, and unless
+   it is told otherwise it is hit-testable. For the whole length of the theme reveal it then takes
+   every press on the page: the control under it never sees the click. That is the fault that made
+   the theme toggle work once per load - four presses on the catalogue read
+   light,dark,dark,dark,dark at a 200ms gap and at a 600ms gap, applyTheme was entered once, and on
+   presses two to four the click's target was the document element rather than the button. The
+   snapshots are pictures; nothing inside them can be pressed, so nothing in them may answer a
+   press meant for the page underneath. Every pseudo-element selector is listed because the group
+   and the image pair are boxes of their own, and a rule that names only the root leaves them
+   answering. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
 }
 
 /* The theme reveal: the new frame arrives as one circle growing out of the point that was pressed,
