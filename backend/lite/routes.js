@@ -1266,6 +1266,42 @@ router.post('/follows', requireAuth, (req, res) => {
   res.status(201).json({ success: true, follow });
 });
 
+/* The same read as GET /employers/me/followers in full mode: a company follow stores the name the
+   button sent, so the count matches the same names, and counts people rather than rows. */
+router.get('/employers/me/followers', requireAuth, (req, res, next) => {
+  if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
+    return next(new ApiError(403, 'Requires role: employer or admin'));
+  }
+  const s = loadState();
+  /* The names as they are written, and the same names lowered for matching: matchedOn answers the
+     question "what did you count against", and a lowercased list answers it less well. */
+  const names = new Set();
+  const lowered = new Set();
+  const add = (value) => {
+    const written = String(value || '').trim();
+    if (!written) return;
+    names.add(written);
+    lowered.add(written.toLowerCase());
+  };
+  add(req.user.full_name);
+  add(req.user.name);
+  (s.postings || [])
+    .filter((p) => String(p.employer_user_id) === String(req.user.id))
+    .forEach((p) => { add(p.org); add(p.employer_name); });
+  const people = new Set(
+    (s.follows || [])
+      .filter((f) => String(f.targetType) === 'company' && lowered.has(String(f.targetId || '').trim().toLowerCase()))
+      .map((f) => String(f.userId))
+  );
+  res.json({
+    success: true,
+    mode: 'lite',
+    count: people.size,
+    matchedOn: [...names],
+    rule: 'counted from company follows that name your organisation, one person once',
+  });
+});
+
 router.delete('/follows/:targetType/:targetId', requireAuth, (req, res) => {
   loadState();
   /* The same aliasing as the POST, so unfollowing an employer removes the company row it made. */
