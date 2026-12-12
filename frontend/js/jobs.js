@@ -718,6 +718,43 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return out.sort();
   }
 
+  /* One coalesced re-filter for the search box. 120ms is long enough to collapse a burst of
+     typing and short enough that one word then a pause moves the list immediately. */
+  var REFILTER_MS = 120;
+  var refilterTimer = null;
+  /* The value the list on screen was drawn from. The invariant this file keeps is: whenever the
+     box holds a value that is not this one, a re-filter is pending or running. Everything below is
+     written so that stays true whichever event arrives first - a keystroke, Enter, a blur or a
+     change - because the one thing a search box must not do is hold a query the list never saw. */
+  var lastRenderedValue = '';
+
+  function boxValue() { return els && els.q ? String(els.q.value || '') : ''; }
+
+  function drawFiltered() {
+    shownCount = {};
+    lastRenderedValue = boxValue();
+    render();
+  }
+
+  function scheduleRefilter() {
+    if (refilterTimer) clearTimeout(refilterTimer);
+    refilterTimer = setTimeout(function () {
+      refilterTimer = null;
+      /* a flush may already have drawn this value; drawing it again is wasted work, not a change */
+      if (boxValue() === lastRenderedValue) return;
+      drawFiltered();
+    }, REFILTER_MS);
+  }
+
+  function flushRefilter() {
+    if (refilterTimer) { clearTimeout(refilterTimer); refilterTimer = null; }
+    /* what the box holds now, not what was pending when the flush was scheduled */
+    if (boxValue() !== lastRenderedValue) drawFiltered();
+    /* and if the box moved again before the next input event could land, a re-filter is still
+       owed - so the invariant is checked here rather than assumed */
+    if (boxValue() !== lastRenderedValue) scheduleRefilter();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     els = {
       q: document.getElementById('hyt-job-q'), country: document.getElementById('hyt-job-country'),
@@ -786,10 +823,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
-      [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
+      /* Typing is a burst, not one event. The header box writes into #hyt-job-q and this page's own
+         search box is the same element, so both land here, and both used to re-filter the whole
+         list on every single keystroke: eight keys were eight synchronous filter-and-redraws, and
+         on a loaded machine that stalled the renderer long enough that the next key event did not
+         land. The box's value is untouched - the browser sets that on every keystroke and nothing
+         here delays it - and only the re-filter behind it waits for the typing to stop. The
+         selects stay immediate: a choice is one event, and a delay there would read as lag. */
+      [els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
+        if (!el) return;
         el.addEventListener('input', function () { shownCount = {}; render(); });
         el.addEventListener('change', function () { shownCount = {}; render(); });
       });
+      if (els.q) {
+        els.q.addEventListener('input', scheduleRefilter);
+        /* Enter, a blur or a paste-then-leave does not wait: the pending pass runs now, and the
+           scheduled one finds nothing left to do. */
+        els.q.addEventListener('change', function () { flushRefilter(); });
+        els.q.addEventListener('blur', function () { flushRefilter(); });
+      }
       /* the axis and the order are a different view of the same postings, so they redraw the
          sections from the top instead of leaving a half-expanded section behind */
       [els.divide, els.order].forEach(function (el) {
