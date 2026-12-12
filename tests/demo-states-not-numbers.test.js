@@ -37,7 +37,7 @@ test('the demo row is read under the store\'s own field names', () => {
 });
 
 test('a hand-published posting has facts to print, and no empty picture slot', () => {
-  assert.match(DETAILS, /if \(item\.source === 'demo'\) \{[\s\S]*?\['Published by'/, 'the tiles name the publisher');
+  assert.match(DETAILS, /if \(item\.source === 'demo'\) \{[\s\S]*?\['Faculty'/, 'the tiles carry the faculty the employer chose, which the header does not print');
   assert.doesNotMatch(DETAILS, /\['Location', item\.region \|\| item\.location \|\| ''\]/, 'the card does not repeat the place the hero already prints');
   assert.match(DETAILS, /'Deadline', closeDate/, 'and the closing date');
   assert.doesNotMatch(DETAILS, /height: 175px; margin-bottom: 1\.15rem; background: var\(--color-muted\); display:flex/, 'the 175px grey placeholder is gone');
