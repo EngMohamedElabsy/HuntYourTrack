@@ -1499,8 +1499,16 @@
         const levelLabel = item.level ? String(item.level).trim() : '';
         const ratingValue = Number(item.rating) > 0 ? Number(item.rating) : 0;
         const reviewCount = Number(item.reviewsCount) > 0 ? Number(item.reviewsCount) : 0;
+        /* One chip, one fact. The pill used to read "4.8 ★ · 1,234 reviews", so a rating and a
+           population shared one chip and neither could be read on its own: a reader scanning for
+           quality got a number they had to parse, and the count looked like part of the score. The
+           pill is the rating; the count is its own chip beside it, in the card's fact row, with a
+           singular for one. */
         const ratingPill = ratingValue
-            ? `<span class="hyt-tag-pill hyt-rating-pill" title="Provider rating">${ratingValue.toFixed(1)} ★${reviewCount ? ` · ${reviewCount.toLocaleString()} reviews` : ''}</span>`
+            ? `<span class="hyt-tag-pill hyt-rating-pill" title="Provider rating">${ratingValue.toFixed(1)} ★</span>`
+            : '';
+        const reviewsPill = reviewCount
+            ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on the provider's page">${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'}</span>`
             : '';
         const schedHas = isCourse ? !!(item.duration || levelLabel)
             : !!((item.term || item.termEn) || (item.location || item.locationEn));
@@ -1623,6 +1631,7 @@
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                             ${ratingPill}
+                            ${reviewsPill}
                             ${isCourse && (item.platform || item.license) ? `<span class="hyt-tag-pill hyt-attr-pill">${item.platform ? escapeHtml(item.platform) : ''}${item.platform && item.license ? ' · ' : ''}${item.license ? (item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)) : ''}</span>` : ''}
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>

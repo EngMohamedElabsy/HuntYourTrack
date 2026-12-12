@@ -120,7 +120,7 @@
                 <div>
                     <span class="hyt-ws-kicker">Admin console</span>
                     <h1>Platform Executive Overview</h1>
-                    <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
+                    <p>Monitor live catalogue health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
@@ -242,7 +242,7 @@
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
                     <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
                         <strong style="color:var(--brand-600);">Admin</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalog and provider moderation, and catalog sync control.</p>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
                     </div>
                     <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
                         <strong style="color:var(--brand-500);">Student</strong>
@@ -311,7 +311,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Catalog &amp; Providers</h2>
-                    <p>Audit the courses and internships in the catalog, manage the provider registry, and watch the catalog sync.</p>
+                    <p>Audit the courses and internships in the catalogue, manage the provider registry, and watch the catalogue sync.</p>
                 </div>
             </div>
 
@@ -482,7 +482,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
                         <h3 style="margin:0;">Catalog sync</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalog: what it added, updated, marked stale, and where a source failed.</p>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalogue: what it added, updated, marked stale, and where a source failed.</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn">Sync now</button>
                 </div>
@@ -651,7 +651,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Courses</h2>
-                    <p id="admin-courses-subtitle">Every catalog course with its provider and track, read from the shipped catalog files.</p>
+                    <p id="admin-courses-subtitle">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -659,8 +659,8 @@
                     <input type="search" id="admin-course-q" placeholder="Search courses by title or provider" aria-label="Search courses" />
                     <select id="admin-course-source" aria-label="Filter courses by source file">
                         <option value="all">All courses</option>
-                        <option value="english">Main catalog</option>
-                        <option value="arabic">Arabic catalog</option>
+                        <option value="english">Main catalogue</option>
+                        <option value="arabic">Arabic catalogue</option>
                     </select>
                     <span class="hyt-list-count" id="admin-course-count"></span>
                 </div>
@@ -1566,7 +1566,7 @@
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
-                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalog" title="Puts it back in the catalog" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
+                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
                                     : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a server endpoint that does not exist yet" title="Remove needs a server endpoint that does not exist yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
                             </div>
                         </td>
@@ -1578,7 +1578,7 @@
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
-                blockCount.textContent = 'Counting catalog rows…';
+                blockCount.textContent = 'Counting catalogue rows…';
             } else if (blockCount) {
                 const nCourses = items.filter(i => i.kind === 'course').length;
                 const nOpps = items.filter(i => i.kind === 'internship').length;
@@ -1599,7 +1599,7 @@
                     const oppPart = (totals && typeof totals.internships === 'number' && heldOpps < totals.internships)
                         ? heldOpps.toLocaleString() + ' of ' + totals.internships.toLocaleString() : heldOpps.toLocaleString();
                     blockCount.textContent = 'Showing ' + coursePart + ' courses, ' + oppPart + ' internships'
-                        + ' · this console has loaded part of the catalog so far';
+                        + ' · this console has loaded part of the catalogue so far';
                 } else {
                     // one total, and the pool in the same breath: an admin should not have to open
                     // the code to learn that 12,484 is courses plus Arabic-language courses, that
@@ -1608,10 +1608,10 @@
                     const nArabic = pool.filter((c) => c && c.compact === true).length;
                     const nHand = pool.filter((c) => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                     const nCatalogue = pool.length - nArabic - nHand;
-                    const parts = [nCatalogue.toLocaleString() + ' catalog courses'];
+                    const parts = [nCatalogue.toLocaleString() + ' catalogue courses'];
                     if (nHand) parts.push(nHand.toLocaleString() + ' added by hand');
                     if (nArabic) parts.push(nArabic.toLocaleString() + ' Arabic-language courses');
-                    blockCount.textContent = items.length.toLocaleString() + ' catalog rows'
+                    blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
                         + ' · ' + (nCourses ? nCourses.toLocaleString() + ' courses (' + parts.join(' + ') + ')' : 'no courses')
                         + (nOpps ? ', ' + nOpps.toLocaleString() + ' internships' : '');
                 }
@@ -2948,7 +2948,7 @@
                     let full = catalogueTotal.toLocaleString() + ' courses in the English-language catalog';
                     if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' Arabic-language courses';
                     full += mirrorPartial
-                        ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalog courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalog courses.'
+                        ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalogue courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalog courses.'
                         : '. Every catalogue course and every Arabic-language course is on this table: ' + poolRecords.toLocaleString() + ' rows.';
                     // what this table does not hold, said here rather than left to be discovered by
                     // comparing it with the public page's own total
@@ -2967,7 +2967,7 @@
                 const subEl = document.getElementById('admin-courses-subtitle');
                 if (subEl) subEl.textContent = (mirrorPartial && !phone)
                     ? 'Catalog courses with their provider and track. ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
-                    : (mirrorPartial ? 'Catalog courses with their provider and track.' : 'Every catalog course with its provider and track.');
+                    : (mirrorPartial ? 'Catalogue courses with their provider and track.' : 'Every catalogue course with its provider and track.');
                 const pageSize = 25;
                 const totalPages = Math.max(1, Math.ceil(hits.length / pageSize));
                 if (_coursePage > totalPages) _coursePage = totalPages;
@@ -3101,7 +3101,7 @@
                 kpiCard({ id: 'kpi-accounts', accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'every registered account this console can count, split by the role it holds' }),
-                kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
+                kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
                     /* The value is the catalogue's own count; the front door prints the browsable
                        total, which adds the rows an administrator typed in. The basis names both
                        sets the value leaves out, so the two numbers reconcile. */
@@ -3115,7 +3115,7 @@
                 kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
                     value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
                 kpiCard({ accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
-                    value: n(opps), basis: 'listed in the opportunities catalog' }),
+                    value: n(opps), basis: 'listed in the opportunities catalogue' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
                     value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
@@ -3123,7 +3123,7 @@
             ].join('')
                 /* the strip is eight figures off the catalogue, and the date under it is the
                    catalogue's own: counts.json "generated", the day those figures were computed */
-                + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog · <span data-counts-date></span>.</p>';
+                + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue · <span data-counts-date></span>.</p>';
             root.removeAttribute('aria-busy');
         }
 
@@ -3227,7 +3227,7 @@
                     span: 5, id: 'admin-v-faculty', title: 'Catalog rows by faculty',
                     sub: 'Every course row in the export, block area in proportion to the row count. '
                         + n(facCount['not-recorded'] || 0) + ' of ' + n(catalog.length)
-                        + ' rows carry no faculty recorded (' + V.share(facCount['not-recorded'] || 0, catalog.length) + '% of the catalog).',
+                        + ' rows carry no faculty recorded (' + V.share(facCount['not-recorded'] || 0, catalog.length) + '% of the catalogue).',
                     figure: {
                         value: n(facRows[0].value),
                         label: facRows[0].label + ', the largest block · ' + V.share(facRows[0].value, catalog.length) + '% of the ' + n(catalog.length) + ' rows'
@@ -3403,7 +3403,7 @@
                 const progTop = progRows.reduce((m, r) => (V.pct(r.value, r.total) > V.pct(m.value, m.total) ? r : m), progRows[0]);
                 panels.push(V.card({
                     span: 4, id: 'admin-v-progress', title: 'Share of each provider type with courses',
-                    sub: 'How far the catalog reaches into each kind of provider',
+                    sub: 'How far the catalogue reaches into each kind of provider',
                     figure: { value: Math.round(V.pct(progTop.value, progTop.total)) + '%', label: 'of ' + progTop.label.toLowerCase() + ' have a course, the highest of the ' + progRows.length + ' types' },
                     body: V.progress(progRows.map((r) => Object.assign({}, r, { color: r === progTop ? 'var(--viz-accent)' : V.field() })), { unit: 'providers with courses, out of all providers of that type' }),
                     source: 'providers.json "has_courses" grouped by "type". The count on the right is providers with courses out of all of that type.'
@@ -3508,7 +3508,7 @@
                 const rest = platKeys.slice(5).reduce((t, k) => t + plat[k], 0);
                 if (rest > 0) segs.push({ label: 'Other platforms', value: rest });
                 panels.push(V.card({
-                    span: 6, id: 'admin-v-arabic', title: 'Where the Arabic-language catalog comes from',
+                    span: 6, id: 'admin-v-arabic', title: 'Where the Arabic-language catalogue comes from',
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
                     figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
                     body: V.stack(V.subject(segs), {}),
@@ -3541,7 +3541,7 @@
             }
             if (chartHost && !chartHost.querySelector('.hyt-vcard')) {
                 chartHost.setAttribute('aria-busy', 'true');
-                chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the catalog, the registry and the posting board…</p>';
+                chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the catalogue, the registry and the posting board…</p>';
             }
             /* Through the page's data cache: the same counts.json is read by the shell and by the
                cards, and two plain fetches of one file are two requests for one answer. */
@@ -3820,8 +3820,8 @@
                             <div class="hyt-empty-step"><b>3 · Block</b><span>Take the course out of the catalogue when the link is dead or the page changed hands. It stops appearing to learners; the record and their saves stay.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
-                            <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Catalog &amp; providers</button>
+                            <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalogue</a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Catalogue &amp; providers</button>
                         </div>
                     </div>`;
                 return;
