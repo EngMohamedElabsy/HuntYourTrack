@@ -100,8 +100,7 @@ html[lang="en"] body {
 [dir="ltr"] h4,
 [dir="ltr"] h5,
 [dir="ltr"] h6,
-[dir="ltr"] .hero-headline,
-[dir="ltr"] .brand-title {
+[dir="ltr"] .hero-headline {
     /* The display face the settings panel picks. It reads the token when the shell has set one
        (data-typeface on <html>) and falls back to Inter exactly as before on every page that
        has no token, so nothing moves until someone chooses a typeface. This rule is !important,
@@ -226,7 +225,9 @@ html[lang="ar"] body {
    way. So it is pinned here, once, for both bars, and the size is the catalogue pages' 17.6px.
    The phone widths keep their own rules (11px at 430 and below), which is why this starts at 431. */
 .brand-wrapper .brand-title {
-    font-family: 'Sora', 'Inter', 'Cairo', sans-serif !important;
+    font-family: var(--font-brand);
+    /* the tracking the display list used to give it, kept so the name measures the same */
+    letter-spacing: -0.02em;
 }
 
 @media (min-width: 431px) {
