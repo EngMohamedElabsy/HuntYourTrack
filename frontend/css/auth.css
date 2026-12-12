@@ -222,21 +222,28 @@ body.auth-page {
 }
 
 .password-wrapper input {
-    padding-right: 42px;
+    /* 52, not 42: the show/hide button is a 44px square now (see below), so the text has to stop
+       before its left edge instead of under the middle of it. */
+    padding-right: 52px;
 }
 
 [dir="rtl"] .password-wrapper input {
     padding-right: 1rem;
-    padding-left: 42px;
+    padding-left: 52px;
 }
 
+/* A 29px target for the control that tells you whether you mistyped your password is a miss on a
+   phone. The box is 44x44; the glyph is the same 16px it always was, and `right: 0` puts its
+   centre at 22px from the edge, where it sat before, so nothing moves but the hit area. */
 .password-toggle-btn {
     position: absolute;
-    right: 8px;
+    right: 0;
+    width: 44px;
+    height: 44px;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.4rem;
+    padding: 0;
     color: var(--neutral-600);
     display: inline-flex;
     align-items: center;
@@ -246,7 +253,7 @@ body.auth-page {
 
 [dir="rtl"] .password-toggle-btn {
     right: auto;
-    left: 8px;
+    left: 0;
 }
 
 .form-hidden {
@@ -312,6 +319,7 @@ body.auth-page {
     background: none;
     border: none;
     padding: 0;
+    position: relative;
     font: inherit;
     font-size: 0.88rem;
     font-weight: 600;
@@ -320,6 +328,17 @@ body.auth-page {
 }
 
 .auth-link-btn:hover { text-decoration: underline; }
+
+/* "Forgot password?" is one 16px line. The words stay that size and the row does not grow: the
+   tap area is widened to 44px tall around them, which is what a thumb needs. */
+.auth-link-btn::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    top: -14px;
+    bottom: -14px;
+}
 
 .auth-forgot-panel {
     margin: 0.9rem 0 0;
@@ -482,7 +501,19 @@ body.auth-page {
            722.5 tall instead of 892.8, the submit moves from 655.0 to 484.8, and the demo note that
            names the accounts ends at 664.7 instead of 889.9 - above the dock instead of behind it.
            Measured in the browser at 375x812, 390x844 and 360x800. */
-        display: none;
+        /* Hidden from sight, not from the accessibility tree. `display: none` also took the page's
+           only h1 out of that tree at this width, so the document began at the form's h2 "Sign In"
+           and a screen reader met a page with no top-level heading. Clipped to a pixel, the h1 and
+           the sentence under it still describe the page and nothing is drawn. */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
     }
 
     .auth-visual-hero h1 {

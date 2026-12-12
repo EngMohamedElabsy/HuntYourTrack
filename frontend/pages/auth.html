@@ -8,6 +8,11 @@
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
  <meta charset="UTF-8">
+    <!-- One title, and it is the one the tab shows. The page used to carry a second one further down
+         the head, carrying data-i18n="authPageTitle" and the words "Student & Partner Portal
+         Access". A browser takes the first title element and ignores every later one, so that
+         second element was markup that did nothing and disagreed with the tab. Removed rather than
+         kept, because this is the title a reader has been seeing. -->
     <title>HuntYourTrack · Sign in</title>
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <script>
@@ -22,7 +27,6 @@
      } catch (e) {}
    })();
  </script>
- <title data-i18n="authPageTitle">HuntYourTrack · Student & Partner Portal Access</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
   <script src="../js/appearance-boot.js"></script>
