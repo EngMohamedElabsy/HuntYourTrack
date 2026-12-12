@@ -498,7 +498,7 @@
       <div class="hyt-section-head">
         <div>
           <h1>CV, ATS Scoring & Certificates</h1>
-          <p class="text-muted">Read a CV against the live catalog, then verify course completion.</p>
+          <p class="text-muted">Read a CV against the live catalogue, then verify course completion.</p>
         </div>
 
       </div>
@@ -509,14 +509,14 @@
             <h2 style="font-size:1.1rem;">Optional CV / Resume Parser</h2>
             <button type="button" class="btn btn-outline btn-sm" id="skip-cv-card-btn">Skip for now</button>
           </div>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalog and shows what it found.</p>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalogue and shows what it found.</p>
           <div class="hyt-field" style="margin-bottom:0.9rem;">
             <label for="cv-file-input">CV file</label>
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
             The full report - the postings this CV fits with the reason for each, and a course for every missing skill - is on
             <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and matches it against the
-            catalog that ships with the site, so it opens here with nothing installed.
+            catalogue that ships with the site, so it opens here with nothing installed.
           </p>
           </div>
           <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
@@ -535,7 +535,7 @@
             </div>
             <div style="font-weight:700;margin-bottom:0.2rem;">Skills found</div>
             <div id="ats-score-label" class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">Nothing checked yet</div>
-            <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Choose a CV above and the check reads it, scores it against the catalog and lists the skills it finds.</div>
+            <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Choose a CV above and the check reads it, scores it against the catalogue and lists the skills it finds.</div>
           </div>
         </div>
 
@@ -543,7 +543,7 @@
           <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Record a Course Completion</h2>
           <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">
             What this checks: a certificate URL is matched against its provider's certificate format, and a GitHub link against the public repository format. Neither link is opened, so this records the evidence you submitted; it does not confirm the provider issued it to you.
-            The short assessment asks three questions about a course in the catalog (its provider, a skill it teaches, its level) and is graded on the server. It shows what you know about that course; it is not a certificate and not a record of finishing it.
+            The short assessment asks three questions about a course in the catalogue (its provider, a skill it teaches, its level) and is graded on the server. It shows what you know about that course; it is not a certificate and not a record of finishing it.
           </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
             <label for="verify-method-select">Evidence</label>
@@ -560,7 +560,7 @@
           <div class="hyt-field" style="margin-bottom:0.85rem;display:none;" id="verify-course-field">
             <label for="verify-course-input">Course to assess</label>
             <div style="display:flex;gap:0.5rem;">
-              <input type="text" id="verify-course-input" placeholder="Search the catalog by course title" />
+              <input type="text" id="verify-course-input" placeholder="Search the catalogue by course title" />
               <button type="button" class="btn btn-secondary btn-sm" id="verify-course-search">Find</button>
             </div>
             <div id="verify-course-results" style="margin-top:0.5rem;font-size:0.86rem;"></div>
@@ -847,7 +847,7 @@
           // The sentence has to be true at the moment it is read: choosing the file is the request
           // (the change handler reads and scores it), and the Check this CV button only appears after
           // that, so an instruction to press it sent the reader looking for a control not on the page.
-          listEl.textContent = 'Nothing has been read yet. Choose a file above and it is checked against the catalog.';
+          listEl.textContent = 'Nothing has been read yet. Choose a file above and it is checked against the catalogue.';
           return;
         }
         listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
@@ -1033,7 +1033,7 @@
         const basisText = known.length === 1 ? known[0] : known.slice(0, -1).join(', ') + ' and ' + known[known.length - 1];
         grid.innerHTML = cards.join('');
         if (cards.length) say('Picked for you from ' + basisText + '. Each card says why it is here.');
-        else say('Nothing in the catalog fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
+        else say('Nothing in the catalogue fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
         if (cards.length && window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
       }
 
@@ -1362,7 +1362,7 @@
           /* A count above zero with no card drawn is a grid that has not been given its rows
              yet, not an empty account. The retry above is what draws them; until it does, this
              says so. "Nothing saved yet" is now only reachable at a count of zero. */
-          else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalog they are drawn from is still loading.</p>';
+          else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalogue they are drawn from is still loading.</p>';
           else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>';
         }
         const othersEl = document.getElementById('student-saved-others');
@@ -1690,7 +1690,7 @@
         if (!box) return;
         const q = (document.getElementById('verify-course-input')?.value || '').trim();
         if (!q) { box.textContent = 'Type part of a course title first.'; return; }
-        box.textContent = 'Searching the catalog...';
+        box.textContent = 'Searching the catalogue...';
         const data = await window.HYT_API.getCoursesPaginated({ q, limit: 6 });
         const courses = (data && data.courses) || [];
         if (!courses.length) { box.textContent = 'No course matched that title.'; return; }
@@ -2154,7 +2154,7 @@
               : file.name + ' was read but carried no text, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.';
             return;
           }
-          if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalog\u2026';
+          if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalogue\u2026';
           try {
             var data = await reader.score(read.text);
             var skills = data.skills || data.keywords || (data.cv && data.cv.skills) || [];
@@ -2163,7 +2163,7 @@
               : (data.score !== undefined && data.score !== null ? data.score
               : (data.cv && data.cv.atsScore !== undefined ? data.cv.atsScore : null));
             if (label) label.textContent = ats !== null
-              ? 'Checked against the catalog'
+              ? 'Checked against the catalogue'
               : 'Read, but not scored';
             if (list) {
               list.innerHTML = '';
@@ -2225,7 +2225,7 @@
                   } else if (g.course) {
                     row.appendChild(document.createTextNode(g.course.title || 'course'));
                   } else {
-                    row.appendChild(document.createTextNode('no course in the catalog covers this'));
+                    row.appendChild(document.createTextNode('no course in the catalogue covers this'));
                   }
                   if (g.course && g.course.provider) {
                     var prov = document.createElement('span');
@@ -2294,7 +2294,7 @@
           if (name) name.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
           document.getElementById('ats-score-label').textContent = '(not checked yet)';
           const list = document.getElementById('ats-keywords-list');
-          if (list) list.textContent = 'Reading this file and scoring it against the catalog…';
+          if (list) list.textContent = 'Reading this file and scoring it against the catalogue…';
           try { localStorage.setItem('hyt_cv_file_name', file.name); } catch (err) {}
           setOverviewCvState();
           // choosing the file is the request: read and score it now, no second press

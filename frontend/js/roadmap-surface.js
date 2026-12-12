@@ -89,7 +89,7 @@
 
         <details class="hyt-own-bar" aria-label="Your own boxes">
             <summary class="hyt-own-summary">Your own box</summary>
-            <p class="hyt-own-hint">Something you did that is not in the catalog: a workshop, a competition, a project, a job. It is your record, and the site does not check it.</p>
+            <p class="hyt-own-hint">Something you did that is not in the catalogue: a workshop, a competition, a project, a job. It is your record, and the site does not check it.</p>
             <div class="hyt-own-row">
                 <input id="hyt-own-label" type="text" maxlength="90" placeholder="Title, e.g. Built a booking page for a local shop" aria-label="Title for your own box">
                 <textarea id="hyt-own-text" rows="2" maxlength="600" placeholder="What you did, in your own words (optional)" aria-label="What you did, in your own words"></textarea>

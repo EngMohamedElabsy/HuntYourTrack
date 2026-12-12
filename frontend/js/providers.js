@@ -281,7 +281,7 @@ function loadJSON(url) {
       if (els.lead) {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
         els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses in the catalog.';
+          withCourses.toLocaleString() + ' with courses in the catalogue.';
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });

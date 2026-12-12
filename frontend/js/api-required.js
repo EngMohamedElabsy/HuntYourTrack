@@ -64,7 +64,7 @@
     return 'This is a demo session. Your sign-in, your saved items and your applications are kept'
       + ' in this browser and nowhere else: nothing is sent to a server, no account follows you to'
       + ' another device or browser, and clearing this browser\'s site data clears it. The courses,'
-      + ' internships and jobs are the real catalog. To use the real thing, run the backend'
+      + ' internships and jobs are the real catalogue. To use the real thing, run the backend'
       + ' locally (README, Run it: npm start) and open the site from it at ' + API_ORIGIN + '.';
   }
 
