@@ -293,7 +293,7 @@ function openOpportunityApply(oppId) {
                         Cancel
                     </button>
                     <button type="button" id="confirm-apply-btn" class="btn btn-primary" onclick="submitApplication('${opp.id}', ${postingOnPlatform})" style="font-weight: 700; padding: 0.65rem 1.4rem;">
-                        ${postingOnPlatform ? 'Confirm & Submit' : 'Save to my applications'}
+                        ${postingOnPlatform ? 'Confirm & Submit' : 'Mark as applied'}
                     </button>
                 </div>
             </div>
@@ -465,7 +465,7 @@ async function submitApplication(oppId, postingOnPlatform) {
     const submitBtn = document.getElementById('confirm-apply-btn');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'Sending...';
+        submitBtn.innerText = postingOnPlatform ? 'Sending...' : 'Recording...';
     }
 
     // The application lives on the account. Nothing is written to this device, and a
@@ -493,13 +493,13 @@ async function submitApplication(oppId, postingOnPlatform) {
     if (done) done.style.display = 'block';
 
     if (error) {
-        if (title) title.textContent = 'The application was not sent';
+        if (title) title.textContent = postingOnPlatform ? 'The application was not sent' : 'The application was not recorded';
         if (copy) {
             copy.textContent = demoSession()
                 ? 'Nothing was recorded: ' + String((error && error.message) || error) + '. Nothing was saved in this browser either, so try again.'
                 : 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
         }
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Confirm & Submit'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = postingOnPlatform ? 'Confirm & Submit' : 'Mark as applied'; }
         return;
     }
     if (demoSession()) {

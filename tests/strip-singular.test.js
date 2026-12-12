@@ -1,6 +1,6 @@
 /* A figure of one is not a plural.
  *
- * The student workspace's strip read "1 saved items" and "1 applications sent" after the first
+ * The student workspace's strip read "1 saved items" and "1 applications recorded" after the first
  * save and the first application, which is the moment a person is most likely to be looking at it:
  * the whole loop is sign in, save, apply, and then the panel that counts what you did tells you it
  * in the wrong number. The strip printed whatever label it was handed, and every call site hands it
@@ -55,7 +55,7 @@ test('a figure of one takes the singular, and two keeps the plural', () => {
      live one: it prints its sentence, never "0 saved item". */
   const zero = text(C.strip([
     { value: 0, label: 'saved items', one: 'saved item', empty: 'Nothing saved' },
-    { value: 2, label: 'applications sent', one: 'application sent' },
+    { value: 2, label: 'applications recorded', one: 'application recorded' },
   ]));
   assert.match(zero, /Nothing saved/, 'zero prints the sentence, not "0 saved item"');
   assert.doesNotMatch(zero, /0 saved item/, 'and never counts zero as a thing');
@@ -70,7 +70,7 @@ test('the figures that count a thing carry its singular', () => {
   const student = fs.readFileSync(path.join(ROOT, 'frontend/pages/student.html'), 'utf8');
   for (const [label, one] of [
     ['saved items', 'saved item'],
-    ['applications sent', 'application sent'],
+    ['applications recorded', 'application recorded'],
     ['completions recorded', 'completion recorded'],
     ['conversations', 'conversation'],
   ]) {

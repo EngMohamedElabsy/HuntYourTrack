@@ -407,7 +407,7 @@
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Applied Internship">Applied Internships</div>
+          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Application Recorded">Applications Recorded</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
@@ -2397,7 +2397,7 @@
 
         fill('student-strip-saved', [
           { value: num('kpi-saved-count'), label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
-          { value: num('kpi-applied-count'), label: 'applications sent', one: 'application sent', basis: 'recorded on this account', goto: 'student-applications-list', empty: 'Nothing sent' }
+          { value: num('kpi-applied-count'), label: 'applications recorded', one: 'application recorded', basis: 'on this account', goto: 'student-applications-list', empty: 'Nothing recorded' }
         ]);
 
         fill('student-strip-cv', [

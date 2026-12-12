@@ -41,7 +41,7 @@ test('the dialog says what it does, and the words differ by target', () => {
   assert.match(src, /not a posting on HuntYourTrack/, 'and says what the listing is');
   assert.match(src, /We do not send it to /, 'and says plainly that nothing is forwarded');
   assert.match(src, /use their Apply Now link to apply to them/, 'and names the action that does reach the provider');
-  assert.match(src, /'Save to my applications'/, 'the catalogue confirm button does not say Submit');
+  assert.match(src, /'Mark as applied'/, 'the catalogue confirm button does not say Submit');
   assert.match(src, /'Your note \(kept with your record\):'/, 'and the note is not called a cover note to an employer');
   /* the posting path keeps every word it had, because every word of it is true there */
   assert.match(src, /title\.textContent = 'Application sent'/, 'a posting on the platform still says sent');
