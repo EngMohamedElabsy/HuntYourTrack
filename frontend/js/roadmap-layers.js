@@ -133,7 +133,11 @@
     var bands = [];
     var pos = {};
 
-    function bandHead() { return authored ? HEAD : HEAD + 26; }
+    /* A plan band's header is as tall as the sentence it will paint, measured by the same wrap the
+       draw uses. It used to be the constant HEAD + 26 = 114, which assumed one line; at 44 characters
+       the sentence is always four lines on a narrow band, so its last ink landed 15px inside the
+       first card. A constant taller header would just be wrong somewhere else. */
+    function bandHead() { return authored ? HEAD : (Math.max(HEAD + 26, Number(o.planHead) || 0) || HEAD + 26); }
 
     function place(band, items) {
       band.x = gutter;
