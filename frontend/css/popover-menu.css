@@ -84,6 +84,30 @@
   clip-path: inset(0 round 2px);
 }
 
+/* One cell of the flag sheet (frontend/assets/flags/flags-4x3.png).
+
+   The sheet is a grid of 196 flags at three times their drawn size; a row names its cell in
+   frontend/data/region-flags.json and carries only its own two numbers, while the grid's shape and
+   the drawn size are published once on the root by js/region-mark.js. That is why a 148-row menu
+   costs two custom properties per row instead of an image per row, and why there is no request per
+   row: the one sheet is fetched when the first flag paints, which is when a menu opens. */
+.hyt-flag {
+  display: block;
+  width: var(--hyt-flag-w, 20px);
+  height: var(--hyt-flag-h, 15px);
+  flex: 0 0 auto;
+  /* the smallest step on the radius ramp: a 20x15 flag's corners, the same scale as a heat cell */
+  border-radius: var(--radius-2xs);
+  background-image: url("../assets/flags/flags-4x3.png");
+  background-repeat: no-repeat;
+  background-size:
+    calc(var(--hyt-flag-cols, 14) * var(--hyt-flag-w, 20px))
+    calc(var(--hyt-flag-rows, 14) * var(--hyt-flag-h, 15px));
+  background-position:
+    calc(var(--hyt-flag-x, 0) * -1 * var(--hyt-flag-w, 20px))
+    calc(var(--hyt-flag-y, 0) * -1 * var(--hyt-flag-h, 15px));
+}
+
 /* A flag emoji is a glyph, not a file: nothing is fetched, and the system's own emoji font draws
    it, which is why it is the first choice. It is set a little smaller than the label so the flag
    never crowds the country name at 390, and it is not clipped by the mark's box the way an SVG is
