@@ -170,6 +170,7 @@
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
                         <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
+                        <a href="${navHref('students.html')}">${wsNavIcon('M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2|M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8|M21 21v-2a4 4 0 0 0-3-3.87|M15 3.13a4 4 0 0 1 0 7.75')}<span>Students</span></a>
                     </nav>
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
