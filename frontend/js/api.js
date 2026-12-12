@@ -692,6 +692,31 @@
         }
     };
 
+    /* A token is not a session, and this page must not draw one as the other.
+     *
+     * On a host with no server, the demo store's session table is the only thing that says a
+     * token opens anything. A token can outlive its row - the store is reset or rewritten, or a
+     * sign-in's row is lost to a concurrent write - and every page went on drawing the cached
+     * account object as "signed in" while every account call answered 401. The header said the
+     * person was signed in, the save said "you are signed out", and a guarded page bounced them
+     * to the sign-in form: the site asking a signed-in person to sign in. The two states are
+     * reconciled here, once, before a bar is drawn, so the browser is either signed in or drawn
+     * as signed out, never signed in to nothing. */
+    function reconcileDemoSession() {
+        try {
+            if (!demoOn()) return;
+            const token = getToken();
+            if (!token) return;
+            const api = window.HYT_LOCAL_API;
+            if (!api || typeof api.sessionLive !== 'function') return;
+            if (api.sessionLive(token)) return;
+            clearLocalSession();
+        } catch (err) {
+            /* storage unavailable: there is no session to reconcile */
+        }
+    }
+    reconcileDemoSession();
+
     // merge rather than replace: api-config.js put use/off/current on this namespace, and a
     // plain assignment here took them away on every page that loads this file (docs/run-locally.md
     // told people to call HYT_API.use, which then did not exist).

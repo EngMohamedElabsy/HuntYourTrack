@@ -53,6 +53,29 @@ test('search results print the type as words', async ({ page }) => {
   expect(offendingLines(text)).toEqual([]);
 });
 
+test('the courses Region filter labels the unknown-region bucket without changing its value or count', async ({ page }) => {
+  await page.goto('/pages/courses.html');
+  const option = page.locator('#filter-region option[value="Other / not recorded"]');
+  await expect(option).toHaveCount(1, { timeout: 25000 });
+  const optionText = (await option.textContent()) || '';
+  expect(optionText).toBe('No region recorded (909)');
+  expect(optionText).not.toContain('Other / not recorded');
+  await expect(option).toHaveAttribute('value', 'Other / not recorded');
+
+  /* At phone widths the filters live behind a toggle: the trigger exists but has no box until
+     the rail is open, so opening it is part of reaching the menu, not an optional step. */
+  const railToggle = page.locator('.hyt-filter-toggle').first();
+  if (await railToggle.count() && await railToggle.isVisible()) {
+    await railToggle.click();
+    await page.waitForTimeout(400);
+  }
+  const trigger = page.locator('.hyt-menu-trigger').filter({ hasText: /Region/i }).first();
+  await trigger.click();
+  const panelId = await trigger.getAttribute('aria-controls');
+  const row = page.locator(`#${panelId} .hyt-menu-item[data-value="Other / not recorded"]`);
+  await expect(row).toHaveText(optionText);
+});
+
 test('the provider directory prints its region buckets as words', async ({ page }) => {
   await page.goto('/pages/providers.html');
   await expect(page.locator('.hyt-prov-row').first()).toBeVisible({ timeout: 25000 });
