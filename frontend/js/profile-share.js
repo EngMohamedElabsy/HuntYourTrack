@@ -167,6 +167,37 @@
         return { ok: true, profile: snapshot(json) };
     }
 
+    /* The row a directory draws, from the payload a student published.
+       The two server routes that answer GET /profiles (backend/routes/profiles.api.routes.js and
+       its lite twin) build this same shape from this same payload, so a card cannot show one name
+       while the profile it opens shows another. It lives here, beside the codec, because it is a
+       reading of the payload and nothing else: the static build's data/students.json is generated
+       from it, and a test re-derives every row in that file to prove the two agree.
+       `photo` goes through safeImage for the reason the page's <img src> needs it to: the store
+       accepts any string, and an <img> is not the place to find out what one of them is. */
+    function summary(id, payload, publishedAt) {
+        var decoded = decode(String(payload || ''));
+        if (!decoded || !decoded.ok || !decoded.profile) return null;
+        var profile = decoded.profile;
+        var count = function (key) { return Array.isArray(profile[key]) ? profile[key].length : 0; };
+        return {
+            id: String(id || ''),
+            name: profile.name || '',
+            department: profile.department || '',
+            faculty: profile.faculty || '',
+            country: profile.country || '',
+            track: profile.track || '',
+            steps: Number(profile.steps) || 0,
+            done: Number(profile.done) || 0,
+            achievements: count('achievements'),
+            certificates: count('certificates'),
+            courses: count('courses'),
+            links: count('links'),
+            photo: safeImage(profile.photo),
+            publishedAt: publishedAt || null
+        };
+    }
+
     /* The packed profile, fitted to the budget: the photo goes first, because a profile without a
        face is still a profile. A profile that does not fit after that is refused, not shortened. */
     function build(input, opts) {
@@ -219,6 +250,7 @@
         snapshot: snapshot,
         encode: encode,
         decode: decode,
+        summary: summary,
         build: build,
         read: read,
         link: link,
