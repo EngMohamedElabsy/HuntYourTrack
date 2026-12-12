@@ -70,6 +70,7 @@ const EXEMPT_VALUES = [
     { file: 'frontend/css/landing.css', value: '#D2E4FF', reason: 'field-map level 3 (track): fixed for the same reason; chosen over #4A87F5, which sat 5.8 CIEDE2000 from the level above' },
     { file: 'frontend/css/landing.css', value: '#12B981', reason: 'field-map level 4 (course): fixed for the same reason' },
     { file: 'frontend/css/landing.css', value: '#F0A020', reason: 'field-map level 5 (internship): fixed for the same reason' },
+    { file: 'frontend/css/landing.css', value: '#C2263C', reason: 'field-map level 6 (job): fixed for the same reason, and the only level #1581 never had; 43.5 CIEDE2000 from the internship orange and 3.20:1 against the map ground' },
     { file: 'frontend/css/galaxy.css', value: '#fff', reason: 'a lighten mix toward white in color-mix(in srgb, var(--gx-l5) 45%, #fff), not a palette value: it lightens the level-5 ink, and the theme token would stop being white in light mode' }
 ];
 
