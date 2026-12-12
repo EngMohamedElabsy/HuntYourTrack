@@ -1972,6 +1972,10 @@ html[data-theme="ember"][data-contrast="high"]:root:root {
   .hyt-appear-group.is-lead { grid-column: 1 / -1; }
   .hyt-appear-group.is-standard { grid-column: span 3; }
   .hyt-appear-group.is-compact { grid-column: span 2; }
+  /* A card that carries one group carries it across the whole width. Without this, the Fonts,
+     Interface and Design cards each drew their single group at half width inside a full-width card
+     and left the right half of the card empty. */
+  .hyt-appear-group:only-child { grid-column: 1 / -1; }
 }
 .hyt-appear-group { min-width: 0; }
 .hyt-appear-group-title {
@@ -2905,8 +2909,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
 }
 
 /* The appearance panel is a grid of groups, not a form column: as one cell of the settings grid it
-   left the right half of a 1440 screen doing nothing and squeezed its own groups into 286px each. */
-.hyt-ws-section[data-ws-section="settings"] > #hyt-appearance {
+   left the right half of a 1440 screen doing nothing and squeezed its own groups into 286px each.
+   The three cards that carry it now - Fonts, Interface and Design - take the full width for the
+   same reason: each is a grid of rows, not half a form. */
+.hyt-ws-section[data-ws-section="settings"] > #hyt-appearance,
+.hyt-ws-section[data-ws-section="settings"] > #hyt-fonts,
+.hyt-ws-section[data-ws-section="settings"] > #hyt-interface,
+.hyt-ws-section[data-ws-section="settings"] > #hyt-design {
   grid-column: 1 / -1;
   max-width: none;
 }
@@ -3169,10 +3178,19 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
    owns the shape tokens at that specificity, and a bare attribute selector never beats it. */
 
 /* Heading size and heading ink. Both write the headings that are already on the page. */
-html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h1,
-html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h2,
+/* One value for all three was the bug: at 1440 the page's own heading is 1.9rem and the row set
+   every heading it governs to 1.65rem, so Large made the largest heading on the page smaller while
+   leaving every heading it does not govern alone. Each selector now steps its own base up by 15%,
+   measured on the student workspace at 1440 on 12 Dec 2026: 1.9rem -> 2.2rem, 1.35rem -> 1.55rem,
+   1.05rem -> 1.2rem. A size up is a size up on each heading the row claims. */
+html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h1 {
+  font-size: clamp(1.7rem, 2.8vw, 2.2rem) !important;
+}
+html[data-heading-scale="large"] .hyt-ws-body .hyt-section-head h2 {
+  font-size: 1.55rem !important;
+}
 html[data-heading-scale="large"] .hyt-ws-body .hyt-appear-head h2 {
-  font-size: 1.65rem !important;
+  font-size: 1.2rem !important;
 }
 html[data-heading-ink="accent"] .hyt-ws-body .hyt-section-head h1,
 html[data-heading-ink="accent"] .hyt-ws-body .hyt-section-head h2,

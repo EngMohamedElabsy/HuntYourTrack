@@ -2987,7 +2987,10 @@ body::before {
 
 /* Avatar shape and shadow depth. Both write an existing surface rather than adding a component. */
 html[data-avatar="squircle"] .hyt-ws-avatar-img,
-html[data-avatar="squircle"] .hyt-avatar {
+html[data-avatar="squircle"] .hyt-avatar,
+/* The preview beside the row that sets this shape is an avatar too. It was left out, so pressing
+   Squircle changed the avatar in the top bar and not the one on the page you pressed it on. */
+html[data-avatar="squircle"] .hyt-avatar-preview {
     border-radius: var(--hyt-squircle) !important;
 }
 html[data-shadow="flat"] {
