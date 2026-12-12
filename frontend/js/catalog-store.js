@@ -3573,6 +3573,41 @@
         return cut.trim();
     }
 
+    /* One place that paints every bookmark for one item, so the scheduled unsave and the
+       immediate save cannot drift apart. */
+    function paintFavButtons(type, id, added, btn) {
+
+        const card = btn && btn.closest('.hyt-3d-card');
+        const scope = card || document;
+        const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
+        scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
+            b.classList.toggle('active', added);
+            // The class is only paint. A toggle button has to say which state it is in,
+            // or a screen reader reads the same "Save to Favorites" whether it is saved.
+            b.setAttribute('aria-pressed', added ? 'true' : 'false');
+            b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
+            const svg = b.querySelector('svg');
+            if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
+        });
+        if (added && card) {
+            const startAngle = Number(card.dataset.flipAngle || 0);
+            card.classList.add('is-gold-celebration');
+            setCardAngle(card, startAngle + 180);
+            window.setTimeout(() => {
+                setCardAngle(card, startAngle);
+                window.setTimeout(() => {
+                card.classList.remove('is-gold-celebration');
+                }, 520);
+            }, 1100);
+        }
+    }
+
+    /* How long an unsave waits to see whether a second press is coming. Long enough to catch a
+       double tap (the OS double-click threshold is about 500ms, and two taps from one hand are
+       closer than that), short enough that a deliberate press still feels like a press. */
+    var FAV_UNSAVE_DELAY_MS = 300;
+    var favPendingUnsave = Object.create(null);
+
     window.HYT_CARDS = {
         courseCredit,
         formatCountdown,
@@ -3609,6 +3644,8 @@
                 </div>
             `;
         },
+        /* One entry per item, not per button: the same course has a bookmark on the front and on
+           the back of its card, and a double press that lands on both is still one gesture. */
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
@@ -3618,32 +3655,37 @@
             setCardAngle(card, turned ? 0 : 180);
         },
         handleFavToggle(type, id, btn) {
+            /* A double press is one gesture, and on a SAVED item it must not destroy the save.
+             *
+             * Measured before this: a presenter double-tapping a saved bookmark ended with the
+             * course unsaved - the first tap is a legitimate unsave, so blocking only the second
+             * tap still loses the save. What a hand does by accident cannot be told apart from
+             * what it means, so the destructive direction waits a beat: an unsave is scheduled
+             * 300ms out and a second press inside that window cancels it, leaving the item exactly
+             * as it was. Saving is immediate - a stray second tap on an unsaved item can only
+             * re-confirm a save the person wanted - and a person who means to unsave presses once
+             * and it happens, 300ms later.
+             */
+            const pressKey = type + ':' + id;
+            const pending = favPendingUnsave[pressKey];
+            if (pending) {
+                window.clearTimeout(pending);
+                delete favPendingUnsave[pressKey];
+                return;
+            }
+            if (CatalogStore.isFavorite(type, id)) {
+                favPendingUnsave[pressKey] = window.setTimeout(() => {
+                    delete favPendingUnsave[pressKey];
+                    const removed = CatalogStore.toggleFavorite(type, id);
+                    if (removed === null) return;
+                    paintFavButtons(type, id, removed, btn);
+                }, FAV_UNSAVE_DELAY_MS);
+                return;
+            }
             const added = CatalogStore.toggleFavorite(type, id);
             // null: the API is off, the helper already said so, and nothing was saved
             if (added === null) return;
-            const card = btn && btn.closest('.hyt-3d-card');
-            const scope = card || document;
-            const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
-            scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
-                b.classList.toggle('active', added);
-                // The class is only paint. A toggle button has to say which state it is in,
-                // or a screen reader reads the same "Save to Favorites" whether it is saved.
-                b.setAttribute('aria-pressed', added ? 'true' : 'false');
-                b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
-                const svg = b.querySelector('svg');
-                if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
-            });
-            if (added && card) {
-                const startAngle = Number(card.dataset.flipAngle || 0);
-                card.classList.add('is-gold-celebration');
-                setCardAngle(card, startAngle + 180);
-                window.setTimeout(() => {
-                    setCardAngle(card, startAngle);
-                    window.setTimeout(() => {
-                        card.classList.remove('is-gold-celebration');
-                    }, 520);
-                }, 1100);
-            }
+            paintFavButtons(type, id, added, btn);
         }
     };
 
