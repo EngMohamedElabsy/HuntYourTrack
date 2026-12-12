@@ -790,28 +790,33 @@
         <div id="settings-onboarding-answers"></div>
       </div>
 
+      <!-- Fonts, Interface and Design are three sections because they are three different
+           questions: the face and the sizes, how the page behaves, and what it looks like. The
+           panel draws each one into its own slot, and every row keeps its single home. -->
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Fonts</h3>
+      <div id="hyt-fonts" class="hyt-panel-card hyt-appearance"></div>
+
       <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
-      <div id="hyt-appearance-slot"></div>
+      <div id="hyt-interface" class="hyt-panel-card hyt-appearance"></div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Design</h3>
+      <div id="hyt-design" class="hyt-panel-card hyt-appearance"></div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. The face, the sizes and everything else about how the site looks are in Fonts, Interface and Design above.</p>
         <div id="stu-pref-rows"></div>
       </div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
-        <div id="stu-notify-rows"></div>
-      </div>
-
+      <!-- The Notifications card stood here with three switches. They wrote notifyFollows,
+           notifyOpps and notifyMessages to the settings store and nothing in the product read any
+           of the three, so every one of them was a switch that did nothing; two of them described
+           notifications nothing sends. Removed rather than kept as a promise the code does not
+           keep. The workspace rows stay: those two do change the rail and the glass. -->
       <script>
         document.addEventListener('DOMContentLoaded', function () {
           if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
-            rowsHost: 'stu-pref-rows',
-            notifyHost: 'stu-notify-rows',
-            notify: [["notifyFollows", "Courses and internships from providers you follow", "New postings from the providers on your follow list."], ["notifyOpps", "Internship deadlines closing soon", "A nudge before an application you saved closes."], ["notifyMessages", "Replies from admin support", "When an administrator answers a support thread."]]
+            rowsHost: 'stu-pref-rows'
           });
         });
       </script>
@@ -828,6 +833,10 @@
             <div class="hyt-field">
               <label for="settings-new-password">New Password (8+ characters)</label>
               <input type="password" id="settings-new-password" autocomplete="new-password" />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-confirm-password">Confirm New Password</label>
+              <input type="password" id="settings-confirm-password" autocomplete="new-password" />
             </div>
           </div>
           <div style="margin-top:1rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
@@ -925,35 +934,12 @@
         `).join('');
       }
 
-      function initStudentUiPrefs() {
-        if (!window.HYT_UI_PREFS) return;
-        const p = window.HYT_UI_PREFS.get();
-        const sb = document.getElementById('stu-pref-sidebar');
-        const ac = document.getElementById('stu-pref-accent');
-        const gl = document.getElementById('stu-pref-glass');
-        const rm = document.getElementById('stu-pref-motion');
-        const nf = document.getElementById('stu-pref-notify-follows');
-        const no = document.getElementById('stu-pref-notify-opps');
-        const nm = document.getElementById('stu-pref-notify-msgs');
-        if (sb) sb.value = p.sidebarMode || 'compact';
-        if (ac) ac.value = p.accentColor || 'blue';
-        if (gl) gl.checked = !!p.liquidGlass;
-        if (rm) rm.checked = !!p.reducedMotion;
-        if (nf) nf.checked = p.notifyFollows !== false;
-        if (no) no.checked = p.notifyOpps !== false;
-        if (nm) nm.checked = p.notifyMessages !== false;
-
-        const save = () => window.HYT_UI_PREFS.save({
-          sidebarMode: sb?.value || 'compact',
-          accentColor: ac?.value || 'blue',
-          liquidGlass: !!gl?.checked,
-          reducedMotion: !!rm?.checked,
-          notifyFollows: !!nf?.checked,
-          notifyOpps: !!no?.checked,
-          notifyMessages: !!nm?.checked
-        });
-        [sb, ac, gl, rm, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
-      }
+      /* initStudentUiPrefs lived here. It read seven element ids - the two selects and five
+         checkboxes the settings card used before it became the panel's rows - and every one of them
+         is gone, so no listener was ever attached and nothing it could do ever ran. It would also
+         have written notifyFollows, notifyOpps and notifyMessages, the three keys this pass removes
+         because nothing reads them: dead code that writes keys the product no longer has is a trap
+         for whoever touches this page next, so it goes with them. */
 
       /* What this card is allowed to claim.
        *
@@ -2093,7 +2079,6 @@
              pressed, on every page. It used to be reported here, on this page only. */
         }
         renderStudentSupportChats();
-        initStudentUiPrefs();
 
         /* The banner that carried a second "Upload CV" press is gone: the dashboard's own
            "Upload your CV" button at the top of Overview is the one control, and it already
@@ -2358,9 +2343,14 @@
           };
           const current = document.getElementById('settings-current-password').value;
           const next = document.getElementById('settings-new-password').value;
+          const again = document.getElementById('settings-confirm-password');
+          const confirm = again ? again.value : '';
           if (window.HYT_READ_ONLY) { say('Not changed: this preview has no server behind it.', false); return; }
           if (!current) { say('Not changed: your current password is required.', false); return; }
           if (String(next).length < 8) { say('Not changed: the new password must be at least 8 characters.', false); return; }
+          // A mistyped new password locks the account out of the door it just changed, so the two
+          // entries have to agree before the request leaves the page.
+          if (confirm !== next) { say('Not changed: the two new passwords do not match.', false); return; }
           try {
             await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
           } catch (error) {
@@ -2369,6 +2359,7 @@
           }
           document.getElementById('settings-current-password').value = '';
           document.getElementById('settings-new-password').value = '';
+          if (again) again.value = '';
           say('Password changed. Use the new one the next time you sign in.', true);
         });
       });

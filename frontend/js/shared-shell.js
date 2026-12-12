@@ -716,6 +716,25 @@
         { key: 'topbar', label: 'Top bar', caption: 'Keep the top bar in place while you scroll, or let it go.',
           options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
+    /* Which card a row is drawn in. The registry above stays one list, because a row is one object;
+       this map says where it goes. Fonts is the face and the sizes that go with it, Interface is how
+       the page behaves, Design is what it looks like. A row missing from this map still renders - it
+       joins Design - so a row added by another patch cannot vanish by being unclaimed. */
+    var ROW_PANEL = {
+        typeface: 'fonts', textSize: 'fonts', lineHeight: 'fonts', headingScale: 'fonts',
+        motion: 'interface', themeTransition: 'interface', dockLabels: 'interface',
+        topbar: 'interface', readingBar: 'interface', toast: 'interface',
+        focusRing: 'interface', selection: 'interface',
+        theme: 'design', palette: 'design', accentColor: 'design', headingInk: 'design',
+        transparency: 'design', glassTint: 'design', shadowDepth: 'design', cardEdge: 'design',
+        radius: 'design', density: 'design', contentWidth: 'design', avatarShape: 'design'
+    };
+    /* [id, title, note]. The id is the slot the page carries: #hyt-fonts, #hyt-interface, #hyt-design. */
+    var APPEARANCE_PANELS = [
+        ['fonts', 'Fonts', 'The face the site is set in, how big its words are, and how much room the lines take.'],
+        ['interface', 'Interface', 'How the site behaves around you: motion, the bar, the labels, focus and messages.'],
+        ['design', 'Design', 'What the page looks like: colour, surface, corners, spacing and the avatar.']
+    ];
     var APPEARANCE_DEFAULTS = {
         theme: 'dark', accentColor: 'blue', typeface: 'inter', textSize: 'md',
         palette: 'northwave',
@@ -1317,7 +1336,10 @@
 
     function renderAppearance(focusRow, focusValue) {
         var host = document.getElementById('hyt-appearance');
-        if (!host) return;
+        // A page that carries the three split slots has no single panel host, and must not need one.
+        var splitHosts = ['fonts', 'interface', 'design'].map(function (k) { return document.getElementById('hyt-' + k); });
+        var split = splitHosts.every(function (el) { return !!el; });
+        if (!split && !host) return;
         var prefs = appearancePrefs();
         // A row only renders if it can change something visible. Glass tint has no token of its
         // own until the dock lane's stylesheet is loaded, and a switch that changes nothing is
@@ -1383,6 +1405,21 @@
             }
             rowHtml[row.key] = rowOut + '</div></div>';
         });
+        if (split) {
+            /* One card per thing a person came to change. The rows keep their registry entries and
+               their order; only the card they are drawn in changes. A row whose panel has no slot
+               on this page is not silently dropped: the page either carries all three slots or it
+               carries none and takes the single grouped card below. */
+            APPEARANCE_PANELS.forEach(function (p, i) {
+                var keys = rowOrder.filter(function (k) { return (ROW_PANEL[k] || 'design') === p[0]; });
+                if (!keys.length) { splitHosts[i].innerHTML = ''; return; }
+                splitHosts[i].innerHTML = '<div class="hyt-appear-head"><h2>' + p[1] + '</h2>'
+                    + '<p>' + p[2] + '</p></div>'
+                    + '<div class="hyt-appear-groups"><section class="hyt-appear-group is-standard" aria-label="' + p[1] + '">'
+                    + '<div class="hyt-appear-group-body">' + keys.map(function (k) { return rowHtml[k]; }).join('') + '</div>'
+                    + '</section></div>';
+            });
+        } else {
         // Sections, not one list, and not six equal ones. Appearance leads at full width because it
         // holds the specimens and the two color rows; Surface and Layout are the working middle;
         // Motion, Access and Feedback are short enough to sit quieter, with no rules between rows and
@@ -1415,7 +1452,10 @@
         host.innerHTML = '<div class="hyt-appear-head"><h2>Interface</h2>'
             + '<p>The look of the site and the size of its words. These follow you from page to page.</p></div>'
             + '<div class="hyt-appear-groups">' + groups + '</div>';
-        host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
+        }
+        var panels = split ? splitHosts : [host];
+        panels.forEach(function (panelEl) {
+        panelEl.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
             var key = rowEl.getAttribute('data-row');
             var row = APPEARANCE_ROWS.filter(function (r) { return r.key === key; })[0] || {};
             // One wiring block per radiogroup, so the segmented rows and the typeface specimens behave
@@ -1457,10 +1497,11 @@
                 colorInput.addEventListener('change', applyColor);
             }
         });
+        });
         // A re-render replaces the buttons, so keyboard focus has to be put back on the option
         // that was just chosen or the next Tab press starts from the top of the page again.
         if (focusRow && focusValue) {
-            var again = host.querySelector('.hyt-appear-row[data-row="' + focusRow + '"] [data-value="' + focusValue + '"]');
+            var again = document.querySelector('.hyt-appear-row[data-row="' + focusRow + '"] [data-value="' + focusValue + '"]');
             if (again) (focusValue === 'custom' ? again.querySelector('input') || again : again).focus();
         }
     }
@@ -1592,8 +1633,10 @@
         applyAppearance();
         var section = document.querySelector('[data-ws-section="settings"]');
         if (!section) return;
+        // A page with the three split slots carries its own cards and needs no panel built for it.
+        var splitReady = !!document.getElementById('hyt-fonts') && !!document.getElementById('hyt-interface') && !!document.getElementById('hyt-design');
         var host = document.getElementById('hyt-appearance');
-        if (!host) {
+        if (!host && !splitReady) {
             host = document.createElement('div');
             host.id = 'hyt-appearance';
             host.className = 'hyt-panel-card hyt-appearance';
