@@ -3448,7 +3448,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     line-height: 1.25;
     font-size: 0.72rem !important;
     text-align: left;
@@ -3549,14 +3549,23 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    the later one won, and it cut "Food and Agriculture Organization (FAO)" to "Food and
    Agriculture..." while the card carried free space below it. A long name making the card taller
    is the card being honest about its content: the grid stretches every card in a row to the
-   tallest, so the row stays even and nothing is clipped. */
+   tallest, so the row stays even and nothing is clipped.
+
+   It wraps between words, not inside them: `overflow-wrap: anywhere` broke "SkillsBooster
+   Academy" into "SkillsBo / oster / Academ / y" when the logo, the kind chip and the Follow
+   button left the name 67px of a 253px card. `break-word` still breaks a single word that cannot
+   fit at all, but it tries the spaces first. Nothing here changes the row's height: the credit
+   line that carries the name on a card with an author is a column, so a flex basis on the name
+   would set its height, not its width, and left a 122px tall empty name box in every card. */
 .hyt-card-prov strong {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
   display: block;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 /* back face: the facts that answer "is this for me, when, how long" read as a list,
    and a record with no dates says so instead of printing a bare arrow. */
