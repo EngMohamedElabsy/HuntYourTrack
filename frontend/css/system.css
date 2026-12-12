@@ -2008,7 +2008,10 @@ html[data-theme] main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before
    band, and every section head carried a 10px accent strip. A table header names a column, not a
    job, so it takes the ink at low weight like the other two. */
 html[data-theme] .hyt-ws-body .hyt-ws-section table thead th {
-  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  /* The same 6% tint the theme wanted, mixed over the solid card token instead of over
+     transparency. This header is sticky: rows scroll underneath it, and a translucent
+     header drew their text straight through the column names. */
+  background: color-mix(in srgb, var(--color-foreground) 6%, var(--color-card-solid, var(--color-card, var(--neutral-0))));
   color: var(--color-muted-foreground);
   border-color: var(--role-card-edge);
 }
