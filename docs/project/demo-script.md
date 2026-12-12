@@ -89,7 +89,7 @@ already carries an administrator seeded under an older command, it keeps that pa
 - **Scroll once.** At 1280x720 the four numbers sit below the fold (the strip starts about 956 px
   down a 720 px viewport). Do not read them from memory while they are off screen.
 - Point at them in this order: **10,520 courses**, **5,346 providers in the directory**, **31 track
-  families**, **332 internships & programs** - and **333** once the pre-flight posting has been
+  families**, **310 internships & programs** - and **311** once the pre-flight posting has been
   approved, which is the state the machine will be in when he presents. The line under them reads
   *"10,520 courses, plus a separate catalog of 1,757 Arabic-language courses"*.
 - One sentence of what a track is, in the product's own words: "a short list of real courses in the
@@ -200,14 +200,14 @@ this browser's, and the screening matrix says so itself.
 | After DISCIPLINE = Programming, AI & Cybersecurity | 2,015 / 1,837 + 178 | **2,015 / 1,837 + 178** (unchanged) |
 | After searching `python` | 153 / 150 + 3 | **153 / 150 + 3** (unchanged) |
 | CV check | 16 skills, 2,254 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2), 171-256 ms | same six figures; **15 ms** for the check |
-| Home strip | 10,523 courses, 5,346 providers, 31 track families, 332 internships | **10,520 / 5,346 / 31 / 332**, and **333** after the pre-flight posting is approved |
+| Home strip | 10,523 courses, 5,346 providers, 31 track families, 310 internships | **10,520 / 5,346 / 31 / 310**, and **311** after the pre-flight posting is approved |
 | Arabic-language courses | not quoted | **1,757**, its own catalogue |
 | Workspace Saved header | 1 saved item / 1 application sent | **1 saved item / Nothing sent** on a clean pre-flight |
 | Home load | 3.0 s to paint | **0.7 s DOMContentLoaded, 1.9 s load** |
 | Catalogue page | 1.9 s | **1.1 s** |
 
 Sources: the catalogue's own count line; `data/counts.json` (`courses: 10063`, `providers: 5346`,
-`trackFamilies: 31`, `internships: 332`, `localisations: 1757`, generated 2026-12-11); the CV match
+`trackFamilies: 31`, `internships: 310`, `localisations: 1757`, generated 2026-12-11); the CV match
 report's own "What the check did" log; the home page's stat strip; the workspace Saved header.
 
 If a number has moved by the morning of the demo, read it off the screen instead of the script. Every
