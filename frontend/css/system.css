@@ -2046,3 +2046,24 @@ html[data-theme] .hyt-kpi-icon-badge {
   background: color-mix(in srgb, var(--role-accent) 14%, transparent);
   border-color: color-mix(in srgb, var(--role-accent) 32%, transparent);
 }
+
+/* ── The colour of a data mark, which is not the colour of an action ──────────────────────────
+   --viz-accent is the colour of a DATA MARK - a bar, a column, a line, a bullet, a ring arc.
+   It is the link role, never the action colour. The action colour belongs to the one primary
+   button on a page; a chart bar painted in it reads as something to press, and two full-width
+   bars of it next to a zero read as an alarm rather than a count of one. That is what the
+   student board's "Applications by status" did: --viz-accent was var(--brand), and --brand is
+   now the product's red, so every mark in the product turned into a call to action.
+   A mark that MEANS a state - failed, at risk, overdue - may be red, and then it is a state
+   colour (--state-danger, --danger-500) chosen for that meaning, not this token. Nothing in the
+   product needs the action colour for a count. */
+html[data-theme]:root:root {
+  --viz-accent: var(--role-link);
+  --viz-accent-soft: color-mix(in srgb, var(--role-link) 20%, var(--color-card));
+}
+/* the one meter that still reached for the ramp directly rather than through --viz-accent */
+html[data-theme] .hyt-meter > span {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--role-link) 70%, var(--color-card)),
+    var(--role-link));
+}
