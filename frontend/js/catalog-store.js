@@ -1510,13 +1510,19 @@
        card offering to follow the reader's own provider is the same wrongness one level down. */
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
-        const isCourse = kind !== 'internship' && kind !== 'opportunity';
-        const normalizedKind = isCourse ? 'course' : 'internship';
+        const isJob = kind === 'job';
+        const isCourse = kind !== 'internship' && kind !== 'opportunity' && !isJob;
+        const normalizedKind = isJob ? 'job' : (isCourse ? 'course' : 'internship');
+        // Use the same posting identity as the job board and details page.
+        if (isJob) item = { ...item, id: jobIdentity(item) };
         const prefix = opts.inPages ? '' : 'pages/';
         const detailsUrl = `${prefix}details.html?type=${normalizedKind}&id=${encodeURIComponent(item.id)}`;
-        const actionUrl = isCourse ? (item.enrollmentUrl || detailsUrl) : (item.applyUrl || detailsUrl);
+        const jobApplyUrl = isJob ? (item.apply_url || item.applyUrl || '') : '';
+        const jobHasApply = /^https?:\/\//i.test(jobApplyUrl);
+        const actionUrl = isJob ? (jobHasApply ? jobApplyUrl : detailsUrl)
+            : ((isCourse ? item.enrollmentUrl : item.applyUrl) || detailsUrl);
         const title = item.title || item.titleEn || 'Untitled Opportunity';
-        const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
+        const provider = isCourse ? (item.provider || 'Partner Institution') : ((isJob && item.company) || item.orgName || item.orgNameEn || 'Partner Organization');
         // a provider string can carry a partnership, and the record keeps it in credit: the card
         // names the whole credit, while the logo and the follow button stay on the lead provider
         // one rule names the author and the place: the instructor Coursera names when there is
@@ -1606,7 +1612,8 @@
         const trackLabel = trackIsDiscipline ? window.hytLabelCase(trackSource) : '';
         // the cover's second line: a course names its track there, and an internship names what
         // it is (Internship or Training) in that same slot, so both card types open on one cover
-        const coverLabel = isCourse ? trackLabel : oppChip(item.type);
+        const typeChip = isJob ? 'Job' : oppChip(item.type);
+        const coverLabel = isCourse ? trackLabel : typeChip;
         // no region on the record means no region chip. "Global" is not a region a person can
         // picture, so it is treated as no region whether we made it up or the source did.
         const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
@@ -1676,7 +1683,9 @@
         // apply reaches an employer on those rows only, and the employer's own link on the details
         // page is the route that always reaches somebody. That is the details page's existing
         // behaviour and this change does not alter it.
-        const inAppApply = !isCourse && item.type !== 'job';
+        const inAppApply = !isCourse && !isJob && item.type !== 'job';
+        const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
+            : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -1743,7 +1752,7 @@
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${typeChip}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
@@ -1765,7 +1774,7 @@
                         <div class="hyt-card-actions opp-footer-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -1822,7 +1831,7 @@
                         <div class="hyt-back-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
