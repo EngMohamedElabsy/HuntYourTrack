@@ -228,10 +228,14 @@ html.hyt-theme-anim body * {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background-color: #f0f9ff;
-  background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
-  border: 1px solid rgba(14, 165, 233, 0.32);
-  box-shadow: 0 2px 12px rgba(14, 165, 233, 0.16);
+  /* every value on this tile was palette-blind: the gradient was a fixed cyan-to-blue, the plate
+     #f0f9ff, the border and the glow rgba(14,165,233). Fixing only the gradient would have left a
+     palette-coloured tile sitting on a sky-blue plate with a sky-blue border and glow - the same
+     defect one line lower, and the version that is on screen. All four come off the ramp now. */
+  background-color: color-mix(in srgb, var(--brand) 6%, var(--color-card));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-300) 14%, transparent));
+  border: 1px solid color-mix(in srgb, var(--brand-300) 32%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--brand) 16%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
