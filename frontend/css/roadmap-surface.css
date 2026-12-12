@@ -355,3 +355,18 @@
    the card is the same height in both states. */
 .hyt-node-doneslot { display: block; min-height: 1.55rem; position: relative; z-index: 1; }
 .hyt-node-doneslot .hyt-node-done { margin-top: 0; }
+
+/* ── one hover, four controls ────────────────────────────────────────────────────────
+   At 375 the Clear button and Full screen responded with a ~4% tint and the Connections
+   tab and the layout buttons did not respond at all - four controls of the same kind, four
+   different answers. One rule now: a tint you can see in daylight on a phone, and a pressed
+   state that reads as pressed. */
+.hyt-rm-clear:hover,
+.hyt-full-btn:hover,
+.hyt-rm-tab:hover,
+.hyt-layout-btn:hover { background: var(--brand-100, var(--color-muted)); color: var(--brand-900, var(--color-foreground)); }
+.hyt-rm-clear:active,
+.hyt-full-btn:active,
+.hyt-rm-tab:active,
+.hyt-layout-btn:active { background: var(--brand-200, var(--color-muted)); }
+.hyt-rm-tab.is-active:hover { background: var(--brand-700); }
