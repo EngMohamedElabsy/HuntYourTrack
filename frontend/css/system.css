@@ -1624,6 +1624,13 @@ html.hyt-theme-swap *::after {
 /* The gallery is a wall of cards, not a control on a row: it takes the row's full width and the
    label sits above it, so seven cards read as a set instead of stacking down a 140px column. */
 .hyt-appear-row[data-row="palette"] { flex-direction: column; align-items: stretch; }
+/* This row is a column at EVERY width, and .hyt-appear-copy carries flex: 1 1 200px for the rows
+   that sit side by side. In a column container that basis is a height, so the copy stood 200px tall
+   around 61px of words and left a hole between the caption and the first row of cards: measured
+   caption-bottom to card-top 9px at 375, 129px at 768, 148px at 1024 and 148px at 1440. The phone
+   block below resets the basis for the same reason, but it only reaches the rows it stacks; this
+   one is stacked at every width, so it needs the reset at every width. */
+.hyt-appear-row[data-row="palette"] .hyt-appear-copy { flex: 0 0 auto; }
 .hyt-appear-row[data-row="palette"] .hyt-appear-control { flex: 1 1 auto; width: 100%; max-width: none; }
 .hyt-pal-card {
   position: relative;
