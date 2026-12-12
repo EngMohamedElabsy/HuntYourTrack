@@ -301,58 +301,6 @@ class OpportunitiesManager {
         return this.opportunities;
     }
 
-    async syncFromBackend() {
-        const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
-        let incoming = [];
-        try {
-            const json = await (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(`${prefix}data/opportunities.json`) : fetch(`${prefix}data/opportunities.json`).then((r) => r.json()));
-            if (Array.isArray(json) || (json && json.length)) {
-                const resp = { ok: true };
-                if (Array.isArray(json) && json.length > 0) incoming = json;
-            }
-        } catch (e) {}
-
-        // Internships an administrator added by hand ship in data/manual-postings.json, beside the
-        // collected file. They are listed with the rest and marked on their card.
-        try {
-            const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind("internship") : [];
-            incoming = window.HYT_MANUAL ? window.HYT_MANUAL.merge(incoming, handAdded) : incoming;
-        } catch (e) {}
-
-        // Server mode: postings an employer submitted and an admin approved live only
-        // on the server, so they are read from it and added to the same list.
-        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-            try {
-                const rows = await window.HYT_SERVER.opportunities.list();
-                (rows || []).forEach((row) => {
-                    if (!row || row.source !== "employer") return;
-                    if (!incoming.some((o) => String(o.id) === String(row.id))) incoming.push(row);
-                });
-            } catch (e) { /* the shipped list stays as it is */ }
-        }
-
-        if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
-            try {
-                const list = await window.HYT_API.getOpportunities();
-                if (Array.isArray(list) && list.length > 0) incoming = list;
-            } catch (e) {}
-        }
-
-        if (incoming.length > 0) {
-            this.opportunities = incoming.map(o => ({
-                ...o,
-                endDate: o.endDate || o.deadline,
-                imageUrl: o.imageUrl || o.thumbnail,
-                facultyTrack: o.facultyTrack || o.discipline || "computing",
-                type: o.type || "internship"
-            }));
-            this.pruneExpired();
-            this.save();
-            this.renderCatalog("opportunities-catalog-container");
-            window.dispatchEvent(new CustomEvent("hyt:opportunitiesUpdated"));
-        }
-    }
-
     save() {
         localStorage.setItem(this.storageKey, JSON.stringify(this.opportunities));
     }
@@ -404,6 +352,22 @@ class OpportunitiesManager {
             const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind("internship") : [];
             incoming = window.HYT_MANUAL ? window.HYT_MANUAL.merge(incoming, handAdded) : incoming;
         } catch (e) {}
+
+        // Server mode: postings an employer submitted and an admin approved live only on the
+        // server, so they are read from it and added to the same list. They go to the front, in
+        // the order the server sent them (newest submission first): the list leads with them and
+        // the server leads with them. This used to live in a second copy of this method further up
+        // the class that the later copy shadowed, so it never ran - and when the read above fell
+        // back to the shipped snapshot, the approved postings vanished from the page with no
+        // sentence saying so.
+        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+            try {
+                const rows = await window.HYT_SERVER.opportunities.list();
+                const fromServer = (rows || []).filter((row) => row && row.source === "employer"
+                    && !incoming.some((o) => String(o.id) === String(row.id)));
+                incoming = fromServer.concat(incoming);
+            } catch (e) { /* the shipped list stays as it is */ }
+        }
 
         if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
             try {
