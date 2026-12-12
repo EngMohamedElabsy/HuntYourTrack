@@ -211,9 +211,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      section opening all save, and each one stamped a fresh updatedAt and queued a PUT - one write
      per view of a plan nobody touched. The snapshot is the fields a person can change; if none of
      them moved, nothing is stamped and nothing is sent. */
-  function planSnapshot() {
-    return JSON.stringify([state.ids, state.pos, state.notes, state.custom, state.done,
-      state.edges, state.layers, state.nums, state.seq]);
+  function planSnapshot(st) {
+    var v = st || state;
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq]);
   }
 
   var lastSavedSnap = null;
@@ -3308,6 +3308,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
         var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length);
         if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) return;
+        /* Work this browser made while the account could not be reached: it is on this device and
+           nowhere else, and without this it would live and die there. A load still writes nothing
+           when the two plans hold the same content - that is what keeps 0 PUTs on a load - and a
+           plan this browser saved more recently than the account's copy pushes instead of being
+           overwritten by it. If another device has written since, its copy is newer and wins. */
+        /* Positions are derived - the layout writes them on every draw - so the comparison is the
+           content a person authored: which boxes, what they say, what is done, what is joined. */
+        var contentOf = function (v) { return JSON.stringify([v.ids, v.notes, v.custom, v.done, v.edges]); };
+        var incomingDoc = adopt(remoteDoc, blank());
+        if (contentOf(incomingDoc) !== contentOf(state)
+            && (Number(state.updatedAt) || 0) > (Number(remoteDoc.updatedAt) || 0)) { apiPush(); return; }
         /* A load is not a change. This branch used to push the local plan back whenever it looked
            newer than the server's, and because boot's own save() stamps a fresh updatedAt the local
            copy always looked newer: one write per view, on every load, and the shape that makes two
