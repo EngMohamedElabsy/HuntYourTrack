@@ -31,6 +31,7 @@ const EXCLUDED = {
   'mongo-db-name.test.js': 'needs a running MongoDB to read the database name from the connection; not behind tests/run-api-if-databases.js',
   'opportunities-db.test.js': 'needs MySQL and MongoDB; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'opportunities-prune.test.js': 'needs a running MongoDB; it creates and drops its own huntyourtrack_prune_test database, and tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
+  'roadmap-latest-db.test.js': 'needs MySQL and MongoDB: it writes two tracks with a gap between them so the assertion is about order, not about a row; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
   'provider-seat-db.test.js': 'needs MySQL and MongoDB: it provisions real provider seats, signs them in through /auth/login and reads their rows; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
 };
 
