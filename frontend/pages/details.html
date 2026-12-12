@@ -360,8 +360,13 @@
                whether each one answered. A shard hit, a hand-added hit or a shard that says the id
                is absent is already an answer, so the catalogue is not read at all in those cases -
                the same rule this block has always followed, now with the answer kept. */
-            let catalogueRead = { ok: true, value: null };
-            let opportunityRead = { ok: true, value: null };
+            /* `attempted` matters: a course id the shard already answered (found, or absent from a
+               complete shard) never reads the catalogue at all, and a read that was not needed is
+               not a read that failed. Without this flag an id that is genuinely not in the
+               catalogue was reported as "could not be loaded", which tells a reader to reload for
+               a record that will never appear - tests/details-empty-state.spec.ts caught it. */
+            let catalogueRead = { ok: true, value: null, attempted: false };
+            let opportunityRead = { ok: true, value: null, attempted: false };
             try {
                 const needsCatalogue = !(shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship');
                 const waiting = [];
@@ -370,21 +375,21 @@
                         { label: 'the catalogue', attempts: 3, attemptTimeoutMs: 12000,
                           okWhen: function (v) { return Array.isArray(v) && v.length > 0; },
                           onAttempt: paintDetailsRetrying })
-                        .then(function (r) { catalogueRead = r; }));
+                        .then(function (r) { catalogueRead = r; catalogueRead.attempted = true; }));
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     waiting.push(readWithRetry(function () { return window.hytOpportunities.syncFromBackend(); },
                         { label: 'opportunities.json', attempts: 3, attemptTimeoutMs: 8000,
                           okWhen: function (v) { return !(v && v.ok === false); },
                           onAttempt: paintDetailsRetrying })
-                        .then(function (r) { opportunityRead = r; }));
+                        .then(function (r) { opportunityRead = r; opportunityRead.attempted = true; }));
                 }
                 await Promise.all(waiting);
             } catch (e) {}
             /* Did the read that could have answered this record answer? A list that came back
                holding rows counts as an answer even when this id is not in it. */
-            const catalogueAnswered = !!(catalogueRead && catalogueRead.ok === true
-                && Array.isArray(catalogueRead.value) && catalogueRead.value.length > 0);
+            const catalogueAnswered = !catalogueRead.attempted
+                || !!(catalogueRead.ok === true && Array.isArray(catalogueRead.value) && catalogueRead.value.length > 0);
             const opportunityAnswered = !(opportunityRead && opportunityRead.ok === false)
                 && !(opportunityRead && opportunityRead.value && opportunityRead.value.ok === false);
             let jobsAnswered = true;
@@ -632,10 +637,6 @@
             const isJob = type === 'job';
             const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
             const provider = isJob ? item.company : (isCourse ? item.provider : (item.orgNameEn || item.orgName));
-            const applyEntry = !isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities
-                && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id);
-            // Use the same posting flag as the modal: catalogue tracking sends nothing.
-            const applyOnPlatform = applyEntry && applyEntry.postingOnPlatform === true;
             // a guided project is a project, and the page says so wherever it would say course
             const isProject = isCourse && item.type === 'Guided Project';
             // the record's credit keeps a partnership the provider string alone would drop
@@ -993,11 +994,17 @@
                               a disabled one, not a different label - and the in-app apply takes the
                               primary slot it would have had. With neither, the panel offers no
                               action rather than one that goes nowhere. */
-                          applyEntry
+                          (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? (signedIn
-                                ? `<button type="button" id="details-apply-in-app" class="btn btn-commit ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)"${applyOnPlatform ? '' : ' aria-describedby="details-apply-tracking-note"'}>${applyOnPlatform ? 'Apply through HuntYourTrack' : 'Mark as applied'}</button>
-                                   ${applyOnPlatform ? '' : '<p id="details-apply-tracking-note" style="margin:0;font-size:0.82rem;color:var(--color-muted-foreground);">This records an application in your workspace. Apply directly with the employer; HuntYourTrack sends nothing.</p>'}`
-                                : `<p id="details-apply-signin" style="margin:0;font-size:0.82rem;line-height:1.5;color:var(--color-muted-foreground);"><a href="${signInHref}" target="_top" style="color:var(--color-accent);font-weight:600;">Sign in</a> ${applyOnPlatform ? 'to apply through HuntYourTrack.' : 'to record an application. Apply directly with the employer; HuntYourTrack sends nothing.'}</p>`)
+                                ? `<button type="button" id="details-apply-in-app" class="btn btn-commit ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                                /* Signed out, the sign-in is an offer and not a second way to apply:
+                                   it is a line of text with the link inline, so the primary above
+                                   it stays the only control that reads as "apply". With an address
+                                   the application happens on their site either way, and signing in
+                                   only keeps it in the list; without one, signing in IS the route. */
+                                : (actionUrl
+                                    ? `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);">Applying happens on their site. <a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> and HuntYourTrack keeps this application in your list.</p>`
+                                    : `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);"><a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> to apply through HuntYourTrack.</p>`))
                             : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
@@ -1114,7 +1121,7 @@
             const closesOn = dayOf(item.deadline);
             return [
                 ['Pay', item.stipendEn || item.stipend || ''],
-                ['Region', window.HYT_CARDS ? window.HYT_CARDS.recordedRegion(item.region) : ''],
+                ['Region', item.region || ''],
                 ['Language', LBL.language(item.language) || ''],
                 ['Term', item.termEn || item.term || ''],
                 ['Faculty', item.faculty || ''],
