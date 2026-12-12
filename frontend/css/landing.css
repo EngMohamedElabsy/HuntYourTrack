@@ -2874,3 +2874,15 @@
     .ocean-bg-container { display: none; }
 }
 
+
+/* The field map's five levels, one lightness ladder off the accent. Both consumers - the legend
+   swatches and the canvas - read these, so they cannot drift apart: the canvas reads the resolved
+   background of the swatches themselves. Built for the map's own dark navy ground, which is the
+   same in every theme, so this deliberately does not follow light/dark. */
+.hyt-gx-stage {
+  --gx-l1: var(--brand);
+  --gx-l2: color-mix(in srgb, var(--brand) 78%, var(--neutral-0));
+  --gx-l3: color-mix(in srgb, var(--brand) 58%, var(--neutral-0));
+  --gx-l4: color-mix(in srgb, var(--brand) 38%, var(--neutral-0));
+  --gx-l5: color-mix(in srgb, var(--brand) 20%, var(--neutral-0));
+}
