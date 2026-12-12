@@ -2,16 +2,27 @@
    ---------------------------------------------------------------------------
    One job: draw the list of published profiles and say how many there are.
 
-   What it draws is what the server returns from GET /profiles, which reads the published rows and
+   Two answers, one shape. Where there is a server, GET /profiles reads the published rows and
    nothing else - a student who has not published has no row, so they cannot appear here even as a
-   name. The count is the same query's COUNT(*), so the sentence above the list and the list itself
-   cannot disagree, which is the failure this page exists to avoid.
+   name - and the count is that query's own count, so the sentence above the list and the list
+   itself cannot disagree.
 
-   On a build with no server there is no store, so the page says that in a sentence instead of
-   drawing an empty list that would read as "nobody has published".
+   Where there is no server (the deployed site is the static `frontend/` folder on GitHub Pages)
+   the page reads data/students.json, the demo directory that ships with the site, built by
+   scripts/build/students-demo.js. It is the same body /profiles answers with, so the same code
+   draws it, and the page says in one sentence that these are the demo accounts. That file also
+   carries each profile's own payload, so a card opens the person through a fragment link
+   (profile.html#p=...) that needs no server, no account and no network - a short link would 404
+   here, which is why the demo rows do not use one.
+
+   What this page never does: print a count for people it cannot show, or say "nobody has
+   published" when the truth is that it could not read the list. Those are two different sentences
+   and only one of them is a fact about the students.
    =========================================================================== */
 (function (window, document) {
     'use strict';
+
+    var SHARE = window.HYT_PROFILE_SHARE || null;
 
     function serverOn() {
         return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true);
@@ -20,6 +31,12 @@
     function apiBase() {
         var c = window.HYT_API_CONFIG;
         return (c && c.baseUrl ? String(c.baseUrl) : '/api/v1').replace(/\/+$/, '');
+    }
+
+    /* The shipped data directory, resolved the way every other catalogue page resolves it: one
+       level up from /pages/, the folder itself at the root. */
+    function dataBase() {
+        return /\/pages\//.test(String(window.location.pathname)) ? '../data/' : 'data/';
     }
 
     function h(tag, cls, text) {
@@ -35,15 +52,62 @@
         return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
     }
 
+    function pageUrl() {
+        return String(window.location.href).split('#')[0].split('?')[0];
+    }
+
     function profileLink(id) {
-        var base = String(window.location.href).split('#')[0].split('?')[0];
-        return base.replace(/students\.html$/, 'profile.html') + '?p=' + encodeURIComponent(id);
+        return pageUrl().replace(/students\.html$/, 'profile.html') + '?p=' + encodeURIComponent(id);
+    }
+
+    /* A demo row opens through its own payload: the fragment carries the profile, so the card works
+       on a host with no server. The short link above needs one, and would answer "this link does not
+       open a profile" here - a dead end on the one page whose whole job is to open people. */
+    function demoLink(payload) {
+        if (!SHARE || !payload) return '';
+        return SHARE.link(pageUrl().replace(/students\.html$/, 'profile.html'), String(payload));
     }
 
     function countLine(n) {
         if (!n) return 'No student has published a profile yet.';
         if (n === 1) return '1 student has published a profile.';
         return n + ' students have published a profile.';
+    }
+
+    /* The demo copy. It says what the list is and why it is these people, and it never borrows the
+       sentence above: nobody in this file chose to publish, so saying they did would be the one
+       claim this page must not make. */
+    function demoCountLine(n) {
+        if (!n) return 'No demo profile ships with this copy of the site.';
+        if (n === 1) return '1 demo profile ships with this copy of the site.';
+        return n + ' demo profiles ship with this copy of the site.';
+    }
+
+    function demoLede() {
+        return 'The demo accounts. This copy of the site has no server, so the directory lists the profiles that ship with the demo; '
+            + 'on the full site it lists only students who published their own, and nobody who did not choose to.';
+    }
+
+    /* A read that failed says only that. The lede above the list makes a claim about who is in it,
+       and a page that could not read the list has no standing to make it. */
+    function failedLede() {
+        return 'The list could not be read. Nothing here says the directory is empty: it says the page could not read it.';
+    }
+
+    /* The shipped file, read into the two facts this page prints: the rows it can draw, and whether
+       they are the demo's. A file whose shape is wrong is a failed read, not an empty directory:
+       the two are different sentences and only one of them is true. */
+    function directoryOf(file) {
+        if (!file || typeof file !== 'object' || Array.isArray(file) || !Array.isArray(file.profiles)) {
+            return { ok: false, reason: 'shape' };
+        }
+        var rows = [];
+        file.profiles.forEach(function (person) {
+            if (!person || typeof person !== 'object') return;
+            if (!String(person.name || '').trim()) return;
+            rows.push(person);
+        });
+        return { ok: true, demo: file.demo === true, rows: rows };
     }
 
     /* A count of zero is not printed on a card: an empty profile reads as new, not as failing. */
@@ -77,9 +141,9 @@
         return box;
     }
 
-    function row(person) {
+    function row(person, demo) {
         var card = h('a', 'sys-card sd-row');
-        card.href = profileLink(person.id);
+        card.href = (demo && person.payload ? demoLink(person.payload) : '') || profileLink(person.id);
         card.appendChild(face(person));
         var body = h('div', 'sd-body');
         body.appendChild(h('span', 'sd-name', person.name || 'A student'));
@@ -107,24 +171,45 @@
         return card;
     }
 
+    function setLede(text) {
+        var lede = document.getElementById('sd-lede');
+        if (lede && text) lede.textContent = text;
+    }
+
     function draw(state) {
         var count = document.getElementById('sd-count');
         var list = document.getElementById('sd-list');
         if (!count || !list) return;
         list.textContent = '';
 
-        if (state.kind === 'static') {
-            count.textContent = 'This copy of the site has no server.';
-            list.appendChild(empty('The directory needs the app running on a server',
-                'On the static copy there is nowhere to keep a published profile, so there is no list to read. '
-                + 'A student can still send their profile: the link they make carries it inside the link itself.'));
+        if (state.kind === 'unreadable') {
+            setLede(failedLede());
+            count.textContent = 'The directory could not be read.';
+            list.appendChild(empty('The directory did not load',
+                'The page asked for the profiles that ship with this site and did not get them back. '
+                + 'Nothing here says the directory is empty: it says the list could not be read. '
+                + 'Reload the page to try again.',
+                { label: 'Reload', href: 'students.html' }));
             return;
         }
         if (state.kind === 'failed') {
+            setLede(failedLede());
             count.textContent = 'The directory could not be read.';
             list.appendChild(empty('The directory did not load',
                 'The server did not answer. Reload the page to try again.',
                 { label: 'Reload', href: 'students.html' }));
+            return;
+        }
+        if (state.kind === 'demo') {
+            setLede(demoLede());
+            count.textContent = demoCountLine(state.profiles.length);
+            if (!state.profiles.length) {
+                list.appendChild(empty('This copy of the site ships no demo profiles',
+                    'The demo directory that ships with this build is empty, so there is nothing to list here. '
+                    + 'On the full site a student appears after they publish their own profile.'));
+                return;
+            }
+            state.profiles.forEach(function (person) { list.appendChild(row(person, true)); });
             return;
         }
         count.textContent = countLine(state.published);
@@ -134,11 +219,28 @@
                 + 'Nothing is listed until then, and nobody is listed without choosing to be.'));
             return;
         }
-        state.profiles.forEach(function (person) { list.appendChild(row(person)); });
+        state.profiles.forEach(function (person) { list.appendChild(row(person, false)); });
+    }
+
+    /* The static path: the shipped file answers /profiles. A 404, a body that is not JSON, or a
+       document of the wrong shape is an unreadable directory and says so. */
+    function readShipped() {
+        var url = dataBase() + 'students.json';
+        window.fetch(url, { cache: 'no-cache', headers: { Accept: 'application/json' } })
+            .then(function (res) {
+                if (!res.ok) throw new Error('students.json ' + res.status);
+                return res.json();
+            })
+            .then(function (file) {
+                var dir = directoryOf(file);
+                if (!dir.ok) { draw({ kind: 'unreadable' }); return; }
+                draw({ kind: 'demo', profiles: dir.rows });
+            })
+            .catch(function () { draw({ kind: 'unreadable' }); });
     }
 
     function boot() {
-        if (!serverOn()) { draw({ kind: 'static' }); return; }
+        if (!serverOn()) { readShipped(); return; }
         window.fetch(apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
             .then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, json: json }; });
@@ -150,6 +252,17 @@
             .catch(function () { draw({ kind: 'failed' }); });
     }
 
+    /* The two pure readings above, for the test that proves the shipped file and the page agree.
+       Nothing below runs without a document, so requiring this file in Node answers those two and
+       stops. */
+    var API = { directoryOf: directoryOf, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, dataBase: dataBase };
+
+    if (!document || !document.createElement) {
+        if (typeof module !== 'undefined' && module.exports) module.exports = API;
+        return;
+    }
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
-})(window, document);
+})(typeof window !== 'undefined' ? window : { HYT_API_CONFIG: null, location: { pathname: '' } },
+   typeof document !== 'undefined' ? document : null);
