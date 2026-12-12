@@ -248,13 +248,20 @@ router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'a
   /* The row has to be an application to a posting this seat owns. Anything else is a 404, never a
      write: the same ownership guard the lite layer applies before it touches the row. */
   const row = await one(
-    `SELECT a.id, p.posting_id
+    `SELECT a.id, a.status, p.posting_id
        FROM applications a
        JOIN employer_postings p ON p.posting_id = a.posting_id
       WHERE a.id = ? AND p.employer_user_id = ? AND a.status <> 'draft'`,
     [id, req.user.id]
   );
   if (!row) throw new ApiError(404, 'No application to one of your postings has that id.');
+  /* A student who withdrew has taken the application back. The employer may still read the row -
+     it is the record of something that happened - but a decision on it is not theirs to record, and
+     answering 200 with a silent update would tell them a decision stood when the student had already
+     gone. The page does not draw the controls for such a row; this is the rule behind that. */
+  if (row.status === 'withdrawn') {
+    throw new ApiError(409, 'The student withdrew this application, so there is no decision to record on it.');
+  }
   await query('UPDATE applications SET status = ? WHERE id = ?', [status, id]);
   await mongo.logEvent('application.decision', { actorId: req.user.id, applicationId: id, postingId: row.posting_id, status });
   const updated = (await employerApplicantRows(req.user)).find((a) => String(a.id) === String(id)) || null;

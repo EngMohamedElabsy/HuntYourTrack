@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForJobBoardFiltered } from './job-board-ready';
 
 /* The card prints one line and the stored text is blocks. A header that runs into the sentence
    under it has no terminator on its left, so the card joins those two with a separator instead of
@@ -10,7 +11,9 @@ test('a card joins a header to the sentence under it with a separator, and print
   await page.goto('/pages/jobs.html');
   await expect(page.locator('#hyt-job-q')).toBeAttached({ timeout: 20000 });
   await page.fill('#hyt-job-q', 'Dopay');
-  await page.waitForTimeout(1200);
+  /* the board redraws from the filter; read it once it says it is filtered to Dopay, not at a
+     guessed 1200ms (tests/job-board-ready.ts) */
+  await waitForJobBoardFiltered(page, 'Dopay');
   const card = page.locator('.hyt-job-card', { hasText: 'Engineering Manager' }).first();
   await card.waitFor({ timeout: 20000 });
   const text = (await card.locator('.hyt-job-sum').textContent()).replace(/\s+/g, ' ').trim();
@@ -28,7 +31,7 @@ test('a header separated from its sentence by a single line break also gets the 
   await page.goto('/pages/jobs.html');
   await expect(page.locator('#hyt-job-q')).toBeAttached({ timeout: 20000 });
   await page.fill('#hyt-job-q', 'Sahl');
-  await page.waitForTimeout(1200);
+  await waitForJobBoardFiltered(page, 'Sahl');
   const card = page.locator('.hyt-job-card', { hasText: 'Senior Software Development Engineer' }).first();
   await card.waitFor({ timeout: 20000 });
   const text = (await card.locator('.hyt-job-sum').textContent()).replace(/\s+/g, ' ').trim();
