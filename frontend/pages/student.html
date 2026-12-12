@@ -1856,8 +1856,8 @@
         if (kpi) kpi.textContent = String(saved.score);
         const note = document.getElementById('kpi-ats-note');
         if (note) {
-          note.textContent = (saved.basis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
-            + (age ? ' The CV was ' + age + '.' : '');
+          note.textContent = 'Average overlap of the postings shown.'
+            + (age ? ' ' + age.charAt(0).toUpperCase() + age.slice(1) + '.' : '');
         }
         const label = document.getElementById('ats-score-label');
         if (label) label.textContent = 'The last CV you checked' + (age ? ', ' + age : '');
@@ -2343,8 +2343,12 @@
             var kpi = document.getElementById('kpi-ats-score');
             var kpiNote = document.getElementById('kpi-ats-note');
             if (kpi && ats !== null) kpi.textContent = String(ats);
+            /* The tile is a number with a caption, not a paragraph: the scorer's basis sentence
+               (what the average is of, that it is not a mark on the CV, that it moves with the
+               catalogue) belongs in the CV readiness card, where someone is reading it. The tile
+               says what the number is and when it was read, and nothing else. */
             if (kpiNote) kpiNote.textContent = ats !== null
-              ? (data.atsScoreBasis || 'Average overlap of the postings shown, out of 100 on the last CV read.')
+              ? 'Average overlap of the postings shown. Read just now.'
               : 'The CV was read, but the scoring service returned no overlap figure, so there is no number to show.';
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
