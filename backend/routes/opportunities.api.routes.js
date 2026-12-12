@@ -208,7 +208,15 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
       ORDER BY a.submitted_at DESC`,
     [req.user.id]
   );
-  res.json({ success: true, count: rows.length, applications: rows });
+  /* An application to an employer's posting outlives the posting: the application is the student's
+     record of something that happened to them, so a deleted posting does not delete it. What is left
+     is a row naming an id nothing can resolve, and the page used to print its fallback word for it -
+     "Opportunity" - which reads like a title. The read says so instead: the id is there, the posting
+     it names is not. */
+  const out = rows.map((r) => Object.assign({}, r, {
+    postingRemoved: !!(r.posting_external && !r.posting_title),
+  }));
+  res.json({ success: true, count: out.length, applications: out });
 }));
 
 router.patch('/applications/:id/status', requireAuth, asyncHandler(async (req, res) => {
