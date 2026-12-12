@@ -20928,8 +20928,8 @@
     "region": "Middle East & North Africa",
     "website": "https://aast.edu/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/AASTMT_Logo.png",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "arab-academy-for-science-and-technology-and-maritime-transpo.png"
@@ -63562,8 +63562,8 @@
     "region": "Middle East & North Africa",
     "website": "https://maharatech.gov.eg/",
     "logo_url": "../assets/logos/maharatech-official.png",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "maharatech-official.png"
@@ -66839,8 +66839,8 @@
     "region": "Middle East & North Africa",
     "website": "https://thndr.app/",
     "logo_url": null,
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": true
   },
   {

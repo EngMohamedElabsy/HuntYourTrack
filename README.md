@@ -40,7 +40,7 @@ course.
 
 | What | Count | Where the number comes from |
 | --- | --- | --- |
-| Courses in the catalogue, free and paid, across 31 track families | 10,066 collected into counts.json + 457 added by an administrator = 10,523 total on the site | `frontend/data/counts.json` |
+| Courses in the catalogue, free and paid, across 31 track families | 10,063 collected into counts.json + 457 added by an administrator = 10,520 total on the site | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
 | Internships and opportunities | 332 | same |
@@ -54,7 +54,7 @@ disagrees with it. The table above is a copy of that file, not a second source: 
 table to be read carefully.
 
 The courses page pages over the catalogue and the hand-added rows as one list, so its total is the two
-added: 10,523 today. The home page prints the same total under the same word, and names the two parts
+added: 10,520 today. The home page prints the same total under the same word, and names the two parts
 in the sentence under it, because a reader who goes from one page to the other should not watch the
 total change by the hand-added rows.
 
@@ -63,7 +63,7 @@ as of the date in `counts.json`'s `generated` (11 December 2026), and the postin
 `jobs-live.json`'s `meta.generated` (11 December 2026). Those are two files and two dates, and a page
 prints the date of the file it describes rather than one date standing for all of them. A row says the
 collector found that course on the provider's site, not that it is still open for enrollment. No course
-row carries a start date, an end date or any other state - 6,712 rows have `startDate` and `endDate`
+row carries a start date, an end date or any other state - 6,709 rows have `startDate` and `endDate`
 present and empty, 3,354 have no such keys, and none carries a real value - so the site cannot know
 whether a course is still running, and no label on it claims that it is.
 
@@ -83,7 +83,7 @@ the rows dropped per board, so the number is auditable rather than asserted.
 
 ### The rows that no connector explains
 
-1,713 of the catalogue's 10,066 rows have no named connector: neither the ingestion map nor the connector
+1,711 of the catalogue's 10,063 rows have no named connector: neither the ingestion map nor the connector
 registry names the platform the row came from, so nothing in this repository can re-read them. A row whose
 platform either map names is sourced even when no collector is enabled for it today.
 
@@ -250,9 +250,9 @@ curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
   -d '{"email":"student@huntyourtrack.local","password":"HuntYourTrack2026!"}'
 ```
 
-`"status":"ok"` from the first, `"courses":{"total":10066}` and `"jobs":{"total":2500}` from the second,
+`"status":"ok"` from the first, `"courses":{"total":10063}` and `"jobs":{"total":2500}` from the second,
 and a `token` from the third. The API's course total is the catalog's own rows; the 457 rows an
-administrator added are merged in the browser, which is why the courses page prints 10,523 over the same
+administrator added are merged in the browser, which is why the courses page prints 10,520 over the same
 data. `npm run self-test` is the fuller check: one line per database, migration, row count, sign-in, CV
 endpoint and dataset file.
 
@@ -348,7 +348,7 @@ same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, wh
 - **The 2,500 postings are capped per board.** 11,433 postings the boards offered are not in the
   catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
-- **Coverage is uneven.** 1,156 of the 5,346 providers have courses mapped to them, and 4,190 do not.
+- **Coverage is uneven.** 1,153 of the 5,346 providers have courses mapped to them, and 4,193 do not.
 - **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
 - **The workspace top bar** (`.hyt-ws-search-form`) hides its search below 1024 pixels
   (`frontend/css/screens.css:3151`). **The catalogue pages’ top bar** keeps its search down to 769 pixels,
