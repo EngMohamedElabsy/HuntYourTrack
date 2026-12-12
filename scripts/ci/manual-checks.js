@@ -38,6 +38,10 @@ const WORKPLACE_WORDS = new Set([
     'hybrid', 'remote', 'global', 'flexible', 'office',
 ]);
 
+function normaliseName(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 function hasValue(value) {
     if (value === null || value === undefined) return false;
     if (typeof value === 'string') return value.trim().length > 0;
@@ -122,6 +126,13 @@ function checkManualDoc(input) {
     const providerRows = rowsOf(input && input.providers);
     const oppRows = rowsOf(input && input.opportunities);
     const jobRows = rowsOf(input && input.jobs);
+    /* The provider registry's own answer for each provider, so a course row's country can be held
+       to the source it was taken from rather than to whatever the row says. */
+    const countryOfProvider = new Map();
+    for (const entry of providerRows) {
+        const key = normaliseName(entry && entry.name);
+        if (key && !countryOfProvider.has(key)) countryOfProvider.set(key, String((entry && entry.country) || '').trim());
+    }
 
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
         return { failures: ['manual-postings.json is not an object with a rows array'], tally, rows: [] };
@@ -193,6 +204,19 @@ function checkManualDoc(input) {
         }
         if (hasValue(row.region) && !REGIONS.includes(row.region)) {
             failures.push(`MANUAL-REGION ${label}: region "${row.region}" is not one a provider record carries`);
+        }
+        /* A course row's country is the provider's, taken from the registry, never the row's own
+           invention. If it disagrees with the registry the row is carrying something a person typed
+           into the wrong field, and a country filter would file the course under a country its
+           provider is not in. */
+        if (row.kind === 'course' && hasValue(row.country)) {
+            const listed = countryOfProvider.get(normaliseName(providerOf(row)));
+            if (listed && normaliseName(row.country) !== normaliseName(listed)) {
+                failures.push(`MANUAL-COUNTRY ${label}: country "${row.country}" is not the country the provider registry lists for ${providerOf(row)} ("${listed}")`);
+            }
+            if (!listed && row.countrySource === 'provider-registry') {
+                failures.push(`MANUAL-COUNTRY ${label}: countrySource says provider-registry, but the registry does not list ${providerOf(row)}`);
+            }
         }
         if (row.kind !== 'course') {
             if (Array.isArray(row.skills) && row.skills.some((s) => typeof s !== 'string')) {
