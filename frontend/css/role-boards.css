@@ -300,6 +300,12 @@ body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].activ
   overflow: hidden;
   min-width: 0;
 }
+
+/* A hidden card is hidden. The display:flex above is a class rule and it beats the [hidden]
+   attribute's own rule, so a card the page hid for want of a number stayed on screen as an icon
+   and a heading with nothing under them - worse than a wrong figure, because a reader assumes the
+   number is there and cannot see it. A card hidden for want of its read now leaves the row. */
+.hyt-kpi8-card[hidden] { display: none; }
 .hyt-kpi8-card::before {
   content: "";
   position: absolute;
