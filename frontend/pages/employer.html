@@ -742,9 +742,14 @@
       function setFigure(valueId, noteId, labelId, value, note) {
         const valueEl = document.getElementById(valueId);
         if (valueEl) {
-          valueEl.textContent = value == null ? '—' : String(value);
+          /* A card with no figure shows no figure cell at all. It used to print a dash where the
+             number goes, and on this overview the numeral is 1.7rem (role-boards.css sets it for
+             the active employer overview, which beat the state rule in dash-shapes.css), so a dash
+             nothing had counted became the largest mark on the page a reader lands on. The note
+             under it says what the page cannot count and why; the cell stays empty. */
+          valueEl.hidden = value == null;
+          valueEl.textContent = value == null ? '' : String(value);
           valueEl.classList.toggle('is-state', value == null);
-          valueEl.hidden = false;
         }
         const noteEl = document.getElementById(noteId);
         if (noteEl) {
@@ -1378,12 +1383,12 @@
              why there is no number is printed once, in the applications panel, which is the panel
              that is about this queue; the card says the state in a word. */
           if (valueEl) {
-            /* A figure cell holds a figure or nothing, never a word: "Preview" printed where the
-               number goes reads as a broken card, not as a state. The state belongs in the note
-               under the cell, which is where a sentence goes. */
-            valueEl.textContent = '—';
+            /* No figure was read, so no figure cell is drawn: a dash at the numeral's size was the
+               biggest thing in this strip and claimed a count the page does not have. The note
+               under the empty cell is the whole statement. */
+            valueEl.textContent = '';
             valueEl.classList.add('is-state');
-            show(valueEl, true);
+            show(valueEl, false);
           }
           show(pendingEl, false);
           show(pendingCard, false);
