@@ -943,9 +943,9 @@
                         });
                         const values = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
                         el.innerHTML = '<option value="all">' + allLabel + '</option>' + values.map(v => {
-                            /* || v: labels.js deliberately prints nothing for a value that is not a
-                               place ("Other / not recorded"), which in a menu left a row reading
-                               " (909)". The row keeps the stored words instead of going nameless. */
+                            /* A region placeholder stays a filterable bucket, but its stored value is
+                               not a place name. Give it an honest label while retaining the value
+                               used to match rows and the count built from those rows. */
                             const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v) || v);
                             const typed = added[v] || 0;
                             const split = typed
@@ -966,7 +966,11 @@
                     // faculty but no sub-track), so it says exactly what it holds.
                     build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'No faculty recorded');
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
-                    build('filter-region', (c) => placeOf(c), pretty, 'All regions', null, (c) => isHandAdded(c));
+                    // Absence buckets name the missing field, never a value: "Other" is a value,
+                    // while this bucket means the source recorded no region.
+                    build('filter-region', (c) => placeOf(c), (v) =>
+                        /^other\s*\/\s*not recorded$/i.test(String(v || '').trim())
+                            ? 'No region recorded' : pretty(v), 'All regions', null, (c) => isHandAdded(c));
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
                     // a row with no language stated is its own bucket, not English: the option's
                     // number has to be the number picking it returns
