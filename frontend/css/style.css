@@ -73,6 +73,9 @@
     margin: 0;
     padding: 0;
 }
+/* This reset also takes away the `margin: auto` a modal <dialog> is centred with (its inset is 0),
+   so any dialog built on the page has to state `position: fixed; inset: 0; margin: auto` itself or
+   it opens in the top-left corner with nothing dimmed behind it. */
 
 body {
     font-family: var(--font-main);
@@ -1967,6 +1970,32 @@ img {
   border-radius: var(--radius-pill); background: var(--danger-600); color: var(--neutral-0);
   font-size: .72rem; font-weight: 800; line-height: 1; vertical-align: middle;
 }
+/* The report's state, on the row in Support: OPEN until an admin decides, then RESOLVED or
+   DISMISSED. Same shape as the approval pills, and tokens rather than literal colours, so the
+   pill follows the palette like everything else on the row. */
+.hyt-msg-status {
+  display: inline-flex; align-items: center; margin-left: .4rem; padding: .1rem .45rem;
+  border-radius: var(--radius-pill); font-size: .68rem; font-weight: 800; letter-spacing: .04em;
+  line-height: 1.4; vertical-align: middle; border: 1px solid transparent;
+}
+/* One pair per tone per theme. The ink is what carries the meaning, so it is the value that has to
+   clear 4.5:1 against the tint behind it; the wash follows the ink. */
+.hyt-msg-status.is-open { --status-ink: var(--tone-open-ink); --status-wash: 12%; }
+.hyt-msg-status.is-resolved { --status-ink: var(--tone-resolved-ink); --status-wash: 8%; }
+.hyt-msg-status.is-dismissed { --status-ink: var(--color-muted-foreground, var(--neutral-500)); --status-wash: 0%; }
+.hyt-msg-status.is-open, .hyt-msg-status.is-resolved {
+  color: var(--status-ink);
+  background: color-mix(in srgb, var(--status-ink) var(--status-wash), transparent);
+  border-color: color-mix(in srgb, var(--status-ink) 35%, transparent);
+}
+.hyt-msg-status.is-dismissed {
+  color: var(--status-ink);
+  background: var(--color-muted, var(--neutral-100));
+  border-color: var(--color-border);
+}
+/* Dark surface: the same three tones, chosen for the darker row rather than inherited from the
+   light one. OPEN and RESOLVED were light-surface values that only happened to survive here. */
+
 .hyt-msg-body { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
 .hyt-msg-bubble { padding: .55rem .75rem; border-radius: var(--radius-xl); background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; }
 .hyt-msg-bubble.is-own { align-self: flex-end; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border)); }
