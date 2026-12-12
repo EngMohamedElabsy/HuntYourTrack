@@ -31,7 +31,7 @@ GROUPS = [
     ('Opportunities', ['internships', 'internship_skills', 'jobs', 'job_skills',
                        'employer_postings', 'opportunity_applications']),
     ('Learner activity', ['applications', 'follows', 'saved_items', 'user_roadmaps']),
-    ('Messaging and trust', ['message_threads', 'messages', 'reports', 'moderation_queue',
+    ('Messaging and trust', ['message_threads', 'messages', 'message_reactions', 'reports', 'moderation_queue',
                              'notifications', 'seed_runs']),
     ('Provider connectors', ['provider_connectors', 'provider_connector_runs', 'connector_sources']),
     ('Record verification', ['verification_runs', 'record_verifications']),
