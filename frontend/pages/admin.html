@@ -174,6 +174,10 @@
                 </div>
             </div>
             <div id="admin-people-strip"></div>
+            <!-- Which list the strip above counted, and when it was read. Two sources can answer
+                 this question - the server's account list and this browser's demo seats - and the
+                 numbers look identical either way, so the line says which one answered. -->
+            <p id="admin-people-source" class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;"></p>
             <div class="hyt-people-block" id="users">
             <div class="hyt-ws-header">
                 <div>
@@ -663,6 +667,7 @@
                 <div><strong id="appr-kpi-once">&mdash;</strong><span>Approved once</span></div>
                 <div><strong id="appr-kpi-revoked">&mdash;</strong><span>Revoked</span></div>
             </div>
+            <p id="admin-approvals-source" class="text-muted" style="margin:-.5rem 0 1rem;font-size:.8rem;"></p>
             <div class="panel-card" style="margin-bottom:1rem;">
                 <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Queue</h3>
                 <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Approved once covers this posting until it is edited; approved permanently covers it until it is revoked.</p>
@@ -1096,6 +1101,7 @@
                     employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer')
                 };
                 window.HYT_ADMIN_ACCOUNTS_PENDING = false;
+                window.HYT_ADMIN_USERS_READ_AT = Date.now();
                 clearTimeout(stop);
                 /* The answer is in, so every surface that reads it is drawn now instead of at the
                    end of the catalogue sync: the strip, the table and the accounts card. */
@@ -1837,10 +1843,21 @@
                 const card = kpiAccountsEl.parentElement;
                 const basis = card && card.querySelector('.hyt-kpi8-basis');
                 if (basis) {
+                    /* The source is named in every case, not only on the fallback: a line that
+                       appears only when the browser answered says nothing in the case the rule
+                       exists for. An unavailable figure is NOT a figure with an unknown source -
+                       it keeps its own sentence, which says the count could not be taken at all. */
+                    const accountsReadAt = window.HYT_ADMIN_USERS_READ_AT || 0;
+                    const accountsWhen = accountsReadAt
+                        ? new Date(accountsReadAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+                        : '';
+                    const accountsSource = apiOn
+                        ? (accountsWhen ? ', from the server, read ' + accountsWhen : ', from the server')
+                        : ', from this browser';
                     basis.textContent = accountsPending
                         ? 'reading the account count from the server'
                         : (Number.isFinite(totalAccounts)
-                            ? 'admins, students and employers' + (apiOn ? '' : srcNote)
+                            ? 'admins, students and employers' + accountsSource
                             : 'the server did not answer with an account count');
                 }
                 const label = card && card.querySelector('.hyt-kpi8-label');
@@ -3454,6 +3471,19 @@
             if (!A || !queue) return;
             const c = A.counts();
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            /* Which queue these four counts came from, and when it was read. A copy of the server's
+               queue and this browser's own queue look identical on screen; the line says which. */
+            (function approvalsSource() {
+                var el = document.getElementById('admin-approvals-source');
+                if (!el) return;
+                var A2 = window.HYT_APPROVALS;
+                var readAt = A2 && typeof A2.lastSyncedAt === 'function' ? A2.lastSyncedAt() : 0;
+                var fromServer = !!(A2 && typeof A2.queueMode === 'function' && A2.queueMode());
+                var when = readAt ? new Date(readAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
+                el.textContent = fromServer
+                    ? (when ? 'From the server\u2019s approval queue, read ' + when + '.' : 'The server\u2019s approval queue has not been read yet.')
+                    : 'From this browser\u2019s approval queue; no server is connected.';
+            })();
             set('appr-kpi-pending', c.pending || 0);
             set('appr-kpi-perm', c.approved_permanent || 0);
             set('appr-kpi-once', c.approved_once || 0);
@@ -4082,6 +4112,21 @@
          zero here is "we looked and found none", which is a reading, not an absence. Without the
          flag the strip would print "None yet" over a known zero - the exact inversion of the rule
          this page is built on. The absent case is the line above, where the strip is not drawn. */
+      /* Which list these three counts came from. Two sources answer the same question - the
+         server's account list and this browser's demo seats - and the numbers look identical, so
+         the line says which one answered and when it was read. */
+      var src = document.getElementById('admin-people-source');
+      if (src) {
+        var readAt = window.HYT_ADMIN_USERS_READ_AT || 0;
+        var fromServer = !!(window.HYT_ADMIN_SERVER_USERS && window.HYT_ADMIN_SERVER_USERS.length);
+        var failed = !!window.HYT_ADMIN_SERVER_USERS_FAILED;
+        var when = readAt ? new Date(readAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
+        src.textContent = failed
+          ? 'This browser\u2019s demo seats: the server\u2019s account list could not be read.'
+          : (fromServer
+            ? 'From the server\u2019s account list' + (when ? ', read ' + when : '') + '.'
+            : 'This browser\u2019s demo seats; no server is connected.');
+      }
       host.innerHTML = C.strip([
         { value: admins, label: 'admins', one: 'admin', basis: 'accounts holding the admin role', goto: 'users', zero: true },
         { value: seats, label: 'employer seats', one: 'employer seat', basis: 'accounts that can publish', goto: 'employees', zero: true },
