@@ -111,7 +111,7 @@ test('a pending posting is hidden, an approved one is listed, and the refusals h
   const created = await call('/opportunities', {
     method: 'POST',
     headers: json(employer.token),
-    body: JSON.stringify({ title, kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+    body: JSON.stringify({ title, org: 'DB Test Employer', kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
   });
   assert.equal(created.status, 201);
   const id = created.body.posting.id;
@@ -146,7 +146,7 @@ test('an application to a posting accepts the type it stores, and the older spel
   const created = await call('/opportunities', {
     method: 'POST',
     headers: json(employer.token),
-    body: JSON.stringify({ title: `Apply test posting ${Date.now()}`, kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+    body: JSON.stringify({ title: `Apply test posting ${Date.now()}`, org: 'DB Test Employer', kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
   });
   assert.equal(created.status, 201);
   const id = created.body.posting.id;
@@ -182,7 +182,7 @@ test('a withdrawn application stays on the employer record and refuses a decisio
   const created = await call('/opportunities', {
     method: 'POST',
     headers: json(employer.token),
-    body: JSON.stringify({ title: `Withdraw test posting ${Date.now()}`, kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+    body: JSON.stringify({ title: `Withdraw test posting ${Date.now()}`, org: 'DB Test Employer', kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
   });
   const id = created.body.posting.id;
   postingIds.push(id);
