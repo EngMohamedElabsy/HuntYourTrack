@@ -869,13 +869,18 @@
     var posting = {
       id: 'post-' + randomHex(6),
       employerId: user.id,
-      orgName: orgNameOf(user),
+      /* The organisation the employer typed, under the name the form sends it as. The publish
+         form builds { title, kind, faculty, location, deadline, url, description, org, seat } - the
+         keys backend/lib/postings.normalize() reads - and this store read neither url nor org, so
+         a posting reached the board credited to the account holder and with no apply link at all.
+         The old names stay readable so a row written by an older build is not lost. */
+      orgName: String(body.org || body.orgName || '').trim() || orgNameOf(user),
       title: title,
       kind: kind,
       location: String(body.location || '').trim(),
       faculty: String(body.faculty || '').trim(),
       description: String(body.description || '').trim(),
-      applyUrl: String(body.applyUrl || body.apply_url || '').trim(),
+      applyUrl: String(body.url || body.applyUrl || body.apply_url || '').trim(),
       deadline: String(body.deadline || '').trim(),
       status: 'pending',
       approval: { status: 'pending', at: null, by: null },
@@ -884,6 +889,81 @@
     doc.postings.unshift(posting);
     write(doc);
     return Promise.resolve(reply(201, { success: true, mode: 'demo', posting: posting }));
+  }
+
+  /* The employer's own posting: edit and delete, the two verbs the Manage Postings row offers.
+   *
+   * POST /opportunities creates a posting and an admin decides whether it goes live; without these
+   * two the seat that wrote a posting could not fix a typo or take it down, and both controls were
+   * on the row: Edit opened the form and Save answered "That needs the full version of the site",
+   * and Delete answered the same after its confirmation. The server route does this in
+   * backend/routes/postings.api.routes.js, including the rule that an edit puts the posting back in
+   * front of an admin, because what was approved was the old text.
+   */
+  function ownedPosting(doc, id, user) {
+    for (var i = 0; i < doc.postings.length; i += 1) {
+      var row = doc.postings[i];
+      if (row && String(row.id) === String(id)) {
+        if (String(row.employerId) !== String(user.id) && user.role !== 'admin') {
+          return { error: fail(403, 'That posting belongs to another employer.') };
+        }
+        return { row: row, index: i };
+      }
+    }
+    return { error: fail(404, 'No posting with that id.') };
+  }
+
+  function updatePosting(id, body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to edit a posting.'));
+    var found = ownedPosting(doc, id, user);
+    if (found.error) return Promise.resolve(found.error);
+    var row = found.row;
+    var title = String((body && body.title) || '').trim();
+    if (!title) return Promise.resolve(fail(400, 'A title is required.'));
+    var kind = String((body && (body.kind || body.type)) || row.kind || 'internship').trim().toLowerCase();
+    if (!POSTING_KINDS[kind]) return Promise.resolve(fail(400, 'kind must be internship, course or job.'));
+    if (kind !== 'internship') {
+      return Promise.resolve(fail(501, (kind === 'course' ? 'Publishing a free course' : 'Publishing a job posting')
+        + ' needs the full version of the site.' + NOT_IN_DEMO));
+    }
+    /* The same rule the server route keeps: an edit of anything an admin has already decided goes
+       back to review, and the page is told so it can say that rather than only "saved". */
+    var backToReview = String(row.status) !== 'pending';
+    row.title = title;
+    row.kind = kind;
+    row.location = String((body && body.location) || '').trim();
+    row.faculty = String((body && body.faculty) || '').trim();
+    row.description = String((body && body.description) || '').trim();
+    row.deadline = String((body && body.deadline) || '').trim();
+    row.applyUrl = String((body && (body.url || body.applyUrl || body.apply_url)) || '').trim();
+    row.orgName = String((body && (body.org || body.orgName)) || '').trim() || row.orgName || orgNameOf(user);
+    row.editedAt = new Date().toISOString();
+    if (backToReview) {
+      row.status = 'pending';
+      row.approval = { status: 'pending', at: null, by: null };
+      row.resubmittedAt = row.editedAt;
+    }
+    write(doc);
+    return Promise.resolve(reply(200, {
+      success: true,
+      mode: 'demo',
+      backToReview: backToReview,
+      posting: approvalRow(row)
+    }));
+  }
+
+  function deletePosting(id, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Sign in to delete a posting.'));
+    var found = ownedPosting(doc, id, user);
+    if (found.error) return Promise.resolve(found.error);
+    var removedId = found.row.id;
+    doc.postings.splice(found.index, 1);
+    write(doc);
+    return Promise.resolve(reply(200, { success: true, mode: 'demo', deleted: removedId }));
   }
 
   function myPostings(token) {
@@ -1424,6 +1504,13 @@
        approved here is the row a student's page merges in. */
     if (target.path === '/opportunities' && m === 'POST') return createPosting(body || {}, token);
     if (target.path === '/opportunities/mine' && m === 'GET') return myPostings(token);
+    /* The employer's own row, edited or taken down. Two verbs, and the page calls both of them:
+       PATCH from Save Changes on the form, DELETE from the row's Delete after its confirmation. */
+    if (/^\/opportunities\/[^/]+$/.test(target.path)) {
+      var ownId = decodeURIComponent(target.path.split('/')[2]);
+      if (m === 'PATCH' || m === 'PUT') return updatePosting(ownId, body || {}, token);
+      if (m === 'DELETE') return deletePosting(ownId, token);
+    }
     if (target.path === '/employer/approvals' && m === 'GET') return employerApprovals(token);
     if (target.path === '/approvals' && m === 'GET') return approvalsList(token);
     if (/^\/approvals\/[^/]+$/.test(target.path)) {
