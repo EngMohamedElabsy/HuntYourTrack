@@ -3388,3 +3388,31 @@ html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
 }
 #what-fits-you .wfy-actions .btn { padding: 0.7rem 1.4rem; }
 body.hyt-has-session #what-fits-you { display: none; }
+
+
+/* Header mark boxes have one owner. The signed-in rail is 24px, while the compact phone dock
+   remains at its native 18px, but its marks are a set and its optical scales are reset at phone
+   widths. The SVG artwork may use its own viewBox; per-icon dimensions do not size the glyphs.
+   The logo and navigation-list opener are separate controls. */
+.landing-nav .nav-menu .nav-link > svg,
+.landing-nav .nav-cta-group a[aria-label="Saved Favorites"] > svg,
+.hyt-ws-nav-links > a > svg,
+.hyt-ws-topbar a[aria-label="Saved Favorites"] > svg {
+    inline-size: 24px !important;
+    block-size: 24px !important;
+}
+.hyt-dock-tile .hyt-dock-ico > svg {
+    inline-size: 18px !important;
+    block-size: 18px !important;
+}
+.hyt-side-dock .hyt-dock-btn > svg {
+    inline-size: 24px !important;
+    block-size: 24px !important;
+    transform: none !important;
+}
+@media (max-width: 768px) {
+    .hyt-side-dock .hyt-dock-btn > svg {
+        inline-size: 18px !important;
+        block-size: 18px !important;
+    }
+}
