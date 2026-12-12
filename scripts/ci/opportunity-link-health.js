@@ -43,6 +43,9 @@ const REGISTRY = path.join(ROOT, 'database', 'registry', 'opportunities.json');
 const NOSQL = path.join(ROOT, 'database', 'nosql', 'opportunities.json');
 const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
 const ARCHIVE = path.join(ROOT, 'database', 'registry', 'closed-postings.json');
+/* the same archive, shipped: the details page reads this copy to answer a saved card with the
+   reason the posting is gone instead of "nothing matches that id" */
+const SHIPPED_ARCHIVE = path.join(ROOT, 'frontend', 'data', 'closed-postings.json');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
 const TODAY = new Date().toISOString().slice(0, 10);
 /* A refusal is not a closed posting. A WAF, a rate limit or a datacentre block answers 403/429/503,
@@ -255,6 +258,7 @@ async function main() {
   const archived = new Map(archive.rows.map((r) => [String(r.id), r]));
 
   const kept = [];
+  const repointedRows = [];
   let repointed = 0;
   for (const v of verdicts) {
     if (v.verdict.state === 'closed') {
@@ -274,8 +278,23 @@ async function main() {
     if (v.verdict.state === 'repointed' && v.verdict.posting) {
       const url = postingUrl(v.board, v.verdict.posting.id);
       if (url) {
+        /* The row carries the retargeted address and nothing else. `verification` is a job field in
+           backend/lib/dataset-shapes.js, not an opportunity field, so a sentence parked there is
+           dropped on the way out and the shipped file and the database can never agree while it is
+           there (the Data Path check reported exactly that as DRIFT on row 228). The why lives in
+           the archive below, which is the record of every change this pass makes. */
+        repointedRows.push({
+          id: v.row.id,
+          title: v.row.title,
+          org: v.row.orgName || '',
+          at: TODAY,
+          oldId: String(v.board.id || ''),
+          oldUrl: v.row.applyUrl,
+          newId: v.verdict.posting.id,
+          newUrl: url,
+          why: v.verdict.why,
+        });
         v.row.applyUrl = url;
-        v.row.verification = `moved to posting ${v.verdict.posting.id} on ${TODAY}: the row's old link was retired while the role stayed open`;
         repointed += 1;
       }
     }
@@ -290,11 +309,16 @@ async function main() {
   archive = {
     generated: TODAY,
     rows: [...archived.values()].sort((a, b) => String(a.id).localeCompare(String(b.id))),
-    counts: { archived: archived.size, catalogue: kept.length },
+    /* Every change this pass made that did not remove a row: the posting id the row used to name,
+       the one the board serves now, the day, and what the board said. The row itself carries only
+       the new address, so this is the only place the move is written down. */
+    repointed: repointedRows.sort((a, b) => String(a.id).localeCompare(String(b.id))),
+    counts: { archived: archived.size, repointed: repointedRows.length, catalogue: kept.length },
     note: 'Postings removed from the internships catalogue because the employer\'s own board no longer lists them. The verdict comes from the board\'s inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own "job not found" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again.',
   };
 
   writeLike(ARCHIVE, archive);
+  writeLike(SHIPPED_ARCHIVE, archive);
   writeLike(REGISTRY, kept);
   writeLike(NOSQL, kept);
   writeLike(SHIPPED, kept);

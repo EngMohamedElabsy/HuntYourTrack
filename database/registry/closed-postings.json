@@ -806,7 +806,21 @@
   ],
   "counts": {
     "archived": 22,
+    "repointed": 1,
     "catalogue": 310
   },
-  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again."
+  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again.",
+  "repointed": [
+    {
+      "id": "opp-aecom2-744000165789",
+      "title": "Civil Engineering Intern",
+      "org": "AECOM",
+      "at": "2026-12-12",
+      "oldId": "744000165789624",
+      "oldUrl": "https://jobs.smartrecruiters.com/AECOM2/744000165789624",
+      "newId": "744000166733920",
+      "newUrl": "https://jobs.smartrecruiters.com/aecom2/744000166733920",
+      "why": "the board no longer lists posting 744000165789624, and lists \"Civil Engineering Intern\" (744000166733920)"
+    }
+  ]
 }
