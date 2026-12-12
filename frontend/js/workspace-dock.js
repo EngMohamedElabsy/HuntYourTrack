@@ -195,12 +195,18 @@
         });
 
         if (dockEl && items.length > 0) {
+            /* The dock model names every destination from the site root ("pages/jobs.html"),
+               because that is where the pages live. A dock drawn on a /pages/ page resolves that
+               string against /pages/ and lands on /pages/pages/jobs.html, which is a 404 -
+               measured on student.html before this line. Resolve from the root instead, so one
+               model entry is right on every page. */
+            const rootPrefix = /\/pages\/[^/]*$/.test(window.location.pathname) ? '../' : '';
             dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => item.href ? `
                 <a class="hyt-dock-btn hyt-dock-page"
-                        href="${escapeHtml(item.href)}"
+                        href="${escapeHtml(rootPrefix + item.href)}"
                         data-section="${escapeHtml(item.id)}"
                         data-group="${escapeHtml(item.group || '')}"
-                        data-href="${escapeHtml(item.href)}"
+                        data-href="${escapeHtml(rootPrefix + item.href)}"
                         aria-label="${escapeHtml(item.label)}"
                         title="${escapeHtml(item.label)}">
                     ${item.icon}
