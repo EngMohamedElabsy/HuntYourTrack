@@ -296,13 +296,6 @@
   font-size: .8rem;
 }
 .cvm-gap-none { color: var(--state-warn); font-size: .86rem; }
-.cvm-gap-ids { color: var(--color-muted-foreground); font-size: .76rem; }
-.cvm-gap-ids code {
-  padding: .05rem .3rem;
-  border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--neutral-400) 18%, transparent);
-  font-size: .95em;
-}
 .cvm-count { color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .cvm-note {
@@ -336,7 +329,6 @@
   .cvm-gaps tr { padding: .7rem 0; border-bottom: 1px solid var(--color-border); }
   .cvm-gaps td { border: 0; padding: .12rem 0; }
   .cvm-gaps td.cvm-count { color: var(--color-muted-foreground); font-size: .8rem; }
-  .cvm-gaps td.cvm-gap-ids { margin-top: .3rem; }
 }
 
 .cvm-gap-basis {
@@ -375,6 +367,19 @@
   font-size: .88rem;
   font-weight: 700;
   color: var(--color-foreground);
+}
+
+/* The check's own record: folded away under the log, never a column of the report. */
+.cvm-run-ids {
+  margin-top: .7rem;
+}
+.cvm-run-ids summary {
+  cursor: pointer;
+  font-size: .82rem;
+  color: var(--color-muted-foreground);
+}
+.cvm-run-ids .cvm-ids {
+  margin-left: 0;
 }
 
 /* The error line under the picker: the system's danger ink, not a page colour. */
