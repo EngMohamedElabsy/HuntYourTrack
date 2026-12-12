@@ -11,9 +11,16 @@
  * be checked by a reader.
  *
  * So: no literal number may sit in text a person reads next to a count noun, and the map's summary
- * strip may only print a count that comes from counts.json or tracks-hierarchy.json, with the label
- * that source's kind of fact carries. Adding a number to the strip means adding it to STRIP below
- * with the field it is read from.
+ * strip may only print a count that comes from a file in the tree, with the label that source's kind
+ * of fact carries. Adding a number to the strip means adding it to STRIP below with the field it is
+ * read from and the file that field is counted out of.
+ *
+ * STRIP used to name only counts.json and tracks-hierarchy.json, because those were the two files
+ * the strip read. The jobs level made it three: the map draws the rows of data/jobs-live.json, so
+ * that is where its count comes from, and an entry that pointed anywhere else would be a figure on
+ * the page whose source is not the thing it counts. Each entry names its own file, and where
+ * counts.json carries the same figure the entry names that too, so the two cannot drift apart
+ * without this test saying so.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -122,13 +129,16 @@ test('no typed count sits in text a reader sees', () => {
     findings.join('\n  ') + '\nread it from the data, or leave the sentence without a number');
 });
 
-/* The map's summary strip, and the field each label may be read from. */
+/* The map's summary strip: for each label, the expression the count is read from, the file that
+ * expression is counted out of, and - where counts.json carries the same figure - the field there
+ * it has to agree with. `rows` is the path to the array inside that file; null means the file is
+ * the array. */
 const STRIP = {
-  // label: the expression the count is read from
+  // label: { field, source, rows, counts }
   // the map's own count, and the label says so: the catalogue's rows carry 13 faculties, so a bare
   // "16 disciplines" beside the catalogue's figures read as a fact about the courses. It is a fact
   // about tracks-hierarchy.json, which is what the map draws.
-  'disciplines in this map': 'c.fields',
+  'disciplines in this map': { field: 'c.fields', source: 'data/tracks-hierarchy.json', rows: 'disciplines' },
   // the catalogue's course rows, which is what the map plots: every course row is a point, and the
   // 161 guided projects among them are labelled "Guided project" when a point is opened. The strip
   // used to subtract them, which put 10,270 in the band and 10,109 on the same page under the same
@@ -136,13 +146,18 @@ const STRIP = {
   // "catalog courses", not "courses": the home band counts the browsable list (the catalogue plus the
   // rows an administrator added) and this strip counts the catalogue rows the map plots, so the two
   // may not wear the same word.
-  'catalog courses': 'c.courses',
+  'catalog courses': { field: 'c.courses', source: 'data/courses-catalog.json', rows: null, counts: 'courses' },
   // "tracked", not "in the catalog": the same strip's hint says 1,156 of the 5,346 have courses, so
   // calling all of them providers "in the catalog" claimed a course count the data does not back.
   // The field is unchanged: frontend/data/providers.json, held equal to counts.json by
   // scripts/ci/verify-data-counts.js.
-  'providers tracked': 'c.providers',
-  'internships': 'c.opps',                   // frontend/data/opportunities.json, likewise
+  'providers tracked': { field: 'c.providers', source: 'data/providers.json', rows: null, counts: 'providers' },
+  'internships': { field: 'c.opps', source: 'data/opportunities.json', rows: null, counts: 'internships' },
+  // the jobs level: the rows of data/jobs-live.json, the same file the jobs page lists and the same
+  // rows the map draws as red points. It is not counts.json's number that the strip prints - it is
+  // the length of the file the dots come from - so that is the source named here, with counts.json's
+  // own "jobs" as the figure it must agree with.
+  'jobs': { field: 'c.jobs', source: 'data/jobs-live.json', rows: 'jobs', counts: 'jobs' },
 };
 
 test('the discipline map prints only counts read from counts.json or tracks-hierarchy.json', () => {
@@ -155,10 +170,29 @@ test('the discipline map prints only counts read from counts.json or tracks-hier
     label: m[2].replace(/<[^>]*>/g, '').trim(),
   }));
   assert.ok(pairs.length >= 3, 'the strip should print the site\'s main counts');
+  const countsJson = JSON.parse(fs.readFileSync(path.join(root, 'data', 'counts.json'), 'utf-8'));
   for (const { field, label } of pairs) {
-    assert.strictEqual(STRIP[label], field,
+    const entry = STRIP[label];
+    assert.ok(entry,
       'the strip prints ' + field + ' under "' + label + '". Either the label is not what that field counts, ' +
       'or the count has no source yet: record it in STRIP with the field it is read from, or take it off the strip.');
+    assert.strictEqual(entry.field, field,
+      'the strip prints ' + field + ' under "' + label + '", but STRIP records ' + entry.field + ' for that label.');
+    /* the source has to be a file, and the count has to be the number of rows in it: a strip that
+       names a file it is not counted out of is the same defect as a count with no source at all */
+    const sourcePath = path.join(root, entry.source);
+    assert.ok(fs.existsSync(sourcePath),
+      'the count under "' + label + '" says it is read from ' + entry.source + ', and that file is not in the tree.');
+    const doc = JSON.parse(fs.readFileSync(sourcePath, 'utf-8'));
+    const rows = entry.rows ? doc[entry.rows] : doc;
+    assert.ok(Array.isArray(rows),
+      'the count under "' + label + '" says it is counted out of ' + entry.source +
+      (entry.rows ? '.' + entry.rows : '') + ', which is not a list.');
+    if (entry.counts) {
+      assert.strictEqual(rows.length, countsJson[entry.counts],
+        entry.source + ' holds ' + rows.length + ' rows but data/counts.json says ' + entry.counts +
+        ' is ' + countsJson[entry.counts] + '; the strip prints one of them and its date line comes from the other.');
+    }
   }
 });
 
