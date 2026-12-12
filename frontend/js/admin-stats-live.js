@@ -40,7 +40,15 @@
     var employers = pick(d.employers, u.employers, u.employer, d.employerCount, d.totalEmployers);
     if (total === null && admins === null) return;
     if (total === null) total = (admins || 0) + (students || 0) + (employers || 0);
-    window.HYT_ADMIN_SERVER_COUNTS = { total: total, admins: admins || 0, students: students || 0, employers: employers || 0 };
+    /* The breakdown under the card is drawn from these roles, so the payload's own role list
+       travels with the totals. The server sends usersByRole; when a build sends only the four
+       buckets, the fourth one (others) becomes a row instead of being counted in the total and
+       then dropped from the chart. */
+    var byRole = Array.isArray(d.usersByRole)
+      ? d.usersByRole.map(function (r) { return { role: String(r.role || '').toLowerCase(), count: num(r.count) || 0 }; })
+      : [{ role: 'admin', count: admins || 0 }, { role: 'student', count: students || 0 }, { role: 'employer', count: employers || 0 }];
+    if (!Array.isArray(d.usersByRole) && num(u.others)) byRole.push({ role: 'other', count: num(u.others) });
+    window.HYT_ADMIN_SERVER_COUNTS = { total: total, admins: admins || 0, students: students || 0, employers: employers || 0, byRole: byRole };
     if (window.HYT_ADMIN_TOPTRACKS !== undefined) window.HYT_ADMIN_TOPTRACKS = d.topTracks || null;
     if (typeof window.HYT_ADMIN_REFRESH === 'function') window.HYT_ADMIN_REFRESH();
   }
