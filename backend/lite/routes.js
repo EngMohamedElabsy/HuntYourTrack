@@ -1454,6 +1454,81 @@ router.get('/people', requireAuth, (req, res) => {
   res.json({ success: true, people });
 });
 
+/* The short profile link: the lite twin of backend/routes/profiles.api.routes.js.
+ *
+ * `state.profiles` is keyed by the link id, not by the account: the id is 22 random characters and
+ * is the only thing the URL carries. `payload` is the string the page built with the same codec the
+ * fragment link uses (frontend/js/profile-share.js), and it is decoded here before it is stored, so
+ * a row this server could not draw is never written. Revoking keeps the row with revokedAt set, so
+ * a switched-off id can never be minted again for someone else.
+ */
+const SHARE = require('../../frontend/js/profile-share');
+
+function newLinkId() {
+  return crypto.randomBytes(16).toString('base64url').slice(0, 22);
+}
+
+function acceptedPayload(payload) {
+  const text = typeof payload === 'string' ? payload.trim() : '';
+  if (!text || text.length > SHARE.MAX_PAYLOAD) return null;
+  const decoded = SHARE.decode(text);
+  if (!decoded || !decoded.ok || !decoded.profile || !decoded.profile.name) return null;
+  return text;
+}
+
+function liveLinkFor(state, userId) {
+  const rows = state.profiles || {};
+  const ids = Object.keys(rows);
+  for (let i = 0; i < ids.length; i++) {
+    const row = rows[ids[i]];
+    if (row && !row.revokedAt && String(row.userId) === String(userId)) return { id: ids[i], row };
+  }
+  return null;
+}
+
+/* Publishing again rotates: the account keeps one live link and the old id stops resolving. */
+router.post('/profile/publish', requireAuth, (req, res) => {
+  const payload = acceptedPayload(req.body && req.body.payload);
+  if (!payload) {
+    return res.status(400).json({ success: false, error: 'A published profile needs a name, and has to be one the page can read back.' });
+  }
+  const state = loadState();
+  if (!state.profiles) state.profiles = {};
+  const userId = String(req.user.id);
+  const previous = liveLinkFor(state, userId);
+  if (previous) delete state.profiles[previous.id];
+  const id = newLinkId();
+  state.profiles[id] = { userId, payload, publishedAt: new Date().toISOString(), revokedAt: null };
+  saveState();
+  res.status(201).json({ success: true, id, publishedAt: state.profiles[id].publishedAt });
+});
+
+router.get('/profile/publish', requireAuth, (req, res) => {
+  const live = liveLinkFor(loadState(), String(req.user.id));
+  res.json({ success: true, id: live ? live.id : null, publishedAt: live ? live.row.publishedAt : null });
+});
+
+router.delete('/profile/publish', requireAuth, (req, res) => {
+  const state = loadState();
+  const live = liveLinkFor(state, String(req.user.id));
+  if (live) {
+    state.profiles[live.id].revokedAt = new Date().toISOString();
+    saveState();
+  }
+  res.json({ success: true, unpublished: !!live });
+});
+
+/* No requireAuth on purpose: this is the link a company opens, and a company has no account.
+   A revoked id and an id that never existed answer with the same 404 and the same sentence. */
+router.get('/profiles/:id', (req, res) => {
+  const id = String(req.params.id || '');
+  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (loadState().profiles || {})[id] : null;
+  if (!row || row.revokedAt) {
+    return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
+  }
+  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt });
+});
+
 router.get('/notifications', requireAuth, (req, res) => {
   const rows = loadState().notifications.filter((n) => n.userId === req.user.id);
   res.json({ success: true, count: rows.length, unread: rows.filter((n) => !n.readAt).length, notifications: rows });

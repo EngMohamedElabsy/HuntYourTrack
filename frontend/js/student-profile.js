@@ -48,7 +48,7 @@
     var ALL_KEYS = ['achievements', 'certificates', 'courses', 'links'];
 
     var state = {
-        mode: 'none',      // owner | visitor | self | none | broken
+        mode: 'none',      // owner | visitor | self | none | broken | loading | gone
         user: null,        // the signed-in account, when there is one
         record: null,      // the hand-entered lists
         model: null,       // what the page draws
@@ -229,6 +229,22 @@
         } catch (err) {
             return date.toISOString().slice(0, 10);
         }
+    }
+
+    /* How old a snapshot is, in words. "Snapshot taken 3 days ago" is a fact a reader can use;
+       "2026-12-12T14:02:11Z" is a timestamp they have to work out. The wording follows the same
+       ladder the admin surfaces use for how long ago a figure was read. */
+    function agoText(ms) {
+        var then = Number(ms) || 0;
+        if (!then) return '';
+        var mins = Math.floor((Date.now() - then) / 60000);
+        if (mins <= 0) return 'just now';
+        if (mins < 60) return mins + (mins === 1 ? ' minute ago' : ' minutes ago');
+        var hours = Math.floor(mins / 60);
+        if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+        var days = Math.floor(hours / 24);
+        if (days < 31) return days + (days === 1 ? ' day ago' : ' days ago');
+        return 'on ' + dateText(then);
     }
 
     function setStatus(id, text) {
@@ -441,9 +457,33 @@
         return card;
     }
 
+    function loadingCard() {
+        var card = h('section', 'sys-empty pf-empty-page');
+        card.appendChild(h('h2', 'sys-empty__title', 'Opening the link'));
+        card.appendChild(h('p', 'sys-empty__body', 'Reading the profile from the server.'));
+        return card;
+    }
+
+    /* A switched-off link and a link that never existed answer with the same 404, on purpose, and
+       this card does not add a word that would tell them apart: telling them apart would let
+       anyone test whether a given student ever published, which is the fact the switch takes back. */
+    function goneCard() {
+        var card = h('section', 'sys-empty pf-empty-page');
+        card.appendChild(h('h2', 'sys-empty__title', 'This link does not open a profile'));
+        card.appendChild(h('p', 'sys-empty__body',
+            'A student can switch a link off at any time, and a link that was typed by hand or cut in '
+            + 'half lands here too. Ask them for a fresh one.'));
+        var actions = h('div', 'pf-empty-actions');
+        var home = h('a', 'sys-btn sys-btn--primary', 'What HuntYourTrack is');
+        home.href = 'index.html';
+        actions.appendChild(home);
+        card.appendChild(actions);
+        return card;
+    }
+
     function snapshotStamp(model) {
         var stamp = h('p', 'sys-stamp');
-        stamp.appendChild(h('strong', null, 'Snapshot taken ' + dateText(model.at) + '. '));
+        stamp.appendChild(h('strong', null, 'Snapshot taken ' + agoText(model.at) + '. '));
         stamp.appendChild(document.createTextNode(
             state.mode === 'self'
                 ? 'This is the link you sent: it shows what your profile said when you copied it, not what it says now.'
@@ -479,6 +519,18 @@
             lede.textContent = 'A profile a student sends opens on this page, on any device, with no account needed.';
             return;
         }
+        if (state.mode === 'loading') {
+            eyebrow.textContent = 'Student profile';
+            title.textContent = 'Opening the link';
+            lede.textContent = 'Reading the profile the link points at.';
+            return;
+        }
+        if (state.mode === 'gone') {
+            eyebrow.textContent = 'Student profile';
+            title.textContent = 'A link that did not open';
+            lede.textContent = 'This link does not open a profile.';
+            return;
+        }
         if (state.mode === 'broken') {
             eyebrow.textContent = 'Student profile';
             title.textContent = 'A link that did not open';
@@ -511,6 +563,8 @@
         host.textContent = '';
         if (state.mode === 'none') { host.appendChild(noneCard()); return; }
         if (state.mode === 'broken') { host.appendChild(brokenCard()); return; }
+        if (state.mode === 'loading') { host.appendChild(loadingCard()); return; }
+        if (state.mode === 'gone') { host.appendChild(goneCard()); return; }
         if (state.mode === 'self') host.appendChild(selfBar());
         if (state.mode === 'visitor' || state.mode === 'self') host.appendChild(snapshotStamp(state.model));
         host.appendChild(profileCard(state.model));
@@ -638,25 +692,7 @@
         var copyBtn = document.getElementById('pf-copy-link');
         if (copyBtn) copyBtn.disabled = true;
         setStatus('pf-share-status', 'Packing the link…');
-        var model = state.model;
-        return photoForLink(model.photo).then(function (photo) {
-            var built = SHARE.build({
-                id: model.id,
-                at: Date.now(),
-                name: model.name,
-                department: model.department,
-                faculty: model.faculty,
-                country: model.country,
-                bio: model.bio,
-                track: model.track,
-                steps: model.steps,
-                done: model.done,
-                achievements: model.achievements,
-                certificates: model.certificates,
-                courses: model.courses,
-                links: model.links,
-                photo: photo
-            });
+        return payloadForShare().then(function (built) {
             if (!built.payload) {
                 setStatus('pf-share-status', 'This profile is too long to fit in a link. Shorten a description or remove an item, then copy again.');
                 return;
@@ -969,10 +1005,187 @@
         renderMain();
     }
 
+    /* ── the short link: the one a company can open ────────────────────────────
+       A fragment link carries the profile inside itself, which is the only thing that works on a
+       build with no server. On the app there is a store, so the link can be a short id the server
+       answers: the same payload, kept in a row, with a switch that stops it opening. Publishing is
+       that row and nothing else - it lists the student nowhere, nothing about it is searchable, and
+       switching it off leaves a link that reads exactly like a link that never existed. */
+    function serverOn() {
+        return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true);
+    }
+
+    function apiBase() {
+        var c = window.HYT_API_CONFIG;
+        return (c && c.baseUrl ? String(c.baseUrl) : '/api/v1').replace(/\/+$/, '');
+    }
+
+    function bearer() {
+        try {
+            return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+        } catch (err) { return ''; }
+    }
+
+    function publishCall(method, body) {
+        var headers = { Accept: 'application/json' };
+        var token = bearer();
+        if (token) headers.Authorization = 'Bearer ' + token;
+        if (body) headers['Content-Type'] = 'application/json';
+        return window.fetch(apiBase() + '/profile/publish', {
+            method: method,
+            headers: headers,
+            body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (json) {
+                if (!res.ok) throw new Error(json && json.error ? json.error : 'The server answered ' + res.status + '.');
+                return json;
+            });
+        });
+    }
+
+    /* The link the server answers. Built from the page's own address, so it is right on 127.0.0.1,
+       on a LAN address and behind a proxy alike. */
+    function shortLinkFor(id) {
+        var base = String(window.location.href).split('#')[0].split('?')[0];
+        return base + '?p=' + encodeURIComponent(id);
+    }
+
+    /* One place that turns the page into a payload, used by both kinds of link: the fragment one
+       that carries the profile and the short one that points at it. Two builders would be two
+       shapes, and the second would eventually show something the first would not. */
+    function payloadForShare() {
+        var model = state.model;
+        return photoForLink(model.photo).then(function (photo) {
+            return SHARE.build({
+                id: model.id,
+                at: Date.now(),
+                name: model.name,
+                department: model.department,
+                faculty: model.faculty,
+                country: model.country,
+                bio: model.bio,
+                track: model.track,
+                steps: model.steps,
+                done: model.done,
+                achievements: model.achievements,
+                certificates: model.certificates,
+                courses: model.courses,
+                links: model.links,
+                photo: photo
+            });
+        });
+    }
+
+    function linkCard() {
+        var card = h('section', 'sys-card pf-side-card');
+        card.appendChild(h('h2', 'sys-card__title', 'A link that works anywhere'));
+
+        if (!serverOn()) {
+            card.appendChild(h('p', 'pf-side-body',
+                'A short link that opens from any device needs the app running on a server, and this is '
+                + 'the static copy of the site: there is nothing here to keep a published profile. Use '
+                + 'Copy link above instead. The link it makes carries the profile inside itself, so it '
+                + 'still opens on a phone or a laptop that has never seen this site.'));
+            return card;
+        }
+
+        card.appendChild(h('p', 'pf-side-body',
+            'This makes a short link that the server answers, so it opens on any device and you can '
+            + 'switch it off here. It shows what this page shows now: your name, your photo, your track '
+            + 'and how far along it you are, your achievements, certificates, courses and the links you '
+            + 'added. Not your email, not your phone, not your saved items, and nothing you have not put '
+            + 'on this page.'));
+
+        /* A paragraph, not an input: an input scrolls a long URL out of sight, and a link a student
+           cannot read is a link they cannot check before they send it. This one wraps, and Copy is
+           what puts it on the clipboard. */
+        var field = h('p', 'pf-short-link');
+        field.id = 'pf-short-link';
+        field.hidden = true;
+        field.setAttribute('aria-label', 'Your short profile link');
+        card.appendChild(field);
+
+        var actions = h('div', 'pf-side-actions');
+        var make = h('button', 'sys-btn sys-btn--primary', 'Create the link');
+        make.type = 'button';
+        make.id = 'pf-publish-link';
+        var stop = h('button', 'sys-btn sys-btn--secondary', 'Switch it off');
+        stop.type = 'button';
+        stop.id = 'pf-unpublish-link';
+        stop.hidden = true;
+        actions.appendChild(make);
+        actions.appendChild(stop);
+        card.appendChild(actions);
+
+        var status = h('p', 'pf-status', '');
+        status.id = 'pf-publish-status';
+        status.setAttribute('role', 'status');
+        card.appendChild(status);
+
+        function showLink(id, publishedAt) {
+            field.textContent = shortLinkFor(id);
+            field.hidden = false;
+            stop.hidden = false;
+            make.textContent = 'Make a new link';
+            if (publishedAt) {
+                var age = agoText(Date.parse(publishedAt));
+                if (age) setStatus('pf-publish-status', 'This link is live. It was made ' + age + '.');
+            }
+        }
+
+        function hideLink() {
+            field.textContent = '';
+            field.hidden = true;
+            stop.hidden = true;
+            make.textContent = 'Create the link';
+        }
+
+        make.addEventListener('click', function () {
+            make.disabled = true;
+            setStatus('pf-publish-status', 'Publishing…');
+            payloadForShare().then(function (built) {
+                if (!built.payload) {
+                    setStatus('pf-publish-status', 'This profile is too long to fit in a link. Shorten a description or remove an item, then try again.');
+                    return null;
+                }
+                return publishCall('POST', { payload: built.payload }).then(function (out) {
+                    showLink(out.id, '');
+                    copyText(shortLinkFor(out.id));
+                    setStatus('pf-publish-status',
+                        'Published. The link is in the box and on your clipboard. Anyone who opens it reads '
+                        + 'this profile; it is not listed anywhere and it does not come up in a search.');
+                });
+            }).catch(function (err) {
+                setStatus('pf-publish-status', String((err && err.message) || 'That did not go through.'));
+            }).then(function () { make.disabled = false; });
+        });
+
+        stop.addEventListener('click', function () {
+            stop.disabled = true;
+            setStatus('pf-publish-status', 'Switching it off…');
+            publishCall('DELETE').then(function () {
+                hideLink();
+                setStatus('pf-publish-status',
+                    'Switched off. That link no longer opens for anyone, and it now shows the same page a '
+                    + 'link that never existed shows.');
+            }).catch(function (err) {
+                setStatus('pf-publish-status', String((err && err.message) || 'That did not go through.'));
+            }).then(function () { stop.disabled = false; });
+        });
+
+        /* The link already made, so a student who comes back finds the live one instead of making a
+           second and wondering which they sent. */
+        publishCall('GET').then(function (out) {
+            if (out && out.id) showLink(out.id, out.publishedAt);
+        }).catch(function () {});
+        return card;
+    }
+
     function renderSide() {
         var host = document.getElementById('pf-col-side');
         host.textContent = '';
         if (state.mode !== 'owner') return;
+        host.appendChild(linkCard());
         host.appendChild(shareCard());
         host.appendChild(photoCard());
         host.appendChild(addCard());
@@ -986,6 +1199,38 @@
     }
 
     /* ── boot ───────────────────────────────────────────────────────────────── */
+
+    /* A short link is an id in the query string; a fragment link carries the profile itself. When
+       both are present the fragment wins, because it needs no network and cannot 404. */
+    function sharedLinkId() {
+        try {
+            var id = new URLSearchParams(window.location.search).get('p');
+            return id ? String(id).trim() : '';
+        } catch (err) { return ''; }
+    }
+
+    /* The page a stranger gets: read the payload from the server, decode it with the same codec the
+       fragment link uses, and draw it in the same visitor view. A 404 is one mode with one sentence,
+       whatever the reason the server gave. */
+    function openShortLink(id) {
+        state.mode = 'loading';
+        render();
+        window.fetch(apiBase() + '/profiles/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
+            .then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (json) {
+                    return { ok: res.ok, json: json };
+                });
+            })
+            .then(function (out) {
+                var decoded = out.ok && out.json && out.json.payload ? SHARE.decode(out.json.payload) : null;
+                if (!decoded || !decoded.ok) { state.mode = 'gone'; render(); return; }
+                state.model = decoded.profile;
+                var mine = state.user && String(state.user.id || state.user.email || '') === String(decoded.profile.id || '');
+                state.mode = mine ? 'self' : 'visitor';
+                render();
+            })
+            .catch(function () { state.mode = 'gone'; render(); });
+    }
 
     function boot() {
         var payload = SHARE.read(window.location.href);
@@ -1004,6 +1249,11 @@
             render();
             return;
         }
+
+        /* Before the owner view: a student who opens someone else's short link sees that profile,
+           not their own. */
+        var shortId = sharedLinkId();
+        if (shortId && serverOn()) { openShortLink(shortId); return; }
 
         if (state.user && String(state.user.role || '').toLowerCase() === 'student') {
             state.mode = 'owner';
