@@ -2165,6 +2165,12 @@ img {
 .hyt-chat {
   display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
   height: min(70vh, 660px); min-height: 420px;
+  /* The room that is actually under the panel, measured by messages.js (--hyt-chat-room). 70vh
+     assumes the chat starts near the top of the page; the admin console's section header is taller
+     than the student's, so at 1440x900 the composer's bottom sat 72px below the fold and the one
+     control this surface is needed a scroll to reach. Unset on a page with room to spare, and on a
+     phone, where the height is measured against the dock instead. */
+  max-height: var(--hyt-chat-room, none);
   border: 1px solid var(--color-border); border-radius: var(--radius-xl);
   background: var(--color-card); overflow: hidden;
 }
