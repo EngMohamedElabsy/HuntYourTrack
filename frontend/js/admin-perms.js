@@ -36,12 +36,25 @@
 
   function seed() {
     const stored = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
-    if (Array.isArray(stored) && stored.length) return stored;
+    /* One address is one person. This list used to hold admin@huntyourtrack.local twice - as
+       "Omar Haddad" and as "Platform admin" - so the People table drew one login as two humans and
+       the attention rail named both as the recipients of a queue. "Platform admin" was a role name
+       in a person's slot, and the table already shows two admins who differ (Omar holds four
+       permissions, Nour one), which was the only thing the extra row demonstrated. A browser that
+       already stored the three keeps them until they are pruned here. */
     const base = [
       { id: 'adm-demo',    name: 'Omar Haddad', email: 'admin@huntyourtrack.local', perms: ALL.slice(), demo: true },
-      { id: 'adm-support', name: 'Nour Hassan', email: 'nour.hassan@example.com',  perms: ['answer_support'], demo: true },
-      { id: 'adm-dean',    name: 'Platform admin', email: 'admin@huntyourtrack.local', perms: ['approve_posts', 'manage_catalogue', 'view_numbers'], demo: true }
+      { id: 'adm-support', name: 'Nour Hassan', email: 'nour.hassan@example.com',  perms: ['answer_support'], demo: true }
     ];
+    if (Array.isArray(stored) && stored.length) {
+      const kept = stored.filter(function (a) { return !(a && a.id === 'adm-dean'); });
+      if (kept.length !== stored.length) {
+        const out = kept.length ? kept : base;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(out));
+        return out;
+      }
+      return stored;
+    }
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(base));
     return base;
   }
@@ -109,10 +122,29 @@
     return can(need);
   }
   function adminsWith(perm) { return accounts().filter(a => permsOf(a).indexOf(perm) !== -1); }
+  /* Who a queue is routed to, and on what evidence. On a page served by the API the recipients are
+     accounts on the server, and this list knows nothing about them: naming a demo seat there would
+     be a claim with no source, so the card says the true thing instead of a name. On the browser
+     build the recipients are this browser's demo seats, and it names them and says so. */
+  function servedByApi() {
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+  }
   function recipientsLabel(perm) {
-    const names = adminsWith(perm).map(a => a.name);
+    if (servedByApi()) return 'the admins who hold this permission on the server';
+    const holders = adminsWith(perm);
+    const seen = {};
+    const names = [];
+    holders.forEach(function (a) {
+      const key = String((a && a.email) || (a && a.id) || '').toLowerCase();
+      if (key && seen[key]) return;
+      if (key) seen[key] = 1;
+      if (a && a.name) names.push(a.name);
+    });
     if (!names.length) return 'no admin holds this permission';
     return names.join(', ');
+  }
+  function recipientsSource() {
+    return servedByApi() ? 'the server' : 'this browser\u2019s demo seats';
   }
 
   function chips(perms, opts) {
@@ -313,7 +345,7 @@
     renderSessionCard, pruneRail, watchRail,
     PERMS, ALL, LABEL, SECTION_PERM,
     accounts, current, currentId, setCurrent, permsOf,
-    can, canSection, adminsWith, recipientsLabel,
+    can, canSection, adminsWith, recipientsLabel, recipientsSource,
     chips, accountForEmail, accountForNew, setPerms,
     showDenied, openEditor, closeEditor, saveEditor, ensureDeniedSection
   };
