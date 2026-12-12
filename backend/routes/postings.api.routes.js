@@ -33,6 +33,12 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
     throw new ApiError(err.status || 400, err.message);
   }
   const postingId = postings.newId();
+  /* Who posted it, kept apart from the organisation it is for. req.user carries the token's claims
+     and not always a name, so employer_name came back NULL for every posting written through this
+     route and the admin queue's "Posted by" line had nothing but the organisation to print. */
+  const poster = req.user.name
+    || (await one('SELECT full_name FROM app_users WHERE id = ?', [req.user.id]) || {}).full_name
+    || null;
   await query(
     `INSERT INTO employer_postings
        (posting_id, employer_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, seat, status)
@@ -40,9 +46,9 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
     [
       postingId,
       req.user.id,
-      req.user.name || null,
+      poster,
       clean.title,
-      clean.org || req.user.name || null,
+      clean.org || poster,
       clean.kind,
       clean.faculty,
       clean.location,
