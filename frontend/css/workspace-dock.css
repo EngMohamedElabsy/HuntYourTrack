@@ -2605,9 +2605,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-mode.is-list svg { transform: rotate(180deg); }
 
   html[data-dock-mode="list"] {
-    /* the circle plus the arrow: the closed panel's clip and the column share this width, so
-       the collapsed card is one small pill rather than a strip with empty space in it */
-    --rail-w: 90px;
+    /* The folded strip is the smallest thing that holds the chevron. It used to be 90px - the
+       circle plus the arrow - while the column it replaces is 64px, so pressing the arrow took
+       26px of room away from the page at the moment the reader asked for room. Measured at 1440:
+       rest dock 64 / content 108, folded 90 / 134. 44px is the chevron's 22 with 11 either side,
+       and the content padding reads this variable, so the page now gains the 20px back by exactly
+       the width the dock gave up. */
+    --rail-w: 44px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2634,11 +2638,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
      with no column here it read as a 90px white strip standing on the page */
   html[data-dock-mode="list"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
   html[data-dock-mode="list"] .hyt-rail-mode {
-    inset-block-start: 34px;
+    /* centred in the strip, both ways: the dock folds to 44 wide and --rail-head tall (40 at
+       1440), and the chevron is 22 square, so 11 across and 9 down puts it in the middle of the
+       thing that is left. It sat at 52px across and 34px down - outside a 40px-tall box, which
+       left it hanging below the strip it belongs to. */
+    inset-block-start: 9px;
     inset-block-end: auto;
-    /* beside the circle and inside the 88px the page already leaves free, so the arrow never
-       sits on the first letter of a heading. A size down, so it clears both at once */
-    inset-inline-start: 52px;
+    inset-inline-start: 11px;
     inline-size: 22px;
     block-size: 22px;
     transform: none;
