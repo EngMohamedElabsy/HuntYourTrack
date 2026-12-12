@@ -228,10 +228,15 @@ html.hyt-theme-anim body * {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background-color: #f0f9ff;
-  background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
-  border: 1px solid rgba(14, 165, 233, 0.32);
-  box-shadow: 0 2px 12px rgba(14, 165, 233, 0.16);
+  /* every value on this tile was palette-blind: the gradient was a fixed cyan-to-blue, the plate
+     #f0f9ff, the border and the glow rgba(14,165,233). Fixing only the gradient would have left a
+     palette-coloured tile sitting on a sky-blue plate with a sky-blue border and glow - the same
+     defect one line lower, and the version that is on screen. All four come off the ramp now, and
+     they are the same four topbar.css gives the identical tile on index.html. */
+  background-color: color-mix(in srgb, var(--brand) 6%, var(--color-card));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-300) 14%, transparent));
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--brand) 16%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -239,14 +244,10 @@ html.hyt-theme-anim body * {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
 }
 
-[data-theme="dark"] .hyt-ws-topbar .brand-mark {
-  background-color: rgba(15, 23, 42, 0.72);
-}
-
 .hyt-ws-topbar .brand-wrapper:hover .brand-mark,
 .hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
   transform: scale(1.06);
-  box-shadow: 0 0 20px rgba(14, 165, 233, 0.42);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--brand) 42%, transparent);
 }
 
 .hyt-ws-topbar .brand-title {
@@ -281,7 +282,9 @@ html.hyt-theme-anim body * {
 }
 
 .hyt-ws-topbar .brand-word-track {
-  background: linear-gradient(135deg, #19F0E8 0%, #0EA5E9 50%, #1D4ED8 100%);
+  /* three fixed hex stops on the product's own name: cyan to blue to navy in all sixteen palettes.
+     This is the same fill topbar.css gives the same word on index.html, off the ramp. */
+  background: linear-gradient(135deg, var(--brand-300) 0%, var(--brand-500) 50%, var(--brand-700) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -1375,6 +1378,36 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
 /* the same mark, drawn either way: the public header inlines the svg, and the signed-in bar
    renders the same vector file as an img. One rule sizes both, so signing in does not shrink the
    mark from the header's 32px to the 24px the img element happens to carry as attributes. */
+/* The shell renders the mark as an <img> of assets/favicon.svg, and an external SVG cannot read a
+   custom property: the artwork stayed the same cyan in all sixteen palettes while the tile under it
+   moved to the accent, which is a red-bordered tile with a blue glyph on sage. The img's own paint
+   is turned off and the same file is used as a mask, painted with the ramp - one copy of the
+   artwork, coloured from tokens, no second definition to keep in step.
+
+   This block is a bridge, not a design. The intended end state is that shared-shell.js emits the
+   same inline SVG the public pages already carry (its renderBrandLogo, the <img> at
+   shared-shell.js:68), so the product has one definition of the mark and it reads the ramp
+   directly. When that lands, DELETE this block and the `opacity: 0` on the img with it - do not
+   keep both paths. The inline copy needs no CSS at all: stop-color="var(--brand)" resolves inside
+   inline SVG, and tests/brand-surface-literals.test.js holds it to that. */
+.hyt-ws-topbar .brand-mark { position: relative; }
+.hyt-ws-topbar .brand-mark > img { opacity: 0; }
+.hyt-ws-topbar .brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--brand-700) 0%, var(--brand) 55%, var(--brand-300) 100%);
+  -webkit-mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
+  mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .hyt-ws-topbar .brand-mark::after {
+    -webkit-mask-size: 29px 29px;
+    mask-size: 29px 29px;
+  }
+}
+
 .hyt-ws-topbar .brand-mark .brand-h-svg,
 .hyt-ws-topbar .brand-mark > img {
   width: 32px;
