@@ -546,6 +546,27 @@
                Only http(s) reaches an href. */
             const rawActionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
             const actionUrl = /^https?:\/\//i.test(String(rawActionUrl || '')) ? rawActionUrl : '';
+            /* A hand-added row's link has a verdict, decided by where the request landed when it was
+               checked (scripts/ci/manual-link-health.js). The page reads it instead of assuming the
+               link works: a dead link gets no primary button at all, because a button onto a hosting
+               error page is the one harm a visitor actually experiences. */
+            const handRow = !!(item.manual && typeof item.manual === 'object');
+            const handVerdict = handRow ? String((item.verification && item.verification.verdict) || '') : '';
+            const handDead = handVerdict === 'dead';
+            const handSignIn = handVerdict === 'sign_in';
+            const handListing = handVerdict === 'listing';
+            const ctaUrl = handDead ? '' : actionUrl;
+            const handCheckedDay = (item.verification && item.verification.checkedAt) ? String(item.verification.checkedAt) : '';
+            const handCheckSentence = !handRow ? '' : (
+                handVerdict === 'dead'
+                    ? ' We checked this link on ' + handCheckedDay + ' and it did not answer' + ((item.verification && item.verification.status) ? ' (HTTP ' + item.verification.status + ')' : '') + '.'
+                : handVerdict === 'sign_in'
+                    ? ' The link opened a sign-in page on ' + handCheckedDay + ', so the course page itself was not reached.'
+                : handVerdict === 'listing'
+                    ? ' The link opens the provider\'s catalogue entry, which lists several courses, checked on ' + handCheckedDay + '.'
+                : handVerdict === 'course'
+                    ? ' The link answered at the course page on ' + handCheckedDay + '.'
+                : '');
             const fmtDate = (v) => {
                 if (!v) return '';
                 const d = new Date(v);
@@ -757,20 +778,24 @@
                             : '';
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider)
+                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? (handRow
+                            // A hand-added row was not found by a collector: an administrator read it from
+                            // the provider's page on the date the row records. Saying "the collector found
+                            // that course" about 457 rows no collector touched was false on every one.
+                            ? 'Course details from ' + (item.platform || provider) + '. An administrator read this row from the provider\'s page on ' + (item.manual.addedAt ? fmtDate(item.manual.addedAt) : 'the date it records') + '. It is a snapshot, not a promise that the course is still open for enrollment.'
                             // A course opened on its own is still one row of a snapshot, and this page is
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.' + creditsAgeSentence
+                            : 'Course details from ' + (item.platform || provider) + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.' + creditsAgeSentence)
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
-                        Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}, and the link was checked${(item.verification && item.verification.checkedAt) ? ' on ' + item.verification.checkedAt : ''}.
+                        Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}.${handCheckSentence}
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        ${actionUrl ? `<a href="${actionUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
+                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
                             ${(() => {
                                 // The label names the action, not the provider. "Enroll free on
                                 // Massachusetts Institute of Technology →" measured 346px in this
@@ -785,10 +810,11 @@
                                 // it in the cover and the back head. "Apply on Virtua Advanced
                                 // Solution ↗" measured 246px in the 241px button at 320, so the
                                 // button keeps the verb and the arrow that says it leaves the site.
-                                const label = isJob ? 'Apply on their site ↗'
+                                const label = handSignIn ? 'Open the sign-in page ↗'
+                                    : (handListing ? 'Open the catalogue entry →' : (isJob ? 'Apply on their site ↗'
                                     : (isProject ? 'View project →'
                                         : (isCourse ? `${item.isFree === true ? 'Enroll free' : 'View course'} →`
-                                            : 'Apply on partner site →'));
+                                            : 'Apply on partner site →'))));
                                 return label;
                             })()}
                         </a>` : ''}
@@ -826,9 +852,9 @@
                               site deserves the destination named before they click. Read from the
                               href the button already carries, so the two cannot disagree, and
                               printed only when there is an address. */
-                          actionUrl ? (() => {
+                          ctaUrl ? (() => {
                             let host = '';
-                            try { host = new URL(actionUrl).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
+                            try { host = new URL(ctaUrl).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
                             return host ? `<p id="details-apply-host" style="margin:.6rem 0 0;font-size:.78rem;color:var(--color-muted-foreground);">Opens <strong>${host.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</strong> in a new tab.</p>` : '';
                           })() : ''}
 

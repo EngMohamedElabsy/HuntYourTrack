@@ -25,8 +25,8 @@ on:
   # whatever that night's scrape returned. Re-enable it once the pipeline is proven
   # against the shipped data (npm run data:check on a fresh database) rather than
   # against files it regenerated itself.
-  # schedule:
-  #   - cron: '0 4 * * *'
+  schedule:
+    - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -135,6 +135,14 @@ jobs:
 
       - name: The shipped data must match the database
         run: npm run data:check
+
+      # The hand-added rows are checked by a live pass, not by the export: their links rot without
+      # anything in the catalogue changing. This runs after data:check so a broken link is reported
+      # by the job that already touches the catalogue rather than by a scheduler nobody watches.
+      # It rewrites frontend/data/manual-postings.json with today's verdicts and the previous record
+      # kept beside them, so the drift shows up as a diff in the next commit.
+      - name: Hand-added link health
+        run: npm run manual:health
 
       # One page, written by the pipeline: per source what came back and what was dropped and why,
       # per group the count and the change, what is empty, what repeats, what is dead. It runs
