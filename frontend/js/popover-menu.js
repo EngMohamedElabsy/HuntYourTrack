@@ -108,7 +108,10 @@
         function syncTrigger() {
             button.textContent = label();
             var o = select.options[select.selectedIndex];
-            var mark = o && o.getAttribute('data-mark');
+            /* The trigger carries the same mark as the row it stands for, so a menu whose current
+               value is a country shows that country's flag while it is closed - the rail reads
+               "Egypt" with the flag beside it instead of going plain until someone opens it. */
+            var mark = o ? optionMark(o) : '';
             button.classList.toggle('has-mark', !!mark);
             var slot = button.querySelector('.hyt-menu-mark');
             if (mark) {
@@ -264,6 +267,7 @@
             get value() { return select.value; }
         };
         select.__hytMenu = api;
+        attached.push(api);
         syncTrigger();
         return api;
     }
@@ -276,6 +280,16 @@
         });
         return out;
     }
+
+    /* The region marks arrive after the menus are attached (the map is fetched on the first open),
+       so the triggers that were built before it paint their flag from this event instead of each
+       holding a copy of the map. */
+    var attached = [];
+    document.addEventListener('hyt:flags-ready', function () {
+        for (var i = 0; i < attached.length; i++) {
+            try { attached[i].sync(); } catch (e) {}
+        }
+    });
 
     window.hytMenu = { attach: attach, attachAll: attachAll, reducedMotion: reducedMotion };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { attachAll(); });

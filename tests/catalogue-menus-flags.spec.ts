@@ -53,14 +53,25 @@ for (const mode of ['svg', 'emoji']) {
     const panel = panelId ? page.locator('#' + panelId) : page.locator('.hyt-menu-panel').locator('visible=true').first();
     await expect(panel, 'the region menu opens its own panel').toBeVisible();
 
-    const selector = mode === 'svg' ? '.hyt-menu-item-mark svg.hyt-flag' : '.hyt-menu-item-mark .hyt-flag-emoji';
+    /* The fallback path is a sheet of cells, not one image per row: the row carries its cell's
+       coordinates and the sheet is a single request made when the menu opens. A country row with
+       no cell would draw an empty box, so this asserts the count the data promises rather than a
+       floor that 21 of 148 rows could pass. */
+    const selector = mode === 'svg' ? '.hyt-menu-item-mark .hyt-flag' : '.hyt-menu-item-mark .hyt-flag-emoji';
     const marks = await panel.locator(selector).count();
-    expect(marks, `country rows carry a flag mark on the ${mode} path`).toBeGreaterThan(20);
 
     // a bucket is not a country: those rows carry a glyph or a dash, never a flag
     const items = await panel.locator('.hyt-menu-item').count();
     const marksTotal = await panel.locator('.hyt-menu-item-mark').count();
     expect(marksTotal, 'every row carries some mark').toBe(items);
     expect(marks, 'the flag is not handed to rows that are not countries').toBeLessThan(items);
+
+    // every country the facet names has a flag: the count comes from the data, not from a guess
+    const values = await panel.locator('.hyt-menu-item').evaluateAll((rows) =>
+      rows.map((r) => r.getAttribute('data-value')));
+    const data = await (await page.request.get('/data/region-flags.json')).json();
+    const countries = values.filter((v) => data[v] && data[v].kind === 'country').length;
+    expect(countries, 'the facet names more countries than the old 21-flag sprite covered').toBeGreaterThan(100);
+    expect(marks, `every country row carries a flag on the ${mode} path`).toBe(countries);
   });
 }
