@@ -381,10 +381,10 @@
             if (!item) {
                 const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
-                const head = askedId ? 'That record is not in the catalog' : 'No course or internship is open';
+                const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
                 const sub = askedId
                     ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
-                    : 'This page shows one course or internship. Pick one from the catalog and its details will appear here.';
+                    : 'This page shows one course or internship. Pick one from the catalogue and its details will appear here.';
                 if (root0) {
                     root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">${head}</h1><p id="details-missing-reason" style="color:var(--color-muted-foreground);margin:0 0 1rem;">${sub}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
                 }
@@ -711,7 +711,7 @@
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            + '. The catalog is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.'
+                            + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.'
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
@@ -1018,7 +1018,7 @@
                 const asked = new URLSearchParams(window.location.search).get('id');
                 if (stuck) stuck.innerHTML = asked
                     ? '<div class="details-hero-card">This record could not be loaded. Reload the page to try again.</div>'
-                    : '<div class="details-hero-card">No course or internship is open. Pick one from the catalog and its details page will appear here.</div>';
+                    : '<div class="details-hero-card">No course or internship is open. Pick one from the catalogue and its details page will appear here.</div>';
             }
         });
     </script>
