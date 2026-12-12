@@ -64,3 +64,25 @@ for (const path of ['/index.html', '/pages/auth.html']) {
     expect(await page.evaluate(() => (window as any).__cls || 0)).toBeLessThan(0.05);
   });
 }
+
+test('theme snapshot keeps the circular sweep and restores live transitions after a repeat press', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pages/courses.html');
+  const toggle = page.locator('#hyt-theme-btn:visible');
+  await expect(toggle).toBeVisible();
+  const initial = await page.locator('html').getAttribute('data-theme');
+  const position = (await toggle.boundingBox())!;
+  const press = () => page.mouse.click(position.x + position.width / 2, position.y + position.height / 2);
+  await press();
+  await expect(page.locator('html')).toHaveClass(/hyt-theme-snapshot/);
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).transitionDuration)).toBe('0s');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName)).toContain('hyt-theme-sweep');
+  await press();
+  await expect(page.locator('html')).not.toHaveClass(/hyt-theme-snapshot/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', initial!);
+  expect(await page.evaluate(() => getComputedStyle(document.body).transitionDuration)).not.toBe('0s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', initial!);
+  await expect(page.locator('html')).not.toHaveClass(/hyt-theme-snapshot/);
+});

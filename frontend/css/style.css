@@ -3310,6 +3310,14 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
    The edge is crisp on purpose. The old mask was opaque only to 0.72r and faded out at r, a 325px
    band when the circle was 1160px across, and that soft band is why the boundary read as an arc
    crossing the screen instead of a circle growing. */
+/* The snapshot supplies the motion. Let the live page settle to the new theme in one
+   change, rather than running its own color, background and shadow transitions under
+   the snapshot. Those extra transitions can keep a full viewport repainting on every frame. */
+html.hyt-theme-snapshot,
+html.hyt-theme-snapshot *,
+html.hyt-theme-snapshot *::before,
+html.hyt-theme-snapshot *::after { transition: none !important; }
+
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
   animation: hyt-theme-sweep var(--hyt-theme-dur, 500ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) both;
