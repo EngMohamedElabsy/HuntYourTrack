@@ -489,6 +489,14 @@
             var surf = window.HYT_ROADMAP_SURFACE;
             var host = document.getElementById('student-strip-roadmap');
             if (!C || !host || !surf || typeof surf.summary !== 'function') return;
+            /* A plan the page could not read is not a plan to count. The ladder is still drawn
+               below - a page has to draw something - but the figures above it would describe a
+               roadmap nobody saved, so they are replaced by the one honest sentence. */
+            if (typeof surf.source === 'function' && surf.source() === 'unread') {
+              host.innerHTML = C.strip([{ label: 'roadmap', value: 'Not read from your account',
+                basis: 'the plan could not be read just now, so no figure above it would be about your plan' }]);
+              return;
+            }
             var rows = (surf.summary() || []).filter(function (r) { return r && r.value != null && r.value !== ''; });
             host.innerHTML = rows.length ? C.strip(rows) : '';
           }
