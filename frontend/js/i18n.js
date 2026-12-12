@@ -520,7 +520,12 @@ class I18nManager {
       const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
       themeToggleBtn.innerHTML = isDark ? sunSvg : moonSvg;
-      themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+      /* The same sentence as every other page carries: the action, in the same words. This one
+         said "Switch to Light Mode" - capitalised differently and using a different noun for the
+         same thing, which is the sort of difference nobody reports and everybody feels. */
+      const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+      themeToggleBtn.setAttribute("aria-label", label);
+      themeToggleBtn.setAttribute("title", label);
     }
 
     /* The shell's own button (shared-shell.js) was byte-identical in light and dark - one static
@@ -602,7 +607,13 @@ class I18nManager {
     var root = document.documentElement;
     var appliedPalette = root.getAttribute("data-palette");
     var hadPalette = !!(appliedPalette && appliedPalette !== "none");
-    const nextTheme = this.theme === "dark" ? "light" : "dark";
+    /* The mode that is ON SCREEN, not the one this manager remembers. A palette opens in the mode it
+       was built for, so on a dashboard with a dark palette data-theme is "dark" while this.theme is
+       still whatever was stored - measured at 13:51 on student, employer and admin: store theme
+       "light", attribute "dark", and a press therefore wrote "dark" again and the page did not move.
+       The attribute is the truth; this.theme is the fallback for a page that has not painted yet. */
+    const shownTheme = (root.getAttribute("data-theme") || this.theme);
+    const nextTheme = shownTheme === "dark" ? "light" : "dark";
     var self = this;
     /* One press, both halves. It used to clear the palette and return, so the mode stayed where the
        palette had left it and a reader needed a second press to reach light - measured on 12 Dec at
