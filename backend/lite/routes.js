@@ -444,6 +444,10 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
 // apply button works whichever data layer is serving.
 const APPLICATION_TARGETS = new Set(['course', 'internship', 'job']);
 
+/* Employer postings carry ids of this shape (postingsLib.newId), which is how a row whose posting
+   no longer exists is told apart from a catalogue row the page simply did not load. */
+const POSTING_ID = /^post-/;
+
 function applicationTarget(body) {
   const targetType = String(body.targetType || '').toLowerCase();
   if (!APPLICATION_TARGETS.has(targetType)) {
@@ -544,15 +548,29 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
         const posted = (loadState().postings || []).find((x) => x.posting_id === key);
         row.internship_external = key;
         row.internship_title = opp ? opp.title : (posted ? posted.title : null);
+        /* the posting this application named is gone: say so rather than letting the page fall back
+           to a word that reads like a title */
+        row.postingRemoved = !opp && !posted && POSTING_ID.test(key);
       } else if (a.target_type === 'course') {
         const course = s.courseById.get(key);
         row.course_external = key;
         row.course_title = course ? course.title : null;
       } else if (a.target_type === 'job') {
         const job = s.jobById.get(key);
+        const posted = (loadState().postings || []).find((x) => x.posting_id === key);
         row.job_external = key;
-        row.job_title = job ? job.title : null;
-        row.job_company = job ? job.company : null;
+        row.job_title = job ? job.title : (posted ? posted.title : null);
+        row.job_company = job ? job.company : (posted ? (posted.org || null) : null);
+        row.postingRemoved = !job && !posted && POSTING_ID.test(key);
+      } else if (a.target_type === 'posting') {
+        /* The full stack files an application to an employer's Job as a 'posting' rather than a
+           catalogue 'job' (resolveTarget returns the posting when the id is one). This layer files
+           the same application as 'job', but a row written by the other layer can reach a read here,
+           and a read that only knew 'job' would print the fallback word for it. */
+        const posted = (loadState().postings || []).find((x) => x.posting_id === key);
+        row.posting_external = key;
+        row.posting_title = posted ? posted.title : null;
+        row.postingRemoved = !posted && POSTING_ID.test(key);
       }
       return row;
     });
