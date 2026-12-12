@@ -1121,7 +1121,7 @@
             const closesOn = dayOf(item.deadline);
             return [
                 ['Pay', item.stipendEn || item.stipend || ''],
-                ['Region', item.region || ''],
+                ['Region', window.HYT_CARDS ? window.HYT_CARDS.recordedRegion(item.region) : ''],
                 ['Language', LBL.language(item.language) || ''],
                 ['Term', item.termEn || item.term || ''],
                 ['Faculty', item.faculty || ''],
