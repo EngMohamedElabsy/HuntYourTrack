@@ -41,7 +41,7 @@ function reachable({ host, port }) {
   }
   // migrate-drop.test.js is here rather than in the Stage 3 list because its end-to-end case
   // needs a real database: it migrates a probe database and resets it twice.
-  const suites = ['opportunities-db.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js'].map((file) => path.join(__dirname, file));
+  const suites = ['opportunities-db.test.js', 'internships-paging-complete.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js'].map((file) => path.join(__dirname, file));
   const result = spawnSync(process.execPath, ['--test', '--test-force-exit', ...suites], { stdio: 'inherit' });
   process.exit(result.status === null ? 1 : result.status);
 })();
