@@ -254,11 +254,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
-    state.updatedAt = Date.now();
+    var localOnly = !!(opts && opts.localOnly);
+    /* A save that stays on this device must not advance the stamp that says "this browser's copy
+       is newer than the account's". It did, and that stamp was the trap: the first dashboard visit
+       wrote the ladder locally with Date.now(), so on the next visit the local copy looked newer
+       than the row whatever the row held, and the read path pushed it. The stamp is a claim about
+       the person's work, and a derived write is not work. */
+    if (!localOnly) state.updatedAt = Date.now();
     rememberTrack(state.track);
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
     setSaveState(remote);
-    if (!opts || !opts.localOnly) queueApiPush();
+    if (!localOnly) queueApiPush();
   }
 
   /* A roadmap built before signing in is real work, and signing in used to leave it behind under
@@ -388,14 +394,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       pos: JSON.stringify(state.pos || {}),
       done: JSON.stringify(state.done || {})
     };
+    /* The marker has to reach the stored record. It was only ever held in memory, and the record
+       written by the layout a moment earlier had no marker in it: the next load read that record
+       back as if the person had authored the ladder, which is the copy that was pushed over the
+       account's plan. Written here, beside the marker, so the two cannot drift. */
+    try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota */ }
   }
 
   function isUntouchedSeed() {
-    if (!state.seeded || state.seeded.track !== state.track) return false;
-    return state.ids.join('|') === state.seeded.ids
-      && state.edges.length === state.seeded.edges
-      && JSON.stringify(state.pos || {}) === state.seeded.pos
-      && JSON.stringify(state.done || {}) === state.seeded.done;
+    if (state.seeded && state.seeded.track === state.track) {
+      var same = state.ids.join('|') === state.seeded.ids
+        && state.edges.length === state.seeded.edges
+        && JSON.stringify(state.pos || {}) === state.seeded.pos
+        && JSON.stringify(state.done || {}) === state.seeded.done;
+      if (same) return true;
+    }
+    /* The marker is one way to know a ladder; the shape is the other, and it has to be, because a
+       ladder is also read back from a record the marker did not reach. A plan that holds nothing
+       but this track's authored steps - no own box, nothing marked done, no note, no arrow of the
+       person's - is the ladder this page drew, whatever the marker says. */
+    if (!state.ids.length) return false;
+    var ladder = ladderForTrack(state.track);
+    if (!ladder) return false;
+    var prefix = 'step:' + ladder.id + ':';
+    var onlySteps = state.ids.every(function (id) { return String(id).indexOf(prefix) === 0; });
+    if (!onlySteps) return false;
+    return !Object.keys(state.custom || {}).length
+      && !Object.keys(state.done || {}).length
+      && !Object.keys(state.notes || {}).length
+      && !(state.edges || []).length;
   }
 
   /* A ladder the page drew for a track is not the person's work, and it carries a fresh updatedAt,
@@ -3360,7 +3387,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return true;
   }
 
-  function stackChain() {
+  /* Positions are derived: the page placed the boxes, the person did not. Boot and a track
+     switch call this to draw a ladder nobody arranged, so they ask for a local-only save - the
+     version that pushed on every fresh load is the write that made a reload of the dashboard
+     look like an edit. */
+  function stackChain(opts) {
     var y = 36, x = 36;
     items().filter(function (c) { return !c.ach; }).forEach(function (c) {
       state.pos[c.id] = { x: x, y: y };
@@ -3368,7 +3399,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     items().filter(function (c) { return !c.ach; }).forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
-    save();
+    save({ localOnly: opts && opts.localOnly ? true : false });
   }
 
   /* the canvas takes the height that is left in the window, so a seeded graph
@@ -3464,7 +3495,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderRail();
       syncTrackSelect();
       render();
-      if (!hadRecord && ladderForTrack(track)) { stackChain(); freshView(); }
+      if (!hadRecord && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
       else if (!hadRecord) fitView();
       /* A stored view is the person's own: the scale and the offset they left the canvas at, or
          the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
@@ -3548,9 +3579,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            second visit, where the seed marker had been dropped by adopt(), it wrote the ladder
            over the student's own boxes. */
         var localIsSeed = isUntouchedSeed();
+        /* A load is not a change, and a page that reads a plan must never write one: it can only
+           ever write something it did not read. This branch used to push "the browser's copy is
+           newer" - and on a reload the browser's copy was the ladder boot had just saved, stamped
+           with Date.now() a moment earlier, so one refresh of the dashboard sent
+           PUT /roadmap {"custom":{}} over the student's own boxes. The copy this device holds is
+           kept on the canvas and in this browser; the next real edit is what pushes it, and
+           nothing here writes.
+           The rule, in one sentence: a plan with fewer boxes than the row must never win on a newer
+           timestamp, because time is not evidence of intent - the stamp can move on a save that
+           pushed nothing, while a smaller custom can only mean this plan knows less than the
+           account does. A load therefore keeps the account's copy, and only an edit pushes. */
         if (!localIsSeed && contentOf(incomingDoc) !== contentOf(state)
             && (Number(state.updatedAt) || 0) > rowStampMs(remoteDoc)) {
-          apiPush(); planSource = 'browser'; return;
+          planSource = 'browser'; setSaveState('local'); return;
         }
         /* A load is not a change. This branch used to push the local plan back whenever it looked
            newer than the server's, and because boot's own save() stamps a fresh updatedAt the local
