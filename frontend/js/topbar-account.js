@@ -447,24 +447,37 @@
      * cannot drift apart again, and the rule lives in one place rather than in 12 files of markup.
      */
     var ICON_INK = 19, ICON_BOX = 24, ICON_STROKE = 2;
+    /* The internship drawing is the wide, flat one of the six (20 by 15 units), so the shorter-side
+       floor is what sizes it and it sat at 22.7 by 17 pixels while the marks beside it stood 19 to
+       24 tall: the one mark in the row that reads lighter than the rest. It gets one step more box
+       and a taller floor, which scales the drawing and its stroke together and leaves the path
+       untouched. Keyed on the destination rather than on the markup, so the 17 copies of the
+       drawing in the pages do not each need a flag. */
+    function fitTarget(svg) {
+        var host = svg.closest && svg.closest('a[href]');
+        var href = host ? (host.getAttribute('href') || '') : '';
+        if (/internships\.html/.test(href)) return { ink: 19, box: 26, floor: 19 };
+        return { ink: ICON_INK, box: ICON_BOX, floor: 17 };
+    }
 
     function fitNavIcon(svg) {
         if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
         var bb;
         try { bb = svg.getBBox(); } catch (e) { return; }
+        var target = fitTarget(svg);
         var longest = Math.max(bb.width, bb.height);
         if (!(longest > 1)) return;                 // hidden or not laid out yet
-        var perUnit = ICON_INK / longest;           // screen px per drawing unit
+        var perUnit = target.ink / longest;         // screen px per drawing unit
         /* A floor on the shorter side. Fitting only the longest side made a wide mark read smaller
            than a square one: the internships drawing is 20 by 15 units, so it rendered 19 wide and
            14 tall beside five marks that fill their box. The shorter side now has to reach 17px,
            which widens a wide mark rather than shrinking its ink, and leaves every near-square
            mark exactly where it was. */
         var shorter = Math.min(bb.width, bb.height) * perUnit;
-        if (shorter < 17 && Math.min(bb.width, bb.height) > 1) {
-            perUnit = Math.min(17 / Math.min(bb.width, bb.height), ICON_BOX / longest);
+        if (shorter < target.floor && Math.min(bb.width, bb.height) > 1) {
+            perUnit = Math.min(target.floor / Math.min(bb.width, bb.height), target.box / longest);
         }
-        var side = ICON_BOX / perUnit;              // that many units fill the box
+        var side = target.box / perUnit;            // that many units fill the box
         var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
         var r = function (n) { return Math.round(n * 1000) / 1000; };
         svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
@@ -472,8 +485,13 @@
         /* inline as well as the attribute: the dock's sheets set stroke-width on these svgs by
            CSS, and CSS beats a presentation attribute */
         svg.style.strokeWidth = r(ICON_STROKE / perUnit) + 'px';
-        svg.setAttribute('width', ICON_BOX);
-        svg.setAttribute('height', ICON_BOX);
+        svg.setAttribute('width', target.box);
+        svg.setAttribute('height', target.box);
+        /* inline as well as the attribute: the nav stylesheet sets .nav-ico to 24px and CSS beats a
+           presentation attribute, so the one mark that needs a bigger box would have been fitted
+           into 24 and come out with a thinner stroke than before - the opposite of the ask */
+        svg.style.width = target.box + 'px';
+        svg.style.height = target.box + 'px';
         svg.setAttribute('data-hyt-fit', '1');
     }
 
