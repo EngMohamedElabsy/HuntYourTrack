@@ -429,3 +429,19 @@ test('a hand-added course row names the country its provider registry record nam
   assert.ok(result.failures.some((failure) => /MANUAL-COUNTRY/.test(failure)),
     'a country the registry does not list for that provider is refused');
 });
+
+test('a link verdict is decided by where the request landed, not by the status it returned', () => {
+    const { classifyPage } = require('../scripts/ci/manual-link-health.js');
+    const row = { title: 'Big Data Analysis' };
+    // a sign-in wall answers 200 and proves nothing about the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://maharatech.gov.eg/login/index.php', pageTitle: 'Log in to the site', text: '' }, row, 1), 'sign_in');
+    // a hosting error page answers, and is still dead
+    assert.equal(classifyPage({ status: 403, finalUrl: 'https://creativa.gov.eg/x', pageTitle: "Something's Wrong Here", text: "Something’s wrong here… contact your hosting provider" }, row, 1), 'dead');
+    // an entry that answers but does not carry this row's title, on a URL several rows share, is a
+    // listing: the link opens a catalogue page, not the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://nti.sci.eg/x', pageTitle: 'NTI', text: 'Capacity Building programmes' }, row, 3), 'listing');
+    // and the title is what decides it: the same page with the row's own title on it is the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://nti.sci.eg/x', pageTitle: 'NTI', text: 'Big Data Analysis course' }, row, 3), 'course');
+    // the course page itself
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://x/y', pageTitle: 'Course', text: 'Big Data Analysis' }, row, 1), 'course');
+});
