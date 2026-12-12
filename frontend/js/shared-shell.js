@@ -1050,10 +1050,19 @@
         // the top bar's own button must agree with the row, System included
         var themeBtn = document.getElementById('hyt-theme-btn');
         if (themeBtn) {
-            var label = prefs.theme === 'system' ? 'Theme: System' : ('Theme: ' + prefs.theme.charAt(0).toUpperCase() + prefs.theme.slice(1));
+            /* The action, not the state. This wrote "Theme: Dark", which tells the reader what they
+               can already see and says nothing about what pressing it does - while every other page
+               said "Switch to light theme". Measured on the deployed build at 13:50, that was three
+               vocabularies for one control: the public pages said "Switch to light theme", the three
+               dashboards said "Theme: Dark", and auth said "Switch to Light Mode". One control, one
+               sentence, and the sentence is the action.
+               'system' is resolved here rather than named, because a press from System goes to the
+               mode that is not currently on screen. */
+            var dark = resolvedTheme(prefs.theme) === 'dark';
+            var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
             themeBtn.setAttribute('aria-label', label);
             themeBtn.title = label;
-            themeBtn.setAttribute('data-theme-state', prefs.theme);
+            themeBtn.setAttribute('data-theme-state', resolvedTheme(prefs.theme));
         }
     }
 

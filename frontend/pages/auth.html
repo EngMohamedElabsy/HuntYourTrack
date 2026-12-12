@@ -80,7 +80,10 @@
  </a>
  <div class="auth-nav-actions">
  
- <button id="hyt-theme-toggle" class="nav-util-btn" type="button" aria-label="Toggle Theme"></button>
+ <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Switch to light theme"
+                title="Switch to light theme" onclick="window.hytI18n && window.hytI18n.toggleTheme(event)">
+            <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        </button>
  <a href="../index.html" class="btn btn-secondary" style="min-height: 40px; padding: 0.4rem 0.9rem; font-size: 0.85rem;" data-i18n="navExploreHome">Back to the site</a>
  </div>
  </header>
