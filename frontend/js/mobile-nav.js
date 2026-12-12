@@ -24,6 +24,20 @@
     return entry;
   }
 
+  /* A signed-in reader must not be offered Sign In. The bar draws the account chip from the
+     session, but this drawer is built from a fixed list of links, so it drew a Sign In control
+     beside a session that was already open - on provider.html, the one page a provider lands on,
+     which reads as "it asks me to sign in while I am signed in". The session is the same two
+     keys the top bar reads, so the drawer asks the same question the bar answers. */
+  function sessionPresent() {
+    try {
+      var token = localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token');
+      var user = localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_mock_user')
+        || sessionStorage.getItem('hyt_session_user') || sessionStorage.getItem('hyt_mock_user');
+      return !!(token && user);
+    } catch (e) { return false; }
+  }
+
   var links = [
     ['index.html', 'Home'],
     ['pages/courses.html', 'Courses'],
@@ -58,13 +72,28 @@
     }).join('') +
       '<div style="display:flex;gap:.5rem;margin:1rem 0;">' +
       '<button type="button" class="btn btn-secondary" id="hyt-mobile-theme" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;">Appearance</button></div>' +
-      '<div class="nav-cta-group" style="display:flex;flex-direction:column;gap:.5rem;">' +
+      '<div class="nav-cta-group" id="hyt-mobile-auth" style="display:flex;flex-direction:column;gap:.5rem;">' +
       '<a class="btn btn-primary" style="width:100%;" href="' + linkTarget('pages/auth.html') + '">Sign In</a></div>';
     nav.appendChild(drawer);
+
+    /* The drawer is built once, so the sign-in control is shown or hidden rather than written:
+       a page opened signed out and signed in from another tab has to lose it, and a sign-out has
+       to bring it back. Checked when the drawer is opened and when the session keys change. */
+    function syncAuth() {
+      var box = drawer.querySelector('#hyt-mobile-auth');
+      if (!box) return;
+      box.style.display = sessionPresent() ? 'none' : 'flex';
+    }
+    syncAuth();
+    window.addEventListener('storage', function (e) {
+      if (!e.key || /^hyt_(token|mock_user|session_user|user)$/.test(e.key)) syncAuth();
+    });
+    window.addEventListener('pageshow', syncAuth);
 
     function close() { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
+      syncAuth();   // the session can have changed since this drawer was built
       var open = drawer.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
