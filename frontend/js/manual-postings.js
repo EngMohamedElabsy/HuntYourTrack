@@ -36,9 +36,23 @@
     return loading;
   }
 
+  /* A row whose link the last health pass recorded as dead is not offered.
+   *
+   * scripts/ci/manual-link-health.js decides the verdict by where the request landed, and 15 of the
+   * 457 rows came back dead: the host answered with its own error page, or did not answer at all.
+   * The details page already refuses to put a button on one of those links, but the card was still
+   * in the list and still counted, so the courses page offered 15 courses whose own record says the
+   * link does not answer. The row stays in manual-postings.json - that file is the administrator's
+   * ledger, and the verdict is only useful if it is visible there - and byId still finds it, so a
+   * saved row or an old link opens the page that explains it. Only the list and the count drop it. */
+  function showable(row) {
+    var verdict = row && row.verification && row.verification.verdict;
+    return String(verdict || '') !== 'dead';
+  }
+
   function forKind(kind) {
     return load().then(function (rows) {
-      return rows.filter(function (row) { return row && row.kind === kind; });
+      return rows.filter(function (row) { return row && row.kind === kind && showable(row); });
     });
   }
 

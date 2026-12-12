@@ -421,6 +421,23 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta, probes) {
         'No record appears twice under two identities',
         `internships: ${dup.ids} repeated ids (${dup.idsExtraRows} extra rows), ${dup.titles} repeated titles; jobs: ${groups.jobs.duplicates.urls} repeated URLs, ${groups.jobs.duplicates.titles} repeated titles`);
 
+    // 9. A posting the employer has taken down is out of the catalogue, and the archive says which
+    // board said so and when. The rows leave silently otherwise: a card disappears and nothing on
+    // this page ever mentions that it existed, which is the same silence the hand-added links had
+    // before their health pass was named here.
+    const closedDoc = readJson(path.join(ROOT, 'database', 'registry', 'closed-postings.json'), null);
+    const closedRows = closedDoc && Array.isArray(closedDoc.rows) ? closedDoc.rows : [];
+    const byBoard = {};
+    for (const row of closedRows) {
+        const board = String((row.closure && row.closure.board) || 'board not recorded');
+        byBoard[board] = (byBoard[board] || 0) + 1;
+    }
+    const undated = closedRows.filter((row) => !/^\d{4}-\d{2}-\d{2}$/.test(String((row.closure && row.closure.checkedAt) || ''))).length;
+    push(undated ? 'WARN' : 'PASS', 'Postings the employers have taken down are out of the catalogue',
+        closedRows.length
+            ? `${closedRows.length} posting(s) removed and kept in closed-postings.json, checked ${String(closedDoc.generated || 'on no recorded day')}: ${Object.entries(byBoard).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([board, n]) => `${board} ${n}`).join(', ')}${undated ? `; ${undated} carry no date` : ''}; ${(closedDoc.repointed || []).length} repointed`
+            : 'no posting has been removed for being closed');
+
     // 8. An ingestion that reports success while a source errored is the silent failure to watch.
     const warned = Object.entries(sources).filter(([, s]) => s && s.error);
     push(warned.length ? 'WARN' : 'PASS', 'No source failed while the run reported success',

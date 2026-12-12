@@ -86,6 +86,46 @@ test('the GitHub runner reads the public runs without a token, and says what a t
   }
 });
 
+/* The gate's only call to a host outside the machine has to carry a deadline. Without one a stall
+ * in CI holds the step open until the job is killed - measured on 2026-12-12, ten consecutive runs
+ * had npm test cancelled at ~19.5 minutes and the browser suite skipped, so the gate reported
+ * nothing about the site at all. This asserts the deadline is on the request and that expiry is a
+ * sentence a reader can act on, not a hang and not a stack trace. */
+test('a GitHub read that never answers gives up with a sentence, not a hang', async () => {
+  const savedFetch = global.fetch;
+  const savedMs = process.env.GITHUB_API_TIMEOUT_MS;
+  process.env.GITHUB_API_TIMEOUT_MS = '40';
+  let carriedDeadline = false;
+  /* AbortSignal.timeout's timer is unref'd, so a stub that opens no handle would let the process
+     exit before the deadline fires. This keeps the loop alive for the length of the assertion,
+     the way a real in-flight request would. */
+  const keepAlive = setTimeout(() => {}, 2000);
+  global.fetch = (url, opts) => new Promise((resolve, reject) => {
+    carriedDeadline = Boolean(opts && opts.signal);
+    const signal = opts && opts.signal;
+    if (signal) {
+      signal.addEventListener('abort', () => {
+        const e = new Error('The operation was aborted');
+        e.name = 'TimeoutError';
+        reject(e);
+      });
+    }
+  });
+  try {
+    await assert.rejects(
+      () => github.ask('https://api.github.com/repos/example/example/actions/runs'),
+      /did not answer within 40ms/,
+      'a read with no answer has to end in a sentence',
+    );
+    assert.ok(carriedDeadline, 'the request carries a deadline at all');
+  } finally {
+    clearTimeout(keepAlive);
+    global.fetch = savedFetch;
+    if (savedMs === undefined) delete process.env.GITHUB_API_TIMEOUT_MS;
+    else process.env.GITHUB_API_TIMEOUT_MS = savedMs;
+  }
+});
+
 test('the shipped run report carries the same steps the live server serves', () => {
   const rep = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/data/run-report.json'), 'utf8'));
   assert.ok(rep.steps, 'the shipped report has no steps block');
