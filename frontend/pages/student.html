@@ -844,7 +844,10 @@
         const list = Array.isArray(skills) ? skills.filter(Boolean) : [];
         // nothing read means nothing shown: no sample keywords stand in for a document
         if (!list.length) {
-          listEl.textContent = 'Nothing has been read yet. Choose a file above, then press "Check this CV".';
+          // The sentence has to be true at the moment it is read: choosing the file is the request
+          // (the change handler reads and scores it), and the Check this CV button only appears after
+          // that, so an instruction to press it sent the reader looking for a control not on the page.
+          listEl.textContent = 'Nothing has been read yet. Choose a file above and it is checked against the catalog.';
           return;
         }
         listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
