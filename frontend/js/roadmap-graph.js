@@ -2764,6 +2764,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!had) state.layout = 'layers';
     if (!had && !state.ids.length) seedTrack(next);
     render(); syncTrackSelect(); syncControls();
+    /* The own-box form's layer menu names the layers of the track it was built for, so it has to
+       be rebuilt when the track changes: without this line it kept the ladder of whatever track
+       the page opened on. A student who opened on Data Science and switched to Cybersecurity was
+       offered "1. Python foundation ... 5. Applied and production AI" for a box they were adding
+       to a five-layer security path, and on a family with no ladder the menu should have hidden
+       itself and said "Your plan" instead of still offering five layers that track does not have. */
+    ownLayerOptions();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
     else if (!had) fitView();
     if (!had) markSeed();
