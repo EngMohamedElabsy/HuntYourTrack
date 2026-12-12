@@ -71,16 +71,52 @@ async function iconBox(page: Page) {
   });
 }
 
-test('the dock names a destination on hover without unfolding, and the chevron opens the list', async ({ page }) => {
+/* The dock's two states, both directions, in one test.
+ *
+ * The arrow folds the column into the account circle and the same arrow brings it back. On main
+ * before #1765 that fold painted nothing at 1440 - every folded-state rule sat inside
+ * min-width: 961px but the script wrote "list" while the stylesheet still said "circle" - so the
+ * arrow was a control that did nothing at the size a judge uses. #1765 makes the fold real, and
+ * this test pins the real behaviour rather than the accident: folded means the destination icons
+ * are not painted and the page gets the room back; opened means the same icons are back, in the
+ * same order, and the page gives that room up again by exactly the amount the dock took.
+ *
+ * The folded state has to keep its way back. The circle and the arrow are the only controls left
+ * when the column is gone, so both are asserted pressable while folded, and the second press is
+ * the proof that nothing was stranded. */
+test('the arrow folds the dock into the circle, and the same arrow brings the column back', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
   await signIn(page, 'student@huntyourtrack.local');
   await openWorkspace(page, 'student');
 
-  const before = { x: await contentX(page), icon: await iconBox(page) };
-  const stateBefore = await page.getAttribute('#hyt-side-dock', 'data-state');
-  expect(stateBefore).toBe('closed');
+  const dockState = () => page.evaluate(() => {
+    const btn = document.querySelector('#hyt-side-dock .hyt-dock-btn') as HTMLElement | null;
+    const r = btn ? btn.getBoundingClientRect() : null;
+    const dock = document.getElementById('hyt-side-dock') as HTMLElement | null;
+    const arrow = document.querySelector('.hyt-rail-mode') as HTMLElement | null;
+    const ar = arrow ? arrow.getBoundingClientRect() : null;
+    const main = document.querySelector('.hyt-workspace-main') as HTMLElement | null;
+    const first = main ? (main.querySelector('.hyt-ws-section.active > *') as HTMLElement | null) : null;
+    const labels = Array.from(document.querySelectorAll('#hyt-side-dock .hyt-dock-btn'))
+      .map((b) => ((b as HTMLElement).getAttribute('aria-label') || (b.textContent || '')).replace(/\s+/g, ' ').trim());
+    return {
+      mode: document.documentElement.getAttribute('data-dock-mode'),
+      state: dock ? dock.getAttribute('data-state') : null,
+      icon: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null,
+      arrow: ar ? { w: Math.round(ar.width), h: Math.round(ar.height) } : null,
+      dockW: dock ? Math.round(dock.getBoundingClientRect().width) : 0,
+      contentX: first ? Math.round(first.getBoundingClientRect().x) : 0,
+      labels,
+    };
+  });
 
-  // hovering the dock: one name, as a tooltip, and the list stays folded
+  const rest = await dockState();
+  expect(rest.mode, 'at rest the column is out').toBe('rail');
+  expect(rest.state).toBe('closed');
+  expect(rest.icon!.w, 'and its destination icons are painted').toBeGreaterThan(0);
+  expect(rest.arrow!.w, 'the arrow is the control that folds it').toBeGreaterThan(0);
+
+  // hovering the dock names one destination and does not fold anything
   const icon = await page.evaluate(() => {
     const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement;
     const r = b.getBoundingClientRect();
@@ -88,7 +124,25 @@ test('the dock names a destination on hover without unfolding, and the chevron o
   });
   await page.mouse.move(icon.x, icon.y);
   await page.waitForTimeout(450);
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('closed');
+  const hovered = await dockState();
+  expect(hovered.state, 'a hover is not a fold').toBe('closed');
+  expect(hovered.mode).toBe('rail');
+  /* the icon under the pointer is magnified by the dock, which changes its box without moving it:
+     the position must be identical, the size within the scale it is drawn at */
+  /* A hover magnifies the icons, and a scale is drawn around the icon's own centre, so the corner
+   * of the box moves by half the growth: measured 44x44 at (30,278) at rest, 45.63x45.63 at
+   * (29.19,276.69) with the pointer on a neighbour, the first button itself scaled 1.037 by the
+   * dock's hover rule. Comparing corners therefore compares two numbers that must differ, and the
+   * one-pixel miss it produced was the arithmetic, not the dock moving. What "magnified without
+   * moving" actually means is that the centre stays put while the box grows around it, so that is
+   * what this asserts. */
+  const centre = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  const restCentre = centre(rest.icon!);
+  const hoveredCentre = centre(hovered.icon!);
+  expect(Math.abs(hoveredCentre.x - restCentre.x), 'the magnified icon is drawn around the same centre').toBeLessThanOrEqual(1);
+  expect(Math.abs(hoveredCentre.y - restCentre.y), 'the magnified icon is drawn around the same centre').toBeLessThanOrEqual(1);
+  expect(hovered.icon!.w, 'and it did grow, or the centre proves nothing').toBeGreaterThanOrEqual(rest.icon!.w);
+  expect(Math.abs(hovered.icon!.w - rest.icon!.w), 'the magnified icon is drawn at the same size class').toBeLessThanOrEqual(2);
   const tip = await page.evaluate(() => {
     const t = document.querySelector('.hyt-dock-btn.tip-active .hyt-dock-tooltip') as HTMLElement | null;
     return t ? { text: t.textContent, opacity: getComputedStyle(t).opacity } : null;
@@ -101,29 +155,46 @@ test('the dock names a destination on hover without unfolding, and the chevron o
     return t ? getComputedStyle(t).opacity : '0';
   }), { timeout: 3000 }).toBe('1');
 
-  await openList(page);
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
-  // the panel is open: its clip is the whole box, not the 64px strip it shows when closed.
-  // Polled, because the clip is animated and a headless run may not have produced the
-  // frame that advances it by the time the state flips.
-  await expect.poll(async () => page.evaluate(() => {
-    const p = document.querySelector('#hyt-rail-panel') as HTMLElement;
-    return getComputedStyle(p).clipPath;
-  }), { timeout: 3000 }).not.toContain('calc(100% - 64px)');
+  // the arrow: the column folds into the circle
+  await page.click('.hyt-rail-mode');
+  await page.waitForTimeout(700);
+  const folded = await dockState();
+  expect(folded.mode, 'the fold is the dock\'s list mode').toBe('list');
+  expect(folded.state).toBe('open');
+  expect(folded.icon!.w, 'the destination column is not painted once folded').toBe(0);
+  expect(folded.arrow!.w, 'the arrow is still there, and it is the way back').toBeGreaterThan(0);
+  /* the page gives back exactly the room the dock gave up: the dock's own width is the footprint,
+     so the shift is asserted against it rather than against a pixel somebody measured once */
+  expect(
+    folded.contentX - rest.contentX,
+    `the content moves by the width the dock gave up: dock ${rest.dockW} -> ${folded.dockW}, content ${rest.contentX} -> ${folded.contentX}`,
+  ).toBe(folded.dockW - rest.dockW);
 
-  // the icons do not move. An open list is a browsing state now: it opens over the page and
-  // gives the room back when it closes, so the content does not shift. The pin is what reserves
-  // the room, and the next test is the one that presses it.
-  expect(await iconBox(page)).toEqual(before.icon);
-  expect(await contentX(page)).toBe(before.x);
-  const pin = await page.evaluate(() => {
-    const b = document.querySelector('.hyt-rail-pin') as HTMLElement | null;
-    const r = b ? b.getBoundingClientRect() : null;
-    return b && r ? { w: Math.round(r.width), pressed: b.getAttribute('aria-pressed') } : null;
+  /* the fold has to get out of the way, or it is a panel parked on top of the page. Measured: the
+   * list is a flyout, and it closes once the pointer leaves it - opacity 0 and pointer-events none,
+   * so nothing sits over the content it just made room for. */
+  await page.mouse.move(760, 660);
+  await page.waitForTimeout(700);
+  const away = await page.evaluate(() => {
+    const p = document.querySelector('.hyt-rail-panel') as HTMLElement | null;
+    if (!p) return null;
+    const cs = getComputedStyle(p);
+    return { state: p.getAttribute('data-state'), opacity: Number(cs.opacity), pointerEvents: cs.pointerEvents };
   });
-  expect(pin, 'the pin is drawn while the list is out').not.toBeNull();
-  expect(pin!.w).toBeGreaterThan(0);
-  expect(pin!.pressed).toBe('false');
+  expect(away, 'the folded list is still in the document').not.toBeNull();
+  expect(away!.state, 'and it closes when the pointer leaves it').toBe('closed');
+  expect(away!.opacity, 'so nothing is left painted over the page').toBeLessThanOrEqual(0.05);
+  expect(away!.pointerEvents, 'and nothing is left to catch a click meant for the page').toBe('none');
+
+  // the same arrow, pressed again: the column comes back where it was
+  await page.click('.hyt-rail-mode');
+  await page.waitForTimeout(700);
+  const back = await dockState();
+  expect(back.mode).toBe('rail');
+  expect(back.state).toBe('closed');
+  expect(back.icon, 'the icons come back at the same size and in the same place').toEqual(rest.icon);
+  expect(back.contentX).toBe(rest.contentX);
+  expect(back.labels, 'and the same destinations in the same order').toEqual(rest.labels);
 });
 
 test('pinning makes room on purpose, and survives a reload', async ({ page }) => {
@@ -158,27 +229,33 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   expect(await contentX(page)).toBe(closedX);
 });
 
-test('every label lands on its icon', async ({ page }) => {
+/* What "the labels land on their icons" was really pinning: one row per destination, in the same
+   order, evenly stacked from the panel's top edge. It measured that by comparing each row's offset
+   with the icon it sat on - and the folded dock paints no icons, so that comparison now reports
+   nonsense rather than a defect. The invariant is kept, measured against the panel itself. */
+test('the open panel lists one row per destination, in order, evenly stacked from its top', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
   await signIn(page, 'employer@huntyourtrack.local');
   await openWorkspace(page, 'employer');
   await openList(page);
 
-  /* the layout chain, not getBoundingClientRect: the icon under the pointer is scaled up by
-     the dock's magnification, which changes its box without moving it in the layout */
-  const pairs = await page.evaluate(() => {
-    const chainTop = (el: Element): number => {
-      let y = 0;
-      let n: Element | null = el;
-      while (n) { y += (n as HTMLElement).offsetTop || 0; n = (n as HTMLElement).offsetParent; }
-      return y;
-    };
-    const btns = Array.from(document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')) as HTMLElement[];
+  const shape = await page.evaluate(() => {
+    const panel = document.querySelector('#hyt-rail-panel') as HTMLElement;
     const rows = Array.from(document.querySelectorAll('#hyt-rail-panel .hyt-rail-row')) as HTMLElement[];
-    return { buttons: btns.length, rows: rows.length, offsets: btns.map((b, i) => Math.round(chainTop(rows[i]) - chainTop(b))) };
+    const buttons = Array.from(document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')) as HTMLElement[];
+    const tops = rows.map((r) => Math.round(r.getBoundingClientRect().top - panel.getBoundingClientRect().top));
+    return {
+      rows: rows.length,
+      buttons: buttons.length,
+      tops,
+      deltas: tops.slice(1).map((t, i) => t - tops[i]),
+      labels: rows.map((r) => (r.textContent || '').replace(/\s+/g, ' ').trim().length),
+    };
   });
-  expect(pairs.rows).toBe(pairs.buttons);
-  expect(pairs.offsets.every((d) => Math.abs(d) <= 1), `row-on-icon offsets: ${pairs.offsets.join(', ')}`).toBe(true);
+  expect(shape.rows, 'one row per destination').toBe(shape.buttons);
+  expect(shape.labels.every((n) => n > 0), 'and every row carries its name').toBe(true);
+  const even = shape.deltas.every((d) => d === shape.deltas[0]);
+  expect(even, `the rows are evenly stacked: deltas ${shape.deltas.join(', ')}`).toBe(true);
 });
 
 test('the stack starts at the top of the panel in every role', async ({ browser, page }) => {
@@ -216,21 +293,18 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
       };
       const panel = document.querySelector('#hyt-rail-panel') as HTMLElement;
       const row = panel.querySelector('.hyt-rail-row') as HTMLElement;
-      const btn = document.querySelector('#hyt-side-dock .hyt-dock-btn') as HTMLElement;
       return {
-        /* the head block is gone: the first row is the top of the column, so the same guard
-           reads the row's gap to the panel's top edge */
+        /* the head block is gone: the first row is the top of the column, so the guard reads the
+           row's gap to the panel's top edge. It used to read the row's offset against the icon it
+           sat on, which the folded dock no longer paints - the anchor is the panel now. */
         rowGap: Math.round(row.getBoundingClientRect().top - panel.getBoundingClientRect().top),
         rowOffset: Math.round(chainTop(row) - chainTop(panel)),
-        /* the layout chain, not rects: the icon under the pointer is magnified, which changes
-           its box without moving it in the layout */
-        rowOnIcon: Math.round(chainTop(row) - chainTop(btn)),
       };
     });
 
     /* polled: the rows follow the panel edge in with a 40ms delay and a 220ms transform, so
        a single read can land mid-flight and report a gap that never exists once it settles */
-    await expect.poll(async () => (await read()).rowOnIcon, { timeout: 4000 }).toBe(0);
+    await expect.poll(async () => (await read()).rowGap, { timeout: 4000 }).toBeLessThanOrEqual(20);
     const m = await read();
 
     // nothing above the first row, whatever the role
