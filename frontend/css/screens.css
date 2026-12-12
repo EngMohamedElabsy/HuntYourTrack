@@ -2993,36 +2993,12 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .table-responsive tbody td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--color-border); vertical-align: top; }
 .table-responsive tbody tr:last-child td { border-bottom: 0; }
 
-.hyt-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.hyt-table thead th {
-  background: var(--color-muted); padding: 0.55rem 0.7rem; text-align: left; white-space: nowrap;
-  font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted-foreground);
-  border-bottom: 1px solid var(--color-border);
-}
-.hyt-table tbody td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--color-border); }
-.hyt-table tbody tr:last-child td { border-bottom: 0; }
-.hyt-table th:nth-child(n+3), .hyt-table td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
-.hyt-table th:first-child, .hyt-table td:first-child { text-align: left; }
-.hyt-table-wrap { max-height: 62vh; overflow: auto; }
 
 /* ── Nav labels never wrap; the header keeps one height ──────────────────── */
 header.navbar, header.hyt-ws-topbar, #hyt-shared-topbar { min-height: 64px; align-items: center; }
 header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .nav-link, .landing-nav .nav-link { white-space: nowrap; }
 
-/* ── Admin: readable tables and a toolbar that starts at the left edge ───── */
-.hyt-table-wrap table, .table-responsive table.hyt-table { width: 100%; min-width: 640px; }
-.hyt-table th, .hyt-table td { white-space: nowrap; }
-.hyt-table td:first-child, .hyt-table th:first-child { white-space: normal; min-width: 190px; }
-.hyt-table th:nth-child(2), .hyt-table td:nth-child(2) { min-width: 120px; }
-.panel-card .toolbar, .panel-card .toolbar > div { justify-content: flex-start !important; }
-#admin-status-pills, #admin-role-pills { justify-content: flex-start !important; }
-#admin-user-search { min-width: 260px; max-width: 360px; }
-.hyt-stat-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
-.hyt-stat-strip > div { border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: .7rem .85rem; background: var(--color-background); }
-.hyt-stat-strip span { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted-foreground); }
-.hyt-stat-strip strong { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: .2rem; }
-@media (max-width: 700px) { .hyt-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Flip affordance says what it does; the logo slot always holds something ── */
 .hyt-flip-trigger { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .5rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-muted-foreground); font-size: .72rem; font-weight: 600; cursor: pointer; }
