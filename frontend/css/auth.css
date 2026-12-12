@@ -606,3 +606,28 @@ html.hyt-auth-embed .auth-centered-wrapper {
 html.hyt-auth-embed .auth-split-card {
     box-shadow: none;
 }
+
+/* On narrow screens, reveal the name without moving the auth controls. */
+@media (max-width: 768px) {
+    .auth-top-bar .brand-wrapper { position: relative; gap: 0; }
+    .auth-top-bar .brand-title {
+        position: absolute;
+        inset-inline: 0 auto;
+        top: calc(100% + 0.5rem);
+        transform: none;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+    }
+    .auth-top-bar .brand-wrapper:is(:hover, :focus-visible, .is-expanded) .brand-title {
+        max-width: 195px;
+        opacity: 1;
+    }
+    .auth-top-bar .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
+}
+@media (max-width: 430px) {
+    .auth-top-bar .brand-wrapper .brand-title { font-size: 11px; }
+}
