@@ -69,6 +69,16 @@ test('the verdict is only available to a page that actually read something', () 
     'the missed-read answer comes before the verdict, so the verdict cannot be reached without a read');
 });
 
+test('a read that was not needed is not a read that failed', () => {
+  /* A course id the shard already answered never reads the catalogue. Treating that as a missed
+     read reported a record that is genuinely absent as "could not be loaded", which tells a reader
+     to reload for something that will never appear; tests/details-empty-state.spec.ts caught it. */
+  const block = between('const catalogueAnswered', 'let jobsAnswered');
+  assert.match(block, /!catalogueRead\.attempted/, 'a catalogue the shard already answered counts as answered');
+  assert.match(PAGE, /attempted: false \}/, 'the reads start out un-attempted rather than failed');
+  assert.match(PAGE, /catalogueRead\.attempted = true/, 'and the attempt is recorded when the read runs');
+});
+
 test('what the page says about a record it did read is unchanged', () => {
   assert.ok(PAGE.includes(VERDICT), 'the verdict sentence still exists for a record that is genuinely absent');
   assert.ok(PAGE.includes('No course or internship is open'), 'and so does the no-id answer');
