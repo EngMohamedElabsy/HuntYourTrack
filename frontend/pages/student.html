@@ -405,6 +405,11 @@
           </div>
           <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
+          <!-- The tile beside this one carries a sentence under its dash and says why it has no
+               number; this one carried the dash alone, which reads as a figure that failed to
+               load. Same shape, and the line says which of the two things is true: nothing is
+               recorded yet, or this build cannot record or count one. -->
+          <div class="hyt-kpi-note" id="kpi-verified-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;"></div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
@@ -1493,6 +1498,20 @@
           const one = labelEl.getAttribute('data-one');
           labelEl.textContent = (String(countEl.textContent).trim() === '1' && one) ? one : plural;
         });
+        /* The certificates tile's own sentence, kept true wherever the band is drawn: a number it
+           has is shown alone, and a dash is explained - either nothing is recorded yet, or this
+           build cannot record or count a completion at all, which is the state on the static host
+           where the verify call has no server to answer it. */
+        (function verifiedNote() {
+          const el = document.getElementById('kpi-verified-note');
+          if (!el) return;
+          const value = String((document.getElementById('kpi-verified-count') || {}).textContent || '').trim();
+          if (/^\d+$/.test(value) && Number(value) > 0) { el.textContent = ''; el.hidden = true; return; }
+          el.hidden = false;
+          el.textContent = (window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live())
+            ? 'None recorded yet. Add a certificate on a course you finished, below, and it counts here.'
+            : 'Not counted in this build: a completion is recorded on the server, and this build has none.';
+        })();
         /* A chart is decoration; the account's rows are the page. A throw in here used to take
          * the rest of this function, and the caller's sync block, down with it. */
         try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
