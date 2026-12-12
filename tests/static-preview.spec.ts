@@ -23,7 +23,6 @@ import { test, expect } from '@playwright/test';
 const DEMO_KEY = 'hyt_demo_v1';
 const DEMO_LINE = 'Demo session - what you save stays in this browser.';
 const STATIC_LINE = 'Nothing is saved here - this browser is not keeping a session.';
-const PREVIEW_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
 const READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
 const LITE = 'http://127.0.0.1:4322';
 
@@ -101,15 +100,20 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
   await expect(page.locator('#student-applications-list')).toContainText(oppTitle);
   await expect(page.locator('#student-applications-list')).toContainText('submitted');
 
-  // Sign out: the session ends. The page shows the shipped preview again, with the line that
-  // says how to get an account back, and none of the account's own rows.
+  // Sign out: the session ends. A browser that has had an account and signed out is not a
+  // first-time visitor, so it gets the signed-out card - one card, the two ways back in, and no
+  // workspace drawn behind it - rather than the shipped preview with another person's rows in it.
   await page.evaluate(() => (window as any).HYT_API.logout());
   expect(await page.evaluate(() => localStorage.getItem('hyt_token'))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('hyt_session_user'))).toBeNull();
   await page.goto('/pages/student.html');
-  await expect(page.locator('#hyt-readonly-bar')).toHaveText(PREVIEW_LINE);
-  // The account's own lists are gone with the session: the page is the shipped preview again.
-  await expect(page.locator('#kpi-applied-count')).toHaveText('0');
+  const card = page.locator('#hyt-signed-out');
+  await expect(card).toBeVisible();
+  await expect(card.locator('h1')).toHaveText('You are signed out of the student dashboard');
+  await expect(card.locator('a.hyt-so-in')).toBeVisible();
+  // The preview bar is not what this browser gets any more, and the account's own rows are not
+  // drawn at all while the card is up.
+  await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
 
   expect(calls, 'no API call may leave the browser on the static host').toEqual([]);
 });
