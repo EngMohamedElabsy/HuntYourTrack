@@ -188,26 +188,20 @@ router.get('/data/skill-courses.json', asyncHandler(async (req, res) => {
 }));
 
 router.get('/data/country-courses.json', asyncHandler(async (req, res) => {
-  // courses per region as the dataset publishes it: "USA" is folded into
-  // "United States", empty regions and "Global" are left out, and the key order is
-  // the order each region first appears in the catalogue
-  const rows = await queryAll('SELECT region FROM courses ORDER BY id');
-  const alias = { USA: 'United States', US: 'United States', 'United States of America': 'United States', 'U.S.': 'United States' };
-  const counts = new Map();
-  for (const row of rows) {
-    const raw = row.region === null || row.region === undefined ? '' : String(row.region);
-    const country = alias[raw] || raw;
-    if (!country || country === 'Global') continue;
-    counts.set(country, (counts.get(country) || 0) + 1);
-  }
-  // the dataset lists the biggest first, ties in the order they first appear
-  const firstSeen = new Map([...counts.keys()].map((key, index) => [key, index]));
-  const out = {};
-  for (const key of [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || firstSeen.get(a) - firstSeen.get(b))) {
-    out[key] = counts.get(key);
-  }
+  // The same builder `npm run data:export` writes the file with, run against the same table, so
+  // the response and the shipped file cannot answer this question two ways. This route used to
+  // carry its own copy, which dropped only the empty label and "Global" and therefore served
+  // "Other / not recorded" and the nine regions of the world as countries - the exact mix the
+  // landing page's COURSES BY COUNTRY rail was printing.
   res.set('Cache-Control', CACHE);
-  res.json(out);
+  res.json(await files.buildCountryCourses());
+}));
+
+router.get('/data/region-courses.json', asyncHandler(async (req, res) => {
+  // The rows that name a region of the world instead of a country, kept apart from the country
+  // counts so a block that says "by country" cannot list a continent.
+  res.set('Cache-Control', CACHE);
+  res.json(await files.buildRegionCourses());
 }));
 
 router.get('/data/providers-first.json', asyncHandler(async (req, res) => {
