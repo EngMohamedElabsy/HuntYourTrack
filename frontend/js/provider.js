@@ -31,6 +31,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     document.getElementById('hyt-provider-courses').innerHTML = '';
   }
 
+  /* A read that never answers is not a slow read. Without a deadline the page kept two section
+     headings - "Courses in the catalog" and "Internships & opportunities" - over empty grids and
+     never said why: a reader on a stalled connection could not tell an empty catalogue from a
+     broken page. 10s is longer than this file takes on a phone and shorter than a reader's
+     patience; on expiry the page says the directory did not answer, the way it already does for a
+     fetch that fails. */
+  function withDeadline(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error(label + ' did not answer within ' + ms + 'ms')); }, ms);
+      promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+
   /* The logo maps load asynchronously and the mark decision needs both of them. Waiting keeps
      one page from painting differently on two loads; the cap is only for a map that never
      arrives, so a failed fetch cannot leave the slot waiting forever. */
@@ -66,7 +79,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The public page: what this address has always shown, for a reader with no provider seat. */
   function renderPublicPage(id) {
     Promise.all([
-      fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
+      withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch(HYT_DATA_BASE + 'provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (res) {
@@ -354,8 +367,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         showCoursePage(coursePageFromUrl());
       });
       renderProviderOpportunities(p, ids);
-    }).catch(function () {
-      document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">Open this page from the site itself, not from the file system.</p></div></div>';
+    }).catch(function (err) {
+      var timedOut = /did not answer/.test(String(err && err.message));
+      document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">'
+        + (timedOut ? 'The directory did not answer. Reload the page to try again.' : 'Open this page from the site itself, not from the file system.')
+        + '</p></div></div>';
+      /* One statement, not a heading over nothing: with no rows and no way to know why, the two
+         sections say nothing at all rather than announce an empty list under a title. */
+      ['hyt-provider-courses-title', 'hyt-provider-courses-note', 'hyt-provider-opps-title', 'hyt-provider-opps-note'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '';
+      });
+      ['hyt-provider-courses', 'hyt-provider-courses-pag', 'hyt-provider-opps'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
     });
   }
 
