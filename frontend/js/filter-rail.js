@@ -40,23 +40,17 @@
        tall, so the number a filter produces is out of sight while the filter is being set. The
        same sentence is mirrored into the head of the open panel; the line below the rail stays
        where it is, because that is the settled state of the page. */
+    /* The catalogue publishes its sentence on the document element and announces it, so the rail
+       reads a fact the page wrote rather than scraping a line off the screen. The visible count
+       line is gone; the number a reader sees is this one, in the head of the rail. */
     function countSource() {
-        var all = document.querySelectorAll('p, div, span, h2, h3');
-        for (var i = 0; i < all.length; i++) {
-            var el = all[i];
-            if (el.children.length) continue;
-            var tx = String(el.textContent || '').trim();
-            /* "Showing 1-24 of 10,526 records" - the range is part of the sentence, and a pattern
-               that only allowed one number matched nothing on a page that pages its list */
-            if (/^(Showing [\d,]+(?:[\u2013-][\d,]+)? of [\d,]+|[\d,]+ [a-z]+s? of [\d,]+|No .{0,24}match)/.test(tx)) return el;
-        }
-        return null;
+        return String(document.documentElement.getAttribute('data-catalogue-count') || '').trim();
     }
 
-    function mirror(bar, src) {
+    function mirror(bar, text) {
         var out = bar.querySelector('.hyt-filter-head-count');
         if (!out) return;
-        out.textContent = src ? String(src.textContent || '').trim() : '';
+        out.textContent = text ? String(text) : '';
     }
 
     function wire(bar) {
@@ -93,25 +87,10 @@
         /* The line is filled in after the catalogue lands, so at wire time it still reads "Loading
            the catalog..." and matches nothing. Resolving it once here was how the head came to be
            built and then left permanently empty: watch for it, and attach to it when it appears. */
-        var watched = null;
-        var attach = function (src) {
-            if (!src || src === watched) return !!src;
-            watched = src;
-            mirror(bar, src);
-            if (window.MutationObserver) {
-                new MutationObserver(function () { mirror(bar, src); })
-                    .observe(src, { childList: true, characterData: true, subtree: true });
-            }
-            return true;
-        };
-        if (!attach(countSource())) {
-            window.addEventListener('hyt:catalogUpdated', function () { attach(countSource()); });
-            var tries = 0;
-            (function again() {
-                if (attach(countSource()) || ++tries > 40) return;
-                setTimeout(again, 250);
-            })();
-        }
+        mirror(bar, countSource());
+        window.addEventListener('hyt:catalogue-count', function (e) {
+            mirror(bar, (e && e.detail && e.detail.text) || countSource());
+        });
         if (btn) {
             // Hidden before the first paint of the rail: no facet is on, so there is nothing to reset.
             btn.setAttribute('hidden', '');
