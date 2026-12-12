@@ -93,6 +93,29 @@
   --paper-forest-dark-card: #122019;
   --paper-forest-dark-ink:  #a9c2b4;
 
+  /* The field map's six levels. These are the one set of colours in the product that carry a
+     MEANING instead of a place in a palette: green is a course, orange is an internship, red is a
+     job, and the three blues are the discipline / sub-track / track ladder. A palette may change
+     surfaces and accents; it may not change what a level means, so these are fixed values and
+     they deliberately do not read --brand and do not follow light/dark. The map is drawn on its
+     own dark navy card in every theme, so the ladder is built for that ground and is identical in
+     both themes. Before this, the five levels were a lightness ramp off the accent, which is how
+     orange dots ended up on a blue product: the ramp said "step 5" and nothing said "internship".
+     The red is #C2263C and not an orange-red on purpose. Measured on the map itself at the radius
+     a dot is drawn on the dark field - not in a swatch - #E23B2E painted #CA3D37 against the
+     internship's #DE8827: 28.5 CIEDE2000 at 1440 and 26.5 at 375, closer than the orange and green
+     levels already are. #C2263C paints #AF2B43, which is 37.8 from the orange at 1440 and 34.6 at
+     375: further apart than orange and green are, and still plainly red rather than pink. A
+     darker, cooler red beats an orange-red, and this is the coolest red that does not turn rose.
+     Owner's instruction, 12 Dec (telegram 102170492). Read by index.html's legend and by
+     js/galaxy.js, which reads the resolved background of the legend swatches. */
+  --gx-l1: #2F76F0;   /* discipline  */
+  --gx-l2: #4A87F5;   /* sub-track   */
+  --gx-l3: #8FB0F4;   /* track       */
+  --gx-l4: #12B981;   /* course      */
+  --gx-l5: #F0A020;   /* internship  */
+  --gx-l6: #C2263C;   /* job         */
+
   /* masks — a mask stop is alpha, not paint. It is opaque black on purpose and it must
      never read a surface or palette token: a --color-card or --neutral-950 here would
      mean the next person to retune a surface silently retunes a fade nobody connects

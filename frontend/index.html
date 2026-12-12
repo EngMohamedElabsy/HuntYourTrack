@@ -442,7 +442,7 @@
 
   <div class="hyt-gx-stage">
     <canvas class="hyt-gx-canvas" data-gx-canvas tabindex="0" role="img"
-            aria-label="Field map of the catalog: disciplines, sub-tracks, tracks, courses and internships"></canvas>
+            aria-label="Field map of the catalog: disciplines, sub-tracks, tracks, courses, internships and jobs"></canvas>
     <div class="hyt-gx-tip" data-gx-tip hidden></div>
     <div class="hyt-gx-panel" data-gx-panel hidden></div>
     <div class="hyt-gx-legend">
@@ -451,6 +451,10 @@
       <span><i style="background:var(--gx-l3)"></i>Track</span>
       <span><i style="background:var(--gx-l4)"></i>Course</span>
       <span><i style="background:var(--gx-l5)"></i>Internship</span>
+      <!-- Job is LAST on purpose: the canvas reads these swatches in document order and pairs them
+           with its own LEGEND_ORDER, so a level inserted anywhere but the end would shift every
+           level after it by one and paint internships blue. -->
+      <span><i style="background:var(--gx-l6)"></i>Job</span>
     </div>
   </div>
 
