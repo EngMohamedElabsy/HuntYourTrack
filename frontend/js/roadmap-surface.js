@@ -49,7 +49,7 @@
             <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
             <!-- Full screen is for the crowded plan: the graph takes the viewport, the tools stay
                  reachable, and the way back is this same button or Escape. -->
-            <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-wide hyt-full-btn" aria-pressed="false" aria-label="Open the plan full screen" title="Open the plan full screen">Full screen</button>
+            <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-wide hyt-full-btn" aria-expanded="false" aria-controls="hyt-plan-panel" aria-label="Open the plan full screen" title="Open the plan full screen">Full screen</button>
             <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-help-btn" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg></button>
             <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. To join two boxes: use the Join row above the canvas, drag a box's dot onto another box, or press C on one box and C again on the other. Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
             <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>

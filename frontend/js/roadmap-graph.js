@@ -2875,7 +2875,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!b) return;
     var on = !!full;
     b.textContent = on ? 'Exit full screen' : 'Full screen';
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    /* The button opens a region to the size of the screen; it does not switch a mode on. So the
+       state is aria-expanded, and the name says what pressing it does. aria-pressed is not
+       carried beside it: a control that reports both "pressed" and "expanded" tells a screen
+       reader two things that can disagree, and the one that matters here is whether the plan is
+       filling the screen. */
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    b.setAttribute('aria-controls', 'hyt-plan-panel');
     b.setAttribute('aria-label', on ? 'Leave full screen and return to the page' : 'Open the plan full screen');
     b.setAttribute('title', on ? 'Leave full screen and return to the page' : 'Open the plan full screen');
     b.classList.toggle('is-on', on);
@@ -2975,8 +2981,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       syncFullButton();
       try { window.scrollTo(0, back.scrollY || 0); } catch (e) { /* nothing to scroll */ }
-      if (back.focus && typeof back.focus.focus === 'function') {
-        try { back.focus.focus(); } catch (e) { /* the control is gone */ }
+      /* Back to the control that opened the view. The button is preferred over the remembered
+         element because it is the one thing on the page that both opened the view and leaves
+         it: a press that never moved focus (a programmatic click, or a browser that does not
+         focus a button on click) would otherwise drop the reader on the body, and a keyboard
+         reader who presses Escape would have to tab in from the top of the page to get back. */
+      var backTo = fullButton() || back.focus;
+      if (backTo && typeof backTo.focus === 'function') {
+        try { backTo.focus(); } catch (e) { /* the control is gone */ }
       }
       announce('Back to the page, at the same place in the plan.');
     }
