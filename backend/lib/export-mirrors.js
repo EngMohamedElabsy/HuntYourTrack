@@ -118,6 +118,10 @@ const PAIRS = [
   // reads when no server is running. A copy that stopped changing would leave the console showing a
   // pipeline that is not the one on disk, so the two are held to being identical here.
   { name: 'run-report.json', direction: 'mirrored', writer: 'scripts/ci/run-report.js' },
+  // The archive of postings the employers have taken down ships in both trees from one object:
+  // the registry copy is the record, and the frontend copy is what the details page reads when a
+  // saved card or an old link lands on a posting the catalogue no longer holds.
+  { name: 'closed-postings.json', direction: 'mirrored', writer: 'scripts/ci/opportunity-link-health.js' },
   // Nobody generates database/registry/opportunities.json: it is the hand-kept input the seed reads,
   // and frontend/data/opportunities.json is the export's projection of the internships table built
   // from it. Declared directional rather than mirrored because the two are not supposed to be equal

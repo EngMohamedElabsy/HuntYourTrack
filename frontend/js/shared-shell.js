@@ -61,12 +61,40 @@
         return null;
     }
 
+    /* One definition of the mark, drawn inline so its gradients read the palette.
+     *
+     * This bar used to render assets/favicon.svg as an <img>, and an external file cannot read a
+     * custom property: the artwork stayed one fixed blue in all sixteen palettes. The bridge that
+     * followed painted the img through a mask, and a mask has one fill for the whole silhouette, so
+     * the arrow that crosses the H disappeared into it - the mark on these four pages was an H, not
+     * the H+arrow every public page draws. The path data below is the same four paths, character for
+     * character, that index.html, courses, internships and the rest carry inline; the gradients are
+     * the same three, off the ramp. tests/brand-surface-literals.test.js holds both to that.
+     *
+     * The ids are suffixed per instance because index.html mounts two bars (one at each width) and
+     * carries a static lockup as well: four copies of one id in a document is invalid, and the
+     * suffix keeps each copy's gradients its own without changing a coordinate. */
+    let brandMarkSeq = 0;
     function renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode) {
+        const n = ++brandMarkSeq;
+        const left = `hytNavL${n}`, right = `hytNavR${n}`, arrow = `hytNavA${n}`;
         return `
             <div class="hyt-ws-brand-group">
                 <a href="${homeHref}" class="brand-wrapper" aria-label="HuntYourTrack Home">
                     <span class="brand-mark">
-                        <img src="${assetPrefix}assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
+                        <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="${left}" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
+                                <linearGradient id="${right}" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
+                                <linearGradient id="${arrow}" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
+                            </defs>
+                            <g transform="skewX(-9) translate(8, 0)">
+                                <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#${left})"/>
+                                <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#${right})"/>
+                                <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#${right})"/>
+                            </g>
+                            <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#${arrow})"/>
+                        </svg>
                     </span>
                     <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
@@ -138,7 +166,7 @@
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
                         <a href="${homeHref}">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
                         <a href="${navHref('courses.html')}">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
-                        <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 5 2 10l10 5 10-5z|M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5')}<span>Internships</span></a>
+                        <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
                         <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
@@ -648,8 +676,12 @@
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
         { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
-        { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
-          options: [['normal', 'Normal'], ['large', 'Large']] },
+        /* One row, five steps, and it moves the root font size - so it reaches the body copy,
+           the headings, the tables, the field labels and the rail in one go instead of the one
+           card a body-size selector would reach. It replaces the two-step Type scale row, which
+           only lifted the workspace's own body size. */
+        { key: 'textSize', label: 'Text size', caption: 'The words on every page: body copy, headings, tables and labels. Small to Largest.',
+          options: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large'], ['xl', 'Larger'], ['xxl', 'Largest']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control. Seen while the theme changes.',
@@ -684,7 +716,7 @@
           options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
     var APPEARANCE_DEFAULTS = {
-        theme: 'dark', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        theme: 'dark', accentColor: 'blue', typeface: 'inter', textSize: 'md',
         palette: 'northwave',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
@@ -735,6 +767,10 @@
            the page paints the default tokens while the picker marks no card at all: the reader
            sees fourteen cards, none of them chosen, and no way to tell whether they picked one. */
         if (out.palette && out.palette !== 'none' && !PALETTES[out.palette]) out.palette = 'none';
+        /* The two-step Type scale row is one five-step Text size row now. A stored "Large" is the
+           Large step, so a choice made in the old panel is the same size on the new one instead of
+           being read as Default and silently shrunk. */
+        if (raw.textSize === undefined && raw.typeScale === 'large') out.textSize = 'lg';
         return out;
     }
     function dockLabelsStored() {
@@ -828,6 +864,10 @@
         try {
             root.classList.add('hyt-reveal-sweep');
             var t = document.startViewTransition(mutate);
+            /* The theme button shares this document and the same snapshot space. Registering this
+               transition with the reveal lets a theme press during it end it rather than stack a
+               second snapshot on top - the two paths must not fight over the same frame. */
+            if (window.HYTThemeReveal && typeof window.HYTThemeReveal.adopt === 'function') window.HYTThemeReveal.adopt(t);
             var clean = function () { root.classList.remove('hyt-reveal-sweep'); done(); };
             clearOnClock(root, 'hyt-reveal-sweep', t, done);
         } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
@@ -1007,7 +1047,7 @@
             root.style.removeProperty('--color-primary');
         }
         setRootAttr('data-typeface', prefs.typeface);
-        setRootAttr('data-type-scale', prefs.typeScale);
+        setRootAttr('data-text-size', prefs.textSize);
         setRootAttr('data-focus-ring', prefs.focusRing);
         setRootAttr('data-selection', prefs.selection);
         setRootAttr('data-transparency', prefs.transparency);
@@ -1050,10 +1090,26 @@
         // the top bar's own button must agree with the row, System included
         var themeBtn = document.getElementById('hyt-theme-btn');
         if (themeBtn) {
-            var label = prefs.theme === 'system' ? 'Theme: System' : ('Theme: ' + prefs.theme.charAt(0).toUpperCase() + prefs.theme.slice(1));
+            /* The action, not the state. This wrote "Theme: Dark", which tells the reader what they
+               can already see and says nothing about what pressing it does - while every other page
+               said "Switch to light theme". Measured on the deployed build at 13:50, that was three
+               vocabularies for one control: the public pages said "Switch to light theme", the three
+               dashboards said "Theme: Dark", and auth said "Switch to Light Mode". One control, one
+               sentence, and the sentence is the action.
+               'system' is resolved here rather than named, because a press from System goes to the
+               mode that is not currently on screen. */
+            /* The mode ON SCREEN, not the stored one. With a palette applied the page paints the
+               palette's own mode while the stored preference can say the other one, so a label read
+               from prefs announced the theme the reader was already looking at: measured on the
+               deployed build at 15:47, dark on screen and the button said "Switch to dark theme".
+               The attribute is what is painted; the preference is the fallback for a page that has
+               not painted yet. */
+            var shown = document.documentElement.getAttribute('data-theme') || resolvedTheme(prefs.theme);
+            var dark = shown === 'dark';
+            var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
             themeBtn.setAttribute('aria-label', label);
             themeBtn.title = label;
-            themeBtn.setAttribute('data-theme-state', prefs.theme);
+            themeBtn.setAttribute('data-theme-state', shown);
         }
     }
 
@@ -1230,16 +1286,21 @@
 
     // [title, note, weight, keys]. The keys are the rows' own keys, so a row added by another patch
     // joins a group by adding one string here.
+    /* Grouped by what a person came to change, not by which module owns the row. The first group
+       is the whole look in one place - the theme, the palette, the accent, the face, the text
+       size - and Motion joins it instead of standing in a section of its own, because how a page
+       moves is part of how it looks, and he asked for the look and the size together. What is
+       left is what a row changes: the surface it sits on, the layout, the two access signals,
+       and where a message appears. */
     var APPEARANCE_GROUPS = [
-        ['Appearance', '', 'lead',
-            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
+        ['Interface', '', 'lead',
+            ['theme', 'palette', 'accentColor', 'typeface', 'textSize', 'headingScale', 'headingInk',
+             'themeTransition', 'motion']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
             ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
             ['contentWidth', 'density', 'lineHeight', 'dockLabels', 'avatarShape', 'topbar', 'readingBar']],
-        ['Motion', '', 'compact',
-            ['themeTransition', 'motion']],
-        ['Access', '', 'compact',
+        ['Access', 'How keyboard focus and selected text read.', 'compact',
             ['focusRing', 'selection']],
         ['Feedback', '', 'compact',
             ['toast']]
@@ -1342,8 +1403,8 @@
                 + rest.map(function (k) { return rowHtml[k]; }).join('')
                 + '</div></section>';
         }
-        host.innerHTML = '<div class="hyt-appear-head"><h2>Appearance</h2>'
-            + '<p>These change the site itself. They follow you from page to page.</p></div>'
+        host.innerHTML = '<div class="hyt-appear-head"><h2>Interface</h2>'
+            + '<p>The look of the site and the size of its words. These follow you from page to page.</p></div>'
             + '<div class="hyt-appear-groups">' + groups + '</div>';
         host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
             var key = rowEl.getAttribute('data-row');
@@ -1456,20 +1517,11 @@
             options: [['on', 'Frosted'], ['off', 'Solid']],
             current: function () { return boolKey('liquidGlass', false) ? 'on' : 'off'; },
             write: function (v) { var st = ui(); if (st) st.save({ liquidGlass: v === 'on' }); } });
-        rows.push({ key: 'motion', label: 'Motion',
-            caption: 'Animation across the site, including the canvases and the theme sweep.',
-            options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']],
-            current: function () { return appearancePrefs().motion; },
-            write: function (v) { writeAppearance('motion', v); } });
-        rows.push({ key: 'dockLabels', label: 'Rail labels',
-            caption: 'The name of a rail icon on hover. On by default, on every workspace rail on this device.',
-            options: [['on', 'Shown'], ['off', 'Hidden']],
-            current: function () { return appearancePrefs().dockLabels; },
-            write: function (v) {
-                try { localStorage.setItem('hyt_dock_labels', v === 'on' ? '1' : '0'); } catch (e) {}
-                document.body.classList.toggle('hyt-dock-labels-off', v !== 'on');
-                writeAppearance('dockLabels', v);
-            } });
+        /* Motion and Rail labels used to sit here as well, one card below the Interface panel that
+           already carries both rows. Two controls for one setting on one page is the scattering
+           this pass removes: the panel's Motion row (now in the Interface group) and its Dock
+           labels row are the only doors, and this card keeps the two settings the panel has no
+           home for - the rail's own shape and the glass behind it. */
         (spec.notify || []).forEach(function (n) {
             rows.push({ key: n[0], label: n[1], caption: n[2],
                 options: [['on', 'On'], ['off', 'Off']],

@@ -48,7 +48,10 @@ test.before(async () => {
   employerName = login.body.user.name;
   const posting = await call('POST', '/api/v1/opportunities', {
     token: employerToken,
-    body: { title: 'Follower Test Internship', kind: 'internship' },
+    /* A posting needs the organisation it is for - the route refuses one that names only a title
+       since #1837, because the board drew the poster's own name as the company. This fixture was
+       written before that rule and stopped reaching its own assertions at the posting step. */
+    body: { title: 'Follower Test Internship', kind: 'internship', org: 'Follower Test Company' },
   });
   postingId = posting.body.posting.id;
   for (const n of ['A', 'B']) {

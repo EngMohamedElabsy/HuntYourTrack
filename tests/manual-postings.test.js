@@ -429,3 +429,46 @@ test('a hand-added course row names the country its provider registry record nam
   assert.ok(result.failures.some((failure) => /MANUAL-COUNTRY/.test(failure)),
     'a country the registry does not list for that provider is refused');
 });
+
+test('a link verdict is decided by where the request landed, not by the status it returned', () => {
+    const { classifyPage } = require('../scripts/ci/manual-link-health.js');
+    const row = { title: 'Big Data Analysis' };
+    // a sign-in wall answers 200 and proves nothing about the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://maharatech.gov.eg/login/index.php', pageTitle: 'Log in to the site', text: '' }, row, 1), 'sign_in');
+    // a hosting error page answers, and is still dead
+    assert.equal(classifyPage({ status: 403, finalUrl: 'https://creativa.gov.eg/x', pageTitle: "Something's Wrong Here", text: "Something’s wrong here… contact your hosting provider" }, row, 1), 'dead');
+    // an entry that answers but does not carry this row's title, on a URL several rows share, is a
+    // listing: the link opens a catalogue page, not the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://nti.sci.eg/x', pageTitle: 'NTI', text: 'Capacity Building programmes' }, row, 3), 'listing');
+    // and the title is what decides it: the same page with the row's own title on it is the course
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://nti.sci.eg/x', pageTitle: 'NTI', text: 'Big Data Analysis course' }, row, 3), 'course');
+    // the course page itself
+    assert.equal(classifyPage({ status: 200, finalUrl: 'https://x/y', pageTitle: 'Course', text: 'Big Data Analysis' }, row, 1), 'course');
+});
+
+test('a hand-added row whose link is recorded dead is not in the list, and is still there by id', async () => {
+    /* The list a page draws comes from HYT_MANUAL.forKind; a saved row or an old link comes from
+       byId. Fifteen of the 457 rows carry verdict "dead" from scripts/ci/manual-link-health.js, and
+       before this rule the courses page still listed them and still counted them, so the page
+       offered courses whose own record says the link does not answer. */
+    const vm = require('node:vm');
+    const source = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'manual-postings.js'), 'utf8');
+    const doc = {
+        generated: '2026-12-12',
+        rows: [
+            { id: 'manual-course-live', kind: 'course', title: 'A course that answers', enrollmentUrl: 'https://example.com/a', verification: { checkedAt: '2026-12-12', status: 200, verdict: 'course' } },
+            { id: 'manual-course-dead', kind: 'course', title: 'A course whose link does not answer', enrollmentUrl: 'https://example.com/b', verification: { checkedAt: '2026-12-12', status: 403, verdict: 'dead' } },
+            { id: 'manual-course-old', kind: 'course', title: 'A row with no verdict yet', enrollmentUrl: 'https://example.com/c', verification: { checkedAt: '2026-12-08', status: 200 } },
+        ],
+    };
+    const context = { window: { location: { pathname: '/index.html' } }, fetch: async () => ({ ok: true, json: async () => doc }), console };
+    vm.createContext(context);
+    vm.runInContext(source, context);
+    const manualFront = context.window.HYT_MANUAL;
+    assert.ok(manualFront, 'the module publishes itself on window');
+    const listed = (await manualFront.forKind('course')).map((row) => row.id);
+    assert.deepStrictEqual(listed, ['manual-course-live', 'manual-course-old'],
+        'the dead row is not listed, and a row whose verdict is simply older than the pass still is');
+    assert.strictEqual((await manualFront.byId('manual-course-dead')).id, 'manual-course-dead',
+        'the details page still resolves it, so a saved row opens the page that explains it');
+});

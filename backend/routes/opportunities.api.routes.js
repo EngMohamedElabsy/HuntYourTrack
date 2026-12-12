@@ -83,7 +83,16 @@ router.get('/internships', asyncHandler(async (req, res) => {
   const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
   const items = extra.slice(offset, offset + leading)
     .concat(rows.map((r) => internshipOut(r, skills.get(r.id) || [])));
-  res.json(paged(items, countRow.total + extra.length, page, limit, 'opportunities'));
+  /* The total names its parts. This list is the harvested catalogue plus the employer postings an
+     admin approved, and the two counts are not the same figure: counts.json counts only what a
+     collector fetched (310), while this list also carries a posting an employer submitted (1), so
+     the page printed 310 in one place and 311 in another with nothing saying why. The parts travel
+     with the total, so every surface can print "311 internships & programs · 310 from the catalogue
+     + 1 posted by an employer" from one answer. */
+  res.json(Object.assign(paged(items, countRow.total + extra.length, page, limit, 'opportunities'), {
+    totalCatalogue: Number(countRow.total) || 0,
+    totalPostings: extra.length,
+  }));
 }));
 
 router.get('/internships/:id', asyncHandler(async (req, res) => {

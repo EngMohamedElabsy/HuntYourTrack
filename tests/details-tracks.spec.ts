@@ -45,7 +45,13 @@ test('the track chip is the course\'s own track and opens that track, not a sear
   // and the chip really lands on the filtered catalogue
   await chip.click();
   await page.waitForURL(/courses\.html\?track=ai-deeplearning/);
-  await expect(page.locator('#courses-results-count')).toContainText('of 427 records', { timeout: 30000 });
+  /* The count line is gone (#1930): the catalogue publishes its sentence on the document element
+     and the rail's head shows it. The chip still has to land on the filtered list, so this waits on
+     the published sentence rather than on a line the page no longer draws. */
+  await expect.poll(
+    () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''),
+    { timeout: 30000 },
+  ).toContain('of 427 records');
 });
 
 test('a course with no track and no search gets no such block at all', async ({ page }) => {

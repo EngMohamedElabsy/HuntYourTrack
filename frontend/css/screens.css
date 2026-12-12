@@ -1431,7 +1431,11 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   right: 0;
   min-width: 320px;
   max-height: 440px;
-  overflow-y: auto;
+  /* The rows scroll inside .hyt-sd-scroll; the See-all row is a sibling and never scrolls away.
+     The panel itself does not scroll, so the footer cannot be pushed off by a long list. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--color-card);
   color: var(--color-foreground);
   border: 1px solid var(--color-border);
@@ -1572,6 +1576,11 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   color: var(--brand-500);
 }
 
+.hyt-sd-badge.is-job {
+  background: color-mix(in srgb, var(--neutral-700) 16.0%, transparent);
+  color: var(--neutral-700);
+}
+
 .hyt-sd-badge.is-provider {
   background: color-mix(in srgb, var(--color-foreground) 12.0%, transparent);
   color: var(--color-foreground);
@@ -1611,6 +1620,15 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   font-weight: 700;
   color: var(--color-primary);
   text-decoration: none;
+  /* Outside the scrolling box, so it is always visible: the rows scroll under it, it never moves. */
+  flex-shrink: 0;
+  background: var(--color-card);
+}
+
+.hyt-sd-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
 .hyt-sd-empty {
@@ -3448,7 +3466,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     line-height: 1.25;
     font-size: 0.72rem !important;
     text-align: left;
@@ -3549,14 +3567,23 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    the later one won, and it cut "Food and Agriculture Organization (FAO)" to "Food and
    Agriculture..." while the card carried free space below it. A long name making the card taller
    is the card being honest about its content: the grid stretches every card in a row to the
-   tallest, so the row stays even and nothing is clipped. */
+   tallest, so the row stays even and nothing is clipped.
+
+   It wraps between words, not inside them: `overflow-wrap: anywhere` broke "SkillsBooster
+   Academy" into "SkillsBo / oster / Academ / y" when the logo, the kind chip and the Follow
+   button left the name 67px of a 253px card. `break-word` still breaks a single word that cannot
+   fit at all, but it tries the spaces first. Nothing here changes the row's height: the credit
+   line that carries the name on a card with an author is a column, so a flex basis on the name
+   would set its height, not its width, and left a 122px tall empty name box in every card. */
 .hyt-card-prov strong {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
   display: block;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 /* back face: the facts that answer "is this for me, when, how long" read as a list,
    and a record with no dates says so instead of printing a bare arrow. */
@@ -3727,6 +3754,39 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    One column, not the 305px floor of the wide layout: a 320px phone leaves about 280px of
    track, which that floor would overflow. List view keeps its own layout. */
 @media (max-width: 560px) {
+  /* -- The first screen of a catalogue is the catalogue -------------------------
+     At 375 the internships board put its first card 557px down the page: 62 of nav,
+     a 186px header band, a 60px search box, a 42px Filters button and a 111px count
+     row, and then the thing the person came for. A reader on a phone saw the top
+     half of one posting and had to trust the count line to know 332 were there.
+     The same five blocks sat above the courses and jobs boards.
+     What goes is what the page already says twice: the tag pill repeats the h1
+     under it ("Internships & programs" over "Global & Egypt Internships
+     Directory"), and the sentence under the h1 is the desktop's one-line
+     introduction, which at 335px runs to three lines and is not something a phone
+     reader needs twice. The header keeps its h1, the search keeps its box, Filters
+     keeps its button, the count line keeps its count and its date, and the page
+     keeps every disclosure it carries (the courses snapshot sentence is untouched
+     and still sits in the header at this width). Nothing here is hidden that is
+     only said here. */
+  .explore-shell { padding-top: 0; }
+  main.explore-shell > .explore-header { padding: .5rem .8rem; margin-bottom: .45rem; }
+  main.explore-shell > .explore-header .tag-pill { display: none !important; }
+  /* only the two introductory sentences that repeat what the page shows: the courses
+     line says every card opens its own details page, and the internships line says the
+     same and adds how to flip a card, which the Details button on each card shows.
+     The jobs header's sentence is not one of these - it says the postings are real and
+     that nothing applies on your behalf - so it stays at every width. */
+  main.explore-shell > .explore-header #opp-subheading,
+  main.explore-shell > .explore-header #courses-subheading { display: none; }
+  main.explore-shell > .explore-header h1 { font-size: 1.25rem; }
+  .hyt-rm-bar { margin-bottom: .45rem; }
+  .hyt-rm-search { padding: .3rem .7rem; }
+  .hyt-filters-toggle { margin-bottom: .45rem; padding-top: .4rem; padding-bottom: .4rem; }
+  /* the count row and the view toggle are inline-styled in the markup, so the two
+     values that make them a compact row have to say !important to be heard */
+  main.explore-shell section[aria-live] > div:first-child { margin-bottom: .4rem !important; gap: .3rem !important; align-items: center !important; }
+  .hyt-job-statusbar { margin-bottom: .4rem !important; }
   .hyt-unified-grid:not(.hyt-list-view) {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-flow: row;

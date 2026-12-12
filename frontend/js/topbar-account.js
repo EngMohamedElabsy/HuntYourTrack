@@ -506,17 +506,10 @@
      * cannot drift apart again, and the rule lives in one place rather than in 12 files of markup.
      */
     var ICON_INK = 19, ICON_BOX = 24, ICON_STROKE = 2;
-    /* The internship drawing is the wide, flat one of the six (20 by 15 units), so the shorter-side
-       floor is what sizes it and it sat at 22.7 by 17 pixels while the marks beside it stood 19 to
-       24 tall: the one mark in the row that reads lighter than the rest. It gets one step more box
-       and a taller floor, which scales the drawing and its stroke together and leaves the path
-       untouched. Keyed on the destination rather than on the markup, so the 17 copies of the
-       drawing in the pages do not each need a flag. */
+    /* Keep the artwork's optical fit without changing the row's CSS-owned box. */
     function fitTarget(svg) {
-        var host = svg.closest && svg.closest('a[href]');
-        var href = host ? (host.getAttribute('href') || '') : '';
-        if (/internships\.html/.test(href)) return { ink: 19, box: 26, floor: 19 };
-        return { ink: ICON_INK, box: ICON_BOX, floor: 17 };
+        var box = parseFloat(window.getComputedStyle(svg).width);
+        return { ink: ICON_INK, box: box > 0 ? box : ICON_BOX, floor: 17 };
     }
 
     function fitNavIcon(svg) {
@@ -527,11 +520,7 @@
         var longest = Math.max(bb.width, bb.height);
         if (!(longest > 1)) return;                 // hidden or not laid out yet
         var perUnit = target.ink / longest;         // screen px per drawing unit
-        /* A floor on the shorter side. Fitting only the longest side made a wide mark read smaller
-           than a square one: the internships drawing is 20 by 15 units, so it rendered 19 wide and
-           14 tall beside five marks that fill their box. The shorter side now has to reach 17px,
-           which widens a wide mark rather than shrinking its ink, and leaves every near-square
-           mark exactly where it was. */
+        /* A floor on the shorter side keeps the wide, flat internship mark legible. */
         var shorter = Math.min(bb.width, bb.height) * perUnit;
         if (shorter < target.floor && Math.min(bb.width, bb.height) > 1) {
             perUnit = Math.min(target.floor / Math.min(bb.width, bb.height), target.box / longest);
@@ -541,16 +530,7 @@
         var r = function (n) { return Math.round(n * 1000) / 1000; };
         svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
         svg.setAttribute('stroke-width', r(ICON_STROKE / perUnit));
-        /* inline as well as the attribute: the dock's sheets set stroke-width on these svgs by
-           CSS, and CSS beats a presentation attribute */
         svg.style.strokeWidth = r(ICON_STROKE / perUnit) + 'px';
-        svg.setAttribute('width', target.box);
-        svg.setAttribute('height', target.box);
-        /* inline as well as the attribute: the nav stylesheet sets .nav-ico to 24px and CSS beats a
-           presentation attribute, so the one mark that needs a bigger box would have been fitted
-           into 24 and come out with a thinner stroke than before - the opposite of the ask */
-        svg.style.width = target.box + 'px';
-        svg.style.height = target.box + 'px';
         svg.setAttribute('data-hyt-fit', '1');
     }
 
@@ -574,12 +554,30 @@ function ensureBell(bar) {
         host.insertBefore(wrap, host.firstChild);
     }
     var btn = wrap.querySelector('.hyt-notif-bell-btn');
-    if (btn && !btn.getAttribute('data-hyt-bell-wired')) {
+    /* A bar drawn by shared-shell.js already carries an inline onclick that calls the same
+       toggle; wiring this listener as well ran it twice per click, so the panel opened and
+       closed again and the bell looked dead (index.html at 375). Bind only a bell that has
+       no handler of its own. */
+    if (btn && !btn.getAttribute('data-hyt-bell-wired') && !btn.getAttribute('onclick')) {
         btn.setAttribute('data-hyt-bell-wired', '1');
         btn.addEventListener('click', function () {
             if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown) {
                 window.HYT_NOTIFICATIONS.toggleDropdown(btn);
+                return;
             }
+            /* This page loads no notifications module (cv-match.html, profile.html), so the
+               click used to do nothing at all. It now goes where the account menu's own
+               Notifications row goes: the workspace, where the bell has its panel. */
+            var chipEl = document.getElementById('hyt-ws-profile-chip');
+            /* The chip is an anchor only for a guest; on a signed-in page it is a button with no
+               href, so the default below is the path a signed-in student actually takes. A wrong
+               destination is worse than a generic one, so this does not guess a role. */
+            var dest = (chipEl && chipEl.getAttribute('href')) || (base() + 'student.html#overview');
+            /* Through the helper, because it is the only place a page should assign location: it
+               carries the API base with it. Every page that loads this file loads js/api-config.js,
+               so the helper is there; there is deliberately no second path that navigates without
+               it, which is the shape navigation-api-base.test.js exists to catch. */
+            window.HYT_NAV.go(dest);
         });
     }
     wrap.style.display = 'inline-flex';

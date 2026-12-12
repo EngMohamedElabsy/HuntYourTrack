@@ -287,8 +287,27 @@ test('the student dashboard mounts the same roadmap, Plan and Map', async ({ pag
    read on the page. */
 
 const DEAD_COURSE = 'course-gone-forever';
-// a real internship from the shipped file that lists skills (Figma, Internship, Early Career)
-const SAVED_INTERNSHIP = 'opp-gh-figma-6178851004';
+/* The saved internship has to be one the shipped file still carries.
+ *
+ * This was a hard-coded id, opp-gh-figma-6178851004, and that row was archived out of
+ * opportunities.json when the closed postings left the catalogue (332 rows became 310). The map
+ * cannot draw a posting the data no longer has, so the node never appeared and this test went red
+ * on main - and stayed red through four merges, each one waived with "the only failure is
+ * roadmap-map:317". A fixture naming a row the data is allowed to drop is a test that fails for a
+ * reason that has nothing to do with the map, and a red everyone has learned to read past is the
+ * one that hides a real regression.
+ *
+ * Read the file the page reads, the way FIRST_TRACK above already does, and save a row that is in
+ * it: a posting that lists skills where there is one, because the map draws the skill edges from
+ * that field, and the first row otherwise. */
+const SAVED_INTERNSHIP = (() => {
+  const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'opportunities.json'), 'utf8'));
+  const rows = Array.isArray(file) ? file : (file.opportunities || []);
+  const withSkills = rows.find((row: any) => row && Array.isArray(row.skills) && row.skills.length > 0);
+  const row = withSkills || rows[0];
+  if (!row || !row.id) throw new Error('opportunities.json carries no row this test can save');
+  return String(row.id);
+})();
 
 test('a saved course the catalogue no longer has is counted, and said out loud', async ({ page }) => {
   await page.addInitScript(([email, courseId]) => {

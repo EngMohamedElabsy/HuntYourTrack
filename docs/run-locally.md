@@ -93,10 +93,13 @@ backend without editing this file.
 
 ## Credentials
 
-- The only password in the repository is the demo one, `HuntYourTrack2026!`, and it belongs only to the
-  student and employer demo accounts. It can be overridden with `DEMO_PASSWORD`.
-- No administrator is ever created with a password from this repository: seeding one needs
-  `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, and both lite mode and the seed refuse otherwise.
+- The only password in the repository is the demo one, `HuntYourTrack2026!`, and it belongs to the
+  student, employer and provider demo accounts and to the lite-mode administrator. It can be overridden
+  with `DEMO_PASSWORD` (`LITE_DEMO_PASSWORD` for a lite run).
+- Lite mode creates its administrator with that password because its whole purpose is a local demo that
+  reaches the approve step; it is a seat in `.data/lite-state.json` on this machine, so do not expose the
+  port. The database-backed seed is unchanged: it refuses to create an administrator without
+  `SEED_DEMO_ADMIN=true` and an `ADMIN_PASSWORD` of at least 8 characters.
 - No real secret is committed: `.env.example` holds the variable names with working local values and
   nothing that belongs to a real deployment, and the Kubernetes Secret is a template with placeholders.
 - The demo accounts and the admin button exist for testing. The project is not live for real use yet.

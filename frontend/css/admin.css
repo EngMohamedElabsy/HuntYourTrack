@@ -1181,3 +1181,66 @@
 /* One quiet line under a panel saying which source answered its figures, once per panel rather
    than a stamp per tile. */
 .hyt-figure-source { margin: .55rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--color-muted-foreground); }
+
+/* ── the bar over the console's two tables ────────────────────────────────────
+   Catalog items and the providers registry are two tables on one page, and this is
+   the page's sub-top-bar: two segments that name them, the one on screen pressed,
+   and a line that says which one that is. It sits where the section's header ends,
+   above the search that filters both tables. A segmented bar rather than a row of
+   links, because a press here changes the table under it and not the page you are
+   on, and the same control at 375 as at 1440. */
+.hyt-cat-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-xs);
+}
+.hyt-cat-tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-xl) - 2px);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.hyt-cat-tab:hover {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.hyt-cat-tab.is-active,
+.hyt-cat-tab[aria-selected="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-background);
+  box-shadow: var(--shadow-xs);
+}
+.hyt-cat-tab:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+.hyt-cat-switch-now {
+  margin-inline-start: auto;
+  padding-inline-end: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+.hyt-cat-panel[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .hyt-cat-switch { gap: 0.35rem; }
+  .hyt-cat-tab { flex: 1 1 0; min-height: 44px; padding: 0.4rem 0.6rem; font-size: 0.84rem; text-align: center; }
+  .hyt-cat-switch-now { flex-basis: 100%; margin-inline-start: 0; padding: 0 0.35rem 0.2rem; font-size: 0.76rem; }
+}

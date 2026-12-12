@@ -50,6 +50,18 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
   }
 }
 
+/* A fixed dock is invisible to the browser's own scrolling. scrollIntoView, a #hash deep
+   link and find-in-page all park their target at the viewport edge, which is exactly where
+   this bar is, so the thing the reader came for sits behind it - measured at 375: a card's
+   save button scrolled to the bottom edge landed at 776-812 under a dock whose top is 744,
+   and the press hit the dock's All tile instead. Reserving the dock's own height and offset
+   as scroll padding puts the target above the bar. */
+@media (max-width: 960px) {
+  html {
+    scroll-padding-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
 /* The row and its edges. The tiles scroll inside .hyt-dock-track; the row around it
    paints a fade at whichever end is scrolled off, so a tile that continues past the
    edge reads as continuing rather than as cut off. The row holds nothing but the

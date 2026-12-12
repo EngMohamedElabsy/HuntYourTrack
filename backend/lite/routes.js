@@ -241,10 +241,17 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
 }
 
 // Demo accounts. A lite install has no seeded database, so they are created in
-// the state file on the first run. The full-mode seed creates the same accounts
-// with the same emails, and applies the same rule to the administrator: it is
-// created only when the run asks for one and supplies its password, because the
-// demo password is published in this repository. Documented in the README.
+// the state file on the first run, all four of them, including the administrator.
+//
+// THE ADMINISTRATOR IS A LITE-ONLY DEMO SEAT. The full-mode seed (backend/seed/seed.js) still
+// refuses to create an admin without SEED_DEMO_ADMIN and a supplied password, and that rule is
+// unchanged: a real installation must never carry an account whose password is published here.
+// Lite mode is the local demo - no database, a state file on the machine, a server a person
+// starts to show the product - and the walk it exists for ends at the approve step: publish a
+// posting as the employer, then approve it as an administrator. Without this seat that walk stops
+// dead at a sign-in form with no account behind it, which reads as a broken product rather than a
+// missing seed. LITE_ADMIN_PASSWORD still wins when it is set, so a run that wants its own
+// password keeps it.
 const DEMO_PASSWORD = String(process.env.LITE_DEMO_PASSWORD || 'HuntYourTrack2026!');
 // An admin is never created with a password that lives in this repository: it is
 // off unless SEED_DEMO_ADMIN=true is set, and then LITE_ADMIN_PASSWORD (or
@@ -273,13 +280,13 @@ function ensureDemoAccounts() {
   const added = [];
   const created = [];
   for (const account of DEMO_ACCOUNTS) {
-    // the administrator is the only privileged account here, and the only one that
-    // must not exist unless this run asked for it
-    if (account.role === 'admin' && !SEED_DEMO_ADMIN) continue;
+    /* No seat is skipped. The administrator is created on every lite boot, with the supplied
+       password when there is one and the demo password otherwise; the full-mode seed is where the
+       "never with a published password" rule lives. */
     const email = String(account.role === 'admin' ? process.env.LITE_ADMIN_EMAIL || account.email : account.email)
       .trim()
       .toLowerCase();
-    const password = account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD;
+    const password = account.role === 'admin' ? (ADMIN_PASSWORD || DEMO_PASSWORD) : DEMO_PASSWORD;
     if (s.users.some((u) => u.email === email)) continue;
     s.users.push({
       id: nextId(),
@@ -319,14 +326,21 @@ function ensureDemoAccounts() {
   if (added.length || repaired.length) saveState();
   if (repaired.length) console.log(`[lite] scopes recorded on the existing account(s): ${repaired.join(', ')}`);
   if (added.length) {
-    console.log(`[lite] demo accounts ready: ${added.join(', ')}`);
-    // name the password each class of account got, so a run log never suggests the
-    // administrator has the one printed in the repository
-    const demo = created.filter((a) => a.role !== 'admin').map((a) => a.email);
-    if (demo.length) console.log(`[lite] demo password for ${demo.join(', ')}: ${DEMO_PASSWORD}`);
-    if (created.some((a) => a.role === 'admin')) {
-      console.log('[lite] the administrator was created with LITE_ADMIN_PASSWORD, not the demo password');
+    /* Every seat, and what each one is for, in the order the demo walk uses them: a person reading
+       the console has to be able to tell which account approves a posting without opening the
+       README. The password is one line because it is one password. */
+    console.log('[lite] demo seats ready:');
+    const SEAT_PURPOSE = {
+      student: 'browse courses, save a track, apply to a posting',
+      employer: 'publish a posting; it waits for approval',
+      provider: 'read one provider page and the courses it carries',
+      admin: 'approve, revoke and take down postings',
+    };
+    for (const a of created) {
+      const password = a.role === 'admin' ? (ADMIN_PASSWORD || DEMO_PASSWORD) : DEMO_PASSWORD;
+      console.log(`[lite]   ${a.email.padEnd(34)} ${String(a.role).padEnd(9)} ${SEAT_PURPOSE[a.role] || ''} (password: ${password})`);
     }
+    console.log('[lite] lite mode is a local demo: these accounts live in .data/lite-state.json on this machine and the password is published in this repository, so do not expose this port.');
   }
   return added;
 }
@@ -1438,6 +1452,81 @@ router.get('/people', requireAuth, (req, res) => {
       department: u.department || '',
     }));
   res.json({ success: true, people });
+});
+
+/* The short profile link: the lite twin of backend/routes/profiles.api.routes.js.
+ *
+ * `state.profiles` is keyed by the link id, not by the account: the id is 22 random characters and
+ * is the only thing the URL carries. `payload` is the string the page built with the same codec the
+ * fragment link uses (frontend/js/profile-share.js), and it is decoded here before it is stored, so
+ * a row this server could not draw is never written. Revoking keeps the row with revokedAt set, so
+ * a switched-off id can never be minted again for someone else.
+ */
+const SHARE = require('../../frontend/js/profile-share');
+
+function newLinkId() {
+  return crypto.randomBytes(16).toString('base64url').slice(0, 22);
+}
+
+function acceptedPayload(payload) {
+  const text = typeof payload === 'string' ? payload.trim() : '';
+  if (!text || text.length > SHARE.MAX_PAYLOAD) return null;
+  const decoded = SHARE.decode(text);
+  if (!decoded || !decoded.ok || !decoded.profile || !decoded.profile.name) return null;
+  return text;
+}
+
+function liveLinkFor(state, userId) {
+  const rows = state.profiles || {};
+  const ids = Object.keys(rows);
+  for (let i = 0; i < ids.length; i++) {
+    const row = rows[ids[i]];
+    if (row && !row.revokedAt && String(row.userId) === String(userId)) return { id: ids[i], row };
+  }
+  return null;
+}
+
+/* Publishing again rotates: the account keeps one live link and the old id stops resolving. */
+router.post('/profile/publish', requireAuth, (req, res) => {
+  const payload = acceptedPayload(req.body && req.body.payload);
+  if (!payload) {
+    return res.status(400).json({ success: false, error: 'A published profile needs a name, and has to be one the page can read back.' });
+  }
+  const state = loadState();
+  if (!state.profiles) state.profiles = {};
+  const userId = String(req.user.id);
+  const previous = liveLinkFor(state, userId);
+  if (previous) delete state.profiles[previous.id];
+  const id = newLinkId();
+  state.profiles[id] = { userId, payload, publishedAt: new Date().toISOString(), revokedAt: null };
+  saveState();
+  res.status(201).json({ success: true, id, publishedAt: state.profiles[id].publishedAt });
+});
+
+router.get('/profile/publish', requireAuth, (req, res) => {
+  const live = liveLinkFor(loadState(), String(req.user.id));
+  res.json({ success: true, id: live ? live.id : null, publishedAt: live ? live.row.publishedAt : null });
+});
+
+router.delete('/profile/publish', requireAuth, (req, res) => {
+  const state = loadState();
+  const live = liveLinkFor(state, String(req.user.id));
+  if (live) {
+    state.profiles[live.id].revokedAt = new Date().toISOString();
+    saveState();
+  }
+  res.json({ success: true, unpublished: !!live });
+});
+
+/* No requireAuth on purpose: this is the link a company opens, and a company has no account.
+   A revoked id and an id that never existed answer with the same 404 and the same sentence. */
+router.get('/profiles/:id', (req, res) => {
+  const id = String(req.params.id || '');
+  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (loadState().profiles || {})[id] : null;
+  if (!row || row.revokedAt) {
+    return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
+  }
+  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt });
 });
 
 router.get('/notifications', requireAuth, (req, res) => {

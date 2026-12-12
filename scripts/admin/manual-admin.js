@@ -361,7 +361,7 @@ function renderRows(rows) {
     + '<td><strong>' + esc(row.title) + '</strong><br><a class="muted" href="' + esc(urlOf(row)) + '" target="_blank" rel="noopener">' + esc(urlOf(row)).slice(0, 52) + '</a></td>'
     + '<td>' + esc(providerOf(row)) + '</td>'
     + '<td>' + esc((row.manual && row.manual.addedBy) || '') + '<br><span class="muted">' + esc((row.manual && row.manual.addedAt) || '') + '</span></td>'
-    + '<td class="muted">' + esc((row.manual && row.manual.factsReadFrom) || '') + '<br>HTTP ' + esc((row.verification && row.verification.status) || '') + '</td>'
+    + '<td class="muted">' + esc((row.manual && row.manual.factsReadFrom) || '') + '<br>HTTP ' + esc((row.verification && row.verification.status) || '') + (row.verification && row.verification.verdict ? ' · ' + esc(row.verification.verdict) : '') + '</td>'
     + '<td><div class="row-actions"><button type="button" data-edit="' + esc(row.id) + '">Edit</button>'
     + '<button type="button" class="danger" data-remove="' + esc(row.id) + '">Remove</button></div></td></tr>').join('');
   el('rows-empty').style.display = rows.length ? 'none' : 'block';

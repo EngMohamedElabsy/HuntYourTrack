@@ -520,7 +520,12 @@ class I18nManager {
       const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
       themeToggleBtn.innerHTML = isDark ? sunSvg : moonSvg;
-      themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+      /* The same sentence as every other page carries: the action, in the same words. This one
+         said "Switch to Light Mode" - capitalised differently and using a different noun for the
+         same thing, which is the sort of difference nobody reports and everybody feels. */
+      const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+      themeToggleBtn.setAttribute("aria-label", label);
+      themeToggleBtn.setAttribute("title", label);
     }
 
     /* The shell's own button (shared-shell.js) was byte-identical in light and dark - one static
@@ -534,6 +539,22 @@ class I18nManager {
       shellThemeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
       shellThemeBtn.setAttribute("data-theme-state", isDark ? "dark" : "light");
     }
+
+    /* Every control that is the theme switch, not just the two the shell knows by id. The landing
+       page's own bar carries one at the widths where the shell bar is not rendered; it is the same
+       sentence and the same glyph, kept in step here so there is one place that decides them. */
+    document.querySelectorAll("[data-hyt-theme-label]").forEach((el) => {
+      const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+      el.setAttribute("aria-label", label);
+      el.setAttribute("title", label);
+      el.setAttribute("aria-pressed", isDark ? "true" : "false");
+      const glyph = el.querySelector("svg");
+      if (glyph) {
+        glyph.outerHTML = isDark
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      }
+    });
 
     const unifiedThemeIcon = document.getElementById("theme-btn-icon");
     if (unifiedThemeIcon) {
@@ -571,51 +592,122 @@ class I18nManager {
     window.dispatchEvent(new CustomEvent("hyt:themeChanged", { detail: { theme } }));
   }
 
-  /* The light/dark control is the way back to the site's own colours: press it and the page
-     returns to the original look, and the palette you built is remembered rather than destroyed,
-     so the panel can put it back with one press. This lives in toggleTheme and not in applyTheme,
-     because applyTheme also runs on page load to restore a stored theme and would have wiped the
-     stored palette on every visit. */
-  clearPalette() {
+  /* The light/dark control is the way back to the site's own colours. It used to leave the palette
+     at "none", and "none" is not the site's default - the default is northwave, the palette the
+     product ships in. So the press puts the DEFAULT back, and the catalogue palette is remembered
+     in paletteLast rather than destroyed, so the panel can return to it with one press.
+     The owner's own complaint, 12 Dec: pressing the theme switch while a catalogue palette is
+     active "does not return to the original theme". Measured before this change, on the deployed
+     build and here: pearl/dark -> palette "none", theme light. It left the catalogue palette, but
+     it did not land on the theme he started from.
+     This lives in toggleTheme and not in applyTheme, because applyTheme also runs on page load to
+     restore a stored theme and would wipe the stored palette on every visit. */
+  restoreDefaultPalette() {
     try {
       var root = document.documentElement;
-      if (!root.getAttribute("data-palette")) return;
-      root.removeAttribute("data-palette");
+      var DEFAULT_PALETTE = "northwave";
+      var prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
+      if (prefs.palette && prefs.palette !== "none" && prefs.palette !== DEFAULT_PALETTE) prefs.paletteLast = prefs.palette;
+      prefs.palette = DEFAULT_PALETTE;
+      root.setAttribute("data-palette", DEFAULT_PALETTE);
+      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+      /* The press has to move the surfaces that were built from the store, not only the attribute:
+         the settings panel's palette row would otherwise keep the catalogue card lit, and the glass
+         tint is re-derived from the palette on every apply. Both are the shell's own functions, and
+         a page that does not load the shell has neither. */
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.apply === "function") window.HYT_APPEARANCE.apply();
+      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
+      if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
+      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: DEFAULT_PALETTE } }));
+    } catch (e) {}
+  }
+
+  /* The other half of the same control: the site's own look is northwave, and northwave is a dark
+     palette, so there is no such thing as northwave-in-light. When the press is going towards
+     light, the palette has to leave entirely - that is the site's own light base - and the
+     catalogue palette is remembered exactly as before. */
+  dropPalette() {
+    try {
+      var root = document.documentElement;
       var prefs = {};
       try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
       if (prefs.palette && prefs.palette !== "none") prefs.paletteLast = prefs.palette;
       prefs.palette = "none";
+      root.removeAttribute("data-palette");
       try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
       window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: "" } }));
+    } catch (e) {}
+  }
+
+  /* The mode a press chose is a hand choice, and it has to outlive the page: a palette that declares
+     its own mode wins on the next load unless the store says the mode was chosen by hand, which is
+     what themePinned records (shared-shell's applyAppearance reads it). Measured on main before
+     this: press the toggle to light with the default palette, reload, and the page came back dark
+     with prefs.theme still "light" - the press was undone by a reload. */
+  pinTheme() {
+    try {
+      var prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {};
+      if (prefs.themePinned === true) return;
+      prefs.themePinned = true;
+      localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs));
     } catch (e) {}
   }
 
   toggleTheme(evt) {
     /* A palette paints its own surface, so flipping the mode under one changes nothing anyone can
        see: the attribute moves and the page stays the same colour, which reads as a dead button.
-       clearPalette's own comment above has said since it was written that this control is the way
-       back to the site's own colours, and nothing called it, so the promise was dead code. A
-       reader who has chosen a palette gets the original look back on this press; the palette is
-       kept in paletteLast rather than destroyed, so the panel's Current card can put it back, and
-       the next press changes the mode. With no palette applied this is the plain mode flip it
-       always was. */
+       restoreDefaultPalette puts the site's own palette back, and the catalogue palette is kept in
+       paletteLast rather than destroyed so the panel's Current card can put it back. With no
+       palette applied this is the plain mode flip it always was. */
     var root = document.documentElement;
     var appliedPalette = root.getAttribute("data-palette");
-    var hadPalette = !!(appliedPalette && appliedPalette !== "none");
-    const nextTheme = this.theme === "dark" ? "light" : "dark";
+    var hadPalette = !!(appliedPalette && appliedPalette !== "none" && appliedPalette !== "northwave");
+    /* The mode that is ON SCREEN, not the one this manager remembers. A palette opens in the mode it
+       was built for, so on a dashboard with a dark palette data-theme is "dark" while this.theme is
+       still whatever was stored - measured at 13:51 on student, employer and admin: store theme
+       "light", attribute "dark", and a press therefore wrote "dark" again and the page did not move.
+       The attribute is the truth; this.theme is the fallback for a page that has not painted yet. */
+    const shownTheme = (root.getAttribute("data-theme") || this.theme);
+    const nextTheme = shownTheme === "dark" ? "light" : "dark";
     var self = this;
     /* One press, both halves. It used to clear the palette and return, so the mode stayed where the
        palette had left it and a reader needed a second press to reach light - measured on 12 Dec at
        09:46: data-palette went from volt to absent and data-theme was dark before and dark after, on
        courses, index and student, in both directions. The palette and the mode are one answer to one
        press: the palette goes back in paletteLast and the mode flips. */
+    /* Three states, because northwave - the site's default - is a DARK palette and has no light
+       side. Measured after the first attempt at this: restoring northwave and flipping to light
+       left the page on rgb(10,10,11) with data-theme="light", a dead press that looked like a
+       broken button. So the press does one of three things, and none of them is dead:
+         a catalogue palette is on  -> back to northwave, in northwave's own mode (dark)
+         northwave is on, going light -> the palette leaves, page is the site's light base
+         the light base is on, going dark -> northwave comes back
+       paletteLast keeps the catalogue palette in every case, so the panel can return to it. */
+    /* What one press answers, in one sentence: the mode flips, and a CATALOGUE palette goes back to
+       the site's own. Two measurements say why the catalogue one has to go, and the first is the
+       defect the owner reported as a big problem:
+         - a catalogue palette paints its own surface, so a mode flip under it changes nothing on
+           screen. Measured through the appearance control on main - pearl chosen by clicking its
+           card, not written into the store by hand: dark -> light, and the ground stayed
+           rgb(70, 48, 119). The attribute moved and the page did not, which reads as a dead button.
+         - the palette that stays is northwave, the site's own: it was split so its colours apply in
+           both themes and only its ground is dark-only, so it HAS a light side and the press keeps
+           it. Dropping it on the way to light threw the accents away with the ground - measured at
+           15:47, --brand-500 went from #C2263C to the base blue #0ea5e9, so "Track" in the wordmark
+           turned blue in light and red in dark.
+       So northwave and "none" stay exactly as they are, a catalogue palette is replaced by northwave
+       in the direction of the press, and restoreDefaultPalette keeps the catalogue one in paletteLast
+       so the panel can put it back with one press. */
     var mutate = function () {
-      if (hadPalette) self.clearPalette();
       self.applyTheme(nextTheme);
+      self.pinTheme();
+      if (hadPalette) self.restoreDefaultPalette();
     };
     /* The circle grows out of the control that was pressed, and it does it without a view
        transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events
-       off, applies the change underneath, and uncovers it with a growing clip-path circle. The old
+       off, applies the change underneath, and uncovers it with a hole that grows out of the control
+       (a radial-gradient mask; theme-reveal.js carries why a clip-path circle cannot). The old
        view-transition version made the page deaf for its length - four presses 200ms apart landed
        once - which is why that one is gone and this one is a plain element. */
     var origin = (evt && (evt.currentTarget || evt.target)) || document.getElementById("hyt-theme-btn");

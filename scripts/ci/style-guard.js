@@ -60,6 +60,20 @@ const SCRIPT_ALLOWLIST = [
     { path: 'frontend/js/region-mark.js', reason: 'a flag drawn as SVG art, not a surface colour' }
 ];
 
+/* Individual values that are a decision rather than a leftover, named one at a time so
+ * the allowance cannot widen without someone writing a new line here. A whole-file entry
+ * would let any hex creep into a stylesheet this size; these five are the field map's own
+ * level ramp and the one white they are mixed toward. */
+const EXEMPT_VALUES = [
+    { file: 'frontend/css/landing.css', value: '#2F76F0', reason: 'field-map level 1 (discipline): the five levels are fixed because a ramp that followed the theme would stop holding against the card, and the closest pair of the five measures 17.0 CIEDE2000' },
+    { file: 'frontend/css/landing.css', value: '#78AEFF', reason: 'field-map level 2 (sub-track): fixed for the same reason; chosen over #8FB0F4, which sat 5.8 CIEDE2000 from the level below' },
+    { file: 'frontend/css/landing.css', value: '#D2E4FF', reason: 'field-map level 3 (track): fixed for the same reason; chosen over #4A87F5, which sat 5.8 CIEDE2000 from the level above' },
+    { file: 'frontend/css/landing.css', value: '#12B981', reason: 'field-map level 4 (course): fixed for the same reason' },
+    { file: 'frontend/css/landing.css', value: '#F0A020', reason: 'field-map level 5 (internship): fixed for the same reason' },
+    { file: 'frontend/css/landing.css', value: '#C2263C', reason: 'field-map level 6 (job): fixed for the same reason, and the only level #1581 never had; 43.5 CIEDE2000 from the internship orange and 3.20:1 against the map ground' },
+    { file: 'frontend/css/galaxy.css', value: '#fff', reason: 'a lighten mix toward white in color-mix(in srgb, var(--gx-l5) 45%, #fff), not a palette value: it lightens the level-5 ink, and the theme token would stop being white in light mode' }
+];
+
 /* Every exemption counts itself. An exception that does not print a number grows,
  * because nobody can see it growing: these two are printed with the allowlist
  * counts on every run, so a change in either is visible in the run's output. */
@@ -220,7 +234,17 @@ for (const [file, list] of results) {
     if (!list.length) continue;
     const entry = allowed.get(file);
     if (entry) { debt.push({ file, reason: entry.reason, count: list.length }); continue; }
-    failures.push(...list);
+    const named = EXEMPT_VALUES.filter((e) => e.file === file);
+    const isNamed = (o) => named.some((e) => String(o.value).includes(e.value));
+    const rest = list.filter((o) => !isNamed(o));
+    const exempted = list.filter(isNamed);
+    if (exempted.length) {
+        for (const e of named) {
+            const hits = exempted.filter((o) => String(o.value).includes(e.value)).length;
+            if (hits) debt.push({ file: `${file} (${e.value})`, reason: e.reason, count: hits });
+        }
+    }
+    failures.push(...rest);
 }
 
 if (process.argv.includes('--json')) {

@@ -98,6 +98,9 @@ const diff = JSON.stringify({ added: [], removed: [] }, null, 2);
 /* the report snapshot ships twice: the registry copy is what the next run diffs against, the
    frontend copy is what the admin console's Data pipeline section reads with no server running */
 const report = JSON.stringify({ generatedAt: '2026-12-10T00:00:00.000Z', groups: {}, pipeline: { stages: [] } }, null, 1);
+/* the archive of postings the employers have taken down: the details page reads the frontend copy
+   when a saved card lands on a posting the catalogue no longer holds */
+const archive = JSON.stringify({ generated: '2026-12-12', rows: [{ id: 'opp-x', title: 'A role', closure: { state: 'closed' } }] }, null, 2);
 
 /** every mirrored pair in step, so a test only has to change the one it is about */
 const inStep = () => ({
@@ -109,6 +112,8 @@ const inStep = () => ({
   'database/registry/sync-diff.json': diff,
   'frontend/data/run-report.json': report,
   'database/registry/run-report.json': report,
+  'frontend/data/closed-postings.json': archive,
+  'database/registry/closed-postings.json': archive,
   'frontend/data/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'short' }]),
   'database/registry/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'a much longer text' }, { title: 'B' }]),
 });

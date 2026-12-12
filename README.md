@@ -43,7 +43,7 @@ course.
 | Courses in the catalogue, free and paid, across 31 track families | 10,063 collected into counts.json + 457 added by an administrator = 10,520 total on the site | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
-| Internships and opportunities | 332 | same |
+| Internships and opportunities | 310 | same |
 | Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
 | Courses an administrator added by hand, badged as such, and counted in the courses page's total | 457 | `frontend/data/manual-postings.json` |
@@ -52,6 +52,11 @@ course.
 disagrees with it. The table above is a copy of that file, not a second source: where the two differ,
 `counts.json` is right, and `npm run data:check` fails on the disagreement rather than trusting this
 table to be read carefully.
+
+The Arabic-language catalogue is its own list on its own page -
+<https://engmohamedelabsy.github.io/HuntYourTrack/pages/courses.html?catalog=ar> - and none of its rows
+are in the total below: 1,731 of the 1,757 come from providers the English catalogue does not carry at
+all, so the two lists are added together nowhere.
 
 The courses page pages over the catalogue and the hand-added rows as one list, so its total is the two
 added: 10,520 today. The home page prints the same total under the same word, and names the two parts
@@ -189,7 +194,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 419ms: 5346 providers, 10066 courses, 332 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 419ms: 5346 providers, 10063 courses, 310 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
@@ -262,15 +267,21 @@ endpoint and dataset file.
 | --- | --- | --- |
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | a demo student, created on first run |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | a demo employer, created on first run |
-| `admin@huntyourtrack.local` | none by default | not created unless you ask for it |
+| `provider@huntyourtrack.local` | `HuntYourTrack2026!` | a demo provider seat, created on first run |
+| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a demo administrator, created on first run in lite mode only |
 
-Both published accounts exist in every mode. On a server the seed creates them; on the GitHub Pages site,
-which has no server, they are created in that browser the first time someone signs in as them, and registering
-either address is refused. The demo accounts carry a published password, so no administrator is seeded by
-default.
-`npm run demo:admin` creates one with a random password and all seven console permissions, signs in once
-to prove it works, and prints the address and the password; `npm run create-admin -- --email
-you@example.com` does the same for any address in the database-backed modes.
+The demo accounts exist in every mode. On a server the seed creates the student and employer; on the
+GitHub Pages site, which has no server, they are created in that browser the first time someone signs in as
+them, and registering either address is refused.
+
+**The administrator is a lite-mode seat.** Lite mode is the local demo - no database, a state file on the
+machine, a server you start to show the product - and its walk ends at the approve step: publish a posting
+as the employer, then approve it as an administrator. So a lite boot creates the admin seat too, with the
+same published password, and prints all four seats with what each one can do. No deployed mode creates an
+administrator with a published password: the database seed still refuses one unless `SEED_DEMO_ADMIN=true`
+and `ADMIN_PASSWORD` are supplied, and `npm run create-admin -- --email you@example.com` is how a real
+installation gets its first admin. `npm run demo:admin` still exists for a lite run that wants its own
+random password instead of the published one.
 
 ## Architecture
 

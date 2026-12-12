@@ -26,6 +26,11 @@ function emptyState() {
     // one row per person per message: the lite twin of message_reactions and its unique key
     reactions: [],
     roadmaps: {},
+    // one published profile per account, keyed by the 22-character link id. The row carries the
+    // payload the page built with the same codec the fragment link uses
+    // (frontend/js/profile-share.js), so a published profile cannot contain more than the student
+    // approved, and a revoked row stays here with revokedAt set so its id is never reissued.
+    profiles: {},
     applications: [],
     postings: [],
     // rows a pull brought in: the shipped catalogue file is written by the export and by nothing else

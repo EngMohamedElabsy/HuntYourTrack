@@ -153,8 +153,10 @@
 }
 
 .hyt-fy-check input {
-  width: 16px;
-  height: 16px;
+  /* No size here: the checkbox control is one control, and it is sized in style.css (19px, 24px
+     on a phone). This rule asked for 16px and won on height, so the box in this card was the only
+     one on the page that was not square. accent-color stays for a browser where the appearance
+     reset does not apply and the native box paints instead. */
   accent-color: var(--color-primary);
 }
 
