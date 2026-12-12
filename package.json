@@ -47,7 +47,8 @@
     "style:guard": "node scripts/ci/style-guard.js",
     "build:cv-index": "node scripts/build-cv-index.js",
     "shards:build": "node scripts/build/course-shards.js",
-    "shards:check": "node scripts/ci/verify-course-shards.js"
+    "shards:check": "node scripts/ci/verify-course-shards.js",
+    "manual:health": "node scripts/ci/manual-link-health.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

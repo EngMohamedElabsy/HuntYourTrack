@@ -181,12 +181,31 @@ function checkManualDoc(input) {
         // what the guard reads. Without that note, a status that is not 2xx/3xx fails as before.
         const handChecked = String((row.manual && row.manual.handChecked) || '').trim();
         const noteIsHandCheck = /^hand checked/i.test(String((row.verification && row.verification.note) || ''));
+        /* The verdict, where the row has one: a dead link is an honest state, not a failed check, so
+           the HTTP rule below lets it through and the verdict rule says what the row claims. */
+        const verdict = String((row.verification && row.verification.verdict) || '').trim();
+        const finalUrl = String((row.verification && row.verification.finalUrl) || '');
         if (!Number.isFinite(status)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the row records no HTTP status for its link, so nothing shows the url resolved`);
-        } else if ((status < 200 || status >= 400) && !(handChecked && noteIsHandCheck)) {
+        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && !(handChecked && noteIsHandCheck)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the recorded link check is HTTP ${status}`);
-        } else if ((status < 200 || status >= 400) && handChecked.length < 20) {
+        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && handChecked.length < 20) {
             failures.push(`MANUAL-URL-CHECK ${label}: a hand check has to say what answered, not just that it was checked`);
+        }
+        /* A 200 is not a check. The recorded verdict is what the details page prints, and the rule
+           that keeps the next import honest is here: a row that says its link reached the course page
+           must have a status that answered and a final URL that is not a sign-in path. A dead or
+           sign-in verdict is an honest state and passes; a missing verdict does not, because that is
+           the state the 457 rows were in when their "checked" sentence was backed by nothing. */
+        if (row.kind === 'course' && !verdict) {
+            failures.push(`MANUAL-URL-VERDICT ${label}: the row records no verdict for its link, so a status is standing in for a check`);
+        } else if (verdict === 'course') {
+            if (!(Number(status) >= 200 && Number(status) < 400)) {
+                failures.push(`MANUAL-URL-VERDICT ${label}: says the link reached the course page but records HTTP ${status}`);
+            }
+            if (/login|signin|sign-in|register|auth|sso/i.test(finalUrl.replace(/^https?:\/\//i, ''))) {
+                failures.push(`MANUAL-URL-VERDICT ${label}: says the link reached the course page but landed on ${finalUrl}`);
+            }
         }
 
         // A field the source never stated must stay empty, exactly as in the catalogue.
