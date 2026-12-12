@@ -808,6 +808,10 @@
                 </div>
             </div>
 
+            <!-- Grouped by what a person came here to change: the admin they are, the look of the
+                 console, and what it tells them about. Each group is a full-width title and the
+                 cards under it, so a reader can skip a group without reading it. -->
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
             <div class="panel-card" style="max-width: 620px;">
                 <form id="admin-settings-form" onsubmit="handleAdminSettingsSave(event)" style="display:flex;flex-direction:column;gap:1rem;">
                     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
@@ -831,14 +835,16 @@
                 </form>
             </div>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
             <div id="hyt-appearance-slot"></div>
 
             <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
+              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h3>
+              <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
               <div id="adm-pref-rows"></div>
             </div>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
             <div class="panel-card" style="margin-top:1.25rem;">
               <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h3>
               <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
@@ -855,6 +861,7 @@
               });
             </script>
 
+            <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
                     <div class="panel-card" style="margin-top:1rem;">
                 <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
                 <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>

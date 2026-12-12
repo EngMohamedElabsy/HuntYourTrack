@@ -98,9 +98,25 @@
        data-density and nothing else, and the same preferences changed nothing; student.html
        carried the full set and its card border went from 0px to 2px. This runs before first
        paint on every page, so the choice is there when the first card is drawn. */
+    /* Text size. The Interface panel writes one key, textSize, and this is the half of it that
+       runs before the first stylesheet: without it a public page - courses, explore, providers,
+       auth, the home page, none of which load the shell - would paint at 100% and stay there,
+       which is the same fault the comment above describes for corners and card edge. The old
+       two-step typeScale is read as its nearest step, so a stored "Large" is a Large step rather
+       than a preference silently dropped on the next load. */
+    var TEXT_STEPS = { sm: 1, md: 1, lg: 1, xl: 1, xxl: 1 };
+    var textSize = prefs.textSize;
+    if (!TEXT_STEPS[textSize]) {
+        textSize = prefs.typeScale === 'large' ? 'lg' : 'md';
+        if (prefs.typeScale !== undefined) {
+            prefs.textSize = textSize;
+            delete prefs.typeScale;
+            try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+        }
+    }
     var ROOT_ATTRS = {
         'data-typeface': prefs.typeface,
-        'data-type-scale': prefs.typeScale,
+        'data-text-size': textSize,
         'data-focus-ring': prefs.focusRing,
         'data-selection': prefs.selection,
         'data-transparency': prefs.transparency,
