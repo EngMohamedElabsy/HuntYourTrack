@@ -432,21 +432,18 @@
     return 'Sending a support message' + ' needs an account on the full version of the site. Nothing was sent or saved.'
   }
 
-  function composeHtml(viewer) {
-    return `
-      <form class="hyt-msg-compose" data-compose>
-        <div class="hyt-msg-compose-head">
-          <strong>${viewer === 'student' ? 'Message the HuntYourTrack team' : 'Message the platform admin'}</strong>
-          <span class="text-muted">Replies come back to this thread in your workspace.</span>
-        </div>
-        ${serverOn() ? '' : `<p class="text-muted" data-preview-note style="font-size:.82rem;margin:.4rem 0 0;">${esc(previewNote())}</p>`}
-        <input type="text" data-subject placeholder="Subject" aria-label="Subject" />
-        <textarea data-body rows="3" placeholder="Write your message..." aria-label="Message" required></textarea>
-        <div class="hyt-msg-compose-actions">
-          <button type="submit" class="btn btn-primary btn-sm">Send message</button>
-          <span class="text-muted" data-status style="font-size:.82rem;"></span>
-        </div>
-      </form>`;
+  /* A conversation that does not exist yet starts in the same composer that answers one: the
+     first thing the person says is the subject. There is no form above the thread and no Subject
+     field anywhere - a support chat that behaves like a chat has one place to type. */
+  function newComposerHtml(viewer) {
+    return '<form class="hyt-msg-composer is-new" data-composer="new" data-new="1">'
+      + '<div class="hyt-msg-composer-row">'
+      + '<textarea data-composer-input rows="1" placeholder="Message the HuntYourTrack team" aria-label="Message"></textarea>'
+      + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
+      + '</div>'
+      + (serverOn() ? '' : '<p class="text-muted" data-preview-note style="font-size:.82rem;margin:0;">' + esc(previewNote()) + '</p>')
+      + '<span class="text-muted" data-status style="font-size:.82rem;"></span>'
+      + '</form>';
   }
 
   /* ------------------------------------------------------------------- messages
@@ -542,29 +539,29 @@
     /* Every draw keeps what the reader had typed: this is the only place the thread area is
        replaced, so a draft survives a poll, a re-read and a re-mount alike. */
     var snapshot = draftsOf(host);
-    var compose = viewer === 'admin' ? '' : composeHtml(viewer);
 
     if (!threads.length) {
-      host.innerHTML = compose + `
+      host.innerHTML = `
         <div class="hyt-empty" style="margin-top:1rem;">
           <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
           <div>
             <h3>No threads yet</h3>
             <p>${viewer === 'admin'
               ? 'Student, employer and provider messages all arrive here. A thread appears the moment one of them writes, with the account it came from attached, and your reply goes back into the same thread.'
-              : 'Write the first one above. It opens a thread with the platform admin and stays here, with every reply in order, so nothing gets lost between sessions.'}</p>
+              : 'Nothing here yet. Write in the box below and the conversation opens with it, with every reply in order after that.'}</p>
           </div>
           ${viewer === 'admin' ? `<div class="hyt-empty-actions">
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
             </div>` : ''}
-        </div>`;
+        </div>
+        ${viewer === 'admin' ? '' : newComposerHtml(viewer)}`;
       wire(host, viewer, who);
       restoreDrafts(host, snapshot);
       return;
     }
 
-    host.innerHTML = compose + threads.map(function (t) {
+    host.innerHTML = threads.map(function (t) {
       var unread = viewer === 'admin' ? !t.readByAdmin : !t.readByUser;
       /* How many messages are waiting, where the server keeps a read flag per message. The
          local store has no per-message receipts, so there it stays the "new reply" word alone. */
@@ -616,24 +613,14 @@
   }
 
   function draftsOf(host) {
-    var snap = { compose: null, replies: {}, focus: null, caret: null };
-    var compose = host.querySelector('[data-compose]');
-    if (compose) {
-      var subject = compose.querySelector('[data-subject]');
-      var body = compose.querySelector('[data-body]');
-      if ((subject && subject.value) || (body && body.value)) {
-        snap.compose = { subject: subject ? subject.value : '', body: body ? body.value : '' };
-      }
-    }
+    var snap = { replies: {}, focus: null, caret: null };
     Array.prototype.forEach.call(host.querySelectorAll('[data-composer]'), function (form) {
       var input = form.querySelector('[data-composer-input]');
       if (input && input.value) snap.replies[form.getAttribute('data-composer')] = input.value;
     });
     var active = document.activeElement;
     if (active && host.contains(active)) {
-      if (active.matches('[data-compose] [data-subject]')) snap.focus = 'compose-subject';
-      else if (active.matches('[data-compose] [data-body]')) snap.focus = 'compose-body';
-      else if (active.matches('[data-composer] [data-composer-input]')) snap.focus = 'composer:' + active.closest('[data-composer]').getAttribute('data-composer');
+      if (active.matches('[data-composer] [data-composer-input]')) snap.focus = 'composer:' + active.closest('[data-composer]').getAttribute('data-composer');
       if (snap.focus && typeof active.selectionStart === 'number') snap.caret = active.selectionStart;
     }
     return snap;
@@ -641,23 +628,12 @@
 
   function restoreDrafts(host, snap) {
     if (!snap) return;
-    if (snap.compose) {
-      var compose = host.querySelector('[data-compose]');
-      if (compose) {
-        var subject = compose.querySelector('[data-subject]');
-        var body = compose.querySelector('[data-body]');
-        if (subject) subject.value = snap.compose.subject;
-        if (body) body.value = snap.compose.body;
-      }
-    }
     Object.keys(snap.replies).forEach(function (threadId) {
       var input = host.querySelector('[data-composer="' + threadId + '"] [data-composer-input]');
       if (input) { input.value = snap.replies[threadId]; autoGrow(input); }
     });
     if (!snap.focus) return;
-    var el = snap.focus === 'compose-subject' ? host.querySelector('[data-compose] [data-subject]')
-      : snap.focus === 'compose-body' ? host.querySelector('[data-compose] [data-body]')
-        : host.querySelector('[data-composer="' + snap.focus.slice(9) + '"] [data-composer-input]');
+    var el = host.querySelector('[data-composer="' + snap.focus.slice(9) + '"] [data-composer-input]');
     if (!el) return;
     el.focus();
     if (snap.caret != null && typeof el.setSelectionRange === 'function') {
@@ -729,61 +705,44 @@
   }
 
   function wire(host, viewer, who) {
-    var compose = host.querySelector('[data-compose]');
-    if (compose) {
-      compose.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var subject = compose.querySelector('[data-subject]');
-        var body = compose.querySelector('[data-body]');
-        var status = compose.querySelector('[data-status]');
-        if (!body.value.trim()) return;
-        var payload = {
-          role: viewer, name: who.name, email: who.email, org: who.org,
-          subject: subject.value, body: body.value
-        };
-        var done = function () {
-          if (status) {
-            status.textContent = serverOn()
-              ? 'Sent to the platform admin.'
-              : 'Kept in this browser only: this page has no server behind it, so the platform admin will not receive it.';
-          }
-          /* the message is sent, so its text is not a draft any more: clear it before the
-             redraw, which otherwise puts every field back exactly as it found it */
-          if (subject) subject.value = '';
-          if (body) body.value = '';
-          if (host.__hytRerender) host.__hytRerender(); else location.reload();
-        };
-        if (!serverOn()) { create(payload); done(); return; }
-        if (status) status.textContent = 'Sending…';
-        Promise.resolve(create(payload)).then(done).catch(function (err) {
-          if (status) status.textContent = 'Not sent: ' + reason(err);
-        });
-      });
-    }
     Array.prototype.forEach.call(host.querySelectorAll('[data-composer]'), function (form) {
       var input = form.querySelector('[data-composer-input]');
       var status = form.querySelector('[data-status]');
       var threadId = form.getAttribute('data-composer');
+      var isNew = form.getAttribute('data-new') === '1';
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var text = (input.value || '').trim();
         if (!text) return;
+        var done = function () {
+          if (input) { input.value = ''; autoGrow(input); }
+          delete pendingQuote[String(threadId)];
+          if (host.__hytRerender) host.__hytRerender(); else location.reload();
+        };
+        var failed = function (err) {
+          if (status) status.textContent = 'Not sent: ' + reason(err);
+        };
+        /* The first thing said IS the conversation: its opening line names it, and there is no
+           Subject field anywhere in the panel. */
+        if (isNew) {
+          var opening = {
+            role: viewer, name: who.name, email: who.email, org: who.org,
+            subject: clip(text.split('\n')[0], 90), body: text
+          };
+          if (!serverOn()) { create(opening); done(); return; }
+          if (status) status.textContent = 'Sending…';
+          Promise.resolve(create(opening)).then(done).catch(failed);
+          return;
+        }
         var payload = {
           from: viewer === 'admin' ? 'admin' : 'user',
           name: viewer === 'admin' ? 'HuntYourTrack Admin' : (who.name || 'Account'),
           text: text,
           replyToId: form.getAttribute('data-reply-to') || null
         };
-        var done = function () {
-          if (input) { input.value = ''; autoGrow(input); }
-          delete pendingQuote[String(threadId)];
-          if (host.__hytRerender) host.__hytRerender(); else location.reload();
-        };
         if (!serverOn()) { reply(threadId, payload); done(); return; }
         if (status) status.textContent = 'Sending…';
-        Promise.resolve(reply(threadId, payload)).then(done).catch(function (err) {
-          if (status) status.textContent = 'Not sent: ' + reason(err);
-        });
+        Promise.resolve(reply(threadId, payload)).then(done).catch(failed);
       });
       if (input) {
         autoGrow(input);
