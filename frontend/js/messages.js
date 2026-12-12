@@ -534,61 +534,274 @@
       + '</form>';
   }
 
-  /* One renderer for all three workspaces. */
-  function render(host, viewer, who, threads) {
-    /* Every draw keeps what the reader had typed: this is the only place the thread area is
-       replaced, so a draft survives a poll, a re-read and a re-mount alike. */
-    var snapshot = draftsOf(host);
+  /* ------------------------------------------------------------- the surface
+     One conversation, one place to write.
 
-    if (!threads.length) {
-      host.innerHTML = `
+     The panel used to draw every conversation as a card with its own composer under it, so a
+     reader with four conversations had four places to type, and a page that is meant to be a
+     chat read as a stack of forms. It is now the shape a chat app has: a list of conversations
+     on one side, the open conversation on the other, and exactly ONE composer at its foot. A
+     message is still answered from the message itself - the arrow on the bubble arms that one
+     composer with the line being answered (see armReply). */
+  var BACK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+
+  function initials(s) {
+    var parts = String(s == null ? '' : s).trim().split(/\s+/).slice(0, 2);
+    var out = parts.map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+    return out || '?';
+  }
+
+  function lastMessageOf(t) {
+    return t.messages.length ? t.messages[t.messages.length - 1] : null;
+  }
+
+  /* How many messages are waiting for THIS reader on a row. The local store keeps no receipt per
+     message, so there it is the row's unread mark alone rather than a count that would be made
+     up. */
+  function waitingIn(t, viewer) {
+    var counted = t.messages.some(function (m) { return typeof m.read === 'boolean'; });
+    if (!counted) return 0;
+    return t.messages.filter(function (m) {
+      return !m.read && (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin');
+    }).length;
+  }
+
+  /* Who a row is about. The admin's list is a list of ACCOUNTS, so the account names the row and
+     the subject sits under it; a student has one counterpart (the platform), so there the subject
+     names the row and the counterpart is the line under it. */
+  function rowTitle(t, viewer) {
+    return viewer === 'admin' ? (t.name || 'Account') : t.subject;
+  }
+  function rowSub(t, viewer) {
+    return viewer === 'admin' ? t.subject : 'HuntYourTrack team';
+  }
+
+  function listHtml(threads, viewer, openId) {
+    var rows = threads.map(function (t) {
+      var last = lastMessageOf(t);
+      var waiting = waitingIn(t, viewer);
+      var unread = viewer === 'admin' ? !t.readByAdmin : !t.readByUser;
+      var active = String(t.id) === String(openId);
+      var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(last.text, 90) : 'No messages yet';
+      return '<li><button type="button" class="hyt-chat-row' + (active ? ' is-active' : '') + (unread ? ' is-unread' : '')
+        + '" data-open="' + esc(t.id) + '"' + (active ? ' aria-current="true"' : '') + '>'
+        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(rowTitle(t, viewer))) + '</span>'
+        + '<span class="hyt-chat-row-main">'
+        + '<span class="hyt-chat-row-top"><strong class="hyt-chat-row-name">' + esc(rowTitle(t, viewer)) + '</strong>'
+        + '<span class="hyt-chat-row-when">' + when(t.updatedAt) + '</span></span>'
+        + '<span class="hyt-chat-row-sub">' + esc(rowSub(t, viewer)) + '</span>'
+        + '<span class="hyt-chat-row-preview">' + esc(preview) + '</span>'
+        + '</span>'
+        + (waiting ? '<span class="hyt-chat-badge" aria-label="' + waiting + ' waiting">' + waiting + '</span>' : '')
+        + '</button></li>';
+    }).join('');
+    return '<div class="hyt-chat-list" data-chat-list>'
+      + '<div class="hyt-chat-list-head"><strong>Conversations</strong><span class="hyt-chat-list-count">' + threads.length + '</span></div>'
+      + '<ul class="hyt-chat-rows">' + rows + '</ul>'
+      + '</div>';
+  }
+
+  function paneHtml(t, viewer, who) {
+    if (!t) {
+      return '<section class="hyt-chat-pane is-idle" data-chat-pane>'
+        + '<div class="hyt-chat-pick"><p>Choose a conversation to read it.</p></div>'
+        + '</section>';
+    }
+    return '<section class="hyt-chat-pane" data-chat-pane data-thread="' + esc(t.id) + '">'
+      + '<header class="hyt-chat-head">'
+      + '<button type="button" class="hyt-chat-back" data-chat-back aria-label="Back to conversations">' + BACK_SVG + '</button>'
+      + '<div class="hyt-chat-head-text">'
+      + '<strong>' + esc(rowTitle(t, viewer)) + '</strong>'
+      + '<span class="hyt-chat-head-sub">' + esc(rowSub(t, viewer)) + reportStatusMark(t) + '</span>'
+      + '</div>'
+      + '</header>'
+      + '<div class="hyt-chat-scroll" data-chat-scroll>'
+      + t.messages.map(function (m) { return bubbleHtml(m, viewer, who); }).join('')
+      + '</div>'
+      + composerHtml(t, viewer)
+      + '</section>';
+  }
+
+  /* Which conversation is open in this panel. A panel that has never drawn opens the newest one;
+     on a phone with more than one it starts on the list instead, the way a phone chat starts, and
+     opens one when it is tapped. Back puts the panel back on the list and keeps it there across
+     polls, so a reader who is choosing is not thrown back into a conversation by a new message. */
+  function resolveOpen(host, threads) {
+    var has = function (id) { return threads.some(function (t) { return String(t.id) === String(id); }); };
+    if (typeof host.__hytOpen === 'string') {
+      if (!host.__hytOpen) return '';
+      if (has(host.__hytOpen)) return host.__hytOpen;
+      return threads.length ? String(threads[0].id) : '';
+    }
+    var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
+    if (phone && threads.length > 1) return '';
+    return threads.length ? String(threads[0].id) : '';
+  }
+
+  function emptyHtml(viewer) {
+    return `
         <div class="hyt-empty" style="margin-top:1rem;">
           <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
           <div>
-            <h3>No threads yet</h3>
+            <h3>No conversations yet</h3>
             <p>${viewer === 'admin'
-              ? 'Student, employer and provider messages all arrive here. A thread appears the moment one of them writes, with the account it came from attached, and your reply goes back into the same thread.'
+              ? 'Student, employer and provider messages all arrive here. A conversation appears the moment one of them writes, with the account it came from attached, and your reply goes back into it.'
               : 'Nothing here yet. Write in the box below and the conversation opens with it, with every reply in order after that.'}</p>
           </div>
           ${viewer === 'admin' ? `<div class="hyt-empty-actions">
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
             </div>` : ''}
-        </div>
-        ${viewer === 'admin' ? '' : newComposerHtml(viewer)}`;
+        </div>`;
+  }
+
+  /* One renderer for all three workspaces. */
+  function render(host, viewer, who, threads) {
+    /* Every draw keeps what the reader had typed and where they were reading: this is the only
+       place the panel is replaced, so a draft and the open conversation survive a poll, a re-read
+       and a re-mount alike. */
+    var snapshot = draftsOf(host);
+    var scroll = scrollOf(host);
+
+    if (!threads.length) {
+      host.__hytOpen = '';
+      host.innerHTML = '<div class="hyt-chat is-empty" data-chat data-view="open"><section class="hyt-chat-pane" data-chat-pane>'
+        + emptyHtml(viewer)
+        + (viewer === 'admin' ? '' : newComposerHtml(viewer))
+        + '</section></div>';
       wire(host, viewer, who);
       restoreDrafts(host, snapshot);
+      sizeChat(host);
+      watchComposer(host);
       return;
     }
 
-    host.innerHTML = threads.map(function (t) {
-      var unread = viewer === 'admin' ? !t.readByAdmin : !t.readByUser;
-      /* How many messages are waiting, where the server keeps a read flag per message. The
-         local store has no per-message receipts, so there it stays the "new reply" word alone. */
-      var counted = t.messages.some(function (m) { return typeof m.read === 'boolean'; });
-      var waiting = counted ? t.messages.filter(function (m) {
-        return !m.read && (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin');
-      }).length : 0;
-      return `
-        <article class="hyt-msg-thread${unread ? ' is-unread' : ''}" data-thread="${t.id}">
-          <header class="hyt-msg-thread-head">
-            <div>
-              <strong>${esc(t.subject)}</strong><span class="hyt-msg-status-group">${reportStatusMark(t)}${waiting ? `<span class="hyt-msg-unread" aria-label="${waiting} unread">${waiting}</span>` : ''}</span>
-              <div class="hyt-msg-thread-meta">
-                ${viewer === 'admin' ? `<span class="hyt-appr-pill is-once">${ROLES[t.role] || 'Student'}</span> ${esc(t.name || 'Account')}${t.email ? ' · ' + esc(t.email) : ''}${t.org && t.org !== t.name ? ' · ' + esc(t.org) : ''}` : 'With the HuntYourTrack team'}
-                ${t.courseTitle ? ' · ' + esc(t.courseTitle) : ''}
-              </div>
-            </div>
-            <span class="hyt-msg-thread-when">${when(t.updatedAt)}${unread ? ' · new reply' : ''}</span>
-          </header>
-          <div class="hyt-msg-body">
-            ${t.messages.map(function (m) { return bubbleHtml(m, viewer, who); }).join('')}
-          </div>
-          ${composerHtml(t, viewer)}
-        </article>`;
-    }).join('');
+    var openId = resolveOpen(host, threads);
+    host.__hytOpen = openId;
+    var open = null;
+    for (var i = 0; i < threads.length; i++) if (String(threads[i].id) === String(openId)) { open = threads[i]; break; }
+
+    host.innerHTML = '<div class="hyt-chat' + (open ? ' has-open' : '') + '" data-chat data-view="' + (open ? 'open' : 'list') + '">'
+      + listHtml(threads, viewer, openId)
+      + paneHtml(open, viewer, who)
+      + '</div>';
     wire(host, viewer, who);
     restoreDrafts(host, snapshot);
+    restoreScroll(host, scroll, openId);
+    sizeChat(host);
+    watchComposer(host);
+    if (open) noteRead(host, open, viewer);
+
+  }
+
+  function scrollOf(host) {
+    var el = host.querySelector('[data-chat-scroll]');
+    if (!el) return null;
+    var atBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 24;
+    return { id: String(host.__hytOpen || ''), top: el.scrollTop, atBottom: atBottom };
+  }
+
+  /* A poll must not move the reader: a conversation that is already open keeps its place unless
+     it was at the bottom, and a conversation that has just been opened starts at its newest
+     message. */
+  function restoreScroll(host, prev, openId) {
+    var el = host.querySelector('[data-chat-scroll]');
+    if (!el) return;
+    if (!prev || prev.id !== String(openId)) { el.scrollTop = el.scrollHeight; return; }
+    el.scrollTop = prev.atBottom ? el.scrollHeight : prev.top;
+  }
+
+  /* Opening a conversation is reading it, so it is marked read - once per message that arrived,
+     not once per poll. */
+  function noteRead(host, thread, viewer) {
+    var incoming = thread.messages.filter(function (m) {
+      return typeof m.read === 'boolean' && !m.read && (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin');
+    }).length;
+    if (!incoming) return;
+    var key = String(thread.id) + ':' + incoming;
+    if (host.__hytRead === key) return;
+    host.__hytRead = key;
+    thread.messages.forEach(function (m) {
+      if (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin') m.read = true;
+    });
+    thread.readByAdmin = true;
+    thread.readByUser = true;
+    if (!serverOn()) { markRead(thread.id, viewer); return; }
+    Promise.resolve(markRead(thread.id, viewer)).catch(function () { host.__hytRead = ''; });
+  }
+
+  /* The phone size of the panel, measured rather than guessed.
+     The conversation has to end above the dock, and above the keyboard when one is open. The dock
+     publishes its own height and inset (--hyt-dock-h / --hyt-dock-inset, measured by dock.js), so
+     this reserves exactly that; the visual viewport is what shrinks when the keyboard appears.
+     A literal here would be wrong the first time the dock's height or the safe-area inset moved. */
+  function sizeChat(host) {
+    var panel = host.querySelector('[data-chat]');
+    if (!panel) return;
+    var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
+    if (!phone) { panel.style.removeProperty('--hyt-chat-h'); return; }
+    var vv = window.visualViewport;
+    var viewportH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+    var css = window.getComputedStyle(document.documentElement);
+    var dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 56;
+    var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 12;
+    var top = panel.getBoundingClientRect().top;
+    var room = Math.round(viewportH - top - dockH - dockInset - 8);
+    /* When the keyboard takes most of the screen there is no room below the panel's top, so the
+       page is scrolled by the deficit rather than the panel shrinking to nothing: the composer has
+       to end above the dock, and the deficit is the only thing that can give. */
+    if (room < 260 && window.scrollY > 0) {
+      var move = Math.min(260 - room, window.scrollY);
+      window.scrollTo(0, window.scrollY - move);
+      top -= move;
+      room += move;
+    }
+    panel.style.setProperty('--hyt-chat-h', Math.max(220, room) + 'px');
+  }
+
+  /* On a phone, opening a conversation is what fills the screen: the panel is brought up under
+     the sticky top bar, and sizeChat then gives it everything between that bar and the dock. The
+     bar is measured rather than assumed, and the scroll is instant so the height that follows it
+     cannot chase a moving target. */
+  function bringIntoView(host) {
+    var panel = host.querySelector('[data-chat]');
+    if (!panel) return;
+    var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
+    if (!phone) return;
+    var bar = document.getElementById('hyt-shared-topbar');
+    var barH = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().height)) : 0;
+    var want = barH + 8;
+    var top = panel.getBoundingClientRect().top;
+    if (Math.abs(top - want) < 4) return;
+    window.scrollTo(0, Math.max(0, window.scrollY + top - want));
+    sizeChat(host);
+  }
+
+  function watchSize(host) {
+    if (host.__hytSizeWatch) return;
+    host.__hytSizeWatch = true;
+    var run = function () {
+      if (host.__hytSizeRaf) return;
+      host.__hytSizeRaf = window.requestAnimationFrame(function () {
+        host.__hytSizeRaf = 0;
+        sizeChat(host);
+        /* a keyboard opening shrinks the visual viewport without moving the page, so the open
+           conversation is brought back under the top bar and measured again */
+        if (host.querySelector('.hyt-chat[data-view="open"]')) { bringIntoView(host); sizeChat(host); }
+      });
+    };
+    window.addEventListener('resize', run);
+    window.addEventListener('scroll', run, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', run);
+      window.visualViewport.addEventListener('scroll', run);
+    }
+  }
+
+  /* A redraw that does not go back to the network: opening a conversation, or stepping back to
+     the list, is a change of view, not of data. */
+  function redraw(host, viewer, who) {
+    render(host, viewer, who, serverOn() ? cachedThreads() : mine(viewer, who));
   }
 
   /* The panel while the server answers, and the panel when it does not. Both keep the
@@ -679,6 +892,9 @@
     /* The note drawn while the read is in flight has no fields in it, so the draft is held
        here and put back once the threads are drawn. */
     var entry = draftsOf(host);
+    /* The phone size of the panel is measured against the dock and the keyboard, so it is
+       watched for as long as the panel is on the page. */
+    watchSize(host);
     /* A panel that has drawn once keeps its threads on screen while the next read is in
        flight: a reply must not blank the conversation it belongs to. */
     var warm = cache.viewer === viewer && cache.threads.length > 0;
@@ -700,11 +916,30 @@
           ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
     }).then(function () {
       restoreDrafts(host, entry);
+      /* a conversation that is already open on a phone is brought up to fill the screen, the way
+         a chat does; the list is left where the page put it */
+      if (host.querySelector('.hyt-chat[data-view="open"]')) bringIntoView(host);
       startPolling(host, opts, viewer, who);
     });
   }
 
   function wire(host, viewer, who) {
+    /* The list is a list of conversations: one tap opens one, and Back puts the panel on the
+       list again. Both are a change of view, so both redraw from what is already in memory. */
+    Array.prototype.forEach.call(host.querySelectorAll('[data-open]'), function (row) {
+      row.addEventListener('click', function () {
+        host.__hytOpen = row.getAttribute('data-open') || '';
+        redraw(host, viewer, who);
+        bringIntoView(host);
+      });
+    });
+    var back = host.querySelector('[data-chat-back]');
+    if (back) back.addEventListener('click', function () {
+      host.__hytOpen = '';
+      redraw(host, viewer, who);
+      var first = host.querySelector('[data-open]');
+      if (first && first.focus) first.focus();
+    });
     Array.prototype.forEach.call(host.querySelectorAll('[data-composer]'), function (form) {
       var input = form.querySelector('[data-composer-input]');
       var status = form.querySelector('[data-status]');
@@ -746,7 +981,10 @@
       });
       if (input) {
         autoGrow(input);
-        input.addEventListener('input', function () { autoGrow(input); });
+        /* A composer that grows (a second line, an armed quote) takes room from the message
+           column, so a reader who was at the newest message stays at it instead of watching it
+           slide under the box they are typing in. */
+        input.addEventListener('input', function () { autoGrow(input); pinToBottom(host); });
         /* Enter sends and Shift+Enter starts a line, the way a chat app does it. */
         input.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -785,6 +1023,44 @@
   function threadIdOf(node) {
     var article = node && node.closest ? node.closest('[data-thread]') : null;
     return article ? article.getAttribute('data-thread') : '';
+  }
+
+  function pinToBottom(host) {
+    var el = host.querySelector('[data-chat-scroll]');
+    if (!el) return;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight;
+  }
+
+  /* Every pixel the composer takes comes out of the message column. So when the composer grows -
+     a quote armed, a second line typed - the reader stays at the newest message instead of
+     watching it slide under the box, and the message being answered is brought into view if the
+     shrink pushed it out. Measured from the boxes, not assumed: the quote bar's height is not a
+     constant. */
+  function keepQuotedInView(host, quotedId) {
+    var el = host.querySelector('[data-chat-scroll]');
+    if (!el) return;
+    pinToBottom(host);
+    if (!quotedId) return;
+    var target = el.querySelector('[data-msg="' + quotedId + '"]');
+    if (!target) return;
+    var box = el.getBoundingClientRect();
+    var b = target.getBoundingClientRect();
+    if (b.top < box.top || b.bottom > box.bottom) el.scrollTop += (b.top - box.top) - 8;
+  }
+
+  /* The composer is watched rather than only listened to: arming a quote and growing the textarea
+     both change its height, and both have to keep the newest message visible. */
+  function watchComposer(host) {
+    if (typeof window.ResizeObserver !== 'function') return;
+    if (host.__hytComposerRO) { host.__hytComposerRO.disconnect(); host.__hytComposerRO = null; }
+    var form = host.querySelector('[data-composer]');
+    if (!form) return;
+    host.__hytComposerRO = new window.ResizeObserver(function () {
+      var el = host.querySelector('[data-chat-scroll]');
+      if (!el) return;
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) el.scrollTop = el.scrollHeight;
+    });
+    host.__hytComposerRO.observe(form);
   }
 
   function autoGrow(el) {
@@ -875,6 +1151,7 @@
       input.focus();
       try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { /* not a text field */ }
     }
+    keepQuotedInView(host, msgId);
     bubble.classList.add('is-replying-to');
     window.setTimeout(function () { bubble.classList.remove('is-replying-to'); }, 900);
   }
