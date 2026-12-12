@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForSearchDropdown, waitForSearchResults } from './search-results-ready';
 
 /* One query prints its count on two surfaces, and they are computed by two pieces of code: the
    header dropdown counts what the catalogue page can page through, and the results page counts
@@ -10,7 +11,15 @@ import { test, expect } from '@playwright/test';
    because the All tab names no count - its old total added the providers tab, whose rows are the
    course rows again, so it counted the same rows twice while reading as "results" - and that
    removal is pinned in search-jobs.spec.ts instead. A query that matches nothing is in the list
-   on purpose: the two surfaces have to agree on zero as well as on thousands. */
+   on purpose: the two surfaces have to agree on zero as well as on thousands.
+
+   Both reads wait for their surface to have counted, and neither reads a placeholder. This spec
+   failed twice in one night on heads that could not touch the results page, with "the results page
+   counts 0 courses for python, the dropdown counted 207": the results root ships with
+   <p id="hyt-search-booting">Searching…</p> inside it and the tab slots ship with "…", so the old
+   wait - "the results root has content" - was satisfied by the page's own placeholder, and "…"
+   reads as 0. See tests/search-results-ready.ts for the state that is waited on now. The assertion
+   itself has not moved: a real disagreement still fails, with both numbers in the message. */
 
 const QUERIES = ['data', 'python', 'zzzznotathing'];
 
@@ -44,20 +53,15 @@ for (const query of QUERIES) {
     await expect(input).toBeVisible({ timeout: 30000 });
     await input.click();
     await input.fill(query);
+    // the dropdown reads the provider index on the first keystroke and re-renders when it lands
+    await waitForSearchDropdown(page, query);
     const dropdownCount = await dropdownCourseCount(page);
 
     await input.press('Enter');
     await expect(page).toHaveURL(/q=/, { timeout: 15000 });
-    // the tabs start at 0 and are filled once the catalogue has loaded and the query has run; the
-    // results root is the thing that appears when that has happened, empty state included
-    await page.waitForFunction(
-      () => {
-        const root = document.getElementById('search-results-root');
-        return !!root && root.innerHTML.trim().length > 0;
-      },
-      undefined,
-      { timeout: 60000 }
-    );
+    // the tabs start at "…" and are filled once the catalogue has been read and the query has run;
+    // the placeholder is not a count, so the read waits for the page's own counted state
+    await waitForSearchResults(page, query);
 
     const courses = await tabCount(page, 'courses');
 
