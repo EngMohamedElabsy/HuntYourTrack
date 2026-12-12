@@ -395,7 +395,8 @@
 
   function countsFor(name) {
     var key = norm(name);
-    var out = { courses: 0, providers: 0, jobs: 0 };
+    var out = { courses: 0, providers: 0, jobs: 0, added: 0 };
+    Object.keys(addedCount).forEach(function (k) { if (norm(k) === key) out.added += addedCount[k]; });
     Object.keys(courseCount).forEach(function (k) { if (norm(k) === key) out.courses += courseCount[k]; });
     Object.keys(providerCount).forEach(function (k) { if (norm(k) === key) out.providers += providerCount[k]; });
     Object.keys(jobCount).forEach(function (k) { if (norm(k) === key) out.jobs += jobCount[k]; });
@@ -404,7 +405,15 @@
 
   function countLine(c) {
     var parts = [];
-    if (c.courses) parts.push(num(c.courses) + (c.courses === 1 ? ' course' : ' courses'));
+    /* The chip counts what a visitor can open, the same number the rail prints, and it names the
+       part a person typed. Before this the chip counted collected rows only while the rail on the
+       same card counted the rows a visitor can open: one country, two answers, and only one of them
+       explained. */
+    var courses = c.courses + (c.added || 0);
+    if (courses) {
+      parts.push(num(courses) + (courses === 1 ? ' course' : ' courses')
+        + (c.added ? ' (' + num(c.added) + ' added by admin)' : ''));
+    }
     // a provider's count is providers whose recorded country this is, not providers offering the
     // courses above, so the label says where they are based
     if (c.providers) parts.push(num(c.providers) + (c.providers === 1 ? ' provider based there' : ' providers based there'));
