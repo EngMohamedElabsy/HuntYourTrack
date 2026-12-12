@@ -2960,7 +2960,10 @@
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'admins, students and employers this console can count' }),
                 kpiCard({ accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalog',
-                    value: n(courses), basis: n(rowsWithArabic) + ' rows with an Arabic-language edition (' + n(arabic) + ' Arabic-language courses)' }),
+                    /* The value is the catalogue's own count; the front door prints the browsable
+                       total, which adds the rows an administrator typed in. The basis names both
+                       sets the value leaves out, so the two numbers reconcile. */
+                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',

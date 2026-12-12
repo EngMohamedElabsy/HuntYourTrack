@@ -15,6 +15,11 @@
   var BASE = /\/pages\//.test(window.location.pathname) ? '../data/' : 'data/';
   var loading = null;
 
+  /* The day the file itself records for its rows - the set's own date, not the catalogue's.
+     The front door counts these rows in its course total, so the line that dates that total has
+     to be able to date this part of it too. */
+  var generated = '';
+
   function load() {
     if (loading) return loading;
     /* the page's data cache: the admin panel reads this same file, and two plain fetches of it
@@ -25,6 +30,7 @@
       .then(function (r) { return r.ok ? r.json() : { rows: [] }; })
       .catch(function () { return { rows: [] }; })
       .then(function (doc) {
+        if (doc && typeof doc.generated === 'string') generated = doc.generated;
         return doc && Array.isArray(doc.rows) ? doc.rows : [];
       });
     return loading;
@@ -127,6 +133,7 @@
     note: note,
     isManual: isManual,
     addedOn: addedOn,
+    generated: function () { return generated; },
     urlOf: urlOf
   };
 })();
