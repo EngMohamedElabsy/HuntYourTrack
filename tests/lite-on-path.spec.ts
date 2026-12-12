@@ -124,9 +124,34 @@ async function firstOpportunityId(page: Page): Promise<string> {
   return '';
 }
 
+/* The first opportunity this account has NOT already applied to.
+ *
+ * The lite server keeps its applications in .data/lite-state.json, so they survive a run: a second
+ * run of this file would open the dialog on a posting this account already applied to, the server
+ * would answer alreadyApplied, and the page would (correctly, since #1220) keep the form up and say
+ * nothing new was recorded - which is not the path this test is about. Picking an unapplied id is
+ * what makes "a catalogue application says it was recorded" true on every run rather than only on a
+ * clean machine. */
+async function firstUnappliedOpportunityId(page: Page): Promise<string> {
+  const applied = await page.evaluate(async () => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/applications', { headers: { Authorization: 'Bearer ' + token } });
+    const body = await res.json().catch(() => ({}));
+    return (body.applications || []).map((row: any) => String(row.target_id || row.targetId || ''));
+  });
+  return page.evaluate((skip: string[]) => {
+    const store = (window as any).HYT_CATALOG;
+    const list = (store && typeof store.getAllOpportunities === 'function' ? store.getAllOpportunities() : []) || [];
+    const found = list.find((opp: any) => opp && opp.id && skip.indexOf(String(opp.id)) === -1);
+    return found ? String(found.id) : '';
+  }, applied);
+}
+
 async function openApply(page: Page): Promise<string> {
   await page.goto(`${LITE}/pages/internships.html`);
-  const id = await firstOpportunityId(page);
+  let id = await firstUnappliedOpportunityId(page);
+  if (!id) id = await firstOpportunityId(page);
   expect(id).toBeTruthy();
   await page.evaluate((target: string) => (window as any).openOpportunityApply(target), id);
   await expect(page.locator('#apply-step-form')).toBeVisible();
