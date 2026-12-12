@@ -118,30 +118,57 @@
         var sheet = document.createElement('div');
         sheet.setAttribute('aria-hidden', 'true');
         sheet.setAttribute('data-hyt-reveal-sheet', '');
+        /* A HOLE that grows, not a circle that grows. The sheet is painted in the colour the page
+           had a moment ago and the theme is applied underneath it, so what has to spread from the
+           icon is the new page - which means eating the sheet from the icon outward. A clip-path
+           circle keeps what is INSIDE it, so a growing one would keep the old colour and cover the
+           new page; a radial-gradient mask with a transparent disc does the opposite, and its radius
+           is a number this file can step. */
+        var maskFor = function (rr) {
+            return 'radial-gradient(circle at ' + o.x + 'px ' + o.y + 'px, transparent ' + rr +
+                'px, black ' + rr + 'px)';
+        };
         sheet.style.cssText =
             'position:fixed;inset:0;z-index:2147483000;pointer-events:none;' +
             'background:' + bg + ';' +
-            'clip-path:circle(0px at ' + o.x + 'px ' + o.y + 'px);' +
-            'will-change:clip-path;' +
-            'transition:clip-path ' + DURATION + 'ms ' + EASING + ';';
+            'will-change:mask-image;';
+        sheet.style.maskImage = maskFor(0);
+        sheet.style.webkitMaskImage = maskFor(0);
         document.body.appendChild(sheet);
         // the change happens under the sheet, so the circle uncovers the new theme rather than the old
         mutate();
+        var finished = false;
+        var guard = 0;
         var done = function () {
+            if (finished) return;
+            finished = true;
             if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
         };
-        /* Two ways out: the transition's own end, and a timer behind it. A sheet left behind would be
-           a full-screen div in the old colour with pointer-events off - invisible to a click and
-           very visible to an eye - so it must not depend on one event arriving. */
-        sheet.addEventListener('transitionend', done);
-        sheet.addEventListener('transitioncancel', done);
-        // two frames: the sheet has to be painted at radius 0 before the transition is given a new value
+        /* The circle is stepped here rather than by a CSS transition, and that is not a preference.
+           Measured on this build at 13:45: with `transition: clip-path`, the first frame after the
+           value changed already read the final radius and the sheet's own `transitioncancel` fired -
+           because html.hyt-theme-anim body * in workspace-dock.css rewrites transition-property for
+           every element under body with !important, and clip-path is not in that list. The sheet
+           appeared at full size and vanished: no reveal, which is exactly what was reported. A
+           property rewritten by !important cannot be animated by declaration, so the animation
+           owns its own clock. */
+        var start = 0;
+        var step = function (now) {
+            if (!start) start = now;
+            var k = Math.min(1, (now - start) / DURATION);
+            var eased = 1 - Math.pow(1 - k, 3);
+            var rr = Math.round(r * eased);
+            sheet.style.maskImage = maskFor(rr);
+            sheet.style.webkitMaskImage = maskFor(rr);
+            if (k < 1) { guard = window.requestAnimationFrame(step); }
+            else { done(); }
+        };
+        // two frames: the sheet has to be painted at radius 0 before the first step is taken
         window.requestAnimationFrame(function () {
-            window.requestAnimationFrame(function () {
-                sheet.style.clipPath = 'circle(' + r + 'px at ' + o.x + 'px ' + o.y + 'px)';
-                window.setTimeout(done, DURATION + 400);
-            });
+            guard = window.requestAnimationFrame(step);
         });
+        // a sheet left behind would be a full-screen div in the old colour, so there is a backstop
+        window.setTimeout(done, DURATION + 900);
         return true;
     }
 
