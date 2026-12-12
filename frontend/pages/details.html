@@ -585,7 +585,13 @@
                 /* "It may have been removed" is the page guessing. When the server has a reason -
                    a course an administrator took out of the catalogue, for one - the page says the
                    server's sentence instead of its own guess. */
-                if (askedId && window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
+                /* An employer posting's id is minted only by the postings store (postingsLib.newId,
+                   and backend/lite/routes.js reads it back as /^post-/), and the catalogue's by-ID
+                   read never serves one: asking it here could only spend a request that answers
+                   404. The generic sentence is already what this probe left in place for those
+                   ids, so nothing on the page changes. */
+                const askedPosting = /^post-/.test(String(askedId || ''));
+                if (askedId && !askedPosting && window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
                     (async () => {
                         try {
                             const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
@@ -613,7 +619,17 @@
                on, the record is confirmed with the server, and a record the server no longer
                serves is replaced by the card that says why - never left on screen as if it were
                still open. */
-            if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
+            /* An employer posting is served by the visibility-filtered list this row came from, and
+               the catalogue's by-ID read does not know its id: on a live posting that read answered
+               404, this page ignored the answer, and the only effect was a failed request on every
+               posting - measured in full mode for an approved posting, visitor and student. The row
+               carries its own source (backend/lib/postings.js toOpportunity: source 'employer' and
+               postingOnPlatform true), so the catalogue keeps its confirmation, because that read
+               is what catches a course withdrawn since the store was written, and a posting skips
+               it. A posting that is pending, revoked or absent is not drawn from the list at all,
+               so it still lands on the not-found card above. */
+            const drawnFromPostings = item.source === 'employer' || item.postingOnPlatform === true || /^post-/.test(String(item.id || ''));
+            if (!drawnFromPostings && window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) {
                 (async () => {
                     try {
                         const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
