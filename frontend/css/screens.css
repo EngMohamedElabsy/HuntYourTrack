@@ -4078,3 +4078,35 @@ body { overflow-x: clip; }
   color: var(--color-muted-foreground);
   word-break: break-word;
 }
+
+/* ── Dec 12: the card names who made the course, and where you get it ─────────────────────
+   The bold line is the author: the instructor the platform names for that course, or the
+   institution that made it. The muted line under it is the place you get it, with the
+   institution in front when the author is a person ("University of Michigan on Coursera").
+   One rule in catalog-store.js builds both, so a card cannot credit two different authors,
+   and a row that carries neither prints neither. */
+.hyt-card-prov > .hyt-card-credit {
+    display: flex;
+    flex-direction: column;
+    gap: .06rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+.hyt-card-prov > .hyt-card-credit > strong {
+    font-size: .92rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-foreground, var(--neutral-900));
+    overflow-wrap: anywhere;
+}
+.hyt-card-prov > .hyt-card-credit > .hyt-card-where {
+    font-size: .74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-muted-foreground, var(--neutral-500));
+    overflow-wrap: anywhere;
+}
+.hyt-card-prov > .hyt-card-credit > .hyt-card-where[hidden] { display: none; }
