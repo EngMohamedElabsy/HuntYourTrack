@@ -3663,35 +3663,29 @@ body { overflow-x: clip; }
    once, from the stored measurement, so it draws dark like every other mark */
 .hyt-provider-strip .hyt-provider-mark[data-ink="light"] img { filter: invert(1) !important; }
 [data-theme="dark"] .hyt-provider-strip .hyt-provider-mark { background: var(--neutral-0); border-color: color-mix(in srgb, var(--neutral-400) 28.0%, transparent); }
-/* ---------- Mobile card rail and back face (US125) ----------
-   A phone shows one card at a time in a grid, so nothing told a visitor the catalogue
-   continues. Below 560px the grid becomes a snapping rail whose cards are narrower than
-   the track: the next card's own edge shows at the right, so the reader can see there is
-   another card without any of its text being cut. The width is the track minus the gap and
-   the peek, so the cut lands on the next card's margin and not through its title - at
-   calc(100% - 50px) the peek was 48px in this container, wide enough to slice the next
-   card's name mid-word, which read as a broken card rather than as a rail.
-   List view keeps its own layout. */
+/* ---------- Phone layout for the results grid, and the back face (US125) ----------
+   Below 560px this grid used to become a snapping rail: it kept its 24 columns and laid them
+   in one row, so a page of records drew its first card and clipped the other 23 behind a
+   sideways scroll that the page gave no control to reach. Measured at 375 on main 1f581939:
+   the store asked for 24 cards, the DOM held 24, all 24 had a height, and one sat inside the
+   grid's box - the count line read "Showing 1-24 of 10,523" over a single card, with 439 page
+   links under it. The rail was written for a curated row, and the home page's rows are still
+   one (#courses .courses-grid and #opportunities .opportunities-grid, landing.css, with arrow
+   buttons beside them). A page of results is a list: it stacks in one column, and the count
+   line and the pager are what say the catalogue continues.
+   One column, not the 305px floor of the wide layout: a 320px phone leaves about 280px of
+   track, which that floor would overflow. List view keeps its own layout. */
 @media (max-width: 560px) {
   .hyt-unified-grid:not(.hyt-list-view) {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: calc(100% - 16px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: .5rem;
-    scrollbar-width: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
   }
-  .hyt-unified-grid:not(.hyt-list-view)::-webkit-scrollbar { display: none; }
-  .hyt-unified-grid:not(.hyt-list-view) > * { scroll-snap-align: start; }
-  /* the card's base rule reserves horizontal movement for the drag-to-flip; on touch the same
-     movement is the rail, so the rail's cards pan in both directions */
-  /* a card inside a horizontally scrolling row has to hand a sideways swipe to the row. The rule
-     named only .hyt-unified-grid, so the home page's rows (.courses-grid, .opportunities-grid)
-     kept the base pan-y and a finger on a card could never scroll them: it only worked on the gaps. */
-  :is(.hyt-unified-grid:not(.hyt-list-view), .courses-grid, .opportunities-grid) .hyt-3d-card { touch-action: pan-x pan-y; }
+  /* A card inside a horizontally scrolling row has to hand a sideways swipe to the row: the
+     home page's rows (.courses-grid, .opportunities-grid) keep that rule, because a finger on a
+     card could never scroll them without it - it only worked on the gaps. A card in this stacked
+     grid keeps the base pan-y, so a sideways drag turns the card instead of scrolling a rail
+     that is no longer there. */
+  :is(.courses-grid, .opportunities-grid) .hyt-3d-card { touch-action: pan-x pan-y; }
 
   /* the back face is as tall as the taller front face; centring its content keeps it from
      reading as a card with a hole at the bottom */
