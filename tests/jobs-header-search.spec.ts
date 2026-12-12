@@ -5,55 +5,47 @@ import { test, expect } from '@playwright/test';
    and the query the visitor typed was thrown away. The header now drives the page's own job
    filter. The assertion is the whole behaviour: same page, query in the page filter, fewer rows.
 
-   At phone width the header box is collapsed by the layout (measured 0x0 at 375px) and the page's
-   own search box is the entry point, so the mobile run proves that one filters instead. */
+   HOW THIS DRIVES THE BOX, and why it is written this way: as a person does it. One click, then
+   keys, then read the results line. No fill() - fill() sets a value and fires one event through
+   an actionability gate that this suite has hung on more than once, and "can be typed into" is
+   the claim the test makes. No branch on visibility or boundingBox: at desktop width the header
+   box is the control under test, so the spec runs on the desktop project only and asks for it
+   directly (test.skip below). A test that picks its path at runtime is a test that can pass
+   without ever touching the control it is named after.
 
-async function countLine(page) {
+   The phone entry point is a different control with a different job, and it is covered where it
+   lives: pages/jobs.html's own #hyt-job-q is what a phone types into, and the header control on
+   a phone opens a field the catalogue pages already prove. */
+
+test('typing in the header search on the jobs page filters the jobs in place', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', 'the header search box is collapsed below the nav breakpoint; the phone entry point is the page filter');
+  /* The first wait below allows 25s for the dataset line, so the 30s default test timeout leaves
+     no room for the typing that follows; measured: a repeat-each run timed out mid-type at 30s. */
+  test.setTimeout(60000);
+  await page.goto('/pages/jobs.html');
+
   const count = page.locator('#hyt-job-count');
   await expect(count).toContainText('live postings', { timeout: 25000 });
-  return (await count.textContent()) || '';
-}
-
-test('the header search on the jobs page filters the jobs on the page instead of leaving for the course search', async ({ page }) => {
-  await page.goto('/pages/jobs.html');
-  const before = await countLine(page);
+  const before = (await count.textContent()) || '';
   expect(before).toMatch(/of \d+/);
 
-  const header = page.locator('#hyt-topbar-search-input');
+  const box = page.locator('#hyt-topbar-search-input');
+  await expect(box).toBeVisible();
 
-  /* boundingBox() is not a visibility test: it returns a box for an element the layout has hidden,
-     so a spec named after the header search could take the fill path on a box it cannot see.
-     isVisible() is the question being asked here. */
-  if (!(await header.isVisible())) {
-    const q = page.locator('#hyt-job-q');
-    await expect(q).toBeVisible();
-    await q.fill('engineer');
-    await q.press('Enter');
-    await expect(page).toHaveURL(/\/pages\/jobs\.html$/);
-    await expect(page.locator('#hyt-job-count')).not.toHaveText(before, { timeout: 10000 });
-    return;
-  }
-
-  /* Typing, not filling. In this suite's config (static host on one port, the API on another)
-     click() and fill() do not complete on this input inside Playwright's actionability gate, while
-     the box is demonstrably fine: isVisible() true, boundingBox 193x40, elementFromPoint at its
-     centre returns the input itself, and keyboard typing leaves it holding exactly the query with
-     focus intact. fill() sets a value and fires one event; a person produces a key per character
-     with the node surviving all of them, and "can be typed into" is the claim this test makes. */
-  /* click() would have proved the box is reachable as well as typeable, and it cannot run here, so
-     that half is asserted directly: nothing may be sitting on top of the input. */
-  const reachable = await header.evaluate((el) => {
-    const r = (el as HTMLElement).getBoundingClientRect();
-    const hit = document.elementFromPoint(Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2));
-    return hit === el;
-  });
-  expect(reachable, 'something is covering the header search box').toBe(true);
-  await header.focus();
+  /* A person's first move is a click on the box. click() proves the box is reachable as well as
+     typeable, which is the half of the old failure that mattered: an input nobody can press is
+     not a search box however editable it is. */
+  await box.click();
   await page.keyboard.type('engineer', { delay: 40 });
+  await expect(box).toHaveValue('engineer');
+
   await page.keyboard.press('Enter');
 
+  /* Still on the jobs page, the query is in the page's own filter, and the results line changed.
+     Those three are what a visitor sees; the count of rows underneath is not asserted here because
+     the line already states it and the number is the dataset's business. */
   await expect(page).toHaveURL(/\/pages\/jobs\.html$/, { timeout: 5000 });
   await expect(page.locator('#hyt-job-q')).toHaveValue('engineer');
-  await expect(page.locator('#hyt-job-count')).not.toHaveText(before, { timeout: 10000 });
-  await expect(page.locator('#hyt-job-count')).toContainText('live postings');
+  await expect(count).not.toHaveText(before, { timeout: 10000 });
+  await expect(count).toContainText('live postings');
 });
