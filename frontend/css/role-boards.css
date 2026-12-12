@@ -219,6 +219,59 @@ body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].activ
     align-items: start;
 }
 
+
+/* ── the card header and the figure row at a card's foot ───────────────────── */
+/* The reference cards he sends open with a title, a line under it saying what the card is about,
+   and the card's own action as a pill on the right. The action was already there; the line was
+   not, and a card whose title is the whole of its header makes the reader open it to find out.
+   The figure row is the same idea at the other end: two numbers under a hairline, each one
+   something the card can prove. No colour here: the accent belongs to a card whose figure names
+   one mark, and neither of these rows does. */
+.hyt-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.hyt-card-head h2 { margin: 0; font-size: 1.02rem; line-height: 1.25; }
+.hyt-card-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-muted-foreground);
+  max-width: 46ch;
+}
+.hyt-mini-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  margin: 0.95rem 0 0;
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--color-border);
+}
+.hyt-mini-row > div {
+  min-width: 0;
+  padding: 0 0.9rem;
+  border-left: 1px solid var(--color-border);
+}
+.hyt-mini-row > div:first-child { padding-left: 0; border-left: 0; }
+.hyt-mini-row dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-mini-row dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+
 /* ── the eight KPI cards ──────────────────────────────────────────────────── */
 /* These are cards, not cells in one band. aae6b109 turned them into a divided table on the
    argument that "a console reads as a row of instruments, not as eight cards"; the owner looked
