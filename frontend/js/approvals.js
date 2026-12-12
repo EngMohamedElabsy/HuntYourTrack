@@ -73,6 +73,9 @@
       resubmittedAt: p.resubmittedAt || null,
       approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null, byName: a.byName || null },
       employerId: p.employerId || null,
+      /* who published it, which the queue prints and the organisation it is for, which the board
+         prints - the row carried only the organisation until the publish form gained its own field */
+      employerName: p.employerName || null,
       source: 'server'
     };
   }
@@ -133,6 +136,14 @@
   function orgLabel(post) {
     if (!post) return 'Partner Organization';
     return post.org || post.orgName || 'Partner Organization';
+  }
+  /* Who published the row, which is not the organisation it is for. The queue prints this and the
+     board prints the organisation: "Posted by Nadia Fahmy" over a card that reads "Fahmy
+     Consulting". A record with no poster name (an older row, or the lite store) falls back to the
+     organisation it already carried, which is what that row used to print. */
+  function posterLabel(post) {
+    if (!post) return 'Partner Organization';
+    return post.employerName || post.postedBy || post.employer || orgLabel(post);
   }
   function stateOf(post) {
     var a = post.approval || {};
@@ -231,7 +242,7 @@
   window.HYT_APPROVALS = {
     POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, queueMode: queueMode, sync: sync, decidedFromQueue: decidedFromQueue,
     lastSyncedAt: function () { return lastSyncedAt; },
-    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, pending: pending, decided: decided,
+    readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, posterLabel: posterLabel, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };
 })();

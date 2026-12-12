@@ -143,6 +143,11 @@ function toApi(row) {
        nobody has seen yet */
     resubmittedAt: row.resubmitted_at ? new Date(row.resubmitted_at).toISOString() : null,
     employerId: row.employer_user_id,
+    /* The person who published it, kept apart from the organisation the board draws. They used to
+       be one value - the publish form filled org with the account's name - so the queue's "Posted
+       by" line named the organisation by accident, and fixing the form without this would have
+       made it name the company and lose the person. */
+    employerName: row.employer_name || null,
     source: 'employer',
     /* The one thing the apply dialog must know before it promises anything: an application to this
        record reaches the employer who published it, because the employer is an account here. A

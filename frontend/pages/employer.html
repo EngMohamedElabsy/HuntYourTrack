@@ -473,6 +473,16 @@
               <input type="text" id="post-title" required placeholder="e.g. Summer AI Engineering Internship" />
             </div>
             <div class="hyt-field">
+              <label for="post-org">Organisation</label>
+              <input type="text" id="post-org" required placeholder="e.g. Fahmy Consulting" />
+              <!-- Who the role is with, which is not the same sentence as who is posting it. The
+                   board draws this on the card; the admin queue draws the person and the seat
+                   separately. It opens on the seat's name so a one-person employer can publish in
+                   one press, and it is editable because "Nadia Fahmy" and "Fahmy Consulting" are
+                   different things to read on a board. -->
+              <span class="text-muted" style="font-size:.78rem;">The board shows this, not your name.</span>
+            </div>
+            <div class="hyt-field">
               <label for="post-kind">Listing Type</label>
               <select id="post-kind">
                 <option value="internship">Internship / Training Program</option>
@@ -1920,6 +1930,10 @@
         document.getElementById('emp-publish-btn').textContent = 'Publish Opportunity';
         document.getElementById('emp-cancel-edit-btn').style.display = 'none';
         document.getElementById('emp-post-form').reset();
+        /* The organisation opens on the seat's name, editable: a one-person employer publishes in
+           one press, and the field is not blank on a form that requires it. */
+        const orgEl = document.getElementById('post-org');
+        if (orgEl) orgEl.value = (currentUser && currentUser.name) || '';
         pendingPostImage = '';
         const prev = document.getElementById('post-image-preview');
         if (prev) { prev.hidden = true; prev.innerHTML = ''; }
@@ -2023,6 +2037,11 @@
           currentUser = null;
         }
         syncSettingsForm(currentUser);
+        /* The publish form opens on the seat's name rather than blank: the field is required, and a
+           one-person employer should be able to publish without typing their own name again. It is
+           only a starting value - the field is theirs to change to a company name. */
+        const orgField = document.getElementById('post-org');
+        if (orgField && !orgField.value) orgField.value = (currentUser && currentUser.name) || '';
         if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
           window.HYT_WORKSPACE.syncUserCluster(currentUser);
         }
@@ -2123,6 +2142,8 @@
                form opened with the literal "undefined" in it and read as a crash. */
             document.getElementById('post-edit-id').value = p.id;
             document.getElementById('post-title').value = p.title || '';
+            const editOrg = document.getElementById('post-org');
+            if (editOrg) editOrg.value = p.org || (currentUser && currentUser.name) || '';
             document.getElementById('post-kind').value = p.kind || 'internship';
             document.getElementById('post-faculty').value = p.faculty || '';
             document.getElementById('post-location').value = p.location || '';
@@ -2282,7 +2303,7 @@
             url: document.getElementById('post-url').value.trim(),
             description: document.getElementById('post-description').value.trim(),
             status: 'Pending review',
-            org: (currentUser && currentUser.name) || 'Partner Organization',
+            org: (document.getElementById('post-org').value || '').trim() || (currentUser && currentUser.name) || 'Partner Organization',
             seat: 'Employer seat',
             submittedAt: new Date().toISOString(),
             approval: { status: 'pending', at: new Date().toISOString(), by: null }
