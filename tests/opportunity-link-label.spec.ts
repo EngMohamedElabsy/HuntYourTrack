@@ -17,6 +17,37 @@ import { test, expect } from '@playwright/test';
 
 const CARD_ACTION = '.opp-footer-actions a.btn-primary, .hyt-card-actions a.btn-primary';
 
+/* Application state is per account and it outlives a page: the specs below sign in and apply, and
+ * the lite server keeps those rows for the whole run. So the two tests that open a details page and
+ * expect the in-app apply to still be there start from an account that has applied to nothing.
+ *
+ * The first attempt at this fix failed for that reason, and the failure is worth writing down: the
+ * in-app apply really does disappear once a student has applied to that posting (that is the
+ * product behaving correctly), so a run in which an earlier spec had already applied to
+ * opp-microsoft-2027 left no node for this file to find. Isolation is the fix, not a dead node put
+ * back for the test to click - an instrument that needs the product to lie is measuring the wrong
+ * thing.
+ *
+ * A fresh address per run, because the state file survives between runs on a machine that has one:
+ * a fixed address would collide with itself the second time the suite ran here.
+ */
+function freshStudentEmail(): string {
+  return `apply-label-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
+}
+
+async function signUpFreshStudent(page: import('@playwright/test').Page): Promise<string> {
+  const email = freshStudentEmail();
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('Apply Label Student');
+  await page.locator('#signup-email').fill(email);
+  await page.locator('#signup-password').fill(DEMO_PASSWORD);
+  await page.locator('#signup-role').selectOption('student');
+  await page.locator('#signup-submit-btn').click();
+  await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  return email;
+}
+
 test('the label rule still says where a link goes, in all three directions', async ({ page }) => {
   await page.goto('/pages/internships.html');
   await expect(page.locator('.hyt-unified-card').first()).toBeAttached({ timeout: 20000 });
@@ -131,23 +162,17 @@ test('no control on a details page is a link to nowhere', async ({ page }) => {
   expect(dead, 'a control with an empty href is a promise the page cannot keep').toEqual([]);
 });
 
-test('the in-app apply is a real action, and the off-site link is a real link', async ({ page }) => {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 15000 }
-  );
+test('a catalogue listing offers tracking, while the off-site control is a real link', async ({ page }) => {
+  /* An account that has applied to nothing, so this posting still offers the apply it is here to
+     measure. See signUpFreshStudent above for why the demo student cannot be used. */
+  await signUpFreshStudent(page);
 
   await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
   await expect(page.locator('#details-apply-in-app')).toBeAttached({ timeout: 20000 });
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href') }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply/i.test(c.text) || c.id === 'details-apply-in-app'));
 
   expect(controls.length, 'the posting has apply controls').toBeGreaterThan(0);
   for (const c of controls) {
@@ -155,11 +180,13 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
       expect(c.href, `${c.text} must be a real address`).toMatch(/^https?:\/\//);
     }
   }
-  expect(controls.some((c) => c.id === 'details-apply-in-app'), 'the in-app apply is offered').toBe(true);
+  await expect(page.locator('#details-apply-in-app')).toHaveText('Mark as applied');
+  await expect(page.locator('#details-apply-tracking-note')).toContainText('HuntYourTrack sends nothing.');
 
   const before = await page.screenshot();
   await page.click('#details-apply-in-app');
   await expect(page.locator('#hyt-opp-apply-modal')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#confirm-apply-btn')).toHaveText('Mark as applied');
   expect(Buffer.compare(before, await page.screenshot()), 'the in-app apply changes the page').not.toBe(0);
 });
 
@@ -205,15 +232,9 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
 });
 
 test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 15000 }
-  );
+  /* Same isolation as above: this test also needs the in-app apply to be offered, and an account
+     that has already applied to this posting would not be offered it. */
+  await signUpFreshStudent(page);
 
   await page.goto(`${LITE}/pages/details.html?type=internship&id=post-demo-data-analyst&api=${LITE}`);
   await page.waitForTimeout(2000);
@@ -224,7 +245,7 @@ test('a posting with no apply URL offers no off-site control at all', async ({ p
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply/i.test(c.text) || c.id === 'details-apply-in-app'));
 
   expect(controls.length, 'a posting with no URL still offers the in-app apply').toBe(1);
   expect(controls[0].id, 'and it is the in-app one').toBe('details-apply-in-app');
