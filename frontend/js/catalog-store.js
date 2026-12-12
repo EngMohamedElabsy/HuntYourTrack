@@ -203,7 +203,8 @@
         // org row; both step aside when the mark beside them already spells the name
         scope.querySelectorAll('.hyt-card-prov > .hyt-logo-box img').forEach((img) => {
             if (window.hytLogoKind(img.getAttribute('src') || '') !== 'wordmark') return;
-            const nameEl = img.parentElement.parentElement.querySelector(':scope > strong');
+            const creditEl = img.parentElement.parentElement.querySelector(':scope > .hyt-card-credit, :scope > strong');
+            const nameEl = creditEl ? (creditEl.tagName === 'STRONG' ? creditEl : creditEl.querySelector(':scope > strong')) : null;
             if (!nameEl) return;
             // a wordmark spells a name, and the line steps aside only when it is the same name.
             // A card drawing the platform's wordmark still has to print the institution.
@@ -228,6 +229,96 @@
             if (nameEl.hidden !== hideName) nameEl.hidden = hideName;
         });
     }
+
+    /* ── who made the course, and where you get it ────────────────────────────
+       The record carries two names: the partner it files the course under (provider) and the
+       platform it lives on (platform). Neither is the author of a Coursera course. Coursera
+       names the instructor on every course page, and scripts/ingestion/coursera-instructors.js
+       writes those names from Coursera's own public API into data/course-instructors.json,
+       keyed by our course id. That file is the only source of an instructor here: nothing is
+       derived from a title, and a row with no entry prints nothing rather than "Unknown".
+
+       One rule, used by the card, the back of the card and the cover fallback:
+         author  the instructor Coursera names; else the provider, unless the provider is the
+                 platform itself (364 rows file the platform as the provider, and "edX" is not
+                 the author of a Harvard course), in which case there is no author to print
+         where   the platform, with the institution in front of it when the author is a person
+       A record with neither prints neither. */
+    const CREDITS = Object.create(null);
+    let creditsGenerated = '';
+    let creditsReady = false;
+
+    function instructorNames(id) {
+        const names = CREDITS[String(id || '')];
+        return Array.isArray(names) ? names : [];
+    }
+
+    function courseCredit(item) {
+        const id = String((item && item.id) || '');
+        const provider = String((item && (item.provider || item.orgName || item.orgNameEn)) || '').trim();
+        const platform = String((item && item.platform) || '').trim();
+        const names = instructorNames(id);
+        const same = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+        const has = (haystack, needle) => !!needle && String(haystack).toLowerCase().indexOf(String(needle).toLowerCase()) >= 0;
+        const author = names.length ? names[0] : (same(provider, platform) ? '' : provider);
+        const rest = names.length > 1 ? ` +${names.length - 1}` : '';
+        // the institution behind a named instructor, when it is not the platform wearing that
+        // name and the author does not already say it: "BITS Pilani Instructors Group" does not
+        // need "BITS Pilani Institute of Technology & Science, Pilani" repeated under it
+        const headWord = (text) => String(text || '').trim().toLowerCase().split(/[\s,]+/)[0] || '';
+        const redundant = has(author, provider) || has(provider, author) || (headWord(provider) && headWord(provider) === headWord(author));
+        const house = (names.length && provider && !same(provider, platform) && !same(provider, author) && !redundant) ? provider : '';
+        let where = '';
+        if (platform && !same(platform, author) && !has(author, platform)) where = house ? `${house} on ${platform}` : `on ${platform}`;
+        else where = house;
+        const full = [names.join(', '), house, platform].filter(Boolean).join(' \u00b7 ') || author;
+        return { id, author, rest, where, full, names, provider, platform };
+    }
+
+    /* A card drawn before the file lands shows the provider, which is what it showed before this
+       change, and is corrected in place the moment the names arrive - the same way a logo box is
+       corrected when the mark manifest lands. Only the text is written, and only when it differs. */
+    function paintCredit(card) {
+        if (!card || !card.querySelector) return;
+        const strong = card.querySelector('.hyt-card-credit > strong');
+        if (!strong) return;
+        const credit = courseCredit({ id: card.getAttribute('data-id'), provider: card.getAttribute('data-provider'), platform: card.getAttribute('data-platform') });
+        const head = credit.author ? `${credit.author}${credit.rest}` : '';
+        if (strong.textContent !== head) strong.textContent = head;
+        if (strong.hidden !== !head) strong.hidden = !head;
+        if (strong.getAttribute('title') !== credit.full) strong.setAttribute('title', credit.full);
+        const whereEl = card.querySelector('.hyt-card-credit > .hyt-card-where');
+        if (whereEl) {
+            if (whereEl.textContent !== credit.where) whereEl.textContent = credit.where;
+            if (whereEl.hidden !== !credit.where) whereEl.hidden = !credit.where;
+        }
+    }
+
+    function patchCredits(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        if (scope.classList && scope.classList.contains('hyt-unified-card')) paintCredit(scope);
+        scope.querySelectorAll('.hyt-unified-card[data-id]').forEach(paintCredit);
+    }
+
+    (function loadCourseCredits() {
+        const url = `${getAssetPrefix()}data/course-instructors.json`;
+        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null));
+        read.then((doc) => {
+            const map = (doc && doc.courses) || {};
+            for (const id of Object.keys(map)) {
+                const names = (Array.isArray(map[id]) ? map[id] : []).map((n) => String(n || '').trim()).filter(Boolean);
+                if (names.length) CREDITS[id] = names;
+            }
+            creditsGenerated = String((doc && doc.generated) || '');
+            creditsReady = true;
+            window.HYT_COURSE_CREDITS = { ready: true, generated: creditsGenerated, count: Object.keys(CREDITS).length };
+            patchCredits(document);
+        }).catch(() => {
+            // no names today: every card keeps the provider it already showed, and nothing is invented
+            creditsReady = true;
+            window.HYT_COURSE_CREDITS = { ready: true, generated: '', count: 0 };
+        });
+    })();
 
     function formatAttribution(course) {
         const provider = (course && (course.provider || course.orgName)) || 'Partner Institution';
@@ -1374,7 +1465,7 @@
             <div class="hyt-compact-body">
             <div class="hyt-compact-org">
                 ${renderLogoBox(provider, provider, 14)}
-                <span class="hyt-compact-org-name">${escapeHtml(item.credit || provider)}</span>
+                <span class="hyt-compact-org-name">${escapeHtml((() => { const c = courseCredit({ ...item, provider }); return (c.author ? `${c.author}${c.rest}` : c.where) || provider; })())}</span>
             </div>
             <h2 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h2>
             <div class="hyt-compact-meta">
@@ -1405,7 +1496,11 @@
         const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
         // a provider string can carry a partnership, and the record keeps it in credit: the card
         // names the whole credit, while the logo and the follow button stay on the lead provider
-        const creditLabel = item.credit || provider;
+        // one rule names the author and the place: the instructor Coursera names when there is
+        // one, the institution otherwise, and the platform as the place - never as the author
+        const credit = courseCredit({ ...item, provider });
+        const creditLabel = (credit.author ? `${credit.author}${credit.rest}` : credit.where) || provider;
+        const creditWhere = credit.author ? credit.where : '';
         const attribution = formatAttribution({ ...item, provider });
         const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
         // a cut that lands in the middle of a word reads as a mistake, so a long description is
@@ -1606,7 +1701,7 @@
         if (fieldLine) backFacts.push(['Field', fieldLine]);
 
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
@@ -1625,14 +1720,14 @@
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                             ${ratingPill}
                             ${reviewsPill}
-                            ${isCourse && (item.platform || item.license) ? `<span class="hyt-tag-pill hyt-attr-pill">${item.platform ? escapeHtml(item.platform) : ''}${item.platform && item.license ? ' · ' : ''}${item.license ? (item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)) : ''}</span>` : ''}
+                            ${isCourse && item.license ? `<span class="hyt-tag-pill hyt-attr-pill">${item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)}</span>` : ''}
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
@@ -1670,7 +1765,7 @@
                     <div class="hyt-back-details-panel">
                         <div class="hyt-card-org-row">
                             ${renderLogoBox(provider, item.platform, 24)}
-                            <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+                            <span class="hyt-card-org-name">${escapeHtml(credit.full || attribution)}</span>
                             <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <span class="hyt-flip-label">Back</span>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
@@ -3189,6 +3284,7 @@
     }
 
     window.HYT_CARDS = {
+        courseCredit,
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
@@ -3955,7 +4051,9 @@
         const providerEl = card && card.querySelector('.hyt-card-org-name');
         const trackEl = card && card.querySelector('.hyt-card-tags .hyt-tag-pill');
         const logo = card && card.querySelector('.hyt-card-org-row .hyt-logo-box');
-        const provider = (providerEl ? providerEl.textContent.trim() : 'Partner').replace(/\s+/g, ' ');
+        // the cover badge is the organisation's name, so it reads the card's own provider and not
+        // the credit line, which now names an instructor in front of the institution
+        const provider = String((card && card.getAttribute('data-provider')) || (providerEl ? providerEl.textContent : 'Partner')).replace(/\s+/g, ' ');
         let track = trackEl ? trackEl.textContent.trim() : '';
         // never print the same words twice on one cover
         if (track && provider.toLowerCase().indexOf(track.toLowerCase()) >= 0) track = '';

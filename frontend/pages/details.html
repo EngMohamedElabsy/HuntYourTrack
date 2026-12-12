@@ -478,6 +478,17 @@
             const isProject = isCourse && item.type === 'Guided Project';
             // the record's credit keeps a partnership the provider string alone would drop
             const credit = item.credit || provider;
+            // who teaches it, from the same rule the card uses (data/course-instructors.json, written
+            // by scripts/ingestion/coursera-instructors.js), and how old that answer is: the file
+            // carries the date it was read, so the page can say it instead of implying it is live
+            const creditInfo = (window.HYT_CARDS && typeof window.HYT_CARDS.courseCredit === 'function') ? window.HYT_CARDS.courseCredit(item) : null;
+            const taughtBy = (creditInfo && Array.isArray(creditInfo.names)) ? creditInfo.names : [];
+            const creditsAge = (window.HYT_COURSE_CREDITS && window.HYT_COURSE_CREDITS.generated) ? String(window.HYT_COURSE_CREDITS.generated) : '';
+            const safeText = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+            const taughtSentence = taughtBy.length ? `Taught by <strong>${safeText(taughtBy.join(', '))}</strong>. ` : '';
+            const creditsAgeSentence = (taughtBy.length && creditsAge)
+                ? ` Instructor names come from Coursera's public API, read on ${new Date(`${creditsAge}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.`
+                : '';
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
             // 3,731 catalogue rows carry no description at all: the OpenLearn dataset connector is
             // metadata only by its licence, and the rows a curated list produced never had one. A
@@ -612,7 +623,7 @@
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? (hasDesc ? 'About This Course &amp; Outcomes' : 'At a Glance') : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
                         ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
                             ${isCourse
-                                ? `Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.` : '')}`
+                                ? `${taughtSentence}Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.` : '')}`
                                 : `${item.desc || item.descEn || ''}`}
                         </p>` : ''}
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
@@ -751,7 +762,7 @@
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.'
+                            + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.' + creditsAgeSentence
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
