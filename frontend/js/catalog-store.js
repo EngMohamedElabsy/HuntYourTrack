@@ -3169,9 +3169,16 @@
                     `;
                 }
 
+                /* The board a reader is on decides which kind leads. On the internships board the
+                   box used to answer a query about internships with three courses first, because the
+                   sections were appended in a fixed order - providers, courses, internships - and
+                   nothing looked at the page. A page that says which kind it is about passes
+                   `primary` at mount; every other page keeps the order it had. */
+                let courseBlock = '';
+                let oppBlock = '';
                 if (courseRes.items.length > 0) {
-                    html += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
-                    html += courseRes.items.slice(0, 4).map(c => `
+                    courseBlock += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
+                    courseBlock += courseRes.items.slice(0, 4).map(c => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
                             <span class="hyt-sd-badge is-course">COURSE</span>
                             <span class="hyt-sd-item-text">
@@ -3183,8 +3190,8 @@
                 }
 
                 if (oppRes.items.length > 0) {
-                    html += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
-                    html += oppRes.items.slice(0, 3).map(o => `
+                    oppBlock += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
+                    oppBlock += oppRes.items.slice(0, 3).map(o => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=internship&id=${encodeURIComponent(o.id)}">
                             <span class="hyt-sd-badge is-opp">INTERN</span>
                             <span class="hyt-sd-item-text">
@@ -3194,6 +3201,8 @@
                         </a>
                     `).join('');
                 }
+
+                html += (options.primary === 'internships') ? (oppBlock + courseBlock) : (courseBlock + oppBlock);
 
                 if (!html) {
                     html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;

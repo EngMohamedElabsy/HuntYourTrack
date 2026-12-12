@@ -514,6 +514,8 @@
                            took focus, on a page that can never draw a course - see the freeze note
                            in catalog-store.js. */
                         hydrateOnFocus: false,
+                        /* This board is about internships, so internships lead the dropdown. */
+                        primary: 'internships',
                         onInput: () => syncOppQuery(document.getElementById('hyt-topbar-search-input'))
                     });
                 }
