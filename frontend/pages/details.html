@@ -211,6 +211,20 @@
            control that prints the save state, not only the one that was pressed. */
         const currentDetail = { type: null, id: null };
 
+        /* A read that never answers is not a slow read. Without a deadline the page kept its static
+           "Loading details..." for as long as the read took - which is forever - and "loading" is
+           not an answer: the reader cannot tell a slow catalogue from a broken page. 12s is longer
+           than the provider page's 10s because this page's fallback read is the whole catalogue,
+           and it is the point where the page stops leaving the reader with nothing. A read that
+           lands after the deadline still draws over this sentence; the sentence only fills the
+           silence. */
+        function withDeadline(promise, ms, label) {
+            return new Promise(function (resolve, reject) {
+                const timer = setTimeout(function () { reject(new Error(label + ' did not answer within ' + ms + 'ms')); }, ms);
+                promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
+            });
+        }
+
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -993,7 +1007,19 @@
                     dropdownId: 'hyt-topbar-search-dropdown'
                 });
             }
-            await renderDetailsPage();
+            try {
+                await withDeadline(renderDetailsPage(), 12000, 'the details read');
+            } catch (err) {
+                /* One statement, not a spinner: after the deadline the page says the record could
+                   not be loaded rather than that it is still loading. */
+                const stuck = document.getElementById('details-root');
+                /* The address decides which true thing to say: with no id there is no record to
+                   fail to load, so the page gives its own "nothing open" answer instead. */
+                const asked = new URLSearchParams(window.location.search).get('id');
+                if (stuck) stuck.innerHTML = asked
+                    ? '<div class="details-hero-card">This record could not be loaded. Reload the page to try again.</div>'
+                    : '<div class="details-hero-card">No course or internship is open. Pick one from the catalog and its details page will appear here.</div>';
+            }
         });
     </script>
     <script src="../js/mobile-nav.js"></script>
