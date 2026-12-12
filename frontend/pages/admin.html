@@ -85,6 +85,19 @@
        Scoped to these two elements by id. Nothing else on the page moves, and the !important
        flags exist only because the values being overridden are inline styles on the elements. -->
   <style>
+  /* One short sentence in the toolbar above the table, where a person reaching for Flag reads it,
+     and short enough to sit on the same row as the filters. It is not repeated in the long note
+     under the table, which keeps the part this sentence cannot carry: Restore, and why Remove is
+     turned off. */
+  .hyt-flag-local { order: 2; margin-inline-start: auto; font-size: .74rem; line-height: 1.3; font-weight: 500; color: var(--color-muted-foreground); max-width: 34ch; }
+  /* On a phone the same row is already full of filters, and the sentence pushed to the end of it
+     landed under the fixed dock. It takes the first line instead, above the search box, where it is
+     read before the control rather than after it. */
+  @media (max-width: 720px) { .hyt-flag-local { order: -1; flex-basis: 100%; margin-inline-start: 0; max-width: none; } }
+  /* The tip on that control sits in the last column and the header is sticky: without a stacking
+     order of its own the sentence painted under the header and was cut in half. */
+  .hyt-tip--end { position: relative; z-index: 6; }
+
     @media (max-width: 700px) {
       #admin-shared-q {
         flex: 1 1 100% !important;
@@ -337,6 +350,7 @@
                         <option value="course">Free Courses</option>
                         <option value="internship">Internships</option>
                     </select>
+                    <span class="hyt-flag-local">Flag is kept in this browser only; another admin will not see it.</span>
                     <select id="admin-catalog-sort" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="newest">Sort: Newest / Default</option>
                         <option value="az">Sort: Alphabetical A–Z</option>
@@ -1564,7 +1578,7 @@
                         <td class="hyt-actions-cell">
                             <div class="hyt-row-actions">
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
-                                <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
+                                <button type="button" class="btn btn-secondary btn-sm hyt-tip hyt-tip--end" data-tip="Flags this ${item.kind} in this browser only" title="Flags this ${item.kind} in this browser only. Another admin, another browser or another device will not see it." onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
                                     ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
                                     : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a server endpoint that does not exist yet" title="Remove needs a server endpoint that does not exist yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
@@ -1574,7 +1588,7 @@
                 `;
             }).join('');
             window.__lastCatalogItems = items;
-            adminLocalOnlyNote('admin-catalog-tbody', 'Flag and Restore on this table are kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
+            adminLocalOnlyNote('admin-catalog-tbody', 'Restore on this table is kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
