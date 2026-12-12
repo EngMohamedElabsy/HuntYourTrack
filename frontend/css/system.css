@@ -290,6 +290,13 @@ html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; 
    moves - and why the vermilion second accent that used to sit here is gone rather than dimmed
    (see the note over --color-accent below). The owner's sentence of 12 Dec: the button can be red,
    Follow another colour, the chips another, the cards tinted, and make the colours fixed. */
+/* The base is neutral near-black, not navy ────────────────────────────────────────────────────
+   The dark theme's ground was #080F1B, which is a blue: at 1440 the page reads as a dark blue
+   sheet before any accent is painted, and that is the weight the owner is describing when he says
+   the colour has become too big. The base must carry no hue at all, so the role colours below are
+   the only colour on a page. These four surfaces are the whole ground: the page, the raised card,
+   the sunken field and the overlay. Text and borders are unchanged - they were already neutral.
+   Scoped to northwave, which is the shipped default and the only dark palette we ship. */
 html[data-palette="northwave"]:root:root {
   /* placed AFTER the accent presets on purpose: a preset sets --brand at (0,3,1), and a named
      theme must own its brand outright or a person picks the theme and silently gets blue. */
@@ -388,6 +395,21 @@ html[data-palette="northwave"]:root:root {
   --glass-tint-strong: color-mix(in srgb, #0E1726 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
+
+  /* The neutral ground. It lives here, with the palette, so a palette has exactly one page
+     block: the guard in tests/palette-registry.test.js holds the four lists to one set, and a
+     second block for the same palette is how two grounds drift apart. */
+  --surface:          #0A0A0B;
+  --surface-raised:   #131315;
+  --surface-sunken:   #0D0D0E;
+  --surface-field:    #171719;
+  --surface-overlay:  #131315;
+  --glass:            rgba(19, 19, 21, 0.78);
+  --glass-strong:     rgba(10, 10, 11, 0.95);
+  --glass-tint:        color-mix(in srgb, #131315 58%, transparent);
+  --glass-tint-strong: color-mix(in srgb, #131315 78%, transparent);
+  --brand-ink:        #0A0A0B;
+  --scrim:            rgba(5, 5, 6, 0.62);
 }
 
 /* ── 3c. Inks that were chosen for a light surface ───────────────────────────────────────────
@@ -1721,27 +1743,6 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   background: color-mix(in srgb, var(--danger-600) 12%, transparent);
 }
 
-/* ── 12a. The base is neutral near-black, not navy ───────────────────────────────────────────
-   The dark theme's ground was #080F1B, which is a blue: at 1440 the page reads as a dark blue
-   sheet before any accent is painted, and that is the weight the owner is describing when he says
-   the colour has become too big. The base must carry no hue at all, so the role colours below are
-   the only colour on a page. These four surfaces are the whole ground: the page, the raised card,
-   the sunken field and the overlay. Text and borders are unchanged - they were already neutral.
-   Scoped to northwave, which is the shipped default and the only dark palette we ship. */
-html[data-palette="northwave"]:root:root {
-  --surface:          #0A0A0B;
-  --surface-raised:   #131315;
-  --surface-sunken:   #0D0D0E;
-  --surface-field:    #171719;
-  --surface-overlay:  #131315;
-  --glass:            rgba(19, 19, 21, 0.78);
-  --glass-strong:     rgba(10, 10, 11, 0.95);
-  --glass-tint:        color-mix(in srgb, #131315 58%, transparent);
-  --glass-tint-strong: color-mix(in srgb, #131315 78%, transparent);
-  --brand-ink:        #0A0A0B;
-  --scrim:            rgba(5, 5, 6, 0.62);
-}
-
 /* ── 12. The fixed role colours ────────────────────────────────────────────────────────────────
    The product is not one colour. Black and white are the base and invert with the theme; on top
    of that, each JOB has its own colour, and the job keeps its colour whichever palette is picked:
@@ -1762,7 +1763,8 @@ html[data-palette="northwave"]:root:root {
    The action red is the same #C2263C the field map already paints a job dot with, so the product
    has one red rather than two, and it is small: a button, never a band.
    Specificity: the tokens are declared four ways so that they win over a palette block (which is
-   html[data-palette="x"]:root:root, 0,3,1) AND still apply on a page with no palette attribute.
+   a palette block, which is html[data-palette=<name>]:root:root at (0,3,1)) AND still apply on a
+   page with no palette attribute.
    The component rules hang off html[data-theme], which every page has, so a rule here beats the
    component rule it replaces whether or not a palette is selected. */
 :root {
