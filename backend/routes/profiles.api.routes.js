@@ -15,7 +15,7 @@
  */
 const crypto = require('crypto');
 const express = require('express');
-const { one, query } = require('../db/mysql');
+const { one, query, queryAll } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const SHARE = require('../../frontend/js/profile-share');
@@ -43,6 +43,12 @@ function accepted(payload) {
 
 /* Publishing again is rotating: the account keeps one live link and the old id stops resolving. */
 router.post('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
+  /* An administrator is never a student in the directory. Refusing at the door is what keeps the
+     list free of admins without the list having to join accounts and read a role - the one place
+     that would put a second source of truth about who is public into the product. */
+  if (String(req.user.role || '').toLowerCase() === 'admin') {
+    throw new ApiError(403, 'An administrator account cannot publish a profile.');
+  }
   const payload = accepted(req.body && req.body.payload);
   if (!payload) {
     throw new ApiError(400, 'A published profile needs a name, and has to be one the page can read back.');
@@ -87,6 +93,42 @@ router.get('/profiles/:id', asyncHandler(async (req, res) => {
     : null;
   if (!row) throw new ApiError(404, NOTHING_OPENS);
   res.json({ success: true, payload: row.payload, publishedAt: row.published_at });
+}));
+
+/* The directory: the profiles students chose to publish, and how many there are. The count is a
+   COUNT(*) over the same table and the same condition the list reads, so the sentence above the
+   list cannot disagree with the list. Fields come from the payload - the thing the student
+   approved - never from the accounts table. */
+function summary(id, payload, publishedAt) {
+  const decoded = SHARE.decode(String(payload || ''));
+  if (!decoded || !decoded.ok || !decoded.profile) return null;
+  const profile = decoded.profile;
+  const count = (key) => (Array.isArray(profile[key]) ? profile[key].length : 0);
+  return {
+    id,
+    name: profile.name || '',
+    department: profile.department || '',
+    faculty: profile.faculty || '',
+    country: profile.country || '',
+    track: profile.track || '',
+    steps: Number(profile.steps) || 0,
+    done: Number(profile.done) || 0,
+    achievements: count('achievements'),
+    certificates: count('certificates'),
+    courses: count('courses'),
+    links: count('links'),
+    photo: /^https:\/\//i.test(String(profile.photo || '')) ? profile.photo : (String(profile.photo || '').slice(0, 24) === 'data:image/' ? profile.photo : ''),
+    publishedAt
+  };
+}
+
+router.get('/profiles', asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    'SELECT id, payload, published_at FROM profile_publications WHERE revoked_at IS NULL ORDER BY published_at DESC LIMIT 200'
+  );
+  const profiles = rows.map((r) => summary(r.id, r.payload, r.published_at)).filter(Boolean);
+  const total = await one('SELECT COUNT(*) AS n FROM profile_publications WHERE revoked_at IS NULL');
+  res.json({ success: true, published: Number(total && total.n) || 0, count: profiles.length, profiles });
 }));
 
 module.exports = router;
