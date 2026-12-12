@@ -168,6 +168,10 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
   0% { background-position: 200% 0px; }
   100% { background-position: -200% 0px; }
 }
+@keyframes hyt-msg-flash {
+  0%, 100% { box-shadow: none; }
+  30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent); }
+}
 @keyframes hyt-strip-scroll {
   0% { transform: translateX(0px); }
   100% { transform: translateX(-50%); }
