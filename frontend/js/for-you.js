@@ -362,7 +362,9 @@
     computers: 'computers-ai',
     commerce: 'business',
     it: 'computers-ai',
-    cs: 'computers-ai'
+    cs: 'computers-ai',
+    // the postings file names its discipline 'computing' where an account stores 'computers-ai'
+    computing: 'computers-ai'
   };
 
   function catalogueFaculty(value) {
@@ -442,8 +444,14 @@
       });
     }
 
+    /* A faculty reached through a track is a weaker claim than the faculty on the account, and a
+       card that prints it has to say which one it used: 'one of your disciplines' for the account's
+       own faculty, 'the faculty your saved courses are in' when a saved course is what put it there.
+       The provenance is kept here so the sentence is read off the same fact the match used. */
     Object.keys(ctx.targetTracks).forEach(function (t) {
-      if (trackFaculty[t]) ctx.targetFaculties[trackFaculty[t]] = true;
+      if (!trackFaculty[t]) return;
+      var f = trackFaculty[t];
+      ctx.targetFaculties[f] = ctx.targetFaculties[f] || (ctx.targetTracks[t] === 'saved' ? 'saved' : 'role');
     });
 
     ctx.key = [currentUserId(), ctx.targetRole, Object.keys(ctx.skills).sort().join('|'),
@@ -466,6 +474,24 @@
   // the card says which signals were used. A record with no skills field never gets a
   // percentage at all: the one thing that would make this feel dishonest is a made-up 0%.
   var WEIGHTS = { skills: 0.5, role: 0.2, track: 0.2, place: 0.1 };
+
+  /* How much of the target role a title carries, said out loud.
+   *
+   * "Marketing Analyst Intern" against the target role "Data Analyst" shares one word of two, and
+   * the old line - "its title lines up with your target role, Data Analyst" - read as a full match
+   * for a marketing job. The overlap itself is deliberate: a word the role names is a real signal,
+   * and it is the only one a posting's title can give. So the match stays and the sentence stops
+   * claiming more than it found: it names the shared word whenever the title does not carry the
+   * whole role. */
+  function roleOverlapPhrase(ctx, titleTokens, ov, subject) {
+    var whose = subject || 'its title';
+    var shared = ctx.targetTokens.filter(function (t) { return titleTokens.indexOf(t) >= 0; });
+    if (!shared.length) return '';
+    if (ov >= ctx.targetTokens.length) return whose + ' names your target role, ' + ctx.targetRole;
+    var quoted = shared.slice(0, 2).map(function (t) { return '"' + t + '"'; });
+    return whose + ' shares ' + (quoted.length > 1 ? 'the words ' : 'the word ') +
+      quoted.join(' and ') + ' with your target role, ' + ctx.targetRole;
+  }
 
   function scoreRecord(record, kind, ctx) {
     var out = {
@@ -519,19 +545,46 @@
       var ov = overlapCount(titleTokens, ctx.targetTokens);
       out.roleSignal = clamp01(ov / Math.min(ctx.targetTokens.length, 2));
       parts.push({ w: WEIGHTS.role, v: out.roleSignal });
-      if (ov > 0) out.reasons.push('its title lines up with your target role, ' + ctx.targetRole);
+      if (ov > 0) out.reasons.push(roleOverlapPhrase(ctx, titleTokens, ov));
     }
 
+    /* A student who has set neither a target role nor a skill has nothing for the two signals
+       above to compare: every record came back "no skill data", the role never matched, and the
+       card under "Recommended For Your Track" was empty on an account that does have a faculty.
+       The faculty on the account and the tracks of the courses they saved are the evidence there
+       is, and they are read here rather than in a second scorer, so one rule still decides what a
+       card may say. `silentProfile` is what keeps this off a profile that does have a role or
+       skills: those two are scored and recommended exactly as they were. */
+    var silentProfile = !ctx.skillCount && !ctx.targetRole;
     var track = String(record.track || '').trim().toLowerCase();
-    var faculty = String(record.faculty || record.facultyTrack || record.discipline || '').trim().toLowerCase();
+    /* A posting's own faculty is its `discipline`, and the opportunities page fills `facultyTrack`
+       with 'computing' for a posting that names no discipline at all (js/opportunities.js, the
+       normaliser's default). Matching on that default would put the FAO's agriculture internship
+       in a computing student's faculty, so on a silent profile a posting is read from the field
+       the data carries and the filled-in default is not quoted as evidence. A course is read as
+       before. */
+    var facultyRaw = (silentProfile && kind !== 'course')
+      ? record.discipline
+      : (record.faculty || record.facultyTrack || record.discipline);
+    var faculty = String(facultyRaw || '').trim().toLowerCase();
+    // the postings file names a discipline 'computing' where an account stores 'computers-ai': the
+    // same faculty in two spellings, and only a silent profile reads the record's side of that map
+    var facultyMatch = silentProfile ? catalogueFaculty(faculty) : faculty;
     if (Object.keys(ctx.targetTracks).length || Object.keys(ctx.targetFaculties).length) {
       if (track && ctx.targetTracks[track]) out.trackSignal = 1;
-      else if (faculty && ctx.targetFaculties[faculty]) out.trackSignal = 0.5;
-      else if (track || faculty) out.trackSignal = 0;
+      else if (facultyMatch && ctx.targetFaculties[facultyMatch]) out.trackSignal = 0.5;
+      else if (track || facultyMatch) out.trackSignal = 0;
       if (out.trackSignal !== null) {
         parts.push({ w: WEIGHTS.track, v: out.trackSignal });
-        if (out.trackSignal === 1) out.reasons.push('in a track your profile points at: ' + trackLabel(track));
-        else if (out.trackSignal === 0.5) out.reasons.push('in ' + facultyLabel(faculty) + ', one of your disciplines');
+        if (out.trackSignal === 1) {
+          out.reasons.push(ctx.targetTracks[track] === 'saved'
+            ? 'in the track of courses you saved: ' + trackLabel(track)
+            : 'in a track your profile points at: ' + trackLabel(track));
+        } else if (out.trackSignal === 0.5) {
+          out.reasons.push(ctx.targetFaculties[facultyMatch] === 'saved'
+            ? 'in ' + facultyLabel(facultyMatch) + ', the faculty your saved courses are in'
+            : 'in ' + facultyLabel(facultyMatch) + ', one of your disciplines');
+        }
       }
     }
 
@@ -566,10 +619,20 @@
     var trackHit = out.trackSignal !== null && out.trackSignal > 0;
     out.fits = skillHit || roleHit || trackHit;
     // recommended means "this one is worth opening": a real skill overlap, or the role and
-    // the track both pointing at it when the record carries no skills to compare
+    // the track both pointing at it when the record carries no skills to compare. On a profile
+    // with neither a role nor a skill, the faculty or the saved track is the whole signal there
+    // is, so it is enough on its own - and the card says that is what picked it.
     out.recommended = out.hasSkillData
-      ? (out.fit >= 0.45 || out.matched.length >= 2)
-      : (roleHit && trackHit);
+      ? (silentProfile ? trackHit : (out.fit >= 0.45 || out.matched.length >= 2))
+      : (trackHit && (roleHit || silentProfile));
+    if (silentProfile && out.recommended) {
+      var picked = [];
+      var facultySource = facultyMatch ? ctx.targetFaculties[facultyMatch] : '';
+      if (facultySource === 'account') picked.push('your faculty (' + facultyLabel(facultyMatch) + ')');
+      if (out.trackSignal === 1) picked.push('the track of courses you saved');
+      else if (facultySource === 'saved') picked.push('the faculty your saved courses are in (' + facultyLabel(facultyMatch) + ')');
+      if (picked.length) out.recReason = 'Picked from ' + picked.join(' and ');
+    }
     // A posting carries no track and no faculty, so the two signals a course leans on are not
     // there to be had: measured against the course bar a job almost never qualifies. A job is
     // recommended on one real skill match plus a second signal, or on place alone when the
@@ -586,7 +649,7 @@
           why.push(out.matched.length + ' of its ' + skills.length + ' skills are on your profile: ' +
             out.matched.slice(0, 3).join(', '));
         }
-        if (roleHit) why.push('the title matches your target role, ' + ctx.targetRole);
+        if (roleHit) why.push(roleOverlapPhrase(ctx, titleTokens, ov, 'the title'));
         if (placeHit) {
           why.push(record.remote === true
             ? 'remote, and you said remote works for you'
