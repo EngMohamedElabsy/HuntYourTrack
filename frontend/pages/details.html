@@ -225,6 +225,87 @@
             });
         }
 
+        /* The reads this page waits on, with a deadline per attempt and a short backoff between
+           them, so a cold cache or one dropped connection is absorbed instead of ending the page.
+           Measured on the deployed build on 2026-12-12: a fresh session whose catalogue read was
+           held past the deadline landed on "This record could not be loaded. Reload the page to
+           try again." - the page a judge reaches by pressing any card.
+         *
+         * It never throws, because the caller has to tell two different things apart: a read that
+           did not answer (nothing can be said about the record) and a read that answered and did
+           not contain it (the record is genuinely not here). Only the first is worth retrying, and
+           only the first may end in "could not be loaded". */
+        async function readWithRetry(read, options) {
+            const opts = options || {};
+            const attempts = Math.max(1, Number(opts.attempts) || 3);
+            const perAttempt = Math.max(250, Number(opts.attemptTimeoutMs) || 12000);
+            const backoff = Math.max(0, Number(opts.backoffMs) || 600);
+            let lastError = null;
+            /* What counts as an answer. The opportunities read resolves even when its fetch was
+               aborted - it hands back {ok:false} rather than throwing - so a resolved promise is
+               not proof that the file arrived. Without this, one dropped read was reported as
+               "could not be loaded" instead of being retried, which is the same mistake in the
+               other direction. */
+            const acceptable = typeof opts.okWhen === 'function' ? opts.okWhen : function () { return true; };
+            /* One call per real failure. A deadline is not an answer - the read is still in flight
+               - so the next attempt waits on the same one instead of asking for the file again; a
+               rejected read is a failed one, so the next attempt starts a fresh request. */
+            let pending = null;
+            let pendingFailed = false;
+            const start = function () {
+                pendingFailed = false;
+                pending = Promise.resolve().then(read);
+                pending.catch(function () { pendingFailed = true; });
+            };
+            for (let attempt = 1; attempt <= attempts; attempt += 1) {
+                if (!pending || pendingFailed) start();
+                let timer = null;
+                try {
+                    const value = await Promise.race([
+                        pending,
+                        new Promise(function (_resolve, reject) {
+                            timer = setTimeout(function () {
+                                reject(new Error((opts.label || 'the read') + ' did not answer within ' + perAttempt + 'ms'));
+                            }, perAttempt);
+                        })
+                    ]);
+                    if (acceptable(value)) return { ok: true, value: value };
+                    lastError = new Error((opts.label || 'the read') + ' answered without the data');
+                    pending = null;
+                } catch (err) {
+                    lastError = err;
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+                /* A page that stays silent while it retries is the state
+                   tests/held-read-pages.spec.ts exists to catch: an empty container and nothing
+                   saying why. So the caller is told about a failed attempt as it happens and can
+                   put a sentence where the record will go. */
+                if (attempt < attempts && typeof opts.onAttempt === 'function') {
+                    try { opts.onAttempt(attempt, lastError, attempts); } catch (e) {}
+                }
+                if (attempt < attempts && backoff > 0) {
+                    await new Promise(function (resolve) { setTimeout(resolve, backoff * attempt); });
+                }
+            }
+            return { ok: false, value: null, error: lastError };
+        }
+
+        /* What a reader sees while the page is still trying: a sentence in the place the record
+           will appear, naming the attempt, never over a record that has already drawn. The honest
+           "could not be loaded" still ends the last attempt; this only fills the silence before it.
+           Measured on c1751c63 with data/courses-catalog.json held open, this page painted nothing
+           at all for the first 20s, which is the empty-panel state the spec fails. */
+        function paintDetailsRetrying(attempt, error, attempts) {
+            const root = document.getElementById('details-root');
+            if (!root) return;
+            const text = (root.textContent || '').trim();
+            /* replaceable: the placeholder this page ships, or this notice's own previous wording */
+            if (!/^(Loading details|This record has not loaded yet)/i.test(text)) return;
+            root.innerHTML = '<div class="details-hero-card">This record has not loaded yet. Trying again, attempt '
+                + (attempt + 1) + ' of ' + attempts + '.</div>';
+        }
+
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -275,17 +356,38 @@
                 }
             }
 
-            // Await full catalog & opportunities hydration BEFORE resolving ID
+            /* Await full catalog & opportunities hydration BEFORE resolving ID, and remember
+               whether each one answered. A shard hit, a hand-added hit or a shard that says the id
+               is absent is already an answer, so the catalogue is not read at all in those cases -
+               the same rule this block has always followed, now with the answer kept. */
+            let catalogueRead = { ok: true, value: null };
+            let opportunityRead = { ok: true, value: null };
             try {
-                await Promise.all([
-                    shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship'
-                        ? Promise.resolve()
-                        : (typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve()),
-                    window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
-                        ? window.hytOpportunities.syncFromBackend()
-                        : Promise.resolve()
-                ]);
+                const needsCatalogue = !(shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship');
+                const waiting = [];
+                if (needsCatalogue && typeof store.syncCatalog === 'function') {
+                    waiting.push(readWithRetry(function () { return store.syncCatalog(); },
+                        { label: 'the catalogue', attempts: 3, attemptTimeoutMs: 12000,
+                          okWhen: function (v) { return Array.isArray(v) && v.length > 0; },
+                          onAttempt: paintDetailsRetrying })
+                        .then(function (r) { catalogueRead = r; }));
+                }
+                if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
+                    waiting.push(readWithRetry(function () { return window.hytOpportunities.syncFromBackend(); },
+                        { label: 'opportunities.json', attempts: 3, attemptTimeoutMs: 8000,
+                          okWhen: function (v) { return !(v && v.ok === false); },
+                          onAttempt: paintDetailsRetrying })
+                        .then(function (r) { opportunityRead = r; }));
+                }
+                await Promise.all(waiting);
             } catch (e) {}
+            /* Did the read that could have answered this record answer? A list that came back
+               holding rows counts as an answer even when this id is not in it. */
+            const catalogueAnswered = !!(catalogueRead && catalogueRead.ok === true
+                && Array.isArray(catalogueRead.value) && catalogueRead.value.length > 0);
+            const opportunityAnswered = !(opportunityRead && opportunityRead.ok === false)
+                && !(opportunityRead && opportunityRead.value && opportunityRead.value.ok === false);
+            let jobsAnswered = true;
 
             /* The demo store's own reader, and only when this browser is the one keeping it. */
             const demoPostingById = (wantedId) => {
@@ -321,8 +423,14 @@
             // Live job postings live in their own file, indexed the same way the jobs board numbers them
             if (!item && id && type === 'job') {
                 try {
-                    const jr = await fetch('../data/jobs-live.json');
-                    const jd = await jr.json();
+                    const jobsRead = await readWithRetry(function () {
+                        return fetch('../data/jobs-live.json').then(function (r) {
+                            if (!r || !r.ok) throw new Error('jobs-live.json answered ' + (r ? r.status : 'nothing'));
+                            return r.json();
+                        });
+                    }, { label: 'jobs-live.json', attempts: 3, attemptTimeoutMs: 12000 });
+                    jobsAnswered = jobsRead.ok === true;
+                    const jd = jobsRead.value || {};
                     /* the same rule the jobs board applies, so a posting the collector marked
                        stale is not resolvable here either; the id is the posting's own, derived
                        from its landing URL, not its position in this list */
@@ -431,6 +539,7 @@
             if (!item) {
                 const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
+
                 /* A saved card or an old link lands here, and "nothing matches id" tells a person
                    nothing about what happened. When the archive holds the row, the page says the
                    posting closed, what was asked, when, and the way back to the list - which is the
@@ -444,6 +553,20 @@
                     const why = clean(record.why);
                     root0.innerHTML = `<article class="details-hero-card"><p style="margin:0 0 .4rem;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted-foreground);">Closed posting</p><h1 style="font-size:1.4rem;margin:0 0 .5rem;">${clean(closedRow.title)}</h1><p style="color:var(--color-muted-foreground);margin:0 0 .5rem;">${closedRow.orgName ? clean(closedRow.orgName) + ' · ' : ''}This posting has closed.</p><p id="details-missing-reason" style="color:var(--warn-700);font-weight:600;margin:0 0 1rem;">${day ? 'We checked on ' + day + '. ' : ''}The board no longer lists this posting${board ? ' (' + board + ')' : ''}${why ? ': ' + why : '.'}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="internships.html">Browse open internships</a><a class="btn btn-secondary" href="courses.html">Browse all courses</a></div></article>`;
                     document.title = 'Posting closed · HuntYourTrack';
+                    return;
+                }
+                /* Two different answers, and they must not blur. A read that never answered says
+                   nothing about whether this record exists, so it is not allowed to become "That
+                   record is not in the catalogue" - that sentence is a verdict, and it is only
+                   true when the read that could have held the row answered and did not. Placed
+                   after the closed-posting archive so a row known to have closed still gets its
+                   own answer. */
+                const missedRead = (type === 'internship' || type === 'job')
+                    ? (!opportunityAnswered || (type === 'job' && !jobsAnswered))
+                    : !catalogueAnswered;
+                if (missedRead && askedId) {
+                    if (root0) root0.innerHTML = '<div class="details-hero-card">This record could not be loaded. Reload the page to try again.</div>';
+                    document.title = 'Could not load · HuntYourTrack';
                     return;
                 }
                 const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
@@ -1170,7 +1293,11 @@
                 });
             }
             try {
-                await withDeadline(renderDetailsPage(), 12000, 'the details read');
+                /* A last-resort net over the whole render. The reads inside retry on their own
+                   (readWithRetry, three attempts each), so this only catches a page that is stuck
+                   somewhere else - it is no longer the first and only thing standing between a
+                   slow read and the reader. */
+                await withDeadline(renderDetailsPage(), 45000, 'the details read');
             } catch (err) {
                 /* One statement, not a spinner: after the deadline the page says the record could
                    not be loaded rather than that it is still loading. */
