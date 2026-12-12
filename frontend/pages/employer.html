@@ -1439,12 +1439,19 @@
               + '</td>'
               + '<td data-label="Track">' + escHtml(a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set') + '</td>'
               + '<td data-label="Status">' + escHtml(label) + '</td>'
-              + '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
-              + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'
-              + '<button type="button" class="btn btn-primary btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Accepted"' + decided('Accepted') + '>Accept</button>'
-              + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Rejected"' + decided('Rejected') + '>Reject</button>'
-              + '<button type="button" class="btn btn-outline btn-sm" data-message-app-id="' + escHtml(a.id) + '">Message</button>'
-              + '</div></td></tr>';
+              /* A withdrawn application is a record, not a queue item: the student took it back, so
+                 the row stays (the employer did receive it) and the decision controls come off. The
+                 route refuses a decision on one too, so a control left here would be a promise the
+                 server would break. */
+              + (String(a.status) === 'withdrawn'
+                ? '<td class="hyt-applicant-actions"><span class="text-muted" style="font-size:.82rem;">The student withdrew this application. No decision to record.</span></td>'
+                : '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'
+                  + '<button type="button" class="btn btn-primary btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Accepted"' + decided('Accepted') + '>Accept</button>'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Rejected"' + decided('Rejected') + '>Reject</button>'
+                  + '<button type="button" class="btn btn-outline btn-sm" data-message-app-id="' + escHtml(a.id) + '">Message</button>'
+                  + '</div></td>')
+              + '</tr>';
           }).join('');
         }
         renderEmployerExecutiveOverview();
@@ -1898,18 +1905,12 @@
             if (ro && ro.reason) ro.reason(publish, why);
           }
 
-          /* The two buttons that open the publish form are muted too: a live-looking button that
-             leads to a form that cannot submit is the same dead end as a form that pretends. */
-          [['quick-post-btn', 'Publishing needs an account, so this is off here.'],
-           ['new-posting-from-list-btn', 'Publishing needs an account, so this is off here.']].forEach(([id, why]) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (ro && ro.muteControl) ro.muteControl(el, why);
-          });
-          /* One line under the header row, not one beside each button: the reason belongs to the
-             pair, and two copies of it read like noise. */
-          const overviewHead = document.querySelector('.hyt-ws-section[data-ws-section="overview"] .hyt-section-head');
-          if (overviewHead && ro && ro.reason) ro.reason(overviewHead, 'Publishing needs an account, so this is off here.');
+          /* The buttons that open the publish form stay live in the preview, and every one of them
+             opens it. They were muted once so that a press could not land on a form that cannot
+             submit, and the cost was three ways into one form where the two biggest did nothing
+             and a small arrow in the approval card did the work: a reader who pressed the button
+             above the list they were looking at got silence. The form carries the reason where it
+             belongs, on the submit it cannot press and in the sentence beside it. */
 
           if (ro && ro.watchWrites) {
             ro.watchWrites([

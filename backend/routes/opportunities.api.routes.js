@@ -154,7 +154,22 @@ async function resolveTarget(targetType, id) {
     if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
     throw new ApiError(404, 'Job not found.');
   }
-  throw new ApiError(400, 'targetType must be course, internship or job.');
+  /* A posting is a target type in its own right. The route already STORES target_type 'posting' -
+     it resolves a posting id sent as 'internship' or 'job' into one - but it refused the caller who
+     named the type it stores, with "targetType must be course, internship or job." A reader of this
+     route therefore concluded there was no way to apply to an employer's posting at all, and the
+     employer's applicant pipeline looked empty by construction. It was not: the page sends
+     'internship' and the row is filed correctly. The name is accepted now, so the vocabulary and the
+     stored value agree, and 'internship'/'job' keep working for the pages that send them today. */
+  if (targetType === 'posting') {
+    const posting = await one(
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      [String(id)]
+    );
+    if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
+    throw new ApiError(404, 'Posting not found.');
+  }
+  throw new ApiError(400, 'targetType must be course, internship, job or posting.');
 }
 
 router.post('/applications', requireAuth, asyncHandler(async (req, res) => {

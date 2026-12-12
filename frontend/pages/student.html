@@ -641,7 +641,13 @@
         <div id="student-saved-others"></div>
       </div>
       <div class="hyt-panel-card">
-        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Submitted Internship Applications</h2>
+        <!-- The block holds an application in whatever state it is in - submitted, in review,
+             accepted, rejected or withdrawn - so the heading names the set it actually contains. It
+             said "Submitted Internship Applications" over a list that had a withdrawn row in it,
+             which is the blanket-word fault: the heading described a set the list no longer was. The
+             status word on each row is what says where that application stands; this line only says
+             what the list is. -->
+        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Applications</h2>
         <div id="student-applications-list"></div>
       </div>
     </section>
@@ -1097,6 +1103,8 @@
       function serverApplicationRows() {
         if (!serverLists.applications) return null;
         return serverLists.applications.map((a) => ({
+          /* the row's own id, so the student can act on the application rather than only read it */
+          id: a.id,
           title: applicationTitle(a),
           company: a.job_company || 'Partner',
           /* applications.status is NOT NULL DEFAULT 'submitted' on the server. A row without one
@@ -1379,8 +1387,16 @@
                 const name = a.href
                   ? '<a href="' + escText(a.href) + '">' + escText(a.title || 'Opportunity') + '</a>'
                   : escText(a.title || 'Opportunity');
+                /* Withdrawing is the student's own act, and until this control existed the only way
+                   to do it was to ask somebody: the route has supported it all along, the employer
+                   page even has the word for the status, and the row offered no way to act. A
+                   withdrawn or rejected application offers nothing, because there is nothing left
+                   to take back. */
+                const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted'].includes(String(a.status).toLowerCase());
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
-                  + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div></div>';
+                  + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div>'
+                  + (canWithdraw ? '<button type="button" class="btn btn-outline btn-sm" data-withdraw-id="' + escText(a.id) + '" style="margin-left:auto;">Withdraw</button>' : '')
+                  + '</div>';
               }).join('');
           } else if (apps) {
             appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
@@ -1400,6 +1416,36 @@
           } else {
             appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
           }
+        }
+
+        /* The withdraw control acts on the row it sits in: one confirmation that says what the
+           employer will see, then the route, then a re-read so the block and the count above it move
+           together. A refusal is printed where the student pressed, not swallowed. */
+        if (appsEl && !appsEl.__hytWithdrawWired) {
+          appsEl.__hytWithdrawWired = true;
+          appsEl.addEventListener('click', async (ev) => {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('[data-withdraw-id]') : null;
+            if (!btn) return;
+            const id = btn.getAttribute('data-withdraw-id');
+            const ok = window.confirm('Withdraw this application? The employer will see it marked withdrawn and will not be able to decide on it. You cannot undo this from here.');
+            if (!ok) return;
+            btn.disabled = true;
+            btn.textContent = 'Withdrawing\u2026';
+            try {
+              await window.HYT_SERVER.applications.withdraw(id);
+              serverLists.state.applications = 'idle';
+              syncServerLists();
+            } catch (err) {
+              btn.disabled = false;
+              btn.textContent = 'Withdraw';
+              const line = document.createElement('p');
+              line.className = 'text-muted';
+              line.setAttribute('role', 'status');
+              line.style.margin = '.4rem 0 0';
+              line.textContent = 'Not withdrawn: ' + String((err && err.message) || err) + '. Nothing changed on the server.';
+              if (btn.parentElement) btn.parentElement.appendChild(line);
+            }
+          });
         }
 
         const savedCountEl = document.getElementById('kpi-saved-count');
