@@ -117,3 +117,28 @@ test('the API hands the row stamp over as a number, so no client has to parse a 
   assert.match(ROUTE, /updatedAtMs: null, empty: true/, 'and the empty answer says so too');
   assert.match(ROUTE, /updatedAtMs: row \? stampOf\(row\.updated_at\) : null/, 'and the per-track answer carries it');
 });
+
+test('a save that stays on this device does not claim the browser is newer', () => {
+  assert.match(GRAPH, /if \(!localOnly\) state\.updatedAt = Date\.now\(\);/,
+    'only a save of the person\'s work advances the stamp the read path compares');
+  const bare = GRAPH.match(/^\s*state\.updatedAt = Date\.now\(\);/gm) || [];
+  assert.equal(bare.length, 0, 'no unguarded stamp remains');
+  assert.match(GRAPH, /if \(!localOnly\) queueApiPush\(\);/,
+    'and only that save pushes');
+});
+
+test('a ladder is recognised by its shape, not only by a marker a new row happens to carry', () => {
+  assert.match(GRAPH, /var onlySteps = state\.ids\.every/, 'the drawn ladder is recognised from its boxes');
+  assert.match(GRAPH, /!Object\.keys\(state\.custom \|\| \{\}\)\.length/, 'and an own box on it means it is the person\'s');
+  assert.match(GRAPH, /if \(same\) return true;/, 'the marker still answers first when it is there');
+});
+
+test('the read path never writes', () => {
+  const start = GRAPH.indexOf('apiGet().then(function (read) {');
+  const end = GRAPH.indexOf('.then(function () {', start);
+  assert.ok(start > 0 && end > start, 'the read path is findable');
+  const readPath = GRAPH.slice(start, end);
+  assert.equal(readPath.indexOf('apiPush'), -1, 'no branch of a load pushes a plan');
+  assert.equal(readPath.indexOf('queueApiPush'), -1, 'and nothing on a load queues one either');
+  assert.match(GRAPH, /stackChain\(\{ localOnly: true \}\)/, 'the boot ladder layout stays on this device');
+});
