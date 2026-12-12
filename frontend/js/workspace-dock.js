@@ -201,7 +201,7 @@
                measured on student.html before this line. Resolve from the root instead, so one
                model entry is right on every page. */
             const rootPrefix = /\/pages\/[^/]*$/.test(window.location.pathname) ? '../' : '';
-            dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => item.href ? `
+            dockEl.innerHTML = items.filter((item) => item.hidden !== true && item.railHidden !== true).map((item) => item.href ? `
                 <a class="hyt-dock-btn hyt-dock-page"
                         href="${escapeHtml(rootPrefix + item.href)}"
                         data-section="${escapeHtml(item.id)}"
