@@ -216,7 +216,14 @@
     if (DATA_PROMISE) return DATA_PROMISE;
     DATA_PROMISE = (function () {
       var store = window.HYT_CATALOG;
-      var coursesReady = (store && typeof store.syncCatalog === 'function')
+      /* A board that draws internships or jobs does not need the 10,520-course catalogue. Hydrating
+         it here put the whole catalogue in memory on pages that can never draw a course - measured
+         on the live build: a signed-in student tapping Jobs left jobs.html holding 10,520 courses,
+         the exact state in which a phone-width keystroke stops answering. A page that has nothing
+         to do with courses says so on its body: data-hyt-courses="off". Everything else, including
+         every page with a for-you section, hydrates exactly as before. */
+      var wantsCourses = !document.body || document.body.getAttribute('data-hyt-courses') !== 'off';
+      var coursesReady = (store && typeof store.syncCatalog === 'function' && wantsCourses)
         ? store.syncCatalog().catch(function () {})
         : Promise.resolve();
 
