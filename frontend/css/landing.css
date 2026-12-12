@@ -2905,14 +2905,13 @@
 }
 
 
-/* The field map's five levels, one lightness ladder off the accent. Both consumers - the legend
-   swatches and the canvas - read these, so they cannot drift apart: the canvas reads the resolved
-   background of the swatches themselves. Built for the map's own dark navy ground, which is the
-   same in every theme, so this deliberately does not follow light/dark. */
-.hyt-gx-stage {
-  --gx-l1: var(--brand);
-  --gx-l2: color-mix(in srgb, var(--brand) 78%, var(--neutral-0));
-  --gx-l3: color-mix(in srgb, var(--brand) 58%, var(--neutral-0));
-  --gx-l4: color-mix(in srgb, var(--brand) 38%, var(--neutral-0));
-  --gx-l5: color-mix(in srgb, var(--brand) 20%, var(--neutral-0));
-}
+/* The field map's six levels are semantic, not a palette: green is a course, orange is an
+   internship, red is a job, and the three blues are the discipline / sub-track / track ladder.
+   They live in system.css as --gx-l1..--gx-l6, with the reason, because that is the one file
+   allowed to hold a raw colour. The block that used to sit here built the five levels as a
+   lightness ladder off --brand, which is how the map painted an accent step where it meant
+   "internship"; it is deleted rather than restated, because a second declaration of the same six
+   names here would be a second place to edit and a place for them to drift apart. Both consumers
+   - the legend swatches in index.html and the canvas, which reads their resolved background -
+   read the tokens directly. The stage is its own dark card in every theme, so nothing here
+   follows light/dark. */
