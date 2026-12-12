@@ -30,6 +30,21 @@ function trackOf(value) {
   return track;
 }
 
+/* The row's write time as a number of milliseconds, beside the DATETIME string.
+ *
+ * A client comparing "is my copy newer" needs a comparable value, and `updated_at` is not one:
+ * "2026-12-12 18:08:38" read with Number() is NaN, which is 0, which makes every stored plan look
+ * older than anything a browser holds. The student dashboard read that as "the browser wins" on
+ * every load, so it drew its own default ladder instead of the account's plan - and, on a reload,
+ * wrote the ladder over the plan. The epoch is answered here, where the row is, so no client has
+ * to guess at a date format.
+ */
+function stampOf(value) {
+  if (!value) return null;
+  const ms = value instanceof Date ? value.getTime() : Date.parse(String(value).replace(' ', 'T'));
+  return Number.isFinite(ms) ? ms : null;
+}
+
 // mysql2 hands a JSON column back already parsed; anything else is parsed here so a
 // stored payload is never returned as a bare string.
 function payloadOf(raw) {
@@ -60,12 +75,13 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
        the SAME track - the row is updated in place, so id keeps its first write - and within one
        second only updated_at could, and cannot. Recorded here rather than fixed: a migration to
        DATETIME(3) is not worth it for this filter. */
-    if (!latest) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, empty: true });
+    if (!latest) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, updatedAtMs: null, empty: true });
     return res.json({
       success: true,
       track: latest.track,
       roadmap: payloadOf(latest.payload),
       updatedAt: latest.updated_at,
+      updatedAtMs: stampOf(latest.updated_at),
       empty: false,
     });
   }
@@ -80,6 +96,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     track,
     roadmap: row ? payloadOf(row.payload) : null,
     updatedAt: row ? row.updated_at : null,
+    updatedAtMs: row ? stampOf(row.updated_at) : null,
   });
 }));
 
