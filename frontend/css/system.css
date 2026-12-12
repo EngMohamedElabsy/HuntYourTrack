@@ -297,7 +297,13 @@ html[data-accent="rose"]:root:root { --brand: #e11d48; --brand-strong: #be123c; 
    the only colour on a page. These four surfaces are the whole ground: the page, the raised card,
    the sunken field and the overlay. Text and borders are unchanged - they were already neutral.
    Scoped to northwave, which is the shipped default and the only dark palette we ship. */
-html[data-palette="northwave"]:root:root {
+/* The ground and this palette's semantic inks are DARK-ONLY, which is why the selector carries the
+   theme first: html[data-theme="dark"][data-palette="northwave"] is the same page block as
+   html[data-palette="northwave"], written in a different attribute order, so it is still one block
+   per palette rather than a duplicate. Written this way the light block's own surfaces win
+   untouched at #f8fafc; without it the dark ground was later in the file at equal specificity and
+   light mode rendered black. */
+html[data-theme="dark"][data-palette="northwave"]:root:root {
   /* placed AFTER the accent presets on purpose: a preset sets --brand at (0,3,1), and a named
      theme must own its brand outright or a person picks the theme and silently gets blue. */
   --brand-50:  color-mix(in srgb, var(--brand-500) 12%, #fff);
@@ -334,12 +340,6 @@ html[data-palette="northwave"]:root:root {
   --accent-2-500:     var(--brand-500);
   --accent-2-600:     var(--brand-600);
   --accent-2-900:     var(--brand-900);
-
-  --surface:          #080F1B;
-  --surface-raised:   #0E1726;
-  --surface-sunken:   #0B1320;
-  --surface-field:    #121C2C;
-  --surface-overlay:  #0E1726;
 
   --text:             #F8FAFC;
   --text-muted:       #A9B6C6;
@@ -389,10 +389,6 @@ html[data-palette="northwave"]:root:root {
   --hyt-accent:       var(--brand-500);
   --hyt-accent-deep:  color-mix(in srgb, var(--brand-500) 78%, #000);
 
-  --glass:          rgba(14, 23, 38, 0.78);
-  --glass-strong:   rgba(8, 15, 27, 0.95);
-  --glass-tint:        color-mix(in srgb, #0E1726 58%, transparent);
-  --glass-tint-strong: color-mix(in srgb, #0E1726 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
 
@@ -417,13 +413,36 @@ html[data-palette="northwave"]:root:root {
    dark raised surface. On a theme with a dark base the ink has to come from the light end of the
    same ramp. Scoped per theme rather than changed globally, because on a light theme 700 is
    correct and 300 would be unreadable. */
-[data-palette="northwave"] .hyt-tag-pill,
-[data-palette="northwave"] .hyt-skill-chip,
-[data-palette="northwave"] .hyt-clean-cover-track,
-[data-palette="northwave"] .tag-pill {
+/* Scoped per THEME as well as per palette, for the same reason the ground is: 300 is the ink for a
+   dark plate and 700 is the ink for a light one. Keyed on the palette alone, a dark plate's ink was
+   painted on a light card, and the pills measured 2.08:1 there against 5.52:1 in dark. */
+[data-theme="dark"][data-palette="northwave"] .hyt-tag-pill,
+[data-theme="dark"][data-palette="northwave"] .hyt-skill-chip,
+[data-theme="dark"][data-palette="northwave"] .hyt-clean-cover-track,
+[data-theme="dark"][data-palette="northwave"] .tag-pill {
   color: var(--brand-300);
   border-color: color-mix(in srgb, var(--brand) 30%, transparent);
   background: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+html[data-theme="light"] .hyt-tag-pill,
+html[data-theme="light"] .hyt-skill-chip,
+html[data-theme="light"] .hyt-clean-cover-track,
+html[data-theme="light"] .tag-pill {
+  /* The palette's own ramp is dark-only with the ground, so in light --brand-700 is the base blue
+     ramp and not this palette's red. The role action colour is the red in both themes, so the
+     light ink is taken from it: 78% of the action red toward black, which is where the dark ramp
+     reaches --brand-700. */
+  color: color-mix(in srgb, var(--role-action) 78%, #000);
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+
+/* The cover's monogram was a pale tint chosen when the plate under it was dark; the plate is the
+   violet band now, so pale on pale measured 1.26:1. In light it takes the chip role, which is the
+   violet chosen to sit on that band. Scoped here rather than in screens.css so the sheet that owns
+   the mesh and the depth pass is not touched, and a light-scoped rule beats it whatever the order. */
+html[data-theme="light"] .hyt-clean-cover-glyph {
+  color: var(--role-chip);
 }
 
 /* the sweep end: the right end of a brand-to-emerald sweep - the accent edge, the metric
