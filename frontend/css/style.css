@@ -142,6 +142,21 @@ html[lang="ar"] body {
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* A view transition's snapshot overlay is viewport-sized and takes pointer events for its whole
+   duration, so while one is running the page is deaf: every click lands on the overlay instead of
+   the control under it. Measured on index.html - four presses of the theme button from a fresh
+   load gave light,dark,dark,dark,dark at 200ms and 600ms, applyTheme ran once instead of four
+   times, and elementFromPoint at the button's centre returned <html> after the first press.
+   Nothing about a visual reveal needs a click, so the overlay gives them up here. This is not
+   only the theme button: it un-deafens every control on the page during a reveal. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    pointer-events: none;
+}
+
 .landing-nav {
     view-transition-name: hyt-navbar;
 }
