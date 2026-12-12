@@ -483,6 +483,11 @@
            over the choices this browser is about to restore. */
         let courseStateReady = false;
 
+        function activeFacetValue(name) {
+            const el = document.getElementById('filter-' + name);
+            return el && el.value !== el.options[0]?.value ? el.value : '';
+        }
+
         function saveCourseState() {
             if (!courseStateReady) return;
             const state = {};
@@ -492,9 +497,8 @@
                    Without this the region (148 options, built after the catalogue lands) was
                    written back as "all" the moment anything else changed. */
                 if (pendingFacets[name]) { state[name] = pendingFacets[name]; return; }
-                const el = document.getElementById('filter-' + name);
-                const value = el ? String(el.value || '') : '';
-                if (value && value !== 'all') state[name] = value;
+                const value = activeFacetValue(name);
+                if (value) state[name] = value;
             });
             const qEl = document.getElementById('hyt-topbar-search-input');
             const q = qEl ? String(qEl.value || '').trim() : '';
@@ -506,15 +510,16 @@
            Until every facet the URL asked for has an option to sit in, the URL is not written back:
            writing it first would delete the very value it is waiting to apply. */
         const pendingFacets = {};
+        const intendedFacets = {};
+        let courseStateReset = false;
         function syncStateToUrl(q, page) {
             if (Object.keys(pendingFacets).length) return;
             try {
                 const url = new URL(window.location.href);
                 if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
                 COURSE_FACETS.forEach((name) => {
-                    const el = document.getElementById('filter-' + name);
-                    const value = el ? String(el.value || '') : '';
-                    if (value && value !== 'all') url.searchParams.set(name, value);
+                    const value = activeFacetValue(name);
+                    if (value) url.searchParams.set(name, value);
                     else url.searchParams.delete(name);
                 });
                 const n = Number(page) || 1;
@@ -802,16 +807,13 @@
         }
 
         function resetCoursesFilters() {
-            const topbarInput = document.getElementById('hyt-topbar-search-input');
-            if (topbarInput) topbarInput.value = '';
-            const pageInput = document.getElementById('courses-q');
-            if (pageInput) pageInput.value = '';
-            document.getElementById('filter-discipline').value = 'all';
-            document.getElementById('filter-subtrack').value = 'all';
-            document.getElementById('filter-region').value = 'all';
-            document.getElementById('filter-language').value = 'all';
-            const pSel = document.getElementById('filter-provider'); if (pSel) pSel.value = 'all';
-            const sSel = document.getElementById('filter-sort'); if (sSel) sSel.value = 'newest';
+            // Reset wins over any URL or saved facets still waiting for the catalogue to load.
+            courseStateReset = true;
+            COURSE_FACETS.forEach((name) => {
+                delete pendingFacets[name];
+                delete intendedFacets[name];
+            });
+            window.hytFilterRail.reset('courses-q', ['track']);
             applyCoursesFilters(1);
         }
 
@@ -853,7 +855,6 @@
                    rebuilt from the catalogue after it lands (hydrateFacetSelects below), and a
                    rebuild puts every select back on its first option - so a facet set before that
                    has to be set again after it. This is the record of what to set. */
-                const intendedFacets = {};
                 COURSE_FACETS.forEach((name) => {
                     const value = stateValue(name);
                     if (!value) return;
@@ -866,6 +867,7 @@
                 if (Object.keys(pendingFacets).length) {
                     let tries = 0;
                     const settle = () => {
+                        if (courseStateReset) return;
                         if (applyPending()) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
                         if (++tries > 40) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
                         setTimeout(settle, 150);
@@ -989,10 +991,11 @@
                         const el = document.getElementById('filter-' + name);
                         if (!el) return;
                         if (![...el.options].some((o) => o.value === value)) return;
-                        if (el.value !== value) { el.value = value; refreshMenu(el); }
+                        el.value = value;
                         delete pendingFacets[name];
                     });
                 })();
+                window.hytFilterRail.sync();
                 applyCoursesFilters(1);
             }
         });
