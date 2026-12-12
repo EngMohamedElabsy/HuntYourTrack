@@ -143,4 +143,11 @@
   main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar .hyt-filter-rest {
     min-width: 0;
   }
+  /* At this width the rail is a column beside the list, so the results line it mirrors into its
+     head is already on the screen a few centimetres to the left. Two copies of the same sentence
+     on one screen read as a mistake. The mirror stays for the folded phone layout, where the real
+     line is below a nine-facet panel and out of sight. */
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar .hyt-filter-head-count {
+    display: none;
+  }
 }
