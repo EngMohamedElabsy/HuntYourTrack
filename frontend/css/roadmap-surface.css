@@ -341,3 +341,17 @@
             #hyt-plan-panel.is-full .hyt-rm-templates-label,
             #hyt-plan-panel.is-full .hyt-save-state { display: none; }
         }
+
+/* ── a box's own controls ────────────────────────────────────────────────────────────
+   The done tick and the delete were two unlabelled glyphs 10px apart, one of them
+   destructive: a mis-aim deleted a box. Done now carries the word it stands for, and the
+   two are separated by more than a thumb's error. */
+.hyt-node-actions { gap: .5rem; }
+.hyt-node-done-btn { width: auto; min-width: 44px; height: 24px; padding: 0 .45rem; display: inline-flex; align-items: center; gap: .25rem; }
+.hyt-node-btn-glyph { font-size: .72rem; line-height: 1; }
+.hyt-node-btn-word { font-size: .68rem; font-weight: 700; letter-spacing: .01em; }
+/* The done chip is inserted above the description when a box is ticked, which used to make the
+   card taller and shift every layer below it. The slot is always there and always this tall, so
+   the card is the same height in both states. */
+.hyt-node-doneslot { display: block; min-height: 1.55rem; position: relative; z-index: 1; }
+.hyt-node-doneslot .hyt-node-done { margin-top: 0; }

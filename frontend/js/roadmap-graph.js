@@ -634,7 +634,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<button type="button" class="hyt-node-btn hyt-node-done-btn' + (done ? ' is-done' : '') + '" data-done="' + esc(c.id) +
       '" title="' + (done ? 'Mark this box not done' : 'Mark this box done') + '" aria-label="' +
       (done ? 'Mark ' + esc(c.title) + ' not done' : 'Mark ' + esc(c.title) + ' done') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-      (done ? '&#8634;' : '&#10003;') + '</button>';
+      '<span class="hyt-node-btn-glyph" aria-hidden="true">' + (done ? '&#8634;' : '&#10003;') + '</span>' +
+      '<span class="hyt-node-btn-word">' + (done ? 'Undo' : 'Done') + '</span></button>';
   }
 
   /* A course box can be put in a layer by hand because the catalogue has no layer to read.
@@ -873,7 +874,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<div class="hyt-node-head">' + (state.showNums === false ? '' :
           '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
-      doneChip(c) +
+      '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
@@ -934,7 +935,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
       (c.text ? '<p class="hyt-node-text">' + esc(c.text) + '</p>' : '') +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
-      doneChip(c) +
+      '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       layerSelect(c) +
       '<div class="hyt-node-actions">' + actions + '</div>' +
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
