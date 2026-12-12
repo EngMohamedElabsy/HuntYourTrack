@@ -2306,9 +2306,9 @@ img {
 input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 19px;
-    height: 19px;
-    flex: 0 0 19px;
+    /* The size lives in system.css, one rule for every width: 24px, and 24 as the basis too,
+       because a flex item's basis beats its width. This block carried 19px and was dead - the
+       system rule outranks it everywhere - so it is gone rather than left as a second answer. */
     margin: 0;
     border: 2px solid var(--color-border, var(--neutral-300));
     border-radius: var(--radius-xs);
