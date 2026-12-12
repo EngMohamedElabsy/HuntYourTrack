@@ -395,6 +395,20 @@
             return r === 'USA' ? 'United States' : r;
         }
 
+        /* Where a course is, for a filter that asks a country: its own region, or - for a row an
+           administrator added by hand, which names a world region at most - the country its
+           provider's registry record carries. Without the second half the 457 hand-added Egyptian
+           rows sat under "Global" while the panel counted collected rows only and said Egypt 21. */
+        function placeOf(c) {
+            return regionName((c && (c.region || c.country)) || '');
+        }
+
+        /* A row a person typed rather than a collector fetched. The page marks these on the card;
+           the filter that counts them has to be able to name them too. */
+        function isHandAdded(c) {
+            return !!c && (c.source === 'manual' || !!c.manual);
+        }
+
         /* A language value as a reader sees it. The catalogue writes "Arabic"; a row an
            administrator added by hand carried the raw code "ar", so the filter listed the same
            language twice, once as a code, and picking one missed the other nine courses. The
@@ -508,7 +522,7 @@
             let list = store.getAllCourses().filter(c => {
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
-                if (region !== 'all' && regionName(c.region) !== region) return false;
+                if (region !== 'all' && placeOf(c) !== region) return false;
                 if (language !== 'all' && (languageName(c.language) || '__none') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
@@ -879,15 +893,20 @@
                     // many rows picking it returns, and a row with nothing in that field still
                     // has a bucket, so every list adds up to the header total.
                     const NONE = '__none';
-                    const build = (sel, valueOf, labelFor, allLabel, noneLabel) => {
+                    const build = (sel, valueOf, labelFor, allLabel, noneLabel, addedOf) => {
                         const el = document.getElementById(sel);
                         if (!el) return;
                         const known = {};
                         [...el.options].forEach(o => { known[o.value] = o.textContent; });
                         const counts = {};
+                        /* how many of a bucket's rows a person typed rather than a collector
+                           fetched: the number beside the bucket is what picking it returns, so the
+                           part of it that is hand-added is said in the same place */
+                        const added = {};
                         all.forEach(c => {
                             const v = valueOf(c || {});
                             counts[v] = (counts[v] || 0) + 1;
+                            if (addedOf && addedOf(c || {})) added[v] = (added[v] || 0) + 1;
                         });
                         const values = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
                         el.innerHTML = '<option value="all">' + allLabel + '</option>' + values.map(v => {
@@ -895,7 +914,12 @@
                                place ("Other / not recorded"), which in a menu left a row reading
                                " (909)". The row keeps the stored words instead of going nameless. */
                             const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v) || v);
-                            return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
+                            const typed = added[v] || 0;
+                            const split = typed
+                                ? ' title="' + counts[v].toLocaleString() + ' courses in ' + label + ': ' + (counts[v] - typed).toLocaleString() + ' collected, ' + typed.toLocaleString() + ' added by admin"'
+                                : '';
+                            return '<option value="' + v.replace(/"/g, '&quot;') + '"' + split + '>' + label + ' (' + counts[v].toLocaleString()
+                                + (typed ? ' · ' + typed.toLocaleString() + ' added by admin' : '') + ')</option>';
                         }).join('');
                     };
                     /* one formatter, in js/labels.js: a page that spells a stored value itself is how
@@ -909,7 +933,7 @@
                     // faculty but no sub-track), so it says exactly what it holds.
                     build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'No faculty recorded');
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
-                    build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
+                    build('filter-region', (c) => placeOf(c), pretty, 'All regions', null, (c) => isHandAdded(c));
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
                     // a row with no language stated is its own bucket, not English: the option's
                     // number has to be the number picking it returns

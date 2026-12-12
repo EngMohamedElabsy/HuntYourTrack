@@ -195,7 +195,52 @@ function normaliseEntry(input) {
     };
 }
 
+/* Where the provider registry says a provider is.
+ *
+ * A typed course row names a world region at most (the form asks for one), never a country, and a
+ * course with no country is a course no country filter can find: 457 hand-added Egyptian rows sat
+ * under "Global" on the courses page while the landing panel said Egypt 21. The registry already
+ * holds the answer for every provider it lists, so the row carries that answer and records that it
+ * came from there rather than from the page the administrator read.
+ */
+const registryCountryCache = {};
+let registryCountryLoaded = false;
+function normName(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function providerRegistryCountry(name, root) {
+    const key = normName(name);
+    if (!key) return '';
+    if (!registryCountryLoaded) {
+        registryCountryLoaded = true;
+        try {
+            const file = path.join(root || ROOT, 'frontend', 'data', 'providers.json');
+            const rows = JSON.parse(fs.readFileSync(file, 'utf-8'));
+            for (const row of rows) {
+                if (!row || !row.country) continue;
+                const k = normName(row.name);
+                if (k && !registryCountryCache[k]) registryCountryCache[k] = String(row.country).trim();
+            }
+        } catch (err) {
+            /* no registry on disk: the row keeps no country rather than a guess */
+        }
+    }
+    return registryCountryCache[key] || '';
+}
+
+/**
+ * The country a course row should carry: the one a person typed if there is one, else the
+ * provider registry's, else nothing. `source` says which, so a reader can tell them apart.
+ */
+function courseCountry(entry, root) {
+    const typed = String((entry && entry.country) || '').trim();
+    if (typed) return { country: typed, source: 'admin' };
+    const fromRegistry = providerRegistryCountry(entry && entry.provider, root);
+    return fromRegistry ? { country: fromRegistry, source: 'provider-registry' } : { country: '', source: '' };
+}
+
 function makeCourseRow(entry, ctx) {
+    const place = courseCountry(entry, ctx && ctx.root);
     return {
         id: idFor('course', identityKey(entry)),
         kind: 'course',
@@ -220,6 +265,9 @@ function makeCourseRow(entry, ctx) {
         // A course card we write carries no provider prose. That is the licence rule, not a gap.
         description: '',
         region: entry.region,
+        // a country filter needs a country; region above is the world region the form asks for
+        country: place.country,
+        countrySource: place.source,
         startDate: '',
         endDate: '',
         enrolledCount: '',
@@ -519,4 +567,6 @@ module.exports = {
     guardDoc,
     providerOf: rules.providerOf,
     urlOf: rules.urlOf,
+    providerRegistryCountry,
+    courseCountry,
 };

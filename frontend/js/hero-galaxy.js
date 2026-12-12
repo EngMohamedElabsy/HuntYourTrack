@@ -39,7 +39,9 @@
   var countryByKey = {};
   var providerCount = {};    // country -> providers
   var jobCount = {};         // country -> job postings
-  var courseCount = {};      // country -> courses
+  var courseCount = {};      // country -> courses a collector fetched (country-courses.json)
+  var railCount = {};        // country -> courses a visitor can open: the above plus hand-added rows
+  var addedCount = {};       // country -> how many of those a person typed (marked, never hidden)
   var countryDots = [];      // { country, lat, lon, count } one per country with catalog rows
   var maxDot = 1;
   var unplacedRows = [];     // countries with rows but no shape on the map, reported not drawn
@@ -471,7 +473,10 @@
   function drawRail() {
     lastRail = null;
     if (W < 420) return;
-    var rows = Object.keys(courseCount).map(function (k) { return { country: k, count: courseCount[k] }; })
+    /* railCount, not courseCount: the rail answers "what can I open here", so it counts the rows an
+       administrator added by hand too, and marks them. The disc and HYT_COUNTRY_COURSES stay on the
+       collected file, which is what country-courses.json means. */
+    var rows = Object.keys(railCount).map(function (k) { return { country: k, count: railCount[k] }; })
       .filter(function (r) { return r.count > 0; })
       .sort(function (a, b) { return b.count - a.count || a.country.localeCompare(b.country); });
     if (!rows.length) return;
@@ -488,16 +493,32 @@
     ctx.fillText('COURSES BY COUNTRY', x, y - 12);
     var railW = ctx.measureText('COURSES BY COUNTRY').width;
     ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
+    var typedTotal = 0;
+    var rowsOut = [];
     for (var i = 0; i < top.length; i++) {
       var r = top[i];
       var focusRail = active || center;
       var on = focusRail && norm(focusRail.n) === norm(r.country);
       ctx.fillStyle = on ? T.label : T.muted;
-      var rowText = shortName(r.country) + ' · ' + num(r.count);
+      /* the mark says part of this number was typed in rather than collected; the line under the
+         rail says how much, so a reader is never told a count that hides its own provenance */
+      var typed = addedCount[r.country] || 0;
+      typedTotal += typed;
+      var rowText = shortName(r.country) + ' · ' + num(r.count) + (typed ? '*' : '');
       ctx.fillText(rowText, x, y + i * 16);
       railW = Math.max(railW, ctx.measureText(rowText).width);
+      rowsOut.push({ country: r.country, count: r.count, added: typed });
     }
-    lastRail = { left: x - railW, right: x, top: y - 20, bottom: y + (top.length - 1) * 16 + 6 };
+    var railBottom = y + (top.length - 1) * 16 + 6;
+    var footText = typedTotal ? '*' + num(typedTotal) + ' added by admin' : '';
+    if (footText) {
+      ctx.font = '600 9px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.fillStyle = T.muted;
+      ctx.fillText(footText, x, railBottom + 10);
+      railW = Math.max(railW, ctx.measureText(footText).width);
+      railBottom += 12;
+    }
+    lastRail = { left: x - railW, right: x, top: y - 20, bottom: railBottom, rows: rowsOut, footnote: footText };
     ctx.textAlign = 'left';
   }
 
@@ -712,7 +733,8 @@
       fetch(HYT_DATA_BASE + 'world-countries-110m.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(HYT_DATA_BASE + 'earth-pins.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(HYT_DATA_BASE + 'country-courses.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'manual-postings.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ];
     Promise.all(jobs).then(function (res) {
       world = res[0];
@@ -727,6 +749,20 @@
       var pinData = (res[1] && res[1].pins) || [];
       pinData.forEach(function (p) { providerCount[p.country] = (providerCount[p.country] || 0) + (p.count || 0); });
       if (res[2]) courseCount = res[2];
+      /* A course an administrator added by hand is on the courses page but not in
+         country-courses.json, which counts what a collector fetched. The rail counts what a visitor
+         can open, so those rows are added here and marked: without them the rail read Egypt 21 while
+         the page listed 457 Egyptian rows under Global. */
+      railCount = {};
+      Object.keys(courseCount).forEach(function (k) { railCount[k] = courseCount[k]; });
+      var handAdded = (res[4] && Array.isArray(res[4].rows)) ? res[4].rows : [];
+      handAdded.forEach(function (row) {
+        if (!row || row.kind !== 'course') return;
+        var country = String(row.country || '').trim();
+        if (!country) return;
+        railCount[country] = (railCount[country] || 0) + 1;
+        addedCount[country] = (addedCount[country] || 0) + 1;
+      });
       window.HYT_COUNTRY_COURSES = courseCount || window.HYT_COUNTRY_COURSES || null;
       var byCountry = (res[3] && res[3].jobsByCountry) || {};
       setDots(byCountry);

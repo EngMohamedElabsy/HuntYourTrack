@@ -403,3 +403,29 @@ test('a title that contradicts the page blocks the row, unless the page redirect
     fs.writeFileSync(file, before, 'utf-8');
   }
 });
+
+test('a hand-added course row names the country its provider registry record names, and the guard holds it there', () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'manual-postings.json'), 'utf-8'));
+  const providers = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'providers.json'), 'utf-8'));
+  const key = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const countryOf = new Map();
+  for (const provider of providers) if (provider && provider.name && !countryOf.has(key(provider.name))) countryOf.set(key(provider.name), provider.country);
+
+  const courses = doc.rows.filter((row) => row && row.kind === 'course');
+  assert.ok(courses.length > 0, 'the file holds hand-added courses');
+  /* A typed row names a world region at most. Without the provider's country the courses page files
+     it under "Global" while the landing panel counts collected rows only, which is how Egypt read 21
+     beside 457 Egyptian rows a visitor could open. */
+  assert.equal(courses.filter((row) => !String(row.country || '').trim()).length, 0,
+    'every hand-added course row carries the country its provider is in');
+  assert.equal(courses.filter((row) => {
+    const listed = countryOf.get(key(row.provider));
+    return listed && String(row.country) !== String(listed);
+  }).length, 0, 'and it is the country the registry lists, not another one');
+
+  const doctored = JSON.parse(JSON.stringify(doc));
+  doctored.rows[0].country = 'United Kingdom';
+  const result = manual.guardDoc(doctored, ROOT);
+  assert.ok(result.failures.some((failure) => /MANUAL-COUNTRY/.test(failure)),
+    'a country the registry does not list for that provider is refused');
+});
