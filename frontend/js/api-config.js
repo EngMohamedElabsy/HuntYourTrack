@@ -183,15 +183,68 @@
     box.appendChild(h); box.appendChild(p1); box.appendChild(p2);
     body.appendChild(box);
   }
+  /* A page is not "not drawn" just because it has not drawn yet. Two things made that mistake
+     here: the guard hides the body (html.hyt-auth-pending body{visibility:hidden !important;})
+     while it resolves a session, and a page like admin.html paints its shell after
+     DOMContentLoaded. At DOMContentLoaded both look identical to an empty frame - innerText is
+     empty for a hidden body - so the box landed on a page that then drew around it. Decide late,
+     and take the box back if the page turns out to paint. */
+  var bootMessage = null;
+  var paintWatch = null;
+  /* The box's own text must not count as the page having painted, or the watcher below would
+     remove it the moment it appeared. */
+  function isPainted() {
+    var box = document.getElementById('hyt-boot-error');
+    var prev = box ? box.style.display : null;
+    if (box) box.style.display = 'none';
+    var text = String((document.body && document.body.innerText) || '');
+    if (box) box.style.display = prev || '';
+    return text.replace(/\s+/g, '').length > 0;
+  }
+  function bootPending() {
+    return document.documentElement.classList.contains('hyt-auth-pending');
+  }
+  /* If the box is shown and the body paints afterwards, the page was slow, not broken: take the
+     sentence back rather than leave an accusation under a working page. */
+  function watchForPaint() {
+    if (paintWatch) return;
+    paintWatch = window.setInterval(function () {
+      if (!isPainted()) return;
+      var box = document.getElementById('hyt-boot-error');
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      window.__hytBootErrorShown = false;
+      window.clearInterval(paintWatch);
+      paintWatch = null;
+    }, 200);
+    window.setTimeout(function () {
+      if (paintWatch) { window.clearInterval(paintWatch); paintWatch = null; }
+    }, 30000);
+  }
+  function checkPaint(attempt) {
+    if (window.__hytBootErrorShown) return;
+    if (isPainted()) return;
+    /* A guard still resolving its session is not a failed page; nor is a page one frame old.
+       attempt >= 10 skips the ordinary grace period for callers that already know something
+       threw. The 40 cap keeps a hidden page from being watched forever. */
+    if ((bootPending() || attempt < 10) && attempt < 40) {
+      window.setTimeout(function () { checkPaint(attempt + 1); }, 100);
+      return;
+    }
+    sayCouldNotStart(bootMessage || 'the page did not draw');
+    watchForPaint();
+  }
+  /* The error listener is the fast path: it knows the message. Two frames, then the same painted
+     test - an error on a page that still draws keeps its own error instead of this box. */
   window.addEventListener('error', function (event) {
     if (document.readyState === 'complete') return;
-    sayCouldNotStart(event && event.message);
+    bootMessage = event && event.message;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { checkPaint(20); });
+    });
   }, true);
-  /* The error listener is the fast path: it knows the message. This is the guarantee. If the page
-     has finished parsing and there is still no visible text on it, nothing drew, whatever the
-     reason - a script that threw, a script that never arrived, a render that returned early. The
-     reader gets a sentence instead of an empty frame. */
+  /* The guarantee, and it still holds: a page that finishes parsing with nothing visible on it
+     gets a sentence. It just arrives after a grace period rather than in the same tick. */
   document.addEventListener('DOMContentLoaded', function () {
-    sayCouldNotStart('the page did not draw');
+    window.setTimeout(function () { checkPaint(0); }, 0);
   });
 })();
