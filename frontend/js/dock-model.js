@@ -161,8 +161,18 @@
         'Support Messages': 'Messages'
     };
 
+    /* What leads a role's own dock on the role's page, in the order it leads. The row at 375
+       holds five tiles, and the order a role's list happens to be written in is the order the
+       sheet groups read in, not the order someone works in: an admin's moderation queue sat
+       sixth, behind the console's plumbing, so approving a post was All, then the sheet, then a
+       swipe, then the row. Naming the lead here puts it on the bar without touching the sheet. */
+    var LEAD = {
+        admin: ['overview', 'approvals']
+    };
+
     window.HYT_DOCK_MODEL = {
         shortOf: function (label) { return SHORT[label] || label; },
+        leadFor: function (r) { return (LEAD[r] || []).slice(); },
         public: PUBLIC,
         roles: ROLES,
         rolePage: ROLE_PAGE,
