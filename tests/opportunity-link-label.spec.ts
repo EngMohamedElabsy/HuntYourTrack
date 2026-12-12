@@ -162,7 +162,7 @@ test('no control on a details page is a link to nowhere', async ({ page }) => {
   expect(dead, 'a control with an empty href is a promise the page cannot keep').toEqual([]);
 });
 
-test('the in-app apply is a real action, and the off-site link is a real link', async ({ page }) => {
+test('a catalogue listing offers tracking, while the off-site control is a real link', async ({ page }) => {
   /* An account that has applied to nothing, so this posting still offers the apply it is here to
      measure. See signUpFreshStudent above for why the demo student cannot be used. */
   await signUpFreshStudent(page);
@@ -172,7 +172,7 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href') }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply/i.test(c.text) || c.id === 'details-apply-in-app'));
 
   expect(controls.length, 'the posting has apply controls').toBeGreaterThan(0);
   for (const c of controls) {
@@ -180,11 +180,13 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
       expect(c.href, `${c.text} must be a real address`).toMatch(/^https?:\/\//);
     }
   }
-  expect(controls.some((c) => c.id === 'details-apply-in-app'), 'the in-app apply is offered').toBe(true);
+  await expect(page.locator('#details-apply-in-app')).toHaveText('Mark as applied');
+  await expect(page.locator('#details-apply-tracking-note')).toContainText('HuntYourTrack sends nothing.');
 
   const before = await page.screenshot();
   await page.click('#details-apply-in-app');
   await expect(page.locator('#hyt-opp-apply-modal')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#confirm-apply-btn')).toHaveText('Mark as applied');
   expect(Buffer.compare(before, await page.screenshot()), 'the in-app apply changes the page').not.toBe(0);
 });
 
@@ -243,7 +245,7 @@ test('a posting with no apply URL offers no off-site control at all', async ({ p
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply/i.test(c.text) || c.id === 'details-apply-in-app'));
 
   expect(controls.length, 'a posting with no URL still offers the in-app apply').toBe(1);
   expect(controls[0].id, 'and it is the in-app one').toBe('details-apply-in-app');
