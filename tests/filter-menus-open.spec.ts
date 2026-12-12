@@ -52,3 +52,26 @@ for (const path of PAGES) {
     }
   }
 }
+
+test('large provider menu animates the panel without animating every option', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pages/courses.html');
+  await page.waitForFunction(() => (document.querySelector<HTMLSelectElement>('#filter-provider')?.options.length ?? 0) > 200);
+  await openRailIfFolded(page);
+  const select = page.locator('#filter-provider');
+  const trigger = page.locator('#filter-provider-trigger');
+  const panel = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
+  await trigger.click();
+  const rows = panel.getByRole('option');
+  await expect(rows).toHaveCount(await select.locator('option').count());
+  expect(await panel.evaluate(el => getComputedStyle(el).animationName)).toContain('hytMenuGrow');
+  expect(await rows.nth(1).evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  const provider = await rows.nth(1).getAttribute('data-value');
+  await rows.nth(1).click();
+  await expect(select).toHaveValue(provider!);
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await trigger.press('Enter');
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});
