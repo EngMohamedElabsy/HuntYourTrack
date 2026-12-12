@@ -687,6 +687,14 @@
          only once something measured it: before the server answers, and after it refuses, the
          cards say so in a word instead of printing a zero nothing measured. */
       const postingsRead = { done: false, source: '', at: null, error: '' };
+
+      /* The place a sentence should name when it says where a read came from. server-mode.js owns
+         the answer (HYT_SERVER.where() is live() in words), so no string on this page carries its
+         own conditional and none of them can disagree with the rest. */
+      function whereRead() {
+        return (window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function')
+          ? window.HYT_SERVER.where() : 'this browser';
+      }
       let pendingAvatarUrl = '';
       let pendingPostImage = '';
 
@@ -725,7 +733,7 @@
       function postingsUnreadReason() {
         if (postingsRead.done) return '';
         if (window.HYT_READ_ONLY) return 'Not counted in this preview: your postings live on the server.';
-        if (postingsRead.error) return 'Could not read your postings from the server: ' + postingsRead.error;
+        if (postingsRead.error) return 'Could not read your postings from ' + whereRead() + ': ' + postingsRead.error;
         return 'Reading your postings from the server…';
       }
 
@@ -780,8 +788,8 @@
           }
           return 'Counted ' + from + ' at ' + stamp + ': ' + what + '.';
         }
-        if (postingsRead.error) return 'Nothing here has been read: the read from the server failed (' + postingsRead.error + ').';
-        return 'Reading ' + what + ' from the server...';
+        if (postingsRead.error) return 'Nothing here has been read: the read from ' + whereRead() + ' failed (' + postingsRead.error + ').';
+        return 'Reading ' + what + ' from ' + whereRead() + '...';
       }
 
       /* Where the four cards above got their numbers: the two reads, the time of each, and the
@@ -801,7 +809,7 @@
         if (postingsRead.done || postingsRead.error) parts.push(postingsSourceLine('your published postings only'));
         if (applicantState.counts && applicantState.readAt) {
           const iso = applicantState.readAt.toISOString();
-          parts.push('The applications to them were read from the server at '
+          parts.push('The applications to them were read from ' + whereRead() + ' at '
             + (window.HYT_LABELS && window.HYT_LABELS.dateTime
               ? window.HYT_LABELS.dateTime(iso)
               : iso.slice(0, 16).replace('T', ' ')) + '.');
@@ -881,7 +889,10 @@
         })));
         postingsSynced = true;
         postingsRead.done = true;
-        postingsRead.source = 'server';
+        /* 'server' only when a server answered: on the static build the demo session answers this
+           read, and calling that the server is how "Counted from the server at ..." got printed
+           over rows this browser is holding. */
+        postingsRead.source = whereRead() === 'the server' ? 'server' : 'browser';
         postingsRead.at = new Date();
         postingsRead.error = '';
         renderPostings();
@@ -895,7 +906,9 @@
          applications, but its only read of them is scoped to the caller's own applications, so
          nothing on this page can answer "who applied to my postings". The cards and the table
          say that in words; they do not print a zero that nothing measured. */
-      const APPLICANT_TRACKING_NOTE = 'Applicant tracking is not connected to the server yet.';
+      const APPLICANT_TRACKING_NOTE = whereRead() === 'the server'
+        ? 'Applicant tracking is not connected to the server yet.'
+        : 'Applicant tracking is not available in this build: it needs the full version of the site.';
 
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
@@ -1271,7 +1284,9 @@
          say "Not counted in this preview: applications live on the server" while the panel under
          it said "Applicant tracking lives on the server", which reads as two different claims
          about the same queue. */
-      const APPLICANT_SERVER_REASON = 'Applicant tracking lives on the server.';
+      const APPLICANT_SERVER_REASON = whereRead() === 'the server'
+        ? 'Applicant tracking lives on the server.'
+        : 'Applicant tracking is not available in this build.';
       const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set() };
@@ -2266,14 +2281,20 @@
              understand why. The sentence names what happened and what it means, and it is written
              where the page lands rather than only on the form it left. */
           const reviewSentence = 'Saved. An edit sends a posting back for review, so it is hidden from students until an admin approves it again.';
+          /* Where the post went, in the words of the build it went to. "Sent to admin" is a
+             delivery to a person on a server; in this browser it is a row waiting for the admin
+             seat that signs in here. */
+          const postedSentence = whereRead() === 'the server'
+            ? 'Sent to admin for approval. It appears on the jobs board once approved.'
+            : 'Saved in this browser for approval. It appears on the jobs board here once the admin seat approves it.';
           status.textContent = returnedToReview
             ? reviewSentence
-            : (editId ? 'Posting updated.' : 'Sent to admin for approval. It appears on the jobs board once approved.');
+            : (editId ? 'Posting updated.' : postedSentence);
           status.style.color = 'var(--success-600)';
           if (typeof postingsSay === 'function') {
             postingsSay(returnedToReview
               ? reviewSentence
-              : (editId ? 'Posting updated.' : 'Sent to admin for approval. It appears on the jobs board once approved.'), false);
+              : (editId ? 'Posting updated.' : postedSentence), false);
           }
           window.HYT_WORKSPACE.select('postings');
         });
@@ -2364,7 +2385,7 @@
           applicantState.busy = false;
           applicantState.newIds.delete(String(appId));
           await loadApplicants();
-          applicantSay('Decision saved on the server.');
+          applicantSay('Decision saved on ' + whereRead() + '.');
         });
 
         document.getElementById('emp-avatar-file').addEventListener('change', async (e) => {

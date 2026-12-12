@@ -1,0 +1,80 @@
+'use strict';
+/*
+ * On the build with no server, a sentence about where a row lives names this browser.
+ *
+ * What happened: the employer's Manage Postings said "Counted from the server at 12 Dec 2026,
+ * 06:32" and the admin approvals page said "From the server's approval queue, read 06:35 AM" -
+ * on a host where every one of those rows is in localStorage. Both sentences were true on a
+ * served build and false on the demo build, because each was gated on "did a call get answered"
+ * (HYT_SERVER.on(), or postingsRead.source set after a sync) rather than "is there a server"
+ * (HYT_SERVER.live()). The demo session answers calls, so the first question is true everywhere.
+ *
+ * What this file holds:
+ *   1. server-mode.js publishes one answer in words - HYT_SERVER.where() - and it is live();
+ *   2. the employer's four read-source sentences and its post-publish confirmation go through it;
+ *   3. the employer's postings read is labelled 'server' only when a server answered;
+ *   4. the admin's approvals line and its empty state ask live(), not the queue's sync mode;
+ *   5. no sentence on those two pages still spells "from the server" as a literal.
+ *
+ * The browser proof - two browsers, employer publishes, admin signs in separately, then the same
+ * two lines with the page forced into server mode - is reported with the patch.
+ *
+ *   node --test tests/demo-says-where.test.js
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const SERVER_MODE = read('frontend/js/server-mode.js');
+const EMPLOYER = read('frontend/pages/employer.html');
+const ADMIN = read('frontend/pages/admin.html');
+
+test('one answer in words, and it is the same question live() asks', () => {
+  assert.match(SERVER_MODE, /function where\(\) \{ return live\(\) \? 'the server' : 'this browser'; \}/,
+    'where() is live() in words');
+  assert.match(SERVER_MODE, /where: where,/, 'and it is on the object every page already holds');
+});
+
+test('the employer names where its postings were read from', () => {
+  assert.match(EMPLOYER, /function whereRead\(\) \{/, 'the page has the local shorthand');
+  assert.match(EMPLOYER, /HYT_SERVER\.where/, 'and it asks server-mode.js rather than deciding itself');
+  assert.match(EMPLOYER, /'Counted ' \+ from \+ ' at '/, 'the source line still composes from the read it has');
+  assert.match(EMPLOYER, /' from ' \+ whereRead\(\) \+ '\.\.\.'/, 'the reading state names the place too');
+  assert.match(EMPLOYER, /the read from ' \+ whereRead\(\) \+ ' failed/, 'and so does the failure');
+  assert.match(EMPLOYER, /The applications to them were read from ' \+ whereRead\(\) \+ ' at '/, 'the applications line as well');
+  assert.match(EMPLOYER, /Decision saved on ' \+ whereRead\(\) \+ '\.'/, 'and the decision confirmation');
+});
+
+test('a postings read is called the server only when a server answered it', () => {
+  assert.match(EMPLOYER, /postingsRead\.source = whereRead\(\) === 'the server' \? 'server' : 'browser';/,
+    'the sync no longer stamps every answered read as the server');
+  assert.doesNotMatch(EMPLOYER, /postingsRead\.source = 'server';/, 'the old unconditional stamp is gone');
+});
+
+test('the post-publish confirmation says where the post went', () => {
+  assert.match(EMPLOYER, /const postedSentence = whereRead\(\) === 'the server'/, 'the sentence is chosen, not fixed');
+  assert.match(EMPLOYER, /Saved in this browser for approval\. It appears on the jobs board here once the admin seat approves it\./,
+    'the demo build names this browser and the seat that can approve it');
+  assert.match(EMPLOYER, /Sent to admin for approval\. It appears on the jobs board once approved\./, 'the served build keeps its own words');
+});
+
+test('the admin approvals line asks whether a server is there', () => {
+  assert.match(ADMIN, /var fromServer = !!\(window\.HYT_SERVER && typeof window\.HYT_SERVER\.live === 'function'/,
+    'the sentence asks live(), while the queue keeps its sync mode');
+  assert.match(ADMIN, /From this browser\\u2019s approval queue; no server is connected\./, 'and the other branch still exists');
+});
+
+test('the admin empty state does not promise a queue across machines', () => {
+  assert.match(ADMIN, /A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server\./,
+    'the demo build says what actually happens');
+  assert.match(ADMIN, /A post lands here the moment an employer publishes one from its workspace\./, 'the served build keeps its own words');
+});
+
+test('the applicant note does not name a server on a build without one', () => {
+  assert.match(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the reason is chosen, not fixed');
+  assert.match(EMPLOYER, /Applicant tracking is not available in this build\./, 'the demo build says the feature is not here');
+  assert.match(EMPLOYER, /const APPLICANT_TRACKING_NOTE = whereRead\(\) === 'the server'/, 'and so is the longer note');
+});
