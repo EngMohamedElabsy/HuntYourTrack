@@ -72,7 +72,14 @@ test('a course row whose link lands on a login wall says so, and the URL cannot 
   assert.strictEqual(isVerifiedGate(mahara), true);
   assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/view.php?id=9', verification: { finalUrl: 'https://example.com/login/index.php' } }, 'https://example.com/course/view.php?id=9'), GATE);
   const fine = { enrollmentUrl: 'https://example.com/course/1', isFree: true, verification: { finalUrl: 'https://example.com/course/1' } };
-  assert.strictEqual(courseLabelFor(fine, fine.enrollmentUrl), 'Enroll Free →');
+  /* A free row is not "Enroll Free" on a card. The card's button is an anchor to the provider's
+     page: it enrols nobody, and the palette paints an Enrol label in the action colour, so the free
+     courses wore the loudest button on the page for the one action the card cannot take. The price
+     is still on the card - the back face prints it as a fact - so the label says what the press
+     does. The details page is where an Enroll label belongs, because there the press records the
+     course. */
+  assert.strictEqual(courseLabelFor(fine, fine.enrollmentUrl), 'View course →');
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/1', isFree: false }, 'https://example.com/course/1'), 'View course →');
   assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2' }, 'https://example.com/course/2'), 'View course →');
   assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2', type: 'Guided Project' }, 'https://example.com/course/2'), 'View project →');
 });
