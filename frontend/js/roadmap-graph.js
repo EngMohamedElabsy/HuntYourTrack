@@ -221,9 +221,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        positions they dragged them to, the view they left the canvas at, and whether the step
        numbers are on. showNums and view were missing here for one cut, and the cost was a numbers
        toggle that came back on and a canvas that jumped 248px on reload - the page and the saved
-       state disagreeing, which is the fault this whole night has been about. */
+       state disagreeing, which is the fault this whole night has been about. layout is here for the
+       same reason and was missing the same way: the three layout buttons are the person's choice,
+       and without it in this list save() compared the plan to itself, decided nothing had changed
+       and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
+       unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq,
-      v.showNums, v.view && [v.view.x, v.view.y, v.view.k]]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k]]);
   }
 
   var lastSavedSnap = null;
