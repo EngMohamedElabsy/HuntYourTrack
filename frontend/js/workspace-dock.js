@@ -678,9 +678,11 @@
   function storedMode() {
     try {
       var v = localStorage.getItem(MODE_KEY);
-      /* 'circle' was a mode of its own before the dock had a list: the account shape is now
-         the dock's handle and the list's head, so a stored circle opens the dock */
-      if (v === 'circle') return 'rail';
+      /* 'circle' was the name of the folded mode before the dock had a list: the account shape is
+         now the dock's handle and the list's head, so a stored circle is the folded state, which
+         this file calls 'list'. Mapping it to 'rail' opened the column for a reader who had folded
+         it, and left the stylesheet, which still speaks 'circle', with nothing to apply. */
+      if (v === 'circle') return 'list';
       return MODES[v] ? v : 'rail';
     } catch (e) { return 'rail'; }
   }
@@ -819,10 +821,12 @@
        an overlay that opens on hover or click, so a pinned circle does not put it on screen for
        good the way a pinned column does */
     syncModeExpanded();
-    /* the mode follows the pin: pinned keeps the list out, unpinned goes back to the column, so
-       hovering a rail the person just unpinned does not open the list again behind their back */
-    var wantMode = pinned ? 'list' : 'rail';
-    if (mode !== wantMode) setMode(wantMode, { keepPin: true });
+    /* The pin means "keep the dock open", so a pinned dock is never the folded one: pinning
+       unfolds the column first and unpinning leaves it out. Before the folded state was called
+       'list', this line read `pinned ? 'list' : 'rail'` and meant "pinned keeps the list out" -
+       after the rename the same words folded the dock instead, so the pin became a control that
+       reserved the circle's 90px and showed nobody anything. */
+    if (mode !== 'rail') setMode('rail', { keepPin: true });
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
   }
@@ -1169,10 +1173,15 @@
         modeBtn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          /* a disclosure, not a pin: closed it opens the list, open it puts the list away */
-          var open = state === 'open' || state === 'opening';
-          setMode(open ? 'rail' : 'list', { keepPin: true, open: !open });
-          if (open) { if (!pinned) closeNow(); }
+          /* a disclosure, not a pin: from the column it opens the list, from the list it puts the
+             column back. The decision is read from the MODE, not from the panel: the list closes
+             itself when the pointer leaves it, so a second press read "closed" and reopened the
+             list, and the icon column could never come back - the mode stayed "list" (and stayed
+             saved) with no control that returned it. Measured before this: fold, move the pointer
+             away, press the arrow, and the mode was still "list". */
+          var inList = mode === 'list';
+          setMode(inList ? 'rail' : 'list', { keepPin: true, open: !inList });
+          if (inList) { if (!pinned) closeNow(); }
         });
         rail.insertBefore(modeBtn, rail.firstChild);
         /* a control that was just created needs the label for the mode it is in */
