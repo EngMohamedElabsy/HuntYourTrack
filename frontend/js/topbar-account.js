@@ -593,8 +593,11 @@ function ensureBell(bar) {
                href, so the default below is the path a signed-in student actually takes. A wrong
                destination is worse than a generic one, so this does not guess a role. */
             var dest = (chipEl && chipEl.getAttribute('href')) || (base() + 'student.html#overview');
-            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(dest); return; }
-            window.location.href = dest;
+            /* Through the helper, because it is the only place a page should assign location: it
+               carries the API base with it. Every page that loads this file loads js/api-config.js,
+               so the helper is there; there is deliberately no second path that navigates without
+               it, which is the shape navigation-api-base.test.js exists to catch. */
+            window.HYT_NAV.go(dest);
         });
     }
     wrap.style.display = 'inline-flex';
