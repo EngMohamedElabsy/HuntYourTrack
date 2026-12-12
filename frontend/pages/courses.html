@@ -302,11 +302,31 @@
 <script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
+    <script src="../js/egypt-note.js"></script>
     <script src="../js/for-you.js"></script>
     <script>
         let currentCoursesPage = 1;
         const COURSES_PAGE_SIZE = 24;
         let filteredCourses = [];
+
+        /* Why Egypt reads what it reads, on the page where its number is filtered to. The words are
+           not typed here: js/egypt-note.js reads country-courses.json, earth-pins.json and the
+           hand-added rows in manual-postings.json, adds the parts up, and returns the sentence -
+           the same function the landing globe's note calls, so the two surfaces cannot print
+           different numbers. It is asked for once, when this page first draws a count line, and
+           the note is repainted if the region filter is already Egypt when the answer lands. */
+        let EGYPT_NOTE = '';
+        let egyptNoteAsked = false;
+        function loadEgyptNote() {
+            if (egyptNoteAsked || !window.HYT_EGYPT_NOTE) return;
+            egyptNoteAsked = true;
+            window.HYT_EGYPT_NOTE.load().then((c) => {
+                if (!c) return;
+                EGYPT_NOTE = window.HYT_EGYPT_NOTE.text(c);
+                const regionEl = document.getElementById('filter-region');
+                if (regionEl && regionEl.value === 'Egypt') renderCoursesPage();
+            }).catch(() => { /* no sentence rather than numbers nobody read */ });
+        }
 
         /* The session seed, and the one generator that turns it into an order. Both the first page
            (drawn from one shard, below) and the full list use these, so a visitor still opens on a
@@ -687,10 +707,13 @@
                 } else if (noteEl) {
                     // The parts are on the count line now, so this note carries only what that line
                     // cannot say: a mirror that did not load in full, and therefore what the search
-                    // box and the filters actually read.
+                    // box and the filters actually read - or, on the one country whose total is not
+                    // one number, what its two numbers are.
+                    const regionEl = document.getElementById('filter-region');
+                    if (regionEl && regionEl.value === 'Egypt') loadEgyptNote();
                     noteEl.textContent = partial
                         ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalog courses, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`
-                        : '';
+                        : (regionEl && regionEl.value === 'Egypt' ? EGYPT_NOTE : '');
                 }
             }
 
