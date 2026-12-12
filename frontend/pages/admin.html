@@ -136,7 +136,7 @@
                     <p>Monitor live catalogue health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
+                    <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
                     <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
                 </div>
             </div>
@@ -498,7 +498,7 @@
                         <h3 style="margin:0;">Catalog sync</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalogue: what it added, updated, marked stale, and where a source failed.</p>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn">Sync now</button>
+                    <button type="button" class="btn btn-primary btn-sm btn-commit" id="admin-run-sync-btn">Sync now</button>
                 </div>
                 <!-- every figure below is the server's own sync log; nothing here is typed in or defaulted to zero -->
                 <div id="admin-sync-health" aria-live="polite">
@@ -1474,7 +1474,7 @@
                     <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
                             ${u.status === 'pending' ? `
-                                <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.key}', { status: 'active' })">Approve</button>
+                                <button type="button" class="btn btn-primary btn-sm btn-commit" onclick="updateAdminUserState('${u.key}', { status: 'active' })">Approve</button>
                                 <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.key}', { status: 'suspended' })">Reject</button>
                             ` : ''}
                             <div class="hyt-kebab-wrap">
@@ -3896,7 +3896,7 @@
                             <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
                             <div style="display:flex;gap:.45rem;margin-top:.5rem;align-items:flex-start;">
                                 <textarea id="report-reply-${r.id}" rows="2" placeholder="What the reporter should know" style="flex:1;min-width:16rem;padding:.5rem .6rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);font:inherit;font-size:.85rem;"></textarea>
-                                <button type="button" class="btn btn-primary btn-sm" onclick="sendReportReply('${r.id}')">Send reply</button>
+                                <button type="button" class="btn btn-primary btn-sm btn-commit" onclick="sendReportReply('${r.id}')">Send reply</button>
                             </div>
                             <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
                         </details>
@@ -3985,7 +3985,7 @@
         function reportDecideControls(repId, status) {
             const id = String(repId).replace(/[^0-9A-Za-z_-]/g, '');
             if (String(status) === 'open') {
-                return '<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'actioned\')">Resolve</button>'
+                return '<button type="button" class="btn btn-primary btn-sm btn-commit" onclick="updateReportStatus(\'' + id + '\', \'actioned\')">Resolve</button>'
                     + '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'dismissed\')">Dismiss</button>';
             }
             return '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'open\')">Reopen</button>';
