@@ -343,19 +343,41 @@
         paintPins();
         applyPinsToBar();
 
+        /* The menu opens with a transition instead of appearing between two frames: the class is
+           added after the panel is in the layout, so the animation has something to start from,
+           and the exit holds the panel for the length of the closing animation before [hidden]
+           takes it out of the layout. Without the hold, hiding first cut the exit at frame one and
+           the menu vanished exactly as it used to. */
+        var CLOSE_MS = 130;
+        var closeTimer = 0;
         function open() {
             claimMenuId(menu);
+            clearTimeout(closeTimer);
             menu.hidden = false;
+            menu.classList.remove('is-closing');
             paintRows();
+            menu.classList.remove('is-opening');
+            /* a frame between "in the layout" and "animate", or the animation is already over */
+            requestAnimationFrame(function () { menu.classList.add('is-opening'); });
             chip.setAttribute('aria-expanded', 'true');
             var first = menu.querySelector('.hyt-account-menu-item');
             if (first) first.focus();
         }
         function close(returnFocus) {
             if (menu.hidden) return;
-            menu.hidden = true;
             chip.setAttribute('aria-expanded', 'false');
             if (returnFocus) chip.focus();
+            var still = window.HYT_MOTION && typeof window.HYT_MOTION.reduced === 'function'
+                ? window.HYT_MOTION.reduced()
+                : Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            menu.classList.remove('is-opening');
+            if (still) { menu.hidden = true; return; }
+            menu.classList.add('is-closing');
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(function () {
+                menu.hidden = true;
+                menu.classList.remove('is-closing');
+            }, CLOSE_MS);
         }
 
         chip.addEventListener('click', function (e) {
@@ -363,6 +385,29 @@
             e.stopPropagation();
             if (menu.hidden) open(); else close(true);
         });
+        /* The rows are a menu, so the arrow keys are the way through them. Before this the menu
+           opened with focus on the first row and Tab was the only way down: the rows are buttons,
+           so Tab does reach them, but it leaves the menu at the last one and a keyboard reader has
+           no Home, End or arrow behaviour to expect from role="menu". */
+        menu.addEventListener('keydown', function (e) {
+            var rows = Array.prototype.slice.call(menu.querySelectorAll('.hyt-account-menu-item'));
+            var at = rows.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') { e.preventDefault(); rows[(at + 1 + rows.length) % rows.length].focus(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); rows[(at - 1 + rows.length) % rows.length].focus(); }
+            else if (e.key === 'Home') { e.preventDefault(); rows[0].focus(); }
+            else if (e.key === 'End') { e.preventDefault(); rows[rows.length - 1].focus(); }
+            else if (e.key === 'Escape' || e.key === 'Esc') {
+                /* Escape belongs to the open menu and goes back to the control that opened it.
+                   The document-level listener below closes every menu on Escape; without stopping
+                   it here the panel was hidden by that path, focus fell to the body, and a keyboard
+                   reader lost their place on the page. */
+                e.preventDefault();
+                e.stopPropagation();
+                close(true);
+            }
+            else if (e.key === 'Tab') { close(false); }
+        });
+
         if (host.getAttribute('data-bound') !== '1') {
             host.setAttribute('data-bound', '1');
             document.addEventListener('click', function (e) {
