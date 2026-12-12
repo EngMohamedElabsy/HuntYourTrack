@@ -1488,6 +1488,11 @@ function liveLinkFor(state, userId) {
 
 /* Publishing again rotates: the account keeps one live link and the old id stops resolving. */
 router.post('/profile/publish', requireAuth, (req, res) => {
+  /* An administrator is never a student in the directory: refused at the door, so the list needs
+     no join to the accounts to keep them out. */
+  if (String(req.user.role || '').toLowerCase() === 'admin') {
+    return res.status(403).json({ success: false, error: 'An administrator account cannot publish a profile.' });
+  }
   const payload = acceptedPayload(req.body && req.body.payload);
   if (!payload) {
     return res.status(400).json({ success: false, error: 'A published profile needs a name, and has to be one the page can read back.' });
@@ -1516,6 +1521,39 @@ router.delete('/profile/publish', requireAuth, (req, res) => {
     saveState();
   }
   res.json({ success: true, unpublished: !!live });
+});
+
+/* The directory: the profiles students chose to publish, and how many there are. The count reads
+   the same rows the list reads, so the sentence and the list cannot disagree. */
+function directoryRow(id, row) {
+  const decoded = SHARE.decode(String(row.payload || ''));
+  if (!decoded || !decoded.ok || !decoded.profile) return null;
+  const profile = decoded.profile;
+  const count = (key) => (Array.isArray(profile[key]) ? profile[key].length : 0);
+  return {
+    id,
+    name: profile.name || '',
+    department: profile.department || '',
+    faculty: profile.faculty || '',
+    country: profile.country || '',
+    track: profile.track || '',
+    steps: Number(profile.steps) || 0,
+    done: Number(profile.done) || 0,
+    achievements: count('achievements'),
+    certificates: count('certificates'),
+    courses: count('courses'),
+    links: count('links'),
+    photo: /^https:\/\//i.test(String(profile.photo || '')) ? profile.photo : (String(profile.photo || '').slice(0, 24) === 'data:image/' ? profile.photo : ''),
+    publishedAt: row.publishedAt
+  };
+}
+
+router.get('/profiles', (req, res) => {
+  const rows = loadState().profiles || {};
+  const live = Object.keys(rows).filter((id) => rows[id] && !rows[id].revokedAt);
+  const profiles = live.map((id) => directoryRow(id, rows[id])).filter(Boolean);
+  profiles.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
+  res.json({ success: true, published: profiles.length, count: profiles.length, profiles });
 });
 
 /* No requireAuth on purpose: this is the link a company opens, and a company has no account.
