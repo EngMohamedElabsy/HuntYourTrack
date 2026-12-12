@@ -828,6 +828,10 @@
         try {
             root.classList.add('hyt-reveal-sweep');
             var t = document.startViewTransition(mutate);
+            /* The theme button shares this document and the same snapshot space. Registering this
+               transition with the reveal lets a theme press during it end it rather than stack a
+               second snapshot on top - the two paths must not fight over the same frame. */
+            if (window.HYTThemeReveal && typeof window.HYTThemeReveal.adopt === 'function') window.HYTThemeReveal.adopt(t);
             var clean = function () { root.classList.remove('hyt-reveal-sweep'); done(); };
             clearOnClock(root, 'hyt-reveal-sweep', t, done);
         } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
