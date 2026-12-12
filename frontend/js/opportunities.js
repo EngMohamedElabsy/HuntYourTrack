@@ -545,8 +545,8 @@ class OpportunitiesManager {
                 const left = filtered.length - visibleList.length;
                 moreBtn.innerHTML = (left > 0 && homeLimit < ceiling)
                     ? `<button type="button" class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-weight: 700;" onclick="window.hytHomeMoreOpps()">Show more internships ↓</button>`
-                      + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all ${filtered.length} internships →</a>`
-                    : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all ${filtered.length} internships →</a>`;
+                      + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all ${filtered.length} internships${(() => { const posted = filtered.filter((o) => o && o.source === 'employer').length; if (!posted) return ''; const fromCatalogue = filtered.length - posted; return ' (' + fromCatalogue.toLocaleString() + ' from the catalogue + ' + posted.toLocaleString() + ' posted by ' + (posted === 1 ? 'an employer' : 'employers') + ')'; })()} →</a>`
+                    : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all ${filtered.length} internships${(() => { const posted = filtered.filter((o) => o && o.source === 'employer').length; if (!posted) return ''; const fromCatalogue = filtered.length - posted; return ' (' + fromCatalogue.toLocaleString() + ' from the catalogue + ' + posted.toLocaleString() + ' posted by ' + (posted === 1 ? 'an employer' : 'employers') + ')'; })()} →</a>`;
             }
         } else {
             gridHtml = filtered.map(opp => {
