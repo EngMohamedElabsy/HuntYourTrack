@@ -1071,6 +1071,10 @@
          opened from here, so the count on the overview said "1 internship applied to" and there
          was no way to see which one without leaving the page. */
       function applicationTitle(a) {
+        /* The server marks the row when the posting it names no longer exists. Without this the row
+           fell through to the word "Opportunity", which reads like a title and is not one: an
+           employer deleted its posting and the student is owed the reason, not a placeholder. */
+        if (a.postingRemoved) return 'This posting was removed by the employer';
         return a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity';
       }
       /* A row is a link only where the link resolves. An employer's posting is on the account
@@ -1738,6 +1742,39 @@
             if (!d || isNaN(d.getTime())) return 'unknown';
             return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
           };
+          /* One row per DEVICE, not per session row.
+           *
+           * The list used to print one row per session, which for one Chrome on one machine read as
+           * nine identical rows all saying "Chrome on Linux - from 127.0.0.1", each with its own
+           * Sign out. Two problems came out of that: a person cannot tell which row is which device,
+           * and pressing Sign out on one of two identical rows left the other one on screen, so the
+           * control looked like it had done nothing. The heading asks where you are signed in, and
+           * for several sessions on one device the answer is one place.
+           *
+           * So sessions are grouped by device and address: one row, the count of sessions behind it,
+           * the latest time, and one Sign out that revokes every session in that group. The count
+           * keeps the fact visible - nothing is hidden - and the button now changes something a
+           * person can see.
+           *
+           * The row says "sessions", not "sign-ins", on purpose: what creates a session is not
+           * settled, and a count labelled with a cause it cannot prove is the same fault in smaller
+           * letters. */
+          const groupOf = (sessions) => {
+            const groups = new Map();
+            sessions.forEach((s) => {
+              const key = (s.label || 'Unknown device') + '|' + (s.ip || '');
+              if (!groups.has(key)) groups.set(key, { label: s.label || 'Unknown device', ip: s.ip || null, sessions: [] });
+              groups.get(key).sessions.push(s);
+            });
+            return Array.from(groups.values()).map((g) => {
+              const times = g.sessions.map((x) => (x.signedInAt ? new Date(x.signedInAt).getTime() : 0)).filter((t) => t);
+              return Object.assign(g, {
+                latest: times.length ? new Date(Math.max(...times)).toISOString() : null,
+                current: g.sessions.some((x) => x.current),
+                others: g.sessions.filter((x) => !x.current),
+              });
+            }).sort((a, b) => String(b.latest || '').localeCompare(String(a.latest || '')));
+          };
           const render = (sessions) => {
             list.innerHTML = '';
             if (!sessions.length) {
@@ -1747,15 +1784,15 @@
               list.appendChild(p);
               return;
             }
-            sessions.forEach((s) => {
+            groupOf(sessions).forEach((g) => {
               const row = document.createElement('div');
               row.style.cssText = 'display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;padding:0.75rem 0.9rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);';
               const left = document.createElement('div');
               left.style.cssText = 'flex:1;min-width:200px;';
               const title = document.createElement('div');
               title.style.cssText = 'font-weight:700;font-size:0.94rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;';
-              title.textContent = s.label || 'Unknown device';
-              if (s.current) {
+              title.textContent = g.label;
+              if (g.current) {
                 const chip = document.createElement('span');
                 chip.textContent = 'This device';
                 chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:var(--radius-pill);background:var(--success-100);color:var(--success-700);';
@@ -1764,11 +1801,15 @@
               const meta = document.createElement('div');
               meta.className = 'text-muted';
               meta.style.cssText = 'font-size:0.82rem;margin-top:0.2rem;';
-              meta.textContent = `Signed in ${when(s.signedInAt)}${s.ip ? ' \u00b7 from ' + s.ip : ''}`;
+              const total = g.sessions.length;
+              const countLine = total === 1
+                ? `Signed in ${when(g.latest)}`
+                : `${total} sessions from this device \u00b7 latest ${when(g.latest)}`;
+              meta.textContent = countLine + (g.ip ? ' \u00b7 from ' + g.ip : '');
               left.appendChild(title);
               left.appendChild(meta);
               row.appendChild(left);
-              if (!s.current) {
+              if (g.others.length) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'btn btn-secondary';
@@ -1777,15 +1818,22 @@
                 btn.addEventListener('click', async () => {
                   btn.disabled = true;
                   btn.textContent = 'Signing out...';
+                  let ended = 0;
                   try {
-                    await window.HYT_API.revokeSession(s.id);
+                    for (const s of g.others) {
+                      await window.HYT_API.revokeSession(s.id);
+                      ended += 1;
+                    }
                   } catch (error) {
                     btn.disabled = false;
                     btn.textContent = 'Sign out';
                     say('Not signed out: ' + String((error && error.message) || error), false);
+                    load();
                     return;
                   }
-                  say('That device has been signed out.', true);
+                  say(ended === 1
+                    ? 'That device has been signed out.'
+                    : `${ended} sessions from that device have been signed out.`, true);
                   load();
                 });
                 row.appendChild(btn);
