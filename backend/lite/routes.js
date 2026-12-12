@@ -1573,9 +1573,27 @@ function threadMessages(threadId) {
   return loadState().messages.filter((m) => String(m.threadId) === String(threadId));
 }
 
+/* A reaction is a row of its own, not a property of the message: several people react to the same
+   message, and one person has at most one reaction on it (the unique key on message_reactions).
+   `mine` is decided here, on the server, because the panel does not know the reader's account id -
+   and a chip that cannot say whether it is yours is a chip that cannot be un-pressed. */
+function messageReactions(messageId, viewerId) {
+  return (loadState().reactions || [])
+    .filter((r) => String(r.messageId) === String(messageId))
+    .map((r) => ({
+      reactor_id: r.reactorId === undefined ? null : r.reactorId,
+      reactor_name: r.reactorName || null,
+      emoji: r.emoji,
+      mine: viewerId !== undefined && viewerId !== null && String(r.reactorId) === String(viewerId),
+    }));
+}
+
 /* The state file keeps the rows the way they were first written (threadId, text, createdAt).
    The API answers the field names the MySQL router answers, because the panel reads one shape. */
-function threadMessageRow(m) {
+function threadMessageRow(m, viewerId) {
+  const reply = m.replyToId
+    ? loadState().messages.find((x) => String(x.id) === String(m.replyToId))
+    : null;
   return {
     id: m.id,
     thread_id: m.threadId,
@@ -1585,6 +1603,11 @@ function threadMessageRow(m) {
     body: m.body != null ? m.body : m.text,
     created_at: m.createdAt,
     read_at: m.readAt || null,
+    /* the message this one answers, with the words that were quoted, so the panel can draw the
+       quote without a second read of the thread */
+    reply_to_id: m.replyToId || null,
+    reply_to: reply ? { id: reply.id, sender_name: reply.senderName || null, body: reply.body != null ? reply.body : reply.text } : null,
+    reactions: messageReactions(m.id, viewerId),
   };
 }
 
@@ -1746,7 +1769,11 @@ router.get('/threads/:id', requireAuth, (req, res, next) => {
   const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
   if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
-  res.json({ success: true, thread: threadRow(thread), messages: threadMessages(thread.id).map(threadMessageRow) });
+  res.json({
+    success: true,
+    thread: threadRow(thread),
+    messages: threadMessages(thread.id).map((m) => threadMessageRow(m, req.user.id)),
+  });
 });
 
 router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
@@ -1755,7 +1782,7 @@ router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
      list made "this thread has no messages" and "there is no such thread" the same answer. */
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
   if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
-  const rows = threadMessages(req.params.id).map(threadMessageRow);
+  const rows = threadMessages(req.params.id).map((m) => threadMessageRow(m, req.user.id));
   res.json({ success: true, count: rows.length, messages: rows });
 });
 
@@ -1851,6 +1878,15 @@ router.post('/messages', requireAuth, (req, res, next) => {
   const thread = loadState().threads.find((t) => String(t.id) === threadId);
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
   if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
+     quote the reader of this thread cannot open, so it is refused here rather than stored and
+     explained later. */
+  const replyToId = body.replyToId === undefined || body.replyToId === null || String(body.replyToId) === ''
+    ? null
+    : String(body.replyToId);
+  if (replyToId && !loadState().messages.some((m) => String(m.id) === replyToId && String(m.threadId) === threadId)) {
+    return next(new ApiError(400, 'That message is not in this conversation.'));
+  }
   const message = {
     id: nextId(),
     threadId,
@@ -1858,12 +1894,45 @@ router.post('/messages', requireAuth, (req, res, next) => {
     senderRole: req.user.role,
     senderName: req.user.full_name,
     body: text.slice(0, 8000),
+    replyToId,
     createdAt: new Date().toISOString(),
     readAt: null,
   };
   loadState().messages.push(message);
   saveState();
-  res.status(201).json({ success: true, message: threadMessageRow(message) });
+  res.status(201).json({ success: true, message: threadMessageRow(message, req.user.id) });
+});
+
+/* One reaction per person per message. Sending an emoji sets it, sending the same emoji again is
+   the panel's business (it sends an empty emoji to clear), and an empty emoji deletes the row.
+   This is the lite twin of message_reactions and its unique key (message_id, reactor_id). */
+router.post('/messages/:id/reactions', requireAuth, (req, res, next) => {
+  const body = req.body || {};
+  const message = loadState().messages.find((m) => String(m.id) === String(req.params.id));
+  if (!message) return next(new ApiError(404, 'Message not found.'));
+  const thread = loadState().threads.find((t) => String(t.id) === String(message.threadId));
+  if (!thread || !canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  const emoji = body.emoji === undefined || body.emoji === null ? '' : String(body.emoji).trim().slice(0, 24);
+  const s = loadState();
+  if (!Array.isArray(s.reactions)) s.reactions = [];
+  const at = s.reactions.findIndex((r) => String(r.messageId) === String(message.id) && String(r.reactorId) === String(req.user.id));
+  if (!emoji) {
+    if (at >= 0) s.reactions.splice(at, 1);
+  } else if (at >= 0) {
+    s.reactions[at].emoji = emoji;
+    s.reactions[at].reactedAt = new Date().toISOString();
+  } else {
+    s.reactions.push({
+      id: nextId(),
+      messageId: message.id,
+      reactorId: req.user.id,
+      reactorName: req.user.full_name,
+      emoji,
+      reactedAt: new Date().toISOString(),
+    });
+  }
+  saveState();
+  res.json({ success: true, message: threadMessageRow(message, req.user.id) });
 });
 
 router.post('/threads/:id/read', requireAuth, (req, res, next) => {
@@ -2116,6 +2185,11 @@ router.delete('/admin/users/:id', adminOnly, adminScope('manage_users'), (req, r
   }
   for (const message of s.messages || []) {
     if (String(message.senderId) === String(id)) message.senderId = null;
+  }
+  /* A reaction outlives the account that gave it the same way the message does: the row stays and
+     stops naming an account, which is what ON DELETE SET NULL does to reactor_id in full mode. */
+  for (const reaction of s.reactions || []) {
+    if (String(reaction.reactorId) === String(id)) { reaction.reactorId = null; reaction.reactorName = null; }
   }
 
   const at = (s.users || []).findIndex((u) => String(u.id) === String(id));
