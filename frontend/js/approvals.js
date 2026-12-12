@@ -21,6 +21,10 @@
     approved_once: 'Approved once',
     revoked: 'Approval revoked'
   };
+  /* A status the store does not recognise is said out loud rather than read as the queue's own
+     word. "Awaiting review" was the fallback, and because isPending() compared the raw value, the
+     same unknown row was labelled awaiting review AND filed under decided. */
+  var NO_STATUS = 'Status not recorded';
 
   /* The server's rows, held in the same shape readPosts() already returns, so every
      page render below stays synchronous and unaware of where the row came from. */
@@ -140,18 +144,28 @@
          The record is read by a person, so the name travels with the state and the page shows it
          in place of the id. */
       byName: a.byName || null,
-      label: LABELS[a.status || 'pending'] || 'Awaiting review'
+      label: LABELS[a.status] || NO_STATUS
     };
   }
-  function isPending(post) { return stateOf(post).status === 'pending'; }
+  /* A posting whose status nobody can read needs a person to look at it, so it belongs in the
+     queue, labelled for what it is. It is not "decided": a decision is a value the store knows. */
+  function isPending(post) { var s = stateOf(post).status; return s === 'pending' || !LABELS[s]; }
   function pending() { return readPosts().filter(isPending); }
   function decided() {
     return readPosts().filter(function (p) { return !isPending(p); })
       .sort(function (a, b) { return String(stateOf(b).at).localeCompare(String(stateOf(a).at)); });
   }
+  /* The queue count is the number of rows waiting for a decision, which is the same set the queue
+     list draws. It used to count only rows whose status was exactly 'pending', so a posting whose
+     status nobody could read sat in the list under a heading that said nothing was waiting. */
   function counts() {
-    var out = { pending: 0, approved_permanent: 0, approved_once: 0, revoked: 0, total: 0 };
-    readPosts().forEach(function (p) { var s = stateOf(p).status; out[s] = (out[s] || 0) + 1; out.total += 1; });
+    var out = { pending: 0, approved_permanent: 0, approved_once: 0, revoked: 0, not_recorded: 0, total: 0 };
+    readPosts().forEach(function (p) {
+      var s = stateOf(p).status;
+      if (isPending(p)) out.pending += 1; else out[s] = (out[s] || 0) + 1;
+      if (!LABELS[s]) out.not_recorded += 1;
+      out.total += 1;
+    });
     return out;
   }
   function readLog() {
@@ -202,7 +216,7 @@
     appendLog(post, action, by);
     return post;
   }
-  function label(status) { return LABELS[status] || LABELS.pending; }
+  function label(status) { return LABELS[status] || NO_STATUS; }
   function when(iso) {
     if (!iso) return 'date not recorded';
     var d = new Date(iso);
