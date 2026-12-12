@@ -400,23 +400,17 @@
 
       <div class="hyt-kpi-grid" id="hyt-kpi-grid">
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="saved" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-saved-label" data-one="Saved Item">Saved Items</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Applied Internship">Applied Internships</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge green" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
           <!-- The tile beside this one carries a sentence under its dash and says why it has no
@@ -426,9 +420,7 @@
           <div class="hyt-kpi-note" id="kpi-verified-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;"></div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
-          </div>
+          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
           <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
           <!-- A dash with no sentence under it is a figure that cannot account for itself: it
@@ -823,6 +815,7 @@
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-viz.js"></script>
   <script src="../js/dash-charts.js"></script>
+  <script src="../js/icons.js"></script>
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
