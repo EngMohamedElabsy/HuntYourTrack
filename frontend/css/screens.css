@@ -3271,6 +3271,20 @@ body { overflow-x: clip; }
   gap: 0.1rem;
 }
 .hyt-account-menu[hidden] { display: none; }
+
+/* A phone's landing nav runs out of room before its content does. Measured at 375 signed in: the
+   account chip ended at 392 - seventeen pixels past the viewport - and the menu it opens, right
+   aligned to it, went off the screen with it, so the last pin on every row was unreachable. The
+   avatar carries the account there, which is the rule the workspace bar already follows below
+   360; the name, the demo mark and the caret are the width of a small button between them. The
+   menu keeps its own ceiling as well, so no future chip can push it out again. */
+@media (max-width: 767px) {
+  .landing-nav .hyt-account-chip .user-name-text,
+  .landing-nav .hyt-account-chip .hyt-demo-mark,
+  .landing-nav .hyt-account-chip .dropdown-caret { display: none; }
+  .landing-nav .hyt-account-chip { padding-inline: 0; gap: 0; }
+  .hyt-account-menu { max-width: calc(100vw - 2 * var(--space-3)); }
+}
 .hyt-account-menu-row { display: flex; align-items: center; border-radius: var(--radius-lg); }
 .hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0; }
 .hyt-account-menu-item {
