@@ -83,12 +83,14 @@
 
     <!-- Students who chose to publish. The list is drawn from the published rows only, and the
          count above it reads the same rows, so the sentence and the list cannot disagree.
+         On a build with no server behind it, the same list is drawn from the demo directory that
+         ships at data/students.json, and the lede below is replaced by the sentence that says so.
          js/students-directory.js owns all of it. -->
     <main class="explore-shell pf-shell" id="sd-shell">
         <header class="pf-head">
             <p class="pf-eyebrow">Students</p>
             <h1 class="pf-title">Students who published a profile</h1>
-            <p class="pf-lede">Every student here chose to publish, and each card opens the profile they published. A student who has not published does not appear.</p>
+            <p class="pf-lede" id="sd-lede">Every student here chose to publish, and each card opens the profile they published. A student who has not published does not appear.</p>
         </header>
         <p class="sd-count" id="sd-count" role="status">Reading the directory…</p>
         <div class="sd-list" id="sd-list"></div>
