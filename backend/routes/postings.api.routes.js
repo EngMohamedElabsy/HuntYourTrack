@@ -48,7 +48,7 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
       req.user.id,
       poster,
       clean.title,
-      clean.org || poster,
+      clean.org,
       clean.kind,
       clean.faculty,
       clean.location,
