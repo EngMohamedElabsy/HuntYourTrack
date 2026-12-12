@@ -633,6 +633,23 @@ html[data-theme="nebula"]:root:root {
   --tracking-wide:  0.04em;
 }
 
+/* ── 4b. Text size ────────────────────────────────────────────────────────
+   One lever for the whole type scale, and it is the root font size. Every size in these
+   stylesheets is written in rem, so this moves the body copy, the headings, the table, the
+   field labels and the rail labels together - not the one card a hand-picked selector would
+   reach. The setting is a single attribute on <html>, written by appearance-boot.js before
+   the first stylesheet applies (so a public page opens at the chosen size instead of painting
+   100% and correcting itself) and by shared-shell.js on every change. Nothing else writes a
+   size, so there is one place for it to drift from and it is this block.
+   The five steps are percentages of the reader's own browser font size, never a px: a browser
+   set to 20px stays 20px at Default and a person who needs bigger text gets bigger text. */
+:root:root { --text-scale: 1; }
+html[data-text-size="sm"]:root:root  { --text-scale: 0.9; }
+html[data-text-size="lg"]:root:root  { --text-scale: 1.08; }
+html[data-text-size="xl"]:root:root  { --text-scale: 1.16; }
+html[data-text-size="xxl"]:root:root { --text-scale: 1.25; }
+html { font-size: calc(100% * var(--text-scale, 1)); }
+
 /* ── 5. Space, radius, shadow, border ───────────────────────────────────── */
 :root:root {
   --space-0: 0;
