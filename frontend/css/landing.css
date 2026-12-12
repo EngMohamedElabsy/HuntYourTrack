@@ -167,7 +167,12 @@
     gap: 0.35rem;
 }
 
-.nav-link:hover, .nav-link.active {
+/* Hover is still hover; the selected state is gone from the top bar.
+ *
+ * His words: the top bar marks nothing, the dock is the only place that says where you are. So a
+ * nav item keeps its colour when the page it points at is the page you are on, and the blue is
+ * hover only. The dock's own selected pill is untouched. */
+.nav-link:hover {
     color: var(--color-primary);
 }
 
@@ -181,15 +186,10 @@
 }
 
 [data-theme="dark"] .nav-link:hover,
-[data-theme="dark"] .nav-link.active,
 [data-theme="abyss"] .nav-link:hover,
-[data-theme="abyss"] .nav-link.active,
 [data-theme="reef"] .nav-link:hover,
-[data-theme="reef"] .nav-link.active,
 [data-theme="nebula"] .nav-link:hover,
-[data-theme="nebula"] .nav-link.active,
-[data-theme="ember"] .nav-link:hover,
-[data-theme="ember"] .nav-link.active {
+[data-theme="ember"] .nav-link:hover {
     color: var(--color-primary);
     opacity: 1;
 }
