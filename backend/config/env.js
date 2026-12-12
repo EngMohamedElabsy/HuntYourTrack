@@ -6,7 +6,15 @@ const path = require('path');
 // working default, so a fresh unzip starts with no .env at all.
 const rootEnv = path.join(__dirname, '..', '..', '.env');
 const serverEnv = path.join(__dirname, '..', '.env');
-require('dotenv').config({ path: fs.existsSync(rootEnv) ? rootEnv : serverEnv });
+// The package is optional for the same reason the file is: the ingestion scripts are run straight
+// from a clone, before anyone has installed dependencies, and every value below has a default.
+// db.js already guards this same require; unguarded here it stopped a fresh clone with
+// "Cannot find module 'dotenv'" before the ingestion read a single source.
+try {
+  require('dotenv').config({ path: fs.existsSync(rootEnv) ? rootEnv : serverEnv });
+} catch {
+  // no dotenv installed: the environment is the only source, which is the documented default
+}
 
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
