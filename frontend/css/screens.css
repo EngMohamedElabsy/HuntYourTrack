@@ -3154,6 +3154,7 @@ body { overflow-x: clip; }
     top: 88px;
     display: flex;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: 0.85rem;
     margin: 0;
@@ -3163,6 +3164,7 @@ body { overflow-x: clip; }
     background: var(--color-card);
     max-height: calc(100vh - 116px);
     overflow-y: auto;
+    overflow-x: hidden;
   }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-toggle { display: none; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest { display: flex; flex-direction: column; gap: 0.85rem; }
