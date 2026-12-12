@@ -114,6 +114,52 @@
     'agriculture': 'agriculture-environment'
   };
 
+  /* The catalogue's own track slug and the hierarchy's sub-track id are two vocabularies too, and
+     nothing joined them: a family was attached to a sub-track by counting words it shared with the
+     sub-track's name, and "ai-deeplearning" shares none with "Artificial Intelligence & ML". Six of
+     the 31 slugs matched no sub-track at all - general, business, ai-deeplearning, engineering,
+     humanities, english-communication - which is 4,499 courses left floating on a discipline core,
+     the 427-course AI family among them. Two more matched the wrong one: software-engineering went
+     to "Web & API Engineering" instead of "Programming, CS Core & Enterprise", and entrepreneurship
+     to "Supply Chain, Trade & E-Commerce".
+
+     So the join is written down, one row per slug, in the same shape as FACULTY_FIELD above. Every
+     catalogue slug is either here or deliberately absent: "general" and "" name no discipline and
+     stay where they are. A slug with no row here still falls back to the word rule, so a new slug
+     in a future harvest is placed by the old guess rather than dropped. */
+  var TRACK_SUBTRACK = {
+    'ai-deeplearning': 'artificial-intelligence-ml',
+    'data-science': 'data-science-bi-databases',
+    'cybersecurity': 'cybersecurity-defense',
+    'networking': 'cloud-devops-networking',
+    'cloud-devops': 'cloud-devops-networking',
+    'software-engineering': 'programming-cs-core-enterprise',
+    'web-development': 'web-api-engineering',
+    'fullstack-web': 'web-api-engineering',
+    'mobile-development': 'mobile-cross-platform',
+    'ui-ux-design': 'arts-design-media-core',
+    'design': 'arts-design-media-core',
+    'humanities': 'arts-design-media-core',
+    'business': 'management-strategy-hr-sales',
+    'entrepreneurship': 'management-strategy-hr-sales',
+    'fintech': 'finance-accounting-fintech',
+    'digital-marketing': 'digital-marketing-brand',
+    'health': 'medicine-health-sciences-core',
+    'public-health': 'medicine-health-sciences-core',
+    'medicine-healthcare': 'medicine-health-sciences-core',
+    'science': 'natural-sciences-mathematics-core',
+    'engineering': 'mechanical-aerospace-manufacturing',
+    'mechanical-engineering': 'mechanical-aerospace-manufacturing',
+    'electrical-engineering': 'electrical-electronics-energy',
+    'civil-engineering': 'civil-structural-architecture',
+    'corporate-law': 'law-politics-social-sciences-core',
+    'education': 'education-languages-skills-core',
+    'english-communication': 'education-languages-skills-core',
+    'global-languages': 'education-languages-skills-core',
+    'agriculture': 'agriculture-environment-core',
+    'sustainable-agriculture': 'agriculture-environment-core'
+  };
+
 
   /* Where a JOB belongs on the map.
 
@@ -192,6 +238,10 @@
   }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
 
+  /* "1 track groups" was printed by this panel, and it is not a rounding error: a count with the
+     wrong noun reads as a figure nobody checked. Every count this panel prints goes through here. */
+  function plural(n, one, many) { return num(n) + ' ' + (Number(n) === 1 ? one : (many || one + 's')); }
+
   /* How far a field's cloud may reach from its core. The cores sit as close as 130 apart, so a
      cloud that grows past 65 reaches into its neighbour's and the two read as one body with two
      labels - which is what General and Commerce did at 104, with 295 of Commerce's 1,315 points
@@ -269,20 +319,33 @@
     });
 
     function generalField() {
-      var f = { id: '__general', name: 'General', subtitle: 'the catalog\'s own faculty value, not a discipline',
+      var f = { id: '__general', name: 'Unplaced',
+        subtitle: 'no discipline in the source data - these rows name neither a faculty nor a track',
         tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, jobs: 0, locs: 0, loose: [] };
       fieldById.__general = f;
       fields.push(f);
       return f;
     }
 
-    // courses → field, by the faculty value each row carries
+    // courses → field: by the faculty value each row carries, and where that value names no
+    // discipline, by the catalogue track the row also carries. Before this the track was ignored,
+    // which is how a family called "ai-deeplearning" with 23 courses was drawn inside General.
     var familyIndex = {};
     var unmatchedFaculty = {};
+    var placedByTrack = 0;
+    var subToDisc = {};
+    disciplines.forEach(function (d) {
+      (d.subTracks || []).forEach(function (st) { subToDisc[st.id] = d.id; });
+    });
+    function fieldOfTrack(slug) {
+      var st = TRACK_SUBTRACK[slug];
+      return st ? (subToDisc[st] || null) : null;
+    }
 
     courses.forEach(function (c) {
       var fac = String(c.faculty || '').trim().toLowerCase();
-      var fid = FACULTY_FIELD[fac];
+      var trk = String(c.track || '').trim().toLowerCase();
+      var fid = FACULTY_FIELD[fac] || fieldOfTrack(trk);
       var f = fid ? fieldById[fid] : null;
       if (!f) {
         if (fac && !unmatchedFaculty[fac]) unmatchedFaculty[fac] = 0;
@@ -290,6 +353,7 @@
         f = fieldById.__general || generalField();
       }
       f.courses++;
+      if (!FACULTY_FIELD[fac] && fid) placedByTrack++;
 
       var slug = String(c.track || '').trim();
       // No track, still a row of this field: the catalogue counted it here, so the map keeps it
@@ -329,6 +393,12 @@
     fields.forEach(function (f) {
       if (f.subTracks.length < 2) { f.subTracks = []; return; }
       f.families.forEach(function (fam) {
+        var named = TRACK_SUBTRACK[String(fam.slug).trim().toLowerCase()];
+        if (named) {
+          var hit = null;
+          f.subTracks.forEach(function (st) { if (st.id === named) hit = st; });
+          if (hit) { fam.subTrack = hit; return; }
+        }
         var fw = words(fam.slug), best = null, bestScore = 0;
         f.subTracks.forEach(function (st) {
           var sw = words(st.name), score = 0;
@@ -380,6 +450,7 @@
 
     var model = {
       fields: fields, familyIndex: familyIndex, oppRows: oppRows, jobRows: jobRows, locs: locs,
+      placedByTrack: placedByTrack,
       counts: {
         fields: fields.filter(function (f) { return f.id !== '__general'; }).length,
         families: families,
@@ -1034,22 +1105,23 @@
         if (subs.length) rows = subs;
         else rows = fams;
         var isGeneral = f.id === '__general';
-        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' track groups from ' +
-          num(providersIn(f.families).length) + ' providers';
+        var sub = plural(f.courses, 'course') + ' in ' + plural(f.families.length, 'track group') +
+          ' from ' + plural(providersIn(f.families).length, 'provider');
         if (isGeneral) {
-          sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
-            ' Arabic-language courses that match no catalog course';
+          sub = num(f.courses) + ' courses that name no discipline in the source data · ' + num(f.locs) +
+            ' ' + plural(f.locs, 'Arabic-language course') + ' that ' + (f.locs === 1 ? 'matches' : 'match') +
+            ' no catalog course';
         } else if (weightOf(f) === 0) {
           sub = 'No courses in the catalog yet';
         } else if (f.jobs) {
           sub += ' · ' + num(f.jobs) + (f.jobs === 1 ? ' job' : ' jobs') + ' on the map';
         }
         return {
-          kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Discipline',
+          kind: 'field', kindLabel: isGeneral ? 'No discipline' : 'Discipline',
           title: f.name, sub: sub, list: rows,
           listLabel: subs.length ? 'Sub-tracks in this discipline' : 'Track groups in this discipline',
           note: isGeneral
-            ? 'The catalog carries this as a faculty value. It is not one of the site\'s disciplines, and nothing here claims it is.'
+            ? 'These courses carry no discipline in the source data: their faculty value is "general" or empty and their track names no discipline either. They are drawn here rather than guessed into a discipline, and nothing on this page claims they belong to one.'
             : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this discipline. The catalog carries ' +
                num(f.families.length) + ' track group' + (f.families.length === 1 ? '' : 's') + ' of its own here.' +
                (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '') +
@@ -1067,8 +1139,8 @@
         return {
           kind: 'subtrack', title: st.name,
           sub: emptySub ? pf.name
-            : pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups from ' +
-              num(providersIn(inSub).length) + ' providers',
+            : pf.name + ' · ' + plural(cnt, 'course') + ' in ' + plural(inSub.length, 'track group') +
+              ' from ' + plural(providersIn(inSub).length, 'provider'),
           list: emptySub ? [] : trackRows(inSub, 8),
           listLabel: 'Track groups in this sub-track',
           note: emptySub
@@ -1081,7 +1153,7 @@
         var fam = n.ref, ff = n.parent;
         return {
           kind: 'track', title: fam.label,
-          sub: ff.name + ' · ' + num(fam.courses) + ' courses from ' + num(providersIn([fam]).length) + ' providers',
+          sub: ff.name + ' · ' + plural(fam.courses, 'course') + ' from ' + plural(providersIn([fam]).length, 'provider'),
           list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
           listLabel: 'Courses in this track group',
           note: 'catalog key: ' + fam.slug, zoomable: true,
@@ -1405,7 +1477,10 @@
           num(cc.jobs) + '</b> jobs.' +
           (cc.jobsOnGeneral
             ? ' A job row carries no discipline, so each one is placed by the words of the posting itself; <b>' +
-              num(cc.jobsOnGeneral) + '</b> of them name none and sit on General.'
+              num(cc.jobsOnGeneral) + '</b> of them name none and sit on Unplaced.'
+            : '') +
+          (model.placedByTrack
+            ? ' <b>' + num(model.placedByTrack) + '</b> of the catalog courses carry no faculty value and are placed by their own track.'
             : '') +
           (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
