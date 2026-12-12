@@ -2142,7 +2142,8 @@ html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
   ::view-transition-old(hyt-chrome-dock), ::view-transition-new(hyt-chrome-dock),
   ::view-transition-old(hyt-chrome-panel), ::view-transition-new(hyt-chrome-panel) { animation-duration: 0.001ms; }
 }
-/* The mask above is the whole reveal, so there is no clip-path rule to fight it for the animation. */
+/* The clip-path in style.css is the whole reveal: one animation on the one new snapshot, so there
+   is no second rule to fight it for the geometry. */
 /* Fade is the same clock with no geometry: the two snapshots cross-fade for the full duration on
    the same settling curve, so switching between Sweep and Fade changes the shape of the change and
    never its length. */

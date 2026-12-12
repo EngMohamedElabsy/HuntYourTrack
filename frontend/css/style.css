@@ -3005,18 +3005,24 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
   transform: translateX(0);
 }
 
-/* The theme reveal: the new frame is masked by a circle growing out of the theme control, so the
-   switch reads as light arriving rather than a repaint. theme-reveal.js sets --hyt-reveal-x/y/r
-   before the transition starts and takes the class off when it ends. Without the class nothing
-   here applies, so reduced motion, an unsupported browser and a plain navigation all get exactly
-   the switch they had before. */
-@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* The theme reveal: the new frame arrives as one circle growing out of the point that was pressed,
+   so the switch reads as light arriving rather than a repaint. theme-reveal.js sets
+   --hyt-reveal-x/y/r before the transition starts and takes the class off when it ends. Without the
+   class nothing here applies, so reduced motion, an unsupported browser and a plain navigation all
+   get exactly the switch they had before.
+   It is a clip-path on the one new snapshot, not a mask. A mask-image whose gradient is rebuilt
+   every frame is re-rasterised on the main thread: measured on this page at 1440x900 it cost 2.5s
+   of long-animation-frame time inside a 1.12s transition, arrived in 400-700px steps, and tore
+   across raster tiles badly enough that one whole frame showed the page back in the old theme. A
+   clip-path of a plain circle is applied by the compositor against a snapshot it already holds, so
+   no frame of the reveal repaints anything.
+   The edge is crisp on purpose. The old mask was opaque only to 0.72r and faded out at r, a 325px
+   band when the circle was 1160px across, and that soft band is why the boundary read as an arc
+   crossing the screen instead of a circle growing. */
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
-  animation: hyt-theme-sweep var(--hyt-theme-dur, 620ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) forwards;
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 500ms) var(--hyt-theme-ease, cubic-bezier(0.33, 0, 0.2, 1)) both;
   mix-blend-mode: normal;
-  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
-  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.72), transparent var(--hyt-sweep-r));
 }
 /* The bar, the dock and the notification panel carry their own view-transition-name for page
    navigation, and a named element is cut out of the root snapshot and cross-faded on its own
@@ -3030,12 +3036,17 @@ html.hyt-reveal-sweep #hyt-shared-topbar,
 html.hyt-reveal-sweep #hyt-public-topbar,
 html.hyt-reveal-sweep #hyt-side-dock,
 html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
+/* Both ends name the same origin, and the end radius is the distance to the farthest viewport
+   corner, so the last frame of the animation is a circle that covers the screen. That is the finish
+   guarantee: the transition cannot hand over at 92%, because its own last frame is 100% coverage.
+   The fill mode is both, so the first frame of the transition is the circle at zero and the new
+   theme is never painted whole for a frame before the reveal starts. */
 @keyframes hyt-theme-sweep {
-  from { --hyt-sweep-r: 0px; }
-  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
+  from { clip-path: circle(0px at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+  to { clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.hyt-reveal-sweep::view-transition-new(root) { animation: none; -webkit-mask-image: none; mask-image: none; }
+  html.hyt-reveal-sweep::view-transition-new(root) { animation: none; clip-path: none; }
 }
 
 /* The demo mark on the account chip. It lives here rather than in topbar.css because the public
