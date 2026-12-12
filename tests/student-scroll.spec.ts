@@ -1,0 +1,70 @@
+import { test, expect } from '@playwright/test';
+
+/* The student dashboard has to scroll on a phone.
+ *
+ * Measured at 375 on 57d22fab: the workspace scroll container (.ltr-layout) was 1652px tall in an
+ * 812px viewport, and its scrollTop returned to 0 within 250ms every time it was set, so every
+ * card below the fold was unreachable. The cause was the support chat's phone routine
+ * (js/messages.js bringIntoView): student.html keeps its chat inside the Support section, which is
+ * not the active section, so the chat has no box and measures top 0 - and the routine scrolled the
+ * page up by the top bar's height on every scroll event, which fired the next one. The page walked
+ * itself to the top and stayed there.
+ *
+ * This test holds the property, not the fix: a scroll gesture on the dashboard must leave the
+ * reader where the gesture put them. It fails if scrollTop goes back to the top.
+ */
+
+const STUDENT = { id: 'u1', name: 'Student One', email: 'student1@huntyourtrack.local', role: 'student' };
+
+async function openDashboard(page: import('@playwright/test').Page) {
+  await page.addInitScript((user) => {
+    localStorage.setItem('hyt_token', 'aaa.bbb.ccc');
+    localStorage.setItem('hyt_session_user', JSON.stringify(user));
+  }, STUDENT);
+  await page.route('**/api/v1/**', async (route) => {
+    const url = route.request().url();
+    const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
+    if (url.includes('/applications')) return json({ applications: [] });
+    if (url.includes('/saves')) return json({ saves: [] });
+    return json({});
+  });
+  await page.goto('/pages/student.html');
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ltr-layout');
+    return !!el && el.scrollHeight > 0;
+  }, null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+}
+
+test('a scroll on the dashboard stays where it is put', async ({ page }) => {
+  await openDashboard(page);
+
+  const dims = await page.evaluate(() => {
+    const el = document.querySelector('.ltr-layout') as HTMLElement;
+    return { scrollHeight: el.scrollHeight, clientHeight: el.clientHeight };
+  });
+  test.skip(dims.scrollHeight <= dims.clientHeight + 40,
+    'the dashboard is not taller than this viewport, so there is nothing to scroll here');
+
+  // a programmatic scroll, which is what the failing routine was undoing
+  const top = await page.evaluate(async () => {
+    const el = document.querySelector('.ltr-layout') as HTMLElement;
+    /* 400 assumed a taller scroll range than a stubbed, empty account actually has: on this
+       machine the container clamps it to its maximum and the wheel gesture below cannot move it.
+       Half the available range always leaves room to scroll further. */
+    const room = el.scrollHeight - el.clientHeight;
+    el.scrollTop = Math.max(220, Math.min(room - 100, Math.floor(room * 0.6)));
+    await new Promise((r) => setTimeout(r, 450));
+    return el.scrollTop;
+  });
+  expect(top, 'the container went back to the top within half a second').toBeGreaterThan(200);
+
+  // and a real gesture, the way a reader scrolls a phone
+  const before = await page.evaluate(() => (document.querySelector('.ltr-layout') as HTMLElement).scrollTop);
+  await page.mouse.move(180, 400);
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(450);
+  const after = await page.evaluate(() => (document.querySelector('.ltr-layout') as HTMLElement).scrollTop);
+  expect(after, 'a wheel gesture on the dashboard did not move it, or it moved back').toBeGreaterThan(before);
+});
