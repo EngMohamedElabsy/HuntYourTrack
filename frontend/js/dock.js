@@ -640,8 +640,17 @@
       wireSheetDrag();
     }
     renderSheet(r);
+    clearTimeout(sheetExitTimer);
     state.sheet.hidden = false;
+    state.sheet.classList.remove('is-closing');
     state.sheet.style.transform = '';
+    /* The sheet is in the layout; the class that runs its entrance is added on the next frame, so
+       the animation has a start state to move from. [hidden] is display:none, so without this the
+       sheet appeared between one frame and the next. */
+    state.sheet.classList.remove('is-open');
+    requestAnimationFrame(function () {
+      if (state.sheet && !state.sheet.hidden) state.sheet.classList.add('is-open');
+    });
     liftAboveDock();
     /* The sheet gets a history entry of its own, so the phone's back gesture closes it instead of
        leaving the page. Without one, back on a catalogue page with the sheet open landed on the
@@ -684,11 +693,32 @@
      is not spent on a sheet that is already gone. Closing because the person picked a destination
      keeps the entry: the destination's own history entry is written on top of it by the workspace
      navigation, and pulling ours out from under that would undo the hop they just made. */
+  var sheetExitTimer = 0;
+  var SHEET_EXIT_MS = 190;
+
   function closeSheet(opts) {
     if (!state.sheet) return;
     var keepEntry = !!(opts && opts.keepEntry);
-    state.sheet.hidden = true;
-    state.sheet.style.transform = '';
+    /* The exit runs before the sheet leaves the layout, for the same reason the entrance does:
+       hiding first is what made it vanish instead of closing. The rest of the close (history,
+       aria, the body class) happens now, because those are state, not paint. */
+    state.sheet.classList.remove('is-open');
+    var still = window.HYT_MOTION && typeof window.HYT_MOTION.reduced === 'function'
+      ? window.HYT_MOTION.reduced()
+      : Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (still) {
+      state.sheet.hidden = true;
+      state.sheet.style.transform = '';
+    } else {
+      state.sheet.classList.add('is-closing');
+      clearTimeout(sheetExitTimer);
+      sheetExitTimer = setTimeout(function () {
+        if (!state.sheet) return;
+        state.sheet.hidden = true;
+        state.sheet.classList.remove('is-closing');
+        state.sheet.style.transform = '';
+      }, SHEET_EXIT_MS);
+    }
     document.body.classList.remove('hyt-dock-sheet-open');
     var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
     if (all) all.setAttribute('aria-expanded', 'false');
