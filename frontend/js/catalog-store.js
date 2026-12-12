@@ -1505,18 +1505,30 @@
         </article>`;
     }
 
+    /* Keep unknown-region buckets for filters, not as places on cards or details. */
+    function recordedRegion(value) {
+        const region = String(value || '').trim();
+        return /^(global|worldwide|world|all|any|online|other(?:\s*\/\s*not recorded)?|not recorded)$/i.test(region) ? '' : region;
+    }
+
     /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
        provider its own courses: the provider page already drops Follow from its own actions, and a
        card offering to follow the reader's own provider is the same wrongness one level down. */
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
-        const isCourse = kind !== 'internship' && kind !== 'opportunity';
-        const normalizedKind = isCourse ? 'course' : 'internship';
+        const isJob = kind === 'job';
+        const isCourse = kind !== 'internship' && kind !== 'opportunity' && !isJob;
+        const normalizedKind = isJob ? 'job' : (isCourse ? 'course' : 'internship');
+        // Use the same posting identity as the job board and details page.
+        if (isJob) item = { ...item, id: jobIdentity(item) };
         const prefix = opts.inPages ? '' : 'pages/';
         const detailsUrl = `${prefix}details.html?type=${normalizedKind}&id=${encodeURIComponent(item.id)}`;
-        const actionUrl = isCourse ? (item.enrollmentUrl || detailsUrl) : (item.applyUrl || detailsUrl);
+        const jobApplyUrl = isJob ? (item.apply_url || item.applyUrl || '') : '';
+        const jobHasApply = /^https?:\/\//i.test(jobApplyUrl);
+        const actionUrl = isJob ? (jobHasApply ? jobApplyUrl : detailsUrl)
+            : ((isCourse ? item.enrollmentUrl : item.applyUrl) || detailsUrl);
         const title = item.title || item.titleEn || 'Untitled Opportunity';
-        const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
+        const provider = isCourse ? (item.provider || 'Partner Institution') : ((isJob && item.company) || item.orgName || item.orgNameEn || 'Partner Organization');
         // a provider string can carry a partnership, and the record keeps it in credit: the card
         // names the whole credit, while the logo and the follow button stay on the lead provider
         // one rule names the author and the place: the instructor Coursera names when there is
@@ -1606,12 +1618,10 @@
         const trackLabel = trackIsDiscipline ? window.hytLabelCase(trackSource) : '';
         // the cover's second line: a course names its track there, and an internship names what
         // it is (Internship or Training) in that same slot, so both card types open on one cover
-        const coverLabel = isCourse ? trackLabel : oppChip(item.type);
-        // no region on the record means no region chip. "Global" is not a region a person can
-        // picture, so it is treated as no region whether we made it up or the source did.
-        const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
-        const regionRaw = String(item.region || '').trim();
-        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : (window.HYT_PLACE ? window.HYT_PLACE(regionRaw) : regionRaw);
+        const typeChip = isJob ? 'Job' : oppChip(item.type);
+        const coverLabel = isCourse ? trackLabel : typeChip;
+        const region = recordedRegion(item.region);
+        const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         // the provider's own facts: how long it takes, what level it is, how it was rated
         const levelLabel = item.level ? String(item.level).trim() : '';
@@ -1676,7 +1686,9 @@
         // apply reaches an employer on those rows only, and the employer's own link on the details
         // page is the route that always reaches somebody. That is the details page's existing
         // behaviour and this change does not alter it.
-        const inAppApply = !isCourse && item.type !== 'job';
+        const inAppApply = !isCourse && !isJob && item.type !== 'job';
+        const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
+            : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -1743,7 +1755,7 @@
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${typeChip}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
@@ -1765,7 +1777,7 @@
                         <div class="hyt-card-actions opp-footer-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -1822,7 +1834,7 @@
                         <div class="hyt-back-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -2986,7 +2998,8 @@
        after the answer has arrived - a sentence that says nobody exists, printed while the
        request is still in flight, is a lie the reader takes as fact. */
     function peopleToken() {
-        try { return window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+        try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; }
+        catch (e) { return ''; }
     }
 
     function apiBase() {
@@ -3001,74 +3014,59 @@
         return origin + '/api/v1';
     }
 
+    async function searchPeople(q) {
+        const token = peopleToken();
+        if (!token || String(q || '').trim().length < 2) return { state: 'idle' };
+        try {
+            const response = await fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } });
+            if (response.status === 501) return { state: 'unsupported' };
+            if (response.ok) {
+                const data = await response.json();
+                if (data && Array.isArray(data.people)) return { state: 'loaded', people: data.people };
+            }
+        } catch (e) { /* No answer, not an empty answer. */ }
+        return { state: 'failed' };
+    }
+
+    /* The two surfaces lay out the rows differently, but share every search state and its copy.
+       Paint only the original slot: a later keystroke (or tab switch) may have replaced it. */
+    async function renderPeopleSlot(slot, q, heading, rows) {
+        const status = (text) => '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">' + text + '</div>';
+        const title = heading('People');
+        slot.innerHTML = title + status('Searching for people…');
+        const result = await searchPeople(q);
+        if (!slot.isConnected) return;
+        if (result.state === 'idle') { slot.innerHTML = ''; return; }
+        if (result.state === 'unsupported') {
+            slot.innerHTML = title + status('People search needs the full version of the site.');
+        } else if (result.state === 'failed') {
+            slot.innerHTML = title + status('Could not search for people. Try again.');
+        } else if (!result.people.length) {
+            slot.innerHTML = title + status('No one by that name');
+        } else {
+            slot.innerHTML = heading('People (' + result.people.length + ')') + rows(result.people);
+
+        }
+    }
+
     function renderPeople(dropdown, q) {
         const slot = dropdown.querySelector('#hyt-sd-people');
         if (!slot) return;
-        const token = peopleToken();
-        if (!token) { slot.innerHTML = ''; return; }
-        slot.innerHTML = '<div class="hyt-sd-section-label">People</div><div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">Searching…</div>';
-        fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-                const still = dropdown.querySelector('#hyt-sd-people');
-                if (!still) return;
-                const people = (data && data.people) || [];
-                if (!people.length) {
-                    still.innerHTML = '<div class="hyt-sd-section-label">People</div>' +
-                        '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">No one by that name</div>';
-                    return;
-                }
-                still.innerHTML = '<div class="hyt-sd-section-label">People (' + people.length + ')</div>' +
-                    people.map((p) => `
-                        <div class="hyt-sd-item" tabindex="0" role="button" data-person-id="${escapeHtml(p.id)}">
-                            <span class="hyt-sd-badge is-provider">PERSON</span>
-                            <span class="hyt-sd-item-text">
-                                <strong>${escapeHtml(p.name)}</strong>
-                                <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
-                            </span>
-                            <button type="button" class="hyt-people-msg" data-message-id="${escapeHtml(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
-                        </div>`).join('');
-                still.querySelectorAll('[data-message-id]').forEach((btn) => {
-                    btn.addEventListener('click', (ev) => {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        startPersonThread(btn.getAttribute('data-message-id'));
-                    });
-                });
-            })
-            .catch(() => { const s2 = dropdown.querySelector('#hyt-sd-people'); if (s2) s2.innerHTML = ''; });
+        return renderPeopleSlot(slot, q,
+            (label) => '<div class="hyt-sd-section-label">' + label + '</div>',
+            (people) => people.map((p) => `
+                <div class="hyt-sd-item">
+                    <span class="hyt-sd-badge is-provider">PERSON</span>
+                    <span class="hyt-sd-item-text">
+                        <strong>${escapeHtml(p.name)}</strong>
+                        <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
+                    </span>
+                </div>`).join(''));
     }
 
-    /* Message: open the thread through the route that already exists, then land in the messages
-       area. Nothing is composed here - the reader writes the first line in the thread. */
-    function startPersonThread(id) {
-        const token = peopleToken();
-        if (!token || !id) return;
-        fetch(apiBase() + '/threads', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-            body: JSON.stringify({ participantId: id })
-        }).then((r) => (r.ok ? r.json() : null))
-            .then(() => { window.HYT_NAV.go(getAssetPrefix() + 'pages/student.html#messages'); })
-            .catch(() => {});
-    }
-
-    /* One implementation of people search, two surfaces. The results page asks this object rather
-       than repeating the fetch, the token read and the "no one by that name" rule. */
     window.HYT_PEOPLE = {
-        token: peopleToken,
         signedIn: () => !!peopleToken(),
-        search: (q) => {
-            const token = peopleToken();
-            if (!token || String(q || '').trim().length < 2) return Promise.resolve([]);
-            return fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
-                .then((r) => (r.ok ? r.json() : null))
-                /* null, not []: a request that failed and a search that found nobody are different
-                   facts, and only the second one may be printed as "No one by that name". */
-                .then((d) => (d && Array.isArray(d.people) ? d.people : null))
-                .catch(() => null);
-        },
-        message: startPersonThread
+        render: renderPeopleSlot
     };
 
     window.HYT_PROVIDER_SEARCH = {
@@ -3575,11 +3573,47 @@
         return cut.trim();
     }
 
+    /* One place that paints every bookmark for one item, so the scheduled unsave and the
+       immediate save cannot drift apart. */
+    function paintFavButtons(type, id, added, btn) {
+
+        const card = btn && btn.closest('.hyt-3d-card');
+        const scope = card || document;
+        const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
+        scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
+            b.classList.toggle('active', added);
+            // The class is only paint. A toggle button has to say which state it is in,
+            // or a screen reader reads the same "Save to Favorites" whether it is saved.
+            b.setAttribute('aria-pressed', added ? 'true' : 'false');
+            b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
+            const svg = b.querySelector('svg');
+            if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
+        });
+        if (added && card) {
+            const startAngle = Number(card.dataset.flipAngle || 0);
+            card.classList.add('is-gold-celebration');
+            setCardAngle(card, startAngle + 180);
+            window.setTimeout(() => {
+                setCardAngle(card, startAngle);
+                window.setTimeout(() => {
+                card.classList.remove('is-gold-celebration');
+                }, 520);
+            }, 1100);
+        }
+    }
+
+    /* How long an unsave waits to see whether a second press is coming. Long enough to catch a
+       double tap (the OS double-click threshold is about 500ms, and two taps from one hand are
+       closer than that), short enough that a deliberate press still feels like a press. */
+    var FAV_UNSAVE_DELAY_MS = 300;
+    var favPendingUnsave = Object.create(null);
+
     window.HYT_CARDS = {
         courseCredit,
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        recordedRegion,
         jobIdentity,
         usableJob,
         // the job card opens on the employer's mark too, so the mark builder is shared
@@ -3610,6 +3644,8 @@
                 </div>
             `;
         },
+        /* One entry per item, not per button: the same course has a bookmark on the front and on
+           the back of its card, and a double press that lands on both is still one gesture. */
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
@@ -3619,32 +3655,37 @@
             setCardAngle(card, turned ? 0 : 180);
         },
         handleFavToggle(type, id, btn) {
+            /* A double press is one gesture, and on a SAVED item it must not destroy the save.
+             *
+             * Measured before this: a presenter double-tapping a saved bookmark ended with the
+             * course unsaved - the first tap is a legitimate unsave, so blocking only the second
+             * tap still loses the save. What a hand does by accident cannot be told apart from
+             * what it means, so the destructive direction waits a beat: an unsave is scheduled
+             * 300ms out and a second press inside that window cancels it, leaving the item exactly
+             * as it was. Saving is immediate - a stray second tap on an unsaved item can only
+             * re-confirm a save the person wanted - and a person who means to unsave presses once
+             * and it happens, 300ms later.
+             */
+            const pressKey = type + ':' + id;
+            const pending = favPendingUnsave[pressKey];
+            if (pending) {
+                window.clearTimeout(pending);
+                delete favPendingUnsave[pressKey];
+                return;
+            }
+            if (CatalogStore.isFavorite(type, id)) {
+                favPendingUnsave[pressKey] = window.setTimeout(() => {
+                    delete favPendingUnsave[pressKey];
+                    const removed = CatalogStore.toggleFavorite(type, id);
+                    if (removed === null) return;
+                    paintFavButtons(type, id, removed, btn);
+                }, FAV_UNSAVE_DELAY_MS);
+                return;
+            }
             const added = CatalogStore.toggleFavorite(type, id);
             // null: the API is off, the helper already said so, and nothing was saved
             if (added === null) return;
-            const card = btn && btn.closest('.hyt-3d-card');
-            const scope = card || document;
-            const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
-            scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
-                b.classList.toggle('active', added);
-                // The class is only paint. A toggle button has to say which state it is in,
-                // or a screen reader reads the same "Save to Favorites" whether it is saved.
-                b.setAttribute('aria-pressed', added ? 'true' : 'false');
-                b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
-                const svg = b.querySelector('svg');
-                if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
-            });
-            if (added && card) {
-                const startAngle = Number(card.dataset.flipAngle || 0);
-                card.classList.add('is-gold-celebration');
-                setCardAngle(card, startAngle + 180);
-                window.setTimeout(() => {
-                    setCardAngle(card, startAngle);
-                    window.setTimeout(() => {
-                        card.classList.remove('is-gold-celebration');
-                    }, 520);
-                }, 1100);
-            }
+            paintFavButtons(type, id, added, btn);
         }
     };
 

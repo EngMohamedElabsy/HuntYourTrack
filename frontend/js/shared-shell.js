@@ -170,6 +170,7 @@
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
                         <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
+                        <a href="${navHref('students.html')}">${wsNavIcon('M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2|M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8|M21 21v-2a4 4 0 0 0-3-3.87|M15 3.13a4 4 0 0 1 0 7.75')}<span>Students</span></a>
                     </nav>
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
@@ -896,6 +897,14 @@
         var write = function () {
             try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
             applyAppearance();
+            /* The row's ring is set on the live cards (aria-checked and is-on), but the tick is
+               markup and exists only once a card is built: for the moment after a pick the ring said
+               PEARL while the tick still said NORTHWAVE, on the one screen a reader is looking at.
+               The theme switch's restore path already rebuilds the row; the pick path rebuilds it
+               here, the same way writeCustomColor does, so both paths land the same state. Measured
+               before this on the local build at 1440 and 375: after pressing the PEARL card, pearl
+               had aria-checked=true and no tick while northwave had aria-checked=false and a tick. */
+            if (key === 'palette') renderAppearance();
             // The dock paints its own body classes from the same store, including the two booleans
             // the panel's Motion and Density rows project onto. Re-applying here is what makes a
             // choice made in the panel reach the rail on the same click.
@@ -1611,7 +1620,12 @@
         }
     }
 
-    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
+    /* palettes is the list of names this build actually ships. The theme switch asks it before it
+       restores a remembered palette: a name that no longer exists - EMBER was removed for being
+       DRIFT's twin - would otherwise be written to the root, answer no stylesheet, and drop the
+       page to the light base instead of northwave. One list, read from the same object the panel
+       draws its cards from. */
+    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs, palettes: Object.keys(PALETTES) };
 
     function initBarPins() {
         var menu = accountMenuIn(document.getElementById('hyt-shared-topbar') || document);
