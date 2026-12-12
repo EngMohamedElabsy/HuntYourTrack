@@ -1850,12 +1850,28 @@ html[data-theme] .sys-btn--primary:hover,
 html[data-theme] .sys-btn--primary:active { background-color: var(--brand-strong); filter: none; }
 
 /* link: text actions, at a size that reads as a word rather than a block */
+/* Follow is the one control that is neither a commit nor a link: it is the reader's own act on a
+   person, and the owner asked for it by name (17:14: "make the Follow button red; I do not want
+   every button red, only the Follow one; the other buttons blue"). It takes the action colour, and
+   the state it lands in - "Following" - takes the wash of the same colour rather than the fill, so
+   a followed card does not carry a second red button inviting the same press again. Measured before
+   this: follow was the link wash rgb(124,192,245) at 12%, the same blue as a chip. */
 html[data-theme] .hyt-follow-btn {
-  color: var(--role-link);
-  border-color: color-mix(in srgb, var(--role-link) 45%, transparent);
-  background: color-mix(in srgb, var(--role-link) 12%, transparent);
+  color: var(--role-action-ink);
+  border-color: transparent;
+  background: var(--role-action);
 }
-html[data-theme] .hyt-follow-btn:hover { color: var(--role-link); border-color: var(--role-link); }
+html[data-theme] .hyt-follow-btn:hover,
+html[data-theme] .hyt-follow-btn:active {
+  color: var(--role-action-ink);
+  border-color: transparent;
+  background: var(--role-action-hover);
+}
+html[data-theme] .hyt-follow-btn.is-following {
+  color: var(--role-action);
+  border-color: color-mix(in srgb, var(--role-action) 45%, transparent);
+  background: color-mix(in srgb, var(--role-action) 12%, transparent);
+}
 
 /* chip: the small pills - language, level, region, kind */
 html[data-theme] .tag-pill,
