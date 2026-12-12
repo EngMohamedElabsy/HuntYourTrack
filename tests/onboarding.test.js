@@ -97,6 +97,36 @@ test('the answers are stored on the account and read back on /auth/me', async ()
   assert.equal(reread.body.user.onboarding.path, 'beginner', 'answering again replaces the answers');
 });
 
+test('the wizard fills a faculty the account has none of', async () => {
+  const email = `nofac-${process.pid}-${Date.now()}@hyt.test`;
+  const reg = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Nour Hany', email, password: 'StudentPass2026!', role: 'student' }),
+  });
+  assert.equal(reg.status, 201, 'a student registers without naming a faculty');
+  const save = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: authed(reg.body.token),
+    body: JSON.stringify({ path: 'beginner', careerTrack: '', skills: ['Python'], faculty: 'law' }),
+  });
+  assert.equal(save.status, 200);
+  const me = await json('/api/v1/auth/me', { headers: authed(reg.body.token) });
+  assert.equal(me.body.user.faculty, 'law', 'an empty faculty is filled from the wizard');
+});
+
+test('the wizard never overwrites a faculty the account already has', async () => {
+  const { token } = await newStudent('hasfac');
+  const save = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: authed(token),
+    body: JSON.stringify({ path: 'beginner', careerTrack: '', skills: [], faculty: 'law' }),
+  });
+  assert.equal(save.status, 200, 'the answers themselves are still accepted');
+  const me = await json('/api/v1/auth/me', { headers: authed(token) });
+  assert.equal(me.body.user.faculty, 'computers', 'a faculty the account already had is left alone');
+});
+
 test('a path the product does not have is refused, not stored', async () => {
   const { token } = await newStudent('badpath');
   const bad = await json('/api/v1/auth/onboarding', {

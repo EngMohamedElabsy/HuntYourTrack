@@ -1094,7 +1094,10 @@
                     body: JSON.stringify({
                         path: payload.path,
                         careerTrack: payload.recommendedTrack || '',
-                        skills: Array.isArray(payload.skills) ? payload.skills : []
+                        skills: Array.isArray(payload.skills) ? payload.skills : [],
+                        /* The discipline the wizard asked for and then dropped: the server fills the
+                           account's faculty from this only when the account has none. */
+                        faculty: payload.faculty || ''
                     })
                 });
                 if (!res.ok) return null;

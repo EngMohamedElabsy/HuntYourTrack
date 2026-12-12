@@ -302,6 +302,16 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
  * which is the table's primary key and has no default, so an insert has to name it. */
 router.put('/onboarding', requireAuth, asyncHandler(async (req, res) => {
   const answers = onboardingFrom(req.body || {});
+  /* The wizard may fill a faculty and may never overwrite one (the owner's call, 2026-12-12): the
+     same column is also set by an administrator, so a student re-running the wizard must not undo
+     that silently. Written here rather than in the page so a second caller cannot bypass it. */
+  const askedFaculty = String((req.body || {}).faculty || '').trim().slice(0, MAX.faculty);
+  if (askedFaculty) {
+    await queryAll(
+      "UPDATE app_users SET faculty = ? WHERE id = ? AND (faculty IS NULL OR faculty = '')",
+      [askedFaculty, req.user.id]
+    );
+  }
   const existing = await one('SELECT user_id FROM student_profiles WHERE account_id = ? LIMIT 1', [req.user.id]);
   if (existing) {
     await queryAll(
