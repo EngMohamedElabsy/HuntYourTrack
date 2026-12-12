@@ -45,6 +45,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var pinch = null;
   var apiTimer = null;
   var remote = 'local';   // 'local' | 'server'
+  /* Where the plan on the canvas came from: 'account' (the row this page read),
+     'browser' (this browser's own copy, kept because it is newer), 'empty' (the account
+     holds nothing for this track, so the ladder is the honest empty state), 'unread' (the
+     account could not be read, so the ladder is drawn but is not claimed to be a plan). */
+  var planSource = 'browser';
   /* the Layers view's coordinates, computed from the bands on every render and never saved:
      a box in Layers has no position of its own, and the free canvas keeps the ones it has */
   var flowPos = {};
@@ -188,6 +193,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       : (['layers', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas');
     s.track = typeof raw.track === 'string' ? raw.track : '';
     s.updatedAt = Number(raw.updatedAt) || 0;
+    /* The marker that says this plan is the ladder the page drew, not the person's work. It was
+       dropped here, so the guard that keeps a ladder from being written over an account's plan
+       only worked until the next reload - and the second visit to the dashboard is exactly when
+       it wrote custom: {} over a student's own boxes. */
+    if (raw.seeded && typeof raw.seeded === 'object' && typeof raw.seeded.track === 'string') {
+      s.seeded = {
+        track: raw.seeded.track,
+        ids: String(raw.seeded.ids || ''),
+        edges: Number(raw.seeded.edges) || 0,
+        pos: String(raw.seeded.pos || ''),
+        done: String(raw.seeded.done || '')
+      };
+    }
     if (raw.view && isFinite(raw.view.k)) {
       /* w is the width the view was recorded at: without it a plan carried from a phone to a
          desktop cannot tell that its scale belongs to a different screen */
@@ -296,11 +314,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { return false; }
   }
 
+  /* A timestamp from the API and a timestamp from this browser are not the same kind of value.
+     The row's updated_at arrives as "2026-12-12 18:08:38"; this page stamps Date.now(). Comparing
+     them with Number() read the server's copy as NaN, which is 0, so the account's plan always
+     looked older than whatever the browser held: the read lost every time, the strip drew the
+     ladder instead of the account's plan, and a ladder the page had drawn itself was written over
+     a student's own boxes. One reader for both shapes; a stamp it cannot read is 0, never newer. */
+  function stampMs(value) {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'number') return isFinite(value) ? value : 0;
+    if (Object.prototype.toString.call(value) === '[object Date]') {
+      var t = value.getTime();
+      return isFinite(t) ? t : 0;
+    }
+    var text = String(value).trim();
+    if (/^\d+$/.test(text)) return Number(text);
+    /* a bare DATETIME is not ISO 8601: Date.parse reads "2026-12-12T18:08:38" as local time,
+       which is the clock the row was written with */
+    var parsed = Date.parse(text.indexOf('T') >= 0 ? text : text.replace(' ', 'T'));
+    return isFinite(parsed) ? parsed : 0;
+  }
+
+  /* the row's own stamp, whichever shape the API hands over: updatedAtMs when the server sent it,
+     the DATETIME string otherwise */
+  function rowStampMs(doc) {
+    if (!doc) return 0;
+    return stampMs(doc.updatedAtMs) || stampMs(doc.updatedAt);
+  }
+
   /* latest === true asks the account which track holds its newest plan instead of asking about one
-     track: a browser that has never opened this account has no track to ask about. */
+     track: a browser that has never opened this account has no track to ask about.
+
+     Answers { ok, doc }. ok says whether the account was asked and answered at all; doc is the
+     plan, null when the account holds none for the track. The two used to be one value - null for
+     both - so a page could not tell "you have no plan here" from "I could not read yours", and it
+     drew its own ladder for both. */
   function apiGet(latest) {
     var base = apiBase();
-    if (!base || !window.fetch || !hasToken()) return Promise.resolve(null);
+    if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, skipped: true, doc: null });
     var url = base + API_PATH + (latest ? '' : '?track=' + encodeURIComponent(state.track || ''));
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
@@ -309,13 +360,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
-      if (!res.ok || type.indexOf('json') < 0) return null;
-      return res.json();
-    }).then(function (body) {
-      if (!body) return null;
-      if (latest) return body;
-      return body.roadmap || body.data || (body.success && body.roadmap) || null;
-    }).catch(function () { return null; }).then(function (v) {
+      if (!res.ok || type.indexOf('json') < 0) return { ok: false, doc: null };
+      return res.json().then(function (body) {
+        if (!body) return { ok: true, doc: null };
+        if (latest) return { ok: true, doc: body };
+        return { ok: true, doc: body.roadmap || body.data || (body.success && body.roadmap) || null };
+      });
+    }).catch(function () { return { ok: false, doc: null }; }).then(function (v) {
       if (timer) clearTimeout(timer);
       return v;
     });
@@ -3175,7 +3226,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (e.key === 'Escape' && connectFrom) cancelConnect();
     });
 
-    window.addEventListener('beforeunload', function () { save(); });
+    /* a close is not an edit: anything the person changed saved when they changed it, and this
+       handler only has to keep the derived positions of the last draw. It pushed a plan on every
+       page leave, which is the same "a load is a change" mistake in the other direction. */
+    window.addEventListener('beforeunload', function () { save({ localOnly: true }); });
 
     /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
        It used to re-fit here, which is the same defect as the one on load: the number changed
@@ -3357,7 +3411,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.view.x = Math.round((rect.width - b.w) / 2 - b.x);
     state.view.y = Math.round(28 - b.y);
     applyView();
-    save();
+    /* a phone's opening view is derived the same way a fit is: the page positioned the canvas,
+       the person did not, so it is kept on this device and not pushed. It was the one derived
+       write that still pushed, and a plain dashboard visit wrote the plan back for it. */
+    save({ localOnly: true });
   }
 
   /* a box that just opened its course list covers whatever sat under it: move
@@ -3457,14 +3514,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
-      apiGet().then(function (remoteDoc) {
+      apiGet().then(function (read) {
+        var remoteDoc = read && read.doc ? read.doc : null;
         if (!remoteDoc) {
-          // signed in, and the account holds nothing for this track: take the guest copy if there is one
-          if (hasToken() && adoptGuestRoadmap(state.track)) return;
+          if (read && read.ok) {
+            /* the account holds nothing for this track: the ladder on the canvas is the honest
+               empty state for it, and a plan built before signing in can be adopted into it */
+            planSource = 'empty';
+            if (hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
+          } else {
+            /* the read did not answer. The page still draws, but it does not pretend the ladder is
+               the account's plan, and it writes nothing: the strip says the plan could not be read
+               rather than counting a plan nobody has. */
+            planSource = 'unread';
+          }
           setSaveState('local'); return;
         }
         var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length);
-        if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) return;
+        if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
         /* Work this browser made while the account could not be reached: it is on this device and
            nowhere else, and without this it would live and die there. A load still writes nothing
            when the two plans hold the same content - that is what keeps 0 PUTs on a load - and a
@@ -3474,8 +3541,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            content a person authored: which boxes, what they say, what is done, what is joined. */
         var contentOf = function (v) { return JSON.stringify([v.ids, v.notes, v.custom, v.done, v.edges]); };
         var incomingDoc = adopt(remoteDoc, blank());
-        if (contentOf(incomingDoc) !== contentOf(state)
-            && (Number(state.updatedAt) || 0) > (Number(remoteDoc.updatedAt) || 0)) { apiPush(); return; }
+        /* A ladder this page drew is not a plan, and it never wins over one. It used to: the row's
+           updated_at is a DATETIME string, Number() read it as NaN, so the account's copy always
+           looked older than the browser's and this branch pushed the ladder instead of adopting
+           the plan. On a fresh browser that left the ladder on the canvas (and in the strip); on a
+           second visit, where the seed marker had been dropped by adopt(), it wrote the ladder
+           over the student's own boxes. */
+        var localIsSeed = isUntouchedSeed();
+        if (!localIsSeed && contentOf(incomingDoc) !== contentOf(state)
+            && (Number(state.updatedAt) || 0) > rowStampMs(remoteDoc)) {
+          apiPush(); planSource = 'browser'; return;
+        }
         /* A load is not a change. This branch used to push the local plan back whenever it looked
            newer than the server's, and because boot's own save() stamps a fresh updatedAt the local
            copy always looked newer: one write per view, on every load, and the shape that makes two
@@ -3483,13 +3559,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            timestamp moves during boot - so the load now never writes. A real change pushes when it
            happens; the cost of removing this is that an edit made with the server unreachable stays
            local until the next change, which is stated in the patch body. */
-        if ((Number(remoteDoc.updatedAt) || 0) < (state.updatedAt || 0)) return;
         var incoming = adopt(remoteDoc, blank());
         rememberRecordedWidth(incoming);
         incoming.track = state.track || incoming.track;
         incoming.layout = state.layout;
         state = incoming;
         lastSavedSnap = planSnapshot();
+        planSource = 'account';
         render();
         /* a plan adopted from the account carries a view recorded on some other screen: the same
            width check the local path uses applies here, or a 375-recorded scale lands at 1440 */
@@ -3501,8 +3577,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            shows the plan instead of an empty canvas on the catalogue's first track. The switch
            adopts the account's payload directly rather than going through changeTrack(), whose
            save() would write this browser's empty default track back over the account. */
-        if (hadRecord || !hasToken()) return null;
-        return apiGet(true).then(function (latest) {
+        /* Ask which track was saved last only when the read above found nothing for this track.
+           It used to ask whenever the browser had no record, so a fresh dashboard fetched the plan
+           twice and discarded the second answer: the seed already had boxes, so the switch it was
+           fetched for never happened. */
+        if (hadRecord || !hasToken() || planSource !== 'empty') return null;
+        return apiGet(true).then(function (read) {
+          var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
           if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
           if (latest.track === state.track && state.ids.length) return;
@@ -3527,6 +3608,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           else if (ladderForTrack(latest.track)) { stackChain(); freshView(); }
           else fitView();
           save({ localOnly: true });
+          planSource = 'account';
           setSaveState('server');
         });
       });
@@ -3550,6 +3632,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to the data instead of to a hard-coded list */
     relationsFor: relationsFor,
     render: render,
+    /* where the plan on the canvas came from, so a page that prints figures about it can say
+       when it is printing figures about a ladder nobody saved */
+    source: function () { return planSource; },
     save: save,
     undo: undo,
     resetLayout: resetLayout,
