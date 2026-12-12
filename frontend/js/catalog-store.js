@@ -731,7 +731,14 @@
                 return { courses: [], opportunities: [] };
             }
             const data = safeReadJson(getUserScopedKey(FAVORITES_KEY), { courses: [], opportunities: [] });
-            const legacyBookmarks = safeReadJson('hyt_saved_bookmarks', []);
+            /* hyt_saved_bookmarks is the list an older bookmark control kept, and it is scoped to
+               nobody: one key for every visitor of this browser. Merging it into every read is how
+               a signed-out page kept drawing the internship the account before it had saved - the
+               account's own mirror is scoped (hyt_favorites_v1_<email>) and falls back to _guest
+               with no session, so that key already answers "nothing" after a sign-out, while this
+               one still held the row. It is that account's earlier saves, so it is read only when
+               there is a session to attribute it to. */
+            const legacyBookmarks = isAuthenticated() ? safeReadJson('hyt_saved_bookmarks', []) : [];
             const currentOpps = Array.isArray(data.opportunities) ? data.opportunities : [];
             const mergedOpps = Array.from(new Set([...currentOpps, ...(Array.isArray(legacyBookmarks) ? legacyBookmarks : [])]));
             return {
