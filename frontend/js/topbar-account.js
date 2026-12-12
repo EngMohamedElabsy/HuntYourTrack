@@ -286,7 +286,21 @@
                only the first pinned row in BAR_ORDER and leave the rest in the menu, which meant a
                second pin looked as if it had not taken - and it made this bar disagree with the
                workspace bar about what was pinned. */
-            var shown = BAR_ORDER.filter(function (k) { return pinned.indexOf(k) >= 0; });
+            /* One control per destination. These pages ship their own Saved shortcut in the bar, so a
+               pin for Saved used to draw a second bookmark beside it - the same destination twice,
+               which read as the bar not knowing what was pinned and as the pin failing to unpin,
+               because unpinning removed one copy and left the other. The rule is on the
+               destination: a key the bar already carries is not drawn again. Only a control that is
+               actually on screen counts, so on a narrow bar that hides the shortcut the pin still
+               appears. */
+            var permanentSaved = document.querySelectorAll('a[aria-label="Saved Favorites"], a[title="Saved Favorites"]');
+            var carried = [];
+            for (var pc = 0; pc < permanentSaved.length; pc++) {
+                if (permanentSaved[pc].offsetParent !== null) carried.push('saved');
+            }
+            var shown = BAR_ORDER.filter(function (k) {
+                return pinned.indexOf(k) >= 0 && carried.indexOf(k) === -1;
+            });
             var first = shown.length ? shown[0] : null;
             var wrap = bar.querySelector('.hyt-notif-wrap');
             if (wrap) wrap.classList.toggle('is-pinned', first === 'bell');
