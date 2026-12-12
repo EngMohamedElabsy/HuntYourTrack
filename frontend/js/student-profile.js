@@ -969,10 +969,109 @@
         renderMain();
     }
 
+    /* Where a student looks for "can people find me", answered before they ask.
+       Publishing is a row on the server (POST /profile/publish), so the control exists where a
+       server does and the sentence is the truth where one does not: this build keeps nothing, so
+       there is nothing to list. A switch that switched nothing would be worse than the sentence. */
+    function serverOn() {
+        return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true);
+    }
+
+    function apiBase() {
+        var c = window.HYT_API_CONFIG;
+        return (c && c.baseUrl ? String(c.baseUrl) : '/api/v1').replace(/\/+$/, '');
+    }
+
+    function bearer() {
+        try {
+            return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+        } catch (err) { return ''; }
+    }
+
+    function publishCall(method, body) {
+        var headers = { Accept: 'application/json' };
+        var token = bearer();
+        if (token) headers.Authorization = 'Bearer ' + token;
+        if (body) headers['Content-Type'] = 'application/json';
+        return window.fetch(apiBase() + '/profile/publish', {
+            method: method,
+            headers: headers,
+            body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (json) {
+                if (!res.ok) throw new Error(json && json.error ? json.error : 'The server answered ' + res.status + '.');
+                return json;
+            });
+        });
+    }
+
+    function isPublished() {
+        if (!serverOn()) return Promise.resolve(false);
+        return window.fetch(apiBase() + '/profiles/' + encodeURIComponent(String(state.model.id)), { headers: { Accept: 'application/json' } })
+            .then(function (res) { return res.status === 200; })
+            .catch(function () { return false; });
+    }
+
+    function findCard() {
+        var card = h('section', 'sys-card pf-side-card');
+        card.appendChild(h('h2', 'sys-card__title', 'Being found'));
+
+        if (!serverOn()) {
+            card.appendChild(h('p', 'pf-side-body',
+                'A profile reaches people one way on this build: you send them the link. There is no server '
+                + 'here to keep a published profile, so nothing about you is listed and nobody can find you '
+                + 'by searching. Publishing to the student directory needs the full site, where profiles are '
+                + 'stored; this page is the static build.'));
+            return card;
+        }
+
+        card.appendChild(h('p', 'pf-side-body',
+            'Publishing lists you in the student directory: your name, your track, how far along it you are, '
+            + 'and the counts on this page. Not your bio, not your links, not the contents of a certificate. '
+            + 'You can take it down at any time, and nothing is listed until you publish.'));
+
+        var row = h('div', 'pf-publish-row');
+        var label = h('label', 'pf-switch');
+        label.setAttribute('for', 'pf-publish-toggle');
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = 'pf-publish-toggle';
+        box.setAttribute('role', 'switch');
+        label.appendChild(box);
+        label.appendChild(h('span', 'pf-switch-text', 'List me in the student directory'));
+        row.appendChild(label);
+        card.appendChild(row);
+
+        var status = h('p', 'pf-status', '');
+        status.id = 'pf-publish-status';
+        status.setAttribute('role', 'status');
+        card.appendChild(status);
+
+        box.addEventListener('change', function () {
+            box.disabled = true;
+            setStatus('pf-publish-status', box.checked ? 'Publishing…' : 'Taking it down…');
+            var call = box.checked
+                ? publishCall('POST', { profile: modelFromAccount(state.user, state.record) })
+                : publishCall('DELETE');
+            call.then(function () {
+                setStatus('pf-publish-status', box.checked
+                    ? 'Published. A student who searches your name finds you, and your profile opens for them.'
+                    : 'Taken down. The directory no longer lists you, and the link you already sent still works: nothing can call a link back.');
+            }).catch(function (err) {
+                box.checked = !box.checked;
+                setStatus('pf-publish-status', String((err && err.message) || 'That did not go through.'));
+            }).then(function () { box.disabled = false; });
+        });
+
+        isPublished().then(function (published) { box.checked = published; });
+        return card;
+    }
+
     function renderSide() {
         var host = document.getElementById('pf-col-side');
         host.textContent = '';
         if (state.mode !== 'owner') return;
+        host.appendChild(findCard());
         host.appendChild(shareCard());
         host.appendChild(photoCard());
         host.appendChild(addCard());

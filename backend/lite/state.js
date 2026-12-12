@@ -26,6 +26,10 @@ function emptyState() {
     // one row per person per message: the lite twin of message_reactions and its unique key
     reactions: [],
     roadmaps: {},
+    // one published profile per account, keyed by the account id. The row is the snapshot the
+    // share link carries (frontend/js/profile-share.js), so a published profile cannot contain
+    // more than the student approved when they published it.
+    profiles: {},
     applications: [],
     postings: [],
     // rows a pull brought in: the shipped catalogue file is written by the export and by nothing else

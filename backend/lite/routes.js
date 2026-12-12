@@ -1440,6 +1440,91 @@ router.get('/people', requireAuth, (req, res) => {
   res.json({ success: true, people });
 });
 
+/* A published profile, and the one route a company can open with no account at all.
+ *
+ * The row is the snapshot the share link carries, normalised by the same codec the page uses
+ * (frontend/js/profile-share.js), so a published profile cannot show more than the student
+ * approved: it is the object they copied and sent. Publishing is an act, so nothing appears here
+ * until a student asks for it, and unpublishing deletes the row - which is also the only honest
+ * revocation a profile can have.
+ */
+const SHARE = require('../../frontend/js/profile-share');
+
+function publishedSnapshot(body) {
+  const asked = body && (body.profile || body.snapshot || body);
+  const snapshot = SHARE.snapshot(asked || {});
+  if (!snapshot.name) return null;
+  if (JSON.stringify(snapshot).length > 20000) return null;
+  return snapshot;
+}
+
+router.post('/profile/publish', requireAuth, (req, res) => {
+  const snapshot = publishedSnapshot(req.body);
+  if (!snapshot) {
+    return res.status(400).json({ success: false, error: 'A published profile needs a name, and has to fit in one row.' });
+  }
+  const state = loadState();
+  if (!state.profiles) state.profiles = {};
+  /* The public id, not the row number: this is the id the profile page is addressed by and the id
+     /people hands back, so a published row has to answer to the same one. */
+  const id = String(req.user.uuid || req.user.id);
+  const now = new Date().toISOString();
+  const previous = state.profiles[id];
+  snapshot.id = id;
+  state.profiles[id] = { snapshot, publishedAt: previous ? previous.publishedAt : now, updatedAt: now };
+  saveState();
+  res.status(201).json({ success: true, id, publishedAt: state.profiles[id].publishedAt });
+});
+
+router.delete('/profile/publish', requireAuth, (req, res) => {
+  const state = loadState();
+  const id = String(req.user.uuid || req.user.id);
+  const had = !!(state.profiles && state.profiles[id]);
+  if (had) {
+    delete state.profiles[id];
+    saveState();
+  }
+  res.json({ success: true, unpublished: had });
+});
+
+/* The directory's list. `published` is how many students have published at all, so a page can tell
+   "nobody has published yet" from "nobody matches" - two different facts, two different sentences. */
+router.get('/students', (req, res) => {
+  const state = loadState();
+  const term = String(req.query.q || '').trim().toLowerCase();
+  const rows = Object.keys(state.profiles || {}).map((id) => {
+    const snap = state.profiles[id].snapshot || {};
+    const count = (key) => (Array.isArray(snap[key]) ? snap[key].length : 0);
+    return {
+      id,
+      name: snap.name || '',
+      faculty: snap.faculty || '',
+      department: snap.department || '',
+      country: snap.country || '',
+      track: snap.track || '',
+      steps: Number(snap.steps) || 0,
+      done: Number(snap.done) || 0,
+      achievements: count('achievements'),
+      certificates: count('certificates'),
+      courses: count('courses'),
+      photo: /^https:\/\//i.test(String(snap.photo || '')) ? snap.photo : ''
+    };
+  });
+  const people = (term
+    ? rows.filter((p) => String(p.name).toLowerCase().indexOf(term) !== -1
+      || String(p.track).toLowerCase().indexOf(term) !== -1
+      || String(p.department).toLowerCase().indexOf(term) !== -1)
+    : rows).slice(0, 50);
+  res.json({ success: true, published: rows.length, count: people.length, people });
+});
+
+/* No requireAuth on purpose: this is the link a company opens, and a company has no account. */
+router.get('/profiles/:id', (req, res) => {
+  const row = loadState().profiles ? loadState().profiles[req.params.id] : null;
+  if (!row) return res.status(404).json({ success: false, error: 'No published profile with that id.' });
+  res.json({ success: true, profile: row.snapshot, publishedAt: row.publishedAt });
+});
+
 router.get('/notifications', requireAuth, (req, res) => {
   const rows = loadState().notifications.filter((n) => n.userId === req.user.id);
   res.json({ success: true, count: rows.length, unread: rows.filter((n) => !n.readAt).length, notifications: rows });
