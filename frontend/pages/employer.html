@@ -794,7 +794,11 @@
           return;
         }
         const parts = [];
-        if (postingsRead.done || postingsRead.error) parts.push(postingsSourceLine('the postings you published'));
+        /* The line under the cards says which figures it covers. "The postings you published" read
+           as if it covered the whole strip, and the Applications card beside it then said the
+           opposite; the phrase now carries its own scope, and the applications get a sentence of
+           their own whether they were counted or not. */
+        if (postingsRead.done || postingsRead.error) parts.push(postingsSourceLine('your published postings only'));
         if (applicantState.counts && applicantState.readAt) {
           const iso = applicantState.readAt.toISOString();
           parts.push('The applications to them were read from the server at '
@@ -805,6 +809,14 @@
         if (!parts.length) {
           el.textContent = 'No card above has been read yet; each one says what it will count once it is.';
           return;
+        }
+        /* The applications card is in the same strip, so the line that says where the strip came
+           from says what happened to the applications too: counted and when, or not counted and
+           why. Silence about them is what let the strip argue with itself. */
+        if (!(applicantState.counts && applicantState.readAt)) {
+          parts.push('The applications to them are not counted here: '
+            + APPLICANT_SERVER_REASON.toLowerCase()
+            + (applicantState.needsSignIn ? ' Sign in to count them.' : ''));
         }
         el.textContent = parts.join(' ')
           + ' An application is one posting a student applied to, so a student who applied to two of your postings counts twice.';
@@ -1254,7 +1266,13 @@
         submitted: 'Pending', in_review: 'Shortlisted', accepted: 'Accepted', rejected: 'Rejected', withdrawn: 'Withdrawn'
       };
       const APPLICANT_DECISION_STATUS = { Shortlisted: 'in_review', Accepted: 'accepted', Rejected: 'rejected' };
-      const APPLICANT_PREVIEW_NOTE = 'Applicant tracking lives on the server, so this preview has no candidates to list.';
+      /* One reason, in one place. The Applications card and the applications panel are two
+         readings of the same fact, so they say the same sentence: an earlier build had the card
+         say "Not counted in this preview: applications live on the server" while the panel under
+         it said "Applicant tracking lives on the server", which reads as two different claims
+         about the same queue. */
+      const APPLICANT_SERVER_REASON = 'Applicant tracking lives on the server.';
+      const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set() };
       /* True once this visit has read the employer's postings from the server. The applicants
@@ -1355,9 +1373,12 @@
           show(pendingEl, false);
           show(pendingCard, false);
           if (noteEl) {
+            /* The dash is a state, and the note under it says what the state is and what ends it.
+               It is the same sentence the applications panel uses, so a reader moving between the
+               card and the panel is not told two different things about one queue. */
             noteEl.textContent = applicantState.needsSignIn
-              ? 'Sign in to count applications.'
-              : 'Not counted in this preview: applications live on the server.';
+              ? APPLICANT_SERVER_REASON + ' Sign in to count applications.'
+              : APPLICANT_SERVER_REASON + ' This preview cannot count them.';
             show(noteEl, true);
           }
           return;
