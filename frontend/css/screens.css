@@ -3274,6 +3274,41 @@ body { overflow-x: clip; }
 }
 .hyt-account-menu[hidden] { display: none; }
 
+/* The account menu opens the way the filter menus do: it grows from the corner that touches the
+   chip and fades in over 150ms, on transform and opacity only, so the work stays on the compositor.
+   Before this it appeared between one frame and the next, which read as a panel that had been
+   dropped on the page rather than opened from the control.
+
+   Closing runs the same transition backwards before the panel is hidden: [hidden] is display:none,
+   so hiding first would cut the animation off at frame one. js/topbar-account.js holds the panel
+   for the length of the exit and then hides it.
+
+   Reduced motion removes the transition rather than shortening it, the same decision
+   popover-menu.css makes for the filter menus. */
+.hyt-account-menu {
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hyt-account-menu.is-opening {
+    animation: hytAccountIn 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+  .hyt-account-menu.is-closing {
+    animation: hytAccountOut 120ms ease-in both;
+    pointer-events: none;
+  }
+}
+body.hyt-reduced-motion .hyt-account-menu.is-opening,
+body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
+
+@keyframes hytAccountIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hytAccountOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
 /* A phone's landing nav runs out of room before its content does. Measured at 375 signed in: the
    account chip ended at 392 - seventeen pixels past the viewport - and the menu it opens, right
    aligned to it, went off the screen with it, so the last pin on every row was unreachable. The
@@ -4007,6 +4042,34 @@ body { overflow-x: clip; }
 @media (max-width: 430px) {
   .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
 }
+
+/* The shared profile page is the one page whose phone bar has room for the name.
+
+   The collapse above exists because a catalogue bar at 375 is carrying six destinations, a search
+   field, a bookmark, the theme switch and Sign In, and the wordmark is what gives way. This page
+   carries none of the first three: it is the link a student sends a company, opened on a phone,
+   and the lockup there is logo plus theme plus Sign In. What was left was the wordmark's slot -
+   an absolutely positioned box with no width - which is the squashed box beside the logo. The name
+   is shown in place instead, at the size the reveal already uses at this width, and it stays a
+   link home like the mark beside it. */
+@media (max-width: 768px) {
+  body:has(.pf-shell) .landing-nav .brand-wrapper .brand-title {
+    position: static;
+    transform: none;
+    max-width: 195px;
+    opacity: 1;
+    margin-inline-start: 0.45rem;
+    pointer-events: auto;
+  }
+  body:has(.pf-shell) .landing-nav .brand-wrapper { min-width: 0; }
+}
+/* At 320 the row does not fit with the name in it: the nav's contents measured 279px inside a
+   268px bar and Sign In was cut at the window edge. Below 341 the name is deliberately absent
+   rather than squashed, and the mark is the lockup - the same choice the catalogue bar makes at
+   every phone width, made here on the only width where it is forced. */
+@media (max-width: 340px) {
+  body:has(.pf-shell) .landing-nav .brand-wrapper .brand-title { display: none; }
+}
 /* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
    reveal is the thing that gives way: the chip takes 12px back from it, which is "Moham..." at
    360 and "Moha..." at 349 instead of "Moh..." and "Mo...". */
@@ -4095,18 +4158,35 @@ body { overflow-x: clip; }
     overflow: visible;
     text-overflow: clip;
 }
+/* Both lines are one line each, cut with an ellipsis rather than wrapped.
+
+   The header is a row of four cards side by side, so its height is shared: when a long author
+   wrapped - "Packt - Course Instructors on Coursera" ran to three lines beside "Microsoft on
+   Coursera"'s one - the tags, the title and the description below started at a different height
+   in every card, and the row read as four cards that had been assembled by four people. Wrapping
+   is the wrong tool here: the credit is a name and a place, and a name cut to "Packt - Course
+   Instru…" with the whole of it in the row's own title attribute is honest, while a card whose
+   body starts 30px lower than its neighbour is not. The Follow button keeps its column. */
 .hyt-card-prov > .hyt-card-credit > strong {
     font-size: .92rem;
     font-weight: 800;
     line-height: 1.15;
     color: var(--color-foreground, var(--neutral-900));
-    overflow-wrap: anywhere;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 .hyt-card-prov > .hyt-card-credit > .hyt-card-where {
     font-size: .74rem;
     font-weight: 600;
     line-height: 1.2;
     color: var(--color-muted-foreground, var(--neutral-500));
-    overflow-wrap: anywhere;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 .hyt-card-prov > .hyt-card-credit > .hyt-card-where[hidden] { display: none; }
