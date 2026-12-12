@@ -118,7 +118,17 @@
     if (!step.stages.length) {
       return '<p class="text-muted" style="margin:0;font-size:.85rem;">This step reads files rather than running a stage of its own.</p>';
     }
-    return '<div class="table-responsive" style="overflow:auto;"><table class="data-table hyt-pl-table">' +
+    /* A run in flight has not written its record yet, so every row would read "no record of a run"
+       at the exact moment the log beside it is scrolling - the panel contradicting itself. While a
+       run is going, the column says so and the table says it will be rewritten when it finishes,
+       which is a different word from the one a stage that never ran gets. */
+    var inFlight = RUNS[step.id] && RUNS[step.id].state === 'running' ? RUNS[step.id] : null;
+    var inFlightNote = inFlight
+      ? '<p class="hyt-pl-running" style="margin:0 0 .5rem;font-size:.82rem;">A run started '
+        + esc(when(inFlight.startedAt || new Date().toISOString())) + ' is in flight. These rows are the last record read; '
+        + 'they are rewritten when it finishes.</p>'
+      : '';
+    return inFlightNote + '<div class="table-responsive" style="overflow:auto;"><table class="data-table hyt-pl-table">' +
       '<thead><tr><th>#</th><th>Stage</th><th>Last ran</th><th>Verdict</th></tr></thead><tbody>' +
       step.stages.map(function (s) {
         var where = '<details class="hyt-pl-details"><summary>file and command</summary>' +
@@ -127,7 +137,9 @@
         return '<tr>' +
           '<td class="hyt-pl-num" data-label="#">' + esc(s.number) + '</td>' +
           '<td data-label="Stage"><div class="hyt-pl-name">' + esc(s.name) + '</div>' + where + '</td>' +
-          '<td data-label="Last ran">' + (s.lastRanAt ? esc(when(s.lastRanAt)) : '<span class="text-muted">no record of a run</span>') +
+          '<td data-label="Last ran">' + (inFlight
+              ? '<span class="text-muted">running now, record not written yet</span>'
+              : (s.lastRanAt ? esc(when(s.lastRanAt)) : '<span class="text-muted">no record of a run</span>')) +
             (s.lastWrittenAt ? '<div class="hyt-pl-from">files last written ' + esc(when(s.lastWrittenAt)) + '</div>' : '') + '</td>' +
           '<td data-label="Verdict">' + pill(s.verdict && s.verdict.state) +
             (s.verdict && s.verdict.note ? '<div class="hyt-pl-note">' + esc(s.verdict.note) + '</div>' : '') + '</td>' +
@@ -599,6 +611,7 @@
         if (!out.ok) throw new Error((out.j && out.j.message) || 'The run did not start.');
         RUNS[step.id] = out.j.run;
         renderLog(step);
+        markStageRowsRunning(step.id, out.j.run);
         pollRun(step.id, out.j.run.id);
       })
       .catch(function (e) {
@@ -606,6 +619,40 @@
         if (box) box.innerHTML = '<p class="hyt-pl-missing" style="margin:.4rem 0 0;">' + esc(e.message) + '</p>';
         if (btn) { btn.disabled = false; btn.textContent = 'Run this step'; }
       });
+  }
+
+  /* The stage table is drawn once when the panel paints; a run in flight does not repaint it, so
+     it went on saying "no record of a run" while the log beside it scrolled. This marks the rows
+     it is about to make true, in place, without touching the log box or the run button. */
+  function markStageRowsRunning(stepId, run) {
+    var host = document.getElementById('admin-pl-panel');
+    var table = host && host.querySelector('.hyt-pl-table');
+    if (!table) return;
+    var note = host.querySelector('.hyt-pl-running');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'hyt-pl-running';
+      note.style.cssText = 'margin:0 0 .5rem;font-size:.82rem;';
+      table.parentNode.insertBefore(note, table);
+    }
+    /* The step's own heading carries the same pill, and it was the first "NO RECORD" a reader met. */
+    var head = host.querySelector('.hyt-pl-step h3 .status-badge');
+    if (head) { head.className = 'status-badge pending'; head.textContent = 'RUNNING'; }
+    note.textContent = 'A run started ' + when((run && run.startedAt) || new Date().toISOString())
+      + ' is in flight. These rows are the last record read; they are rewritten when it finishes.';
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      var cell = tr.children[2];
+      if (cell && !cell.querySelector('.hyt-pl-now')) {
+        cell.innerHTML = '<span class="text-muted hyt-pl-now">running now, record not written yet</span>';
+      }
+      /* The verdict is the other half of the same contradiction: a row cannot say "no record" in
+         the verdict column while the log underneath it is running. It says what it knows. */
+      var verdict = tr.children[3];
+      if (verdict && !verdict.querySelector('.hyt-pl-now')) {
+        verdict.innerHTML = '<span class="status-badge pending hyt-pl-now">RUNNING</span>'
+          + '<div class="hyt-pl-note">the verdict is written when the run finishes</div>';
+      }
+    });
   }
 
   function renderLog(step) {
@@ -627,6 +674,9 @@
           } else {
             var btn = document.getElementById('admin-pl-run');
             if (btn) { btn.disabled = false; btn.textContent = 'Run this step'; }
+            /* The run has written its record, so the stage table beside the log is read again
+               rather than left showing what was true before it started. */
+            if (ACTIVE === stepId && typeof paintPanel === 'function') paintPanel();
           }
         })
         .catch(function () { POLL[stepId] = setTimeout(tick, 2000); });

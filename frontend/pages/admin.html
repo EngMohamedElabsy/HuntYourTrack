@@ -134,6 +134,10 @@
                  the eight cards back on 2026-12-11, and this is the row of cards the console opens
                  with. Every figure is filled by renderAdminKpis() from the export. -->
             <div class="hyt-kpi8 hyt-vocab" id="admin-kpis" aria-label="Headline figures"></div>
+            <!-- Which source answered these eight figures, once for the panel rather than a stamp
+                 on every tile: some come from data/counts.json and the rest from the export in
+                 this browser, and the accounts tile from the server's account list. -->
+            <p class="hyt-figure-source" id="admin-kpis-source" role="note"></p>
 
             <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
 
@@ -174,6 +178,7 @@
                 </div>
             </div>
             <div id="admin-people-strip"></div>
+            <p class="hyt-figure-source" id="admin-people-source" role="note"></p>
             <div class="hyt-people-block" id="users">
             <div class="hyt-ws-header">
                 <div>
@@ -2853,7 +2858,7 @@
                             <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" title="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
                             ${removed
                                 ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Undoes the removed mark on this row" title="Undoes the removed mark on this row" onclick="restoreAdminCourse(${key})">Restore</button>`
-                                : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a server endpoint that does not exist yet" title="Remove needs a server endpoint that does not exist yet, so it is turned off. A student still sees the course."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
+                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Marks this row removed in this console. Nothing is deleted and a student still sees the course" title="Marks this row removed in this console. Nothing is deleted and a student still sees the course" onclick="hideAdminCourse(${key})">Remove</button>`}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;font-size:.84rem;">
@@ -2912,9 +2917,33 @@
            between neighbours. One hue per subject - blue for what the catalog carries, teal for
            the provider registry, rose for the jobs board, violet for the people who use it - so
            the strip reads as four families instead of eight unrelated numbers. */
+        /* Which source the eight figures above came from, said once under the panel. It is written
+           from what renderAdminKpis actually used, not from what was available, so it stays true
+           when the two sources disagree: counts.json supplies a figure only when the key is there,
+           and the export supplies the rest. The accounts tile is not in this line - it is filled
+           later from the server's account list. */
+        function renderAdminKpiSource(counts, partial) {
+            const el = document.getElementById('admin-kpis-source');
+            if (!el) return;
+            const c = counts || {};
+            const fromCounts = ['courses', 'providers', 'jobs', 'internships', 'localisations', 'logos']
+                .filter((k) => c[k] != null).length;
+            const bits = [];
+            if (fromCounts) {
+                bits.push(fromCounts + ' of the eight figures are counted from data/counts.json'
+                    + (c.generated ? ', computed ' + c.generated : ''));
+            }
+            bits.push(fromCounts
+                ? 'the rest are counted from the catalogue export in this browser'
+                : 'all eight are counted from the catalogue export in this browser');
+            if (partial) bits.push('the export is still arriving, so the figures that come from it are still short');
+            el.textContent = bits.join('; ') + '.';
+        }
+
         function renderAdminKpis(d, counts, postingsByDay, partial) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
+            renderAdminKpiSource(counts, partial);
             const V = window.HYT_VOCAB;
             const n = (v) => Number(v || 0).toLocaleString();
             const c = counts || {};
@@ -4074,6 +4103,15 @@
       if (served && (!window.HYT_ADMIN_SERVER_USERS || window.HYT_ADMIN_ACCOUNTS_PENDING)) { host.innerHTML = ''; return; }
       if (!list || !list.length) { host.innerHTML = ''; return; }
       var live = list.filter(function (u) { return u && !u.deleted; });
+      var srcEl = document.getElementById('admin-people-source');
+      if (srcEl) {
+        /* Where these three came from, said once for the strip. The account list is the server's
+           answer when there is a server, and this browser's own accounts when there is not - and
+           the line names which, so a reader is never left to assume. */
+        srcEl.textContent = served
+          ? 'Counted from the account list the server sent, read at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.'
+          : 'Counted from the accounts stored in this browser; no server answered.';
+      }
       if (!live.length) { host.innerHTML = ''; return; }
       var admins = live.filter(function (u) { return u.role === 'admin'; }).length;
       var seats = live.filter(function (u) { return u.role === 'employer'; }).length;
