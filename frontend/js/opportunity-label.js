@@ -95,12 +95,24 @@
 
   /* The course card's button. The row's own verification record is checked first, because that is
      the only place a server-side redirect to a login wall shows up; the URL pattern stays as a
-     second net for rows with no verification record. */
+     second net for rows with no verification record.
+
+     It never says "Enroll". A card's button is an anchor: pressing it opens the provider's page in
+     a new tab and nothing else happens - no course is added to the reader's account, and the card
+     has no way to add one. "Enroll Free" therefore promised a step that does not exist, and the
+     palette paints an Enrol label in the action colour, so the loudest button on the card was the
+     one that only opened a page. The owner's report of 12 Dec names the pair directly: what is the
+     difference between the Enrol button and the View course button, it literally takes you to the
+     next page. There was no difference, so the card keeps the one label that is true.
+
+     Nothing is lost from the card: the back face already prints the price as a fact ("Cost: Free"),
+     so the free courses are still free on the card. Enrolling stays where pressing it records the
+     course for the reader, which is the details page's primary button. */
   function courseLabelFor(item, url) {
     var target = url || (item && (item.enrollmentUrl || item.url)) || '';
     if (isVerifiedGate(item) || isGate(target)) return 'Log in to view →';
     if (item && item.type === 'Guided Project') return 'View project →';
-    return item && item.isFree === true ? 'Enroll Free →' : 'View course →';
+    return 'View course →';
   }
 
   function labelFor(item, url) {

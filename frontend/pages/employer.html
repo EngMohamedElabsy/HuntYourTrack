@@ -602,6 +602,10 @@
           <p class="text-muted">Your organization details persist across sign-out and appear in partner search.</p>
         </div>
       </div>
+      <!-- Grouped by what a person came here to change: the organization they are, the look of
+           the site, and what it tells them about. Each group is a full-width title and the cards
+           under it, so a reader can skip a group without reading it. -->
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem;">
           <h2 style="font-size:1.05rem;margin:0;">Organization profile completeness</h2>
@@ -615,6 +619,7 @@
       </div>
 
       <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Organization profile</h2>
         <form id="emp-settings-form">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="emp-avatar-preview">OR</div>
@@ -655,14 +660,16 @@
         </form>
       </div>
 
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
       <div id="hyt-appearance-slot"></div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
         <div id="emp-pref-rows"></div>
       </div>
 
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
         <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>

@@ -1169,6 +1169,13 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 /* Settings reads as one centred column */
 /* settings uses the width: two columns on wide screens, one below 1000px */
 .hyt-ws-section[data-ws-section="settings"].active { display: grid; max-width: none; margin-left: 0; margin-right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+/* A group title spans both columns like the section head, so the cards under it start a new row
+   instead of pairing with the last card of the group above it. It borrows the Interface panel's
+   own group title, so the section and the panel read as one system and not two: grouping, not a
+   new look. */
+.hyt-ws-section[data-ws-section="settings"] > .hyt-settings-group-title { grid-column: 1 / -1; margin: 1.7rem 0 0; }
+.hyt-ws-section[data-ws-section="settings"] > .hyt-section-head + .hyt-settings-group-title,
+.hyt-ws-section[data-ws-section="settings"] > .hyt-ws-header + .hyt-settings-group-title { margin-top: 0.3rem; }
 .hyt-ws-section[data-ws-section="settings"] > .hyt-ws-header { grid-column: 1 / -1; }
 /* A file control clips its own text when it is narrower than "Choose File" plus the file name:
    at 390 the avatar row left it 232px and Chrome drew "No fil...osen". It takes the whole field
@@ -1897,7 +1904,10 @@ html[data-typeface="jakarta"]:root:root {
    (.95rem in the workspace, .84rem in the panel), so raising --size-body alone moved the body
    element and left every line of copy where it was. 106.25% is 17px on a 16px root: every rem
    on the page steps up together, which is what "body text size across the app" promises. */
-html[data-type-scale="large"]:root:root { --size-body: 1rem; font-size: 106.25%; }
+/* The two-step Type scale row is gone; its replacement is one five-step Text size row whose
+   lever is --text-scale on the root font size, in system.css. This rule used to raise the root
+   to 106.25% and is deleted rather than left behind: a page that also carried data-text-size
+   would then have two multipliers for one setting, which is how 106% silently becomes 116%. */
 body.hyt-ws-body { font-size: var(--size-body, 1rem); }
 /* The face the panel picks reaches the shell's headings. style.css pins every heading to Inter
    with !important for the English document, so this has to answer with the same weight; it is
