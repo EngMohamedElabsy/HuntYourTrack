@@ -3626,7 +3626,13 @@
                 if (!el) return;
                 var A2 = window.HYT_APPROVALS;
                 var readAt = A2 && typeof A2.lastSyncedAt === 'function' ? A2.lastSyncedAt() : 0;
-                var fromServer = !!(A2 && typeof A2.queueMode === 'function' && A2.queueMode());
+                /* "Is there a server" is not "did a call get answered": queueMode() is true on this
+                   build because the demo session answers, which is how this line came to say "From
+                   the server's approval queue" over rows this browser is holding. The queue mode
+                   still decides the sync; the sentence asks live(). */
+                var fromServer = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function'
+                    ? window.HYT_SERVER.live()
+                    : (A2 && typeof A2.queueMode === 'function' && A2.queueMode()));
                 var when = readAt ? new Date(readAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
                 el.textContent = fromServer
                     ? (when ? 'From the server\u2019s approval queue, read ' + when + '.' : 'The server\u2019s approval queue has not been read yet.')
@@ -3646,7 +3652,9 @@
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
                         <div>
                             <h3>Nothing is waiting for a decision</h3>
-                            <p>A post lands here the moment an employer publishes one from its workspace. Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
+                            <p>${(window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'the server')
+                                ? 'A post lands here the moment an employer publishes one from its workspace.'
+                                : 'A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server.'} Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
                         </div>
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>Approve permanently</b><span>The post stays live and does not come back for review.</span></div>

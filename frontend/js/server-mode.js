@@ -35,6 +35,12 @@
 
   function demo() { return demoOn(); }
 
+  /* Where a sentence about a row should point: the server when one is behind the page, this browser
+     when the demo session is the thing that answered. It is live() asked in words, so a page that
+     says where its rows came from does not carry its own conditional - and cannot get it wrong on
+     one string while the other nine are right. */
+  function where() { return live() ? 'the server' : 'this browser'; }
+
   function base() {
     var b = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || '/api/v1';
     return String(b).replace(/\/+$/, '');
@@ -89,6 +95,7 @@
     on: on,
     live: live,
     demo: demo,
+    where: where,
     base: base,
     token: token,
     request: request,
