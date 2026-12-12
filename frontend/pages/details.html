@@ -896,7 +896,11 @@
                     details: message
                 });
                 if (sent.ok) {
-                    const done = 'Report submitted. It is in the admin report queue.';
+                    /* The report opens a thread in the student's own Support Messages, and that
+                       is where its status and any reply appear. The sentence that stays on the
+                       page names it, so the person who filed the report knows where to look
+                       instead of being told only that a queue exists somewhere. */
+                    const done = 'Report submitted. Follow it in Support Messages, where the admin reply and its status appear.';
                     if (st) {
                         st.style.color = 'var(--success-500)';
                         st.textContent = done;
