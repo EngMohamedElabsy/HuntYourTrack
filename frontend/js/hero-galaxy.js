@@ -479,6 +479,42 @@
     ctx.fillText(sub, x + 10, y + 32);
   }
 
+  /* The paragraph under the card states the Egyptian numbers, and its words are not in the markup:
+     js/egypt-note.js builds them from the counts it reads - country-courses.json, earth-pins.json
+     and the hand-added rows in manual-postings.json, the three files the chip above it counts. One
+     computation, two surfaces: this paragraph and the chip cannot print different numbers, and
+     neither of them carries a number typed into copy. If a file does not arrive the note stays
+     empty, which is the honest answer to "how many" when nothing was read. */
+  function fillEgyptNote() {
+    if (!egyptNoteEl || !window.HYT_EGYPT_NOTE || typeof window.HYT_EGYPT_NOTE.load !== 'function') return;
+    window.HYT_EGYPT_NOTE.load(HYT_DATA_BASE).then(function (c) {
+      if (!c || !egyptNoteEl) return;
+      var b = document.createElement('b');
+      b.textContent = window.HYT_EGYPT_NOTE.lead(c);
+      egyptNoteEl.textContent = '';
+      egyptNoteEl.appendChild(b);
+      egyptNoteEl.appendChild(document.createTextNode(' ' + window.HYT_EGYPT_NOTE.body(c)));
+    }).catch(function () { /* no sentence rather than a sentence of numbers nobody read */ });
+  }
+
+  /* The Egyptian paragraph under the card is about one country, so it is on the page only while
+     that country is the one the chip is naming: the country under the pointer, or the one at the
+     centre of the disc. A paragraph about Egypt under a globe pointed at Sudan is the page
+     contradicting its own chip, and on a landing page it explains one country to a visitor who is
+     looking at another. The words and the numbers live in the markup; this only decides whether
+     they are on screen, and only writes when the answer changes. */
+  var egyptNoteEl = document.getElementById('hyt-egypt-note');
+  var egyptNoteOn = null;
+  function syncEgyptNote() {
+    if (!egyptNoteEl) return;
+    var focus = active || center;
+    var on = !!(focus && norm(focus.n) === 'egypt');
+    if (on === egyptNoteOn) return;
+    egyptNoteOn = on;
+    if (on) egyptNoteEl.removeAttribute('hidden');
+    else egyptNoteEl.setAttribute('hidden', '');
+  }
+
   function drawRail() {
     lastRail = null;
     if (W < 420) return;
@@ -552,6 +588,7 @@
     drawSelectionEdge();
     drawRail();
     drawChip();
+    syncEgyptNote();
     if (window.__hytGlobeProbe) window.__hytGlobeProbe({ center: center ? center.n : null, active: active ? active.n : null, flying: !!flight, chip: lastChip, rail: lastRail, W: W, H: H, cx: cx, cy: cy, R: R });
     if (!painted) { painted = true; window.__hytGlobeFirstPaint = Math.round(performance.now()); }
   }
@@ -776,6 +813,7 @@
       var byCountry = (res[3] && res[3].jobsByCountry) || {};
       setDots(byCountry);
       size();   // the stat strip has its real height once the counts are in
+      fillEgyptNote();
       render();
     }).catch(function () { render(); });
   }
