@@ -3921,6 +3921,22 @@ body { overflow-x: clip; }
 .landing-nav .hyt-notif-wrap { display: none; }
 .landing-nav .hyt-notif-wrap.has-unread,
 .landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
+/* The bell rides beside the avatar inside the account mount, and a phone bar cannot hold it: 38px
+   plus the mount's 8px gap is 46 of the 105 the row has left for the account area at 375. Below
+   480, where the demo chip has already given up its name, it goes back to the account menu, whose
+   Notifications row is the same control. !important because js/topbar-account.js sets the wrap
+   visible inline (ensureBell), which a plain rule cannot beat. */
+@media (max-width: 480px) {
+  .landing-nav .hyt-account-mount .hyt-notif-wrap { display: none !important; }
+}
+/* And the saved shortcut is the last thing that gives way before the chip is squeezed: it is the
+   control this bar's own budget comment names as one a phone bar cannot hold, and it leads to the
+   same place as the account menu's "Saved items" row. Below 390 the row has 120px left for the
+   account area and the chip's avatar, DEMO mark and caret need 117 of it; below that the chip
+   would have to eat its own right padding to keep the caret on screen. */
+@media (max-width: 390px) {
+  .landing-nav .nav-cta-group > a.nav-util-btn { display: none; }
+}
 /* The pin is a drawn glyph at the same 16px and 1.9 weight as the row icons: outline at rest,
    filled and accented when the row is kept in the bar. The state word lives in the row's own
    text, because a phone has no hover to carry it. */
@@ -3944,6 +3960,7 @@ body { overflow-x: clip; }
 @media (max-width: 768px) {
   .landing-nav .nav-container,
   .landing-nav .nav-cta-group { min-width: 0; }
+  .landing-nav .hyt-account-mount { min-width: 0; }
   .landing-nav .hyt-account-chip { min-width: 0; max-width: min(9.5rem, calc(100vw - 244px)); }
   .landing-nav .hyt-account-chip .user-avatar-circle,
   .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
