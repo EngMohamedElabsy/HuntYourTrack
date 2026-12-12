@@ -473,14 +473,14 @@
               <input type="text" id="post-title" required placeholder="e.g. Summer AI Engineering Internship" />
             </div>
             <div class="hyt-field">
-              <label for="post-org">Organisation</label>
+              <label for="post-org">Hiring organisation</label>
               <input type="text" id="post-org" required placeholder="e.g. Fahmy Consulting" />
               <!-- Who the role is with, which is not the same sentence as who is posting it. The
                    board draws this on the card; the admin queue draws the person and the seat
-                   separately. It opens on the seat's name so a one-person employer can publish in
-                   one press, and it is editable because "Nadia Fahmy" and "Fahmy Consulting" are
-                   different things to read on a board. -->
-              <span class="text-muted" style="font-size:.78rem;">The board shows this, not your name.</span>
+                   separately. It opens on the organisation this account last published under, or
+                   empty - never on the account's own name, because a box that already says
+                   "Nadia Fahmy" is one an employer leaves alone and publishes as a company. -->
+              <span class="text-muted" style="font-size:.78rem;">The company or institution the role is with - the board shows this, not your own name.</span>
             </div>
             <div class="hyt-field">
               <label for="post-kind">Listing Type</label>
@@ -1924,16 +1924,28 @@
           : 'Every field is filled. Your organization shows a complete profile in partner search.';
       }
 
+      /* The organisation field's starting value: the name this account last published a posting
+         under, and nothing at all when it has not published one. Deliberately not the account's own
+         name - see the comment on the field. The read is async and only fills a field the employer
+         has not touched in the meantime. */
+      function prefillPostOrg() {
+        const el = document.getElementById('post-org');
+        if (!el) return;
+        el.value = '';
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on()) || !window.HYT_SERVER.opportunities.mine) return;
+        window.HYT_SERVER.opportunities.mine().then(function (rows) {
+          const known = (rows || []).map(function (p) { return String((p && p.org) || '').trim(); }).filter(Boolean)[0];
+          if (known && !el.value && document.activeElement !== el) el.value = known;
+        }).catch(function () { /* an empty field is the honest state when the read fails */ });
+      }
+
       function resetPostForm() {
         document.getElementById('post-edit-id').value = '';
         document.getElementById('post-form-heading').textContent = 'Post New Opportunity';
         document.getElementById('emp-publish-btn').textContent = 'Publish Opportunity';
         document.getElementById('emp-cancel-edit-btn').style.display = 'none';
         document.getElementById('emp-post-form').reset();
-        /* The organisation opens on the seat's name, editable: a one-person employer publishes in
-           one press, and the field is not blank on a form that requires it. */
-        const orgEl = document.getElementById('post-org');
-        if (orgEl) orgEl.value = (currentUser && currentUser.name) || '';
+        prefillPostOrg();
         pendingPostImage = '';
         const prev = document.getElementById('post-image-preview');
         if (prev) { prev.hidden = true; prev.innerHTML = ''; }
@@ -2037,11 +2049,10 @@
           currentUser = null;
         }
         syncSettingsForm(currentUser);
-        /* The publish form opens on the seat's name rather than blank: the field is required, and a
-           one-person employer should be able to publish without typing their own name again. It is
-           only a starting value - the field is theirs to change to a company name. */
-        const orgField = document.getElementById('post-org');
-        if (orgField && !orgField.value) orgField.value = (currentUser && currentUser.name) || '';
+        /* Never the account's own name: that is the person, and a field that already holds it is
+           the one an employer leaves alone. What it opens on is the organisation this account last
+           published under, which is a name the employer themselves typed. */
+        prefillPostOrg();
         if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
           window.HYT_WORKSPACE.syncUserCluster(currentUser);
         }
@@ -2257,7 +2268,7 @@
          form that sat there. The browser fires `invalid` on the field it refused; catch that and
          name the field, so "nothing happened" becomes "Nothing was sent: Apply link is required." */
       (function () {
-        const LABELS = { 'post-title': 'Title', 'post-location': 'Location', 'post-deadline': 'Deadline', 'post-url': 'Apply link', 'post-description': 'Description' };
+        const LABELS = { 'post-title': 'Title', 'post-org': 'Hiring organisation', 'post-location': 'Location', 'post-deadline': 'Deadline', 'post-url': 'Apply link', 'post-description': 'Description' };
         const form = document.getElementById('emp-post-form');
         if (!form) return;
         form.addEventListener('invalid', (e) => {

@@ -105,9 +105,20 @@ function normalize(body) {
     throw err;
   }
   const deadline = text(b.deadline, 10);
+  /* Who the role is with is the employer's to say, and it is not their own name. This used to be
+     optional and the route filled it with the poster's name, so a posting published from a form
+     that opened with that name in the box reached the board as "NADIA FAHMY / Nadia Fahmy /
+     INTERNSHIP" - a role attributed to a person. A neutral placeholder was the other option and it
+     is worse: "Unnamed organisation" is still a card that cannot say who is hiring. */
+  const org = text(firstOf(b, FIELD_ALIASES.org), 160);
+  if (!org) {
+    const err = new Error('A posting needs the organisation it is for: name the company or institution hiring, not yourself. The board shows this name on the card.');
+    err.status = 400;
+    throw err;
+  }
   return {
     title,
-    org: text(firstOf(b, FIELD_ALIASES.org), 160),
+    org,
     kind: text(b.kind, 40) || 'internship',
     faculty: text(firstOf(b, FIELD_ALIASES.faculty), 120),
     location: text(b.location, 160),
