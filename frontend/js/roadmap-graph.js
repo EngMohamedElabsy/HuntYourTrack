@@ -634,7 +634,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<button type="button" class="hyt-node-btn hyt-node-done-btn' + (done ? ' is-done' : '') + '" data-done="' + esc(c.id) +
       '" title="' + (done ? 'Mark this box not done' : 'Mark this box done') + '" aria-label="' +
       (done ? 'Mark ' + esc(c.title) + ' not done' : 'Mark ' + esc(c.title) + ' done') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-      (done ? '&#8634;' : '&#10003;') + '</button>';
+      '<span class="hyt-node-btn-glyph" aria-hidden="true">' + (done ? '&#8634;' : '&#10003;') + '</span>' +
+      '<span class="hyt-node-btn-word">' + (done ? 'Undo' : 'Done') + '</span></button>';
   }
 
   /* A course box can be put in a layer by hand because the catalogue has no layer to read.
@@ -873,7 +874,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<div class="hyt-node-head">' + (state.showNums === false ? '' :
           '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
-      doneChip(c) +
+      '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
@@ -934,7 +935,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
       (c.text ? '<p class="hyt-node-text">' + esc(c.text) + '</p>' : '') +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
-      doneChip(c) +
+      '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       layerSelect(c) +
       '<div class="hyt-node-actions">' + actions + '</div>' +
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
@@ -2089,6 +2090,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* SVG text does not wrap, so a sentence that has to fit a phone is broken here, by words,
      at a width the caller knows. Nothing measures the glyphs: this is a reading line, not a
      layout engine. */
+  /* The sentence a plan band carries when the catalog has no authored ladder for its family. One
+     builder, because the layout reserves the header height from its wrapped line count and the draw
+     paints it: two copies of this string is how the text ended up running under the first card. */
+  function planSentence() {
+    var coverage = ladderCoverage();
+    return 'HuntYourTrack has written a ladder for ' + coverage.reached + ' of the ' + coverage.total +
+      ' track families in the catalog, and this is not one of them. So this roadmap is what you put in it.';
+  }
+
+  /* how tall a plan band's header has to be for the sentence it will paint: the draw puts line i at
+     b.y + 74 + i*17, so the reservation is the last line's baseline plus room for its descenders. */
+  function planHeadHeight(bandWidth) {
+    var lines = bandWidth >= 620 ? 1 : wrapText(planSentence(), 44).length;
+    return 74 + (lines - 1) * 17 + 24;
+  }
+
   function wrapText(text, max) {
     var words = String(text || '').split(/\s+/);
     var lines = [];
@@ -2151,8 +2168,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 52, b.name));
         /* the sentence is the point of this band, so on a phone it is broken into lines
            rather than clipped */
-        var sentence = 'HuntYourTrack has written a ladder for ' + coverage.reached + ' of the ' + coverage.total +
-          ' track families in the catalog, and this is not one of them. So this roadmap is what you put in it.';
+        var sentence = planSentence();
         var lines = roomy ? [sentence] : wrapText(sentence, 44);
         lines.forEach(function (line, i) {
           g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74 + i * 17, line));
@@ -2313,7 +2329,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var res = window.HYT_ROADMAP_LAYERS.layout({
       width: width, nodeW: nodeW, layers: model.layers, boxes: boxes,
       gutter: gutter, pad: pad,
-      authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline
+      authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline,
+      planHead: planHeadHeight(width - gutter)
     });
     flowPos = res.pos;
     flowBox = { x: 0, y: 0, w: res.width, h: res.height };
