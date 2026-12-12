@@ -683,16 +683,12 @@
           <p class="text-muted">Changes persist across sign-out and sign-in sessions.</p>
         </div>
       </div>
-      <!-- The profile a student can send: the page that carries it, reachable from where they
-           already keep their name and photo. -->
-      <div class="hyt-panel-card" id="student-public-profile-card" style="margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-        <div>
-          <h3 style="margin:0 0 .25rem;font-size:1.02rem;">Your public profile</h3>
-          <p class="text-muted" style="margin:0;font-size:.88rem;">Your achievements, certificates, courses and track on one page, with a link you can send to a friend or a company.</p>
-        </div>
-        <a href="profile.html" class="btn btn-primary" id="open-public-profile-btn">Open my profile &rarr;</a>
-      </div>
+      <!-- Grouped by what a person came here to change: the account they are, the look of the
+           site, what it tells them about, and how they sign in. Each group is a full-width title
+           and the cards under it, so a reader can skip a group without reading it. -->
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
       <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Your profile</h2>
         <form id="student-settings-form" onsubmit="return false">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
@@ -743,9 +739,54 @@
             <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+      </div>
 
-        <form id="student-password-form" onsubmit="return false" style="margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--color-border);">
-          <h3 style="font-size:1rem;margin:0 0 0.85rem;">Password</h3>
+      <!-- The profile a student can send: the page that carries it, reachable from where they
+           already keep their name and photo. -->
+      <div class="hyt-panel-card" id="student-public-profile-card" style="margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 .25rem;font-size:1.02rem;">Your public profile</h3>
+          <p class="text-muted" style="margin:0;font-size:.88rem;">Your achievements, certificates, courses and track on one page, with a link you can send to a friend or a company.</p>
+        </div>
+        <a href="profile.html" class="btn btn-primary" id="open-public-profile-btn">Open my profile &rarr;</a>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
+        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
+        <div id="settings-onboarding-answers"></div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
+      <div id="hyt-appearance-slot"></div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
+        <div id="stu-pref-rows"></div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
+        <div id="stu-notify-rows"></div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
+            rowsHost: 'stu-pref-rows',
+            notifyHost: 'stu-notify-rows',
+            notify: [["notifyFollows", "Courses and internships from providers you follow", "New postings from the providers on your follow list."], ["notifyOpps", "Internship deadlines closing soon", "A nudge before an application you saved closes."], ["notifyMessages", "Replies from admin support", "When an administrator answers a support thread."]]
+          });
+        });
+      </script>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Password</h2>
+        <form id="student-password-form" onsubmit="return false">
           <div class="hyt-form-grid">
             <div class="hyt-field">
               <label for="settings-current-password">Current Password</label>
@@ -762,36 +803,6 @@
           </div>
         </form>
       </div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
-        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
-        <div id="settings-onboarding-answers"></div>
-      </div>
-
-      <div id="hyt-appearance-slot"></div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
-        <div id="stu-pref-rows"></div>
-      </div>
-
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
-        <div id="stu-notify-rows"></div>
-      </div>
-
-      <script>
-        document.addEventListener('DOMContentLoaded', function () {
-          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
-            rowsHost: 'stu-pref-rows',
-            notifyHost: 'stu-notify-rows',
-            notify: [["notifyFollows", "Courses and internships from providers you follow", "New postings from the providers on your follow list."], ["notifyOpps", "Internship deadlines closing soon", "A nudge before an application you saved closes."], ["notifyMessages", "Replies from admin support", "When an administrator answers a support thread."]]
-          });
-        });
-      </script>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Devices</h2>
