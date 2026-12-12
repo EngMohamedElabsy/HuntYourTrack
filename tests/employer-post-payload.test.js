@@ -48,7 +48,7 @@ test('every key the employer publish form sends is accepted by the posting route
   const refused = [];
   for (const key of keys) {
     try {
-      postings.normalize({ title: 'T', [key]: 'x' });
+      postings.normalize({ title: 'T', org: 'O', [key]: 'x' });
     } catch (err) {
       refused.push(`${key}: ${err.message}`);
     }
