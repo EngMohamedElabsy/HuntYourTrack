@@ -80,3 +80,19 @@ test('a key the form does not send is still refused, so the route is not accepti
     (err) => err.status === 400 && /"salary" is not a posting field/.test(err.message)
   );
 });
+
+/* The organisation on the board is the organisation, not the person who posted it. The body
+ * already carried `org`; it was filled from the signed-in user's name, so a card read
+ * "NADIA FAHMY / Nadia Fahmy / INTERNSHIP" - a role attributed to a person. The field is on the
+ * form now, required, and the body reads it. */
+test('the organisation the board draws comes from its own field, not from the account name', () => {
+  const form = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
+  assert.match(form, /<input[^>]*id="post-org"[^>]*required/,
+    'the publish form has a required Organisation field');
+  assert.match(form, /org:\s*\(document\.getElementById\('post-org'\)\.value/,
+    'the payload takes org from #post-org');
+  assert.match(bodyLiteral(), /org:\s*payload\.org/,
+    'and the server body sends that value rather than building its own');
+  assert.ok(!/org:\s*\(currentUser && currentUser\.name\)\s*\|\|\s*'Partner Organization'/.test(form),
+    'the payload no longer fills org from the account name');
+});
