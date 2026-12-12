@@ -835,6 +835,10 @@
       applyUrl: p.applyUrl || '',
       region: p.location || '',
       language: '',
+      /* the faculty the employer chose on the form: the posting has always carried it, and the
+         details page prints the facts the record holds - this one was the only one missing from
+         the row the page reads */
+      faculty: p.faculty || '',
       source: 'demo'
     };
   }

@@ -1444,6 +1444,13 @@
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">Reading the applications to your postings...</td></tr>';
         } else if (applicantState.error) {
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">' + escHtml(applicantState.error) + '</td></tr>';
+        } else if (applicantState.preview) {
+          /* The tile above says what this build cannot COUNT; the table says what it cannot SHOW.
+             They are one state and two sentences, and neither claims a zero it cannot know. Before
+             this the table only split on whether the seat had published anything, so a seat with one
+             live posting fell into "Nobody has applied" - a definite statement about students, made
+             by a build that had read no applicant row and could not read one. */
+          tbody.innerHTML = '<tr><td colspan="4" class="text-muted">This preview has no server, so it cannot show the applications to your postings. Nothing here says there are none.</td></tr>';
         } else if (!rows.length) {
           /* Two different empty pages: an account that has published nothing, and one whose
              postings simply have no applicants yet. The postings mirror is read from the server on
