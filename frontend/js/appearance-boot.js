@@ -9,7 +9,11 @@
    shared-shell.js already rewrites on every apply so the two agree whichever loads first. */
 (function () {
     var root = document.documentElement;
-    var DEFAULTS = { theme: 'light', palette: 'slate', accentColor: 'blue' };
+    /* Northwave is the product's default palette and it is a dark one (his call, 12 Dec 02:04:
+       "لا اعمل 3 افضل"). The default has to live here, in the fallback, or a browser with no
+       stored preference paints the old blue and then corrects itself - and on the pages that
+       never load the shell it would not correct itself at all. */
+    var DEFAULTS = { theme: 'dark', palette: 'northwave', accentColor: 'blue' };
     function hex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
     function luminance(h) {
         var ch = [1, 3, 5].map(function (i) {
@@ -36,7 +40,11 @@
     root.setAttribute('data-theme', resolved);
     // The palette is the same store the panel writes, read at the same moment as the theme, so a
     // page opens in the chosen palette instead of painting the default and correcting itself.
-    var palette = prefs.palette;
+    /* prefs.palette alone made the default half-way: the three shell pages read APPEARANCE_DEFAULTS
+       in shared-shell.js and opened in NORTHWAVE, while home, courses, internships, roadmap and
+       auth - which load this file and not the shell - opened in the old blue. Measured on a fresh
+       profile at 09:49: student/admin/employer dark #080F1B, the other five light #F8FAFC. */
+    var palette = prefs.palette || DEFAULTS.palette;
     if (palette && palette !== 'none') root.setAttribute('data-palette', palette);
     else root.removeAttribute('data-palette');
     var accent = prefs.accentColor || DEFAULTS.accentColor;
