@@ -43,6 +43,9 @@
   <link rel="stylesheet" href="../css/dash-shapes.css" />
     <link rel="stylesheet" href="../css/dashboard-surfaces.css">
     <link rel="stylesheet" href="../css/role-boards.css">
+    <!-- The dashboard vocabulary sheet carries the KPI card the admin console uses. It is linked
+         here rather than copied: the employer board draws the same component, so the two consoles
+         read one definition and cannot drift apart. -->
 
   <script src="../js/rail-prepaint.js"></script>
   <style>
@@ -278,44 +281,44 @@
         </div>
       </div>
 
-      <div class="hyt-kpi-grid">
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      <!-- The stat cards are the admin console's card, not a second design of one: icon and its
+           name on one line, the figure underneath, the basis under that. The strip that used to be
+           here numbered its cells 01..04 in the corner and carried an accent bar, and at 375 those
+           numbers escaped the cards while the bars ran across the gaps - decoration that cost the
+           layout. One component, used in both consoles, so the two cannot drift apart again. -->
+      <div class="hyt-kpi8">
+        <article class="hyt-kpi8-card">
+          <div class="hyt-kpi8-top">
+            <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+            <span class="hyt-kpi8-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</span>
           </div>
-          <div class="hyt-kpi-value is-state" id="emp-kpi-active">&mdash;</div>
-          <div class="hyt-kpi-note" id="emp-kpi-active-note"></div>
-          <div class="hyt-kpi-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</div>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <strong class="hyt-kpi8-value" id="emp-kpi-active">&mdash;</strong>
+          <span class="hyt-kpi8-basis" id="emp-kpi-active-note"></span>
+        </article>
+        <article class="hyt-kpi8-card">
+          <div class="hyt-kpi8-top">
+            <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="hyt-kpi8-label" id="emp-kpi-applicants-label" data-one="Application">Applications</span>
           </div>
-          <div class="hyt-kpi-value is-state" id="emp-kpi-applicants" hidden>&mdash;</div>
-          <div class="hyt-kpi-note" id="emp-kpi-applicants-note" hidden></div>
-          <div class="hyt-kpi-label" id="emp-kpi-applicants-label" data-one="Application">Applications</div>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge green" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <strong class="hyt-kpi8-value" id="emp-kpi-applicants" hidden>&mdash;</strong>
+          <span class="hyt-kpi8-basis" id="emp-kpi-applicants-note" hidden></span>
+        </article>
+        <article class="hyt-kpi8-card">
+          <div class="hyt-kpi8-top">
+            <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+            <span class="hyt-kpi8-label" id="emp-kpi-pending-label">To review</span>
           </div>
-          <div class="hyt-kpi-value is-state" id="emp-kpi-pending" hidden>&mdash;</div>
-          <div class="hyt-kpi-note" id="emp-kpi-pending-note" hidden></div>
-          <!-- "To review" rather than "Applications to review": at 375 the strip is two cells
-               across, a cell's text box is 140px, and the long label wrapped to a second line while
-               its neighbour stayed on one, so the row's two cards were different heights. This
-               label is the same width at 1 and at 5, and the note above it says which applications
-               it counts ("no decision recorded yet"). -->
-          <div class="hyt-kpi-label" id="emp-kpi-pending-label">To review</div>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <strong class="hyt-kpi8-value" id="emp-kpi-pending" hidden>&mdash;</strong>
+          <span class="hyt-kpi8-basis" id="emp-kpi-pending-note" hidden></span>
+        </article>
+        <article class="hyt-kpi8-card">
+          <div class="hyt-kpi8-top">
+            <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <span class="hyt-kpi8-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</span>
           </div>
-          <div class="hyt-kpi-value is-state" id="emp-kpi-awaiting" hidden>&mdash;</div>
-          <div class="hyt-kpi-note" id="emp-kpi-awaiting-note" hidden></div>
-          <div class="hyt-kpi-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</div>
-        </div>
+          <strong class="hyt-kpi8-value" id="emp-kpi-awaiting" hidden>&mdash;</strong>
+          <span class="hyt-kpi8-basis" id="emp-kpi-awaiting-note" hidden></span>
+        </article>
       </div>
       <!-- Every figure above is one of two rows read from one place, and this line says which
            place and when. A card whose number this page has not read says so in a word under the
@@ -960,13 +963,18 @@
               { label: 'revoked', value: revokedCount }
             ])
           : '';
+        /* The same card as the stat row above, without an icon: the label is the top line and the
+           figure sits underneath it, so the four cells are one component's four instances rather
+           than a second design. "approved permanently" no longer wraps under its own number and
+           pushes that cell's figure out of line with its neighbours. */
+        const approvalCards = [
+          { label: 'Awaiting admin', value: pendingCount },
+          { label: 'Approved permanently', value: permanentCount },
+          { label: 'Approved once', value: onceCount },
+          { label: 'Revoked', value: revokedCount }
+        ].map((c) => '<article class="hyt-kpi8-card"><div class="hyt-kpi8-top"><span class="hyt-kpi8-label">' + c.label + '</span></div><strong class="hyt-kpi8-value">' + c.value + '</strong></article>').join('');
         box.innerHTML = apprChart + `
-          <div class="hyt-appr-strip">
-            <div><strong>${pendingCount}</strong><span>awaiting admin</span></div>
-            <div><strong>${permanentCount}</strong><span>approved permanently</span></div>
-            <div><strong>${onceCount}</strong><span>approved once</span></div>
-            <div><strong>${revokedCount}</strong><span>revoked</span></div>
-          </div>
+          <div class="hyt-kpi8 hyt-appr-cards">${approvalCards}</div>
           ${waiting.length ? '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin. Nothing you post goes live until it is approved.</p>' : '<p class="hyt-appr-note">Nothing is waiting on admin right now.</p>'}
           <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>
           <p class="hyt-figure-src">One figure per posting you published: ${apprTotal} of them, counted from the approval record ${approvalRecord.source === 'server' ? 'on the server' : 'this browser keeps'}.</p>`;
@@ -1210,7 +1218,7 @@
         const pendingEl = document.getElementById('emp-kpi-pending');
         /* The cell goes with the figure. On a host that cannot answer the applicant read there is no
            number to put in it, and an empty card in the strip is a heading over an empty box. */
-        const pendingCard = pendingEl ? pendingEl.closest('.hyt-kpi-card') : null;
+        const pendingCard = pendingEl ? pendingEl.closest('.hyt-kpi8-card') : null;
         if (!c) {
           /* A number cell holds a number or a state, never a paragraph. The sentence that explains
              why there is no number is printed once, in the applications panel, which is the panel
