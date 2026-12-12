@@ -119,3 +119,32 @@ test('a family with no ladder is one band, not five empty ones', () => {
     assert.equal(res.bands[0].boxes.length, 1);
     assert.equal(res.bands[0].name, 'Digital Marketing');
 });
+
+/* The own-box form's layer menu names one ladder's layers, so it belongs to a track and not to
+ * the page. `changeTrack` rebuilds the canvas for the new family; if it does not rebuild this
+ * menu too, the menu keeps the family the page opened on. That is not a cosmetic mismatch: the
+ * numbers are the same 1..5 on every authored ladder, so the box is filed under the right number
+ * with the wrong layer's name, and a family with no ladder is offered five layers it does not
+ * have instead of the one band it draws.
+ *
+ * The canvas is a browser file with no export, so this holds the one line that keeps the menu and
+ * the track together rather than pretending to drive a DOM this suite does not have. */
+test('switching track rebuilds the own-box layer menu', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'frontend/js/roadmap-graph.js'), 'utf8');
+    const at = src.indexOf('function changeTrack(');
+    assert.ok(at > 0, 'changeTrack is gone: the own-box menu has no owner to follow the track');
+    /* the function body, by brace depth, so a call elsewhere in the file cannot stand in for one
+       inside the handler that actually changes the track */
+    let depth = 0;
+    let end = at;
+    for (let i = src.indexOf('{', at); i < src.length; i += 1) {
+        if (src[i] === '{') depth += 1;
+        else if (src[i] === '}') {
+            depth -= 1;
+            if (depth === 0) { end = i; break; }
+        }
+    }
+    const body = src.slice(at, end);
+    assert.match(body, /ownLayerOptions\(\)/,
+        'changeTrack no longer rebuilds the own-box layer menu, so it keeps the previous track\'s layers');
+});
