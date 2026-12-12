@@ -75,10 +75,16 @@
 
   /* Read the queue from the server once, then hand it to the page. Resolves to the
      list it cached; rejects only when the server itself refused. */
+  /* When the rows last arrived. The counts above the queue are a copy of something - the server's
+     queue, or this browser's - and a copy without the time it was taken is a number nobody can
+     date. 0 means nothing has been read yet. */
+  var lastSyncedAt = 0;
+
   function sync() {
-    if (!queueMode()) return Promise.resolve(readPosts());
+    if (!queueMode()) { lastSyncedAt = Date.now(); return Promise.resolve(readPosts()); }
     return window.HYT_SERVER.approvals.list().then(function (res) {
       cache = res.pending.concat(res.decided).map(fromServer);
+      lastSyncedAt = Date.now();
       document.dispatchEvent(new CustomEvent('hyt:approvalsSynced', { detail: { counts: res.counts } }));
       return cache;
     });
@@ -210,6 +216,7 @@
 
   window.HYT_APPROVALS = {
     POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, queueMode: queueMode, sync: sync, decidedFromQueue: decidedFromQueue,
+    lastSyncedAt: function () { return lastSyncedAt; },
     readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, orgLabel: orgLabel, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };
