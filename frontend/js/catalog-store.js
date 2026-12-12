@@ -606,24 +606,44 @@
     /* Which list this store is holding: '' for the catalogue and the rows added by hand, 'ar' for
        the Arabic catalogue. That second list is not a set of translations: 1,731 of its 1,757 rows
        come from providers the English catalogue does not carry at all - Almentor and Rwaq alone
-       contribute 1,478 - so calling them editions was wrong and hid a whole second catalogue
-       behind a word. They are kept out of the default pool so neither list is padded with the
-       other, and a page asks for them by name, with ?edition=ar. Nothing else calls this, so no
-       other surface's pool changes by a row. */
-    let _editionView = '';
-    let _editionPromise = null;
-    function loadEditionCourses(kind) {
+       contribute 1,478 - so it is a second catalogue in its own right, and it was never a set of
+       translations of the first. It is kept out of the default pool so neither list is padded with
+       the other, and a page asks for it by name, with ?catalog=ar (?edition=ar still answers, so a
+       link shared before the word changed keeps working). Nothing else calls this, so no other
+       surface's pool changes by a row. */
+    let _catalogueView = '';
+    let _arabicViewPromise = null;
+    function loadArabicCatalogue(kind) {
         if (String(kind) !== 'ar') return Promise.resolve(_coursesCache.slice());
-        if (_editionPromise) return _editionPromise;
-        _editionPromise = loadArabicCompactCourses().then(function (list) {
+        if (_arabicViewPromise) return _arabicViewPromise;
+        _arabicViewPromise = loadArabicCompactCourses().then(function (list) {
             _coursesCache = list.slice();
             _catalogueLoaded = true;
             _catalogueComplete = true;
-            _editionView = 'ar';
+            _catalogueView = 'ar';
             window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: _coursesCache.length } }));
             return _coursesCache.slice();
         });
-        return _editionPromise;
+        return _arabicViewPromise;
+    }
+
+    /* The admin console is the one surface that has to hold both catalogues at once: its Catalog
+       panel lists every row the site publishes, and until this existed the panel read a pool the
+       Arabic rows had never entered, so its own total left 1,757 published rows out while the
+       comment above it said they were in the table. This appends them to the pool already in hand,
+       once. No public page calls it: a page that wants the Arabic list by itself asks for it with
+       ?catalog=ar. */
+    let _arabicMerged = false;
+    function includeArabicCatalogue() {
+        if (_arabicMerged) return Promise.resolve(_coursesCache.slice());
+        return loadArabicCompactCourses().then(function (list) {
+            const known = new Set(_coursesCache.map(function (c) { return String(c && c.id); }));
+            const fresh = list.filter(function (c) { return !known.has(String(c && c.id)); });
+            if (fresh.length) _coursesCache = _coursesCache.concat(fresh);
+            _arabicMerged = true;
+            window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: list.length } }));
+            return _coursesCache.slice();
+        });
     }
 
     /* True only when the store holds the whole catalog. A surface that prints a count reads this
@@ -677,9 +697,10 @@
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
                 // level, duration or skills are invented to fill the full card shape.
-                // The catalog is English only for now. The Arabic set stays loaded and intact
-                // behind this flag and comes back together with the language switch; showing it
-                // before that switch exists left a second card shape in the same grid.
+                // This pool is the English catalogue and the rows added by hand. The Arabic
+                // catalogue is its own list at courses.html?catalog=ar, and it stays out of here so
+                // neither list is padded with the other; the admin console asks for both with
+                // includeArabicCatalogue() because its Catalog panel lists every published row.
                 const SHOW_ARABIC_CATALOGUE = false;
                 const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
                 // A course an administrator added by hand is listed with the catalog and marked
@@ -691,6 +712,7 @@
                     : (arabic.length ? baseCourses.concat(arabic) : baseCourses);
                 _catalogueLoaded = true;
                 _catalogueComplete = true;
+                _arabicMerged = false;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
             }
@@ -760,8 +782,9 @@
         },
 
         // the pool a page asked for by name: '' is the catalogue, 'ar' is the Arabic catalogue
-        loadEditionCourses,
-        editionView() { return _editionView; },
+        loadArabicCatalogue,
+        includeArabicCatalogue,
+        catalogueView() { return _catalogueView; },
 
         // False means the rows in hand are VERIFIED_CORE_SEED: a placeholder the store keeps when
         // the catalog could not be read, never a small catalog.
@@ -1473,7 +1496,7 @@
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Enroll</a>
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View course</a>
                 <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
@@ -1742,7 +1765,7 @@
                         <div class="hyt-card-actions opp-footer-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -1799,7 +1822,7 @@
                         <div class="hyt-back-actions">
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl))}" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -1814,6 +1837,13 @@
         // the pointer-follow tilt writes an inline transform on the card, and a click puts the
         // pointer on the card, so a tilted card turned over 4.1x2.5px larger than its front at 390.
         // The tilt's transform is cleared here and the tilt itself stands down while flipped.
+        // Clearing is not enough on its own: the tilt schedules its write one frame ahead, so a
+        // frame already in flight lands after this and leaves the card tilted while flipped.
+        // Cancel it here as well.
+        if (card.__tiltRaf) {
+            cancelAnimationFrame(card.__tiltRaf);
+            card.__tiltRaf = null;
+        }
         card.style.transform = '';
         card.dataset.flipAngle = String(angle);
         const inner = card.querySelector('.hyt-3d-inner');
@@ -2609,7 +2639,10 @@
                     (/\bcisco\b/i.test(fieldText) && /\bnetwork/i.test(fieldText)) ||
                     /\bcisco\b/i.test(fieldText);
             }
-            return new RegExp(`\\b${escaped}\\b`, 'i').test(fieldText);
+            /* A query is typed one letter at a time. The boundary belongs at the front of the
+               word only, so "Pho" finds "Phone" and "Photography" while the reader is still
+               typing, and "one" still does not match inside "phone". */
+            return new RegExp(`(^|[^a-z0-9])${escaped}`, 'i').test(fieldText);
         }
         return fieldText.toLowerCase().includes(token.toLowerCase());
     }
@@ -2625,10 +2658,14 @@
         for (const tok of tokens) {
             let tokScore = 0;
             if (tokenMatchesField(title, tok)) tokScore += 12;
-            if (tokenMatchesField(trackMeta, tok)) tokScore += 8;
+            /* A one- or two-letter query is a person starting a word, not a description search:
+               matching it against the long description made "p" return the whole catalogue, and
+               matching it nowhere made "p" return nothing. Title and organisation are what a
+               half-typed word is actually about. */
+            if (tok.length >= 2 && tokenMatchesField(trackMeta, tok)) tokScore += 8;
             if (tokenMatchesField(orgMeta, tok)) tokScore += 4;
-            if (tokenMatchesField(desc, tok)) tokScore += 1;
-            if (tokScore === 0) return 0; // ALL tokens must match with word-boundary accuracy
+            if (tok.length >= 3 && tokenMatchesField(desc, tok)) tokScore += 1;
+            if (tokScore === 0) return 0; // every token must match, at the start of a word
             totalScore += tokScore;
         }
         return totalScore;
@@ -2835,6 +2872,25 @@
         return out.map(x => x.p);
     }
 
+    /* A reader who types Arabic has already said where they want to go. The 1,757 Arabic-language
+       courses are their own catalogue and are deliberately not in this pool, so a search that
+       answers with nothing - or with an unrelated English row whose title happens to carry an
+       Arabic line - has to say where they are instead of leaving them to conclude the site has no
+       Arabic. Two triggers, one row: the query carries Arabic script, or the catalogue and the
+       internships matched nothing at all. The count is counts.json's own figure, the one the home
+       strip prints, and it is left out rather than invented when that read has not landed. */
+    const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+    let _arabicCatalogueTotalPromise = null;
+    function arabicCatalogueTotal() {
+        if (_arabicCatalogueTotalPromise) return _arabicCatalogueTotalPromise;
+        const url = `${getAssetPrefix()}data/counts.json`;
+        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then(r => (r.ok ? r.json() : null));
+        _arabicCatalogueTotalPromise = Promise.resolve(read)
+            .then(c => (c && typeof c.localisations === 'number' ? c.localisations : null))
+            .catch(() => null);
+        return _arabicCatalogueTotalPromise;
+    }
+
     // Unified Inline Facebook-Style Topbar Search (Recent Searches + Did You Mean + Live Results)
     const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
 
@@ -2924,11 +2980,122 @@
 
     /* One ranking rule, two surfaces. The results page asks this same object, so the provider
        order a reader sees in the dropdown is the order they see after pressing Enter. */
+    /* People: a student finds another student by name. The accounts live on the server, not in
+       the catalogue bundle, so this is the one section of the dropdown that asks the API. It
+       renders nothing at all when nobody is signed in, and it says "no one by that name" only
+       after the answer has arrived - a sentence that says nobody exists, printed while the
+       request is still in flight, is a lie the reader takes as fact. */
+    function peopleToken() {
+        try { return window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+    }
+
+    function apiBase() {
+        /* the same two sources api-config.js reads: ?api= on the page, then the stored override.
+           Reading only one of them made the people section talk to the wrong origin on a page
+           opened with ?api=, which is exactly how a local proof is set up. */
+        let stored = '';
+        try {
+            stored = new URLSearchParams(window.location.search).get('api') || window.localStorage.getItem('hytApiBase') || '';
+        } catch (e) { stored = ''; }
+        const origin = String(stored || '').replace(/\/+$/, '').replace(/\/api\/v1$/, '');
+        return origin + '/api/v1';
+    }
+
+    function renderPeople(dropdown, q) {
+        const slot = dropdown.querySelector('#hyt-sd-people');
+        if (!slot) return;
+        const token = peopleToken();
+        if (!token) { slot.innerHTML = ''; return; }
+        slot.innerHTML = '<div class="hyt-sd-section-label">People</div><div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">Searching…</div>';
+        fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                const still = dropdown.querySelector('#hyt-sd-people');
+                if (!still) return;
+                const people = (data && data.people) || [];
+                if (!people.length) {
+                    still.innerHTML = '<div class="hyt-sd-section-label">People</div>' +
+                        '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">No one by that name</div>';
+                    return;
+                }
+                still.innerHTML = '<div class="hyt-sd-section-label">People (' + people.length + ')</div>' +
+                    people.map((p) => `
+                        <div class="hyt-sd-item" tabindex="0" role="button" data-person-id="${escapeHtml(p.id)}">
+                            <span class="hyt-sd-badge is-provider">PERSON</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(p.name)}</strong>
+                                <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
+                            </span>
+                            <button type="button" class="hyt-people-msg" data-message-id="${escapeHtml(p.id)}" style="margin-left:auto;flex-shrink:0;font-size:0.72rem;font-weight:700;padding:0.22rem 0.55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:transparent;color:var(--color-foreground);cursor:pointer;">Message</button>
+                        </div>`).join('');
+                still.querySelectorAll('[data-message-id]').forEach((btn) => {
+                    btn.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        startPersonThread(btn.getAttribute('data-message-id'));
+                    });
+                });
+            })
+            .catch(() => { const s2 = dropdown.querySelector('#hyt-sd-people'); if (s2) s2.innerHTML = ''; });
+    }
+
+    /* Message: open the thread through the route that already exists, then land in the messages
+       area. Nothing is composed here - the reader writes the first line in the thread. */
+    function startPersonThread(id) {
+        const token = peopleToken();
+        if (!token || !id) return;
+        fetch(apiBase() + '/threads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ participantId: id })
+        }).then((r) => (r.ok ? r.json() : null))
+            .then(() => { window.HYT_NAV.go(getAssetPrefix() + 'pages/student.html#messages'); })
+            .catch(() => {});
+    }
+
+    /* One implementation of people search, two surfaces. The results page asks this object rather
+       than repeating the fetch, the token read and the "no one by that name" rule. */
+    window.HYT_PEOPLE = {
+        token: peopleToken,
+        signedIn: () => !!peopleToken(),
+        search: (q) => {
+            const token = peopleToken();
+            if (!token || String(q || '').trim().length < 2) return Promise.resolve([]);
+            return fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } })
+                .then((r) => (r.ok ? r.json() : null))
+                /* null, not []: a request that failed and a search that found nobody are different
+                   facts, and only the second one may be printed as "No one by that name". */
+                .then((d) => (d && Array.isArray(d.people) ? d.people : null))
+                .catch(() => null);
+        },
+        message: startPersonThread
+    };
+
     window.HYT_PROVIDER_SEARCH = {
         load: loadProvidersOnce,
         isLoaded: () => _providersLoaded,
         search: (q) => searchProviders(_providersCache, q)
     };
+
+    /* Postings in the topbar dropdown. The box offered providers, courses and internships and not
+       one of the 2,500 jobs the site advertises, so typing "python" at the top of the page returned
+       courses and no job - while search.html had searched postings all along. Same shape as the
+       shipped course index: a compact [id, title, company] file, 136KB (26KB gzipped) against
+       jobs-live.json's 2.9MB, fetched on the first keystroke rather than at boot. */
+    let _jobTitles = null;
+    let _jobTitlesLoading = null;
+    function loadJobTitlesOnce() {
+        if (_jobTitles || _jobTitlesLoading) return _jobTitlesLoading || Promise.resolve(_jobTitles || []);
+        const url = getAssetPrefix() + 'data/job-titles.json';
+        const read = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(url)
+            : fetch(url).then(r => (r.ok ? r.json() : null));
+        _jobTitlesLoading = Promise.resolve(read).then((rows) => {
+            _jobTitles = (Array.isArray(rows) ? rows : []).map(r => ({ id: r[0], title: r[1], company: r[2] }));
+            return _jobTitles;
+        }).catch(() => { _jobTitles = []; return _jobTitles; });
+        return _jobTitlesLoading;
+    }
 
     window.HYT_TOPBAR_SEARCH = {
         getRecent() {
@@ -2963,9 +3130,21 @@
                 dropdown.hidden = true;
             };
 
+            /* The panel is anchored under the field and capped at 440px by CSS, which is taller
+               than what is left of a 375-wide screen once the keyboard is up. A dropdown that
+               scrolls to a See-all row the reader cannot see is the same defect as one with no
+               last row, so the cap follows the viewport the reader actually has. */
+            const fitDropdown = () => {
+                const vv = window.visualViewport;
+                const vh = vv ? vv.height : window.innerHeight;
+                const top = input.getBoundingClientRect().bottom;
+                const room = Math.max(180, Math.round(vh - top - 20));
+                dropdown.style.maxHeight = Math.min(440, room) + 'px';
+            };
             const openDropdown = () => {
                 dropdown.hidden = false;
                 dropdown.classList.add('open');
+                fitDropdown();
             };
 
             const renderDropdown = (rawVal) => {
@@ -2973,9 +3152,9 @@
                 if (!q) {
                     const recents = this.getRecent();
                     if (recents.length === 0) {
-                        dropdown.innerHTML = `<div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div>`;
+                        dropdown.innerHTML = `<div class="hyt-sd-scroll"><div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div></div>`;
                     } else {
-                        dropdown.innerHTML = `
+                        dropdown.innerHTML = `<div class="hyt-sd-scroll">
                             <div class="hyt-sd-header">
                                 <span>Recent searches on this device</span>
                                 <button type="button" class="hyt-sd-clear-btn" data-sd-clear="1">Clear all</button>
@@ -2989,7 +3168,7 @@
                                     <button type="button" class="hyt-sd-remove-btn" data-sd-remove="${escapeHtml(term)}" aria-label="Remove">&times;</button>
                                 </div>
                             `).join('')}
-                        `;
+                        </div>`;
                     }
                     openDropdown();
                     return;
@@ -2997,6 +3176,15 @@
 
                 const courses = CatalogStore.getAllCourses();
                 const opps = CatalogStore.getAllOpportunities();
+                const jobs = _jobTitles || [];
+                /* First keystroke: fetch the postings index, then replace this pass with one that
+                   can see it. Same shape as the providers file, and the same reason - the box must
+                   answer on the first character, not the second. */
+                if (!_jobTitles) {
+                    loadJobTitlesOnce().then(() => {
+                        if (!dropdown.hidden && input.value === rawVal) renderDropdown(rawVal);
+                    });
+                }
                 // the directory arrives after the first keystroke; until it has, no query is
                 // rewritten, because "goog" looks like a typo only to a search that cannot see
                 // providers. The re-render below replaces this pass the moment the file lands.
@@ -3015,7 +3203,8 @@
                    kept returning "good"'s courses. */
                 const courseDirect = window.HYT_SEARCH.searchAndRank(courses, q);
                 const oppDirect = window.HYT_SEARCH.searchAndRank(opps, q);
-                const hasDirectHit = courseDirect.length > 0 || oppDirect.length > 0 || providerRes.length > 0;
+                const jobDirect = window.HYT_SEARCH.searchAndRank(jobs, q);
+                const hasDirectHit = courseDirect.length > 0 || oppDirect.length > 0 || jobDirect.length > 0 || providerRes.length > 0;
                 /* A correction may only rewrite a query that found nothing. "goog" is not a typo
                    for "good" - it is the first four letters of a provider - and the box used to
                    say so and search "good" instead, which silently changed the reader's question. */
@@ -3028,9 +3217,15 @@
                 const oppRes = suggestion
                     ? { items: window.HYT_SEARCH.searchAndRank(opps, suggestion) }
                     : { items: oppDirect };
+                const jobRes = suggestion
+                    ? { items: window.HYT_SEARCH.searchAndRank(jobs, suggestion) }
+                    : { items: jobDirect };
                 const effectiveQuery = suggestion || q;
 
                 let html = '';
+                if (q.length >= 2 && peopleToken()) {
+                    html += '<div id="hyt-sd-people"></div>';
+                }
                 if (providerRes.length > 0) {
                     html += `<div class="hyt-sd-section-label">Providers (${providerRes.length})</div>`;
                     html += providerRes.slice(0, 3).map((p, i) => {
@@ -3068,9 +3263,27 @@
                     `;
                 }
 
+                /* The board a reader is on decides which kind leads. On the internships board the
+                   box used to answer a query about internships with three courses first, because the
+                   sections were appended in a fixed order - providers, courses, internships - and
+                   nothing looked at the page. A page that says which kind it is about passes
+                   `primary` at mount; every other page keeps the order it had. */
+                let courseBlock = '';
+                let oppBlock = '';
+                let jobBlock = '';
+                /* Three or four kinds of row at three or four rows each is more than a phone shows
+                   under a field with the keyboard up, so as soon as a third kind has a hit each list
+                   shows two rows and the panel fits without scrolling. The See-all row stays last,
+                   pinned, and reachable even when it does scroll. */
+                const sections = [providerRes.length > 0, courseRes.items.length > 0, oppRes.items.length > 0, jobRes.items.length > 0].filter(Boolean).length;
+                const room = Math.min(440, Math.max(180, Math.round(((window.visualViewport ? window.visualViewport.height : window.innerHeight) - input.getBoundingClientRect().bottom - 20))));
+                const rowsFor = (normal) => {
+                    if (sections >= 3) return Math.min(normal, room >= 400 ? 2 : 1);
+                    return room >= 340 ? normal : Math.min(normal, 2);
+                };
                 if (courseRes.items.length > 0) {
-                    html += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
-                    html += courseRes.items.slice(0, 4).map(c => `
+                    courseBlock += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
+                    courseBlock += courseRes.items.slice(0, rowsFor(4)).map(c => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
                             <span class="hyt-sd-badge is-course">COURSE</span>
                             <span class="hyt-sd-item-text">
@@ -3082,8 +3295,8 @@
                 }
 
                 if (oppRes.items.length > 0) {
-                    html += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
-                    html += oppRes.items.slice(0, 3).map(o => `
+                    oppBlock += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
+                    oppBlock += oppRes.items.slice(0, rowsFor(3)).map(o => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=internship&id=${encodeURIComponent(o.id)}">
                             <span class="hyt-sd-badge is-opp">INTERN</span>
                             <span class="hyt-sd-item-text">
@@ -3094,24 +3307,88 @@
                     `).join('');
                 }
 
+                if (jobRes.items.length > 0) {
+                    jobBlock += `<div class="hyt-sd-section-label">Jobs (${jobRes.items.length})</div>`;
+                    jobBlock += jobRes.items.slice(0, rowsFor(3)).map(j => `
+                        <a class="hyt-sd-item" href="${prefix}pages/details.html?type=job&id=${encodeURIComponent(j.id)}">
+                            <span class="hyt-sd-badge is-job">JOB</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(j.title)}</strong>
+                                <small>${escapeHtml(j.company || '')}</small>
+                            </span>
+                        </a>
+                    `).join('');
+                }
+
+                /* Which kind leads is the page's own answer, not the order the sources happen to be
+                   merged in: the internships board leads with internships, the jobs board with jobs,
+                   and every other page keeps courses first. This is #1911's rule - the board decides
+                   which kind leads - carried through a third kind instead of a second: the line it
+                   shipped (`options.primary === 'internships' ? oppBlock + courseBlock : courseBlock
+                   + oppBlock`) is the same decision expressed for two blocks, and the table below
+                   says exactly that for internships and courses before it adds jobs after them. */
+                const primary = options.primary === 'internships' ? ['internships', 'courses', 'jobs']
+                    : options.primary === 'jobs' ? ['jobs', 'courses', 'internships']
+                    : ['courses', 'internships', 'jobs'];
+                const blocks = { courses: courseBlock, internships: oppBlock, jobs: jobBlock };
+                html += primary.map(k => blocks[k]).join('');
+
+                const wantsArabic = ARABIC_SCRIPT.test(q);
+                /* Jobs count as a hit: the Arabic catalogue row is offered when the box found
+                   nothing, and a query that only matched a job is not nothing. */
+                const matchedNothing = courseRes.items.length === 0 && oppRes.items.length === 0 && jobRes.items.length === 0;
                 if (!html) {
                     html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;
                 }
-                html += `
+                if (wantsArabic || matchedNothing) {
+                    // the Arabic query is carried through so the reader lands on their results, not
+                    // on 1,757 rows they then have to search again; an English query that matched
+                    // nothing here is not carried, because it would open an empty Arabic list
+                    html += `
+                        <a class="hyt-sd-item hyt-sd-arabic-catalogue" data-arabic-catalogue="1" href="${prefix}pages/courses.html?catalog=ar${wantsArabic ? `&q=${encodeURIComponent(q)}` : ''}">
+                            <span class="hyt-sd-badge">AR</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>Arabic-language catalogue</strong>
+                                <small><span data-arabic-total></span>Its own catalogue, from Arabic-first providers, not counted above</small>
+                            </span>
+                        </a>
+                    `;
+                }
+                /* The rows scroll; the See-all row does not. It used to be the last thing inside
+                   the scrolling panel, so on a phone with the keyboard up it sat under the last row
+                   and was reachable only by scrolling a list the reader had no reason to think
+                   scrolled. Two boxes: one that scrolls, one that is always there. */
+                const footerHtml = `
                     <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
                         See all results for "${escapeHtml(effectiveQuery)}" →
                     </a>
                 `;
 
-                dropdown.innerHTML = html;
+                dropdown.innerHTML = '<div class="hyt-sd-scroll">' + html + '</div>' + footerHtml;
+                const arabicSlot = dropdown.querySelector('[data-arabic-total]');
+                if (arabicSlot) {
+                    arabicCatalogueTotal().then(n => {
+                        // the dropdown may have been re-rendered for another keystroke meanwhile
+                        if (n && arabicSlot.isConnected && dropdown.contains(arabicSlot)) {
+                            arabicSlot.textContent = n.toLocaleString() + ' courses \u00b7 ';
+                        }
+                    });
+                }
                 openDropdown();
+                renderPeople(dropdown, q);
             };
 
             mountMobileSearchToggle(input, dropdown);
 
+            /* A page that renders internships or jobs does not need the 10,520-course catalogue to
+               answer its own search, and pulling it into a board that will never draw a course is
+               how a phone-width board ended up holding an order of magnitude more data than it can
+               show. Pages whose dropdown does search courses leave this on (the default); a board
+               page passes hydrateOnFocus: false and its dropdown offers what the page has. */
+            const hydrateOnFocus = options.hydrateOnFocus !== false;
             input.addEventListener('focus', () => {
                 renderDropdown(input.value);
-                if (_coursesCache.length <= VERIFIED_CORE_SEED.length) {
+                if (hydrateOnFocus && _coursesCache.length <= VERIFIED_CORE_SEED.length) {
                     CatalogStore.syncCatalog().then(() => {
                         if (document.activeElement === input) renderDropdown(input.value);
                     }).catch(() => {});
@@ -3246,12 +3523,27 @@
      * behind enrolment, and "Enroll Free" there promises a tap that lands on a login form with no
      * course attached. The gate check comes first; the link target itself is unchanged.
      */
+    /* A card's CTA is ONE element whose label is chosen at render time, so the colour has to be
+       chosen in the same place: a label that names a commit - Enrol, Apply - takes the action colour,
+       and a label that only navigates - View course, View project, Visit their site - takes the
+       brand. The owner's brief of 12 Dec: red belongs on the important buttons, apply and enrol.
+
+       No course card commits any more: the button is an anchor that opens the provider's page, so
+       the label is "View course" and the card takes the brand. The one label left that starts with
+       an action word is the job card's "Apply on the employer's site", which names the application
+       the reader is going there to make, and it keeps the action colour. */
+    function commitClass(label) {
+        return /^\s*(enrol|enroll|apply)\b/i.test(String(label || '')) ? ' btn-commit' : '';
+    }
+
     function courseActionLabel(item, url) {
         if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.courseLabelFor === 'function') {
             return window.HYT_OPP_LABEL.courseLabelFor(item, url);
         }
+        // the same rule as opportunity-label.js, for a page that did not load it: a card's button
+        // opens a page, so it says so, whatever the row's price is
         if (item.type === 'Guided Project') return 'View project →';
-        return item.isFree === true ? 'Enroll Free →' : 'View course →';
+        return 'View course →';
     }
 
     function opportunityLabel(item, url) {

@@ -402,7 +402,9 @@ test('a posting is invisible until an admin approves it, then reachable by the s
   const created = await json('/api/v1/opportunities', {
     method: 'POST',
     headers: auth(employer),
-    body: JSON.stringify({ title, kind: 'internship', location: 'Cairo', deadline: '2027-08-31' }),
+    /* the organisation is part of a posting now: the route refuses a body that names only a title
+       (#1837), because a card has to say who is hiring. This fixture predates that rule. */
+    body: JSON.stringify({ title, kind: 'internship', org: 'Cairo Analytics', location: 'Cairo', deadline: '2027-08-31' }),
   });
   assert.equal(created.status, 201);
   const id = created.body.posting.id;
@@ -536,15 +538,28 @@ function startLiteForSeed(env) {
   return { run, state };
 }
 
-test('lite creates no administrator unless the run asks for one', () => {
+test('lite creates all four demo seats, including the administrator', () => {
   const { run, state } = startLiteForSeed({});
   assert.equal(run.status, 0, run.stderr);
   assert.ok(state, 'the state file holds the accounts it created');
+  /* WHAT CHANGED, and why this test now asserts the opposite of what it used to.
+   *
+   * It read "lite creates no administrator unless the run asks for one", because the demo password is
+   * published in this repository. That rule is right for a deployed installation and it is still the
+   * rule of the database seed, which refuses an admin without SEED_DEMO_ADMIN and a supplied password
+   * (the two tests below still hold it to that). It was wrong for lite mode: lite is the local demo,
+   * and its walk ends at the approve step. A judge who followed the documented boot, published a
+   * posting as the employer and opened the approvals queue had no account to sign in as, which reads
+   * as a broken product rather than a missing seed. Lite now creates the seat with the published
+   * password and the boot prints every seat and what it can do. */
   assert.deepEqual(
     state.users.map((u) => u.email).sort(),
-    ['employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local']
+    ['admin@huntyourtrack.local', 'employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local']
   );
-  assert.equal(state.users.filter((u) => u.role === 'admin').length, 0, 'no admin row exists at all');
+  const admins = state.users.filter((u) => u.role === 'admin');
+  assert.equal(admins.length, 1, 'the lite demo needs an administrator to approve what the employer publishes');
+  assert.equal(bcrypt.compareSync('HuntYourTrack2026!', admins[0].password_hash), true, 'with the demo password, so the boot can print it');
+  assert.ok(Array.isArray(admins[0].scopes) && admins[0].scopes.length > 0, 'and the console scopes it approves with');
   /* The provider seat is created with the other demo seats, and it is a seat on one provider: the
      account carries the slug, so the page it reads and the courses it reads are decided by the
      account rather than by an address. */
