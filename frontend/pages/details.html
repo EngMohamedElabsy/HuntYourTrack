@@ -1003,7 +1003,7 @@
                           (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? (signedIn
                                 ? `<button type="button" id="details-apply-in-app" class="btn btn-commit ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)"${applyOnPlatform ? '' : ' aria-describedby="details-apply-tracking-note"'}>${applyOnPlatform ? 'Apply through HuntYourTrack' : 'Mark as applied'}</button>
-                                   ${applyOnPlatform ? '' : '<p id="details-apply-tracking-note" style="margin:0;font-size:0.82rem;color:var(--color-muted-foreground);">This records an application in your workspace. Apply directly with the employer; HuntYourTrack sends nothing.</p>'}
+                                   ${applyOnPlatform ? '' : '<p id="details-apply-tracking-note" style="margin:0;font-size:0.82rem;color:var(--color-muted-foreground);">This records an application in your workspace. Apply directly with the employer; HuntYourTrack sends nothing.</p>'}`
                                 /* Signed out, the sign-in is an offer and not a second way to apply:
                                    it is a line of text with the link inline, so the primary above
                                    it stays the only control that reads as "apply". With an address
