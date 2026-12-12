@@ -139,7 +139,6 @@
                  this browser, and the accounts tile from the server's account list. -->
             <p class="hyt-figure-source" id="admin-kpis-source" role="note"></p>
 
-            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
 
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
@@ -170,6 +169,19 @@
         </section>
 
         <!-- 2. User & Account Management -->
+        <!-- The chart board, on its own destination. The figures it draws are the ones on the
+             overview; this page is the same numbers as pictures, which is a different question
+             from "what needs doing today" and used to sit between a reader and that answer. -->
+        <section class="hyt-ws-section" data-ws-section="charts">
+            <div class="hyt-ws-header">
+                <div>
+                    <h1 class="hyt-ws-title">Catalog Charts</h1>
+                    <p class="hyt-ws-sub">The export, drawn: every chart names the file and the field it plots.</p>
+                </div>
+            </div>
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="people">
             <div class="hyt-ws-header">
                 <div>
@@ -2331,6 +2343,9 @@
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'courses') renderAdminCourseDirectory();
                     if (sec === 'overview') renderAdminNumbers();
+                    /* the board lives on its own destination now, and it draws from the same pass
+                       that fills the KPI row - one reader, two pages, so the numbers cannot differ */
+                    if (sec === 'charts') renderAdminNumbers();
                     if (sec === 'reports') renderAdminReports();
                     if (sec === 'messages') renderAdminSupportChats();
                 }
@@ -3468,7 +3483,7 @@
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
                 + '<h2 class="hyt-board-title">The export, charted</h2>'
-                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures above are counted from. Every card names the file and the field it plots.</p>'
+                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures on the overview are counted from. Every card names the file and the field it plots.</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
