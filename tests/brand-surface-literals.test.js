@@ -137,35 +137,53 @@ test('no brand surface takes its fill from a token that no palette redefines', (
     + 'color-mix(in srgb, var(--brand) 6%, var(--color-card)).');
 });
 
-/* The mark is drawn twice: as inline SVG on the pages that do not load the shell (courses,
-   internships, roadmap, auth) and as an <img> the shell emits. The inline copy carried three
-   hardcoded gradients - #22F5EA to #06B6D4, #0EA5E9 to #1E3A8A, #0EA5E9 to #FFFFFF - so on sage,
-   whose accent is #E8412C, the tile had a red border and a cyan glyph inside it. A stylesheet
-   guard cannot see markup, so this is the same assertion one layer down: no colour typed into the
-   brand mark's own artwork.
- */
-const HTML_ROOTS = [path.join(__dirname, '..', 'frontend'), path.join(__dirname, '..', 'frontend', 'pages')];
+// Pin the header artwork to its pre-mask geometry (frontend/index.html at 928d2d8a).
+// Test the inline copies and the workspace renderer; palette colours can change independently.
+const FRONTEND = path.join(__dirname, '..', 'frontend');
+const HTML_ROOTS = [FRONTEND, path.join(FRONTEND, 'pages')];
+const ORIGINAL_PATHS = [
+  'M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z',
+  'M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z',
+  'M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z',
+  'M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z',
+];
 
-test('the brand mark\'s inline artwork takes its colours from the ramp', () => {
-  const found = [];
-  for (const dir of HTML_ROOTS) {
-    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort()) {
-      const text = fs.readFileSync(path.join(dir, file), 'utf8');
-      const at = text.indexOf('brand-h-svg');
-      if (at < 0) continue;
-      const svg = text.slice(at, text.indexOf('</svg>', at));
-      for (const m of svg.matchAll(/(stop-color|fill|stroke)="([^"]*)"/g)) {
-        const value = m[2];
-        if (!LITERAL.test(value)) continue;
-        found.push(`${file}: ${m[1]}="${value}" in the .brand-h-svg artwork`);
-      }
+function inlineMarks() {
+  const files = HTML_ROOTS.flatMap((dir) => fs.readdirSync(dir)
+    .filter((file) => file.endsWith('.html')).map((file) => path.join(dir, file)));
+  files.push(path.join(FRONTEND, 'js', 'shared-shell.js'));
+  return files.flatMap((file) => {
+    const text = fs.readFileSync(file, 'utf8');
+    const marks = [...text.matchAll(/<svg class="brand-h-svg"[\s\S]*?<\/svg>/g)];
+    if (text.includes('aria-label="HuntYourTrack Home"')) {
+      assert.ok(marks.length, `${file}: missing the inline mark`);
+    }
+    return marks.map(([svg]) => ({ file: path.relative(FRONTEND, file), svg }));
+  });
+}
+
+test('the inline mark keeps its original view box, paths and group transform', () => {
+  for (const { file, svg } of inlineMarks()) {
+    assert.match(svg, /viewBox="0 0 64 64"/, file);
+    assert.deepStrictEqual([...svg.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map((m) => m[1]), ORIGINAL_PATHS, file);
+    assert.deepStrictEqual([...svg.matchAll(/\stransform="([^"]+)"/g)].map((m) => m[1]), ['skewX(-9) translate(8, 0)'], file);
+    const group = svg.match(/<g transform="skewX\(-9\) translate\(8, 0\)">([\s\S]*?)<\/g>/);
+    assert.equal((group[1].match(/<path\b/g) || []).length, 3, file);
+    assert.ok(!group[1].includes(ORIGINAL_PATHS[3]), `${file}: the arrow must not be skewed with the H`);
+  }
+});
+
+test('the inline mark takes its colours from the palette in every shell', () => {
+  const counts = tokenDeclarationCounts();
+  for (const { file, svg } of inlineMarks()) {
+    const stops = [...svg.matchAll(/stop-color="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(stops.length, `${file}: missing palette gradients`);
+    for (const value of stops) {
+      const token = /^var\((--brand(?:-[0-9]+)?)\)$/.exec(value);
+      assert.ok(token && counts.get(token[1]) > 1, `${file}: ${value} is not a palette ramp token`);
+    }
+    for (const [, value] of svg.matchAll(/(?:fill|stroke)="([^"]*)"/g)) {
+      assert.ok(!LITERAL.test(value), `${file}: ${value} is a hardcoded paint`);
     }
   }
-  assert.deepStrictEqual(found, [],
-    'the mark is the thing the tile is for: a colour typed into its artwork is the one part of the '
-    + 'lockup that ignores the palette, and it is invisible to every stylesheet check because it '
-    + 'lives in markup. Use the ramp - stop-color="var(--brand)" for the H, '
-    + 'var(--brand-300) to var(--brand-200) for the arrow. Inline SVG inherits custom properties; '
-    + 'an <img> of the same file cannot, which is why the shell paints it through a mask in '
-    + 'workspace-dock.css and topbar.css instead.');
 });
