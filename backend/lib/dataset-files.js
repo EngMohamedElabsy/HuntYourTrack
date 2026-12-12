@@ -328,9 +328,37 @@ async function buildSkillCourses() {
  * the pair.
  */
 const NON_COUNTRY_LABELS = new Set(['', 'global', 'other', 'not recorded', 'other / not recorded']);
+
+/**
+ * A region of the world is not a country either.
+ *
+ * The catalogue's region field carries a country ("Turkey") or a region of the world
+ * ("North America"), and this file shipped both under one name. Measured on the shipped catalogue
+ * on 12 December 2026: the nine region keys are 928 rows - North America 809, Europe 64, East Asia
+ * 28, Middle East & North Africa 7, Oceania 6, Latin America & Caribbean 5, South Asia 4,
+ * Southeast Asia 3, Sub-Saharan Africa 2 - and every one of them equals the number of rows whose
+ * region is that exact string. None of them is the sum of the countries inside it: the United
+ * States alone carries 3,843 rows against North America's 809, so these are separate buckets for
+ * rows that name no country, not aggregates of the rows beneath them. Nothing double-counted, but
+ * the landing page's "COURSES BY COUNTRY" rail sorted them as peers of countries and printed
+ * North America third, above the Netherlands.
+ *
+ * So the predicate now answers the question the rail asks: is this a country a visitor can choose.
+ * The rows themselves are not lost - buildRegionCourses publishes the same buckets under their own
+ * name, where a surface can say "region" and mean it.
+ */
+const WORLD_REGIONS = new Set([
+  'north america', 'europe', 'east asia', 'oceania', 'south asia', 'southeast asia',
+  'latin america & caribbean', 'middle east & north africa', 'sub-saharan africa'
+]);
+function isWorldRegion(value) {
+  const label = value === null || value === undefined ? '' : String(value).trim();
+  return WORLD_REGIONS.has(label.toLowerCase());
+}
 function isCountryLabel(value) {
   const label = value === null || value === undefined ? '' : String(value).trim();
-  return !NON_COUNTRY_LABELS.has(label.toLowerCase());
+  if (NON_COUNTRY_LABELS.has(label.toLowerCase())) return false;
+  return !WORLD_REGIONS.has(label.toLowerCase());
 }
 
 async function buildCountryCourses() {
@@ -357,6 +385,30 @@ async function buildCountryCourses() {
   return out;
 }
 
+/**
+ * The same count, for the rows that name a region of the world instead of a country.
+ *
+ * Written beside country-courses.json rather than folded into it, because a block titled "courses
+ * by country" may not contain a region. These rows are 928 of the catalogue's 10,066 on 12 December
+ * 2026; they have no country, and a surface that wants them can say so.
+ */
+async function buildRegionCourses() {
+  const rows = await queryAll('SELECT region FROM courses ORDER BY dataset_position, id');
+  const counts = new Map();
+  for (const row of rows) {
+    const raw = row.region === null || row.region === undefined ? '' : String(row.region);
+    if (!isWorldRegion(raw)) continue;
+    const key = String(raw).trim();
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const firstSeen = new Map([...counts.keys()].map((key, index) => [key, index]));
+  const out = {};
+  for (const key of [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || firstSeen.get(a) - firstSeen.get(b))) {
+    out[key] = counts.get(key);
+  }
+  return out;
+}
+
 module.exports = {
   skillsByOwner,
   datasetMeta,
@@ -375,5 +427,7 @@ module.exports = {
   buildCounts,
   buildSkillCourses,
   buildCountryCourses,
+  buildRegionCourses,
   isCountryLabel,
+  isWorldRegion,
 };

@@ -85,6 +85,7 @@ const FILES = [
   // the database like the rest
   { name: 'skill-courses.json', build: files.buildSkillCourses, write: compactJs },
   { name: 'country-courses.json', build: files.buildCountryCourses, write: pretty },
+  { name: 'region-courses.json', build: files.buildRegionCourses, write: pretty },
   { name: 'tracks-hierarchy.json', build: files.buildTracksHierarchy, write: compactJs },
   { name: 'provider-logos.json', build: files.buildProviderLogos, write: prettyOneNoNewline },
 ];
@@ -151,7 +152,11 @@ const FLOORS = [
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
   { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
-  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
+  // 136 countries and 9 regions on 12 December 2026. The country floor moved from 137 to 136 in
+  // the commit that stopped the nine regions of the world counting as countries: the file lost the
+  // keys that were never countries, and not one country left it.
+  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 136 },
+  { name: 'region-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 9 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
   // 1,924: the mark pass deleted 54 files whose content was another organisation's mark, a
   // photograph or a badge, and 0011 dropped the bySlug, byName and kindByFile entries that still
