@@ -3727,6 +3727,39 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    One column, not the 305px floor of the wide layout: a 320px phone leaves about 280px of
    track, which that floor would overflow. List view keeps its own layout. */
 @media (max-width: 560px) {
+  /* -- The first screen of a catalogue is the catalogue -------------------------
+     At 375 the internships board put its first card 557px down the page: 62 of nav,
+     a 186px header band, a 60px search box, a 42px Filters button and a 111px count
+     row, and then the thing the person came for. A reader on a phone saw the top
+     half of one posting and had to trust the count line to know 332 were there.
+     The same five blocks sat above the courses and jobs boards.
+     What goes is what the page already says twice: the tag pill repeats the h1
+     under it ("Internships & programs" over "Global & Egypt Internships
+     Directory"), and the sentence under the h1 is the desktop's one-line
+     introduction, which at 335px runs to three lines and is not something a phone
+     reader needs twice. The header keeps its h1, the search keeps its box, Filters
+     keeps its button, the count line keeps its count and its date, and the page
+     keeps every disclosure it carries (the courses snapshot sentence is untouched
+     and still sits in the header at this width). Nothing here is hidden that is
+     only said here. */
+  .explore-shell { padding-top: 0; }
+  main.explore-shell > .explore-header { padding: .5rem .8rem; margin-bottom: .45rem; }
+  main.explore-shell > .explore-header .tag-pill { display: none !important; }
+  /* only the two introductory sentences that repeat what the page shows: the courses
+     line says every card opens its own details page, and the internships line says the
+     same and adds how to flip a card, which the Details button on each card shows.
+     The jobs header's sentence is not one of these - it says the postings are real and
+     that nothing applies on your behalf - so it stays at every width. */
+  main.explore-shell > .explore-header #opp-subheading,
+  main.explore-shell > .explore-header #courses-subheading { display: none; }
+  main.explore-shell > .explore-header h1 { font-size: 1.25rem; }
+  .hyt-rm-bar { margin-bottom: .45rem; }
+  .hyt-rm-search { padding: .3rem .7rem; }
+  .hyt-filters-toggle { margin-bottom: .45rem; padding-top: .4rem; padding-bottom: .4rem; }
+  /* the count row and the view toggle are inline-styled in the markup, so the two
+     values that make them a compact row have to say !important to be heard */
+  main.explore-shell section[aria-live] > div:first-child { margin-bottom: .4rem !important; gap: .3rem !important; align-items: center !important; }
+  .hyt-job-statusbar { margin-bottom: .4rem !important; }
   .hyt-unified-grid:not(.hyt-list-view) {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-flow: row;
