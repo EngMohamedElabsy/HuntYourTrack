@@ -854,9 +854,11 @@ const DEMO_POSTING_ID = 'post-demo-data-analyst';
 const DEMO_POSTING = {
   title: 'Data Analyst Intern',
   org: 'Nile Analytics',
-  description: 'A demo posting that ships with the seed: six months in Cairo, building dashboards ' +
-    'and reporting on operational data. It is here so a fresh database has one posting and one ' +
-    'application to look at, not as a real vacancy.',
+  /* Read by a student, not by us. The old text explained the seed - "a demo posting that ships with
+     the seed" - to a reader who has no idea what a seed is and who learns from it that the board is
+     populated by fixtures. The honesty stays; the mechanism goes. */
+  description: 'An example posting, here so the employer flow can be shown end to end: six months in ' +
+    'Cairo, building dashboards and reporting on operational data.',
   coverNote: 'I built three dashboards in Python and led a four-person analytics project. ' +
     'I would like to work on your reporting pipeline.'
 };
@@ -870,6 +872,10 @@ async function seedDemoHiring() {
     ['posting_id', 'employer_user_id', 'employer_name', 'title', 'org', 'kind', 'faculty', 'location', 'description', 'status', 'decided_by', 'decided_at'],
     [[DEMO_POSTING_ID, employer.id, employer.full_name, DEMO_POSTING.title, DEMO_POSTING.org, 'internship',
       'computers-ai', 'Cairo', DEMO_POSTING.description, 'approved_permanent', admin ? admin.id : null, new Date()]]);
+  /* A reseed refreshes the sample's wording. The insert above ignores an existing row, so without
+     this a database seeded once keeps the copy it was born with, and a copy fix would never reach it. */
+  await queryAll('UPDATE employer_postings SET description = ?, title = ?, org = ? WHERE posting_id = ?',
+    [DEMO_POSTING.description, DEMO_POSTING.title, DEMO_POSTING.org, DEMO_POSTING_ID]);
   const posting = await one('SELECT posting_id FROM employer_postings WHERE posting_id = ?', [DEMO_POSTING_ID]);
   if (!posting) return { skipped: 'the demo posting could not be written' };
   /* target_key is generated from the target columns, so only the target is written here. */
