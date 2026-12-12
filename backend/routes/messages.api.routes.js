@@ -169,15 +169,25 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
   const isAdmin = req.user.role === 'admin';
   const rows = await queryAll(
     `SELECT t.*, ua.full_name AS participant_a_name, ub.full_name AS participant_b_name,
-            ua.email AS participant_a_email, ub.email AS participant_b_email
+            ua.email AS participant_a_email, ub.email AS participant_b_email,
+            r.status AS report_status
        FROM message_threads t
        LEFT JOIN app_users ua ON ua.id = t.participant_a
        LEFT JOIN app_users ub ON ub.id = t.participant_b
+       LEFT JOIN reports r ON r.id = t.report_id
       WHERE ${isAdmin ? '(t.routed_to = ? OR t.participant_a = ? OR t.participant_b = ?)' : '(t.participant_a = ? OR t.participant_b = ?)'}
       ORDER BY COALESCE(t.last_message_at, t.created_at) DESC LIMIT 100`,
     isAdmin ? ['admin', req.user.id, req.user.id] : [req.user.id, req.user.id]
   );
-  res.json({ success: true, count: rows.length, threads: rows });
+  /* A report thread answers with the REPORT's status, not the thread's own.
+   *
+   * The list used to send message_threads.status, which is 'open' from the moment the thread is
+   * created and never changes, so a student whose report an admin had resolved still read an OPEN
+   * pill: the page stated the opposite of the database, and no notification could correct it while
+   * the mark itself was a literal. The lite layer has answered with the report's status since the
+   * thread was introduced (threadRow); this is the same rule on the SQL side. */
+  const threads = rows.map((r) => (r.report_id && r.report_status ? Object.assign({}, r, { status: r.report_status }) : r));
+  res.json({ success: true, count: threads.length, threads });
 }));
 
 router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
