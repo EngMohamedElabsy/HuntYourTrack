@@ -105,8 +105,16 @@
       'margin:0;padding:.75rem .9rem;background:var(--color-card,var(--neutral-0));color:var(--color-foreground,var(--neutral-700));',
       'border:1px solid var(--color-border,var(--neutral-300));border-radius:6px;',
       'box-shadow:var(--shadow-sm);font-size:.82rem;line-height:1.5;white-space:normal;}',
-      '#hyt-api-notice .hyt-api-notice-close{flex:0 0 auto;background:none;border:0;',
+      '#hyt-api-notice .hyt-api-notice-close{position:relative;flex:0 0 auto;background:none;border:0;',
       'color:var(--color-muted-foreground,var(--neutral-600));border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
+      /* The x stays 22px so the strip keeps its height on every page, but the thing a thumb has
+         to hit is 44x44: the pseudo-element is the button, it just is not drawn. Below 421px the
+         bar's own padding is .45rem, which is not enough room for a centred 44px box: it pushed
+         the document 4px wider than the phone (measured at 375: scrollWidth 379 against a 375
+         viewport). So on those widths the button moves 15px in from the edge and the box fits.
+         What is left of the 44 is clipped by the top of the screen, where the bar starts. */
+      '#hyt-api-notice .hyt-api-notice-close::after{content:"";position:absolute;left:-11px;right:-11px;top:-11px;bottom:-11px;}',
+      '@media(max-width:420px){#hyt-api-notice .hyt-api-notice-close{margin-right:15px;}}',
       '#hyt-api-notice .hyt-api-notice-close:hover{background:var(--color-muted,var(--neutral-200));color:var(--color-foreground,var(--neutral-700));}',
       '@media(max-width:420px){#hyt-api-notice{gap:.35rem;padding:.25rem .45rem;font-size:.7rem;}',
       '#hyt-api-notice .hyt-api-notice-body{gap:.35rem;}#hyt-api-notice .hyt-api-notice-text{font-size:.7rem;}',
