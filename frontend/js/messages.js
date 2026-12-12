@@ -251,10 +251,20 @@
   function reportStatusMark(t) {
     if (!t.reportId) return '';
     var s = String(t.status || 'open').toLowerCase();
-    var label = (s === 'actioned' || s === 'resolved') ? 'RESOLVED' : (s === 'dismissed' ? 'DISMISSED' : 'OPEN');
+    /* Every value reports.status can hold has its own word. 'triaged' used to fall through to OPEN,
+       so a report an admin had picked up read as untouched - the same lie as a resolved report
+       reading OPEN, one state earlier. There is no fallback to OPEN any more: an unknown value says
+       so instead of claiming the report is open. */
+    var label = (s === 'actioned' || s === 'resolved') ? 'RESOLVED'
+      : (s === 'dismissed' ? 'DISMISSED'
+        : (s === 'triaged' ? 'TRIAGED'
+          : (s === 'open' ? 'OPEN' : 'STATUS UNKNOWN')));
     /* The pill's shape and its three tones live in style.css beside the rest of .hyt-msg-*, so a
        page holds no colours of its own. */
-    return ' <span class="hyt-msg-status is-' + label.toLowerCase() + '">' + label + '</span>';
+    /* The class is a slug, not the label lowercased: "STATUS UNKNOWN" lowercased carries a space
+       into the class name and matches no rule at all. */
+    var tone = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return ' <span class="hyt-msg-status is-' + tone + '">' + label + '</span>';
   }
 
   /* A thread row plus its messages as the renderer expects it. readByAdmin is "no incoming

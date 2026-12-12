@@ -1063,6 +1063,10 @@ router.delete('/providers/:id', ...adminScope('manage_catalogue'), asyncHandler(
 router.post('/admin/notifications', ...adminScope('answer_support'), asyncHandler(async (req, res) => {
   const body = req.body || {};
   const title = String(body.title || '').trim();
+  /* THE MESSAGE IS `body`, NOT `text`. A caller sending {title, text} gets 400 "A message is
+     required" and has no way to see why, because the field it sent is the one the reply route next
+     door uses for the same thing. The name is kept (it matches the column and the page's form);
+     this comment is the signpost. */
   const text = String(body.body || '').trim();
   const recipient = String(body.recipient || 'all').trim();
   if (!title) throw new ApiError(400, 'A title is required.');
