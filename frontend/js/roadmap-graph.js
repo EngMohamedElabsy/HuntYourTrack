@@ -2103,6 +2103,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The sentence a plan band carries when the catalog has no authored ladder for its family. One
      builder, because the layout reserves the header height from its wrapped line count and the draw
      paints it: two copies of this string is how the text ended up running under the first card. */
+  /* the layout measures this same sentence to size the band, so the band cannot be sized for one
+     string and painted with another */
+  function EMPTY_PLAN_NOTICE() { return window.HYT_ROADMAP_LAYERS.EMPTY_PLAN; }
+
   function planSentence() {
     var coverage = ladderCoverage();
     return 'HuntYourTrack has written a ladder for ' + coverage.reached + ' of the ' + coverage.total +
@@ -2163,15 +2167,40 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, 'TRACK FAMILY'));
         g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 52, familyLabel()));
         if (model.family.tagline) {
-          var tagline = model.family.tagline;
-          if (!roomy && tagline.length > 46) tagline = tagline.slice(0, 45).replace(/[ ,.]+$/, '') + '\u2026';
-          g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74, tagline));
+          /* wrapped, not truncated: the ellipsis version still measured past the canvas edge, so the
+             family's own sentence ran off the side even while it looked shortened */
+          window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74 + i * 17, line));
+          });
         }
         if (roomy) {
           var rootNote = model.layers.length
             ? model.layers.length + ' layers, authored by HuntYourTrack'
             : 'No authored ladder for this family';
           g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootNote, 'end'));
+        }
+      } else if (b.kind === 'notice') {
+        var noticeLines = window.HYT_ROADMAP_LAYERS.wrapLines(EMPTY_PLAN_NOTICE(), b.w - inset * 2);
+        noticeLines.forEach(function (line, i) {
+          g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 30 + i * 17, line));
+        });
+        if (el.bandCta) {
+          var ncta = document.createElement('div');
+          ncta.className = 'hyt-band-cta-btn';
+          ncta.style.left = (b.x + inset) + 'px';
+          ncta.style.top = (b.y + 30 + noticeLines.length * 17 + 14) + 'px';
+          var nbtn = document.createElement('button');
+          nbtn.type = 'button';
+          nbtn.className = 'btn btn-primary btn-sm';
+          nbtn.textContent = 'Add your first box';
+          nbtn.addEventListener('click', function () {
+            var input = document.getElementById('hyt-own-label');
+            var bar = document.querySelector('.hyt-own-bar');
+            if (bar) bar.open = true;
+            if (input) { try { input.focus(); input.scrollIntoView({ block: 'center' }); } catch (e) { input.focus(); } }
+          });
+          ncta.appendChild(nbtn);
+          el.bandCta.appendChild(ncta);
         }
       } else if (b.kind === 'plan') {
         g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, 'YOUR PLAN'));
@@ -2184,13 +2213,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74 + i * 17, line));
         });
         if (!items().length) {
-          g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 74 + lines.length * 17 + 22,
-            'Nothing here yet. Add a box of your own, or search a course above.'));
+          /* wrapped like every other band's sentence: at 298 the single line was 396px wide and
+             lost its last 132px off the edge of the canvas */
+          var emptyLines = window.HYT_ROADMAP_LAYERS.wrapLines(EMPTY_PLAN_NOTICE(), b.w - inset * 2);
+          emptyLines.forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 74 + lines.length * 17 + 22 + i * 17, line));
+          });
           if (el.bandCta) {
             var cta = document.createElement('div');
             cta.className = 'hyt-band-cta-btn';
             cta.style.left = (b.x + inset) + 'px';
-            cta.style.top = (b.y + 74 + lines.length * 17 + 44) + 'px';
+            cta.style.top = (b.y + 74 + lines.length * 17 + 22 + (emptyLines.length - 1) * 17 + 22) + 'px';
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'btn btn-primary btn-sm';
@@ -2212,14 +2245,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var hasStep = (b.boxes || []).some(function (x) { return x.step; });
         var label = b.kind === 'loose' ? 'NOT IN A LAYER' : 'LAYER ' + b.n;
         g.appendChild(svgText('hyt-band-kicker', b.x + inset, b.y + 24, label));
+        var L = window.HYT_ROADMAP_LAYERS;
+        var textW = b.w - inset * 2;
+        var blurbLines = [];
         if (!hasStep) {
           g.appendChild(svgText('hyt-band-title', b.x + inset, b.y + 48, b.name));
-          if (b.blurb) g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 66, b.blurb));
+          if (b.blurb) {
+            /* wrapped to the band, not clipped at the canvas edge: the blurb is the sentence that
+               says what the layer is, and half of it was running off the side on every phone */
+            blurbLines = L.wrapLines(b.blurb, textW);
+            blurbLines.forEach(function (line, i) {
+              g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 66 + i * 17, line));
+            });
+          }
         }
         var n = counts[b.n] || 0;
+        /* the count and the instruction sit BELOW the name and blurb, left-aligned. They used to be
+           end-anchored on the name's own baseline, so "Defensive operations" and "Nothing here yet"
+           were drawn over each other - two texts that never checked each other's width. */
+        var tailY = b.y + 66 + Math.max(1, blurbLines.length) * 17;
         if (b.kind === 'layer') {
-          g.appendChild(svgText('hyt-band-count', b.x + b.w - (roomy ? 148 : inset), hasStep ? b.y + 24 : b.y + 48,
-            n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet', 'end'));
+          g.appendChild(svgText('hyt-band-count', b.x + inset, hasStep ? b.y + 24 : tailY,
+            n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet'));
           /* a layer with room in it says so: the button opens the own-box form with this
              layer already chosen, so adding to a layer is one click and not a hunt */
           if (el.bandCta && roomy) {
@@ -2245,9 +2292,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           }
         }
         if (!b.boxes.length) {
-          g.appendChild(svgText('hyt-band-empty', b.x + inset, b.y + 92,
-            b.kind === 'loose' ? 'Every course box you add by search starts here until you give it a layer.'
-              : 'Put a box in this layer with the Layer menu on any course card, or add one of your own.'));
+          var hint = b.kind === 'loose'
+            ? 'Every course box you add by search starts here until you give it a layer.'
+            : window.HYT_ROADMAP_LAYERS.EMPTY_HINT;
+          window.HYT_ROADMAP_LAYERS.wrapLines(hint, textW).forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-empty', b.x + inset, tailY + 24 + i * 17, line));
+          });
         }
       }
       el.bands.appendChild(g);
@@ -2340,7 +2390,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       width: width, nodeW: nodeW, layers: model.layers, boxes: boxes,
       gutter: gutter, pad: pad,
       authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline,
-      planHead: planHeadHeight(width - gutter)
+      planHead: planHeadHeight(width - gutter),
+      notice: (model.authored && !items().length) ? EMPTY_PLAN_NOTICE() : ''
     });
     flowPos = res.pos;
     flowBox = { x: 0, y: 0, w: res.width, h: res.height };
