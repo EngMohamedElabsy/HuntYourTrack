@@ -35,6 +35,31 @@
       "id": "edx-delft-university-of-technology-industrial-fermentation",
       "descriptionSource": "summary",
       "evidence": "description measured against the page at the enrollmentUrl on 2026-12-08: content-word coverage 0.18 of its content words appear there, so it is a summary and not page text"
+    },
+    {
+      "id": "course-udemy-689d0a",
+      "enrollmentUrl": "https://www.udemy.com/course/projectplus-practice-exams-it/",
+      "title": "Esame di prova CompTIA Project+ (PK0-005)",
+      "evidence": "title read from the listing at the enrollmentUrl on 2026-12-12: the page titles itself \"Esame di prova CompTIA Project+ (PK0-005)\". The shipped row read \"Esame di prova CompTIA Project+ (PK0\", cut where the trailing hyphen and code were dropped and the bracket left open."
+    },
+    {
+      "id": "course-fleming-college-159ec1",
+      "enrollmentUrl": "https://flemingcollege.ca/programs/a-z",
+      "title": "Full-Time Programs (A - Z)",
+      "note": "This row is a programme index rather than a single course: the page is Fleming's list of every full-time programme. It is repaired rather than dropped so no headline count moves; whether an index belongs in the catalogue is a separate decision.",
+      "evidence": "title read from the body of the page at the enrollmentUrl on 2026-12-12: the heading reads \"Full-Time Programs (A - Z)\". The shipped row read \"Full-Time Programs (A\", cut where the trailing hyphen and code were dropped and the bracket left open."
+    },
+    {
+      "id": "course-ecole-sup-rieure-multina-7e2e5c",
+      "enrollmentUrl": "https://www.esmt.sn/formations/master-telecommunications-et-multimedia-m-tm",
+      "title": "Master Télécommunications et Multimédia (M-TM)",
+      "evidence": "title read from the page at the enrollmentUrl on 2026-12-12: it titles itself \"Master Télécommunications et Multimédia (M-TM) · ESMT\". The shipped row read \"Master Télécommunications et Multimédia (M\", cut where the trailing hyphen and code were dropped and the bracket left open."
+    },
+    {
+      "id": "course-german-university-of-adm-b84c36",
+      "enrollmentUrl": "https://www.uni-speyer.de/studium/masterstudium/master-efa/profil",
+      "title": "Etudes franco-allemandes - Communication et coopération internationales (M.A. EFA-CECI)",
+      "evidence": "title read from the body of the page at the enrollmentUrl on 2026-12-12: the programme heading and the breadcrumb both read \"Etudes franco-allemandes - Communication et coopération internationales (M.A. EFA-CECI)\". The shipped row read \"...(M.A. EFA\", cut where the trailing hyphen and code were dropped and the bracket left open."
     }
   ],
   "removed": [
