@@ -629,6 +629,32 @@
             const isFav = store.isFavorite(type, item.id);
             const isEnrolled = isCourse ? store.isEnrolled(item.id) : false;
 
+            /* What the primary button says, and what pressing it does. The button is an anchor: it
+               opens the provider's page in a new tab, and nothing on this page can enrol anybody
+               while the product has no enrolment to record. So a course says "View course" here,
+               the same words its card uses, and not "Enroll free".
+
+               It also stops claiming the state. Pressing it used to write the course into a list in
+               this browser and rewrite the button to "Enrolled · Opening site →", while the account
+               held nothing and no screen anywhere could show the enrolment - a claim the product
+               cannot back. That write and that word are gone: the button says what it does, and the
+               new tab is what happens. When enrolment is built - a route that writes
+               student_course_enrollments and a surface that lists them - the label and the state
+               come back together.
+
+               The provider's name stays out of the label for a measured reason: "Enroll free on
+               Massachusetts Institute of Technology →" was 346px in a 310px button and clipped to
+               "...gy →". The panel header and the line above the button already name the provider. */
+            const primaryLabel = handSignIn ? 'Open the sign-in page ↗'
+                : (handListing ? 'Open the catalogue entry →'
+                    : (isJob ? 'Apply on their site ↗'
+                        : (isProject ? 'View project →'
+                            : (isCourse ? 'View course →' : 'Apply on partner site →'))));
+            /* The action colour belongs to a label that names a commit. A job's "Apply on their site"
+               says the application happens there, and keeps it; a course's "View course" only opens a
+               page, so it takes the brand colour like every other navigating control. */
+            const primaryCommits = /^(enrol|enroll|apply)/i.test(primaryLabel);
+
             document.title = `${title} · HuntYourTrack`;
             const bc = document.getElementById('details-breadcrumb');
             if (bc) bc.textContent = title;
@@ -830,28 +856,8 @@
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-commit ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
-                            ${(() => {
-                                // The label names the action, not the provider. "Enroll free on
-                                // Massachusetts Institute of Technology →" measured 346px in this
-                                // 310px button and, because the button centres its one line and
-                                // clips, it lost "Enroll " on the left and "gy →" on the right:
-                                // the button began mid-word. A label that changes length with the
-                                // provider's name breaks again with the next long one, so the
-                                // provider stays where the page already says it - the panel header
-                                // and the line directly above this button - and the button keeps
-                                // the wording the card uses for the same action.
-                                // A job names the employer in the panel header, and the card names
-                                // it in the cover and the back head. "Apply on Virtua Advanced
-                                // Solution ↗" measured 246px in the 241px button at 320, so the
-                                // button keeps the verb and the arrow that says it leaves the site.
-                                const label = handSignIn ? 'Open the sign-in page ↗'
-                                    : (handListing ? 'Open the catalogue entry →' : (isJob ? 'Apply on their site ↗'
-                                    : (isProject ? 'View project →'
-                                        : (isCourse ? `${item.isFree === true ? 'Enroll free' : 'View course'} →`
-                                            : 'Apply on partner site →'))));
-                                return label;
-                            })()}
+                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${primaryCommits ? 'btn-commit' : ''} ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;">
+                            ${primaryLabel}
                         </a>` : ''}
                         ${/* An off-site control with no address is a dead button wearing a label that
                               promises an application: the seeded posting post-demo-data-analyst has
@@ -1126,16 +1132,10 @@
             });
         }
 
-        function handlePrimaryAction(type, id) {
-            if (type === 'course' && window.HYT_CATALOG) {
-                window.HYT_CATALOG.enrollCourse(id);
-                const btn = document.getElementById('details-primary-cta');
-                // 217px in the 209px content box at 320: the state after a click said more than
-                // the button had room for, so it says the same thing in fewer words.
-                if (btn) btn.textContent = 'Enrolled · Opening site →';
-            }
-        }
-
+        /* The primary button used to record the course in this browser and rewrite itself to
+           "Enrolled · Opening site →". It records nothing now, because the product has no enrolment
+           to record: the account holds nothing and no screen lists it. The button is a plain anchor
+           and its label says where it goes, so there is no handler left to run. */
         /* One save, every control. Both save controls read the label from the store rather than
            from the press, so neither can print "Saved" for a course that is not saved, and a
            save that lands anywhere on this page moves both of them. */
