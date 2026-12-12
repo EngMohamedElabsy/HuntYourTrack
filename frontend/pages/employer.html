@@ -49,6 +49,17 @@
 
   <script src="../js/rail-prepaint.js"></script>
   <style>
+    /* The follower line: one sentence under the header, in the tier the catalogue's date sits in. */
+    .hyt-followers-line {
+      margin: 0.55rem 0 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--color-muted-foreground);
+      overflow-wrap: anywhere;
+    }
+    .hyt-followers-line[hidden] { display: none; }
+    .hyt-followers-line b { color: var(--color-foreground); font-size: 1rem; }
+
     .hyt-kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -274,6 +285,10 @@
           <span class="hyt-ws-kicker">Employer dashboard</span>
           <h1 id="emp-welcome-heading">Employer Hiring Hub</h1>
           <p class="text-muted">Post internships and keep track of the ones you have published.</p>
+          <!-- The one figure on this board the page cannot derive: a count of other people's
+               follows. It is a line, not a fifth stage in the strip above, because that strip is a
+               designed four-part surface and a fifth cell breaks it. -->
+          <p class="hyt-followers-line" id="emp-followers-line" hidden></p>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="quick-post-btn">+ Post Opportunity</button>
@@ -1580,13 +1595,63 @@
         renderEmployerStrips();
       }
 
+      /* ---- followers ----
+         A number the employer cannot derive from anything on this page, so it comes from the server
+         with the rule it was counted by and the page prints that rule under it. Three states, the
+         same three the postings strip has: a figure, a failure, and not connected - and only the
+         first one is a number. */
+      const followerState = { loaded: false, count: null, rule: '', names: [], error: '' };
+
+      function renderFollowerKpi() {
+        const line = document.getElementById('emp-followers-line');
+        if (!line) return;
+        /* Three states, the same three the postings strip has, and only the first is a number: a
+           count with the rule it was counted by, a read that failed, and no server to ask. */
+        if (followerState.count === null) {
+          line.textContent = followerState.error
+            ? 'Followers: no number to print - ' + followerState.error + '.'
+            : 'Reading the follower count...';
+          line.hidden = false;
+          return;
+        }
+        const rule = followerState.rule ? followerState.rule.charAt(0).toUpperCase() + followerState.rule.slice(1) : '';
+        line.innerHTML = '<b>' + followerState.count + '</b> ' + (followerState.count === 1 ? 'person follows' : 'people follow')
+          + ' your organisation' + (rule ? ' &middot; ' + escHtml(rule) : '') + '.';
+        line.hidden = false;
+      }
+
+      async function loadFollowers() {
+        followerState.count = null;
+        followerState.error = '';
+        renderFollowerKpi();
+        if (!(window.HYT_SERVER && window.HYT_SERVER.live())) {
+          followerState.error = 'this page has no server behind it, and followers live on the server';
+          renderFollowerKpi();
+          return;
+        }
+        if (!(window.HYT_SERVER.token && window.HYT_SERVER.token())) {
+          followerState.error = 'sign in with an employer account';
+          renderFollowerKpi();
+          return;
+        }
+        try {
+          const data = await window.HYT_SERVER.employers.followers();
+          followerState.count = Number((data && data.count) || 0);
+          followerState.rule = String((data && data.rule) || '');
+          followerState.names = (data && data.matchedOn) || [];
+        } catch (err) {
+          followerState.count = null;
+          followerState.error = String((err && err.message) || err);
+        }
+        followerState.loaded = true;
+        renderFollowerKpi();
+      }
+
       function renderEmployerExecutiveOverview() {
         const postings = readPostings();
-        /* Followers is not counted here, and the card says so. What this browser can see is its own
-           follow list: HYT_FOLLOWS.getFollowersCount counts rows in localStorage, which are follows
-           this browser made, not people who follow this employer. The server's /follows answers the
-           caller's own follows and has no count of who follows a target, so there is no number to
-           print. */
+        /* Followers is the one figure on this board the page cannot derive: it is a count of other
+           people's follows, which only the server holds. GET /employers/me/followers answers it and
+           says the rule it counted by, and the card prints that rule. */
 
         const pendingEl = document.getElementById('emp-pending-applicants-summary');
         if (pendingEl) {
@@ -1964,6 +2029,7 @@
         }
         renderPostings();
         loadApplicants();
+        loadFollowers();
         loadApprovalRecord();
         startApplicantPoll();
         initEmpUiPrefs();
