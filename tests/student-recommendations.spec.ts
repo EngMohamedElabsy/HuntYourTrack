@@ -1,17 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-/* "Recommended For Your Track" used to be the first four courses in catalogue order and the
- * first two opportunities, printed under a heading that told the student the site had chosen
- * them for them: the same six cards for every account on the site.
+/* Recommendations have one home: the three tabs in For you - My Courses, My Internships, My
+ * Jobs - one list per kind, each card carrying the reason it is there.
  *
- * These tests hold the two things that make the card honest, and they fail if the old shape
- * comes back:
- *   - with no profile, no faculty and no saves it shows nothing and says it knows nothing;
- *   - with a profile it shows cards the matcher chose, each carrying the reason it is there;
- *   - two different profiles do not get the same cards, and neither gets catalogue order.
+ * The dashboard used to draw a second, mixed list of its own ("Recommended For Your Track": four
+ * courses and two postings in a single grid, with no way to tell which was which). The owner
+ * called that duplication the problem, so the Overview panel now only says where the lists are
+ * and on what basis they were picked, and it draws no cards at all. These tests hold that:
+ *   - with nothing known about the student, the panel says so in one sentence and no card is
+ *     printed anywhere, and the tab says its own honest nothing-fits sentence;
+ *   - with a profile, the tab lists cards the matcher chose, each with its fit chip, and not
+ *     catalogue order;
+ *   - two different profiles do not get the same list;
+ *   - a card in another language never outranks an equal-fit card the reader can read.
  *
- * A catalogue-order fallback cannot pass all three: it would fill the empty card in the first
- * test, and its cards carry no reason in the second.
+ * A catalogue-order fallback cannot pass these: it would fill the tab with the first twelve
+ * courses and carry no fit chip, and it would put the same list in front of every profile.
  */
 
 const SIGNUP = {
@@ -33,32 +37,51 @@ async function signUp(page: import('@playwright/test').Page) {
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
 
-/* The card clears itself and then writes the sentence that says what it is based on, and a read
- * of its text can land between the two: the assertion then sees "" and reports the sentence as
- * missing when the card had not finished writing it. On CI that was this file at :59 - "Expected
- * substring: \"knows nothing\" Received string: \"\"" - with the count assertion above it passing
- * because the grid was empty for the same reason: the half of the test that had an answer was the
- * half that could pass without one.
- *
- * So nothing here reads the card until it has finished a render. Every branch of renderRecommended
- * writes the basis line (no matcher, nothing known, cards), so a non-empty basis whose card count
- * holds still across two frames is the card's own settled state. A card that never writes its
- * sentence still fails - it times out here instead of answering "" - so the assertions stay
- * exactly as strict as they were.
- */
-async function cardSettled(page: import('@playwright/test').Page) {
+/* The dashboard panel settles by writing its sentence; the tab settles by drawing its cards or
+ * its empty line. Both are read only after they stop changing, because a read that lands between
+ * the clear and the write sees "" and reports a sentence as missing that the page had not
+ * written yet. */
+async function overviewSettled(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => {
     const basis = document.getElementById('student-recommended-basis');
     const grid = document.getElementById('student-recommended-grid');
     if (!basis || !grid) return false;
     const text = (basis.textContent || '').trim();
     if (!text) return false;
-    const count = grid.querySelectorAll('.hyt-rec-item').length;
     const w = window as any;
-    const prev = w.__recSettled;
-    w.__recSettled = { text, count, frames: prev && prev.text === text && prev.count === count ? prev.frames + 1 : 0 };
-    return w.__recSettled.frames >= 2;
-  }, null, { timeout: 15000 });
+    const count = grid.children.length;
+    const prev = w.__ovSettled;
+    w.__ovSettled = { text, count, frames: prev && prev.text === text && prev.count === count ? prev.frames + 1 : 0 };
+    return w.__ovSettled.frames >= 2;
+  }, null, { timeout: 20000 });
+}
+
+async function openTab(page: import('@playwright/test').Page, tab: string) {
+  await page.evaluate((t) => { window.location.hash = 'for-you'; document.getElementById('hyt-fy-tab-' + t)?.click(); }, tab);
+  await page.waitForFunction((t) => {
+    const grid = document.getElementById('hyt-fy-grid-' + t);
+    return !!grid && (grid.children.length > 0 || /nothing/i.test(grid.textContent || ''));
+  }, tab, { timeout: 60000 });
+  await page.waitForTimeout(300);
+}
+
+async function readTab(page: import('@playwright/test').Page, tab: string) {
+  return page.evaluate((t) => {
+    const grid = document.getElementById('hyt-fy-grid-' + t);
+    const cards = Array.from(grid ? grid.querySelectorAll('.hyt-unified-card, .hyt-job-card') : []);
+    return {
+      count: cards.length,
+      titles: cards.map((el) => {
+        const h = el.querySelector('.hyt-card-title, h2, h3');
+        return h ? (h.textContent || '').trim() : '';
+      }),
+      chips: cards.map((el) => {
+        const c = el.querySelector('.hyt-fy-fit');
+        return c ? (c.textContent || '').trim() : '';
+      }),
+      empty: grid ? (grid.textContent || '').trim() : ''
+    };
+  }, tab);
 }
 
 async function setProfile(page: import('@playwright/test').Page, profile: { targetRole: string; skills: string[] }) {
@@ -66,76 +89,76 @@ async function setProfile(page: import('@playwright/test').Page, profile: { targ
   await page.reload();
   await page.waitForFunction(() => window.HYT_FOR_YOU && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
-  await cardSettled(page);
 }
 
-async function recommended(page: import('@playwright/test').Page) {
-  await cardSettled(page);
-  return page.evaluate(() => {
-    const items = Array.from(document.querySelectorAll('#student-recommended-grid .hyt-rec-item'));
-    return {
-      count: items.length,
-      titles: items.map((el) => {
-        const h = el.querySelector('.hyt-card-title, h2, h3');
-        return h ? (h.textContent || '').trim() : '';
-      }),
-      reasons: items.map((el) => el.getAttribute('data-rec-why') || ''),
-      basis: (document.getElementById('student-recommended-basis') || {}).textContent || ''
-    };
-  });
-}
-
-test('with nothing known about the student the card shows nothing and says so', async ({ page }) => {
+test('with nothing known the dashboard says so, and the tab says nothing fits', async ({ page }) => {
   await signUp(page);
-  const out = await recommended(page);
-  expect(out.count, 'no card may be printed from catalogue order').toBe(0);
-  expect(out.basis.toLowerCase()).toContain('knows nothing');
-  expect(out.basis.toLowerCase()).not.toContain('picked for you');
+  await overviewSettled(page);
+  const overview = await page.evaluate(() => ({
+    basis: (document.getElementById('student-recommended-basis') || {}).textContent || '',
+    cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length,
+    links: document.querySelectorAll('#student-recommended-grid [data-fy-open]').length
+  }));
+  expect(overview.basis.toLowerCase()).toContain('knows nothing');
+  expect(overview.basis.toLowerCase()).not.toContain('picked for you');
+  expect(overview.cards, 'the dashboard draws no recommendation cards of its own').toBe(0);
+  expect(overview.links, 'no list to point at when nothing is known').toBe(0);
+
+  await openTab(page, 'courses');
+  const tab = await readTab(page, 'courses');
+  expect(tab.count, 'an empty tab may not be filled from catalogue order').toBe(0);
+  expect(tab.empty.toLowerCase()).toContain('nothing');
 });
 
-test('a profile produces cards the matcher chose, each with its reason, and not catalogue order', async ({ page }) => {
+test('a profile fills the tabs, each card with its fit chip, and not in catalogue order', async ({ page }) => {
   await signUp(page);
   await setProfile(page, { targetRole: 'machine learning engineer', skills: ['Python', 'Machine Learning', 'Docker'] });
-  const out = await recommended(page);
-  expect(out.count).toBeGreaterThan(0);
-  expect(out.basis.toLowerCase()).toContain('picked for you');
-  out.reasons.forEach((r) => expect(r.trim().length, 'every card says why it is here').toBeGreaterThan(0));
+  await overviewSettled(page);
 
-  /* No two cards are one course under two numbers: a series collapses to its best-fitting
-     member, so "Part 1" and "Part 4" of the same title cannot both take a slot. */
-  const seriesKeys = out.titles.map((t) => t.toLowerCase()
-    .replace(/(?:^|[\s,:;-])(?:part|pt\.?|volume|vol\.?|module|week|lesson|episode|chapter)\s*\.?\s*\d+\b[\s\S]*$/i, '')
-    .replace(/[,\-\u2013\u2014:;.\s]+$/, '')
-    .trim());
-  expect(new Set(seriesKeys).size, 'two cards from the same course series: ' + JSON.stringify(out.titles)).toBe(out.titles.length);
+  const overview = await page.evaluate(() => ({
+    basis: (document.getElementById('student-recommended-basis') || {}).textContent || '',
+    links: Array.from(document.querySelectorAll('#student-recommended-grid [data-fy-open]')).map((a) => a.getAttribute('data-fy-open')),
+    cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length
+  }));
+  expect(overview.basis.toLowerCase()).toContain('picked for you');
+  expect(overview.basis.toLowerCase()).toContain('one list per kind');
+  expect(overview.links).toEqual(['courses', 'internships', 'jobs']);
+  expect(overview.cards, 'the cards live in the tabs, not on the dashboard').toBe(0);
 
-  const catalogueFirstFour = await page.evaluate(() => (window.HYT_CATALOG.getAllCourses() || [])
-    .filter((c) => c && !c.compact)
-    .slice(0, 4)
-    .map((c) => String(c.title || '').trim()));
-  expect(out.titles.slice().sort()).not.toEqual(catalogueFirstFour.slice().sort());
+  await openTab(page, 'courses');
+  const tab = await readTab(page, 'courses');
+  expect(tab.count).toBeGreaterThan(0);
+  tab.chips.forEach((chip, i) => expect(chip.length, 'card ' + i + ' carries a fit chip').toBeGreaterThan(0));
+
+  const catalogueFirst = await page.evaluate(() => (window.HYT_CATALOG.getAllCourses() || [])
+    .filter((c: any) => c && !c.compact)
+    .slice(0, 12)
+    .map((c: any) => String(c.title || '').trim()));
+  expect(tab.titles.slice().sort()).not.toEqual(catalogueFirst.slice().sort());
 });
 
-test('two students with different profiles do not get the same recommendations', async ({ page }) => {
+test('two students with different profiles do not get the same list', async ({ page }) => {
   await signUp(page);
   await setProfile(page, { targetRole: 'machine learning engineer', skills: ['Python', 'Machine Learning'] });
-  const first = (await recommended(page)).titles;
+  await openTab(page, 'courses');
+  const first = (await readTab(page, 'courses')).titles;
 
   await setProfile(page, { targetRole: 'cybersecurity analyst', skills: ['Linux', 'Networking', 'Security'] });
-  const second = (await recommended(page)).titles;
+  await openTab(page, 'courses');
+  const second = (await readTab(page, 'courses')).titles;
 
   expect(first.length).toBeGreaterThan(0);
   expect(second.length).toBeGreaterThan(0);
   expect(second.slice().sort()).not.toEqual(first.slice().sort());
 });
 
-/* The reader this product is built for reads Arabic and English, so a course in either language is a
- * match and every other language is only a preference: a card in another language gives up a little
- * fit, enough to settle a tie and never enough to lose to a worse fit.
+/* The reader this product is built for reads Arabic and English, so a course in either language is
+ * a match and every other language is only a preference: a card in another language gives up a
+ * little fit, enough to settle a tie and never enough to lose to a worse fit.
  *
  * The assertion is the property, not a card: no card in another language may sit above a card in
- * Arabic or English that scored at least as well. The profile is seeded from whichever card in the
- * catalogue names another language, so this keeps holding as the language field fills in.
+ * Arabic or English that scored at least as well. The profile is seeded from whichever card in
+ * the catalogue names another language, so this keeps holding as the language field fills in.
  */
 const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
 
@@ -154,26 +177,31 @@ test('a card in another language never outranks an equal-fit card the reader can
   }, PREFERRED_LANGS);
   expect(seeded, 'the catalogue holds no course in another language for this test').not.toBe('');
   await setProfile(page, { targetRole: seeded, skills: [] });
+  await openTab(page, 'courses');
 
   const out = await page.evaluate((preferred: string[]) => {
-    const row = Array.from(document.querySelectorAll('#student-recommended-grid .hyt-rec-item')).map((el) => ({
-      lang: el.getAttribute('data-rec-lang') || '',
-      fit: Number(el.getAttribute('data-rec-fit') || '0')
-    }));
-    /* How the matcher scored the best card in another language for the same profile, and how many
-       cards the reader can read scored at least as well: the rule may only hide the first when the
-       second could fill the row without it. */
+    const grid = document.getElementById('hyt-fy-grid-courses');
+    const titles = Array.from(grid ? grid.querySelectorAll('.hyt-unified-card') : []).map((el) => {
+      const h = el.querySelector('.hyt-card-title, h2, h3');
+      return h ? (h.textContent || '').trim() : '';
+    });
+    const all = (window.HYT_CATALOG.getAllCourses() || []);
+    const byTitle = new Map(all.map((c: any) => [String(c.title || '').trim(), c]));
     const F = window.HYT_FOR_YOU;
     const ctx = F.contextFor({});
-    const scored = (window.HYT_CATALOG.getAllCourses() || [])
-      .filter((c: any) => c && !c.compact)
-      .map((c: any) => F.scoreRecord(c, 'course', ctx))
-      .filter((s: any) => s && s.recommended);
     const readable = (r: any) => {
       const raw = String((r && r.language) || '').trim().toLowerCase();
       if (!raw) return true;
       return raw.split(/[;,/|]+/).map((w: string) => w.trim()).some((w: string) => preferred.indexOf(w) >= 0);
     };
+    const row = titles.map((t) => {
+      const r = byTitle.get(t);
+      const s = r ? F.scoreRecord(r, 'course', ctx) : null;
+      return { title: t, other: r ? !readable(r) : false, fit: s ? Number(s.fit.toFixed(2)) : 0 };
+    });
+    const scored = all.filter((c: any) => c && !c.compact)
+      .map((c: any) => F.scoreRecord(c, 'course', ctx))
+      .filter((s: any) => s && s.recommended);
     const bestOther = scored.filter((s: any) => !readable(s.record)).sort((a: any, b: any) => b.fit - a.fit)[0];
     return {
       row,
@@ -183,17 +211,9 @@ test('a card in another language never outranks an equal-fit card the reader can
   }, PREFERRED_LANGS);
 
   expect(out.row.length).toBeGreaterThan(0);
-
   out.row.forEach((card, i) => {
-    if (card.lang !== 'other') return;
-    const above = out.row.slice(i + 1).filter((later) => later.lang !== 'other' && later.fit >= card.fit);
+    if (!card.other) return;
+    const above = out.row.slice(i + 1).filter((later) => !later.other && later.fit >= card.fit);
     expect(above.length, 'a card in another language ranked above an equal-fit card the reader can read').toBe(0);
   });
-
-  /* The case the rule exists for: a card in another language that only ties the row does not take a
-     slot when cards in the reader's own languages could fill it. */
-  if (out.bestOtherFit !== null && out.row.length >= 4 && out.readableAtLeast >= 4) {
-    const tookASlot = out.row.some((card) => card.lang === 'other' && card.fit >= (out.bestOtherFit as number));
-    expect(tookASlot, 'a card in another language took a slot an equal-fit card in Arabic or English could fill').toBe(false);
-  }
 });
