@@ -4,16 +4,17 @@
    it actually paints flag emoji - see detectFlagEmoji() below. Where it does, the flag is the
    emoji (the owner runs a Mac, where those are real flags and cost nothing to ship). Where it does
    not - Chrome on Windows paints a regional-indicator pair as the two letters, so the menu would
-   read "EG" - the same row falls back to the SVG sprite in frontend/assets/flags/flags.svg, which
-   is referenced only when it is used and so is not on the first-paint path.
+   read "EG" - the same row draws its cell of frontend/assets/flags/flags-4x3.png, one sheet of
+   every country the facets name, fetched the first time a menu opens and never on first paint.
+
+   Every country in frontend/data/region-flags.json has a cell in that sheet (scripts/build-
+   flags-sprite.mjs builds it from lipis/flag-icons, MIT), so the fallback is not a partial set: a
+   row either has a flag on both paths or the data says which country is missing one.
 
    A continent-or-bucket row gets a glyph, because a bucket is not a country and a flag there would
-   be a lie; "Other / not recorded" gets a neutral dash. A country with no sprite entry gets the
-   glyph too, and the label still names it, so the tail of the facet reads as "no flag yet" rather
-   than as a broken image.
+   be a lie; "Other / not recorded" gets a neutral dash.
 
-   ?hyt-flags=emoji or ?hyt-flags=svg forces one path, so both can be seen on one machine. See
-   frontend/data/region-flags.json for what the sprite covers and the generator's counts. */
+   ?hyt-flags=emoji or ?hyt-flags=svg forces one path, so both can be seen on one machine. */
 (function (window, document) {
     'use strict';
     var MAP = null;
@@ -82,7 +83,14 @@
         if (LOADING) return LOADING;
         LOADING = (window.HYT_FETCH_RESP || fetch)(BASE + 'data/region-flags.json')
             .then(function (r) { return r.ok ? r.json() : {}; })
-            .then(function (d) { MAP = d || {}; return MAP; })
+            .then(function (d) {
+                MAP = d || {};
+                publishGrid(MAP);
+                /* The menus that were attached before the map landed have no mark on their
+                   triggers. They repaint from this one event rather than each polling. */
+                try { document.dispatchEvent(new CustomEvent('hyt:flags-ready')); } catch (e) {}
+                return MAP;
+            })
             .catch(function () { MAP = {}; return MAP; });
         return LOADING;
     }
@@ -106,16 +114,35 @@
         return '<svg viewBox="0 0 16 12" aria-hidden="true"><circle cx="8" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.55"/><ellipse cx="8" cy="6" rx="2" ry="4.6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/><path d="M3.4 6h9.2" stroke="currentColor" stroke-width="1" opacity="0.45"/></svg>';
     }
 
+    /* The sheet's grid, published once on the root so a row carries only its own cell and not the
+       grid with it: 148 rows repeating two numbers they all share is the kind of markup that makes
+       a menu slow to open. */
+    function publishGrid(map) {
+        var s = map && map._meta && map._meta.sprite;
+        if (!s || !s.cols || !s.rows) return;
+        var root = document.documentElement;
+        root.style.setProperty('--hyt-flag-cols', String(s.cols));
+        root.style.setProperty('--hyt-flag-rows', String(s.rows));
+        var d = s.display || [20, 15];
+        root.style.setProperty('--hyt-flag-w', d[0] + 'px');
+        root.style.setProperty('--hyt-flag-h', d[1] + 'px');
+    }
+
     function mark(value) {
         if (!value) return '';
-        var entry = MAP && MAP[value];
+        /* Before the map lands, a value is not yet known to be a country or a bucket, and guessing
+           "bucket" would put a globe beside "Egypt" for the second before the menu opens. Nothing
+           is the honest answer, and the trigger repaints on hyt:flags-ready. */
+        if (!MAP) return '';
+        var entry = MAP[value];
         if (entry && entry.kind === 'country') {
             if (SUPPORTED) {
                 var emoji = flagEmoji(entry.code);
                 if (emoji) return '<span class="hyt-flag-emoji" aria-hidden="true">' + emoji + '</span>';
             }
-            if (entry.flag) {
-                return '<svg viewBox="0 0 4 3" aria-hidden="true" class="hyt-flag"><use href="' + BASE + 'assets/flags/flags.svg#' + entry.code + '"></use></svg>';
+            if (entry.flag && typeof entry.x === 'number' && typeof entry.y === 'number') {
+                return '<span class="hyt-flag" aria-hidden="true" style="--hyt-flag-x:' + entry.x +
+                    ';--hyt-flag-y:' + entry.y + '"></span>';
             }
         }
         return glyph(entry && entry.kind === 'other' ? 'other' : 'bucket');
