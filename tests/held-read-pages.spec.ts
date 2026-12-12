@@ -100,11 +100,7 @@ test('the search page states no count over a list it never drew when the provide
  *
  * Pages whose primary content is not a list (admin, cv-match, employer, onboarding, student,
  * roadmap, and the four that read no data) are not in this table: "draw the container" has no
- * meaning for a dashboard or a form. One page that DOES have a list still fails this rule and is
- * reported rather than listed here, because its sentence has not landed yet:
- *   /pages/details.html      #details-root keeps its static "Loading details..." forever when
- *                            courses-catalog.json never answers
- * Add it to the table in the same commit as its sentence.
+ * meaning for a dashboard or a form.
  */
 type Listed = { path: string; hold: string; container: string };
 
@@ -112,6 +108,7 @@ const LISTS: Listed[] = [
   { path: '/pages/courses.html', hold: 'courses-catalog.json', container: '#courses-results-grid' },
   { path: '/pages/explore.html', hold: 'courses-catalog.json', container: '#courses-results-grid' },
   { path: '/pages/jobs.html', hold: 'jobs-live.json', container: '#hyt-job-list' },
+  { path: '/pages/details.html', hold: 'courses-catalog.json', container: '#details-root' },
   { path: '/pages/internships.html', hold: 'opportunities.json', container: '#opp-results-grid' },
   { path: '/pages/providers.html', hold: 'providers.json', container: '#hyt-prov-list' },
   { path: '/pages/provider.html?id=coursera', hold: 'providers.json', container: '#hyt-provider-courses' },
