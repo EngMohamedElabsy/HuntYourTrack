@@ -421,6 +421,52 @@
            filtered list the reader was on, and that is the same requirement as the filter itself;
            a reload landing on that page is the price, and it is the honest one. */
         const COURSE_FACETS = ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort'];
+
+        /* The filters outlive the visit, not just the page.
+         *
+         * The URL already carried them, which is why Back and a reload returned the list the reader
+         * was on. It does not survive leaving: Courses is a bare link in the bar and in the dock, so
+         * coming back from the home page opened the whole catalogue again with every facet back on
+         * "all". The chosen facets are kept here as well, in this browser, and a page opened with no
+         * facets in its URL picks them up. A URL that names facets still wins, so a shared link or a
+         * Back press shows exactly what it names rather than what this browser last chose.
+         *
+         * Per browser, not per session: a discipline and a region are a preference about what this
+         * person studies, and losing them when the tab closes would make the feature a party trick.
+         * It is the same rule the view mode above already follows (hyt_view_mode). */
+        const COURSE_STATE_KEY = 'hyt_course_state_v1';
+
+        function readCourseState() {
+            try {
+                const raw = window.localStorage.getItem(COURSE_STATE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) { return {}; }
+        }
+
+        /* Nothing is remembered until the page has read what it was given. The catalogue paints
+           once before the facets are applied, and that paint would otherwise store the defaults
+           over the choices this browser is about to restore. */
+        let courseStateReady = false;
+
+        function saveCourseState() {
+            if (!courseStateReady) return;
+            const state = {};
+            COURSE_FACETS.forEach((name) => {
+                /* A facet whose option list has not been built yet is still the reader's choice:
+                   the select cannot hold it, so what was asked for is kept rather than dropped.
+                   Without this the region (148 options, built after the catalogue lands) was
+                   written back as "all" the moment anything else changed. */
+                if (pendingFacets[name]) { state[name] = pendingFacets[name]; return; }
+                const el = document.getElementById('filter-' + name);
+                const value = el ? String(el.value || '') : '';
+                if (value && value !== 'all') state[name] = value;
+            });
+            const qEl = document.getElementById('hyt-topbar-search-input');
+            const q = qEl ? String(qEl.value || '').trim() : '';
+            if (q) state.q = q;
+            try { window.localStorage.setItem(COURSE_STATE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+        }
         /* Some facets are filled in after the page parses - the region list is 148 countries, built
            by region-mark.js - so a value read from the URL cannot always be set at DOMContentLoaded.
            Until every facet the URL asked for has an option to sit in, the URL is not written back:
@@ -440,6 +486,7 @@
                 const n = Number(page) || 1;
                 if (n > 1) url.searchParams.set('page', String(n)); else url.searchParams.delete('page');
                 window.history.replaceState(null, '', url.toString());
+                saveCourseState();
             } catch (e) {}
         }
 
@@ -728,7 +775,12 @@
                 window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
                 const params = new URLSearchParams(window.location.search);
                 const topbarInput = document.getElementById('hyt-topbar-search-input');
-                if (params.get('q') && topbarInput) topbarInput.value = params.get('q');
+                /* A URL that names a facet or a query is the whole state; one that names nothing
+                   gets the facets this browser last chose. */
+                const savedState = readCourseState();
+                const urlHasState = COURSE_FACETS.some((name) => params.get(name)) || params.get('q');
+                const stateValue = (name) => (urlHasState ? params.get(name) : (savedState[name] || null));
+                if (stateValue('q') && topbarInput) topbarInput.value = stateValue('q');
                 if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 /* Every facet the URL can carry is read back here, not just the query and the
                    region: the same list the writer above writes, so the two cannot drift. */
@@ -751,13 +803,20 @@
                     });
                     return Object.keys(pendingFacets).length === 0;
                 };
+                /* What was asked for, kept whole. The discipline, sub-track and provider lists are
+                   rebuilt from the catalogue after it lands (hydrateFacetSelects below), and a
+                   rebuild puts every select back on its first option - so a facet set before that
+                   has to be set again after it. This is the record of what to set. */
+                const intendedFacets = {};
                 COURSE_FACETS.forEach((name) => {
-                    const value = params.get(name);
+                    const value = stateValue(name);
                     if (!value) return;
+                    intendedFacets[name] = value;
                     const el = document.getElementById('filter-' + name);
                     if (el && [...el.options].some((o) => o.value === value)) { el.value = value; refreshMenu(el); }
                     else pendingFacets[name] = value;
                 });
+                courseStateReady = true;
                 if (Object.keys(pendingFacets).length) {
                     let tries = 0;
                     const settle = () => {
@@ -857,6 +916,21 @@
                     build('filter-language', (c) => (languageName(c.language) || NONE), (v) => (v === NONE ? v : languageName(v)), 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
+                })();
+                /* The facet lists exist now, so the facets this page was asked for are set for the
+                   second and last time. Without this the rebuilt lists silently put every one of
+                   them back on "all" and the reader's discipline, region and sort were gone the
+                   moment the catalogue finished loading. */
+                (function restoreIntendedFacets() {
+                    COURSE_FACETS.forEach((name) => {
+                        const value = intendedFacets[name];
+                        if (!value) return;
+                        const el = document.getElementById('filter-' + name);
+                        if (!el) return;
+                        if (![...el.options].some((o) => o.value === value)) return;
+                        if (el.value !== value) { el.value = value; refreshMenu(el); }
+                        delete pendingFacets[name];
+                    });
                 })();
                 applyCoursesFilters(1);
             }
