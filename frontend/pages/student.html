@@ -119,6 +119,37 @@
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 1.15rem;
     }
+    /* One labelled row per kind, so a course is never mixed in with an internship: the
+       recommendation panel used to draw four courses and two postings in a single grid, and a
+       reader could not tell which list a card belonged to. Each row also stretches its cards to
+       the tallest in the row, so a reason line of two lines and one of three start on the same
+       edge instead of leaving a ragged bottom. */
+    /* The section bar's rule belongs to a section, not to a card inside one. On the panels in
+       Overview it drew a line across the card's own header, which reads as a rule sitting on top
+       of the box; the card keeps its heading and its actions and loses the bar's rule and its
+       padding. The section's own header keeps the bar. */
+    body[data-secbar="1"] .hyt-ws-section[data-ws-section="overview"] .hyt-panel-card > .hyt-section-head {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    /* the dashboard's pointer to the three lists: a row of destinations, not a card grid */
+    #student-recommended-grid { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .hyt-rec-link {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+      flex: 1 1 200px;
+      min-width: 190px;
+      padding: .8rem .95rem;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      background: var(--color-background);
+      color: inherit;
+      text-decoration: none;
+    }
+    .hyt-rec-link:hover, .hyt-rec-link:focus-visible { border-color: var(--color-primary, var(--primary-500)); }
+    .hyt-rec-link strong { font-size: .95rem; }
+    .hyt-rec-link span { font-size: .82rem; color: var(--color-muted-foreground); }
     /* On a phone the recommended and saved cards are one row that moves, like the home
        rows: the cards keep their gap and the next one peeks past the right edge, instead of
        stacking in a single column that gave no sign more were waiting. */
@@ -441,16 +472,6 @@
         <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
       </div>
 
-      <div class="hyt-dismiss-banner" id="optional-cv-banner">
-        <div>
-          <strong>Optional: Upload your CV for tailored ATS keyword scoring</strong>
-          <div class="text-muted" style="font-size:0.86rem;">You can skip this anytime and still browse courses, roadmaps, and internships.</div>
-        </div>
-        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="open-cv-tab-btn">Upload CV</button>
-          <button type="button" class="btn btn-outline btn-sm" id="skip-cv-banner-btn">Skip for now</button>
-        </div>
-      </div>
       </aside>
 
       <div class="hyt-panel-card">
@@ -459,7 +480,7 @@
           <a href="internships.html" class="btn btn-outline btn-sm">Explore Internships →</a>
         </div>
         <p class="text-muted" id="student-recommended-basis" style="margin:.15rem 0 .9rem;font-size:.86rem;"></p>
-        <div class="hyt-cards-grid" id="student-recommended-grid"></div>
+        <div class="hyt-rec-groups" id="student-recommended-grid"></div>
       </div>
     </section>
 
@@ -530,10 +551,14 @@
           </div>
           <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalogue and shows what it found.</p>
           <div class="hyt-field" style="margin-bottom:0.9rem;">
-            <label for="cv-file-input">CV file</label>
-            <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
+            <span class="hyt-fy-label" id="cv-file-label">CV file</span>
+            <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="cv-choose-btn" aria-controls="cv-file-input">Choose a CV file</button>
+              <span class="text-muted" id="cv-file-name" style="font-size:.85rem;">No file chosen yet</span>
+            </div>
+            <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" hidden />
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
-            The full report - the postings this CV fits with the reason for each, and a course for every missing skill - is on
+            The full report - the postings this CV fits with the reason for each, and a course for each missing skill the catalogue can close, with a plain answer where it cannot - is on
             <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and matches it against the
             catalogue that ships with the site, so it opens here with nothing installed.
           </p>
@@ -979,136 +1004,25 @@
           return;
         }
 
-        const ctx = matcher.contextFor({ faculty: faculty, tracks: savedTracks });
-
-        /* "Interpretable Machine Learning Applications: Part 1" and ": Part 4" are one course in
-           two parts: same provider, same skills, same reason line, and the matcher scored both
-           into the top four. The old code deduped by exact title, which hid this; the matcher does
-           not dedupe at all. A series collapses to its best-fitting member before the top slots
-           are filled, so no two cards are the same course under two numbers. */
-        const SERIES_PART = /(?:^|[\s,:;-])(?:part|pt\.?|volume|vol\.?|module|week|lesson|episode|chapter)\s*\.?\s*\d+\b[\s\S]*$/i;
-        const seriesKey = (r) => {
-          const raw = String(r.title || r.titleEn || '');
-          let base = raw.replace(SERIES_PART, '');
-          base = base.replace(/\(\s*\d{4}\s*\)/g, '').replace(/[,\-\u2013\u2014:;.\s]+$/, '').trim().toLowerCase();
-          if (!base) base = raw.trim().toLowerCase();
-          return base + '|' + String(r.provider || r.platform || '').trim().toLowerCase();
-        };
-        /* The reader this product is built for reads Arabic and English: the page is in English
-         * and the student is Egyptian, so a course in either language is a match and neither is
-         * demoted. A course naming any other language the catalogue stores - Spanish, French,
-         * German - is a real candidate and someone may want exactly that, so this is a preference
-         * and never a filter: it gives up a small amount of fit, enough to settle a tie and not
-         * enough to lose to a worse fit.
-         *
-         * The limit is the field, not the rule: 1553 rows state no language at all and keep their
-         * place rather than being guessed at, and a row whose language is wrong cannot be helped
-         * here. */
-        const LANG_PENALTY = 0.12;
-        const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
-        const langState = (record) => {
-          const raw = String((record && record.language) || '').trim().toLowerCase();
-          if (!raw) return 'unknown';
-          const words = raw.split(/[;,/|]+/).map((w) => w.trim()).filter(Boolean);
-          return words.some((w) => PREFERRED_LANGS.indexOf(w) >= 0) ? 'match' : 'other';
-        };
-        const rank = (s) => s.fit - (langState(s.record) === 'other' ? LANG_PENALTY : 0);
-        /* A profile with no role and no skills has nothing to rank by but the faculty and the saved
-           tracks, so fit alone leaves every record in that faculty tied and the sort falls back to
-           catalogue order: the first four courses on one shelf. That is the one mode this changes,
-           and it changes only the order and the fill, never what a card is allowed to claim:
-             - a saved track outranks a faculty-only match;
-             - a record in another language never takes a slot an equal one could;
-             - a record that lists skills comes first, because its card can say what is still
-               missing and which course closes it, and one that lists none cannot;
-             - the row is filled one track and one provider at a time, so six cards are six places
-               to start rather than six from one shelf.
-           Every other profile sorts and fills exactly as it did. */
-        const silentProfile = !role && !skills.length;
-        const byFit = (a, b) => (rank(b) - rank(a)) || (b.fit - a.fit) || (b.pct - a.pct);
-        const byTitle = (a, b) => String(a.record.title || '').localeCompare(String(b.record.title || ''));
-        const byEvidence = (a, b) => ((b.trackSignal || 0) - (a.trackSignal || 0))
-          || ((langState(a.record) === 'other' ? 1 : 0) - (langState(b.record) === 'other' ? 1 : 0))
-          || ((b.hasSkillData ? 1 : 0) - (a.hasSkillData ? 1 : 0))
-          || (b.fit - a.fit) || (b.pct - a.pct) || byTitle(a, b);
-        const providerOf = (r) => String(r.provider || r.platform || r.orgName || '').trim().toLowerCase();
-        const trackOf = (r) => String(r.track || '').trim().toLowerCase();
-        const pick = (records, kind, n) => {
-          const seenSeries = new Set();
-          const seenProviders = new Set();
-          const seenTracks = new Set();
-          const out = [];
-          const scored = records
-            .map((r) => matcher.scoreRecord(r, kind, ctx))
-            .filter((s) => s && s.recommended)
-            .sort(silentProfile ? byEvidence : byFit);
-          /* One track and one provider at a time applies to a card that a faculty alone put here.
-             A card the saved track itself put here is the track the student already chose, so
-             spreading away from it would be the opposite of listening. */
-          const take = (onePerProvider, onePerTrack) => {
-            scored.forEach((s) => {
-              if (out.length >= n) return;
-              const key = seriesKey(s.record);
-              if (seenSeries.has(key)) return;
-              const provider = providerOf(s.record);
-              if (onePerProvider && provider && seenProviders.has(provider)) return;
-              const track = trackOf(s.record);
-              const facultyOnly = (s.trackSignal || 0) < 1;
-              if (onePerTrack && facultyOnly && track && seenTracks.has(track)) return;
-              seenSeries.add(key);
-              if (provider) seenProviders.add(provider);
-              if (facultyOnly && track) seenTracks.add(track);
-              out.push(s);
-            });
-          };
-          take(silentProfile, silentProfile);
-          if (silentProfile && out.length < n) take(false, true);
-          if (silentProfile && out.length < n) take(false, false);
-          return out;
-        };
-        const courses = (window.HYT_CATALOG.getAllCourses() || []).filter((c) => c && !c.compact);
-        const opps = (window.HYT_CATALOG.getAllOpportunities() || []).filter((o) => o && !o.compact);
-        const coursePicks = pick(courses, 'course', 4);
-        const oppPicks = pick(opps, 'internship', 2);
-
-        /* The reason, made specific. The matcher's first line is often "2 of its 2 skills are on
-           your profile: Python, Machine Learning", which is true and which it will say on every
-           card whose skills the student happens to have. Where it can be said truthfully, the line
-           names the one skill that actually separates this card: a skill the target role names, or
-           the rarest of the matched skills in the catalogue. Nothing is invented to make the cards
-           look different: a card with one matched skill and no role word keeps the plain sentence. */
-        const roleText = role.toLowerCase();
-        const why = (s) => {
-          /* A card the matcher picked on the faculty or a saved track carries the sentence that
-             says so, and it is printed as it was written: the embellishment below is for a skill
-             match, and adding to it here is how a card starts claiming a match it never made. */
-          if (s.recReason) return s.recReason;
-          const base = (s.reasons && s.reasons.length ? s.reasons[0] : '');
-          const matched = Array.isArray(s.matched) ? s.matched : [];
-          if (!base || !matched.length) return base;
-          const named = matched.filter((m) => roleText && roleText.indexOf(String(m).toLowerCase()) >= 0);
-          if (named.length) return base + ' - and your target role names ' + named[0];
-          const baseNamesSkills = /skills? (are|is) on your profile|none of its/i.test(base);
-          if (matched.length >= 2 && typeof matcher.skillFrequency === 'function') {
-            const rarest = matched.slice().sort((a, b) => (matcher.skillFrequency(a) - matcher.skillFrequency(b)) || a.localeCompare(b))[0];
-            const n = matcher.skillFrequency(rarest);
-            if (n > 0) return base + (baseNamesSkills ? ' - ' : ' - and ') + rarest + ' is the rarer of them here, ' + n + ' records list it';
-          }
-          return baseNamesSkills ? base : base + ' - and its ' + matched[0] + ' is on your profile';
-        };
-        const card = (s, kind) => '<div class="hyt-rec-item" data-rec-why="' + escRec(why(s)) + '" data-rec-lang="' + langState(s.record) + '" data-rec-fit="' + (Math.round(s.fit * 100) / 100) + '">'
-          + window.HYT_CARDS.renderUnifiedCard(s.record, kind, { inPages: true, coverOnly: true })
-          + (why(s) ? '<p style="margin:.5rem 0 0;font-size:.82rem;line-height:1.4;color:var(--color-muted-foreground);">' + escRec(why(s)) + '</p>' : '')
-          + '</div>';
-        const cards = [
-          ...coursePicks.map((s) => card(s, 'course')),
-          ...oppPicks.map((s) => card(s, 'opportunity'))
-        ];
+        /* Recommendations live in the For you tabs, one list per kind: courses under My Courses,
+           internships under My Internships, postings under My Jobs. The dashboard used to draw a
+           second, mixed list of its own here - four courses and two postings in one grid, with no
+           way to tell which was which - and that duplication is what the owner asked to remove.
+           This panel now says where the lists are and on what basis they were picked, and it
+           draws no cards, reads no catalogue and loads no postings of its own. */
         const basisText = known.length === 1 ? known[0] : known.slice(0, -1).join(', ') + ' and ' + known[known.length - 1];
-        grid.innerHTML = cards.join('');
-        if (cards.length) say('Picked for you from ' + basisText + '. Each card says why it is here.');
-        else say('Nothing in the catalogue fits ' + basisText + ' yet. Add a skill or a target role in For you above, or save a course, and the picks fill in.');
-        if (cards.length && window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
+        const LINK_ROWS = [
+          { tab: 'courses', label: 'My Courses', note: 'the courses that fit you' },
+          { tab: 'internships', label: 'My Internships', note: 'the internships that fit you' },
+          { tab: 'jobs', label: 'My Jobs', note: 'the postings that fit you' }
+        ];
+        grid.innerHTML = LINK_ROWS.map((row) =>
+          '<a class="hyt-rec-link" href="#for-you" data-fy-open="' + row.tab + '">' +
+            '<strong>' + escRec(row.label) + '</strong>' +
+            '<span>' + escRec(row.note) + ' →</span>' +
+          '</a>'
+        ).join('');
+        say('Picked for you from ' + basisText + ', one list per kind. Each list is on its own tab, and every card there says why it is there.');
       }
 
       /* Server mode: saves and applications live on the account, not on this device.
@@ -2181,7 +2095,12 @@
         renderStudentSupportChats();
         initStudentUiPrefs();
 
-        document.getElementById('open-cv-tab-btn').addEventListener('click', () => {
+        /* The banner that carried a second "Upload CV" press is gone: the dashboard's own
+           "Upload your CV" button at the top of Overview is the one control, and it already
+           selects the CV section and becomes "Check my CV" once a file has been chosen. These
+           two lookups stay null-guarded so an older cached page cannot break the wiring. */
+        const openCvTabBtn = document.getElementById('open-cv-tab-btn');
+        if (openCvTabBtn) openCvTabBtn.addEventListener('click', () => {
           window.HYT_WORKSPACE.select('cv');
         });
         const dismissCv = () => {
@@ -2189,7 +2108,8 @@
           const banner = document.getElementById('optional-cv-banner');
           if (banner) banner.style.display = 'none';
         };
-        document.getElementById('skip-cv-banner-btn').addEventListener('click', dismissCv);
+        const skipCvBannerBtn = document.getElementById('skip-cv-banner-btn');
+        if (skipCvBannerBtn) skipCvBannerBtn.addEventListener('click', dismissCv);
         document.getElementById('skip-cv-card-btn').addEventListener('click', () => {
           dismissCv();
           window.HYT_WORKSPACE.select('overview');
@@ -2221,6 +2141,18 @@
           };
         }
         setOverviewCvState();
+
+        /* A row in the recommendation panel names the tab its list lives on; pressing it opens
+           that tab. Delegated, because the rows are drawn again after every save. */
+        document.addEventListener('click', (e) => {
+          const link = e.target && e.target.closest ? e.target.closest('[data-fy-open]') : null;
+          if (!link) return;
+          const btn = document.getElementById('hyt-fy-tab-' + link.getAttribute('data-fy-open'));
+          if (!btn) return;
+          e.preventDefault();
+          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('for-you');
+          btn.click();
+        });
 
         async function checkChosenCv(file) {
           var label = document.getElementById('ats-score-label');
@@ -2387,6 +2319,8 @@
           const name = document.getElementById('cv-chosen-name');
           if (!file) { if (row) row.style.display = 'none'; cvChosen = null; return; }
           cvChosen = file;
+          const picked = document.getElementById('cv-file-name');
+          if (picked) picked.textContent = file.name;
           if (row) row.style.display = 'flex';
           if (name) name.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
           document.getElementById('ats-score-label').textContent = '(not checked yet)';
@@ -2397,6 +2331,13 @@
           // choosing the file is the request: read and score it now, no second press
           checkChosenCv(file);
         });
+        /* One styled button instead of the browser's own "Choose File / No file chosen" pair:
+           that control is drawn by the browser, ignores the page's buttons and looks like a
+           different site next to them. The input stays in the page, hidden, because the file
+           chooser and its change event are what the flow is built on. */
+        const cvChooseBtn = document.getElementById('cv-choose-btn');
+        const cvFileInput = document.getElementById('cv-file-input');
+        if (cvChooseBtn && cvFileInput) cvChooseBtn.addEventListener('click', () => cvFileInput.click());
         document.getElementById('cv-check-btn').addEventListener('click', () => {
           if (cvChosen) checkChosenCv(cvChosen);
         });
