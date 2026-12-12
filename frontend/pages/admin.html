@@ -702,12 +702,18 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Support Messages &amp; Chat</h2>
-                    <p>Threads grouped by student/employer account with linked course reports.</p>
+                    <p>One conversation per account, with the reply arrow on any message to answer that message.</p>
                 </div>
             </div>
-            <div class="panel-card" style="margin-bottom:1rem;max-width:640px;">
-                <h3 style="margin:0 0 .35rem;font-size:1rem;">Send a notification</h3>
-                <p class="text-muted" style="margin:0 0 .9rem;font-size:.84rem;">It is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
+            <div class="panel-card">
+                <div id="admin-support-chats-list"></div>
+            </div>
+            <!-- A notification is a different job from a conversation: it goes to an account's
+                 bell, it is not a reply, and it must not read as a second place to type. So it
+                 sits below the chat, folded shut, and says what it does in its own words. -->
+            <details class="panel-card hyt-admin-notify" style="margin-top:1rem;max-width:640px;">
+                <summary style="cursor:pointer;font-weight:700;font-size:1rem;">Send a notification to an account</summary>
+                <p class="text-muted" style="margin:.6rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
                 <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
                     <div class="form-group">
                         <label for="admin-notify-title">Title</label>
@@ -726,10 +732,7 @@
                     <button type="submit" id="admin-notify-send" class="btn btn-primary">Send notification →</button>
                     <div id="admin-notify-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
-            </div>
-            <div class="panel-card">
-                <div id="admin-support-chats-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
-            </div>
+            </details>
         </section>
 
         <!-- the no-access state: shown when a signed-in account lacks a section's scope -->
