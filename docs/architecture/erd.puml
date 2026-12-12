@@ -691,6 +691,6 @@ record_verifications }o--|| verification_runs : run_id
 course_attributes }o--|| courses : course_id
 course_listings }o--|| courses : course_id
 message_reactions }o--|| messages : message_id
-message_reactions }o--|| app_users : reactor_id
+message_reactions }o--|| accounts : reactor_id
 
 @enduml
