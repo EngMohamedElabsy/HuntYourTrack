@@ -87,6 +87,28 @@ const GENERIC_CAPABILITIES = new Map([
   ['data pipelines', 'a pattern; the tools that run them (Airflow, dbt, Kafka) are the skills'],
 ]);
 
+/* The languages this product can send a student to read. The reader is an Egyptian student
+ * reading English and Arabic: pages/student.html already carries that preference list for the
+ * recommended courses (PREFERRED_LANGS), and the gap finder had none, so a TensorFlow gap on a
+ * real CV was answered with "Intro to TensorFlow em Português Brasileiro". A course taught in
+ * one of these two languages is an offer; a course taught in another is not an offer at all,
+ * and the gap says so in words rather than sending the student to a video they cannot follow.
+ *
+ * A row that states no language keeps its place. 1,352 of the catalogue's 10,063 rows state
+ * none, and refusing them would be a guess in the other direction: the field is missing, not
+ * foreign. */
+const COURSE_LANGUAGES = new Set(['', 'en', 'eng', 'english', 'ar', 'ara', 'arabic']);
+
+function languageOffered(course) {
+  return COURSE_LANGUAGES.has(String((course && course.language) || '').trim().toLowerCase());
+}
+
+/** The language a refused course is taught in, for the sentence that refuses it. */
+function languageName(course) {
+  const raw = String((course && course.language) || '').trim();
+  return raw ? raw.toLowerCase() : 'another language';
+}
+
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
  * that says "machine learning" are talking about the same thing, and saying otherwise
  * makes the report look wrong to the person reading it. */
@@ -441,13 +463,19 @@ function buildGaps(ranked, idf, courseFinder, limit = 8) {
       courseTitleNamesSkill: course ? titleNamesSkill(course.title, canon) : false,
       note: found.basis === 'description'
         ? 'No course lists this skill in its skill list; this one names it in its own description.'
-        : (found.basis === 'skill'
+        : (found.basis === 'skill' || found.basis === 'title'
           ? null
           : (found.refused === 'generic'
             ? 'No course in the catalog teaches this specifically: ' + found.why + '.'
             : (found.refused === 'title'
               ? 'No course in the catalog is about this: the closest mentions it, but ' + found.why + '.'
-              : 'No course in the catalogue lists this skill or describes it.'))),
+              : (found.refused === 'language'
+                ? 'No course in the catalogue teaches this in English or Arabic: the ones that name it are taught in ' + found.why + '.'
+                : (found.refused === 'unindexed'
+                  /* The browser, asked about a skill the shipped answer map does not carry: it can
+                   * only search the pool it shipped, so the sentence has to be about that pool. */
+                  ? 'No course in the set this page can search covers this skill.'
+                  : 'No course in the catalogue lists this skill or describes it.'))))),
     };
   });
 }
@@ -505,7 +533,10 @@ function buildCourseIndex(courses) {
       }
     }
   }
+  /* Language first, because the list is truncated to five below: a course a student can read
+   * must never be pushed out of the shortlist by five better-rated ones they cannot. */
   const rank = (c, key) => [
+    languageOffered(c) ? 0 : 1,
     titleNamesSkill(c.title, key) ? 0 : 1,
     -(Number(c.rating) || 0),
     -(Number(c.enrolled) || 0),
@@ -561,6 +592,9 @@ function createCourseFinder(courses) {
   const withDescription = courses.filter((c) => String(c.description || '').length > 40);
   const cache = new Map();
   const order = (a, b, key) => {
+    const la = languageOffered(a) ? 0 : 1;
+    const lb = languageOffered(b) ? 0 : 1;
+    if (la !== lb) return la - lb;
     const ta = titleNamesSkill(a.title, key) ? 0 : 1;
     const tb = titleNamesSkill(b.title, key) ? 0 : 1;
     if (ta !== tb) return ta - tb;
@@ -586,21 +620,65 @@ function createCourseFinder(courses) {
       if (hit && hit.length) {
         const refused = refusal(hit[0], skillKey, canon);
         if (refused) { cache.set(skillKey, refused); return refused; }
+        /* A course that is about the thing but taught in a language the student cannot read is
+         * not an answer to the gap. It is the same broken promise in a smaller size. */
+        if (!languageOffered(hit[0])) {
+          const lang = { course: null, basis: null, refused: 'language', why: languageName(hit[0]) };
+          cache.set(skillKey, lang);
+          return lang;
+        }
         const result = { course: hit[0], basis: 'skill' };
         cache.set(skillKey, result);
         return result;
       }
     }
+    /* 2. a course whose own title names the skill.
+     *
+     * The catalogue's skill tags are extracted from course pages and are incomplete: SAP, ISO,
+     * CATIA, penetration testing, RESTful APIs and vulnerability management are named in course
+     * titles and tagged on nothing, so the tag lookup above found none of them and the gap said
+     * the catalogue had nothing. A title that says the thing is the catalogue's own statement
+     * about the course, and it is the same test the refusal uses, so offering on it cannot
+     * contradict the rule.
+     *
+     * A short or ambiguous term is not searched in titles for the same reason it is not searched
+     * in prose: a title containing "go" or "r" as words is not a course in Go or in R. */
+    const aliases = PROSE_ALIASES.get(skillKey) || PROSE_ALIASES.get(canon) || null;
+    const titleKeys = aliases || (canon === skillKey ? [skillKey] : [skillKey, canon]);
+    /* Three characters rather than the four the prose pass needs: a title is a handful of words,
+     * so an acronym in it ("ISO", "SAP") is a statement about the course, where the same acronym
+     * in a paragraph is a coincidence. The ambiguous list still excludes ai, ml, bi, qa, it, os,
+     * ui, ux, ar, vr, db, hr, c, go and r, which are ordinary words or too short to trust. */
+    const titleSafe = skillKey.length >= 3 && !AMBIGUOUS.has(skillKey) && !NOT_A_SKILL.has(skillKey);
+    if (titleSafe || aliases) {
+      const named = [];
+      for (const course of courses) {
+        if (!languageOffered(course)) continue;
+        if (!/^https?:\/\//i.test(String(course.url || ''))) continue;
+        let hits = 0;
+        for (const key of titleKeys) if (phraseIn(course.title, key)) hits += 1;
+        if (hits) named.push({ course, hits });
+      }
+      if (named.length) {
+        named.sort((a, b) => (b.hits - a.hits) || order(a.course, b.course, canon));
+        const refused = refusal(named[0].course, skillKey, canon);
+        if (refused) { cache.set(skillKey, refused); return refused; }
+        const result = { course: named[0].course, basis: 'title' };
+        cache.set(skillKey, result);
+        return result;
+      }
+    }
+
     // A two-letter skill or an ordinary English word is not searched in prose: "go" and
     // "r" appear in every second description and would pair a gap with an unrelated course.
     // A term that has a curated alias is searched through those phrases instead, which is
     // how "CRM" reaches a course that says "customer relationship management".
     const proseSafe = skillKey.length >= 4 && !AMBIGUOUS.has(skillKey) && !NOT_A_SKILL.has(skillKey);
-    const aliases = PROSE_ALIASES.get(skillKey) || PROSE_ALIASES.get(canon) || null;
     if (proseSafe || aliases) {
       const keys = aliases || (canon === skillKey ? [skillKey] : [skillKey, canon]);
       const hits = [];
       for (const course of withDescription) {
+        if (!languageOffered(course)) continue;
         let mentions = 0;
         for (const key of keys) mentions += mentionsIn(course.description, key);
         if (mentions) hits.push({ course, mentions });
@@ -615,6 +693,11 @@ function createCourseFinder(courses) {
         });
         const refused = refusal(hits[0].course, skillKey, canon);
         if (refused) { cache.set(skillKey, refused); return refused; }
+        if (!languageOffered(hits[0].course)) {
+          const lang = { course: null, basis: null, refused: 'language', why: languageName(hits[0].course) };
+          cache.set(skillKey, lang);
+          return lang;
+        }
         const result = {
           course: hits[0].course,
           basis: 'description',
@@ -650,6 +733,8 @@ module.exports = {
   createCourseFinder,
   titleNamesSkill,
   phraseIn,
+  languageOffered,
+  COURSE_LANGUAGES,
   STOPWORDS,
   PROSE_ALIASES,
 };
