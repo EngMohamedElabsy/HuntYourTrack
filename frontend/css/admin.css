@@ -1288,3 +1288,34 @@
   .hyt-cat-tab { flex: 1 1 0; min-height: 44px; padding: 0.4rem 0.6rem; font-size: 0.84rem; text-align: center; }
   .hyt-cat-switch-now { flex-basis: 100%; margin-inline-start: 0; padding: 0 0.35rem 0.2rem; font-size: 0.76rem; }
 }
+
+/* Words read left to right in every console table (D2, the alignment half).
+   .hyt-table right-aligns every column from the third on (style.css:2015), so Course
+   records put Track, Language and Source hard right beside left-aligned words in the same
+   row, while the catalogue tables and People left-aligned the same kind of cell in the
+   same console. Now a word starts at the left edge of its cell everywhere, and only the
+   row own controls sit right.
+   :has(td.hyt-actions-cell) scopes this to tables that actually carry controls, so the
+   seats table on the overview keeps its counts right. A column that is a number is put
+   back on the right explicitly, because this rule is more specific than the one that
+   already did it (.hyt-table.hyt-provider-table .is-num, workspace-dock.css:1224). */
+.hyt-ws-section table:has(td.hyt-actions-cell) th:nth-child(n+3):not(:last-child),
+.hyt-ws-section table:has(td.hyt-actions-cell) td:nth-child(n+3):not(:last-child) {
+  text-align: left;
+}
+
+.hyt-ws-section table:has(td.hyt-actions-cell) th.is-num,
+.hyt-ws-section table:has(td.hyt-actions-cell) td.is-num {
+  text-align: right;
+}
+
+.hyt-ws-section table td.hyt-actions-cell,
+.hyt-ws-section table:has(td.hyt-actions-cell) th:last-child {
+  text-align: right;
+}
+
+/* People carries its controls in an unclassed last cell, so it is named. */
+.hyt-ws-section .hyt-users-table th:last-child,
+.hyt-ws-section .hyt-users-table td:last-child {
+  text-align: right;
+}
