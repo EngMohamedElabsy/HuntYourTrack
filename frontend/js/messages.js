@@ -899,6 +899,15 @@
     if (!panel) return;
     var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
     if (!phone) return;
+    /* An element that is not rendered has no position, and a chat in a section that is not
+       showing is exactly that: student.html keeps its support chat inside the Support section,
+       so while Overview is the active section that chat measures top 0 whatever the page does.
+       This then asked for a 72px scroll up (the top bar's height) on every scroll event, which
+       fired the next one - the page walked itself back to the top and pinned it there, so nothing
+       below the fold on the student dashboard could be reached on a phone. A panel with no box
+       has nothing to bring into view; the reader sees it when its section opens, and that open
+       runs this again with a real box. */
+    if (!panel.getClientRects().length) return;
     var bar = document.getElementById('hyt-shared-topbar');
     var barH = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().height)) : 0;
     var want = barH + 8;
