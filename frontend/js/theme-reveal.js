@@ -28,15 +28,21 @@
  * it is the thing that was asked for, and a control that answers every press is worth more than an
  * animation on the first one.
  *
- * THE REVEAL IS BACK, built as this file said it should be: a clip-path circle on a real overlay
- * element, not a view transition. A fixed sheet painted in the colour the page had a moment ago is
- * laid over the document with `pointer-events: none`, the theme is applied underneath it, and the
- * sheet is eaten by a circle growing out of the control that was pressed. Nothing holds the
- * document inside a transition, so every press lands while it runs - which is the whole point, and
- * the four-press test below is what proves it:
+ * THE REVEAL IS A VIEW TRANSITION AGAIN, WITH THE PRESS HANDLED BESIDE IT. Measured 12 Dec on
+ * main: a sheet eaten by a mask cannot be smooth, because its radius is computed in JavaScript once
+ * per main-thread frame and the page repaint after a theme change holds that thread for 220-320ms
+ * at 1440 - the first third of the animation showed the old colour and did not move. The palette
+ * row's reveal, which is the one the owner calls smooth, is a clip-path the compositor animates on
+ * a snapshot, and it delivered 8 steps of 50-67ms in the same 900ms on the same page.
  *
- *     press #hyt-theme-btn four times 200ms apart -> applyTheme entered four times,
- *     theme reads dark, light, dark, light.
+ * The cost of that mechanism is that a view transition cannot be hit-tested: a press during it
+ * lands on the document, not on the button. Measured on the palette row: 3 real clicks 200ms apart
+ * changed nothing. So the press is handled at the document instead of at the button - see the
+ * pointerdown listener below - and the reveal is skipped, not restarted, when one arrives. What
+ * must hold, measured on both widths and both directions:
+ *
+ *     three real presses 200ms apart -> dark, light, dark, and the painted attribute agrees with
+ *     the store on the frame after each one.
  *
  * What must not come back is `document.startViewTransition` on the theme-change path: measured, it
  * is the line that makes the page deaf, and the four-press table in the patch notes is the evidence.
@@ -44,8 +50,8 @@
 (function (window, document) {
     'use strict';
 
-    var DURATION = 460;
-    var EASING = 'cubic-bezier(.22,.61,.36,1)';
+    /* The palette row's clock, at every width: the reveal the owner points at as the smooth one. */
+    var DURATION = 1400;
 
     function prefs() {
         try { return JSON.parse(window.localStorage.getItem('hyt_ui_prefs_v1') || '{}') || {}; }
@@ -62,10 +68,16 @@
         catch (e) { return false; }
     }
 
-    /* The circle starts at the control that was pressed, not at the pointer: he presses an icon and
-       the light should come out of the icon. A control with no box (a keyboard press on a hidden
-       one) falls back to the top-right corner, which is where the bar's switch lives. */
+    /* The circle starts where the person pressed, then at the control's own centre: he presses an
+       icon and the light should come out of the icon. A control with no box (a keyboard press on a
+       hidden one) falls back to the top-right corner, which is where the bar's switch lives. */
+    var lastPoint = null;
+    document.addEventListener('pointerdown', function (e) {
+        if (e && isFinite(e.clientX) && isFinite(e.clientY)) lastPoint = { x: e.clientX, y: e.clientY, t: Date.now() };
+    }, true);
+
     function originOf(el) {
+        if (lastPoint && (Date.now() - lastPoint.t) < 1200) return { x: lastPoint.x, y: lastPoint.y };
         var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
         if (!r || !r.width || !r.height) r = { left: window.innerWidth - 48, top: 16, width: 32, height: 32 };
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -73,104 +85,120 @@
 
     function radiusFor(x, y) {
         var w = window.innerWidth, h = window.innerHeight;
-        return Math.ceil(Math.max(
-            Math.sqrt(x * x + y * y),
-            Math.sqrt((w - x) * (w - x) + y * y),
-            Math.sqrt(x * x + (h - y) * (h - y)),
-            Math.sqrt((w - x) * (w - x) + (h - y) * (h - y))
-        )) + 8;
+        var far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+        if (!isFinite(far) || far <= 0) far = Math.max(w, h) * 1.5;
+        return Math.ceil(far) + 2;
     }
 
-    /* The colour the page had before the change, read from the tokens the theme writes rather than
-       from a screenshot: a screenshot of the old page would be more faithful and it costs a paint of
-       the whole document on the one press that has to feel instant. No literal fallback here - if
-       neither token answers with a real colour the reveal is skipped and the change is written
-       plainly, because a sheet painted in a made-up colour is worse than no circle. */
-    function sheetColour() {
-        var cs = window.getComputedStyle(document.documentElement);
-        var v = (cs.getPropertyValue('--color-background') || '').trim();
-        if (!v || v.indexOf('var(') === 0) v = (cs.getPropertyValue('--surface') || '').trim();
-        if (!v || v.indexOf('var(') === 0) v = window.getComputedStyle(document.body).backgroundColor || '';
-        return painted(v) ? v : '';
+    function clearGeometry(root) {
+        root.style.removeProperty('--hyt-reveal-x');
+        root.style.removeProperty('--hyt-reveal-y');
+        root.style.removeProperty('--hyt-reveal-r');
+        root.style.removeProperty('--hyt-theme-dur');
     }
 
-    /* Painted means "has a colour and is not fully transparent", decided on the numbers rather than
-       by comparing against a spelled-out transparent value - which would be the same literal this
-       function exists to avoid. */
-    function painted(colour) {
-        if (!colour) return false;
-        var m = String(colour).match(/^(?:rgba?|color)\(([^)]+)\)$/);
-        if (!m) return true;
-        var parts = m[1].split(/[,\s\/]+/).filter(Boolean);
-        if (parts.length < 4) return true;
-        return parseFloat(parts[3]) > 0;
+    /* One running reveal at a time, whichever path started it: this file's theme press or the
+       appearance panel's palette row, which adopts its own transition here. A second press has to
+       be able to end the first rather than stack a snapshot on it. */
+    var active = null;
+    var plainNext = false;
+
+    function skipActive() {
+        if (!active) return false;
+        var entry = active;
+        active = null;
+        try {
+            if (entry.transition && typeof entry.transition.skipTransition === 'function') entry.transition.skipTransition();
+        } catch (e) {}
+        if (typeof entry.clean === 'function') entry.clean();
+        return true;
+    }
+
+    /* Called by the appearance panel when its palette row opens a reveal, so a theme press during
+       it can end it instead of fighting it for the same snapshot. */
+    function adopt(transition) {
+        var entry = { transition: transition, clean: null };
+        active = entry;
+        var done = function () { if (active === entry) active = null; };
+        try { if (transition && transition.finished && transition.finished.then) transition.finished.then(done, done); } catch (e) {}
+        window.setTimeout(done, DURATION + 400);
+        return entry;
     }
 
     function run(mutate, originEl) {
         if (typeof mutate !== 'function') return false;
-        if (reduced() || !document.body) { mutate(); return false; }
-        var stale = document.querySelector('[data-hyt-reveal-sheet]');
-        if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
-        var bg = sheetColour();
-        if (!bg) { mutate(); return false; }
+        var root = document.documentElement;
+        if (plainNext) { plainNext = false; mutate(); return false; }
+        if (reduced() || !document.body || typeof document.startViewTransition !== 'function') { mutate(); return false; }
+        /* A change that arrives while a reveal is running does not stack a second snapshot: the one
+           on screen is ended and the change is written plainly, so the page and the store agree on
+           the next frame. */
+        if (active) { skipActive(); mutate(); return false; }
         var o = originOf(originEl);
-        var r = radiusFor(o.x, o.y);
-        var sheet = document.createElement('div');
-        sheet.setAttribute('aria-hidden', 'true');
-        sheet.setAttribute('data-hyt-reveal-sheet', '');
-        /* A HOLE that grows, not a circle that grows. The sheet is painted in the colour the page
-           had a moment ago and the theme is applied underneath it, so what has to spread from the
-           icon is the new page - which means eating the sheet from the icon outward. A clip-path
-           circle keeps what is INSIDE it, so a growing one would keep the old colour and cover the
-           new page; a radial-gradient mask with a transparent disc does the opposite, and its radius
-           is a number this file can step. */
-        var maskFor = function (rr) {
-            return 'radial-gradient(circle at ' + o.x + 'px ' + o.y + 'px, transparent ' + rr +
-                'px, black ' + rr + 'px)';
+        root.style.setProperty('--hyt-reveal-x', o.x + 'px');
+        root.style.setProperty('--hyt-reveal-y', o.y + 'px');
+        root.style.setProperty('--hyt-reveal-r', radiusFor(o.x, o.y) + 'px');
+        root.style.setProperty('--hyt-theme-dur', DURATION + 'ms');
+        var entry = {};
+        var clean = function () {
+            if (entry.cleaned) return;
+            entry.cleaned = true;
+            root.classList.remove('hyt-reveal-sweep');
+            clearGeometry(root);
+            if (active === entry) active = null;
         };
-        sheet.style.cssText =
-            'position:fixed;inset:0;z-index:2147483000;pointer-events:none;' +
-            'background:' + bg + ';' +
-            'will-change:mask-image;';
-        sheet.style.maskImage = maskFor(0);
-        sheet.style.webkitMaskImage = maskFor(0);
-        document.body.appendChild(sheet);
-        // the change happens under the sheet, so the circle uncovers the new theme rather than the old
-        mutate();
-        var finished = false;
-        var guard = 0;
-        var done = function () {
-            if (finished) return;
-            finished = true;
-            if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
-        };
-        /* The circle is stepped here rather than by a CSS transition, and that is not a preference.
-           Measured on this build at 13:45: with `transition: clip-path`, the first frame after the
-           value changed already read the final radius and the sheet's own `transitioncancel` fired -
-           because html.hyt-theme-anim body * in workspace-dock.css rewrites transition-property for
-           every element under body with !important, and clip-path is not in that list. The sheet
-           appeared at full size and vanished: no reveal, which is exactly what was reported. A
-           property rewritten by !important cannot be animated by declaration, so the animation
-           owns its own clock. */
-        var start = 0;
-        var step = function (now) {
-            if (!start) start = now;
-            var k = Math.min(1, (now - start) / DURATION);
-            var eased = 1 - Math.pow(1 - k, 3);
-            var rr = Math.round(r * eased);
-            sheet.style.maskImage = maskFor(rr);
-            sheet.style.webkitMaskImage = maskFor(rr);
-            if (k < 1) { guard = window.requestAnimationFrame(step); }
-            else { done(); }
-        };
-        // two frames: the sheet has to be painted at radius 0 before the first step is taken
-        window.requestAnimationFrame(function () {
-            guard = window.requestAnimationFrame(step);
-        });
-        // a sheet left behind would be a full-screen div in the old colour, so there is a backstop
-        window.setTimeout(done, DURATION + 900);
-        return true;
+        entry.clean = clean;
+        try {
+            root.classList.add('hyt-reveal-sweep');
+            var t = document.startViewTransition(mutate);
+            entry.transition = t;
+            active = entry;
+            try { if (t.finished && t.finished.then) t.finished.then(clean, clean); } catch (e) {}
+            window.setTimeout(clean, DURATION + 400);
+            return true;
+        } catch (e) {
+            root.classList.remove('hyt-reveal-sweep');
+            clearGeometry(root);
+            active = null;
+            mutate();
+            return false;
+        }
     }
 
-    window.HYTThemeReveal = { run: run };
+    /* The press a view transition would otherwise eat. The page cannot be hit-tested while one is
+       running, so the press never reaches the button; the document still receives it, and a press
+       inside a theme control's own box is the same press. It ends the reveal and takes the change
+       plainly - the state the reader asked for, one frame later, with no circle restarting from
+       zero behind their finger. */
+    function themeControls() {
+        return [].slice.call(document.querySelectorAll(
+            '#hyt-theme-btn, #hyt-mobile-theme-btn, #hyt-theme-toggle, [data-hyt-theme-label]'));
+    }
+    function insideThemeControl(x, y) {
+        var list = themeControls();
+        for (var i = 0; i < list.length; i++) {
+            var r = list[i].getBoundingClientRect();
+            if (r.width && r.height && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+        }
+        return false;
+    }
+    document.addEventListener('pointerdown', function (e) {
+        if (!active) return;
+        if (!insideThemeControl(e.clientX, e.clientY)) return;
+        skipActive();
+        plainNext = true;
+        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+        if (window.hytI18n && typeof window.hytI18n.toggleTheme === 'function') window.hytI18n.toggleTheme(e);
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+        if (active && (e.key === 'Escape' || e.key === 'Esc')) skipActive();
+    }, true);
+
+    window.HYTThemeReveal = {
+        run: run,
+        adopt: adopt,
+        skip: skipActive,
+        isRunning: function () { return !!active; }
+    };
 })(window, document);
