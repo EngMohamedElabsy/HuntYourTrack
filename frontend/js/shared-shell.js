@@ -61,12 +61,40 @@
         return null;
     }
 
+    /* One definition of the mark, drawn inline so its gradients read the palette.
+     *
+     * This bar used to render assets/favicon.svg as an <img>, and an external file cannot read a
+     * custom property: the artwork stayed one fixed blue in all sixteen palettes. The bridge that
+     * followed painted the img through a mask, and a mask has one fill for the whole silhouette, so
+     * the arrow that crosses the H disappeared into it - the mark on these four pages was an H, not
+     * the H+arrow every public page draws. The path data below is the same four paths, character for
+     * character, that index.html, courses, internships and the rest carry inline; the gradients are
+     * the same three, off the ramp. tests/brand-surface-literals.test.js holds both to that.
+     *
+     * The ids are suffixed per instance because index.html mounts two bars (one at each width) and
+     * carries a static lockup as well: four copies of one id in a document is invalid, and the
+     * suffix keeps each copy's gradients its own without changing a coordinate. */
+    let brandMarkSeq = 0;
     function renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode) {
+        const n = ++brandMarkSeq;
+        const left = `hytNavL${n}`, right = `hytNavR${n}`, arrow = `hytNavA${n}`;
         return `
             <div class="hyt-ws-brand-group">
                 <a href="${homeHref}" class="brand-wrapper" aria-label="HuntYourTrack Home">
                     <span class="brand-mark">
-                        <img src="${assetPrefix}assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
+                        <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="${left}" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
+                                <linearGradient id="${right}" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
+                                <linearGradient id="${arrow}" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
+                            </defs>
+                            <g transform="skewX(-9) translate(8, 0)">
+                                <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#${left})"/>
+                                <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#${right})"/>
+                                <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#${right})"/>
+                            </g>
+                            <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#${arrow})"/>
+                        </svg>
                     </span>
                     <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>

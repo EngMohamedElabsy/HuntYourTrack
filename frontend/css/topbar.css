@@ -55,40 +55,11 @@
   flex-shrink: 0;
 }
 
-/* The mark's artwork is drawn at one size in both bars: the public header inlines the vector, the
-   workspace bar renders the same file as an img whose own attributes say 24px. */
-/* The shell renders the mark as an <img> of assets/favicon.svg, and an external SVG cannot read a
-   custom property: the artwork stayed the same cyan in all sixteen palettes while the tile under it
-   moved to the accent, which is a red-bordered tile with a blue glyph on sage. The img's own paint
-   is turned off and the same file is used as a mask, painted with the ramp - one copy of the
-   artwork, coloured from tokens, no second definition to keep in step.
-
-   This block is a bridge, not a design. The intended end state is that shared-shell.js emits the
-   same inline SVG the public pages already carry (its renderBrandLogo, the <img> at
-   shared-shell.js:68), so the product has one definition of the mark and it reads the ramp
-   directly. When that lands, DELETE this block and the `opacity: 0` on the img with it - do not
-   keep both paths. The inline copy needs no CSS at all: stop-color="var(--brand)" resolves inside
-   inline SVG, and tests/brand-surface-literals.test.js holds it to that. */
-.hyt-ws-topbar .brand-mark { position: relative; }
-.hyt-ws-topbar .brand-mark > img { opacity: 0; }
-.hyt-ws-topbar .brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, var(--brand-700) 0%, var(--brand) 55%, var(--brand-300) 100%);
-  -webkit-mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
-  mask: url("../assets/favicon.svg") center / 32px 32px no-repeat;
-  pointer-events: none;
-}
-@media (max-width: 600px) {
-  .hyt-ws-topbar .brand-mark::after {
-    -webkit-mask-size: 29px 29px;
-    mask-size: 29px 29px;
-  }
-}
-
-.hyt-ws-topbar .brand-mark .brand-h-svg,
-.hyt-ws-topbar .brand-mark > img {
+/* The mark is the same inline SVG the public pages carry (js/shared-shell.js renderBrandLogo),
+   so its artwork is sized here and its colours come from the ramp inside the SVG itself. An <img>
+   of assets/favicon.svg used to be painted through a mask from this file, which gave the whole
+   silhouette one fill and swallowed the arrow. */
+.hyt-ws-topbar .brand-mark .brand-h-svg {
   width: 32px;
   height: 32px;
   display: block;
@@ -99,8 +70,7 @@
     width: 42px;
     height: 42px;
   }
-  .hyt-ws-topbar .brand-mark .brand-h-svg,
-  .hyt-ws-topbar .brand-mark > img {
+  .hyt-ws-topbar .brand-mark .brand-h-svg {
     width: 29px;
     height: 29px;
   }
@@ -139,6 +109,14 @@
   box-shadow: var(--shadow-xs);
 }
 
+/* The name sits beside the mark at every width that has room for it, the same rule the public
+   header follows ("the lockup is what gives the mark scale ... it stays beside the mark at every
+   width above 900px", screens.css). This bar hid it until hover at every width, so the product's
+   own name was readable on courses, internships, jobs, roadmap, providers, the profile and the 404
+   page and invisible on the three workspace pages until the pointer found the tile.
+   Below 768 the bar is carrying six destinations, a search field and the account chip, and the
+   name is what gives way: it collapses to zero and opens on hover, focus, or the tap that
+   js/brand-lockup.js turns into .is-expanded. */
 .hyt-ws-topbar .brand-title {
   font-weight: 800;
   font-size: 1.15rem;
@@ -147,22 +125,33 @@
   align-items: center;
   overflow: hidden;
   white-space: nowrap;
-  max-width: 0;
-  opacity: 0;
-  margin-inline-start: 0;
-  transform: translateX(-8px);
+  max-width: 240px;
+  opacity: 1;
+  margin-inline-start: 0.65rem;
+  transform: translateX(0);
   transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.32s ease,
               transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
               margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hyt-ws-topbar .brand-wrapper:hover .brand-title,
-.hyt-ws-topbar .brand-wrapper:focus-visible .brand-title {
-  max-width: 195px;
-  opacity: 1;
-  margin-inline-start: 0.6rem;
-  transform: translateX(0);
+@media (max-width: 768px) {
+  .hyt-ws-topbar .brand-title {
+    max-width: 0;
+    opacity: 0;
+    margin-inline-start: 0;
+    transform: translateX(-8px);
+  }
+  .hyt-ws-topbar .brand-wrapper:hover .brand-title,
+  .hyt-ws-topbar .brand-wrapper:focus .brand-title,
+  .hyt-ws-topbar .brand-wrapper:focus-visible .brand-title,
+  .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title {
+    max-width: 195px;
+    opacity: 1;
+    margin-inline-start: 0.6rem;
+    transform: translateX(0);
+  }
+  .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
 }
 
 .hyt-ws-topbar .brand-word-hunt,
