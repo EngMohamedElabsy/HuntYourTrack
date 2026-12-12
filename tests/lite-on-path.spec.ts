@@ -205,6 +205,6 @@ test('a course report reaches the server queue and says so', async ({ page }) =>
 
   await page.fill('#hyt-report-msg', 'The link on this card does not open.');
   await page.click('#hyt-report-form button[type=submit]');
-  await expect(page.locator('#hyt-report-status')).toHaveText('Report submitted. It is in the admin report queue.');
+  await expect(page.locator('#hyt-report-status')).toHaveText('Report submitted. Follow it in Support Messages, where the admin reply and its status appear.');
   await expect(page.locator('#hyt-report-status')).toHaveCSS('color', 'rgb(16, 185, 129)');
 });
