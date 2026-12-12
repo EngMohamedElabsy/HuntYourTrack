@@ -44,6 +44,20 @@
        in shared-shell.js and opened in NORTHWAVE, while home, courses, internships, roadmap and
        auth - which load this file and not the shell - opened in the old blue. Measured on a fresh
        profile at 09:49: student/admin/employer dark #080F1B, the other five light #F8FAFC. */
+    /* A STORED PALETTE OUTLIVES THE DEFAULT IT WAS STORED AGAINST. Northwave's ground changed from
+       #080F1B to a neutral near-black and its brand from azure to crimson on 12 Dec; a browser that
+       had already opened the site held palette "northwave" and would have loaded the new build and
+       still painted the old navy, because nothing told it the palette it stored is not the palette
+       that now ships. So the store carries a version, and a store written before this one drops its
+       palette and takes the default. This is the second exception to "this file never writes the
+       store" (hyt_theme is the first) and it is deliberate: a palette change a returning browser
+       does not get is a palette change nobody sees. */
+    var PALETTE_VERSION = 2;
+    if (prefs.paletteVersion !== PALETTE_VERSION) {
+        prefs.palette = DEFAULTS.palette;
+        prefs.paletteVersion = PALETTE_VERSION;
+        try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+    }
     var palette = prefs.palette || DEFAULTS.palette;
     if (palette && palette !== 'none') root.setAttribute('data-palette', palette);
     else root.removeAttribute('data-palette');

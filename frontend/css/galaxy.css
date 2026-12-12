@@ -33,11 +33,16 @@
 .hyt-gx-tip span { display: block; font-size: 11px; color: var(--neutral-400); margin-top: 2px; }
 .hyt-gx-tip em { display: block; font-size: 10.5px; color: var(--neutral-400); font-style: normal; margin-top: 3px; }
 .hyt-gx-kind { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: var(--radius-xs); margin-bottom: 4px; }
-.hyt-gx-k-field { background: rgba(47,118,240,.22); color: var(--brand-300); }
-.hyt-gx-k-subtrack { background: rgba(74,135,245,.18); color: var(--brand-300); }
-.hyt-gx-k-track { background: rgba(127,166,242,.16); color: var(--neutral-300); }
-.hyt-gx-k-course { background: rgba(18,185,129,.18); color: var(--brand-300); }
-.hyt-gx-k-opp { background: rgba(240,160,32,.18); color: var(--warn-100); }
+/* The tooltip's kind chip is the legend's own level, tinted, so it cannot say a different colour
+   from the dot it describes. It read #1581's literals instead - a green for a course, an amber for
+   an internship - and those were the last two places on the page that painted a colour the legend
+   had stopped painting. The internship chip keeps the orange, because the internship dot is
+   orange; it reads --gx-l5 with the rest of the map. */
+.hyt-gx-k-field { background: color-mix(in srgb, var(--gx-l1) 22%, transparent); color: var(--brand-300); }
+.hyt-gx-k-subtrack { background: color-mix(in srgb, var(--gx-l2) 20%, transparent); color: var(--brand-300); }
+.hyt-gx-k-track { background: color-mix(in srgb, var(--gx-l3) 18%, transparent); color: var(--neutral-300); }
+.hyt-gx-k-course { background: color-mix(in srgb, var(--gx-l4) 20%, transparent); color: var(--brand-300); }
+.hyt-gx-k-opp { background: color-mix(in srgb, var(--gx-l5) 20%, transparent); color: color-mix(in srgb, var(--gx-l5) 45%, #fff); }
 
 .hyt-gx-panel { position: absolute; right: 14px; top: 14px; z-index: 8; width: 250px; max-height: calc(100% - 28px); overflow: auto; padding: 14px; border-radius: var(--radius-xl); background: var(--neutral-950); border: 1px solid rgba(140,175,245,.5); color: var(--brand-100); box-shadow: var(--shadow-lg); }
 .hyt-gx-panel h4 { margin: 6px 0 2px; font-size: 14px; line-height: 1.3; }
@@ -54,7 +59,10 @@
 .hyt-gx-panel button { margin-top: 10px; width: 100%; height: 30px; border-radius: var(--radius-md); border: 1px solid rgba(130,165,240,.35); background: transparent; color: var(--neutral-300); font-size: 12px; cursor: pointer; }
 .hyt-gx-panel button:hover { border-color: var(--brand-600); color: var(--brand-100); }
 
-.hyt-gx-legend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 10.5px; color: var(--neutral-400); max-width: calc(100% - 28px); }
+/* The legend sits on the map's own dark ground in BOTH themes, so its labels are light ink in
+   both themes - not --neutral-400, which is a page ink that was only ever readable here by luck.
+   Measured on rgb(9,13,22): 15.95:1 at the ink below, against 6.94:1 for the grey it replaced. */
+.hyt-gx-legend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 10.5px; color: color-mix(in srgb, var(--neutral-0) 90%, transparent); max-width: calc(100% - 28px); }
 .hyt-gx-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .hyt-gx-legend i { width: 7px; height: 7px; border-radius: var(--radius-circle); display: inline-block; }
 
