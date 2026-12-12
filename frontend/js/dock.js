@@ -137,15 +137,43 @@
     });
   }
 
-  /* The defaults are what a reader gets before pinning anything: the five public
-     destinations, and when a session is known, the dashboard's own first four,
-     which are the ones its phone dock already carried. Everything else is one
-     pin away, which is what makes the pin panel worth opening. */
+  /* On the role's own page, is this that page? The dock has to answer it, because the
+     side dock on a workspace page carries only that workspace's marks and the phone
+     bar has to say the same thing. */
+  function onRolePage(r) {
+    var m = model();
+    if (!r || !m || typeof m.pageOf !== 'function') return false;
+    var page = m.pageOf(r) || '';
+    return !!page && here() === page.slice(page.lastIndexOf('/') + 1);
+  }
+
+  /* The defaults are what a reader gets before pinning anything. On the role's own page
+     they are that workspace's own marks, which is what the side dock already carries
+     there: a signed-in admin on admin.html used to be offered Home / Courses /
+     Internships / Jobs / Roadmap and not one console section, and the nine tiles did
+     not fit a phone either. Anywhere else they are the five public destinations plus
+     the dashboard's first marks. Everything left over is in All, so nothing is lost. */
   function defaultsFor(r) {
+    if (r && onRolePage(r)) {
+      return roleItems(r)
+        .filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; })
+        .slice(0, 5);
+    }
     var list = publicItemsFor(r);
     if (!r) return list;
+    var m = model();
+    var shortOf = m && m.shortOf ? m.shortOf : function (l) { return l; };
+    /* One row never carries two tiles with the same name: on a public page the student's roadmap
+       section sat beside the public Roadmap destination, which is why the section's tile used to be
+       called Progress, a group name that meant something else. The row keeps the site destination
+       and the sheet still lists both under their own groups. */
+    var taken = {};
+    list.forEach(function (i) { taken[shortOf(i.label)] = true; });
     var mine = roleItems(r);
-    var primary = mine.filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; }).slice(0, 4);
+    var primary = mine
+      .filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; })
+      .filter(function (i) { return !taken[shortOf(i.label)]; })
+      .slice(0, 4);
     return list.concat(primary);
   }
 
