@@ -138,7 +138,7 @@
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
                         <a href="${homeHref}">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
                         <a href="${navHref('courses.html')}">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
-                        <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 5 2 10l10 5 10-5z|M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5')}<span>Internships</span></a>
+                        <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
                         <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
