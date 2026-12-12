@@ -2905,14 +2905,25 @@
 }
 
 
-/* The field map's five levels, one lightness ladder off the accent. Both consumers - the legend
-   swatches and the canvas - read these, so they cannot drift apart: the canvas reads the resolved
-   background of the swatches themselves. Built for the map's own dark navy ground, which is the
-   same in every theme, so this deliberately does not follow light/dark. */
+/* The field map's five levels, and they are the map's OWN colours. The rule, from the owner on
+   12 Dec: the site is black, white and blue and nothing else; the map's dots may be colour-coded
+   by what they are; and that coding lives inside the map and nowhere else. So these are fixed
+   values, not palette values. A palette switch must not repaint what a level MEANS.
+   Three blues carry the structural levels (discipline, sub-track, track) and separate by lightness;
+   green is a course and orange is an internship, because those two are the kinds a person is
+   actually hunting for and lightness alone could not tell them from a pale track.
+   Both consumers read these - the legend swatches, and the canvas, which reads the resolved
+   background of the swatches themselves - so the map and its legend cannot drift apart.
+   Built for the map's own dark navy ground, which is the same in every theme, so this deliberately
+   does not follow light/dark: a ramp that followed the theme would stop holding against the card.
+   The two middle blues are NOT #1581's #4A87F5 and #8FB0F4. Measured as painted on rgb(9,13,22),
+   those sat 5.8 CIEDE2000 apart - closer than any pair #1884 rejected, and the two levels are the
+   two a person is most likely to confuse, since both are structural. #78AEFF and #D2E4FF put the
+   closest pair of the five at 17.0 and the darkest of the five at 4.6:1 against the ground. */
 .hyt-gx-stage {
-  --gx-l1: var(--brand);
-  --gx-l2: color-mix(in srgb, var(--brand) 78%, var(--neutral-0));
-  --gx-l3: color-mix(in srgb, var(--brand) 58%, var(--neutral-0));
-  --gx-l4: color-mix(in srgb, var(--brand) 38%, var(--neutral-0));
-  --gx-l5: color-mix(in srgb, var(--brand) 20%, var(--neutral-0));
+  --gx-l1: #2F76F0;   /* discipline */
+  --gx-l2: #78AEFF;   /* sub-track  */
+  --gx-l3: #D2E4FF;   /* track      */
+  --gx-l4: #12B981;   /* course     */
+  --gx-l5: #F0A020;   /* internship */
 }
