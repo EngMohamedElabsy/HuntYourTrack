@@ -43,7 +43,7 @@ course.
 | Courses in the catalogue, free and paid, across 31 track families | 10,063 collected into counts.json + 457 added by an administrator = 10,520 total on the site | `frontend/data/counts.json` |
 | A separate Arabic-language catalogue, from Arabic-first providers | 1,757 | same |
 | Course providers | 5,346 | same |
-| Internships and opportunities | 332 | same |
+| Internships and opportunities | 310 | same |
 | Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
 | Courses an administrator added by hand, badged as such, and counted in the courses page's total | 457 | `frontend/data/manual-postings.json` |
@@ -189,7 +189,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 419ms: 5346 providers, 10066 courses, 332 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 419ms: 5346 providers, 10063 courses, 310 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 

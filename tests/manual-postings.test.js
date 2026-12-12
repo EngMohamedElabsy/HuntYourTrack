@@ -445,3 +445,30 @@ test('a link verdict is decided by where the request landed, not by the status i
     // the course page itself
     assert.equal(classifyPage({ status: 200, finalUrl: 'https://x/y', pageTitle: 'Course', text: 'Big Data Analysis' }, row, 1), 'course');
 });
+
+test('a hand-added row whose link is recorded dead is not in the list, and is still there by id', async () => {
+    /* The list a page draws comes from HYT_MANUAL.forKind; a saved row or an old link comes from
+       byId. Fifteen of the 457 rows carry verdict "dead" from scripts/ci/manual-link-health.js, and
+       before this rule the courses page still listed them and still counted them, so the page
+       offered courses whose own record says the link does not answer. */
+    const vm = require('node:vm');
+    const source = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'manual-postings.js'), 'utf8');
+    const doc = {
+        generated: '2026-12-12',
+        rows: [
+            { id: 'manual-course-live', kind: 'course', title: 'A course that answers', enrollmentUrl: 'https://example.com/a', verification: { checkedAt: '2026-12-12', status: 200, verdict: 'course' } },
+            { id: 'manual-course-dead', kind: 'course', title: 'A course whose link does not answer', enrollmentUrl: 'https://example.com/b', verification: { checkedAt: '2026-12-12', status: 403, verdict: 'dead' } },
+            { id: 'manual-course-old', kind: 'course', title: 'A row with no verdict yet', enrollmentUrl: 'https://example.com/c', verification: { checkedAt: '2026-12-08', status: 200 } },
+        ],
+    };
+    const context = { window: { location: { pathname: '/index.html' } }, fetch: async () => ({ ok: true, json: async () => doc }), console };
+    vm.createContext(context);
+    vm.runInContext(source, context);
+    const manualFront = context.window.HYT_MANUAL;
+    assert.ok(manualFront, 'the module publishes itself on window');
+    const listed = (await manualFront.forKind('course')).map((row) => row.id);
+    assert.deepStrictEqual(listed, ['manual-course-live', 'manual-course-old'],
+        'the dead row is not listed, and a row whose verdict is simply older than the pass still is');
+    assert.strictEqual((await manualFront.byId('manual-course-dead')).id, 'manual-course-dead',
+        'the details page still resolves it, so a saved row opens the page that explains it');
+});
