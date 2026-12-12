@@ -608,8 +608,19 @@ function init3DTiltCards() {
 
             if (rafId) cancelAnimationFrame(rafId);
             rafId = requestAnimationFrame(() => {
+                rafId = null;
+                card.__tiltRaf = null;
+                // The frame lands a beat after the pointer moved, and a click in that beat can
+                // flip or pick the card up. Both checks above ran before the click, so re-check
+                // here or a stale write tilts a card the student is already reading: a tilted
+                // card loses about a third of the hit area of every control on its back face
+                // (214/324 points on the back bookmark at 375 and 1440), and a press that
+                // misses falls through to the card link and opens the details page.
+                if (window.HYT_CARD_DRAGGING || card.classList.contains('is-dragging')) return;
+                if (card.classList.contains('is-flipped')) return;
                 card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-2px)`;
             });
+            card.__tiltRaf = rafId;
         };
 
         const onMouseLeave = () => {
