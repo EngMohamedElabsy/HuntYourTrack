@@ -182,7 +182,17 @@ test('a posting with no organisation still says Partner Organization', async () 
 
 test('both console lines ask the module for the name instead of repeating a fallback', () => {
   const html = fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8');
-  assert.match(html, /Posted by <strong>\$\{A\.orgLabel\(p\)\}<\/strong>/, 'the queue row asks the module');
+  /* WHAT CHANGED, and why this assertion names a different accessor than it used to.
+   *
+   * The queue row read "Posted by ${A.orgLabel(p)}" and this test pinned that string. #1837
+   * separated the person who published a posting from the organisation hiring, because the board
+   * was drawing "NADIA FAHMY / Nadia Fahmy / INTERNSHIP" - a role attributed to a person. The row
+   * now says "Posted by ${A.posterLabel(p)}", and posterLabel is still the module answering: it
+   * reads post.employerName, then postedBy, then employer, and falls back to orgLabel(post). So the
+   * page still asks the module rather than repeating a fallback, which is what this test is for;
+   * only the name of the accessor moved with the split. The organisation is drawn on the decision
+   * record below, still through orgLabel, and that half of the test is unchanged. */
+  assert.match(html, /Posted by <strong>\$\{A\.posterLabel\(p\)\}<\/strong>/, 'the queue row asks the module');
   assert.match(html, /<div class="hyt-appr-meta">\$\{A\.orgLabel\(p\)\} · \$\{p\.seat \|\| 'Employer seat'\} · decided/, 'the decision record asks the module');
   assert.doesNotMatch(html, /p\.org \|\| \(p\.org \|\| 'Partner Organization'\)/, 'the doubled fallback that printed the placeholder is gone');
 });
