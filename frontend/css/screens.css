@@ -3283,7 +3283,20 @@ body { overflow-x: clip; }
   /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
      single tile floating in an empty header, which is why the mark kept reading as small however
      large the tile grew. It now stays beside the mark at every width above 900px. */
-  .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap; }
+  /* The mark alone until the logo is touched.
+   *
+   * His words on walking the catalogue: the brand name still shows next to the logo, and he wants
+   * the mark alone until the logo is hovered or focused. This is the rule that actually wins the
+   * cascade for the top bar - .landing-nav .brand-title at (0,2,0) beats the plain .brand-title
+   * block in landing.css, which is why a first cut that edited that block measured
+   * max-width: 240px and opacity: 1 and changed nothing. The expansion below carries one more
+   * class so it beats this rule in turn. The text keeps its accessible name from the
+   * brand-wrapper's aria-label while it is invisible. */
+  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease; }
+  .landing-nav .brand-wrapper:hover .brand-title,
+  .landing-nav .brand-wrapper:focus-visible .brand-title,
+  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; }
 }
 
 /* The account menu under the avatar, on the public pages. Every value here is the workspace
