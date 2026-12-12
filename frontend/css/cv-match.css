@@ -148,7 +148,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cvm-step[data-state="running"] .cvm-dot { animation: none; }
 }
-.cvm-step-title { font-weight: 650; }
+.cvm-step-title { font-weight: var(--weight-semi); }
 .cvm-step-detail {
   margin: .15rem 0 0;
   color: var(--color-muted-foreground);
@@ -288,8 +288,8 @@
   color: var(--color-muted-foreground);
   font-weight: 700;
 }
-.cvm-gaps td:first-child { font-weight: 650; }
-.cvm-gap-course a { font-weight: 650; color: inherit; }
+.cvm-gaps td:first-child { font-weight: var(--weight-semi); }
+.cvm-gap-course a { font-weight: var(--weight-semi); color: inherit; }
 .cvm-gap-provider {
   display: block;
   color: var(--color-muted-foreground);

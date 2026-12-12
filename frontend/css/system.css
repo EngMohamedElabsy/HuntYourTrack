@@ -710,11 +710,15 @@ html { font-size: calc(100% * var(--text-scale, 1)); }
 }
 
 html[data-theme="dark"]:root:root {
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 10px 26px -12px rgba(0, 0, 0, 0.60);
-  --shadow-lg: 0 20px 48px -20px rgba(0, 0, 0, 0.70);
-  --shadow-xl: 0 24px 56px -24px rgba(0, 0, 0, 0.75);
+  /* The dark theme's shadows were pure black on a near-black ground, which draws nothing: a card
+     and the page behind it measured the same pixel where the shadow fell. They are tinted toward
+     the surface's own blue instead, so the shadow reads as depth on this theme rather than as a
+     hole. The values stay in the same hue as --surface, so a palette change carries them. */
+  --shadow-xs: 0 1px 2px rgba(3, 12, 34, 0.44);
+  --shadow-sm: 0 2px 10px rgba(3, 12, 34, 0.48);
+  --shadow-md: 0 10px 26px -12px rgba(4, 14, 40, 0.62);
+  --shadow-lg: 0 20px 48px -20px rgba(5, 16, 46, 0.72);
+  --shadow-xl: 0 24px 56px -24px rgba(6, 18, 52, 0.76);
   --glass-shadow: var(--shadow-lg);
   --depth-shadow-sm: var(--shadow-sm);
   --depth-shadow-md: var(--shadow-md);
@@ -734,7 +738,9 @@ body {
 :where(a) { color: var(--brand-strong); }
 :where(h1, h2, h3, h4) { font-family: var(--font-display); letter-spacing: var(--tracking-tight); }
 :where(:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-:where(code, pre, kbd, samp) { font-family: var(--font-mono); }
+/* Slashed zero, so a 0 in code cannot be read as an O. The rule the owner gave on 13 Dec:
+   a monospace face gets its slashed zero wherever the product shows code. */
+:where(code, pre, kbd, samp) { font-family: var(--font-mono); font-variant-numeric: slashed-zero; }
 :where([dir="rtl"], [lang="ar"], .is-arabic) { font-family: var(--font-arabic); }
 
 /* ── 7. Components ─────────────────────────────────────────────────────────
@@ -921,7 +927,7 @@ body {
 .sys-stamp--live { border-left-color: var(--state-ok); }
 .sys-stamp--shipped { border-left-color: var(--state-warn); }
 .sys-note { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--text-muted); max-width: 40ch; }
-.sys-code { font-family: var(--font-mono); font-size: var(--text-2xs); word-break: break-word; }
+.sys-code { font-family: var(--font-mono); font-size: var(--text-2xs); word-break: break-word; font-variant-numeric: slashed-zero; }
 
 /* form controls, so a field looks the same on every page */
 .sys-field { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -1806,13 +1812,21 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
      chip        the small pills: language, level, region        violet, two steps for contrast
      card        a card's edge and one hairline of colour        never a full repaint
 
+   The chip is the one role that changed on 13 Dec: the owner named the violet himself and had it
+   taken off the panels and the welcome card, and the two small pills were where it still showed -
+   rgb(201, 169, 255) against rgb(37, 99, 235) buttons on the same card. It is now the brand's own
+   blue at two steps, so a catalogue page holds one hue family. It is still a literal rather than
+   var(--brand-300), because the rule below about roles staying put still holds.
    The values are FIXED. They do not read --brand, and a palette switch does not move them: the
    owner's complaint was that one palette made the whole product one colour, so the roles are the
    part that must stay put. The only thing that differs between dark and light is the ink that has
    to sit on a black ground versus a white one, and each of those is measured, not derived:
      action  #C2263C  white ink 5.78:1
      link    #7CC0F5  9.79:1 on midnight; #0A5EA8 6.60:1 on white
-     chip    #C9A9FF  6.65:1 on its own 16% wash over a dark card; #5B2FBF 6.84:1 over a light one
+     chip    #87A9F4  6.06:1 on its own 16% wash over a dark card; #1D4DB7 6.15:1 over a light one
+             (both re-measured from the rendered colours after the violet came out; the two values
+              are the brand's own 300 and 700 steps over #2563EB, carried as literals so the chip
+              still does not move when a palette changes - see the note below)
    The action red is the same #C2263C the field map already paints a job dot with, so the product
    has one red rather than two, and it is small: a button, never a band.
    Specificity: the tokens are declared four ways so that they win over a palette block (which is
@@ -1825,7 +1839,7 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   --role-action-ink: #FFFFFF;
   --role-action-hover: #A81E30;
   --role-link: #7CC0F5;
-  --role-chip: #C9A9FF;
+  --role-chip: #87A9F4;
   --role-chip-wash: 16%;
   --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
 }
@@ -1835,7 +1849,7 @@ html[data-palette][data-theme="light"]:root:root {
   --role-action-ink: #FFFFFF;
   --role-action-hover: #A81E30;
   --role-link: #0A5EA8;
-  --role-chip: #5B2FBF;
+  --role-chip: #1D4DB7;
   --role-chip-wash: 10%;
   --role-card-edge: color-mix(in srgb, #0F172A 12%, transparent);
 }
@@ -1844,7 +1858,7 @@ html[data-palette]:root:root {
   --role-action-ink: #FFFFFF;
   --role-action-hover: #A81E30;
   --role-link: #7CC0F5;
-  --role-chip: #C9A9FF;
+  --role-chip: #87A9F4;
   --role-chip-wash: 16%;
   --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
 }
