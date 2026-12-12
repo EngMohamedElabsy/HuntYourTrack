@@ -43,6 +43,7 @@
 .hyt-gx-k-track { background: color-mix(in srgb, var(--gx-l3) 18%, transparent); color: var(--neutral-300); }
 .hyt-gx-k-course { background: color-mix(in srgb, var(--gx-l4) 20%, transparent); color: var(--brand-300); }
 .hyt-gx-k-opp { background: color-mix(in srgb, var(--gx-l5) 20%, transparent); color: color-mix(in srgb, var(--gx-l5) 45%, #fff); }
+.hyt-gx-k-job { background: color-mix(in srgb, var(--gx-l6) 20%, transparent); color: color-mix(in srgb, var(--gx-l6) 55%, #fff); }
 
 .hyt-gx-panel { position: absolute; right: 14px; top: 14px; z-index: 8; width: 250px; max-height: calc(100% - 28px); overflow: auto; padding: 14px; border-radius: var(--radius-xl); background: var(--neutral-950); border: 1px solid rgba(140,175,245,.5); color: var(--brand-100); box-shadow: var(--shadow-lg); }
 .hyt-gx-panel h4 { margin: 6px 0 2px; font-size: 14px; line-height: 1.3; }
@@ -71,12 +72,31 @@
 .hyt-gx-err { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid rgba(240,160,32,.45); background: rgba(240,160,32,.08); color: var(--warn-100); font-size: 12.5px; }
 .hyt-gx-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* A phone has a floating dock fixed over the bottom of the window (dock.css, 56px plus its
+   inset, and dock.js measures it into --hyt-dock-h / --hyt-dock-inset). Nothing reserved space
+   for it on this page, so the last line of the map - the hint that says what the points are -
+   sat under it, and the legend is the row above that. The clearance goes on the map's own block,
+   sized from the dock's measured height rather than a guessed one, so the whole section ends
+   above the dock and the caption can be read without hunting for a scroll position. The dock
+   itself is not touched. */
+@media (max-width: 960px) {
+  .hyt-gx { padding-bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 1rem); }
+}
+
 @media (max-width: 760px) {
   .hyt-gx-canvas { height: 460px; }
   .hyt-gx-bar { gap: 8px; }
   .hyt-gx-stats span { font-size: 10px; padding: 2px 7px; }
   .hyt-gx-panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 58%; }
   .hyt-gx-legend { font-size: 10px; gap: 10px; bottom: 8px; }
+  /* Six levels on a phone. At 10px with 10px gaps the six entries need 350px of the 311px a
+     legend has at 375, so the sixth wrapped onto a second row and the Job key sat alone under the
+     other five - a legend that hides the level he asked for. Measured at 375: 9.5px, 6px between
+     entries and 4px between a swatch and its word puts all six on ONE row with 14px to spare
+     (297 of 311). The stage is 327 wide there, so the row stays inside the card. A narrower
+     screen than that may take a second row; nothing here can make it three. */
+  .hyt-gx-legend { font-size: 9.5px; gap: 6px; left: 8px; right: 8px; max-width: none; }
+  .hyt-gx-legend span { gap: 4px; }
   .hyt-gx-hint { font-size: 11px; }
 }
 
