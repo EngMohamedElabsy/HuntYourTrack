@@ -209,10 +209,40 @@ body.hyt-dock-names-off .hyt-dock-tile { min-width: 42px; padding: calc(var(--sp
   transition: transform 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 #hyt-dock-sheet.is-dragging { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  #hyt-dock-sheet { transition: none; }
-}
 #hyt-dock-sheet[hidden] { display: none; }
+
+/* The sheet opens and closes rather than appearing: it rises 12px and fades in over 200ms from
+   the bottom edge it is anchored to, and the exit runs the same motion backwards for 190ms before
+   js/dock.js lets [hidden] take it out of the layout. Only transform and opacity move, so the work
+   stays on the compositor, and the sheet's own drag transition above is untouched - a finger on
+   the handle still tracks one to one.
+
+   The reduced-motion query removes the animation rather than shortening it, the same decision the
+   filter menus and the account menu make; js/dock.js reads the same answer through HYT_MOTION and
+   hides the sheet at once, so the panel is never left waiting on an animation that will not run. */
+@media (prefers-reduced-motion: no-preference) {
+  /* backwards, not both: a forwards fill would keep the animation's transform applied for as long
+     as the sheet is open, and the drag on the handle writes its own transform - the two would
+     fight and the sheet would stop following the finger */
+  #hyt-dock-sheet.is-open {
+    animation: hytSheetIn 200ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  #hyt-dock-sheet.is-closing {
+    animation: hytSheetOut 190ms cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+  }
+}
+body.hyt-reduced-motion #hyt-dock-sheet.is-open,
+body.hyt-reduced-motion #hyt-dock-sheet.is-closing { animation: none; }
+
+@keyframes hytSheetIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes hytSheetOut {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, 12px); }
+}
 
 .hyt-dock-sheet-head {
   display: flex;

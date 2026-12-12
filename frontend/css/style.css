@@ -3197,16 +3197,23 @@ html[data-accent="amber"] { --color-primary: var(--warn-700); --color-primary-da
 html[data-theme="dark"][data-accent="amber"] { --color-primary: var(--warn-600); --color-primary-dark: var(--warn-700); --color-ring: color-mix(in srgb, var(--warn-600) 35.0%, transparent); }
 html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-dark: var(--danger-700); --color-ring: rgba(225, 29, 72, 0.35); }
 
-/* The wordmark beside the logo on the public top bar waits until it is asked for.
-   It used to be pinned open by an inline style on the home page, so the bar carried the full
-   lockup at all times while every other surface revealed it on hover. The mark is the logo; the
-   words arrive when a pointer or a focus reaches them, or when a tap expands it (story-animation
-   sets .is-expanded and takes it off again). */
+/* The wordmark beside the logo on the public top bar.
+
+   The name is part of the lockup, so it is on screen at rest: the home page is the one page a
+   visitor arrives at without having read anything, and a bar whose only branding is an abstract
+   mark does not say what the product is called. This rule used to collapse the words to nothing
+   and reveal them on hover, which made the name a reward for pointing at the logo - the interior
+   pages, which draw their own bar, have always shown it at rest.
+
+   A phone is the one width where the words do not fit beside six destinations, the search field
+   and the account chip, so below 769px the wordmark keeps the reveal: it opens on a tap
+   (story-animation sets .is-expanded and takes it off again) and closes when the tap lands on
+   the logo. Above that it is simply there, and hover only scales the mark. */
 #hyt-shared-topbar.is-public-bar .brand-title {
-  max-width: 0;
-  opacity: 0;
-  margin-inline-start: 0;
-  transform: translateX(-6px);
+  max-width: 195px;
+  opacity: 1;
+  margin-inline-start: 0.65rem;
+  transform: translateX(0);
 }
 #hyt-shared-topbar.is-public-bar .brand-wrapper:hover .brand-title,
 #hyt-shared-topbar.is-public-bar .brand-wrapper:focus-visible .brand-title,
@@ -3215,6 +3222,36 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
   opacity: 1;
   margin-inline-start: 0.65rem;
   transform: translateX(0);
+}
+/* Between the phone and the wide desktop the bar is carrying the lockup, six destinations, the
+   search field and the account chip in one row, and the search field is the thing that gives. At
+   1024 the words cost it 136px and its placeholder was being cut mid-word ("Search courses, tra").
+   The wordmark steps down to the size the interior pages use at this width, and a placeholder that
+   no longer fits ends in an ellipsis instead of at the edge of the box, so the cut reads as a
+   shorter label rather than as a broken one. */
+@media (min-width: 769px) and (max-width: 1199px) {
+  #hyt-shared-topbar.is-public-bar .brand-title { font-size: 1.05rem; }
+  /* the input clips its own text, so the ellipsis needs both halves: the field's overflow and the
+     placeholder's, or Chrome cuts the string at the box edge and the last word reads as broken */
+  #hyt-ws-search-input { overflow: hidden; text-overflow: ellipsis; }
+  #hyt-ws-search-input::placeholder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 768px) {
+  #hyt-shared-topbar.is-public-bar .brand-title {
+    max-width: 0;
+    opacity: 0;
+    margin-inline-start: 0;
+    transform: translateX(-6px);
+  }
+  #hyt-shared-topbar.is-public-bar .brand-wrapper:hover .brand-title,
+  #hyt-shared-topbar.is-public-bar .brand-wrapper:focus-visible .brand-title,
+  #hyt-shared-topbar.is-public-bar .brand-wrapper.is-expanded .brand-title {
+    max-width: 195px;
+    opacity: 1;
+    margin-inline-start: 0.65rem;
+    transform: translateX(0);
+  }
 }
 
 /* A view transition's overlay is a full-page snapshot tree that sits above the document, and unless
