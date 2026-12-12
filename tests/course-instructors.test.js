@@ -1,0 +1,76 @@
+'use strict';
+/*
+ * Who made the course, held to the record it came from.
+ *
+ * The card names an author in bold, and for a Coursera row that author is an instructor the
+ * catalogue itself never carried: frontend/data/course-instructors.json is written by
+ * scripts/ingestion/coursera-instructors.js from Coursera's public API, keyed by our course id.
+ * A file like that goes wrong in four ways, and each one is a card that lies:
+ *
+ *   - an id that is not in the catalogue: a name with no course to attach to, which nothing reads
+ *   - a placeholder where a name should be: "Unknown" printed as if it were the author
+ *   - a name that is the platform: the exact relabel the card was changed to stop doing
+ *   - a stale file that lost most of its rows and still looks fine on the rows it kept
+ *
+ * The file also has to say when it was read, because the details page prints that date.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const DATA = path.join(ROOT, 'frontend', 'data');
+const doc = JSON.parse(fs.readFileSync(path.join(DATA, 'course-instructors.json'), 'utf8'));
+const catalogue = JSON.parse(fs.readFileSync(path.join(DATA, 'courses-catalog.json'), 'utf8'));
+const ids = new Set(catalogue.map((row) => row.id));
+const coursera = catalogue.filter((row) => /coursera\.org/i.test(String(row.enrollmentUrl || '')));
+
+test('the file says where it came from and when it was read', () => {
+  assert.match(String(doc.generated || ''), /^\d{4}-\d{2}-\d{2}$/, 'a fetch date the page can print');
+  assert.match(String(doc.source || ''), /api\.coursera\.org/, 'the endpoint the names came from');
+  assert.ok(doc.courses && typeof doc.courses === 'object', 'and the names themselves');
+});
+
+test('every name belongs to a course in the catalogue', () => {
+  const orphans = Object.keys(doc.courses).filter((id) => !ids.has(id));
+  assert.deepStrictEqual(orphans.slice(0, 5), [], `${orphans.length} instructor rows name a course the catalogue does not hold`);
+});
+
+test('a name is a name: trimmed, non-empty, and never a placeholder', () => {
+  const PLACEHOLDER = /^(unknown|n\/?a|tbd|none|null|undefined|-+)$/i;
+  const offenders = [];
+  for (const [id, names] of Object.entries(doc.courses)) {
+    if (!Array.isArray(names) || !names.length) { offenders.push(`${id}: not a list of names`); continue; }
+    for (const name of names) {
+      if (typeof name !== 'string' || !name.trim()) offenders.push(`${id}: empty`);
+      else if (name !== name.trim()) offenders.push(`${id}: untrimmed "${name}"`);
+      else if (PLACEHOLDER.test(name)) offenders.push(`${id}: placeholder "${name}"`);
+    }
+  }
+  assert.deepStrictEqual(offenders.slice(0, 5), [], `${offenders.length} instructor rows are not names`);
+});
+
+test('the platform is never handed in as the author', () => {
+  const offenders = Object.entries(doc.courses)
+    .filter(([, names]) => names.some((name) => /^coursera$/i.test(String(name).trim())))
+    .map(([id]) => id);
+  assert.deepStrictEqual(offenders.slice(0, 5), [], 'a card that reads "Coursera" as the author is the relabel this file exists to stop');
+});
+
+test('the file still answers for the Coursera rows it was written for', () => {
+  const named = coursera.filter((row) => Array.isArray(doc.courses[row.id]) && doc.courses[row.id].length).length;
+  assert.ok(coursera.length > 4000, `the catalogue still holds the Coursera rows (${coursera.length})`);
+  // one row can be unpublished on the API's side; a file that lost half its rows is the failure
+  assert.ok(named >= coursera.length - 5, `${named} of ${coursera.length} Coursera rows carry a name`);
+});
+
+test('the card takes the author from that file, in one place', () => {
+  const store = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'catalog-store.js'), 'utf8');
+  const start = store.indexOf('function renderUnifiedCard');
+  const card = store.slice(start, store.indexOf('function startLiveTimers', start));
+  assert.ok(start > 0, 'the unified card renderer is where this test looks for it');
+  assert.match(card, /const credit = courseCredit\(/, 'the head is built by the one rule');
+  assert.match(card, /<span class="hyt-card-credit">/, 'and it has a slot for the author and the place');
+  assert.match(card, /data-provider="\$\{escapeHtml\(provider\)\}"/, 'the card carries what the rule needs to be re-run in place');
+});

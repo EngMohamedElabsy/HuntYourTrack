@@ -112,6 +112,7 @@ const NOT_EXPORTED = {
   'provider-connectors.json': 'the connector inventory, rebuilt by scripts/admin/build-provider-connectors.js',
   'provider-connectors.csv': 'the same inventory as a CSV for the admin spreadsheet',
   'manual-postings.json': 'the manual posting queue an admin edits by hand (employer_postings is the table, and it is written by the admin tool)',
+  'course-instructors.json': 'the instructor names Coursera\'s public API returns for each of its courses, written by scripts/ingestion/coursera-instructors.js; the file carries the date it was read, and the details page prints that date beside the names',
   'jobs-demo.json': 'a demo fixture for the jobs page',
   'company-logos.json': 'a build artefact of the logo pipeline',
   'covers-manifest.json': 'a build artefact of the cover pipeline',
