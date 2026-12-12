@@ -174,7 +174,7 @@ const STEPS = [
     short: 'Compare',
     title: 'What is new since the last run',
     why: 'The records this run added, per source, from the comparison the pipeline writes between two runs. A record that is new is one the previous run did not have.',
-    stages: ['The fetch and the database must agree', 'The shipped data must match the database', 'Hand-added link health'],
+    stages: ['The fetch and the database must agree', 'The shipped data must match the database', 'Hand-added link health', 'Internship postings the boards have taken down'],
     read(root) {
       const diff = readJson(root, `${REG}/sync-diff.json`);
       if (!diff || !diff.sources) {
