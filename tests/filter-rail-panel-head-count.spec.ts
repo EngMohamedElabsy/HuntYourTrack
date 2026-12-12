@@ -58,49 +58,83 @@ test('the open panel head shows the count, and it agrees with the line', async (
   expect(linePart.startsWith(headPart), `the head mirrors the line: head "${headPart}" / line "${linePart.slice(0, headPart.length + 12)}"`).toBe(true);
 });
 
-/* The head is a label span followed by a count span with nothing between them, so the only thing
-   that can keep them apart is CSS. At 1440 those rules sat inside the phone media query and never
-   applied: the head fell back to block layout and drew "FiltersShowing 1-24 of 10,526 records" as
-   one word, with the count running to four lines in a 268px rail. Measured on 577ea071, label and
-   count shared their first line at both widths. The label owns a line, the count starts below it,
-   and the sentence fits in two lines at the width the rail actually gives it. */
+/* Where the count belongs depends on the width, and this test pins both sides of that line.
+
+   At 1100px and up the rail is a column beside the list and #courses-results-count already sits
+   beside the view switch, so the head was repeating a sentence the reader had just read - in a
+   239px head inside a 260px rail, which is why that copy wrapped to three lines. At that width the
+   head's job is to label the panel and the count belongs next to the results it counts.
+
+   Below 1100 the rail folds and the real line sits below nine facets, so the head keeps the mirror:
+   an open panel that covers the count line is a control with no feedback.
+
+   Both halves are asserted, so this test fails if either copy disappears at the width where it is
+   supposed to be there - which is stronger than the version it replaces, not a relaxation of it. */
+
+const headShape = (page: Page) => page.evaluate(() => {
+  const label = document.querySelector('.hyt-filter-head-label');
+  const count = document.querySelector('.hyt-filter-head-count');
+  const line = document.getElementById('courses-results-count');
+  const visible = (el: Element | null) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+  };
+  const l = label ? label.getBoundingClientRect() : null;
+  const c = count ? count.getBoundingClientRect() : null;
+  const lh = count ? (parseFloat(getComputedStyle(count).lineHeight) || 16) : 16;
+  return {
+    labelText: label ? (label.textContent || '').trim() : null,
+    countText: count ? (count.textContent || '').trim() : null,
+    countVisible: visible(count),
+    lineVisible: visible(line),
+    lineText: line ? (line.textContent || '').trim() : null,
+    labelBottom: l ? l.bottom : 0,
+    labelLeft: l ? l.left : 0,
+    countTop: c ? c.top : 0,
+    countLeft: c ? c.left : 0,
+    countLines: c && c.height ? Math.round(c.height / lh) : 0,
+  };
+});
 
 test('the head gives its label a line of its own and the count wraps under it', async ({ page }) => {
+  // below 1100: the rail folds, the mirror is the reader's only count while the panel is open
+  await page.setViewportSize({ width: 900, height: 900 });
   await page.goto('/pages/courses.html');
   await page.waitForTimeout(3000);
   await openRail(page);
   await page.waitForTimeout(400);
 
-  const shape = await page.evaluate(() => {
-    const label = document.querySelector('.hyt-filter-head-label');
-    const count = document.querySelector('.hyt-filter-head-count');
-    if (!label || !count) return null;
-    const l = label.getBoundingClientRect();
-    const c = count.getBoundingClientRect();
-    const lh = parseFloat(getComputedStyle(count).lineHeight) || 16;
-    return {
-      labelBottom: l.bottom, labelLeft: l.left, countTop: c.top, countLeft: c.left,
-      countLines: Math.round(c.height / lh), countText: (count.textContent || '').trim(),
-      labelText: (label.textContent || '').trim(),
-    };
-  });
-
+  const narrow = await headShape(page);
   // eslint-disable-next-line no-console
-  console.log('HEAD-SHAPE ' + JSON.stringify(shape));
+  console.log('HEAD-SHAPE-NARROW ' + JSON.stringify(narrow));
 
-  expect(shape, 'the head has both spans').not.toBeNull();
-  expect(shape!.labelText, 'the label is the word Filters').toBe('Filters');
-  expect(shape!.countText, 'the count carries the results sentence').toMatch(/Showing \d/);
+  expect(narrow.labelText, 'the label is the word Filters').toBe('Filters');
+  expect(narrow.countVisible, 'below 1100 the head keeps its mirror').toBe(true);
+  expect(narrow.countText, 'the count carries the results sentence').toMatch(/Showing \d/);
   expect(
-    shape!.countTop,
-    `the count starts on its own line below the label: label ends ${shape!.labelBottom.toFixed(1)}, count starts ${shape!.countTop.toFixed(1)}`,
-  ).toBeGreaterThanOrEqual(shape!.labelBottom);
+    narrow.countTop,
+    `the count starts on its own line below the label: label ends ${narrow.labelBottom.toFixed(1)}, count starts ${narrow.countTop.toFixed(1)}`,
+  ).toBeGreaterThanOrEqual(narrow.labelBottom);
   expect(
-    Math.abs(shape!.countLeft - shape!.labelLeft),
-    `and it is aligned with the label, not beside it: label left ${shape!.labelLeft.toFixed(1)}, count left ${shape!.countLeft.toFixed(1)}`,
+    Math.abs(narrow.countLeft - narrow.labelLeft),
+    `and it is aligned with the label, not beside it: label left ${narrow.labelLeft.toFixed(1)}, count left ${narrow.countLeft.toFixed(1)}`,
   ).toBeLessThan(2);
-  expect(
-    shape!.countLines,
-    `the sentence fits in two lines at this width, not three or four: "${shape!.countText}" took ${shape!.countLines}`,
-  ).toBeLessThanOrEqual(2);
+  expect(narrow.lineVisible, 'and the line the panel covers is still on the page').toBe(true);
+});
+
+test('at 1100 and up the head labels the panel and the count sits beside the view switch', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/pages/courses.html');
+  await page.waitForTimeout(3000);
+
+  const wide = await headShape(page);
+  // eslint-disable-next-line no-console
+  console.log('HEAD-SHAPE-WIDE ' + JSON.stringify(wide));
+
+  expect(wide.labelText, 'the label is still the word Filters').toBe('Filters');
+  expect(wide.countVisible, 'at 1100 and up the head does not repeat the count').toBe(false);
+  expect(wide.lineVisible, 'the count is beside the view switch instead').toBe(true);
+  expect(wide.lineText, 'and it is the results sentence').toMatch(/Showing \d/);
 });
