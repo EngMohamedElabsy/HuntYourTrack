@@ -641,7 +641,13 @@
         <div id="student-saved-others"></div>
       </div>
       <div class="hyt-panel-card">
-        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Submitted Internship Applications</h2>
+        <!-- The block holds an application in whatever state it is in - submitted, in review,
+             accepted, rejected or withdrawn - so the heading names the set it actually contains. It
+             said "Submitted Internship Applications" over a list that had a withdrawn row in it,
+             which is the blanket-word fault: the heading described a set the list no longer was. The
+             status word on each row is what says where that application stands; this line only says
+             what the list is. -->
+        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Applications</h2>
         <div id="student-applications-list"></div>
       </div>
     </section>
