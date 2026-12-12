@@ -325,6 +325,15 @@
            cell instead of printing a zero nothing measured. -->
       <p class="hyt-figure-src" id="emp-kpi-source" role="note"></p>
 
+      <!-- The two cards the reference screens are built from: a ring with the figure in the middle
+           and a row of bars under a heading, each closing with the sentence that says what was
+           plotted. HYT_CHARTS.card and dash-shapes.css have carried that shell with no screen
+           using it. The employer overview is where it earns its place, because every number on it
+           is this seat's own postings, so nothing has to be estimated to draw it. The grid is not
+           drawn at all when the seat has published nothing: an empty ring over an empty board is
+           two ways of saying the same nothing. -->
+      <div class="hyt-chart-grid" id="emp-chart-grid" hidden></div>
+
       <!-- The board this seat can honestly show on a static host: the platform's own shipped
            rows. An employer's postings live on the server, so they are not in the export and
            are not invented here. -->
@@ -354,15 +363,21 @@
 
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
         <div class="hyt-panel-card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-            <h2 style="font-size:1.05rem;margin:0;">Applications to your postings</h2>
+          <div class="hyt-card-head">
+            <div>
+              <h2>Applications to your postings</h2>
+              <p class="hyt-card-sub">Who applied to what you published, and what is still waiting on you.</p>
+            </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
           </div>
           <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
         </div>
         <div class="hyt-panel-card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-            <h2 style="font-size:1.05rem;margin:0;">Recent Employer Activity</h2>
+          <div class="hyt-card-head">
+            <div>
+              <h2>Recent Employer Activity</h2>
+              <p class="hyt-card-sub">The last things that happened on the postings you published.</p>
+            </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
           </div>
           <div id="emp-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
@@ -370,8 +385,11 @@
       </div>
 
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-          <h2 style="font-size:1.05rem;margin:0;">Approval status</h2>
+        <div class="hyt-card-head">
+          <div>
+            <h2>Approval status</h2>
+            <p class="hyt-card-sub">Where each posting you published stands with an admin.</p>
+          </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
         </div>
         <div id="emp-approval-card"></div>
@@ -379,8 +397,18 @@
       </div>
 
       <div class="hyt-panel-card">
-        <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Upcoming deadlines</h2>
+        <div class="hyt-card-head">
+          <div>
+            <h2>Upcoming deadlines</h2>
+            <p class="hyt-card-sub">Deadlines on the postings you published, soonest first.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
+        </div>
         <div id="emp-deadlines"></div>
+        <!-- The reference card puts a row of small figures under a hairline at its foot, each one a
+             number the card can prove. These two are the ones this card does not already say: how
+             many of the deadlines fall inside the week and inside the fortnight. -->
+        <dl class="hyt-mini-row" id="emp-deadline-mini" hidden></dl>
       </div>
     </section>
 
@@ -1062,6 +1090,98 @@
         card.hidden = false;
       }
 
+      /* The reference screens he sent put the answer above a shape inside the card that owns it: a
+         ring with the number in the middle, a row of bars, and a line under the card saying what
+         was plotted. Two of those cards over this seat's own postings, and nothing drawn that the
+         page does not hold. The ring answers "how much of what I published is on the board"; the
+         bars answer "what closes in the next two weeks". A shape with no real points prints its
+         sentence instead of a flat line, and a seat with no postings gets no grid. */
+      function renderEmployerCharts() {
+        const host = document.getElementById('emp-chart-grid');
+        if (!host) return;
+        const C = window.HYT_CHARTS;
+        if (!C || typeof C.card !== 'function') return;
+
+        const list = readPostings();
+        if (!list.length) {
+          host.innerHTML = '';
+          host.hidden = true;
+          return;
+        }
+        host.hidden = false;
+
+        const stamp = postingsStamp();
+        const when = stamp ? ', read at ' + stamp : '';
+        const live = list.filter((p) => p.status === 'Active').length;
+        const review = list.filter((p) => p.status === 'Pending review').length;
+        const closed = list.length - live - review;
+
+        /* A state with nothing in it is left out of the ring rather than drawn as a hairline:
+           a sliver of nothing reads as something. The centre prints the whole, which is the one
+           number every segment is a share of. */
+        const donut = C.donut([
+          { label: 'Live on the board', value: live },
+          { label: 'Waiting on admin review', value: review },
+          { label: 'Closed or revoked', value: closed }
+        ], { big: String(list.length), small: list.length === 1 ? 'posting' : 'postings' });
+
+        /* No figure above this one: the ring prints the whole in its own middle, and R1 in
+           dash-viz.js says that centre IS the card's figure. A number beside it would be a second
+           total, and a card with two totals answers nothing. */
+        const statusCard = C.card({
+          title: 'Where your postings stand',
+          sub: 'Every posting this seat published, by the state it is in now.',
+          body: donut,
+          source: 'the ' + list.length + ' posting' + (list.length === 1 ? '' : 's')
+            + ' this seat published' + when + '. A posting that has been taken down is drawn as closed, not as absent.'
+        });
+
+        /* Fourteen days from today, one bar a day, so the shape answers when the work falls due
+           rather than how much of it there is. The deadline a posting carries is a date the
+           employer typed; a posting with no deadline is not drawn on this shape. */
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const buckets = [];
+        let closingSoon = 0;
+        for (let i = 0; i < 14; i += 1) {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+          const key = d.getFullYear() + '-'
+            + String(d.getMonth() + 1).padStart(2, '0') + '-'
+            + String(d.getDate()).padStart(2, '0');
+          const closing = list.filter((p) => String(p.deadline || '').slice(0, 10) === key).length;
+          closingSoon += closing;
+          buckets.push({
+            label: key,
+            value: closing,
+            axis: (i % 4 === 0) ? String(d.getDate()) : '',
+            tip: key + ': ' + closing + (closing === 1 ? ' deadline' : ' deadlines')
+          });
+        }
+
+        /* The figure names the one day the shape is about - the day the most of this seat's
+           deadlines fall on - so R2 gives that column the accent and every other column the
+           field. The total is in the sentence above the shape, not in a second figure. */
+        const peak = buckets.reduce((a, b) => (b.value > a.value ? b : a), buckets[0]);
+        const peakDay = peak.value > 0
+          ? (window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(peak.label) : peak.label)
+          : '';
+        const deadlineCard = C.card({
+          title: 'What closes in the next 14 days',
+          sub: 'Application deadlines on your postings, by the day they fall: '
+            + closingSoon + ' in the next fourteen days.',
+          figure: peak.value > 0
+            ? { value: String(peak.value), label: (peak.value === 1 ? 'deadline on ' : 'deadlines on ') + peakDay }
+            : { value: '0', label: 'deadlines in the next fourteen days' },
+          body: closingSoon > 0
+            ? C.columns(buckets)
+            : C.empty('No posting of yours has a deadline in the next 14 days.'),
+          source: 'the deadline each of your postings carries' + when + '. A posting with no deadline set is not drawn.'
+        });
+
+        host.innerHTML = statusCard + deadlineCard;
+        if (typeof C.arm === 'function') C.arm(host);
+      }
+
       function renderPostings() {
         const list = readPostings();
         // Edit and Delete are real on both hosts: the server answers PATCH and DELETE
@@ -1084,6 +1204,7 @@
           unread ? null : list.filter((p) => p.status === 'Pending review').length,
           unread || 'waiting on an admin decision');
         renderKpiSource();
+        renderEmployerCharts();
 
         const rowHtml = (p) => `
           <div class="hyt-list-row" data-posting-id="${p.id}">
@@ -1481,6 +1602,24 @@
             return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + track + '</span>'
               + '<span class="hyt-deadline-date">' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) + ' · ' + when + '</span></div>';
           }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
+
+          /* The two figures at the card's foot. A posting whose deadline has already passed is not
+             "closing in 7 days", so the count starts at today; with no dated posting the row is not
+             drawn at all rather than printed as two zeros over the sentence above it. */
+          const mini = document.getElementById('emp-deadline-mini');
+          if (mini) {
+            const within = (days) => dated.filter((p) => {
+              const d = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
+              return !isNaN(d) && d >= 0 && d <= days;
+            }).length;
+            const seven = within(7);
+            const fourteen = within(14);
+            mini.innerHTML = dated.length
+              ? '<div><dt>Inside a week</dt><dd>' + seven + '</dd></div>'
+                + '<div><dt>Inside a fortnight</dt><dd>' + fourteen + '</dd></div>'
+              : '';
+            mini.hidden = !dated.length;
+          }
         }
 
         const actEl = document.getElementById('emp-recent-activity');
