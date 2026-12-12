@@ -577,6 +577,7 @@ const PROVENANCE = [
   { file: 'counts.json', writer: 'scripts/export/frontend-data.js', from: 'the files it writes in the same run, counted after they are built' },
   { file: 'skill-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the skill index (database/registry/skill-list.json) and the course table' },
   { file: 'country-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the course table, grouped by country' },
+  { file: 'region-courses.json', writer: 'scripts/export/frontend-data.js', from: 'the course table, grouped by the regions of the world it names' },
   { file: 'tracks-hierarchy.json', writer: 'scripts/export/frontend-data.js', from: 'the tracks table' },
   { file: 'provider-logos.json', writer: 'scripts/export/frontend-data.js', from: 'the provider logo table and frontend/assets/logos' },
   { file: 'descriptions/', writer: 'scripts/export/frontend-data.js', from: 'the full description text in the course table' },
