@@ -18,6 +18,30 @@ const WORKFLOW_FILE = 'daily-catalog-sync.yml';
 const CACHE_MS = 120000;
 const cache = new Map();
 
+/* The config of the checkout, whether it is a clone or a linked worktree.
+ *
+ * In a linked worktree .git is a file holding "gitdir: <path>", not a directory, so the old read
+ * of .git/config threw and this returned nothing - which made "the GitHub runner reads the public
+ * runs without a token" red for anyone working in a worktree while green in CI, the one place that
+ * matters least. The remote lives in the main repository's config, reached through commondir. */
+function gitConfig(root) {
+  const dotGit = path.join(root, '.git');
+  try {
+    const stat = fs.statSync(dotGit);
+    if (stat.isDirectory()) return fs.readFileSync(path.join(dotGit, 'config'), 'utf8');
+    const pointer = fs.readFileSync(dotGit, 'utf8').match(/^gitdir:\s*(.+)$/m);
+    if (!pointer) return null;
+    let gitDir = path.resolve(root, pointer[1].trim());
+    try {
+      const common = fs.readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim();
+      if (common) gitDir = path.resolve(gitDir, common);
+    } catch (e) { /* not a linked worktree, or no commondir */ }
+    return fs.readFileSync(path.join(gitDir, 'config'), 'utf8');
+  } catch (e) {
+    return null;
+  }
+}
+
 function repoOf(root) {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -25,11 +49,11 @@ function repoOf(root) {
     const m = String(raw || '').match(/github\.com[/:]([^/]+)\/([^/.#]+)/);
     if (m) return m[1] + '/' + m[2];
   } catch (e) { /* no package.json, or no repository field */ }
-  try {
-    const config = fs.readFileSync(path.join(root, '.git', 'config'), 'utf8');
+  const config = gitConfig(root);
+  if (config) {
     const m = config.match(/url\s*=\s*\S*github\.com[/:]([^/\s]+)\/([^/.\s]+)/);
     if (m) return m[1] + '/' + m[2];
-  } catch (e) { /* not a checkout, or no remote */ }
+  }
   return null;
 }
 
@@ -37,11 +61,37 @@ function token() {
   return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_API_TOKEN || '';
 }
 
+/* A read with no deadline is how a gate becomes a wall. This is the only call the test suite makes
+ * to a host outside the machine, and undici's own defaults leave it open for minutes: a stall in
+ * CI then burns the job's whole budget and the browser suite never runs, with nothing named.
+ * 10s is far longer than a healthy answer from this API (measured at ~1s) and short enough that a
+ * stall is a sentence on the run page instead of a cancelled job. */
+const DEFAULT_TIMEOUT_MS = 10000;
+function requestTimeoutMs() {
+  const set = Number(process.env.GITHUB_API_TIMEOUT_MS);
+  return Number.isFinite(set) && set > 0 ? set : DEFAULT_TIMEOUT_MS;
+}
+
 async function ask(url, accept) {
   const headers = { Accept: accept || 'application/vnd.github+json', 'User-Agent': 'hunt-yourtrack-admin' };
   const t = token();
   if (t) headers.Authorization = 'Bearer ' + t;
-  const res = await fetch(url, { headers });
+  const ms = requestTimeoutMs();
+  const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(ms)
+    : undefined;
+  let res;
+  try {
+    res = await fetch(url, { headers, signal });
+  } catch (e) {
+    const timedOut = Boolean(e && (e.name === 'TimeoutError' || e.name === 'AbortError'));
+    const err = new Error(timedOut
+      ? 'GitHub did not answer within ' + ms + 'ms, so nothing was read.'
+      : 'GitHub could not be reached: ' + ((e && e.message) || String(e)));
+    err.timedOut = timedOut;
+    err.status = 0;
+    throw err;
+  }
   const text = await res.text();
   if (!res.ok) {
     const err = new Error('GitHub answered ' + res.status + ' for ' + url.replace('https://api.github.com', '') + (text ? ': ' + text.slice(0, 200) : ''));
@@ -174,4 +224,4 @@ async function history(root, limit) {
   return Object.assign({}, list, { history: out.sort((a, b) => (a.at < b.at ? -1 : 1)) });
 }
 
-module.exports = { runs, jobs, jobLog, history, repoOf, token };
+module.exports = { runs, jobs, jobLog, history, repoOf, token, ask };

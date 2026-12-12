@@ -204,10 +204,12 @@ jobs:
           npm ci --prefix backend --ignore-scripts
           npx playwright install chromium --with-deps
 
-      - name: Run Full End-to-End Smoke Tests
-        run: |
-          npm test
-
+      # The node suite used to run here, in front of the browser suite. It has its own job now
+      # (node-tests): on 2026-12-12 ten consecutive runs were cancelled at the 20-minute mark with
+      # this step still running, and the browser suite was skipped - one test waiting on something
+      # that never answered took the whole gate with it and the run said nothing about the site.
+      # A step cannot be rescued by `if: always()` because a cancelled job runs no further steps,
+      # so the two suites get a job each and neither can spend the other's budget.
       # The five *.spec.ts files (guards, navigation, responsive, motion, security)
       # were never executed: `npm test` runs node:test only. This step is the browser
       # job the stage is named after.
@@ -244,10 +246,37 @@ jobs:
             playwright-output.txt
           retention-days: 7
 
+  # Stage 7: the node suite. Separate from the browser job so that a stall in one cannot consume
+  # the other's twenty minutes: the two measure different things and each has to report.
+  node-tests:
+    name: 🧩 7. Node test suite
+    runs-on: ubuntu-24.04
+    if: always()
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Root & Backend Dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix backend --ignore-scripts
+
+      # Every test file carries --test-timeout=60000 from the npm script: a read that never
+      # answers now fails by name in a minute instead of holding the step open until the job is
+      # killed. Nothing is skipped by that - a healthy test finishes in seconds.
+      - name: Run the node test suite
+        run: |
+          npm test
+
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
   team-metrics:
     name: 📊 4. Team Velocity & Deadline Monitor
-    needs: [browser-smoke-tests]
+    needs: [browser-smoke-tests, node-tests]
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository

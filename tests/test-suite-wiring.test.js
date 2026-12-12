@@ -43,6 +43,9 @@ const listedSegment = (() => {
   assert.ok(part, 'the npm test script still has a node --test segment');
   return part.slice('node --test --test-force-exit '.length).trim().split(/\s+/)
     .filter(Boolean)
+    /* flags are not files: --test-timeout=60000 lives in this same segment, and reading it as a
+       name made "every name in the list has a file behind it" red for a flag, not for a test */
+    .filter((p) => !p.startsWith('-'))
     .map((p) => p.replace(/^tests\//, ''));
 })();
 
