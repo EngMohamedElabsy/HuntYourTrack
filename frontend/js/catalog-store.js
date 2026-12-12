@@ -731,7 +731,14 @@
                 return { courses: [], opportunities: [] };
             }
             const data = safeReadJson(getUserScopedKey(FAVORITES_KEY), { courses: [], opportunities: [] });
-            const legacyBookmarks = safeReadJson('hyt_saved_bookmarks', []);
+            /* hyt_saved_bookmarks is the list an older bookmark control kept, and it is scoped to
+               nobody: one key for every visitor of this browser. Merging it into every read is how
+               a signed-out page kept drawing the internship the account before it had saved - the
+               account's own mirror is scoped (hyt_favorites_v1_<email>) and falls back to _guest
+               with no session, so that key already answers "nothing" after a sign-out, while this
+               one still held the row. It is that account's earlier saves, so it is read only when
+               there is a session to attribute it to. */
+            const legacyBookmarks = isAuthenticated() ? safeReadJson('hyt_saved_bookmarks', []) : [];
             const currentOpps = Array.isArray(data.opportunities) ? data.opportunities : [];
             const mergedOpps = Array.from(new Set([...currentOpps, ...(Array.isArray(legacyBookmarks) ? legacyBookmarks : [])]));
             return {
@@ -2735,7 +2742,13 @@
     function mountMobileSearchToggle(input, dropdown) {
         const wrap = input.closest('.hyt-topbar-search-wrap, .hyt-ws-search-form');
         if (!wrap) return;
-        const nav = wrap.closest('nav');
+        /* The workspace bar keeps its search form in the header, not in a <nav> like the public
+           pages do, so a search for the nearest nav found nothing there and returned before the
+           button was drawn: on a phone the dashboard had a search field that was display:none with
+           no control to open it, and nothing could type into it. The header is the same kind of
+           host for the same two things this needs - a row to put the button in and an ancestor to
+           carry the open state. */
+        const nav = wrap.closest('nav, header');
         if (!nav || nav.querySelector('.hyt-mobile-search-btn')) return;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2769,13 +2782,22 @@
                hidden ancestor hides the field however the field itself is styled. So the field is
                MOVED for the duration of the open state, not duplicated: same element, same id,
                same module, put back where it came from on close. */
-            if (!wrap.getBoundingClientRect().height) {
+            /* On a phone the field always leaves the bar. Two reasons, both measured: a bar that
+               hides the field hides it however the field is styled (the old test), and a field left
+               inside the bar inherits the bar's stacking context, so the sticky read-only notice
+               bar above the content (z-index 9200) sat on top of it and swallowed every press. At
+               body level with its own z-index it is above both. */
+            if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
                 if (!wrap.__hytHome) wrap.__hytHome = { parent: wrap.parentElement, next: wrap.nextElementSibling };
                 wrap.style.position = 'fixed';
                 wrap.style.left = '0.5rem';
                 wrap.style.right = '0.5rem';
                 wrap.style.top = '0.5rem';
-                wrap.style.zIndex = '2000';
+                /* Above the read-only notice bar (z-index 9200 in js/api-required.js), which is
+                   sticky at the top of the page: the field opens at the top of the page too, and
+                   at 2000 the notice sat over it, so a press on the field landed on the notice,
+                   the field lost focus and the next characters went nowhere. */
+                wrap.style.zIndex = '9300';
                 wrap.style.display = 'flex';
                 wrap.style.minWidth = '0';
                 wrap.style.maxWidth = 'none';
@@ -2789,7 +2811,10 @@
         });
         input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
         document.addEventListener('click', (e) => {
-            if (nav.classList.contains('hyt-search-open') && !nav.contains(e.target)) close();
+            /* The open field is moved out of the bar to the top of the page on a phone, so a press
+               inside it is no longer inside the bar: without the second test, tapping the field you
+               just opened closed it. */
+            if (nav.classList.contains('hyt-search-open') && !nav.contains(e.target) && !wrap.contains(e.target)) close();
         });
     }
 

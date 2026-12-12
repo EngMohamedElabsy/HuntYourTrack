@@ -78,7 +78,7 @@ function renderSavedEmailsPicker() {
             </div>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                 ${list.map(e => `
-                    <button type="button" class="tag-pill" style="font-size: 0.75rem; cursor: pointer; padding: 0.25rem 0.65rem; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); border-radius: 999px;" onclick="window.fillSavedEmail('${e}')">
+                    <button type="button" class="tag-pill" style="font-size: 0.75rem; cursor: pointer; padding: 0.25rem 0.65rem; min-height: 44px; display: inline-flex; align-items: center; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); border-radius: 999px;" onclick="window.fillSavedEmail('${e}')">
                         ${e}
                     </button>
                 `).join('')}

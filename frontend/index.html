@@ -1322,11 +1322,7 @@
 
                 if (navActions) {
                     navActions.innerHTML = sessionHtml;
-                    // The account menu is one component, the same five rows in the same order as the
-                    // workspace bar and every content page (js/topbar-account.js).
-                    if (window.HYT_TOPBAR_ACCOUNT) {
-                        window.HYT_TOPBAR_ACCOUNT.mount(document.getElementById('nav-account-mount'), { user: session });
-                    }
+                    paintLandingAccount(session);
                 }
                 if (mobileAuthActions) mobileAuthActions.innerHTML = mobileSessionHtml;
             } else {
@@ -1336,6 +1332,45 @@
                 if (mobileAuthActions) mobileAuthActions.innerHTML = mobileGuestHtml;
             }
         }
+        /* One account control on this page, in one place, at every width.
+         *
+         * The landing page carries two bars: its own nav below 768, and the shared bar above it.
+         * Both used to mount the account chip and its menu, so the page held two chips and two
+         * menus at all times - one of them display:none - and the id that older code and the
+         * audits look for had to be handed from one to the other (claimMenuId in shared-shell.js
+         * exists only for that). The chip now goes where the eye can see it: into the landing nav
+         * while that nav is the bar on screen, and nowhere while the shared bar is, because the
+         * shared bar already draws the same chip. The breakpoint listener keeps the two in step,
+         * so a window resized past 768 never ends up with two controls or none. */
+        const landingAccountMq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+
+        function paintLandingAccount(session) {
+            const host = document.getElementById('nav-account-mount');
+            const landingNavIsTheBar = !landingAccountMq || landingAccountMq.matches;
+            /* The shared bar keeps its chip and its menu in the DOM at every width, because the bar
+               is drawn once. Below 768 that bar is not on screen, so its copy is made inert: it
+               cannot be focused, clicked or announced, and the chip in the landing nav is the only
+               account control the page offers. Above 768 the landing nav's slot is emptied for the
+               same reason in the other direction. */
+            const sharedBar = document.getElementById('hyt-public-topbar');
+            if (sharedBar) {
+                if (landingNavIsTheBar) sharedBar.setAttribute('inert', '');
+                else sharedBar.removeAttribute('inert');
+            }
+            if (!host || !window.HYT_TOPBAR_ACCOUNT) return;
+            if (!landingNavIsTheBar) {
+                host.innerHTML = '';
+                return;
+            }
+            window.HYT_TOPBAR_ACCOUNT.mount(host, { user: session });
+        }
+
+        if (landingAccountMq) {
+            const onLandingBreakpoint = () => paintLandingAccount(window.HYT_SESSION || null);
+            if (landingAccountMq.addEventListener) landingAccountMq.addEventListener('change', onLandingBreakpoint);
+            else if (landingAccountMq.addListener) landingAccountMq.addListener(onLandingBreakpoint);
+        }
+
         updateNavSession();
         window.addEventListener('hyt:langChanged', updateNavSession);
 

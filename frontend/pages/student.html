@@ -304,7 +304,7 @@
     <section class="hyt-ws-section active" data-ws-section="overview">
       <div class="hyt-section-head">
         <div>
-          <span class="hyt-ws-kicker">Student dashboard</span>
+          <span class="hyt-ws-kicker" id="student-overview-kicker">Student dashboard</span>
           <h1 id="student-welcome-heading">Where you are, and what is next</h1>
           <p data-counts-date style="margin: .3rem 0 0; font-size: .82rem; color: var(--color-muted-foreground);"></p>
           
@@ -390,21 +390,21 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
-          <div class="hyt-kpi-label">Saved Items</div>
+          <div class="hyt-kpi-label" id="kpi-saved-label" data-one="Saved Item">Saved Items</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
           </div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
-          <div class="hyt-kpi-label">Applied Internships</div>
+          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Applied Internship">Applied Internships</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge green" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
           <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
-          <div class="hyt-kpi-label">Completed Certificates</div>
+          <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
@@ -1430,6 +1430,20 @@
            student with one application read "0 applied" for three seconds before it flipped to
            "1". A zero is only ever printed from a list that came back. */
         if (appCountEl) appCountEl.textContent = apps ? String(apps.length) : (sessionPending ? '\u2014' : '0');
+        /* A figure of one under a plural label - "1 SAVED ITEMS" - is the same class of fault as
+           a figure that adds up wrong: it tells the reader nobody checked. The employer band has
+           carried the singular since it was built (data-one on its labels); this band printed the
+           plural for every value. One of a thing reads as one of a thing, and 0, 2 and up keep
+           the plural they already had. */
+        [['kpi-saved-count', 'kpi-saved-label'], ['kpi-applied-count', 'kpi-applied-label'], ['kpi-verified-count', 'kpi-verified-label']].forEach(([countId, labelId]) => {
+          const countEl = document.getElementById(countId);
+          const labelEl = document.getElementById(labelId);
+          if (!countEl || !labelEl) return;
+          const plural = labelEl.getAttribute('data-plural') || labelEl.textContent.trim();
+          if (!labelEl.getAttribute('data-plural')) labelEl.setAttribute('data-plural', plural);
+          const one = labelEl.getAttribute('data-one');
+          labelEl.textContent = (String(countEl.textContent).trim() === '1' && one) ? one : plural;
+        });
         /* A chart is decoration; the account's rows are the page. A throw in here used to take
          * the rest of this function, and the caller's sync block, down with it. */
         try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
@@ -1720,6 +1734,26 @@
           }
         }
       }
+
+      /* The read-only preview is a stranger's first look at the product, and the heading used to
+         address them as the student: "Where you are, and what is next" is true of an account and
+         false of a visitor who has none, and the page then offered to upload their CV. The
+         workspace is still shown - that is the demo's front door - but it says what it is: a
+         preview of what the dashboard does, with the banner above it explaining why it is here.
+         A session replaces the heading with the account's own, because this only runs when the
+         guard reported read-only. */
+      function frameAsPreview() {
+        if (!window.HYT_READ_ONLY) return;
+        const kicker = document.getElementById('student-overview-kicker');
+        const heading = document.getElementById('student-welcome-heading');
+        if (kicker) kicker.textContent = 'Student dashboard \u00b7 preview';
+        if (heading) heading.textContent = 'This is what a student\u2019s dashboard does';
+      }
+      /* The guard dispatches hyt:read-only before this file's own script runs, so the event alone
+         missed the case it was written for; the flag it leaves behind is the one to read. Both are
+         kept: the event covers a page that turns read-only later, the flag covers the first paint. */
+      document.addEventListener('hyt:read-only', frameAsPreview);
+      frameAsPreview();
 
       document.addEventListener('DOMContentLoaded', async () => {
         /* The devices list: one row per live session, the current one marked, and a button
