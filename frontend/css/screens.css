@@ -4081,6 +4081,15 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0; }
+  /* The name opens below the mark, outside the row, so the bar has to own the band it opens into.
+     It did not, and the name was drawn over the page under the bar: measured at 375 on courses,
+     the open name y101-120 against the heading from y110, on internships the same, on details the
+     breadcrumb at y101 and on auth the card's top edge at y98. The band is padding on the capsule,
+     so the name lands on the bar's own surface and the page below it moves down instead of being
+     covered. Sized for the name at its larger type (1.15rem, 26px tall with its padding), and the
+     430 block below re-sizes it for the 11px name. */
+  .landing-nav { transition: padding-bottom 0.32s ease; }
+  .landing-nav:has(.brand-wrapper:is(:hover, :focus-visible, .is-expanded)) { padding-bottom: 2.25rem; }
   /* three classes so this beats the later landing.css lockup rule on specificity */
   .landing-nav .brand-wrapper .brand-title {
     position: absolute; inset-inline: 0 auto; top: calc(100% + 0.5rem); transform: none;
@@ -4100,6 +4109,8 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    and 349 while the chip keeps about five characters of the name at 360. */
 @media (max-width: 430px) {
   .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
+  /* the 11px name is 19px tall with its padding, so the band it opens into is 28px, not 36 */
+  .landing-nav:has(.brand-wrapper:is(:hover, :focus-visible, .is-expanded)) { padding-bottom: 1.75rem; }
 }
 
 /* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
