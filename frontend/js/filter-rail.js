@@ -9,22 +9,23 @@
    the control itself: a select is on when its value is not its first option's, which is the
    placeholder on every one of these rails, and a text or date field is on when it holds anything.
 
-   Clicking it hides it again on the next tick, so a page that resets by assigning values (no
-   change event) still ends up with no Reset showing. */
+   Reset assigns the defaults and updates the custom labels without firing one change event
+   (and one list redraw) per facet. The page then repaints once. */
 (function (window, document) {
     'use strict';
 
+    function firstValue(el) {
+        return el.options.length ? el.options[0].value : '';
+    }
+
+    function isTextOrDate(el) {
+        return /^(search|text|date|month)$/.test(el.type || '');
+    }
+
     function isOn(el) {
         if (!el || el.disabled) return false;
-        if (el.tagName === 'SELECT') {
-            var first = el.options.length ? el.options[0].value : '';
-            return el.value !== first;
-        }
-        var type = (el.type || '').toLowerCase();
-        if (type === 'search' || type === 'text' || type === 'date' || type === 'month') {
-            return String(el.value || '').trim() !== '';
-        }
-        return false;
+        if (el.tagName === 'SELECT') return el.value !== firstValue(el);
+        return isTextOrDate(el) && String(el.value || '').trim() !== '';
     }
 
     function sync(bar) {
@@ -40,23 +41,17 @@
        tall, so the number a filter produces is out of sight while the filter is being set. The
        same sentence is mirrored into the head of the open panel; the line below the rail stays
        where it is, because that is the settled state of the page. */
+    /* The catalogue publishes its sentence on the document element and announces it, so the rail
+       reads a fact the page wrote rather than scraping a line off the screen. The visible count
+       line is gone; the number a reader sees is this one, in the head of the rail. */
     function countSource() {
-        var all = document.querySelectorAll('p, div, span, h2, h3');
-        for (var i = 0; i < all.length; i++) {
-            var el = all[i];
-            if (el.children.length) continue;
-            var tx = String(el.textContent || '').trim();
-            /* "Showing 1-24 of 10,526 records" - the range is part of the sentence, and a pattern
-               that only allowed one number matched nothing on a page that pages its list */
-            if (/^(Showing [\d,]+(?:[\u2013-][\d,]+)? of [\d,]+|[\d,]+ [a-z]+s? of [\d,]+|No .{0,24}match)/.test(tx)) return el;
-        }
-        return null;
+        return String(document.documentElement.getAttribute('data-catalogue-count') || '').trim();
     }
 
-    function mirror(bar, src) {
+    function mirror(bar, text) {
         var out = bar.querySelector('.hyt-filter-head-count');
         if (!out) return;
-        out.textContent = src ? String(src.textContent || '').trim() : '';
+        out.textContent = text ? String(text) : '';
     }
 
     function wire(bar) {
@@ -93,31 +88,13 @@
         /* The line is filled in after the catalogue lands, so at wire time it still reads "Loading
            the catalog..." and matches nothing. Resolving it once here was how the head came to be
            built and then left permanently empty: watch for it, and attach to it when it appears. */
-        var watched = null;
-        var attach = function (src) {
-            if (!src || src === watched) return !!src;
-            watched = src;
-            mirror(bar, src);
-            if (window.MutationObserver) {
-                new MutationObserver(function () { mirror(bar, src); })
-                    .observe(src, { childList: true, characterData: true, subtree: true });
-            }
-            return true;
-        };
-        if (!attach(countSource())) {
-            window.addEventListener('hyt:catalogUpdated', function () { attach(countSource()); });
-            var tries = 0;
-            (function again() {
-                if (attach(countSource()) || ++tries > 40) return;
-                setTimeout(again, 250);
-            })();
-        }
+        mirror(bar, countSource());
+        window.addEventListener('hyt:catalogue-count', function (e) {
+            mirror(bar, (e && e.detail && e.detail.text) || countSource());
+        });
         if (btn) {
             // Hidden before the first paint of the rail: no facet is on, so there is nothing to reset.
             btn.setAttribute('hidden', '');
-            btn.addEventListener('click', function () {
-                setTimeout(function () { sync(bar); }, 0);
-            });
         }
         // capture, so a change from a menu, a native select, a date field or a text box all arrive
         ['change', 'input'].forEach(function (ev) {
@@ -130,7 +107,40 @@
         Array.prototype.forEach.call(document.querySelectorAll('.hyt-filter-toolbar'), wire);
     }
 
-    window.hytFilterRail = { sync: function () { wireAll(); } };
+    function syncControls(bar) {
+        // Programmatic value or label updates don't emit change. Don't build the closed menus.
+        bar.querySelectorAll('select[data-hyt-menu]').forEach(function (el) {
+            if (el.__hytMenu) el.__hytMenu.sync();
+        });
+        sync(bar);
+    }
+
+    function reset(searchId, urlKeys) {
+        var bar = document.querySelector('.hyt-filter-toolbar');
+        if (bar) {
+            bar.querySelectorAll('select, input').forEach(function (el) {
+                if (el.tagName === 'SELECT') {
+                    el.value = firstValue(el);
+                } else if (isTextOrDate(el)) {
+                    el.value = '';
+                }
+            });
+            syncControls(bar);
+        }
+        [searchId, 'hyt-topbar-search-input'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        if (urlKeys && urlKeys.length) {
+            var url = new URL(window.location.href);
+            urlKeys.forEach(function (key) { url.searchParams.delete(key); });
+            if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+        }
+    }
+
+    window.hytFilterRail = { sync: function () {
+        document.querySelectorAll('.hyt-filter-toolbar').forEach(syncControls);
+    }, reset: reset };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAll);
     else wireAll();
 })(window, document);

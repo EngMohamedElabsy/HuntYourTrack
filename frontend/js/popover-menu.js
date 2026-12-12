@@ -108,7 +108,10 @@
         function syncTrigger() {
             button.textContent = label();
             var o = select.options[select.selectedIndex];
-            var mark = o && o.getAttribute('data-mark');
+            /* The trigger carries the same mark as the row it stands for, so a menu whose current
+               value is a country shows that country's flag while it is closed - the rail reads
+               "Egypt" with the flag beside it instead of going plain until someone opens it. */
+            var mark = o ? optionMark(o) : '';
             button.classList.toggle('has-mark', !!mark);
             var slot = button.querySelector('.hyt-menu-mark');
             if (mark) {
@@ -132,6 +135,7 @@
         function build() {
             list.textContent = '';
             items = [];
+            panel.classList.toggle('hyt-menu-many-rows', select.options.length > 200);
             var frag = document.createDocumentFragment();
             /* If any row in this menu carries a mark, every row gets the mark's column, empty or
                not. Without that the one row with no mark - "All countries", whose value is empty -
@@ -146,11 +150,18 @@
                 row.setAttribute('data-value', o.value);
                 row.setAttribute('aria-selected', String(i === select.selectedIndex));
                 var mark = optionMark(o);
-                row.innerHTML = (mark || anyMark ? '<span class="hyt-menu-item-mark" aria-hidden="true">' + mark + '</span>' : '') +
-                    '<span class="hyt-menu-item-label"></span>';
-                row.querySelector('.hyt-menu-item-label').textContent = o.textContent || '';
+                if (mark || anyMark) {
+                    var icon = document.createElement('span');
+                    icon.className = 'hyt-menu-item-mark';
+                    icon.setAttribute('aria-hidden', 'true');
+                    if (mark) icon.innerHTML = mark;
+                    row.appendChild(icon);
+                }
+                var text = document.createElement('span');
+                text.className = 'hyt-menu-item-label';
+                text.textContent = o.textContent || '';
+                row.appendChild(text);
                 if (opts.stagger) row.style.setProperty('--hyt-menu-i', String(Math.min(items.length, 8)));
-                row.addEventListener('click', function (v) { return function () { pick(v); }; }(o.value));
                 frag.appendChild(row);
                 items.push(row);
             }
@@ -244,6 +255,11 @@
             }
         });
 
+        list.addEventListener('click', function (e) {
+            var row = e.target.closest('.hyt-menu-item');
+            if (row && list.contains(row)) pick(row.getAttribute('data-value'));
+        });
+
         select.addEventListener('change', syncTrigger);
         panel.addEventListener('toggle', function (e) {
             if (e.newState === 'closed') close(false);
@@ -264,6 +280,7 @@
             get value() { return select.value; }
         };
         select.__hytMenu = api;
+        attached.push(api);
         syncTrigger();
         return api;
     }
@@ -276,6 +293,16 @@
         });
         return out;
     }
+
+    /* The region marks arrive after the menus are attached (the map is fetched on the first open),
+       so the triggers that were built before it paint their flag from this event instead of each
+       holding a copy of the map. */
+    var attached = [];
+    document.addEventListener('hyt:flags-ready', function () {
+        for (var i = 0; i < attached.length; i++) {
+            try { attached[i].sync(); } catch (e) {}
+        }
+    });
 
     window.hytMenu = { attach: attach, attachAll: attachAll, reducedMotion: reducedMotion };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { attachAll(); });
