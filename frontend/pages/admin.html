@@ -3748,10 +3748,10 @@
                 const typeLabel = String(r.targetType || r.kind || 'record');
                 return `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);">
-                    <div>
+                    <div style="min-width:0;flex:1 1 320px;">
                         <div style="font-weight:700;">${adminEsc(label)}
                             <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>
-                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(reportStatusLabel(status))}</span>
+                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" id="report-badge-${r.id}" style="font-size:0.68rem;">${adminEsc(reportStatusLabel(status))}</span>
                         </div>
                         <small class="text-muted">Reported by ${adminEsc(who)}${r.reporterEmail && r.reporter ? ' (' + adminEsc(r.reporterEmail) + ')' : ''} · ${adminEsc(typeLabel)}${when ? ' · ' + adminEsc(when) : ''}</small>
                         ${String(r.resolution || '') === 'blocked'
@@ -3759,7 +3759,7 @@
                             : ''}
                         <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
-                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-left:auto;">
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
                         <details class="hyt-report-reply" style="flex-basis:100%;">
                             <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
@@ -3770,14 +3770,13 @@
                             <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
                         </details>
                         ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
-                            ? `<button type="button" class="btn btn-danger btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
+                            ? `<button type="button" class="btn btn-danger btn-sm" id="report-block-${r.id}" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
                             : ''}
                         ${String(typeLabel).toLowerCase() === 'course' && status !== 'open' && String(r.resolution || '') === 'blocked'
                             ? `<button type="button" class="btn btn-secondary btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
                             : ''}
-                        ${status === 'open'
-                            ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'actioned')">Resolve</button>
-                               <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>`                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
+                        <span id="report-decide-${r.id}">${reportDecideControls(r.id, status)}</span>
+                        <p id="report-decision-note-${r.id}" role="status" aria-live="polite" style="flex-basis:100%;margin:.15rem 0 0;font-size:.8rem;"></p>
                     </div>
                 </div>`;
             }).join('');
@@ -3785,10 +3784,11 @@
 
         /* The administrator's words go into the report's own conversation, which the Support Chat
            already reads, so the student hears back in the place they already look. */
-        async function postReportReply(repId, message) {
+        async function postReportReply(repId, message, opts) {
+            const notify = !(opts && opts.notify === false);
             if (!adminServerOn()) return null;
             try {
-                return await window.HYT_SERVER.request('POST', '/reports/' + encodeURIComponent(repId) + '/reply', { message });
+                return await window.HYT_SERVER.request('POST', '/reports/' + encodeURIComponent(repId) + '/reply', { message, notify });
             } catch (err) {
                 return { error: String((err && err.message) || err) };
             }
@@ -3847,13 +3847,36 @@
 
         /* The decision is the server's. The row only changes when the server answers that it
            recorded it; a refusal is printed instead of being swallowed. */
+        /* The decision controls a row offers for a status. The row and the in-place swap below
+           both come from here, so a decided row can never keep the open row's buttons: before
+           this, dismissing a report changed the badge and left Resolve, Dismiss and Block the
+           course sitting under it, still pressable on a closed report. */
+        function reportDecideControls(repId, status) {
+            const id = String(repId).replace(/[^0-9A-Za-z_-]/g, '');
+            if (String(status) === 'open') {
+                return '<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'actioned\')">Resolve</button>'
+                    + '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'dismissed\')">Dismiss</button>';
+            }
+            return '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'open\')">Reopen</button>';
+        }
+
         async function updateReportStatus(repId, status) {
-            const note = document.getElementById('admin-report-status-note');
+            /* The confirmation goes beside the row it is about. The panel-level note sits at the top
+               of a list that is taller than the phone it is read on, so a decision taken at the
+               bottom printed its sentence somewhere off-screen. */
+            const rowNote = document.getElementById('report-decision-note-' + repId);
+            const panelNote = document.getElementById('admin-report-status-note');
+            const note = rowNote || panelNote;
             const say = (text, color) => {
                 if (!note) return;
                 note.textContent = text;
                 note.style.color = color;
             };
+            /* What the admin typed in "Reply to the reporter" for THIS row, if anything. When there
+               are words, they are the decision; the generated sentence is the floor, not a second
+               paragraph under it. */
+            const typedBox = document.getElementById('report-reply-' + repId);
+            const typed = typedBox ? String(typedBox.value || '').trim() : '';
             if (!adminServerOn()) {
                 const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
                 const r = reports.find((x) => String(x.id) === String(repId));
@@ -3865,19 +3888,36 @@
             }
             say('Sending the decision to the server...', 'var(--brand-600)');
             try {
-                const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status });
+                const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status, note: typed || null });
                 const stored = out && out.report ? String(out.report.status) : status;
-                say(`The server recorded report ${repId} as ${reportStatusLabel(stored)} (${stored}).`, 'var(--success-600)');
-                /* A decision the reporter cannot see is the console tidying up, not a loop. Every
-                   outcome leaves one line in the report's conversation. */
-                const line = stored === 'dismissed'
+                /* One vocabulary: the word the badge shows, said once. The raw column value used to
+                   be printed after it in brackets, so the screen said "DISMISSED (dismissed)". */
+                say(`Report ${repId} is now ${reportStatusLabel(stored)}.`, 'var(--success-600)');
+                /* The reporter hears the admin's own words when there are any; the generated line is
+                   the floor for a decision taken without them. Never both. */
+                const line = typed || (stored === 'dismissed'
                     ? 'We looked at the report you sent. Nothing was changed on the record.'
-                    : (stored === 'actioned' ? 'We looked at the report you sent and closed it. Thank you for flagging it.' : 'Your report is open again for another look.');
-                postReportReply(repId, line);
+                    : (stored === 'actioned' ? 'We looked at the report you sent and closed it. Thank you for flagging it.' : 'Your report is open again for another look.'));
+                postReportReply(repId, line, { notify: false });
+                if (typedBox) typedBox.value = '';
             } catch (err) {
                 say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), 'var(--danger-600)');
             }
-            renderAdminReports();
+            /* The row keeps its place. Re-sorting the queue the instant a decision lands moved the
+               row the admin had just acted on out from under the cursor, so the next press landed
+               on a different report. The badge changes here; the list re-sorts the next time the
+               section is entered, which is the next time it is read. */
+            const badge = document.getElementById('report-badge-' + repId);
+            if (badge) {
+                badge.textContent = reportStatusLabel(status);
+                badge.className = 'status-badge ' + (status === 'open' ? 'pending' : 'active');
+            }
+            /* The controls change with the badge, in the same place. A decided row offers Reopen
+               and nothing else; a reopened one gets Resolve and Dismiss back. */
+            const decide = document.getElementById('report-decide-' + repId);
+            if (decide) decide.innerHTML = reportDecideControls(repId, status);
+            const blockBtn = document.getElementById('report-block-' + repId);
+            if (blockBtn) blockBtn.style.display = status === 'open' ? '' : 'none';
             /* The open-report count is on the overview's attention card too. */
             try { refreshAdminKpis(); } catch (e) {}
         }
