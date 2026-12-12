@@ -103,7 +103,7 @@ one the API reads in full mode, and the Mongo copies are the collector's record 
 written by the collector and served as static files, which is why the catalog works on Pages with no API
 at all. It is 31 files at the top level plus three shard folders (`descriptions/`, `course-shards/`,
 `job-descriptions/`): the course catalog, jobs, internships, providers, provider coverage, logos, Arabic
-editions, track ladders, skill courses, and `counts.json`.
+catalogue, track ladders, skill courses, and `counts.json`.
 
 ## The ingestion pipeline
 
