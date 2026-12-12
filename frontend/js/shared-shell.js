@@ -736,7 +736,7 @@
             return v === '1';
         } catch (e) { return null; }
     }
-    // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
+    // The theme row reveals the new palette as one circle growing out of the point that was pressed.
     // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
     // without startViewTransition, where the theme still changes, just without the animation.
     function themeTransitionMode() {
@@ -759,6 +759,34 @@
         var ms = parseInt(getComputedStyle(root).getPropertyValue('--hyt-theme-dur'), 10) || 1500;
         setTimeout(clean, ms + 120);
     }
+    /* Where the circle starts: the pointer that asked for the change, then the control's centre, then
+       the middle of the viewport. The pointer comes first because it is where the person looked - the
+       control's centre put the origin 640px from a click in the middle of a 1440 screen. Every branch
+       is finite, because a NaN radius paints no circle and the reveal would vanish without a word. */
+    var themeRevealPoint = null;
+    document.addEventListener('pointerdown', function (e) {
+        if (e && isFinite(e.clientX) && isFinite(e.clientY)) themeRevealPoint = { x: e.clientX, y: e.clientY, t: Date.now() };
+    }, true);
+    function themeRevealOrigin(el) {
+        if (themeRevealPoint && (Date.now() - themeRevealPoint.t) < 1200) return { x: themeRevealPoint.x, y: themeRevealPoint.y };
+        var r = el ? el.getBoundingClientRect() : null;
+        if (r && isFinite(r.left) && isFinite(r.top) && r.width && r.height) {
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    }
+    /* The distance to the farthest viewport corner plus two pixels, so the last frame of the reveal
+       is a circle that covers the screen. One pixel short leaves an arc in the corner. */
+    function themeRevealRadius(x, y) {
+        var w = window.innerWidth, h = window.innerHeight;
+        var far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+        if (!isFinite(far) || far <= 0) far = Math.max(w, h) * 1.5;
+        return Math.ceil(far) + 2;
+    }
+    /* One duration at every width, and the same 1400ms theme-reveal.js uses on the public pages:
+       inside the one-to-two-second band a theme change should take, and free to be that long because
+       the reveal is a clip-path the compositor applies rather than per-frame main-thread paint. */
+    var THEME_REVEAL_MS = 1400;
     function revealTheme(mutate, originEl) {
         var reduced = appearancePrefs().motion !== 'full';
         // The panel's own Motion row, and the system setting underneath it: a person who has asked
@@ -768,7 +796,7 @@
         var mode = themeTransitionMode();
         var canAnimate = typeof document.startViewTransition === 'function' && !reduced && !osReduced && mode !== 'none';
         var btn = originEl || document.getElementById('hyt-theme-btn');
-        if (!canAnimate || !btn) { mutate(); return false; }
+        if (!canAnimate) { mutate(); return false; }
         var root = document.documentElement;
         if (mode === 'fade') {
             // A plain cross-fade: the same snapshot, no geometry, same clock and curve. The class
@@ -778,17 +806,16 @@
             clearOnClock(root, 'hyt-reveal-fade', tf);
             return true;
         }
-        var r = btn.getBoundingClientRect();
-        var x = r.left + r.width / 2;
-        var y = r.top + r.height / 2;
-        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-        root.style.setProperty('--hyt-reveal-x', x + 'px');
-        root.style.setProperty('--hyt-reveal-y', y + 'px');
-        root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
+        var o = themeRevealOrigin(btn);
+        root.style.setProperty('--hyt-reveal-x', o.x + 'px');
+        root.style.setProperty('--hyt-reveal-y', o.y + 'px');
+        root.style.setProperty('--hyt-reveal-r', themeRevealRadius(o.x, o.y) + 'px');
+        root.style.setProperty('--hyt-theme-dur', THEME_REVEAL_MS + 'ms');
         var done = function () {
             root.style.removeProperty('--hyt-reveal-x');
             root.style.removeProperty('--hyt-reveal-y');
             root.style.removeProperty('--hyt-reveal-r');
+            root.style.removeProperty('--hyt-theme-dur');
         };
         try {
             root.classList.add('hyt-reveal-sweep');
