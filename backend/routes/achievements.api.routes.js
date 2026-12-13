@@ -35,6 +35,10 @@ function achievementOut(row) {
     issuer: row.issuer || '',
     profile_kind: row.profile_kind || null,
     finished: row.finished || '',
+    completed_on: row.completed_on ? String(row.completed_on).slice(0, 10) : '',
+    started_on: row.started_on ? String(row.started_on).slice(0, 10) : '',
+    ended_on: row.ended_on ? String(row.ended_on).slice(0, 10) : '',
+    hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     file: row.file_name
@@ -48,6 +52,29 @@ function achievementOut(row) {
       : null,
     created_at: row.created_at || null,
   };
+}
+
+/* A date the reader chose, or nothing. Never today's date and never a guess: an empty answer is
+   an honest one here, and a row that predates these columns carries NULL in all of them. */
+function cleanDate(value, label) {
+  if (value === undefined) return undefined;
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) {
+    throw new ApiError(400, label + ' has to be a real date, written as YYYY-MM-DD.');
+  }
+  return raw;
+}
+
+/* Hours are what the student says they spent, not what the catalogue says the course takes. */
+function cleanHours(value) {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || n > 100000) {
+    throw new ApiError(400, 'Hours has to be a number of hours, or left empty.');
+  }
+  return Math.round(n * 10) / 10;
 }
 
 /* One id, never derived from the account or the title: the id travels in a delete path, so it
@@ -72,7 +99,7 @@ function newId() {
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
   const rows = await queryAll(
-    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE account_id = ?'
       + (publicOnly ? ' AND profile_kind IS NOT NULL' : '')
       + ' ORDER BY created_at DESC, id DESC',
@@ -96,6 +123,11 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   if (link && !/^https:\/\/[^\s]+$/i.test(link)) {
     throw new ApiError(400, 'A verification link has to start with https://.');
   }
+  /* The dates and the hours the reader chose, or nothing. Absent stays absent. */
+  const completedOn = cleanDate(body.completed_on, 'The completion date');
+  const startedOn = cleanDate(body.started_on, 'The start date');
+  const endedOn = cleanDate(body.ended_on, 'The end date');
+  const hours = cleanHours(body.hours);
 
   const file = body.file && typeof body.file === 'object' ? body.file : null;
   let fileRecord = null;
@@ -119,8 +151,9 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const evidenceType = fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none');
   await query(
     'INSERT INTO student_achievements '
-      + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, '
+      + 'completed_on, started_on, ended_on, hours) '
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       id,
       req.user.id,
@@ -134,13 +167,17 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
       fileRecord ? fileRecord.file_type : null,
       fileRecord ? fileRecord.file_size : null,
       fileRecord ? fileRecord.file_data : null,
+      completedOn === undefined ? null : completedOn,
+      startedOn === undefined ? null : startedOn,
+      endedOn === undefined ? null : endedOn,
+      hours === undefined ? null : hours,
     ]
   );
 
   /* Read the row back rather than echoing the request: what the page shows next is what the
      table holds, including the server's own created_at. */
   const row = await one(
-    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [id, req.user.id]
   );
@@ -192,7 +229,16 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
     sets.push('profile_kind = ?');
     args.push(kind || null);
   }
-  if (!sets.length) throw new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.');
+  for (const [field, label] of [['completed_on', 'The completion date'], ['started_on', 'The start date'], ['ended_on', 'The end date']]) {
+    if (body[field] === undefined) continue;
+    sets.push(field + ' = ?');
+    args.push(cleanDate(body[field], label));
+  }
+  if (body.hours !== undefined) {
+    sets.push('hours = ?');
+    args.push(cleanHours(body.hours));
+  }
+  if (!sets.length) throw new ApiError(400, 'Nothing to change: send a title, issuer, date, hours, link or kind.');
   args.push(String(req.params.id), req.user.id);
   const out = await query(
     'UPDATE student_achievements SET ' + sets.join(', ') + ' WHERE id = ? AND account_id = ?',
@@ -200,7 +246,7 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
   );
   if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
   const row = await one(
-    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [String(req.params.id), req.user.id]
   );
