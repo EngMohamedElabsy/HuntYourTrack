@@ -12,20 +12,20 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 155 layers · 389 steps · 565 courses
+31 families · 152 layers · 389 steps · 567 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
 | 1 | General Studies | 5 | 15 | 27 | — |
 | 2 | Business and Management | 5 | 15 | 30 | — |
-| 3 | Software Engineering | 5 | 15 | 26 | — |
+| 3 | Software Engineering | 5 | 15 | 27 | — |
 | 4 | Health and Healthcare | 5 | 15 | 28 | — |
 | 5 | Data Science | 5 | 15 | 28 | — |
 | 6 | Data Science and AI | 5 | 14 | 25 | 1 named below |
 | 7 | DevOps and Cloud | 5 | 14 | 27 | 1 named below |
 | 8 | Cybersecurity | 5 | 15 | 29 | — |
-| 9 | Web Development | 5 | 14 | 14 | 1 named below |
-| 10 | Mobile Development | 5 | 8 | 8 | 7 named below |
+| 9 | Web Development | 5 | 14 | 15 | 1 named below |
+| 10 | Mobile Development | 4 | 8 | 8 | 4 named below |
 | 11 | UI/UX and Product Design | 5 | 11 | 14 | 4 named below |
 | 12 | Design, Art and Creative Practice | 5 | 14 | 25 | 1 named below |
 | 13 | Fintech and Finance | 5 | 12 | 20 | 3 named below |
@@ -43,9 +43,9 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 25 | Electrical Engineering | 5 | 10 | 10 | 5 named below |
 | 26 | Medicine and Clinical Care | 5 | 11 | 11 | 4 named below |
 | 27 | Entrepreneurship | 5 | 9 | 9 | 6 named below |
-| 28 | Agriculture and Food Systems | 5 | 6 | 6 | 9 named below |
+| 28 | Agriculture and Food Systems | 4 | 6 | 6 | 6 named below |
 | 29 | English and Communication | 5 | 12 | 12 | 3 named below |
-| 30 | Sustainable Agriculture | 5 | 7 | 7 | 8 named below |
+| 30 | Sustainable Agriculture | 4 | 7 | 7 | 5 named below |
 | 31 | Civil Engineering | 5 | 8 | 8 | 7 named below |
 
 ## 1. General Studies
@@ -178,7 +178,7 @@ The part that decides whether a program survives real input.
 |---|---|
 | **Data structures** | Apply C# Fundamentals and Data Structures — EDUCBA `coursera-yBVYC42DEfGYQQr__EfTsQ`<br>Unordered Data Structures — University of Illinois Urbana-Champaign `coursera-sI_-QEBiEemtDRLx7Ne8jg` |
 | **Algorithms** | Introduction to Algorithms (SMA 5503) — Massachusetts Institute of Technology `course-massachusetts-institute--f85bbb`<br>Algorithms and Complexity — University of London `coursera-F9U644l-EfCTCQ7va5w3pQ` |
-| **Complexity and performance** | SQL Performance, Testing, and Data Integrity — Coursera `coursera-FN1I5QWyEfG7TRKAvZu_6Q`<br>Advanced Algorithms and Complexity — University of California, San Diego `course-university-of-california-e43e28` |
+| **Complexity and performance** | Advanced Algorithms and Complexity — University of California, San Diego `course-university-of-california-e43e28`<br>Automata, Computability, and Complexity — Massachusetts Institute of Technology `course-massachusetts-institute--ead922` |
 
 ### Layer 3 — Software design
 
@@ -188,7 +188,7 @@ Code that someone else can read and change.
 |---|---|
 | **Object-oriented design** | Introduction to C Memory Management and C++ Object-Oriented Programming — Massachusetts Institute of Technology `course-massachusetts-institute--9de28c`<br>Introduction to Object-Oriented Programming in C++ — University of London `course-university-of-london-1111e4` |
 | **Design patterns** | Software Design Methods and Tools — University of Colorado System `coursera-xkJeRWOTEeeqbxLIz9M6nA` |
-| **Architecture** | Architecture, Algorithms, and Protocols of a Quantum Computer and Quantum Internet — Delft University of Technology `edx-delft-university-of-technology-architecture-algorithms-and-protocols-of-a-quantum-computer-and-quantum-internet` |
+| **Architecture** | Scalable Availability in Software Architecture — Atchison Academy `coursera-PKMFvwkmEfGRuRI3dERAEQ`<br>Introduction to Cloud Foundry and Cloud Native Software Architecture — Linux Foundation `edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture` |
 
 ### Layer 4 — Work in a team
 
@@ -208,7 +208,7 @@ Tests, releases and the change that does not break the product.
 |---|---|
 | **Testing** | Web and Mobile Testing with Selenium — University of Minnesota `coursera-kDy16R-8Eee1gxLK2jyL4g`<br>AWS Dev - Testing and Error Handling — Amazon Web Services `coursera-nRUTr8vWEfGhGBL_9a0e8Q` |
 | **CI/CD and DevOps** | Intermediate Python Skills for DevOps — Packt `coursera-yRgkKig7EfG0bhLkVBdVFw` |
-| **Build something real** | Application Programming Fundamentals — LearnQuest `course-learnquest-cdbc6f`<br>Applied Scrum for Agile Project Management — University of Maryland, College Park `course-university-of-maryland-c-fc613f` |
+| **Build something real** | Back-End Developer Capstone — Meta `course-meta-c79e55`<br>JavaScript Full Stack Capstone Project — IBM `coursera-qnjhdI7-Ee6xzArT8MnIvQ` |
 
 ## 4. Health and Healthcare
 
@@ -274,8 +274,8 @@ The shape of the job and the vocabulary.
 
 | Step | Courses |
 |---|---|
-| **Data literacy** | Introduction to Computational Thinking and Data Science — Massachusetts Institute of Technology `course-massachusetts-institute--95d0bf`<br>Introduction to Clinical Data Science — University of Colorado System `coursera-isEnBWBZEei8GhK6J8TCMg` |
-| **The analyst role** | Apply SPSS Fundamentals for Data Analysis — EDUCBA `course-educba-c39d9c`<br>Data Analysis Tools — Wesleyan University `coursera-ENhHCTboEeW8ZAoCexam_w` |
+| **Data literacy** | The Essentials of Data Literacy Online Course — Davidson College `edx-davidson-college-the-essentials-of-data-literacy-online-course`<br>Data Literacy – What is it and why does it matter? — University of Warsaw `coursera-S5Z3XP6bEeucKgqtjqzixw` |
+| **The analyst role** | Apply SPSS Fundamentals for Data Analysis — EDUCBA `course-educba-c39d9c`<br>Data Analysis for Social Scientists — Massachusetts Institute of Technology `course-massachusetts-institute--19c424` |
 | **Statistics first** | Probability Foundations for Data Science and AI — University of Colorado Boulder `coursera-MqfA4jinEeqEYQpOQt3ikw`<br>What are the Chances? Probability and Uncertainty in Statistics — Johns Hopkins University `course-johns-hopkins-university-d20ef6` |
 
 ### Layer 2 — The tools
@@ -295,7 +295,7 @@ Cleaning, exploring and reading data honestly.
 | Step | Courses |
 |---|---|
 | **Cleaning and wrangling** | Data Management and Cleaning for Research — Sage Publications `coursera-lXAcCZ_CEfGw4Qr_3fd2kQ` |
-| **Exploratory analysis** | Data Analysis for Social Scientists — Massachusetts Institute of Technology `course-massachusetts-institute--19c424`<br>Perform exploratory data analysis on retail data with Python — Coursera `coursera-ypWjWfS3Ee2OqwqhrYNGhQ` |
+| **Exploratory analysis** | Perform exploratory data analysis on retail data with Python — Coursera `coursera-ypWjWfS3Ee2OqwqhrYNGhQ`<br>Statistical Thinking and Data Analysis — Massachusetts Institute of Technology `course-massachusetts-institute--e70e89` |
 | **Visualisation** | Fundamentals of Visualization with Tableau — University of California, Davis `coursera-VuRXs3EiEeWrAxJQXw-8PQ`<br>Power BI: Data Visualization and Analysis — Whizlabs `coursera-fRLvCy8FEfCE_gr_3b7Bww` |
 
 ### Layer 4 — Models
@@ -339,7 +339,7 @@ Cleaning, querying and exploring.
 | Step | Courses |
 |---|---|
 | **Data analysis** | Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--3db443`<br>AI-Powered Data Analysis: A Practical Introduction — University of Michigan `course-university-of-michigan-cc024b` |
-| **SQL and storage** | Big Data, Artificial Intelligence, and Ethics — University of California, Davis `course-university-of-california-27cba8`<br>Machine Learning with Big Data: Train Models on Large Datasets — University of California, San Diego `course-university-of-california-49df4d` |
+| **SQL and storage** | Introduction to SQL and relational databases — Universitat Politècnica de València `coursera-z2hE2VfwEfCekhJDthqyWw`<br>Data Storage and Management for Big Data — Microsoft `coursera-wBYtMroaEfCh_g7IcfE8GQ` |
 | **Visualisation** | AI for Data Visualization — Codecademy `course-codecademy-ab2906` |
 
 ### Layer 3 — Machine learning
@@ -491,7 +491,7 @@ What the browser actually receives.
 | Step | Courses |
 |---|---|
 | **HTML** | Build a Responsive Website with HTML and CSS — Scrimba `course-scrimba-45067a` |
-| **CSS** | Styling & JavaScript Essentials — Packt `coursera-7z15N6BLEfCIRwr_4Lk1ww` |
+| **CSS** | Advanced HTML and CSS — The Odin Project `course-the-odin-project-8f7ea9`<br>Build a Responsive Layout with CSS Grid — Scrimba `course-scrimba-e9e524` |
 | **Accessibility and the browser** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 2 — JavaScript
@@ -577,16 +577,6 @@ Testing and performance on a device you do not control.
 | **Testing** | Web and Mobile Testing with Selenium — University of Minnesota `coursera-kDy16R-8Eee1gxLK2jyL4g` |
 | **Accessibility** | An Introduction to Accessibility and Inclusive Design — University of Illinois Urbana-Champaign `course-university-of-illinois-u-6f8534` |
 | **Performance** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-
-### Layer 5 — Release
-
-The store submission nobody warns you about.
-
-| Step | Courses |
-|---|---|
-| **Publishing** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Analytics and crash reports** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **A shipped app** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 11. UI/UX and Product Design
 
@@ -1550,16 +1540,6 @@ Costs, prices and the rules.
 | **Markets and trade** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Policy and extension** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
-### Layer 5 — Work in the field
-
-Research, extension and the job.
-
-| Step | Courses |
-|---|---|
-| **Research and trials** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Extension and community** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Enterprise and careers** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-
 ## 29. English and Communication
 
 _English for study, for work, and for the room you have to speak in._
@@ -1658,16 +1638,6 @@ Prove the practice works.
 | **Monitoring and data** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Life-cycle and footprint** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
-### Layer 5 — Work in the field
-
-Research, extension and the job.
-
-| Step | Courses |
-|---|---|
-| **Research and trials** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Extension and training** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Enterprise** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-
 ## 31. Civil Engineering
 
 _Structures and materials: the engineering behind what people stand on._
@@ -1724,7 +1694,7 @@ A project with safety, cost and the environment around it.
 
 ## Where the catalogue has nothing
 
-76 steps across 22 families have no honest course in the catalogue.
+67 steps across 22 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
@@ -1736,9 +1706,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | mobile | 3. Data on the phone | REST and JSON |
 | mobile | 3. Data on the phone | Sync and offline |
 | mobile | 4. Quality | Performance |
-| mobile | 5. Release | Publishing |
-| mobile | 5. Release | Analytics and crash reports |
-| mobile | 5. Release | A shipped app |
 | design | 3. Research | Personas and journeys |
 | design | 4. Interface | Layout and typography |
 | design | 5. Show the work | Handoff to engineers |
@@ -1784,9 +1751,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | agriculture | 3. Sustainability | Agroforestry |
 | agriculture | 4. Economics and policy | Markets and trade |
 | agriculture | 4. Economics and policy | Policy and extension |
-| agriculture | 5. Work in the field | Research and trials |
-| agriculture | 5. Work in the field | Extension and community |
-| agriculture | 5. Work in the field | Enterprise and careers |
 | english-communication | 3. English for study | Reading for study |
 | english-communication | 4. Speaking and listening | Listening |
 | english-communication | 5. Prove the level | IELTS |
@@ -1795,9 +1759,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | sustainable-agriculture | 3. Climate and policy | Certification and standards |
 | sustainable-agriculture | 4. Measure and improve | Monitoring and data |
 | sustainable-agriculture | 4. Measure and improve | Life-cycle and footprint |
-| sustainable-agriculture | 5. Work in the field | Research and trials |
-| sustainable-agriculture | 5. Work in the field | Extension and training |
-| sustainable-agriculture | 5. Work in the field | Enterprise |
 | civil-engineering | 1. Mechanics and materials | Materials |
 | civil-engineering | 2. Structures | Loads and analysis |
 | civil-engineering | 2. Structures | Earthquake and wind |
