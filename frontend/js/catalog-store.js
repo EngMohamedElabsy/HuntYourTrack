@@ -1705,7 +1705,10 @@
             if (earned) return { label: 'What you get', text: earned };
             if (money) return { label: 'What you get', text: money };
             const listed = (Array.isArray(item.skills) ? item.skills : []).filter(function (v) { return typeof v === 'string' && v.trim(); });
-            if (listed.length) return { label: isCourse ? "What you'll practise" : 'What this gets you', text: listed.slice(0, 3).join(', ') };
+            /* fromSkills marks the one source the card may already be printing above: the
+               "What you'll learn" line on a course is the same list, and a card that printed it
+               twice, one under the other, is what he caught in the first pair of pictures. */
+            if (listed.length) return { label: isCourse ? "What you'll practise" : 'What this gets you', text: listed.slice(0, 3).join(', '), fromSkills: true };
             return null;
         })();
         /* He asked for the visual plate only when the record has a visual: an empty designed cover
@@ -1889,7 +1892,7 @@
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         ${courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map(escapeHtml).join(', ')}</p>` : ''}
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${givesWhat ? `<p class="hyt-card-gives"><strong>${escapeHtml(givesWhat.label)}:</strong> ${escapeHtml(givesWhat.text)}</p>` : ''}
+                        ${(givesWhat && !(givesWhat.fromSkills && courseTopics.length)) ? `<p class="hyt-card-gives"><strong>${escapeHtml(givesWhat.label)}:</strong> ${escapeHtml(givesWhat.text)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse

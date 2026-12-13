@@ -339,13 +339,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var factHtml = facts.map(function (f) {
       return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
     }).join('');
-    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 3);
-    var skills = (j.skills || []).slice(0, 6).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
+    /* Two sentences, not three: with three the action row fell below the face's bottom edge and
+       only the tops of the buttons showed, which is what he saw on the job back. */
+    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 2);
+    var skills = (j.skills || []).slice(0, 4).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
       + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
       + '<span class="hyt-flip-label">Back</span>'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
+      + '<div class="hyt-job-back-body">'
       + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
       + (j.source === 'manual'
@@ -354,12 +357,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
+      + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">View details →</a>'
-      + (usable(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site. Nothing applies on your behalf." aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site. Nothing applies on your behalf." aria-label="Apply on their site">Apply ↗</a>' : '')
+      + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '</div></div>';
   }
 
