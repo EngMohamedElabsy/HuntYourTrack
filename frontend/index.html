@@ -124,31 +124,6 @@
                 </div>
             </div>
 
-            <!-- Mobile Hamburger Toggle -->
-            <button class="mobile-menu-btn" id="mobile-toggle" aria-label="Toggle Navigation Menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-            </button>
-        </div>
-
-        <!-- Mobile Drawer (Cleaned of developer links) -->
-        <div class="mobile-drawer" id="mobile-drawer">
-            <a href="#tracks" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navTracks">Career Tracks</a>
-            <a href="#courses" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navCourses">Courses & MOOCs</a>
-            <a href="#opportunities" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navInternships"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 3 2 10l10 7 10-7z"/><path d="M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7"/></svg><span class="nav-txt">Internships</span></a>
-            <a href="#hunter-radar-section" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHunterRadar">Track Radar</a>
-            <a href="#how-it-works" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHowItWorks">How It Works</a>
-            <a href="#employers" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navEmployers">For Employers</a>
-            
-            <div style="display: flex; gap: 0.5rem; margin: 1rem 0;">
-                <button onclick="window.hytI18n.toggleTheme(); closeMobileDrawer();" class="btn btn-secondary" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;" aria-label="Toggle Dark/Light Mode">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                    <span data-i18n="themeToggleLabel">Appearance</span>
-                </button>
-            </div>
-
-            <div class="nav-cta-group" id="mobile-auth-actions" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <a href="pages/auth.html" class="btn btn-primary" style="width: 100%;" data-i18n="navUnifiedAuth">Sign In</a>
-            </div>
         </div>
     </nav>
 
@@ -1676,20 +1651,6 @@
             const input = document.getElementById('hyt-ws-search-input');
             if (input) input.focus();
         };
-
-        // Mobile drawer toggling
-        const mobileToggle = document.getElementById('mobile-toggle');
-        const mobileDrawer = document.getElementById('mobile-drawer');
-
-        if (mobileToggle) {
-            mobileToggle.addEventListener('click', () => {
-                mobileDrawer.classList.toggle('open');
-            });
-        }
-
-        function closeMobileDrawer() {
-            if (mobileDrawer) mobileDrawer.classList.remove('open');
-        }
 
         // Modal Publish Opportunity Handlers with Server-Verified Employer Role Guard
         async function openPublishOpportunityModal() {
