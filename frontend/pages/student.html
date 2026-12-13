@@ -1312,10 +1312,32 @@
            answers for the id. An id that resolves to no row still draws nothing, as before, and a
            course saved under two ids is one card here, not two. */
         const resolveCourseId = (id) => (window.hytResolveCourseId ? window.hytResolveCourseId(id) : id);
+        /* A saved Arabic edition lives in its own catalogue, so it is not in the English pool these
+           cards are drawn from: the save landed, the band counted it, and the grid drew nothing for
+           it. The store can append that catalogue on demand. The rows it adds are kept here as well,
+           because the English catalogue can finish loading afterwards and replace the pool - a card
+           that appeared and then went away again is the same missing save in a slower shape. */
+        const extraCourses = renderSavedAndApps.__extraCourses || [];
+        const findCourse = (id) => courses.find((c) => String(c.id) === String(resolveCourseId(id)))
+          || extraCourses.find((c) => String(c.id) === String(resolveCourseId(id)));
+        const missingFromPool = favCourses.filter((id) => !findCourse(id));
+        if (missingFromPool.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
+          renderSavedAndApps.__arabicPending = true;
+          Promise.resolve(window.HYT_CATALOG.includeArabicCatalogue())
+            .then(function () {
+              const all = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
+              const have = new Set((renderSavedAndApps.__extraCourses || []).map((c) => String(c && c.id)));
+              renderSavedAndApps.__extraCourses = (renderSavedAndApps.__extraCourses || [])
+                .concat(all.filter((c) => /^ar-/.test(String(c && c.id)) && !have.has(String(c.id))));
+              renderSavedAndApps.__arabicPending = false;
+              renderSavedAndApps();
+            })
+            .catch(function () { renderSavedAndApps.__arabicPending = false; });
+        }
         const shown = new Set();
         const matched = [
           ...favCourses.map((id) => {
-            const item = courses.find((c) => String(c.id) === String(resolveCourseId(id)));
+            const item = findCourse(id);
             if (!item || shown.has(String(item.id))) return '';
             shown.add(String(item.id));
             drawn.add(String(id));
