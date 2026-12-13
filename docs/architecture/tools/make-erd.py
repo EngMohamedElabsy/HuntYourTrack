@@ -25,6 +25,7 @@ OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
 GROUPS = [
     ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'app_password_resets',
                              'roles', 'users', 'student_profiles', 'profile_publications',
+                             'student_achievements',
                              'sessions', 'schema_migrations']),
     ('Catalogue', ['providers', 'provider_connectors', 'provider_connector_runs',
                    'courses', 'course_skills', 'skill_index', 'course_attributes', 'course_listings', 'arabic_courses', 'course_completions', 'service_actions',
