@@ -53,10 +53,18 @@ test('that fallback is refused in production, and the refusal names both ways ou
   assert.match(refusal, /DATABASE_MODE=lite/);
 });
 
-test('outside production the fallback is allowed, because that is how a fresh clone runs', async () => {
+test('an unrequested fallback is refused in every environment, not only in production', async () => {
+  /* This used to allow the fallback outside production, on the argument that a fresh clone runs
+     that way. It does not any more: a fresh clone that serves the shipped dataset writes its
+     sign-ups into a file on that machine, answers 200 on every page, and reports itself healthy
+     while doing it. The refusal is the same everywhere, and lite has to be asked for by name. */
   const resolved = await resolveMode('auto');
-  assert.equal(fallbackRefusal(resolved, 'development'), null);
-  assert.equal(fallbackRefusal(resolved, 'test'), null);
+  for (const nodeEnv of ['development', 'test', 'production']) {
+    const refusal = fallbackRefusal(resolved, nodeEnv);
+    assert.ok(refusal, `the fallback must be refused in ${nodeEnv}`);
+    assert.match(refusal, /refusing to start/);
+    assert.match(refusal, /DATABASE_MODE=lite/);
+  }
 });
 
 test('what the process decided is readable, and reads as no-fallback before it decides', () => {
