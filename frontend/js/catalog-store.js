@@ -141,7 +141,15 @@
         if (!map || !id || typeof map.for !== 'function') return null;
         const entry = map.for(kind, id);
         if (!entry) return null;
-        if (entry.src) return { src: entry.src, designed: false };
+        /* A record with its own picture still belongs to a track, and that track's plate is what
+           the cover falls back to if the provider's URL 403s or the file is gone. It is drawn from
+           the same seed as the plate a record with no picture would get, so a card whose image
+           fails looks like a card, not like a failed image. */
+        if (entry.src) {
+            const plateFor = (entry.track && map && typeof map.plate === 'function')
+                ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
+            return { src: entry.src, designed: false, track: entry.track || '', fallback: plateFor };
+        }
         if (entry.track) {
             /* The plate is drawn here, from the record's own id, so no two cards in a track show
                the same picture and nothing is stored as a file. */
@@ -1691,17 +1699,25 @@
         const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
         if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
         let thumbDesigned = false;
-        if (!thumb) {
+        let thumbFallback = '';
+        {
             const art = cardArt(isCourse ? 'course' : 'internship', item.id);
-            if (art) { thumb = art.src; thumbDesigned = !!art.designed; }
+            if (art) {
+                thumbFallback = art.fallback || '';
+                if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
+            }
         }
         /* A designed plate is the card's picture when the record has none of its own, so the card
            keeps saying whose it is on top of it: the provider's mark and name, and the type badge.
            A real photograph keeps the slot to itself, which is why this flag is separate from
            thumbDesigned: only the has-cover-base branch reads it. */
         const plateCover = !!thumb && thumbDesigned;
+        /* A record whose only image is the provider's logo used to take the clean-cover branch: a
+           band with the mark and the name and no picture, which collapsed to nothing on the
+           Middlesex card and left the card with a hole in it. Such a record now paints its plate
+           like any other, with the mark and the name on top of it, so the band always has height. */
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
-            : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
+            : (opts.coverOnly === true || !thumb);
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training program or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
@@ -1912,28 +1928,36 @@
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
         if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
         if (fieldLine) backFacts.push(['Field', fieldLine]);
+        /* The back had a void in the middle on a record that states no duration, level or field:
+           the Middlesex course card was the one he sent back, and it carried nothing but its title
+           between two rules. These are the record's own fields, printed as facts, so the back is
+           filled with what the catalogue knows rather than with space. */
+        if (regionLabel) backFacts.push(['Country', regionLabel]);
+        if (langLabel) backFacts.push(['Language', langLabel]);
+        if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
+        backFacts.push(['Type', isCourse ? 'Course' : (isJob ? 'Job' : 'Internship')]);
 
+        const mediaBand = !hasVisual ? '' : isBannerOrLogoThumb ? `
+            <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
+                <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
+                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
+                ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
+                ${coverLink}
+            </div>` : `
+            <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
+                <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
+            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}<span>${escapeHtml(provider)}</span></div>
+            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
+                </div>
+                ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                ${coverLink}
+            </div>`;
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
-                    ${!hasVisual ? '' : isBannerOrLogoThumb ? `
-                    <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
-                        <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
-                        ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
-                        ${coverLink}
-                    </div>` : `
-                    <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
-                        <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
-                            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}<span>${escapeHtml(provider)}</span></div>
-                            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
-                        </div>
-                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
-                        ${coverLink}
-                    </div>`}
-                    <div class="hyt-card-body">
+                    ${mediaBand}<div class="hyt-card-body">
                         <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
@@ -1969,6 +1993,7 @@
                     </div>
                 </div>
                 <div class="hyt-3d-face hyt-3d-back">
+                    ${mediaBand}
                     <div class="hyt-gold-celebration-panel" aria-hidden="true">
                         <div class="hyt-gold-emblem">
                             <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" stroke="var(--warn-100)" stroke-width="1.4"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
@@ -2005,6 +2030,10 @@
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
                             </div>` : ''}
+                            ${isCourse && ownSkills.length ? `<div class="hyt-back-block">
+                                <strong>What it covers</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 6).join(', '))}.</span>
+                            </div>` : ''}
                             ${ownSkills.length ? `<div class="hyt-back-block">
                                 <strong>${isCourse ? "What you'll practice" : 'What this gets you'}</strong>
                                 <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</span>
@@ -2040,6 +2069,60 @@
         const showingBack = Math.abs(Math.round(angle / 180)) % 2 === 1;
         card.classList.toggle('is-flipped', showingBack);
         syncCardFaces(card);
+    }
+
+    /* A card is born front-side-up and only a press turns it. That rule needs enforcing at the one
+       moment the browser can hand back a turned card: the back-forward cache. A card flipped, then a
+       press into the details page, then Back, restores the same DOM - is-flipped and all - so the
+       list comes back with a card already showing its back, which reads as a card that opened
+       flipped. Every card is put back on its front when a page is restored, and on a normal load
+       too, so the front is the only state a list can mount in. */
+    function resetCardAngles(root = document) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-3d-card').forEach((card) => {
+            if (!card.classList.contains('is-flipped') && !card.dataset.flipAngle) return;
+            setCardAngle(card, 0);
+        });
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('pageshow', (event) => { resetCardAngles(document); });
+        window.addEventListener('DOMContentLoaded', () => { resetCardAngles(document); });
+        /* A list that re-renders under the reader - a filter, a sort, a page - can hand a card the
+           turn state of the node it replaced: the Playwright suite caught one card
+           (coursera-4UY38bp4EeyjBhKbu4asXQ) flipped after a page change on desktop. The reset runs
+           on the next frame and again once the render has settled, so no re-render can leave a card
+           showing its back. */
+        document.addEventListener('click', (event) => {
+            const target = event.target;
+            const control = target && target.closest
+                ? target.closest('.hyt-page-btn, .hyt-filter-chip, .hyt-chip, .hyt-sort-select, [data-hyt-page]')
+                : null;
+            if (!control) return;
+            requestAnimationFrame(() => resetCardAngles(document));
+            setTimeout(() => resetCardAngles(document), 350);
+        }, true);
+        /* The click reset covers a render that starts with the press, but a list can also be
+           re-rendered from somewhere else, and a card can be inserted carrying the turn state of
+           the node it replaced. Watching the document for added cards catches that: a card is put
+           back on its front the moment it lands, whichever path put it there. */
+        if (typeof MutationObserver === 'function' && document.body) {
+            const resetScheduled = { pending: false };
+            const observer = new MutationObserver((records) => {
+                let sawCard = false;
+                for (const record of records) {
+                    for (const node of record.addedNodes || []) {
+                        if (!node || node.nodeType !== 1) continue;
+                        if (node.classList && node.classList.contains('hyt-3d-card')) { sawCard = true; break; }
+                        if (node.querySelector && node.querySelector('.hyt-3d-card')) { sawCard = true; break; }
+                    }
+                    if (sawCard) break;
+                }
+                if (!sawCard || resetScheduled.pending) return;
+                resetScheduled.pending = true;
+                requestAnimationFrame(() => { resetScheduled.pending = false; resetCardAngles(document); });
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
     }
 
     /* Both faces are in the markup, so a card carries two Enroll buttons, two View Details,
