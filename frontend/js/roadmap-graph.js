@@ -358,6 +358,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function apiGet(latest) {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, skipped: true, doc: null });
+    /* no track chosen is a state the page can hold now, and asking the API about "" is a 400 in
+       the console on every plain load: there is no plan to read for a track nobody picked */
+    if (!latest && !state.track) return Promise.resolve({ ok: false, skipped: true, doc: null });
     var url = base + API_PATH + (latest ? '' : '?track=' + encodeURIComponent(state.track || ''));
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
@@ -2203,7 +2206,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      string and painted with another */
   function EMPTY_PLAN_NOTICE() { return window.HYT_ROADMAP_LAYERS.EMPTY_PLAN; }
 
+  /* What the family band says when the track has an authored ladder and the plan holds none of it:
+     the band is showing the ladder as an offer, so it says that, and the button under it puts the
+     steps on the plan. One definition, because the layout reserves the room the sentence wraps to
+     and the draw paints it - two copies is how a band gets sized for one line and painted with
+     three. */
+  function ladderOffer() {
+    var L = ladderForTrack(state.track);
+    var n = L && Array.isArray(L.layers) ? Math.min(L.layers.length, SEED_CAP) : 0;
+    if (!n) return '';
+    return 'This is the ' + n + '-step ladder HuntYourTrack wrote for ' + familyLabel() +
+      '. None of it is on your plan yet.';
+  }
+
   function planSentence() {
+    /* With no track chosen there is no family to compare against, and the sentence below would be
+       making a claim about one: "this is not one of them" says nothing when "this" is nothing.
+       The band says what the reader can do instead. */
+    if (!state.track) {
+      return 'No track chosen yet. Pick one above to start from the ladder written for it.';
+    }
     var coverage = ladderCoverage();
     /* every family has a ladder now, so a band that says otherwise is a data fault rather than a
        gap in the paths: it says what the student can do instead of counting paths that all exist */
@@ -2279,6 +2301,40 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             ? model.layers.length + ' layers, authored by HuntYourTrack'
             : 'No authored ladder for this family';
           g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootNote, 'end'));
+        }
+        /* The ladder is drawn here and none of it is on the plan: the band says that in its own
+           words and carries the one control that puts the steps on, so nothing above it has to
+           announce an empty plan as a second, separate voice. */
+        var offer = items().length ? '' : ladderOffer();
+        if (offer) {
+          var taglineLines = model.family.tagline
+            ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 1;
+          var offerTop = b.y + 74 + taglineLines * 17 + 12;
+          var offerLines = window.HYT_ROADMAP_LAYERS.wrapLines(offer, b.w - inset * 2);
+          offerLines.forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-empty', b.x + inset, offerTop + i * 17, line));
+          });
+          if (el.bandCta) {
+            var octa = document.createElement('div');
+            octa.className = 'hyt-band-cta-btn';
+            octa.style.left = (b.x + inset) + 'px';
+            octa.style.top = (offerTop + offerLines.length * 17 + 14) + 'px';
+            var obtn = document.createElement('button');
+            obtn.type = 'button';
+            obtn.className = 'btn btn-primary btn-sm';
+            var stepCount = Math.min(model.layers.length, 15);
+            obtn.textContent = 'Put these ' + stepCount + ' steps on my plan';
+            obtn.addEventListener('click', function () {
+              if (!state.track) return;
+              seedTrack(state.track);
+              renderRail();
+              render();
+              if (ladderForTrack(state.track)) stackChain({ localOnly: true });
+              freshView();
+            });
+            octa.appendChild(obtn);
+            el.bandCta.appendChild(octa);
+          }
         }
       } else if (b.kind === 'notice') {
         var noticeLines = window.HYT_ROADMAP_LAYERS.wrapLines(EMPTY_PLAN_NOTICE(), b.w - inset * 2);
@@ -2498,7 +2554,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       gutter: gutter, pad: pad,
       authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline,
       planHead: planHeadHeight(width - gutter),
-      notice: (model.authored && !items().length) ? EMPTY_PLAN_NOTICE() : ''
+      /* A track's ladder and an empty plan used to be announced twice on one screen: a notice band
+         saying nothing was here, and immediately below it the family band drawing that ladder as
+         if it were. The family band now carries that sentence itself, with the control that puts
+         the steps on the plan, so the canvas says one thing at a time. */
+      rootEmpty: (model.authored && !items().length) ? ladderOffer() : '',
+      notice: ''
     });
     flowPos = res.pos;
     flowBox = { x: 0, y: 0, w: res.width, h: res.height };
@@ -2844,11 +2905,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return;
     }
     sel.disabled = false;
-    sel.innerHTML = tracks.map(function (t) {
+    /* Nothing chosen is its own option, and it is the selected one until a track is: a control
+       that showed the catalogue's first track was saying the person had picked it. */
+    var placeholder = '<option value=""' + (state.track ? '' : ' selected') + '>Choose a track</option>';
+    sel.innerHTML = placeholder + tracks.map(function (t) {
       /* the option's value stays the stored track so the filter still matches it; only the words change */
       return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(t) : t) + '</option>';
     }).join('');
-    sel.value = state.track;
+    sel.value = state.track || '';
   }
 
   function changeTrack(next) {
@@ -3507,19 +3571,40 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var asked = '';
       try { asked = String(new URLSearchParams(window.location.search).get('track') || '').trim(); } catch (e) { asked = ''; }
       var askedIsATrack = !!asked && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; });
-      var track = (askedIsATrack ? asked : '') || state.track || remembered || (CATALOG[0] && CATALOG[0].track) || '';
-      var record = readJson(storeKey(track));
+      /* What the page opens on: the track the address names, the one this browser remembers for
+         this account, or nothing at all. The catalogue's first track used to be the fallback, so a
+         plain load opened with a track selected that nobody had chosen and drew that family's
+         ladder under it. Nothing chosen is a state the page can hold: the control says so and the
+         canvas says so, and a track appears when the person picks one. */
+      var track = (askedIsATrack ? asked : '') || state.track || remembered || '';
+      var record = track ? readJson(storeKey(track)) : null;
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
       load(track);
       state.track = track;
-      rememberTrack(track);
+      if (track) rememberTrack(track);
       if (!hadRecord) state.layout = 'layers';
-      if (!hadRecord && !state.ids.length) seedTrack(track);
+      /* The authored ladder is written into a plan only for a track the person chose, and only
+         while the plan holds nothing of theirs. This is where a brand-new account used to be
+         handed somebody else's work: the page picked a track for it and seeded that track's
+         ladder, so a student who had chosen nothing opened on five boxes he never placed, on a
+         track he never picked, and the record said the plan was his.
+
+         A track the person did choose still seeds, because the first-run flow promises it: the
+         onboarding result says "your roadmap opens on <track> with these N steps" and hands the
+         page roadmap.html?track=<track>, and a track picked from the menu seeds through
+         switchTrack below. Named in the address, or picked from the menu, is a choice; the
+         catalogue's first track on a plain load is not. The ladder itself is still offered - the
+         rail lists its steps and "Add step" puts one on the canvas. */
+      var holdsNothing = !state.ids.length
+        && !Object.keys(state.custom || {}).length
+        && !Object.keys(state.notes || {}).length
+        && !Object.keys(state.done || {}).length;
+      if (askedIsATrack && holdsNothing) seedTrack(track);
       renderRail();
       syncTrackSelect();
       render();
-      if (!hadRecord && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
+      if (askedIsATrack && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
       else if (!hadRecord) fitView();
       /* A stored view is the person's own: the scale and the offset they left the canvas at, or
          the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
