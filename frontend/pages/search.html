@@ -138,7 +138,7 @@
                  because by then something was counted. -->
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span class="hyt-count-figure" id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span class="hyt-count-figure" id="tab-count-internships">…</span>)</span></button>
-            <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span><span id="tab-scope-jobs" hidden>, incl. the description</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-students" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="students" onclick="setSearchTab('students', this)"><span>Students (<span class="hyt-count-figure" id="tab-count-students">…</span>)</span></button>
             </div>
@@ -435,6 +435,14 @@
                matches and a match count is not the inventory. */
             const courseScope = document.getElementById('tab-scope-courses');
             if (courseScope) courseScope.hidden = !!cleanQuery || !!(facets && facets.active());
+            /* The Jobs tab counts a wider set than the jobs board's own filter, and both numbers
+               are shown to the same reader: this one reads the posting's description as well as
+               its title, company, location and skills, so a word that appears only in a body text
+               counts here and not on the board. Neither number is wrong; this names what this one
+               counted, the way the Courses note names its pool. Hidden with no query, because with
+               nothing typed the tab counts every posting the catalogue holds. */
+            const jobScope = document.getElementById('tab-scope-jobs');
+            if (jobScope) jobScope.hidden = !cleanQuery || providersPending || !!(facets && facets.active());
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
             document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
