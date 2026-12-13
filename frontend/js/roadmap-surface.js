@@ -301,8 +301,16 @@
        Not family(): the ladder's family name is a wider thing than the track ("Data Science
        and AI" answers for more than one track), and this card says "track". */
     if (st.track) {
-      var trackName = (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function')
-        ? window.HYT_LABELS.trackLabel(st.track) : '';
+      /* The canvas owns the words for a track, and it knows one thing the label registry cannot:
+         a plan can be stored under the ladder's own family id ("data-ai"), whose name is "Data
+         Science and AI". The registry only title-cases the slug, so this card read "Data AI"
+         beside a canvas band that read "Data Science and AI". The canvas's own label wins where
+         it has one; the registry is still the answer for a plain course track. */
+      var trackName = (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.trackLabel === 'function')
+        ? window.HYT_ROADMAP.trackLabel(st.track) : '';
+      if (!trackName && window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
+        trackName = window.HYT_LABELS.trackLabel(st.track);
+      }
       out.push({ label: 'track', value: trackName || st.track, basis: 'the track this plan was built on' });
     }
     /* the first box is where the plan starts, which is the next thing to do; a box whose label
