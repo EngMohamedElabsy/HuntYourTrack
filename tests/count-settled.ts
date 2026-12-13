@@ -18,6 +18,15 @@ export async function waitForFigureSettled(page: Page, selector: string, timeout
   await expect(figure).toHaveAttribute('data-count-settled', '', { timeout });
 }
 
+/* Every figure on the page has stopped counting. Nothing is awaited about a figure that never
+ * gets a number, so this cannot hang on a placeholder: it only asks that no animation is running. */
+export async function waitForCountsIdle(page: Page, timeout = 30000) {
+  await page.waitForFunction(() => {
+    const api = (window as any).HYT_COUNT;
+    return !api || typeof api.pending !== 'function' || api.pending() === 0;
+  }, null, { timeout });
+}
+
 /* A whole board of figures, settled. For a spec that reads a board as text rather than one element.
  *
  * This one waits on the board standing still rather than on every figure carrying the attribute,

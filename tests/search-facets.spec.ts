@@ -1,10 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { waitForFigureSettled } from './count-settled';
 
 for (const width of [1280, 390]) {
   test(`search facets narrow matching catalogue rows and persist at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pages/search.html?q=data');
-    const count = (selector: string) => page.locator(selector).evaluate(el => Number(el.textContent!.replaceAll(',', '')));
+    /* Every read of a tab count waits for that figure to settle first. The counts animate up from
+       zero when the page opens and again when a facet changes the number (js/count-up.js), so a
+       read taken a frame early is a frame of the animation, not the count: this spec used to
+       compare a settled 894 against an `originalCourses` of 794 that was still climbing. */
+    const count = async (selector: string) => {
+      await waitForFigureSettled(page, selector);
+      return page.locator(selector).evaluate(el => Number(el.textContent!.replaceAll(',', '')));
+    };
     await expect.poll(() => count('#tab-count-courses')).toBeGreaterThan(50);
     await expect.poll(() => count('#tab-count-internships')).toBeGreaterThan(1);
     await expect.poll(() => count('#tab-count-jobs')).toBeGreaterThan(1);
