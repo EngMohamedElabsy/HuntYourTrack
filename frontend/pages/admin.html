@@ -1867,7 +1867,9 @@
                 } else if (failure) {
                     sentence = 'The server did not return the account list (' + failure + '), and this browser holds no accounts to show in its place.';
                 } else if (window.HYT_ADMIN_SERVER_USERS) {
-                    sentence = 'This server holds no accounts yet. An account appears here when somebody registers.';
+                    sentence = window.HYT_ADMIN_SERVER_MODE === 'demo'
+                        ? 'This browser holds no accounts yet. An account appears here when somebody registers or signs in on this build.'
+                        : 'This server holds no accounts yet. An account appears here when somebody registers.';
                 } else {
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
@@ -3349,12 +3351,19 @@
         function adminCourseActionStatus(text, color) {
             const host = document.getElementById('admin-courses-table');
             if (!host) return;
+            /* The line sits under the count line at the top of the table, not under the table: this
+               table is twenty-five rows deep, so a confirmation placed after it landed below the
+               fold and the control looked like it had done nothing. */
+            const top = document.getElementById('admin-course-count-note') || document.getElementById('admin-course-count');
             let p = document.getElementById('admin-courses-action-status');
             if (!p) {
                 p = document.createElement('p');
                 p.id = 'admin-courses-action-status';
                 p.setAttribute('role', 'status');
-                p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;font-weight:600;';
+                p.style.cssText = 'margin:.45rem 0 0;font-size:.82rem;line-height:1.5;font-weight:600;';
+            }
+            if (top && top.parentNode && p.previousSibling !== top) top.parentNode.insertBefore(p, top.nextSibling);
+            else if (!top) {
                 const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
                 anchor.parentNode.insertBefore(p, anchor.nextSibling);
             }
@@ -3422,27 +3431,76 @@
             renderAdminCourseDirectory();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
-        function hideAdminCourse(title) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]');
-            if (list.indexOf(title) < 0) list.push(title);
-            localStorage.setItem('hyt_admin_hidden_courses_v1', JSON.stringify(list));
-            renderAdminCourseDirectory();
-            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+        /* ── taking a course out of the catalogue, and putting it back ──────────────────────
+         * The decision is the API's. PATCH /admin/courses/:id/visibility writes courses.visibility,
+         * the one column the catalogue, the provider pages and the detail route all read, and it
+         * is the same endpoint the moderation panel's Block button already calls. This table used
+         * to keep a list of its own in localStorage (hyt_admin_hidden_courses_v1), so on a served
+         * build the row said REMOVED while the column it should have written was untouched and a
+         * learner went on seeing the course. The list is gone: the answer decides the row.
+         *
+         * _courseVisibility holds what this console has been told, so a search, a page change or
+         * any redraw keeps the row's state. It is not a store of its own - nothing is marked until
+         * the API has said it recorded the decision, a refusal leaves the row exactly as it was,
+         * and the line above the table says where the decision was written on the build being
+         * read. */
+        const _courseVisibility = Object.create(null);
+
+        /* Where the decision was written, in the sentence that reports it. On a served build that
+           is the column every list reads; on the static build it is this browser's demo catalogue,
+           because the catalogue that build serves is a set of files nothing can write. */
+        function adminCourseDecisionNote(title, what) {
+            const name = title ? '"' + title + '" is ' : 'The course is ';
+            return window.HYT_ADMIN_SERVER_MODE === 'demo'
+                ? name + what + " in this browser's demo catalogue. The catalogue this build serves is read-only, so a learner still sees it."
+                : name + what + '. Learners no longer see it in any list, and a saved link says why.';
         }
-        function restoreAdminCourse(title) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]').filter((t) => t !== title);
-            localStorage.setItem('hyt_admin_hidden_courses_v1', JSON.stringify(list));
-            renderAdminCourseDirectory();
-            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+
+        async function setCourseVisibility(courseId, title, visibility) {
+            const id = String(courseId || '').trim();
+            if (!id) {
+                adminCourseActionStatus('This row carries no course id, so nothing was sent and nothing was changed.', 'var(--warn-700)');
+                return false;
+            }
+            if (!adminServerOn()) {
+                adminCourseActionStatus('No API is running, so a course cannot be taken out of the catalogue here. Nothing was changed.', 'var(--warn-700)');
+                return false;
+            }
+            adminCourseActionStatus(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
+            try {
+                const out = await window.HYT_SERVER.request('PATCH', '/admin/courses/' + encodeURIComponent(id) + '/visibility', { visibility });
+                const stored = String((out && out.course && out.course.visibility) || visibility);
+                _courseVisibility[id] = stored;
+                adminCourseActionStatus(adminCourseDecisionNote(title, stored === 'hidden' ? 'out of the catalogue' : 'back in the catalogue'), 'var(--success-600)');
+                renderAdminCourseDirectory();
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                return true;
+            } catch (err) {
+                adminCourseActionStatus('The API did not record that decision, so the row is unchanged: ' + String((err && err.message) || err), 'var(--danger-600)');
+                return false;
+            }
         }
-        function unhideAdminCourses() {
-            localStorage.removeItem('hyt_admin_hidden_courses_v1');
+        function hideAdminCourse(id, title) { return setCourseVisibility(id, title, 'hidden'); }
+        function restoreAdminCourse(id, title) { return setCourseVisibility(id, title, 'visible'); }
+        /* One call per course this console took out, so the decision is undone on the API for each
+           rather than a local list being emptied while the catalogue keeps its state. */
+        async function unhideAdminCourses() {
+            const ids = Object.keys(_courseVisibility).filter((k) => _courseVisibility[k] === 'hidden');
+            for (const id of ids) {
+                try {
+                    await window.HYT_SERVER.request('PATCH', '/admin/courses/' + encodeURIComponent(id) + '/visibility', { visibility: 'visible' });
+                    _courseVisibility[id] = 'visible';
+                } catch (err) {
+                    /* it keeps its state, and the line below counts what is left */
+                }
+            }
+            const left = Object.keys(_courseVisibility).filter((k) => _courseVisibility[k] === 'hidden').length;
+            adminCourseActionStatus(left
+                ? left + (left === 1 ? ' course is' : ' courses are') + ' still out of the catalogue.'
+                : 'Every course this console took out is back in the catalogue.',
+                left ? 'var(--warn-700)' : 'var(--success-600)');
             renderAdminCourseDirectory();
         }
-        /* Flag / Remove / Restore on these tables is kept in this browser. The API has no
-           endpoint that takes a course title, a catalog id or a provider slug for those
-           decisions (POST /moderation/:id/decision needs a queue item), so nothing here is
-           sent to the server, and the line below says so instead of implying it was. */
         function adminLocalOnlyNote(hostId, text) {
             const host = document.getElementById(hostId);
             if (!host) return;
@@ -3461,14 +3519,22 @@
         function renderAdminCourseDirectory() {
             const root = document.getElementById('admin-courses-table');
             if (!root) return;
-            adminLocalOnlyNote('admin-courses-table', 'Flag sends the course to the reports queue on the server. Remove and Restore are a mark this browser keeps: the row stays in the table and a student still sees the course.');
+            /* What each control does, said once under the table, and it has to be true of the
+               build being read: Flag files a report, Remove and Restore write the course's
+               visibility through the API. On the static build the API is this browser's demo
+               session, so the sentence names that instead of leaving a reader to guess. */
+            adminLocalOnlyNote('admin-courses-table', window.HYT_ADMIN_SERVER_MODE === 'demo'
+                ? 'Flag files a report in this browser\'s demo queue. Remove and Restore change the course\'s visibility in this browser\'s demo catalogue: the catalogue this build serves is a set of files, so a learner opening the site still sees the course.'
+                : 'Flag sends the course to the reports queue on the server. Remove and Restore change the course\'s visibility on the server, which every list and every saved link reads.');
             const q = (document.getElementById('admin-course-q') || {}).value || '';
             const src = (document.getElementById('admin-course-source') || {}).value || 'all';
             loadAdminData().then((d) => {
                 const rows = [];
                 if (src !== 'arabic') d.catalog.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider, track: c.track, lang: c.language || 'English', file: 'Main' }));
                 if (src !== 'english') d.arabic.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider || c.platform, track: c.track || '—', lang: 'Arabic', file: 'Arabic' }));
-                const hidden = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]');
+                /* The ids this console has been told are out of the catalogue, from the API's own
+                   answers (setCourseVisibility). Nothing else marks a row. */
+                const hidden = Object.keys(_courseVisibility).filter((k) => _courseVisibility[k] === 'hidden');
                 const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
                 const visible = rows;
                 const term = q.trim().toLowerCase();
@@ -3533,7 +3599,7 @@
                     <thead><tr><th>Course</th><th>Provider</th><th>Track</th><th>Language</th><th>Source</th><th>Actions</th></tr></thead>
                     <tbody>${paged.map((r) => {
                         const flagged = modMap['course:' + r.title] === 'flagged';
-                        const removed = hidden.indexOf(r.title) >= 0;
+                        const removed = _courseVisibility[String(r.id || r.title)] === 'hidden';
                         const key = JSON.stringify(r.title).replace(/"/g, '&quot;');
                         const idKey = JSON.stringify(r.id || r.title).replace(/"/g, '&quot;');
                         const provKey = JSON.stringify(r.provider || '').replace(/"/g, '&quot;');
@@ -3543,8 +3609,8 @@
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
                             <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" title="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
                             ${removed
-                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Undoes the removed mark on this row" title="Undoes the removed mark on this row" onclick="restoreAdminCourse(${key})">Restore</button>`
-                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Marks this row removed in this console. Nothing is deleted and a student still sees the course" title="Marks this row removed in this console. Nothing is deleted and a student still sees the course" onclick="hideAdminCourse(${key})">Remove</button>`}
+                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts this course back in the catalogue" title="Puts this course back in the catalogue" onclick="restoreAdminCourse(${idKey}, ${key})">Restore</button>`
+                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" title="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" onclick="hideAdminCourse(${idKey}, ${key})">Remove</button>`}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;font-size:.84rem;">
@@ -4418,9 +4484,11 @@
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
                         <div>
                             <h3>No course reports are open</h3>
-                            <p>Nothing is waiting on you. ${serverOn
-                                ? 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.'
-                                : 'No API is running, so this list is what this browser holds.'} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
+                            <p>Nothing is waiting on you. ${!serverOn
+                                ? 'No API is running, so this list is what this browser holds.'
+                                : (window.HYT_ADMIN_SERVER_MODE === 'demo'
+                                    ? 'This is this browser\'s report queue: a report filed from a course page on this build appears here, and nothing leaves the browser.'
+                                    : 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.')} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
                         </div>
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
@@ -4526,12 +4594,17 @@
             say(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
             try {
                 const out = await window.HYT_SERVER.request('PATCH', '/admin/courses/' + encodeURIComponent(courseId) + '/visibility', { visibility, reportId: repId });
+                /* The courses table draws from the same answer, so the two panels cannot say
+                   different things about one course after this decision. */
+                if (courseId) _courseVisibility[String(courseId)] = visibility;
                 if (visibility === 'hidden') {
                     await postReportReply(repId, 'Thank you for the report. The course was taken out of the catalogue.');
                 }
-                say(visibility === 'hidden'
-                    ? 'The course is out of the catalogue. Learners no longer see it in any list, and a saved link says why.'
-                    : 'The course is back in the catalogue.', 'var(--success-600)');
+                /* The same sentence the catalogue table uses, because it is the same decision:
+                   on a served build the column every list reads, on the static build this
+                   browser's demo catalogue. A fixed sentence here claimed learners had stopped
+                   seeing a course that the files this build serves still carry. */
+                say(adminCourseDecisionNote('', visibility === 'hidden' ? 'out of the catalogue' : 'back in the catalogue'), 'var(--success-600)');
                 renderAdminReports();
                 try { refreshAdminKpis(); } catch (e) {}
                 return out;
@@ -4992,11 +5065,16 @@
         var seatNote = (addresses && addresses !== live.length)
           ? ' ' + live.length + ' seats over ' + addresses + ' addresses: one address holds more than one seat.'
           : '';
+        /* Which list answered, in words that are true of this build. The demo session answers
+           /admin/users the way a server does, so a line that always said "the server's account
+           list" would name a machine that is not there. */
         src.textContent = (failed
-          ? 'This browser\u2019s demo seats: the server\u2019s account list could not be read.'
-          : (fromServer
-            ? 'From the server\u2019s account list' + (when ? ', read ' + when : '') + '.'
-            : 'This browser\u2019s demo seats; no server is connected.')) + seatNote;
+          ? 'This browser\u2019s demo seats: the account list could not be read.'
+          : (window.HYT_ADMIN_SERVER_MODE === 'demo'
+            ? 'This browser\u2019s demo accounts: this build has no server, so the list is the accounts signed in here' + (when ? ', read ' + when : '') + '.'
+            : (fromServer
+              ? 'From the server\u2019s account list' + (when ? ', read ' + when : '') + '.'
+              : 'This browser\u2019s demo seats; no server is connected.'))) + seatNote;
       }
       host.innerHTML = C.strip([
         { value: admins, label: 'admins', one: 'admin', basis: 'accounts holding the admin role', goto: 'users', zero: true },
