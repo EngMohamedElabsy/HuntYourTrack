@@ -56,14 +56,29 @@ function newId() {
   return 'ach-' + crypto.randomBytes(12).toString('hex');
 }
 
+/* The account's own record, and the public slice of it.
+ *
+ * These were two buckets, and the parameter chose between them: with no parameter the read returned
+ * the rows whose profile_kind was NULL, and `?profile=1` returned the rest. Each surface read one of
+ * them, so an item added on the Achievements card was invisible on the profile page and an item
+ * added on the profile page was invisible on the card. Measured on one account: 9 rows in one
+ * bucket, 2 in the other, and the Overview showed neither.
+ *
+ * The meaning is now the one the column always had. profile_kind says whether an item is on the
+ * public profile; it does not decide what the student may see of their own work. So:
+ *   GET /achievements              -> the account's whole record (the student's own view)
+ *   GET /achievements?profile=1    -> public only (what a visitor's link may show)
+ * The public boundary does not move: the visitor path is the only caller of ?profile=1. */
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
+  const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
   const rows = await queryAll(
     'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
-      + 'FROM student_achievements WHERE account_id = ? AND profile_kind IS '
-      + (req.query.profile === '1' ? 'NOT NULL' : 'NULL') + ' ORDER BY created_at DESC, id DESC',
+      + 'FROM student_achievements WHERE account_id = ?'
+      + (publicOnly ? ' AND profile_kind IS NOT NULL' : '')
+      + ' ORDER BY created_at DESC, id DESC',
     [req.user.id]
   );
-  res.json({ success: true, mode: 'mysql', count: rows.length, achievements: rows.map(achievementOut) });
+  res.json({ success: true, mode: 'mysql', scope: publicOnly ? 'public' : 'all', count: rows.length, achievements: rows.map(achievementOut) });
 }));
 
 router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
