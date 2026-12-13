@@ -107,39 +107,143 @@ function updateDepartmentOptions(facultyKey) {
 }
 window.updateDepartmentOptions = updateDepartmentOptions;
 
-function switchAuthTab(mode) {
+/* The card's two faces.
+ *
+ * One card, two faces, and one shape between them: the blue panel is the left half with a curved
+ * inner edge at sign-in and the right half with the curve on its other side at create-account.
+ * Switching runs a sweep - the panel goes over the whole card and settles on the far side - and
+ * the form it is covering changes sides while it is covered, so the card morphs instead of two
+ * screens cross-fading.
+ *
+ * What the person sees is the same flow as before this card: the same two tabs, the same fields,
+ * the same sentences. Only the surface and the transition between the two faces changed.
+ */
+
+/* The card's own clock, read from the stylesheet rather than typed again here: --auth-sweep-cover
+ * is the point in the sweep where the panel is over the whole card, which is the only moment the
+ * form may be moved without being seen doing it. */
+function authSweepTiming(card) {
+    const fallback = { duration: 660, cover: 0.46 };
+    if (!card || !window.getComputedStyle) return fallback;
+    const style = window.getComputedStyle(card);
+    const duration = parseFloat(style.getPropertyValue('--auth-sweep-duration'));
+    const cover = parseFloat(style.getPropertyValue('--auth-sweep-cover'));
+    return {
+        duration: isFinite(duration) && duration > 0 ? duration : fallback.duration,
+        cover: isFinite(cover) && cover > 0 && cover < 100 ? cover / 100 : fallback.cover
+    };
+}
+
+function authPrefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+/* Puts the card on a face: the tab state, the form that is showing, the heading over it and the
+ * greeting on the panel. It does no animating, so it is also what runs when the sweep is skipped
+ * (reduced motion) or already finished. */
+function setAuthFace(mode) {
     const loginForm = document.getElementById('login-form');
     const signupForm = document.getElementById('signup-form');
     const btnLogin = document.getElementById('btn-login');
     const btnSignup = document.getElementById('btn-signup');
     const title = document.getElementById('form-title');
     const subtitle = document.getElementById('form-subtitle');
+    const card = document.getElementById('auth-card');
+
+    const signup = mode === 'signup';
+    if (card) card.setAttribute('data-face', signup ? 'signup' : 'signin');
+
+    if (loginForm) loginForm.classList.toggle('form-hidden', signup);
+    if (signupForm) signupForm.classList.toggle('form-hidden', !signup);
+    if (btnLogin) {
+        btnLogin.classList.toggle('active', !signup);
+        btnLogin.setAttribute('aria-selected', signup ? 'false' : 'true');
+    }
+    if (btnSignup) {
+        btnSignup.classList.toggle('active', signup);
+        btnSignup.setAttribute('aria-selected', signup ? 'true' : 'false');
+    }
+
+    if (title) title.textContent = signup ? 'Create Account' : 'Sign In';
+    if (subtitle) {
+        subtitle.textContent = signup
+            ? 'Name, email and password. Faculty and department are optional, and you can add them later.'
+            : 'Access your personalized career path.';
+    }
+}
+
+let authSweepTimers = [];
+let authSweepRunning = false;
+let authSweepPending = null;
+
+function stopAuthSweep(card) {
+    authSweepTimers.forEach((id) => clearTimeout(id));
+    authSweepTimers = [];
+    authSweepRunning = false;
+    if (card) card.classList.remove('is-sweeping', 'sweep-to-signup', 'sweep-to-signin');
+}
+
+function startAuthSweep(card, next) {
+    const timing = authSweepTiming(card);
+    authSweepRunning = true;
+    authSweepTimers = [];
+    card.classList.remove('sweep-to-signup', 'sweep-to-signin');
+    card.classList.add('is-sweeping', 'sweep-to-' + next);
+
+    /* Under the cover: the form changes sides and the greeting changes with it. This is the same
+       moment in the keyframes as --auth-sweep-cover, so the card is blue edge to edge here. */
+    authSweepTimers.push(setTimeout(() => setAuthFace(next), timing.duration * timing.cover));
+
+    const finish = () => {
+        stopAuthSweep(card);
+        /* A press that came in while the panel was moving is answered now, from the face the
+           card has actually landed on. */
+        const queued = authSweepPending;
+        authSweepPending = null;
+        if (queued) switchAuthTab(queued);
+    };
+    const sweep = document.getElementById('auth-sweep');
+    if (sweep && typeof sweep.addEventListener === 'function') {
+        sweep.addEventListener('animationend', finish, { once: true });
+    }
+    /* animationend does not fire when the element is not being rendered, so the class comes off on
+       a timer as well. Both paths land on the same resting state, and the guard keeps the second
+       one from finishing the sweep twice. */
+    authSweepTimers.push(setTimeout(() => { if (authSweepRunning) finish(); }, timing.duration + 400));
+}
+
+function switchAuthTab(mode) {
+    const card = document.getElementById('auth-card');
     const status = document.getElementById('auth-status');
-    
+    const next = mode === 'signup' ? 'signup' : 'signin';
+    const current = card ? (card.getAttribute('data-face') || 'signin') : next;
 
     if (status) status.textContent = '';
 
-    if (mode === 'login') {
-        loginForm.classList.remove('form-hidden');
-        signupForm.classList.add('form-hidden');
-        btnLogin.classList.add('active');
-        btnSignup.classList.remove('active');
-        btnLogin.setAttribute('aria-selected', 'true');
-        btnSignup.setAttribute('aria-selected', 'false');
-
-        if (title) title.textContent = "Sign In";
-        if (subtitle) subtitle.textContent = "Access your personalized career path.";
-    } else {
-        loginForm.classList.add('form-hidden');
-        signupForm.classList.remove('form-hidden');
-        btnLogin.classList.remove('active');
-        btnSignup.classList.add('active');
-        btnLogin.setAttribute('aria-selected', 'false');
-        btnSignup.setAttribute('aria-selected', 'true');
-
-        if (title) title.textContent = "Create Account";
-        if (subtitle) subtitle.textContent = "Name, email and password. Faculty and department are optional, and you can add them later.";
+    /* No card, or the card is already on this face: nothing to sweep, and nothing to wait for. */
+    if (!card || current === next) {
+        stopAuthSweep(card);
+        authSweepPending = null;
+        setAuthFace(next);
+        return;
     }
+
+    /* A press while the panel is already moving is queued, not restarted: restarting would take
+       the shape back to its starting corner for a frame, and that is the one thing this card must
+       not do. The last press wins once the card has landed. */
+    if (authSweepRunning) {
+        authSweepPending = mode;
+        return;
+    }
+
+    /* Reduced motion: the two faces are still the same card, the change is just not animated. */
+    if (authPrefersReducedMotion()) {
+        stopAuthSweep(card);
+        setAuthFace(next);
+        return;
+    }
+
+    startAuthSweep(card, next);
 }
 window.switchAuthTab = switchAuthTab;
 
@@ -340,6 +444,11 @@ function showForgotPanel() {
     if (!panel) return;
     const emailInput = document.getElementById('login-email');
     const forgotEmail = document.getElementById('forgot-email');
+    /* The sign-in line goes when this panel opens. A failed sign-in leaves "Invalid email or
+       password." under the card, and with the reset panel open above it a reader takes that
+       sentence for the reset's own answer. The reset has not been asked for yet, and when it has
+       been, its answer is the line inside this panel. */
+    setAuthStatus('', '');
     if (forgotEmail && emailInput && !forgotEmail.value) forgotEmail.value = emailInput.value || '';
     panel.hidden = false;
     setForgotStatus('', '');
