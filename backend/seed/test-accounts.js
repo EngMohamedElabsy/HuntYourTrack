@@ -29,7 +29,16 @@ const env = require('../config/env');
 /* The demo password the README already publishes for the seeded student, employer and provider
    seats. One password for every test seat, deliberately: these are typed by hand and searched for
    in the interface, and a second password to remember is a second way to get the demo wrong. */
-const TEST_PASSWORD = String(process.env.TEST_ACCOUNT_PASSWORD || 'HuntYourTrack2026!');
+/* The password rule is the seed's rule, not a second one: backend/lib/seed-password.js decides the
+   value and whether an existing seat may be reset. TEST_ACCOUNT_PASSWORD is the operator's word for
+   it here; DEMO_PASSWORD is accepted too, because a person who set one does not expect the other to
+   ignore it. */
+const { demoPasswordPlan } = require('../lib/seed-password');
+const TEST_PASSWORD_PLAN = demoPasswordPlan({
+  NODE_ENV: process.env.NODE_ENV,
+  DEMO_PASSWORD: String(process.env.TEST_ACCOUNT_PASSWORD || process.env.DEMO_PASSWORD || ''),
+});
+const TEST_PASSWORD = TEST_PASSWORD_PLAN.value;
 
 const ROOT = 'youssef.kamal@example.com';
 const STUDENT = 'student@huntyourtrack.local';
@@ -95,7 +104,7 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
     throw new Error('Refusing to seed known-password test accounts with NODE_ENV=production.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
-  const out = { created: [], present: [], password, notes: [] };
+  const out = { created: [], present: [], reset: [], password, notes: [] };
 
   /* One boss. A database that has been seeded twice can hold two accounts that both head
      themselves - the demo administrator the ordinary seed creates and the root seeded here - and
@@ -115,7 +124,18 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
     const email = account.email.toLowerCase();
     const existing = await one('SELECT id, role, admin_head_id FROM app_users WHERE email = ?', [email]);
     if (existing) {
-      out.present.push({ email, role: existing.role });
+      /* The head administrator is one of these seats, and it is the one people sign in as: a
+         database seeded before a password changed kept the old hash forever, so the documented
+         password failed as if it had been typed wrong. Outside an explicit non-production NODE_ENV
+         the seat is put back on the resolved password; in production nothing is written, and the
+         production guard above refuses the run before reaching here at all. */
+      if (TEST_PASSWORD_PLAN.allowReset) {
+        const resetHash = await bcrypt.hash(password, env.auth.bcryptRounds);
+        await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
+        out.reset.push({ email, role: existing.role });
+      } else {
+        out.present.push({ email, role: existing.role });
+      }
       continue;
     }
     const head = account.head
