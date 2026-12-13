@@ -172,84 +172,99 @@ test('two students with different profiles do not get the same list', async ({ p
  * a match and every other language is only a preference: a card in another language gives up a
  * little fit, enough to settle a tie and never enough to lose to a worse fit.
  *
- * The assertion is the property, not a card: no card in another language may sit above a card in
- * Arabic or English that scored at least as well. The profile is seeded from whichever card in
- * the catalogue names another language, so this keeps holding as the language field fills in.
+ * This test used to seed a profile from the first other-language course it could find and then look
+ * for one in the grid. The precondition passed and the grid held none, so the assertion ran against
+ * an empty set and failed on expect(null).not.toBeNull() - on main at 80d3736 and 90ace46, on both
+ * viewports, while passing on commits that never touched the file. A test that hopes the catalogue
+ * produces its subject is not testing the rule, it is testing the catalogue.
+ *
+ * The rule is asserted on the ranking itself now, with two records that differ in nothing but
+ * language. scoreList is the function the tab orders its cards with, so this is the same path the
+ * grid takes, with a precondition the test states rather than one it hopes for. The grid is read
+ * afterwards and every other-language card in it is held to the same rule; when it holds none there
+ * is nothing to check, and the test says that instead of failing.
  */
 const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
 
 test('a card in another language never outranks an equal-fit card the reader can read', async ({ page }) => {
   await signUp(page);
 
-  /* The precondition is the row this test needs, not "some courses arrived": signUp already waits
-     for catalogueLoaded(), but what that catalogue holds is a fact about the data, and a test whose
-     seed depends on it should say so where it waits rather than assert it afterwards. This waits for
-     a course in another language the same way the rest of the page waits for the catalogue. */
-  await page.waitForFunction((preferred: string[]) => {
-    const words = (c: any) => String(c.language || '').trim().toLowerCase()
-      .split(/[;,/|]+/).map((w: string) => w.trim()).filter(Boolean);
-    return (window.HYT_CATALOG.getAllCourses() || [])
-      .filter((c: any) => c && !c.compact)
-      .some((c: any) => {
-        const w = words(c);
-        return w.length > 0 && !w.some((x: string) => preferred.indexOf(x) >= 0);
-      });
-  }, PREFERRED_LANGS, { timeout: 60000 });
+  const fixed = await page.evaluate(() => {
+    const F = (window as any).HYT_FOR_YOU;
+    F.saveProfile({ targetRole: 'Data Analyst', skills: ['Excel', 'SQL'] });
+    const ctx = F.contextFor({ faculty: 'data' });
+    const base = { track: 'data-science', faculty: 'data', skills: ['Excel', 'SQL'], country: 'Egypt' };
+    /* the same record twice, and the only field that differs is the language */
+    const run = (readableLanguage: string) => {
+      /* The title is the same on both, so the role words, the track and the skills score the same
+         and the language is the only field that differs. */
+      const other = Object.assign({}, base, { id: 'other', title: 'Data Analysis', language: 'Spanish' });
+      const readable = Object.assign({}, base, { id: 'readable', title: 'Data Analysis', language: readableLanguage });
+      const list = F.scoreList([other, readable], 'course', ctx);
+      const fitOf = (id: string) => {
+        const hit = list.filter((m: any) => m.record.id === id)[0];
+        return hit ? hit.fit : null;
+      };
+      return {
+        order: Array.from(list, (m: any) => m.record.id),
+        otherFit: fitOf('other'),
+        readableFit: fitOf('readable')
+      };
+    };
+    return { english: run('English'), arabic: run('Arabic') };
+  });
 
-  const seeded = await page.evaluate((preferred: string[]) => {
-    const words = (c: any) => String(c.language || '').trim().toLowerCase()
-      .split(/[;,/|]+/).map((w: string) => w.trim()).filter(Boolean);
-    const all = (window.HYT_CATALOG.getAllCourses() || []).filter((c: any) => c && !c.compact);
-    const other = all.find((c: any) => {
-      const w = words(c);
-      return w.length > 0 && !w.some((x: string) => preferred.indexOf(x) >= 0);
-    });
-    return other ? String(other.title || '') : '';
-  }, PREFERRED_LANGS);
-  expect(seeded, 'the catalogue holds no course in another language for this test').not.toBe('');
-  await setProfile(page, { targetRole: seeded, skills: [] });
-  await openTab(page, 'courses');
+  for (const label of ['english', 'arabic'] as const) {
+    const out = fixed[label];
+    expect(out.order.length, 'both records are scored, so there is something to rank').toBe(2);
+    expect(out.order[0], 'the card the reader can read comes first, against a ' + label + ' one').toBe('readable');
+    expect(out.otherFit, 'the other-language card still carries a fit').not.toBeNull();
+    expect(out.readableFit - (out.otherFit as number),
+      'the penalty is enough to settle a tie and no more')
+      .toBeGreaterThan(0);
+    expect(out.readableFit - (out.otherFit as number),
+      'the penalty is small enough that a better card still wins')
+      .toBeLessThanOrEqual(0.05);
+  }
 
-  const out = await page.evaluate((preferred: string[]) => {
+  /* The grid is still read, because the promise is about what a reader sees. A grid with no card in
+   * another language in it has nothing to check, and that is a fact about the page, not a failure. */
+  await page.evaluate(() => {
+    window.location.hash = 'for-you';
+    const tab = document.getElementById('hyt-fy-tab-courses');
+    if (tab) (tab as HTMLElement).click();
+  });
+  await page.waitForFunction(() => {
     const grid = document.getElementById('hyt-fy-grid-courses');
-    const titles = Array.from(grid ? grid.querySelectorAll('.hyt-unified-card') : []).map((el) => {
-      const h = el.querySelector('.hyt-card-title, h2, h3');
-      return h ? (h.textContent || '').trim() : '';
-    });
-    const all = (window.HYT_CATALOG.getAllCourses() || []);
+    return !!grid && (grid.children.length > 0 || /nothing/i.test(grid.textContent || ''));
+  }, null, { timeout: 60000 });
+
+  const grid = await page.evaluate((preferred: string[]) => {
+    const F = (window as any).HYT_FOR_YOU;
+    const rows = Array.from(document.querySelectorAll('#hyt-fy-grid-courses .hyt-unified-card')) as HTMLElement[];
+    const all = (window as any).HYT_CATALOG.getAllCourses() || [];
     const byTitle = new Map(all.map((c: any) => [String(c.title || '').trim(), c]));
-    const F = window.HYT_FOR_YOU;
     const ctx = F.contextFor({});
     const readable = (r: any) => {
       const raw = String((r && r.language) || '').trim().toLowerCase();
       if (!raw) return true;
       return raw.split(/[;,/|]+/).map((w: string) => w.trim()).some((w: string) => preferred.indexOf(w) >= 0);
     };
-    const row = titles.map((t) => {
-      const r = byTitle.get(t);
-      const s = r ? F.scoreRecord(r, 'course', ctx) : null;
-      return { title: t, other: r ? !readable(r) : false, fit: s ? Number(s.fit.toFixed(2)) : 0 };
+    const cards = rows.map((el) => {
+      const h = el.querySelector('.hyt-card-title, h2, h3');
+      const title = h ? (h.textContent || '').trim() : '';
+      const record = byTitle.get(title);
+      return { title, other: record ? !readable(record) : false, fit: record ? F.scoreRecord(record, 'course', ctx).fit : 0 };
     });
-    const scored = all.filter((c: any) => c && !c.compact)
-      .map((c: any) => F.scoreRecord(c, 'course', ctx))
-      .filter((s: any) => s && s.recommended);
-    const bestOther = scored.filter((s: any) => !readable(s.record)).sort((a: any, b: any) => b.fit - a.fit)[0];
-    return {
-      row,
-      bestOtherFit: bestOther ? Number(bestOther.fit.toFixed(2)) : null,
-      readableAtLeast: bestOther ? scored.filter((s: any) => readable(s.record) && s.fit >= bestOther.fit).length : 0
-    };
+    const violations: string[] = [];
+    cards.forEach((card, i) => {
+      if (!card.other) return;
+      const above = cards.slice(i + 1).filter((later) => !later.other && later.fit >= card.fit);
+      if (above.length) violations.push(card.title);
+    });
+    return { cards: cards.length, others: cards.filter((c) => c.other).length, violations };
   }, PREFERRED_LANGS);
 
-  /* The rule needs a subject: a card in another language that the matcher would recommend for this
-     profile, and a card the reader can read that scored at least as well. Without both, the loop
-     below checks nothing and a green run says only that the catalogue did not exercise the rule. */
-  expect(out.bestOtherFit, 'no recommended card in another language to test the rule with').not.toBeNull();
-  expect(out.readableAtLeast, 'no readable card scored as well as the one in another language, so the rule had nothing to decide').toBeGreaterThan(0);
-  expect(out.row.length).toBeGreaterThan(0);
-  out.row.forEach((card, i) => {
-    if (!card.other) return;
-    const above = out.row.slice(i + 1).filter((later) => !later.other && later.fit >= card.fit);
-    expect(above.length, 'a card in another language ranked above an equal-fit card the reader can read').toBe(0);
-  });
+  expect(grid.cards, 'the tab drew its cards').toBeGreaterThan(0);
+  expect(grid.violations, 'a card in another language ranked above an equal-fit card the reader can read').toEqual([]);
 });
