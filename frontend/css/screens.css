@@ -4329,3 +4329,14 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   font-size: 0.78rem;
   color: var(--color-muted-foreground);
 }
+
+/* A section heading stands above its results, and its action must stay a full button. */
+.hyt-search-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2, .5rem);
+    margin-bottom: .85rem;
+}
+.hyt-search-section-head > .btn { flex-shrink: 0; max-width: 100%; }

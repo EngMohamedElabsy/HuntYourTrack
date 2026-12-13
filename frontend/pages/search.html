@@ -488,7 +488,7 @@
                 if (courseSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2.25rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div class="hyt-search-section-head">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')}${cleanQuery ? '' : ', incl. added by admin'})</h2>
                                 ${currentTab === 'all' && matchedCourses.length > 12 ? `<a class="btn btn-secondary btn-sm" href="courses.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</a>` : ''}
                             </div>
@@ -505,7 +505,7 @@
                 if (oppSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div class="hyt-search-section-head">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length.toLocaleString('en-US')})</h2>
                                 ${currentTab === 'all' && matchedOpps.length > 12 ? `<a class="btn btn-secondary btn-sm" href="internships.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</a>` : ''}
                             </div>
@@ -525,7 +525,7 @@
                     // (details.html?type=job&id=job-N), built from the same filtered order
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div class="hyt-search-section-head">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Jobs (${matchedJobs.length.toLocaleString('en-US')})</h2>
                                 ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length.toLocaleString('en-US')} jobs →</button>` : ''}
                             </div>
