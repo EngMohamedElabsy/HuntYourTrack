@@ -218,12 +218,6 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 @media (max-width: 768px){
 body, body.hyt-ws-body { padding-bottom: calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
 }
-.mobile-menu-btn { display: none; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0px; right: 0px; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
-.mobile-drawer .nav-link { display: block; padding: 0.6rem 0.25rem; font-size: 0.95rem; font-weight: 600; text-decoration: none; color: var(--color-foreground, var(--neutral-900)); }
-@media (max-width: 768px){
-.mobile-menu-btn { display: inline-flex; }
-}
 .brand-mark .brand-h-svg { width: 32px; height: 32px; display: block; }
 @media (max-width: 600px){
 .brand-mark { width: 42px; height: 42px; }
@@ -313,23 +307,16 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 [data-theme="dark"] .nav-link, [data-theme="abyss"] .nav-link, [data-theme="reef"] .nav-link, [data-theme="nebula"] .nav-link, [data-theme="ember"] .nav-link { color: var(--color-foreground); opacity: 0.85; }
 [data-theme="dark"] .nav-link:hover, [data-theme="abyss"] .nav-link:hover, [data-theme="reef"] .nav-link:hover, [data-theme="nebula"] .nav-link:hover, [data-theme="ember"] .nav-link:hover { color: var(--color-primary); opacity: 1; }
 .nav-cta-group { display: flex; align-items: center; gap: 0.75rem; }
-.mobile-menu-btn { display: none; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-size: 1.5rem; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; transition: background-color 150ms; }
-.mobile-menu-btn:hover, .mobile-menu-btn:focus-visible { background-color: var(--color-muted); }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0px; right: 0px; background: var(--color-card); border-bottom: 2px solid var(--color-border); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
 @keyframes drawerSlideDown {
   0% { opacity: 0; transform: translateY(-8px); }
   100% { opacity: 1; transform: translateY(0px); }
 }
-.mobile-drawer .nav-link { display: flex; align-items: center; min-height: 44px; padding: 0.75rem 0px; font-size: 1rem; color: var(--color-foreground); border-bottom: 1px solid var(--color-border); touch-action: manipulation; }
-.mobile-drawer .nav-cta-group { margin-top: 1rem; flex-direction: column; width: 100%; gap: 0.75rem; }
-.mobile-drawer .nav-cta-group .btn { width: 100%; }
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
 @media (max-width: 768px){
 .nav-menu, .nav-cta-group { display: none; }
-.mobile-menu-btn { display: block; }
 }
 @keyframes dropdownPop {
   0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
@@ -457,7 +444,6 @@ body.gd-mesh-bg { background-image: radial-gradient(1100px 620px at 12% -8%, col
 @media (max-width: 768px){
 body { padding-bottom: 62px; }
 }
-section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a, .nav-link, .landing-nav .nav-link { white-space: nowrap; }
 @media (min-width: 769px) and (max-width: 1199px){
 .landing-nav .nav-container { flex-wrap: wrap; row-gap: 0.5rem; justify-content: center; padding-inline: 0.9rem; }
@@ -584,7 +570,6 @@ body.hyt-reduced-motion .hyt-account-menu.is-opening, body.hyt-reduced-motion .h
 .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, -199px + 100vw); }
 }
 @media (max-width: 768px){
-.landing-nav #mobile-toggle, .landing-nav .mobile-menu-btn { display: none !important; }
 .landing-nav .nav-container { justify-content: space-between; }
 .landing-nav .nav-cta-group { margin-left: auto; }
 }

@@ -117,8 +117,8 @@
 
         <!-- Facebook-Style Unified Search Tabs + View Switcher -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
-                <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
+            <div id="hyt-search-tabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
+                <button type="button" class="opp-filter-chip active" id="hyt-search-tab-all" role="tab" aria-selected="true" aria-controls="search-results-root" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
                 <!-- A tab that has not counted anything yet says so. These four shipped a typed 0 and
                      read "Courses (0)" from first paint until the catalogue had been read and the
                      query run - on a throttled connection that is ten seconds of a page stating
@@ -127,10 +127,10 @@
                      then the slot holds a dash, the same mark index.html uses for a figure it has
                      not earned. A real zero (a query that matches nothing) is still printed as 0,
                      because by then something was counted. -->
-                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span id="tab-count-orgs">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span id="tab-count-orgs">…</span>)</span></button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -141,7 +141,7 @@
 
         <p data-counts-date style="margin: -1rem 0 1rem; font-size: .82rem; color: var(--color-muted-foreground);"></p>
 
-        <section id="search-results-root" aria-live="polite"><p class="hyt-sd-empty" id="hyt-search-booting">Searching…</p></section>
+        <section id="search-results-root" role="tabpanel" aria-labelledby="hyt-search-tab-all" tabindex="0" aria-live="polite"><p class="hyt-sd-empty" id="hyt-search-booting">Searching…</p></section>
     </main>
 
     <script src="../js/api-data.js"></script>
@@ -194,8 +194,41 @@
             currentTab = tab;
             document.querySelectorAll('[data-search-tab]').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
+            /* The strip is a tablist, so the state has to be in the tab semantics and not only in a
+               class: aria-selected on every tab, one tab in the tab order, and the panel named after
+               whichever tab is on. The class stays, because it is what paints the chip. */
+            const tabs = [...document.querySelectorAll('[data-search-tab]')];
+            const panel = document.getElementById('search-results-root');
+            tabs.forEach(t => {
+                const on = t.getAttribute('data-search-tab') === tab;
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                t.tabIndex = on ? 0 : -1;
+                if (on && panel && t.id) panel.setAttribute('aria-labelledby', t.id);
+            });
             runUnifiedSearch();
         }
+
+        /* A tablist is reached with one Tab and moved with the arrows, not walked tab by tab. */
+        (function wireSearchTabs() {
+            /* By id, not by an attribute match: the page's own test harness gives the script a
+               document with getElementById and no querySelector, so the strip is named. */
+            const strip = document.getElementById('hyt-search-tabs');
+            if (!strip) return;
+            strip.addEventListener('keydown', (e) => {
+                const tabs = [...strip.querySelectorAll('[data-search-tab]')];
+                const at = tabs.indexOf(document.activeElement);
+                if (at < 0) return;
+                let next = -1;
+                if (e.key === 'ArrowRight') next = (at + 1) % tabs.length;
+                else if (e.key === 'ArrowLeft') next = (at - 1 + tabs.length) % tabs.length;
+                else if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = tabs.length - 1;
+                if (next < 0) return;
+                e.preventDefault();
+                tabs[next].focus();
+                setSearchTab(tabs[next].getAttribute('data-search-tab'), tabs[next]);
+            });
+        })();
 
         function setSearchViewMode(mode, btn) {
             currentView = mode;
