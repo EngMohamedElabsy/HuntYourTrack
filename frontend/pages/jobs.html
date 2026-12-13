@@ -243,8 +243,20 @@
           /* A jobs board leads with jobs in its own search box. */
           primary: 'jobs',
           onInput: apply,
+          /* The header box on this board filters the jobs in place, which is what it has always
+             done and what tests/jobs-header-search.spec.ts holds. Only this board's own box takes
+             Enter to the results page; the header box stays a filter here. */
           onSubmit: apply
         });
+        /* Enter on this board's own box is the site-wide question: it goes to the results page
+           with the term in the address. Typing is what filters here, and it still does. */
+        if (pageQuery) {
+          pageQuery.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQuery.value);
+          });
+        }
       });
     </script>
     <script src="../js/filter-rail.js"></script>

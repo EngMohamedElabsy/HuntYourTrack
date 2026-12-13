@@ -203,8 +203,20 @@
             inputId: 'hyt-topbar-search-input',
             dropdownId: 'hyt-topbar-search-dropdown',
             onInput: apply,
+            /* The header box on this page filters the directory in place, which is what it has
+               always done and what tests/providers-header-search.spec.ts holds. Only this page's
+               own box takes Enter to the results page. */
             onSubmit: apply
           });
+          /* Typing filters the directory; Enter on this page's own box asks the whole site the
+             question, the same rule every public search box keeps. */
+          if (pageQuery) {
+            pageQuery.addEventListener('keydown', function (e) {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQuery.value);
+            });
+          }
         }
       });
     </script>

@@ -555,6 +555,13 @@
                     /* A search on this page returns people too, whatever it is searching for.
                        Bound after the ?q= above, so a link that carries a query paints them. */
                     if (window.HYT_PEOPLE) window.HYT_PEOPLE.bind('opp-q', 'opp-people');
+                    /* Typing filters this board; Enter asks the whole site the same question on the
+                       results page, the same rule every public search box keeps. */
+                    pageQ.addEventListener('keydown', (e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQ.value);
+                    });
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.ensureLoaded === 'function') {
                     try {

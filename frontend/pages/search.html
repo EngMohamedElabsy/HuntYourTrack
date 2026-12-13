@@ -311,6 +311,17 @@
             return list;
         }
 
+        /* Enter puts the question in the address bar. The results a reader is looking at can then be
+           refreshed, bookmarked and sent to someone, instead of living only in the DOM while the
+           address says nothing. */
+        function writeSearchQueryToUrl(q) {
+            try {
+                const url = new URL(window.location.href);
+                if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+                window.history.replaceState(window.history.state, '', url.toString());
+            } catch (err) { /* an address bar that cannot be rewritten is no reason to fail a search */ }
+        }
+
         function runUnifiedSearch(saveToRecent = false) {
             const store = window.HYT_CATALOG;
             if (!store || !window.HYT_SEARCH) return;
@@ -318,6 +329,7 @@
             const rawInput = (document.getElementById('unified-search-input').value || '').trim();
             const cleanQuery = rawInput.replace(/^@/, '').trim();
 
+            if (saveToRecent) writeSearchQueryToUrl(rawInput);
             if (saveToRecent && rawInput) {
                 try {
                     const prev = JSON.parse(localStorage.getItem('hyt_recent_searches_v1') || '[]').filter(x => x.toLowerCase() !== rawInput.toLowerCase());
