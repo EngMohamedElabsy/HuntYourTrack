@@ -16,6 +16,7 @@ const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
 const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
+const { applyToRows, descriptionSourceFor, indexById } = require('../lib/course-enrichment');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
@@ -188,6 +189,18 @@ function readCorrections() {
   };
 }
 
+/**
+ * Facts read off a course's own page (scripts/enrichment/read-course-pages.js -> build-course-
+ * enrichment.js). An absent document is a tree where nobody has read a page yet, which is not an
+ * error: it applies nothing, exactly as an empty document would.
+ */
+function readEnrichment() {
+  // the one registry document the seed reads that may be absent: a tree where no page has been
+  // read yet has no file, and that is not a broken checkout
+  if (!fs.existsSync(path.join(env.registryDir, 'course-enrichment.json'))) return { courses: [] };
+  return inputs.readRegistry('course-enrichment.json');
+}
+
 /** where the excerpt came from, as far as the data proves it. A truncation marker
  *  means longer source text was cut, which is not the same as that text having been
  *  found on the page: that stays 'excerpt' until someone re-checks it. A complete
@@ -261,6 +274,11 @@ async function seedCourses(providers) {
     // recorded none: a course with no language can never be printed on the English plan
     if (fix.language) c.language = fix.language;
   }
+  // the same place, for the same reason: facts read off the course's own page fill the fields the
+  // row leaves empty, and a re-seed must never lose what a page read established
+  const enrichment = readEnrichment();
+  applyToRows(courses, enrichment);
+  const enrichmentById = indexById(enrichment);
   // the key list of the row the site ships: the registry copy carries more keys than
   // the file published, and the export reproduces the file's own keys, so the shipped
   // row's key order is what gets stored
@@ -351,7 +369,9 @@ async function seedCourses(providers) {
       published(c.freeCheckedAt),
       full === null ? null : excerptOf(full),
       full,
-      full === null ? null : (corrections.map.get(publishedId)?.descriptionSource || descriptionSource(excerptOf(full))),
+      full === null ? null : (corrections.map.get(publishedId)?.descriptionSource
+        || descriptionSourceFor(enrichmentById.get(publishedId), excerptOf(full))
+        || descriptionSource(excerptOf(full))),
       dbStamp(c.verifiedAt),
       published(c.verifiedAt),
       publishedKeys.get(publishedId) || Object.keys(c).join(','),

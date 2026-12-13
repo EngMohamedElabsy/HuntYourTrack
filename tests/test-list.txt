@@ -31,6 +31,7 @@ tests/count-up.test.js
 tests/country-label.test.js
 tests/course-drift-guards.test.js
 tests/course-duplicates.test.js
+tests/course-enrichment.test.js
 tests/course-instructors.test.js
 tests/course-language.test.js
 tests/course-shards.test.js
