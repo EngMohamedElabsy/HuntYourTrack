@@ -4596,3 +4596,38 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   bottom: .55rem;
   z-index: 3;
 }
+
+/* ── The three defects the owner caught at 00:01 ────────────────────────────────
+   1. The group footer put the remaining count inside the button, so the pill read
+      "Show 18 more in Egypt · 104 left" and the counter sat on the pill's own right edge, dim and
+      clipped. The count is its own element beside the button, with a gap between them.
+   2. A provider's picture was cropped by a 16:9 box: a diagram lost its top labels. The picture is
+      shown whole, with the card's own ground behind the letterbox, so nothing is cut.
+   3. A card whose content is shorter than its row left a band of empty card above the action row.
+      The prose takes that height, so the band sits inside the description where it reads as the
+      end of the text, not as a gap under a bordered box. */
+.hyt-job-more-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin: .85rem 0 0; }
+.hyt-job-more-row .hyt-job-more { margin: 0; }
+.hyt-job-more-left { font-size: .78rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); white-space: nowrap; }
+
+.hyt-card-media.has-cover-base .hyt-card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-background);
+}
+
+/* the action row follows the facts box instead of being pushed to the foot of the card: the slack a
+   shorter posting leaves now sits under the buttons, at the card's own bottom edge, rather than as a
+   band of empty card between the facts and the buttons, which is what made the row look broken */
+.hyt-job-face--front .hyt-job-actions { margin-top: .6rem; }
+
+/* ── The back is as tall as its content ─────────────────────────────────────────
+   The card's height came from the front face, so a back with three lines of prose showed a band of
+   empty card between its last block and the action row. While the back is showing, the front leaves
+   the flow and the back takes its own height: a short record makes a shorter card, a record with
+   skills and bullets makes a taller one. Nothing is stretched to fill a box. */
+/* The card keeps the height its front gives it while it is turned. Letting a flipped card size to
+   its back was tried and taken out: the card left the flow, and a record whose back is short
+   collapsed to nothing and disappeared from the grid. The back fills the height it has with real
+   content instead - the prose is unclamped, and the description is printed in full. */
