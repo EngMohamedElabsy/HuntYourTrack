@@ -23,6 +23,7 @@ const REGISTRY = path.join(ROOT, 'database', 'registry');
 const STATE = path.join(REGISTRY, 'page-reads', 'courses.json');
 const TERMS = path.join(REGISTRY, 'enrichment-terms.json');
 const CATALOGUE = path.join(REGISTRY, 'courses-catalog.json');
+const CORRECTIONS = path.join(REGISTRY, 'course-corrections.json');
 const OUT = path.join(REGISTRY, 'course-enrichment.json');
 
 const { isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
@@ -34,6 +35,8 @@ const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/
 // second gate, because a record written by an older reader is still in the state file.
 const NOT_A_VALUE = /&(?:#\d+|#x[0-9a-f]+|[a-z]+);|<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
 const LIMITS = { description: [60, 4000], level: [2, 90], duration: [2, 90], certificate: [2, 90] };
+
+let courseTitles = new Set();
 
 const bare = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -49,7 +52,7 @@ function accept(field, fact, row) {
             .filter((item) => item.length >= 2 && item.length <= 45 && !NOT_A_VALUE.test(item))
             .filter((item) => !/[.!?;:]$/.test(item) && !/[!?]/.test(item))
             .filter((item) => item.split(' ').length <= 6);
-        const unique = [...new Set(items)];
+        const unique = [...new Set(items)].filter((item) => !courseTitles.has(bare(item)));
         if (unique.length < 2 || unique.length > 12) return null;
         return unique;
     }
@@ -68,9 +71,17 @@ function main() {
     const terms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
     const denied = new Set((terms.hosts || []).filter((h) => h.decision === 'do-not-read').map((h) => String(h.host).replace(/^www\./, '')));
     const rows = new Map(JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).map((row) => [String(row.id), row]));
+    // the seed applies the corrections document before it stores anything, so a field a correction
+    // fills is not empty by the time this fact would be applied, and the correction's provenance wins
+    const corrections = new Map((JSON.parse(fs.readFileSync(CORRECTIONS, 'utf8')).corrections || []).map((c) => [String(c.id), c]));
 
     // every description the catalogue already ships, so a page whose meta description is the
     // university's own blurb cannot be written onto a course it does not describe
+    // every course title in the catalogue: a "skill" that is one of these is a course name, which
+    // is what sololearn's "What you'll learn" list turned out to be ("Python Developer",
+    // "Web Development"). A student reading that chip would be told a course is a skill.
+    courseTitles = new Set([...rows.values()].map((row) => bare(row.title)).filter(Boolean));
+
     const takenDescriptions = new Map();
     for (const row of rows.values()) {
         const text = bare(row.description);
@@ -90,7 +101,9 @@ function main() {
         if (denied.has(record.host)) { refused.terms += 1; continue; }
         if (record.status !== 'ok' || !record.fields) { refused.notOk += 1; continue; }
         const fields = {};
+        const fix = corrections.get(String(row.id)) || {};
         for (const [field, fact] of Object.entries(record.fields)) {
+            if (fix[field]) continue;
             if (!isEmpty(row[field])) {
                 // the row already says something. Keep the fact only when it is this same fact,
                 // already applied by an earlier run, so the document stays the whole record of

@@ -90,7 +90,7 @@
     "region": "",
     "language": "English",
     "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
-    "descriptionSource": "excerpt",
+    "descriptionSource": "page",
     "level": "Beginner",
     "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/"
   },
@@ -47798,13 +47798,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.umb.sk/univerzita/verejnost-a-media/umb-v-mediach/archiv/rok-2016/februar-2016/masterclasses-pre-stredoskolakov.html",
     "skills": [],
-    "description": "",
+    "description": "Masterclasses podujatie pre stredokolákov, ktorí sa stanú fyzikmi. Univerzita Mateja Bela v Banskej Bystrici je verejnou vysokou kolou. Je členom Európskej asociácie univerzít. Realizuje celoživotné vzdelávanie.",
     "region": "Slovakia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.umb.sk/cms/images/univerzita.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-digipen-institute-of-tec-eba813",
@@ -65614,13 +65615,7 @@
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.sololearn.com/en/learn/courses/python-introduction",
-    "skills": [
-      "Coding Foundations",
-      "Python Developer",
-      "Web Development",
-      "Coding for Data",
-      "Front-end for Beginners"
-    ],
+    "skills": [],
     "description": "Learn Python the easy way! Simple bite-sized daily lessons, fun practice exercises, and a supportive global community. Great for beginners!",
     "region": "Armenia",
     "startDate": "",
