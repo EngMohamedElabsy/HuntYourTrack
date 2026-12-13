@@ -50,9 +50,17 @@ function applyEnrichment(row, entry) {
 }
 
 /** the entries of a document, keyed by course id, for a run that applies the whole thing */
+/** the entries of a document, whichever of the two names it carries (courses is the count) */
+function entriesOf(doc) {
+    if (!doc) return [];
+    if (Array.isArray(doc.coursesWithFacts)) return doc.coursesWithFacts;
+    if (Array.isArray(doc.courses)) return doc.courses;
+    return [];
+}
+
 function indexById(doc) {
     const map = new Map();
-    for (const entry of (doc && doc.courses) || []) {
+    for (const entry of entriesOf(doc)) {
         if (entry && entry.id) map.set(String(entry.id), entry);
     }
     return map;
@@ -83,4 +91,4 @@ function descriptionSourceFor(entry, excerpt) {
     return excerpt && String(excerpt).endsWith('\u2026') ? 'excerpt' : null;
 }
 
-module.exports = { FIELDS, isEmpty, applyEnrichment, applyToRows, indexById, descriptionSourceFor };
+module.exports = { FIELDS, isEmpty, applyEnrichment, applyToRows, indexById, entriesOf, descriptionSourceFor };
