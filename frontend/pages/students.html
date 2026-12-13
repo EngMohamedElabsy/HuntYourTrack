@@ -102,6 +102,10 @@
             <h1 class="pf-title">Students who published a profile</h1>
             <p class="pf-lede" id="sd-lede">Every student here chose to publish, and each card opens the profile they published. A student who has not published does not appear.</p>
         </header>
+        <div class="sd-search-wrap">
+            <input id="sd-search" class="sd-search" type="search" autocomplete="off"
+                   placeholder="Search by name" aria-label="Search published profiles by name" />
+        </div>
         <p class="sd-count" id="sd-count" role="status">Reading the directory…</p>
         <div class="sd-list" id="sd-list"></div>
         <noscript>
@@ -112,6 +116,12 @@
     <style>
       /* The directory's own rows. Every value is a token: the palette lane can repaint the whole
          page by changing the tokens and nothing here needs editing. */
+      /* The second door: a name search over the same list, so a company that was never sent a
+         link can still find the student. It filters what the page already read; it never asks the
+         server for anything the directory would not have shown. */
+      .sd-search-wrap { margin: 0 0 var(--space-3); }
+      .sd-search { width: 100%; max-width: 420px; padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-md); color: var(--text); background: var(--surface); border: var(--border-w) solid var(--border); border-radius: var(--radius-md); }
+      .sd-search:focus { border-color: var(--brand); outline: none; }
       .sd-count { margin: 0 0 var(--space-4); font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--text-muted); }
       .sd-list { display: grid; gap: var(--space-3); }
       @media (min-width: 900px) { .sd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
