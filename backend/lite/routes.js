@@ -347,6 +347,89 @@ function ensureDemoAccounts() {
 
 ensureDemoAccounts();
 
+/* A demo employer with nothing to manage is not a demo of an employer.
+ *
+ * Every employer seat started with zero postings, so Manage Postings read "No postings yet", the
+ * applicant table had no rows and the screening counts were all zero. A reader walking the
+ * employer side found nothing to edit, delete or review. The page was fine; there was nothing on
+ * it. This seeds one live posting per employer seat that owns none, and one application against it
+ * from the student seat, so the board, the applicant list and the counts are not all empty.
+ *
+ * It is a seed and not a fixture: it writes only when the account owns no posting at all, it
+ * carries the same row shape the publish route writes (postingsLib.normalize plus the decision the
+ * admin approve route records), and nothing downstream has to know where the row came from. A
+ * posting the employer deletes comes back on the next boot, because the demo's whole point is that
+ * there is something to manage.
+ */
+const DEMO_POSTING_EMPLOYERS = [
+  { email: 'employer@huntyourtrack.local', postingId: 'post-demo-data-engineering-intern', org: 'Nadia Fahmy Consulting' },
+  /* Seeded only when the test accounts have been written into this state; a from-scratch lite state
+     carries the four demo seats and not this one. */
+  { email: 'hana.fathy@example.com', postingId: 'post-demo-hana-data-intern', org: 'Fahmy Consulting' },
+];
+
+function ensureDemoEmployerPostings() {
+  const s = loadState();
+  const students = (s.users || []).filter((u) => u.role === 'student');
+  const student = students.find((u) => u.email === 'student@huntyourtrack.local')
+    || students.find((u) => u.email === 'salma.ibrahim@example.com')
+    || students[0];
+  if (!student) return [];
+  const admin = (s.users || []).find((u) => u.role === 'admin');
+  const now = new Date();
+  const deadline = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const added = [];
+  for (const seat of DEMO_POSTING_EMPLOYERS) {
+    const employer = (s.users || []).find((u) => u.email === seat.email);
+    if (!employer) continue;
+    if ((s.postings || []).some((p) => String(p.employer_user_id) === String(employer.id))) continue;
+    if ((s.postings || []).some((p) => p.posting_id === seat.postingId)) continue;
+    let clean;
+    try {
+      clean = postingsLib.normalize({
+        title: 'Data Engineering Intern',
+        org: seat.org,
+        kind: 'internship',
+        faculty: 'Computing & AI',
+        location: 'Cairo, Egypt',
+        deadline,
+        apply_url: 'https://' + seat.org.toLowerCase().replace(/[^a-z]+/g, '') + '.example.com/careers/data-engineering-intern',
+        description: 'Twelve weeks with the data team: build and maintain the pipelines behind the monthly reports, and write the checks that tell us when a load went wrong. Cairo-based, hybrid.',
+      });
+    } catch (err) {
+      console.warn('[lite] the demo posting was not seeded: ' + ((err && err.message) || err));
+      continue;
+    }
+    s.postings.push({
+      posting_id: seat.postingId,
+      employer_user_id: employer.id,
+      employer_name: employer.full_name || null,
+      ...clean,
+      status: 'approved_permanent',
+      decided_by: admin ? admin.id : null,
+      decided_at: now.toISOString(),
+      created_at: now.toISOString(),
+    });
+    s.applications.push({
+      id: nextId(),
+      user_id: student.id,
+      target_type: 'internship',
+      target_id: seat.postingId,
+      status: 'submitted',
+      cover_note: null,
+      submitted_at: now.toISOString(),
+    });
+    added.push(seat.email);
+  }
+  if (added.length) {
+    saveState();
+    console.log('[lite]   seeded one live posting and one application for: ' + added.join(', '));
+  }
+  return added;
+}
+
+ensureDemoEmployerPostings();
+
 // ---------------------------------------------------------------- helpers
 const lower = (v) => String(v === undefined || v === null ? '' : v).toLowerCase();
 const has = (value, needle) => lower(value).includes(lower(needle));
