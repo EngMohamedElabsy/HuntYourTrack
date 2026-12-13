@@ -240,6 +240,7 @@
         var count = document.getElementById('sd-count');
         var list = document.getElementById('sd-list');
         if (!count || !list) return;
+        count.hidden = false;
         lastState = state;
         var query = String(state.query !== undefined ? state.query : currentQuery);
         currentQuery = query;
@@ -297,6 +298,10 @@
             return;
         }
         if (!state.profiles.length) {
+            /* The empty card below already says the directory is empty in its own words, so the
+               count line above it printed the same sentence a second time. The card carries the
+               message; the count line goes while there is nothing to count. */
+            count.hidden = true;
             list.appendChild(empty('No student has published a profile yet',
                 'A student appears here after they publish their own profile, from the profile page. '
                 + 'Nothing is listed until then, and nobody is listed without choosing to be.'));
