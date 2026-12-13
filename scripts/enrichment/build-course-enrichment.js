@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Turn the pages that were read into the document the seed applies.
+ *
+ *   node scripts/enrichment/build-course-enrichment.js
+ *   node scripts/enrichment/build-course-enrichment.js --json
+ *
+ * In: database/registry/page-reads/courses.json (what each page said, with the words it said it in)
+ * Out: database/registry/course-enrichment.json (what the catalogue may take from them)
+ *
+ * The policy is the strict half of the reader. A fact is written only when the row has nothing
+ * there, only when the value is the shape the field is meant to hold, and never for a host the
+ * provider has forbidden in database/registry/enrichment-terms.json. Every fact carries the page
+ * URL, the day it was fetched and the quote it came from, so a reviewer can open the page and check
+ * the sentence instead of trusting this file.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const REGISTRY = path.join(ROOT, 'database', 'registry');
+const STATE = path.join(REGISTRY, 'page-reads', 'courses.json');
+const TERMS = path.join(REGISTRY, 'enrichment-terms.json');
+const CATALOGUE = path.join(REGISTRY, 'courses-catalog.json');
+const OUT = path.join(REGISTRY, 'course-enrichment.json');
+
+const { isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
+const { decodeEntitiesOnce } = require(path.join(ROOT, 'backend', 'lib', 'display-text.js'));
+
+const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/i;
+// a value that carries markup, a template's own missing value, or the ISO-8601 machine form of a
+// duration ("P4Y") is not text a page states to a reader. The reader rejects these too; this is the
+// second gate, because a record written by an older reader is still in the state file.
+const NOT_A_VALUE = /<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
+const LIMITS = { description: [60, 4000], level: [2, 90], duration: [2, 90], certificate: [2, 90] };
+
+const bare = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** a value this field may hold, or null */
+function accept(field, fact, row) {
+    if (!fact || isEmpty(fact.value)) return null;
+    if (field === 'skills') {
+        // a skill is a short name, not a sentence: the first run took "Over 37 lectures and 55.5
+        // hours of content!" and "Practical assignments at the end of every session." off a
+        // training provider's "What you'll learn" bullets, which are marketing, not skills
+        const items = (Array.isArray(fact.value) ? fact.value : [])
+            .map((item) => decodeEntitiesOnce(String(item).replace(/\s+/g, ' ').trim()))
+            .filter((item) => item.length >= 2 && item.length <= 45 && !NOT_A_VALUE.test(item))
+            .filter((item) => !/[.!?;:]$/.test(item) && !/[!?]/.test(item))
+            .filter((item) => item.split(' ').length <= 6);
+        const unique = [...new Set(items)];
+        if (unique.length < 2 || unique.length > 12) return null;
+        return unique;
+    }
+    const [min, max] = LIMITS[field];
+    const text = decodeEntitiesOnce(String(fact.value).replace(/\s+/g, ' ').trim());
+    if (text.length < min || text.length > max) return null;
+    if (NOT_A_VALUE.test(text)) return null;
+    if (field === 'certificate' && ACCESS_CLAIM.test(text)) return null;
+    // a description that only repeats the row's own title is the page's heading, not its detail
+    if (field === 'description' && row && row.title && bare(text).startsWith(bare(row.title))) return null;
+    return text;
+}
+
+function main() {
+    const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+    const terms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
+    const denied = new Set((terms.hosts || []).filter((h) => h.decision === 'do-not-read').map((h) => String(h.host).replace(/^www\./, '')));
+    const rows = new Map(JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).map((row) => [String(row.id), row]));
+
+    // every description the catalogue already ships, so a page whose meta description is the
+    // university's own blurb cannot be written onto a course it does not describe
+    const takenDescriptions = new Map();
+    for (const row of rows.values()) {
+        const text = bare(row.description);
+        if (!text) continue;
+        takenDescriptions.set(text, (takenDescriptions.get(text) || 0) + 1);
+    }
+    const claimedDescriptions = new Set();
+
+    const courses = [];
+    const counts = { description: 0, skills: 0, level: 0, duration: 0, certificate: 0 };
+    const refused = { terms: 0, missingRow: 0, notOk: 0, sharedDescription: 0 };
+
+    for (const record of Object.values(state.records || {})) {
+        const row = rows.get(String(record.id));
+        if (!row) { refused.missingRow += 1; continue; }
+        if (denied.has(record.host)) { refused.terms += 1; continue; }
+        if (record.status !== 'ok' || !record.fields) { refused.notOk += 1; continue; }
+        const fields = {};
+        for (const [field, fact] of Object.entries(record.fields)) {
+            if (!isEmpty(row[field])) continue; // the row already says something: leave it
+            const value = accept(field, fact, row);
+            if (value === null) continue;
+            if (field === 'description' || field === 'skills') {
+                const key = bare(Array.isArray(value) ? value.join(' ') : value);
+                // a sentence that already sits on another row, or on a row this run would also
+                // fill, is a site-wide blurb: it describes the institution, not this course
+                if (takenDescriptions.get(key) || claimedDescriptions.has(key)) { refused.sharedDescription += 1; continue; }
+                claimedDescriptions.add(key);
+            }
+            fields[field] = {
+                value,
+                source: fact.source,
+                url: record.finalUrl || record.url,
+                fetchedAt: record.fetchedAt,
+                quote: decodeEntitiesOnce(String(fact.quote || '')).slice(0, 240),
+            };
+            counts[field] += 1;
+        }
+        if (!Object.keys(fields).length) continue;
+        courses.push({ id: String(row.id), title: row.title, provider: row.provider, enrollmentUrl: row.enrollmentUrl, fields });
+    }
+    courses.sort((a, b) => a.id.localeCompare(b.id));
+
+    const doc = {
+        generated: new Date().toISOString().slice(0, 10),
+        source: 'scripts/enrichment/read-course-pages.js -> scripts/enrichment/build-course-enrichment.js',
+        note: 'What each course page states about its own course, for the fields the catalogue leaves empty. Every fact names the page it was read from, the day and the words; nothing here is inferred, summarised or translated. The seed applies it (backend/lib/course-enrichment.js) and scripts/enrichment/apply-course-enrichment.js projects it into the shipped files, so a re-seed reproduces them. Hosts whose provider forbids the read are listed in database/registry/enrichment-terms.json and are not read at all.',
+        pagesRead: Object.keys(state.records || {}).length,
+        courses: courses.length,
+        counts,
+        coursesWithFacts: courses,
+    };
+    fs.writeFileSync(OUT, JSON.stringify(doc, null, 1) + '\n', 'utf8');
+
+    if (process.argv.includes('--json')) {
+        console.log(JSON.stringify({ out: path.relative(ROOT, OUT), courses: courses.length, counts, refused }, null, 1));
+        return;
+    }
+    console.log(`[enrich] ${Object.keys(state.records || {}).length} page record(s) -> ${courses.length} course(s) with facts`);
+    console.log(`[enrich] description ${counts.description}, skills ${counts.skills}, level ${counts.level}, duration ${counts.duration}, certificate ${counts.certificate}`);
+    console.log(`[enrich] refused: ${refused.terms} record(s) on a forbidden host, ${refused.notOk} unreadable, ${refused.missingRow} not in the catalogue, ${refused.sharedDescription} description(s) another row already carries`);
+}
+
+if (require.main === module) {
+    try {
+        main();
+    } catch (err) {
+        console.error('[enrich] failed:', err.message);
+        process.exit(1);
+    }
+}
