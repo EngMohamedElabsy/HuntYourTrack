@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForFigureSettled } from './count-settled';
 
 /* The static build: a demo session, kept in this browser.
  *
@@ -98,6 +99,11 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
   // The dashboard, after a reload: both saves and the application, with the real titles.
   await page.goto('/pages/student.html');
   await expect(page.locator('h1').first()).toContainText('Amina Demo');
+  /* Both tiles count up from zero when the dashboard opens (js/count-up.js). toHaveText retries
+     until it matches, but it is satisfied by any frame that happens to match - a tile counting to
+     12 passes a '1' on its way up - so the read waits for the figure to settle first. */
+  await waitForFigureSettled(page, '#kpi-saved-count');
+  await waitForFigureSettled(page, '#kpi-applied-count');
   await expect(page.locator('#kpi-saved-count')).toHaveText('2');
   await expect(page.locator('#kpi-applied-count')).toHaveText('1');
   await expect(page.locator('#student-saved-grid > *')).toHaveCount(2);
