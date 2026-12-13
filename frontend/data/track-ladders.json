@@ -58,27 +58,6 @@
     "why": "the catalogue holds no course for this step"
    },
    {
-    "family": "mobile",
-    "layer": 5,
-    "layerName": "Release",
-    "node": "Publishing",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "mobile",
-    "layer": 5,
-    "layerName": "Release",
-    "node": "Analytics and crash reports",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "mobile",
-    "layer": 5,
-    "layerName": "Release",
-    "node": "A shipped app",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
     "family": "design",
     "layer": 3,
     "layerName": "Research",
@@ -394,27 +373,6 @@
     "why": "the catalogue holds no course for this step"
    },
    {
-    "family": "agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Research and trials",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Extension and community",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Enterprise and careers",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
     "family": "english-communication",
     "layer": 3,
     "layerName": "English for study",
@@ -468,27 +426,6 @@
     "layer": 4,
     "layerName": "Measure and improve",
     "node": "Life-cycle and footprint",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "sustainable-agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Research and trials",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "sustainable-agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Extension and training",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "sustainable-agriculture",
-    "layer": 5,
-    "layerName": "Work in the field",
-    "node": "Enterprise",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -4974,34 +4911,13 @@
       "design",
       "software-engineering"
      ]
-    },
-    {
-     "n": 5,
-     "name": "Release",
-     "blurb": "The store submission nobody warns you about.",
-     "match": {
-      "any": [
-       "publish",
-       "release",
-       "store",
-       "analytics",
-       "crash",
-       "monitor",
-       "capstone",
-       "project",
-       "app"
-      ]
-     },
-     "nodes": [],
-     "steps": []
     }
    ],
    "chain": [
     "Programming before platforms",
     "Build a screen",
     "Data on the phone",
-    "Quality",
-    "Release"
+    "Quality"
    ]
   },
   {
@@ -11818,36 +11734,13 @@
        "free": false
       }
      ]
-    },
-    {
-     "n": 5,
-     "name": "Work in the field",
-     "blurb": "Research, extension and the job.",
-     "match": {
-      "any": [
-       "research method",
-       "field trial",
-       "experiment design",
-       "data collection",
-       "research design",
-       "extension",
-       "community",
-       "training",
-       "business",
-       "enterprise",
-       "career"
-      ]
-     },
-     "nodes": [],
-     "steps": []
     }
    ],
    "chain": [
     "Soil, plants and climate",
     "Farming practice",
     "Sustainability",
-    "Economics and policy",
-    "Work in the field"
+    "Economics and policy"
    ]
   },
   {
@@ -12428,36 +12321,13 @@
      "drawsOn": [
       "agriculture"
      ]
-    },
-    {
-     "n": 5,
-     "name": "Work in the field",
-     "blurb": "Research, extension and the job.",
-     "match": {
-      "any": [
-       "research method",
-       "field trial",
-       "experiment design",
-       "data collection",
-       "research design",
-       "extension",
-       "training",
-       "community",
-       "enterprise",
-       "business",
-       "career"
-      ]
-     },
-     "nodes": [],
-     "steps": []
     }
    ],
    "chain": [
     "Soil and water",
     "Sustainable practice",
     "Climate and policy",
-    "Measure and improve",
-    "Work in the field"
+    "Measure and improve"
    ]
   },
   {
