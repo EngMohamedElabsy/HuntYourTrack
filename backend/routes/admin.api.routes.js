@@ -532,6 +532,13 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
     if (fromHead && Number(fromHead) !== Number(row.id)) {
       await conn.execute('UPDATE accounts SET admin_head_id = ? WHERE id = ? AND admin_head_id IS NULL AND role = \'admin\'', [row.id, fromHead]);
     }
+    /* The database keeps the record of the handover, not only the event log: who held it, who
+       holds it now, who did it, and how many sub-admins moved with it. Written inside the same
+       transaction as the move, so a transfer and its record cannot disagree. */
+    await conn.execute(
+      'INSERT INTO admin_head_transfers (from_admin_id, to_admin_id, actor_id, moved_sub_admins) VALUES (?, ?, ?, ?)',
+      [fromHead && Number(fromHead) !== Number(row.id) ? fromHead : null, row.id, req.user.id, Number((others && others.affectedRows) || 0)]
+    );
     return { row, fromHead, moved: Number((others && others.affectedRows) || 0) };
   });
 
