@@ -1154,6 +1154,13 @@ router.post('/auth/forgot', asyncHandler(async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { res.json(answer); return; }
   if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
 
+  if (!reset.configuredOrigin()) {
+    console.error('[reset] PUBLIC_ORIGIN is not set: no reset link can be built, so none is sent. '
+      + 'Set it to the origin people reach this site on, for example https://your.host');
+    res.json(answer);
+    return;
+  }
+
   const user = loadState().users.find((u) => u.email === email);
   if (user) {
     const token = reset.mintToken();
@@ -1169,7 +1176,7 @@ router.post('/auth/forgot', asyncHandler(async (req, res) => {
       ip: req.ip || null,
     });
     saveState();
-    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(req, token)) });
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(token)) });
   }
   res.json(answer);
 }));

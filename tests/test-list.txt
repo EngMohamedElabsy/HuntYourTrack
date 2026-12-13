@@ -143,6 +143,7 @@ tests/register-refusals.test.js
 tests/registry-certificate-repair.test.js
 tests/registry-ids.test.js
 tests/report-decision-visible.test.js
+tests/reset-link-origin.test.js
 tests/roadmap-body-keys.test.js
 tests/roadmap-layers.test.js
 tests/roadmap-read-wins.test.js
