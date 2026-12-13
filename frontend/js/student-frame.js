@@ -443,21 +443,6 @@
   }
 
   /* the account chip says the role it signs in as, the way the approved set draws it */
-  function roleChip() {
-    var role = '';
-    try {
-      var u = JSON.parse(window.localStorage.getItem('hyt_session_user') || 'null');
-      role = u && u.role ? String(u.role) : '';
-    } catch (e) { role = ''; }
-    if (!role) return;
-    /* the chip is built as .hyt-demo-mark and printed with the account's own word for itself;
-       the design set prints the role it signs in as */
-    document.querySelectorAll('.hyt-account-role, .hyt-role-chip, .hyt-demo-mark').forEach(function (n) {
-      n.textContent = role.toUpperCase();
-    });
-  }
-
-
   /* The design set carries the keyboard shortcut inside the search field. The shortcut
      itself already exists (js/workspace-dock.js binds Ctrl/Cmd+K), so the hint is a label
      for a real binding, not a decoration. */
@@ -480,7 +465,6 @@
          again) and the page locks up. The bar and the filter are safe and stay; the groups come
          back rendered from state, with HYT_CARDS.arm wiring the cards, not by moving nodes. */
       try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
-      try { roleChip(); } catch (e) {}
       try { searchHint(); } catch (e) {}
     });
   }

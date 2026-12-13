@@ -2245,30 +2245,17 @@
         return false;
     }
 
-    function markDemoChip(on) {
+    function markDemoChip() {
+        /* The demo mark is gone from the product. The account chip is a name; nothing is added
+           beside it. Kept as a no-op so every existing caller stays valid, and it clears a mark
+           left behind by a page drawn before this change. */
         var chip = document.getElementById('hyt-ws-profile-chip');
-        if (!chip) return false;
-        var mark = chip.querySelector('.hyt-demo-mark');
-        if (!on) {
+        if (chip) {
+            var mark = chip.querySelector('.hyt-demo-mark');
             if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
             chip.removeAttribute('data-demo');
-            return false;
         }
-        if (!mark) {
-            mark = document.createElement('span');
-            mark.className = 'hyt-demo-mark';
-            /* the seat's own label, as the design set draws it; the provenance stays in the title */
-            var seat = '';
-            try {
-                var u = sessionUser();
-                seat = String((u && u.role) || 'demo').toUpperCase();
-            } catch (e) { seat = 'DEMO'; }
-            mark.textContent = seat;
-            mark.setAttribute('title', 'Signed in on the ' + seat.toLowerCase() + ' seat of the demo data, not your own account');
-            chip.appendChild(mark);
-        }
-        chip.setAttribute('data-demo', '1');
-        return true;
+        return false;
     }
 
     window.HYT_DEMO_MARK = { mark: markDemoChip, isDemo: isDemoUser, preview: previewSurface };
