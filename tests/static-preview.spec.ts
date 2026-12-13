@@ -51,6 +51,7 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
   await page.locator('#signup-name').fill('Amina Demo');
   await page.locator('#signup-email').fill('amina.demo@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
 
@@ -149,6 +150,7 @@ test('the demo keeps one namespaced key that survives a reload and a second tab,
   await page.locator('#signup-name').fill('Bassel Demo');
   await page.locator('#signup-email').fill('bassel.demo@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
 
@@ -205,6 +207,7 @@ test('a half-written document starts clean instead of throwing', async ({ page }
   await page.locator('#signup-name').fill('Clean Start');
   await page.locator('#signup-email').fill('clean.start@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
   await expect(page.locator('h1').first()).toContainText('Clean Start');
