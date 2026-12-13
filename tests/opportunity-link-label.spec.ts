@@ -37,7 +37,7 @@ function freshStudentEmail(): string {
 
 async function signUpFreshStudent(page: import('@playwright/test').Page): Promise<string> {
   const email = freshStudentEmail();
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}&redirect=student`);
   await page.locator('#btn-signup').click();
   await page.locator('#signup-name').fill('Apply Label Student');
   await page.locator('#signup-email').fill(email);
