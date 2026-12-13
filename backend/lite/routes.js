@@ -3486,6 +3486,28 @@ const ACHIEVEMENT_LINK_MAX = 500;
 const ACHIEVEMENT_FILE_NAME_MAX = 140;
 const ACHIEVEMENT_FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
 
+/* A date the reader chose, or nothing: the same rule the MySQL route applies, in the same words,
+   so a row refused there is refused here for the same reason. */
+function liteCleanDate(value, label) {
+  if (value === undefined) return undefined;
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) {
+    throw new ApiError(400, label + ' has to be a real date, written as YYYY-MM-DD.');
+  }
+  return raw;
+}
+
+function liteCleanHours(value) {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || n > 100000) {
+    throw new ApiError(400, 'Hours has to be a number of hours, or left empty.');
+  }
+  return Math.round(n * 10) / 10;
+}
+
 function achievementOut(row) {
   return {
     id: row.id,
@@ -3493,6 +3515,10 @@ function achievementOut(row) {
     issuer: row.issuer || '',
     profile_kind: row.profile_kind || null,
     finished: row.finished || '',
+    completed_on: row.completed_on || '',
+    started_on: row.started_on || '',
+    ended_on: row.ended_on || '',
+    hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     file: row.file_name ? { name: row.file_name, type: row.file_type || '', size: Number(row.file_size) || 0, kept: !!row.file_data, data: row.file_data || '' } : null,
@@ -3542,6 +3568,13 @@ router.post('/achievements', requireAuth, (req, res, next) => {
       file_data: data || '',
     };
   }
+  let completedOn, startedOn, endedOn, hours;
+  try {
+    completedOn = liteCleanDate(body.completed_on, 'The completion date');
+    startedOn = liteCleanDate(body.started_on, 'The start date');
+    endedOn = liteCleanDate(body.ended_on, 'The end date');
+    hours = liteCleanHours(body.hours);
+  } catch (err) { return next(err); }
   const state = loadState();
   if (!Array.isArray(state.achievements)) state.achievements = [];
   const record = Object.assign({
@@ -3553,6 +3586,10 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     profile_kind: kind || null,
     evidence_type: fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none'),
     evidence_url: link,
+    completed_on: completedOn === undefined ? '' : completedOn,
+    started_on: startedOn === undefined ? '' : startedOn,
+    ended_on: endedOn === undefined ? '' : endedOn,
+    hours: hours === undefined ? null : hours,
     created_at: new Date().toISOString(),
   }, fileRecord || {});
   state.achievements.push(record);
@@ -3569,7 +3606,9 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
   const row = rows.find((r) => String(r.id) === String(req.params.id) && String(r.user_id) === String(req.user.id));
   if (!row) return next(new ApiError(404, 'No achievement of yours has that id.'));
   if (body.title === undefined && body.issuer === undefined && body.finished === undefined
-      && body.link === undefined && body.profile_kind === undefined) {
+      && body.link === undefined && body.profile_kind === undefined
+      && body.completed_on === undefined && body.started_on === undefined
+      && body.ended_on === undefined && body.hours === undefined) {
     return next(new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.'));
   }
   if (body.title !== undefined) {
@@ -3595,6 +3634,13 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
     }
     row.profile_kind = kind || null;
   }
+  try {
+    for (const [field, label] of [['completed_on', 'The completion date'], ['started_on', 'The start date'], ['ended_on', 'The end date']]) {
+      if (body[field] === undefined) continue;
+      row[field] = liteCleanDate(body[field], label) || '';
+    }
+    if (body.hours !== undefined) row.hours = liteCleanHours(body.hours);
+  } catch (err) { return next(err); }
   state.achievements = rows;
   saveState();
   res.json({ success: true, mode: 'lite', achievement: achievementOut(row) });

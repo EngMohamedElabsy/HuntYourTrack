@@ -248,6 +248,10 @@
       title: row.title,
       issuer: row.issuer || '',
       finished: row.finished || '',
+      completed_on: row.completed_on || '',
+      started_on: row.started_on || '',
+      ended_on: row.ended_on || '',
+      hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
       link: row.evidence_url || '',
       file: row.file ? { name: row.file.name, type: row.file.type || '', size: Number(row.file.size) || 0, kept: !!row.file.kept, data: row.file.data || '' } : null,
       createdAt: row.created_at || null
@@ -340,6 +344,13 @@
       title: title,
       issuer: String(input.issuer || '').trim().slice(0, 80),
       finished: /^\d{4}-\d{2}$/.test(String(input.finished || '')) ? input.finished : '',
+      /* The day it finished, the days it ran, and the hours spent. Each is the reader's own
+         answer: a date they did not pick stays empty, and hours they did not type stay null. */
+      completed_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.completed_on || '')) ? input.completed_on : '',
+      started_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.started_on || '')) ? input.started_on : '',
+      ended_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.ended_on || '')) ? input.ended_on : '',
+      hours: String(input.hours === undefined || input.hours === null ? '' : input.hours).trim() === ''
+        ? null : (Number.isFinite(Number(input.hours)) ? Math.round(Number(input.hours) * 10) / 10 : null),
       link: safeLink,
       file: null,
       createdAt: new Date().toISOString()
@@ -403,6 +414,10 @@
       title: record.title,
       issuer: record.issuer,
       finished: record.finished,
+      completed_on: record.completed_on || '',
+      started_on: record.started_on || '',
+      ended_on: record.ended_on || '',
+      hours: record.hours === null || record.hours === undefined ? null : record.hours,
       link: record.link,
       /* What you add here is part of your profile: the kind is what puts the row on the shared
          profile, and this card used to post none, so everything added here was invisible on the
@@ -500,6 +515,25 @@
     return bits.join(' &middot; ');
   }
 
+  /* When it ran and how long it took, in the reader's own answers. An empty field prints
+     nothing: the row never invents a date, and never turns the catalogue's sentence into hours. */
+  function shortDate(iso) {
+    var d = new Date(String(iso) + 'T00:00:00');
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function whenLine(record) {
+    var out = [];
+    if (record.started_on && record.ended_on) out.push(shortDate(record.started_on) + ' to ' + shortDate(record.ended_on));
+    else if (record.completed_on) out.push('Finished ' + shortDate(record.completed_on));
+    else if (record.started_on) out.push('Started ' + shortDate(record.started_on));
+    if (record.hours !== null && record.hours !== undefined && Number.isFinite(Number(record.hours))) {
+      out.push(Number(record.hours) + (Number(record.hours) === 1 ? ' hour' : ' hours'));
+    }
+    return out.length ? '<p class="hyt-ach-when">' + esc(out.join(' \u00b7 ')) + '</p>' : '';
+  }
+
   function evidenceLine(record) {
     var out = [];
     if (record.file) {
@@ -523,6 +557,7 @@
           '<div class="hyt-ach-head"><h3 class="hyt-ach-title">' + esc(record.title) + '</h3>' + pill(state) + '</div>' +
           (metaLine(record) ? '<p class="hyt-ach-meta">' + metaLine(record) + '</p>' : '') +
           '<p class="hyt-ach-why">' + esc(whyOf(record)) + '</p>' +
+          whenLine(record) +
           evidenceLine(record) +
         '</div>' +
         '<button type="button" class="hyt-ach-remove" data-remove="' + esc(record.id) + '" aria-label="Remove ' + esc(record.title) + '">Remove</button>' +
@@ -608,7 +643,13 @@
     var button = document.getElementById('ach-save');
     var title = (document.getElementById('ach-title') || {}).value || '';
     var issuer = (document.getElementById('ach-issuer') || {}).value || '';
-    var finished = (document.getElementById('ach-finished') || {}).value || '';
+    var completedOn = (document.getElementById('ach-finished') || {}).value || '';
+    var startedOn = (document.getElementById('ach-started') || {}).value || '';
+    var endedOn = (document.getElementById('ach-ended') || {}).value || '';
+    var hoursRaw = (document.getElementById('ach-hours') || {}).value || '';
+    /* The month the certificate prints is still what `finished` holds: it is derived from the day
+       the reader picked, not asked for twice. A date they left empty leaves the month empty. */
+    var finished = /^\d{4}-\d{2}-\d{2}$/.test(completedOn) ? completedOn.slice(0, 7) : '';
     var link = (document.getElementById('ach-link') || {}).value || '';
     var picker = document.getElementById('ach-file');
     var file = picker && picker.files && picker.files[0] ? picker.files[0] : null;
@@ -626,7 +667,10 @@
     if (button) { button.disabled = true; button.textContent = 'Saving...'; }
     status('Saving ' + whereKept() + '...', 'info');
 
-    add({ title: title, issuer: issuer, finished: finished, link: link, file: file }).then(function (result) {
+    add({
+      title: title, issuer: issuer, finished: finished, link: link, file: file,
+      completed_on: completedOn, started_on: startedOn, ended_on: endedOn, hours: hoursRaw
+    }).then(function (result) {
       if (button) { button.disabled = false; button.textContent = 'Save this achievement'; }
       if (!result.ok) { status(result.message || 'That could not be saved.', 'warn'); return; }
       if (form && form.reset) form.reset();
