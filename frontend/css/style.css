@@ -1960,14 +1960,8 @@ img {
 
 /* ── Employer workspace: list toolbar, profile meter, deadline rows ───────── */
 .hyt-list-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .85rem; }
-.hyt-list-toolbar input[type="search"] {
-  flex: 1 1 260px; min-width: 200px; padding: .55rem .8rem; border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); font-size: .88rem;
-}
-.hyt-list-toolbar select {
-  padding: .55rem .8rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border);
-  background: var(--color-card); color: var(--color-foreground); font-size: .88rem;
-}
+/* The toolbar decides how the search grows; its shape comes from the shared field rule. */
+.hyt-list-toolbar input[type="search"] { flex: 1 1 260px; min-width: 200px; }
 .hyt-list-count { font-size: .8rem; color: var(--color-muted-foreground, var(--neutral-500)); margin-left: auto; }
 .hyt-meter { height: 8px; border-radius: var(--radius-pill); background: var(--color-muted, var(--neutral-200)); overflow: hidden; }
 .hyt-meter > span { display: block; height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--brand-700), var(--brand-500)); transition: width .3s ease; }
