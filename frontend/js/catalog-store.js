@@ -2071,6 +2071,24 @@
         syncCardFaces(card);
     }
 
+    /* A card is born front-side-up and only a press turns it. That rule needs enforcing at the one
+       moment the browser can hand back a turned card: the back-forward cache. A card flipped, then a
+       press into the details page, then Back, restores the same DOM - is-flipped and all - so the
+       list comes back with a card already showing its back, which reads as a card that opened
+       flipped. Every card is put back on its front when a page is restored, and on a normal load
+       too, so the front is the only state a list can mount in. */
+    function resetCardAngles(root = document) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-3d-card').forEach((card) => {
+            if (!card.classList.contains('is-flipped') && !card.dataset.flipAngle) return;
+            setCardAngle(card, 0);
+        });
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('pageshow', (event) => { resetCardAngles(document); });
+        window.addEventListener('DOMContentLoaded', () => { resetCardAngles(document); });
+    }
+
     /* Both faces are in the markup, so a card carries two Enroll buttons, two View Details,
        two Save and two flip triggers. Only the face you can see may be reachable by keyboard
        or a screen reader; the other is inert until the card turns. */
