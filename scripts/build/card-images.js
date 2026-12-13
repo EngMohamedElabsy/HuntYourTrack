@@ -108,7 +108,7 @@ let demoted = 0;
 for (const c of read('courses-catalog.json', [])) {
   const id = `course:${c.id}`;
   const own = String(c.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
+  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(c.track, c.faculty) }; counts.course[0] += 1; continue; }
   if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
   else if (isPicture(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(c.track, c.faculty) };
@@ -118,7 +118,7 @@ for (const c of read('courses-catalog.json', [])) {
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
   const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
+  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(o.faculty, o.orgName, o.title, o.desc) }; counts.internship[0] += 1; continue; }
   if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
   else if (isPicture(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title, o.desc) };

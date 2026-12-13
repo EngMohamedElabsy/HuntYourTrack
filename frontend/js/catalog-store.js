@@ -141,7 +141,15 @@
         if (!map || !id || typeof map.for !== 'function') return null;
         const entry = map.for(kind, id);
         if (!entry) return null;
-        if (entry.src) return { src: entry.src, designed: false };
+        /* A record with its own picture still belongs to a track, and that track's plate is what
+           the cover falls back to if the provider's URL 403s or the file is gone. It is drawn from
+           the same seed as the plate a record with no picture would get, so a card whose image
+           fails looks like a card, not like a failed image. */
+        if (entry.src) {
+            const plateFor = (entry.track && map && typeof map.plate === 'function')
+                ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
+            return { src: entry.src, designed: false, track: entry.track || '', fallback: plateFor };
+        }
         if (entry.track) {
             /* The plate is drawn here, from the record's own id, so no two cards in a track show
                the same picture and nothing is stored as a file. */
@@ -1691,9 +1699,13 @@
         const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
         if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
         let thumbDesigned = false;
-        if (!thumb) {
+        let thumbFallback = '';
+        {
             const art = cardArt(isCourse ? 'course' : 'internship', item.id);
-            if (art) { thumb = art.src; thumbDesigned = !!art.designed; }
+            if (art) {
+                thumbFallback = art.fallback || '';
+                if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
+            }
         }
         /* A designed plate is the card's picture when the record has none of its own, so the card
            keeps saying whose it is on top of it: the provider's mark and name, and the type badge.
@@ -1930,7 +1942,7 @@
                             <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}<span>${escapeHtml(provider)}</span></div>
                             ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
                         </div>
-                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
