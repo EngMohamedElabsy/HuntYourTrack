@@ -175,8 +175,14 @@
         return /@huntyourtrack\.local$/i.test(String(user.email || ''));
     }
 
-    function demoMark(user) {
-        return isDemoAccount(user) ? '<span class="hyt-demo-mark" title="A demo account on seeded data, not your own account">Demo</span>' : '';
+    /* The design set prints the seat the reader is signed in as, not the word "Demo": the pill
+       reads STUDENT on the student's own pages. The provenance is still stated, in the title
+       the pill carries, so a seeded account does not read as a real one. */
+    function demoMark(user, role) {
+        if (!isDemoAccount(user)) return '';
+        var label = String(role || user.role || 'demo').toUpperCase();
+        return '<span class="hyt-demo-mark" title="Signed in on the ' + esc(label.toLowerCase())
+            + ' seat of the demo data, not your own account">' + esc(label) + '</span>';
     }
 
     function chipHtml(user, role) {
@@ -191,7 +197,7 @@
             + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
             + '<span class="user-avatar-circle">' + avatar + '</span>'
             + '<span class="user-name-text">' + esc(short) + '</span>'
-            + demoMark(user)
+            + demoMark(user, role)
             + '<span class="dropdown-caret" aria-hidden="true">&#9662;</span>'
             + '</button>';
     }

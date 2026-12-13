@@ -2257,8 +2257,14 @@
         if (!mark) {
             mark = document.createElement('span');
             mark.className = 'hyt-demo-mark';
-            mark.textContent = 'Demo';
-            mark.setAttribute('title', 'A demo account on seeded data, not your own account');
+            /* the seat's own label, as the design set draws it; the provenance stays in the title */
+            var seat = '';
+            try {
+                var u = sessionUser();
+                seat = String((u && u.role) || 'demo').toUpperCase();
+            } catch (e) { seat = 'DEMO'; }
+            mark.textContent = seat;
+            mark.setAttribute('title', 'Signed in on the ' + seat.toLowerCase() + ' seat of the demo data, not your own account');
             chip.appendChild(mark);
         }
         chip.setAttribute('data-demo', '1');
