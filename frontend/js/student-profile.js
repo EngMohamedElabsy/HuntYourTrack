@@ -55,7 +55,10 @@
         model: null,       // what the page draws
         reason: '',        // why a link did not open
         lastLink: '',
-        accountItems: { achievements: [], certificates: [] }
+        accountItems: { achievements: [], certificates: [] },
+        /* The row the add form is currently editing, when it is editing one: { kind, accountId }.
+           Add and Remove existed and nothing let a student correct a row they had already saved. */
+        editing: null
     };
 
     /* ── storage ────────────────────────────────────────────────────────────── */
@@ -370,6 +373,12 @@
         main.appendChild(h('p', 'pf-row-title', item.title || item.url));
         var bits = [item.from, item.year].filter(Boolean);
         if (bits.length) main.appendChild(h('p', 'pf-row-meta', bits.join(' · ')));
+        /* A row that carries a link says so where the eye already is, rather than only when the
+           pointer lands on it: a reader should know there is something to open at a glance. */
+        if (item.url) {
+            var badge = h('span', 'hyt-tag-pill pf-row-kind', 'Link');
+            main.appendChild(badge);
+        }
         li.appendChild(main);
         /* The row's controls sit in one cell: on a phone they share the line under the title
            instead of the Remove button dropping to a line of its own. */
@@ -380,6 +389,13 @@
             a.target = '_blank';
             a.rel = 'noopener noreferrer nofollow';
             actions.appendChild(a);
+        }
+        if (state.mode === 'owner' && item.accountId) {
+            var edit = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-edit', 'Edit');
+            edit.type = 'button';
+            edit.setAttribute('aria-label', 'Edit ' + (item.title || 'this row'));
+            edit.addEventListener('click', function () { startEdit(key, item); });
+            actions.appendChild(edit);
         }
         if (state.mode === 'owner') {
             var remove = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-remove', 'Remove');
@@ -1035,17 +1051,32 @@
                     setStatus('pf-add-status', 'Enter a four-digit year or leave the year blank.');
                     return;
                 }
+                var editing = state.editing && state.editing.accountId ? state.editing : null;
                 submit.disabled = true;
-                setStatus('pf-add-status', 'Saving to your account…');
-                profileItemsCall('POST', '', {
-                    profile_kind: kind === 'achievements' ? 'achievement' : 'certificate',
-                    title: entry.title, issuer: entry.from, finished: entry.year, link: entry.url
-                }).then(function (body) {
-                    state.accountItems[kind].push(accountItem(body.achievement));
+                setStatus('pf-add-status', editing ? 'Saving your changes…' : 'Saving to your account…');
+                var call = editing
+                    ? profileItemsCall('PATCH', '/' + encodeURIComponent(editing.accountId), {
+                        profile_kind: kind === 'achievements' ? 'achievement' : 'certificate',
+                        title: entry.title, issuer: entry.from, finished: entry.year, link: entry.url
+                    })
+                    : profileItemsCall('POST', '', {
+                        profile_kind: kind === 'achievements' ? 'achievement' : 'certificate',
+                        title: entry.title, issuer: entry.from, finished: entry.year, link: entry.url
+                    });
+                call.then(function (body) {
+                    var saved = accountItem(body.achievement);
+                    if (editing) {
+                        state.accountItems[editing.kind] = state.accountItems[editing.kind]
+                            .map(function (row) { return row.accountId === saved.accountId ? saved : row; });
+                        state.editing = null;
+                        submit.textContent = 'Add';
+                    } else {
+                        state.accountItems[kind].push(saved);
+                    }
                     redrawOwnerItems();
                     form.reset();
                     syncLabels();
-                    setStatus('pf-add-status', 'Added to your account. No published link was changed.');
+                    setStatus('pf-add-status', editing ? 'Saved. The row is what you typed now.' : 'Added to your account. No published link was changed.');
                 }).catch(function (err) {
                     setStatus('pf-add-status', err.message || 'The account did not save this item.');
                 }).finally(function () { submit.disabled = false; });
@@ -1122,6 +1153,30 @@
     function redrawOwnerItems() {
         state.model = modelFromAccount(state.user, state.record);
         renderMain();
+    }
+
+    /* Edit: put the row's own values back into the form and remember which row it is. The form
+       keeps one submit path, so a correction is saved the same way an addition is - it just goes to
+       the row's own id instead of creating a second one. */
+    function startEdit(key, item) {
+        var form = document.getElementById('pf-add-form');
+        if (!form) return;
+        state.editing = { kind: key, accountId: item.accountId };
+        var type = document.getElementById('pf-add-type');
+        if (type) { type.value = key; type.dispatchEvent(new Event('change')); }
+        var title = document.getElementById('pf-add-title');
+        var from = document.getElementById('pf-add-from');
+        var year = document.getElementById('pf-add-year');
+        var url = document.getElementById('pf-add-url');
+        if (title) title.value = item.title || '';
+        if (from) from.value = item.from || '';
+        if (year) year.value = item.year || '';
+        if (url) url.value = item.url || '';
+        var submit = form.querySelector('button[type="submit"]');
+        if (submit) submit.textContent = 'Save changes';
+        setStatus('pf-add-status', 'Editing this row. Save changes, or add a new one instead by clearing the title.');
+        form.scrollIntoView({ block: 'center' });
+        if (title) title.focus();
     }
 
     function profileItemsCall(method, suffix, body) {
