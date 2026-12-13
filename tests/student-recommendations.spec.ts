@@ -268,3 +268,60 @@ test('a card in another language never outranks an equal-fit card the reader can
   expect(grid.cards, 'the tab drew its cards').toBeGreaterThan(0);
   expect(grid.violations, 'a card in another language ranked above an equal-fit card the reader can read').toEqual([]);
 });
+
+/* A student who has set a faculty and saved a course, and has written no target role and no
+ * skill, used to be told by all three tabs that nothing could fit yet: the gate every surface
+ * reads before it scores anything was the profile alone (js/for-you.js, buildContext). The
+ * dashboard above the tabs listed the faculty as something the card knew and sent them here, so
+ * the two surfaces disagreed and the one that could pick refused. These two tests hold the
+ * account's own records open as evidence: a short list, and a line saying what it was picked
+ * from, with no fit percentage the matcher cannot support. */
+
+test('a faculty and nothing else fills the courses tab from that faculty, and says so', async ({ page }) => {
+  await signUp(page);
+  /* the same call the Settings form makes (js/api.js updateProfile), so this is the account's
+     own faculty and not a field set on the page */
+  await page.evaluate(async () => {
+    await (window as any).HYT_API.updateProfile({ faculty: 'computers' });
+  });
+  await page.reload();
+  await page.waitForFunction(() => (window as any).HYT_CATALOG
+    && (window as any).HYT_CATALOG.getAllCourses && (window as any).HYT_CATALOG.getAllCourses().length > 0
+    && typeof (window as any).HYT_CATALOG.catalogueLoaded === 'function' && (window as any).HYT_CATALOG.catalogueLoaded(),
+  null, { timeout: 60000 });
+
+  await overviewSettled(page);
+  const links = await page.evaluate(() => Array.from(
+    document.querySelectorAll('#student-recommended-grid [data-fy-open]')).map((a) => a.getAttribute('data-fy-open')));
+  expect(links, 'the panel points at the lists it can now fill').toEqual(['courses', 'internships', 'jobs']);
+
+  await openTab(page, 'courses');
+  const tab = await readTab(page, 'courses');
+  expect(tab.count, 'a faculty alone is six picks, not an empty tab').toBeGreaterThan(0);
+  expect(tab.count, 'the list is short: the faculty holds hundreds of courses').toBeLessThanOrEqual(6);
+  await expect(page.locator('#hyt-fy-count-courses')).toHaveText(/Picked from your faculty \(/);
+  tab.chips.forEach((chip, i) => expect(chip, 'card ' + i + ' names the record it was picked from').toBe('in your faculty'));
+  expect(tab.empty, 'the tab may not say nothing fits on a faculty that fills it').not.toContain('Nothing can fit yet');
+});
+
+test('one saved course and nothing else fills the courses tab from its track', async ({ page }) => {
+  await signUp(page);
+  const saved = await page.evaluate(() => {
+    const store = (window as any).HYT_CATALOG;
+    const c = store.getAllCourses().find((x: any) => x && x.track && x.faculty && x.title);
+    store.toggleFavorite('course', c.id);
+    return { track: c.track };
+  });
+  await page.reload();
+  await page.waitForFunction(() => (window as any).HYT_CATALOG
+    && (window as any).HYT_CATALOG.getAllCourses && (window as any).HYT_CATALOG.getAllCourses().length > 0
+    && typeof (window as any).HYT_CATALOG.catalogueLoaded === 'function' && (window as any).HYT_CATALOG.catalogueLoaded(),
+  null, { timeout: 60000 });
+
+  await openTab(page, 'courses');
+  const tab = await readTab(page, 'courses');
+  expect(tab.count, 'the track of the course they saved is a reason to list something').toBeGreaterThan(0);
+  await expect(page.locator('#hyt-fy-count-courses')).toHaveText(/Picked from the tracks? of the courses? you saved/);
+  expect(tab.chips[0], 'the chip names the saved track, not a percentage the matcher cannot know').toBe('in the track you saved');
+  expect(saved.track.length).toBeGreaterThan(0);
+});
