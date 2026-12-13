@@ -59,11 +59,53 @@ function canonicaliseCss(text) {
   return String(text)
     .split('\n')
     .map((line) => {
+      /* One declaration on its own line: the shape an authored stylesheet has. */
       const m = line.match(/^(\s*)([a-z-]+)(\s*:\s*)(.+?)(;?)$/i);
-      if (!m) return line;
-      return m[1] + m[2] + m[3] + canonicalValue(m[2].toLowerCase(), m[4]) + m[5];
+      if (m) return m[1] + m[2] + m[3] + canonicalValue(m[2].toLowerCase(), m[4]) + m[5];
+      /* A whole rule on one line, which is the shape this block is written in: every rule the
+         page keeps is minified onto a single line, so the per-line branch above never matched
+         one and the canonical form was never applied to the declarations that matter. That is
+         why the copy kept going stale between lanes: each Chrome's spelling was written down
+         verbatim, and the next lane's Chrome spelled it differently. */
+      const rule = line.match(/^(.*\{)([^{}]*)(\}.*)$/);
+      if (!rule) return line;
+      return rule[1] + canonicalDeclarations(rule[2]) + rule[3];
     })
     .join('\n');
+}
+
+/* The declarations in a block, split where a declaration really ends: not inside a url(), a
+   quoted string or a data: URI, all of which can contain a semicolon. */
+function splitDeclarations(block) {
+  const out = [];
+  let depth = 0;
+  let quote = '';
+  let current = '';
+  for (let i = 0; i < block.length; i += 1) {
+    const ch = block[i];
+    if (quote) {
+      current += ch;
+      if (ch === quote && block[i - 1] !== '\\') quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; current += ch; continue; }
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ';' && depth === 0) { out.push(current); current = ''; continue; }
+    current += ch;
+  }
+  if (current) out.push(current);
+  return out;
+}
+
+function canonicalDeclarations(block) {
+  return splitDeclarations(block)
+    .map((decl) => {
+      const dm = decl.match(/^(\s*)([a-z-]+)(\s*:\s*)(.+?)(\s*)$/i);
+      if (!dm) return decl;
+      return dm[1] + dm[2] + dm[3] + canonicalValue(dm[2].toLowerCase(), dm[4]) + dm[5];
+    })
+    .join(';');
 }
 
 module.exports = { canonicaliseCss, canonicalValue };
