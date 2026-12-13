@@ -1798,7 +1798,7 @@ router.get('/profiles/:id', (req, res) => {
      backs it. Never the file, never the link - the person who receives this link has no account
      and no business holding the document or an identifier that opens it. */
   const achievements = (state.achievements || [])
-    .filter((r) => String(r.user_id) === String(row.userId))
+    .filter((r) => !r.profile_kind && String(r.user_id) === String(row.userId))
     .map((r) => ({
       title: r.title,
       issuer: r.issuer || '',
@@ -3424,6 +3424,7 @@ function achievementOut(row) {
     id: row.id,
     title: row.title,
     issuer: row.issuer || '',
+    profile_kind: row.profile_kind || null,
     finished: row.finished || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
@@ -3434,7 +3435,7 @@ function achievementOut(row) {
 
 router.get('/achievements', requireAuth, (req, res) => {
   const state = loadState();
-  const rows = (state.achievements || []).filter((r) => String(r.user_id) === String(req.user.id));
+  const rows = (state.achievements || []).filter((r) => String(r.user_id) === String(req.user.id) && Boolean(r.profile_kind) === (req.query.profile === '1'));
   res.json({ success: true, mode: 'lite', count: rows.length, achievements: rows.map(achievementOut) });
 });
 
@@ -3443,7 +3444,12 @@ router.post('/achievements', requireAuth, (req, res, next) => {
   const title = String(body.title || '').trim().slice(0, ACHIEVEMENT_TITLE_MAX);
   if (!title) return next(new ApiError(400, 'An achievement needs a title.'));
   const issuer = String(body.issuer || '').trim().slice(0, ACHIEVEMENT_ISSUER_MAX);
-  const finished = /^\d{4}-\d{2}$/.test(String(body.finished || '')) ? String(body.finished) : '';
+  const kind = body.profile_kind;
+  if (kind != null && kind !== 'achievement' && kind !== 'certificate') {
+    return next(new ApiError(400, 'A profile item must be an achievement or a certificate.'));
+  }
+  const dateFormat = kind ? /^\d{4}(-\d{2})?$/ : /^\d{4}-\d{2}$/;
+  const finished = dateFormat.test(String(body.finished || '')) ? String(body.finished) : '';
   const link = String(body.link || body.evidence_url || '').trim().slice(0, ACHIEVEMENT_LINK_MAX);
   if (link && !/^https:\/\/[^\s]+$/i.test(link)) return next(new ApiError(400, 'A verification link has to start with https://.'));
   const file = body.file && typeof body.file === 'object' ? body.file : null;
@@ -3471,6 +3477,7 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     title,
     issuer,
     finished,
+    profile_kind: kind || null,
     evidence_type: fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none'),
     evidence_url: link,
     created_at: new Date().toISOString(),
