@@ -330,12 +330,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return true;
   }
 
+  /* Where the plan is, in the page's own words. It had two states, so every load of a
+     signed-in student's page said "Saved in this browser" until an edit pushed - which reads
+     as "this plan is not on your account", on the one page where the plan is the point. The
+     label now says what is true: on the account, on its way there, not there yet, or nothing
+     saved at all. "Saved in this browser" is kept for the case it describes - a visitor with
+     no session, whose plan really does live in this browser. */
   function setSaveState(kind) {
-    remote = kind === 'server' ? 'server' : 'local';
+    remote = kind === 'server' ? 'server' : (kind === 'pending' ? 'pending' : (kind === 'none' ? 'none' : 'local'));
     var badge = document.getElementById('hyt-save-state');
     if (!badge) return;
-    badge.textContent = remote === 'server' ? 'Saved to your account' : 'Saved in this browser';
+    var label = remote === 'server' ? 'Saved to your account'
+      : remote === 'pending' ? 'Saving to your account\u2026'
+        : remote === 'none' ? 'Nothing saved yet'
+          : (hasToken() ? 'Not saved to your account yet' : 'Saved in this browser');
+    if (badge.textContent !== label) badge.textContent = label;
     badge.setAttribute('data-state', remote);
+  }
+
+  /* What the badge should say for the plan as it stands. */
+  function paintSaveState() {
+    if (planSource === 'account') { setSaveState('server'); return; }
+    var holdsSomething = state.ids.length
+      || Object.keys(state.custom || {}).length
+      || (state.cards || []).length
+      || Object.keys(state.notes || {}).length;
+    if (!holdsSomething) { setSaveState('none'); return; }
+    setSaveState('local');
   }
 
   /* ── API: used when the server answers, localStorage is the floor ────────── */
@@ -427,8 +448,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function queueApiPush() {
-    if (!apiBase()) return;
+    if (!apiBase() || !hasToken()) return;
     if (apiTimer) clearTimeout(apiTimer);
+    /* the plan is on its way to the account: the badge says that instead of claiming a place
+       it has not reached yet */
+    setSaveState('pending');
     apiTimer = setTimeout(apiPush, 900);
   }
 
@@ -481,7 +505,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
-    if (isUntouchedSeed()) return;
+    /* nothing of the student's to send: the ladder this page drew is not a plan, and the badge must not sit on "Saving" for a push that never happens */
+    if (isUntouchedSeed()) { paintSaveState(); return; }
     var body = JSON.stringify({ track: state.track || '', roadmap: state });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
@@ -489,8 +514,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       method: 'PUT', headers: headers, body: body, keepalive: true
     }).then(function (res) {
       var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
-      if (res.ok && type.indexOf('json') >= 0) setSaveState('server');
-    }).catch(function () { /* stays local */ });
+      if (res.ok && type.indexOf('json') >= 0) { planSource = 'account'; setSaveState('server'); }
+      else paintSaveState();
+    }).catch(function () { paintSaveState(); /* it did not reach the account, and the badge says so */ });
   }
 
   /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -3980,7 +4006,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a close is not an edit: anything the person changed saved when they changed it, and this
        handler only has to keep the derived positions of the last draw. It pushed a plan on every
        page leave, which is the same "a load is a change" mistake in the other direction. */
-    window.addEventListener('beforeunload', function () { save({ localOnly: true }); });
+    window.addEventListener('beforeunload', function () {
+      save({ localOnly: true });
+      /* an edit made in the last second is still an edit: the push is debounced by 900ms, so a
+         reload inside that window used to cancel it and leave the plan in this browser for good
+         (a load never writes). apiPush uses keepalive, so it can finish on the way out. */
+      if (apiTimer) { clearTimeout(apiTimer); apiTimer = 0; apiPush(); }
+    });
 
     /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
        It used to re-fit here, which is the same defect as the one on load: the number changed
@@ -4298,7 +4330,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       wireDrop();
       wireOwn();
       wireFull();
-      setSaveState('local');
+      paintSaveState();
       var sel = document.getElementById('hyt-rm-track');
       if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
       var clear = document.getElementById('hyt-rm-clear');
