@@ -263,7 +263,13 @@
         remote = (body.achievements || []).map(fromServer);
         return remote;
       })
-      .catch(function () { remote = null; return null; });
+      .catch(function (err) {
+        /* The card then draws the browser's copy and says nothing about the account's rows. That
+           is the right fallback; it is not the same thing as an account with no achievements. */
+        console.warn('[hyt] the achievements on the account could not be read; this browser copy is what is on the card', err);
+        remote = null;
+        return null;
+      });
   }
 
   function storeLine() {

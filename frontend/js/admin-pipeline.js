@@ -762,7 +762,12 @@
     return fetch(apiBase() + '/admin/pipeline/guards', { headers: authHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (j) { GUARDS = (j && j.guards) || []; })
-      .catch(function () { GUARDS = []; });
+      .catch(function (err) {
+        /* An empty guard list is a claim about the repository: "nothing is guarding this". The
+           panel draws that sentence from this array, so a failed read must not become it. */
+        console.warn('[admin] the guard list is empty because the read failed', err);
+        GUARDS = [];
+      });
   }
 
   function loadConnections() {
@@ -770,7 +775,10 @@
     return fetch(apiBase() + '/admin/pipeline/connections', { headers: authHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (j) { CONNECTIONS = (j && j.connections) || null; })
-      .catch(function () { CONNECTIONS = null; });
+      .catch(function (err) {
+        console.warn('[admin] the connection list is missing because the read failed', err);
+        CONNECTIONS = null;
+      });
   }
 
   function loadGithub() {
@@ -842,7 +850,10 @@
         var st = rep && (rep.steps || (rep.pipeline && rep.pipeline.steps));
         if (st) { STATE = st; if (!STATE.readAt) STATE.readAt = rep.generatedAt; }
       })
-      .catch(function () { STATE = null; });
+      .catch(function (err) {
+        console.warn('[admin] the pipeline steps are missing because the read failed', err);
+        STATE = null;
+      });
   }
 
   function load() {

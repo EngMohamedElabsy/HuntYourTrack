@@ -703,7 +703,11 @@
             try {
                 const data = await window.HYT_FETCH_JSON(dataUrl);
                 if (Array.isArray(data) && data.length > 0) baseCourses = data;
-            } catch (e) {}
+            } catch (e) {
+                /* Without this file the store still answers, from whatever the server gave it, so
+                   the page looks complete while half the catalogue is missing. Say so. */
+                console.warn('[hyt] the shipped course file did not load: ' + dataUrl, e);
+            }
             if (baseCourses) {
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
@@ -766,7 +770,9 @@
                         return _coursesCache;
                     }
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.warn('[hyt] the catalogue could not be refreshed from the server; the cache is what the page has', e);
+            }
 
             return _coursesCache;
         
@@ -4485,12 +4491,14 @@
     /* The bell is on every signed-in page, and the bar that carries it is not always the thing that
        builds first: pull the server's rows once the document is ready as well, so a notification an
        admin sent is on the bell even when this page never re-rendered the top bar. */
+    /* A bell that failed to read the server shows no new notifications, which reads exactly like
+       an account with none. The sync is still best-effort; the failure is no longer invisible. */
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
-            try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) {}
+            try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) { console.warn('[hyt] the notifications did not sync', e); }
         });
     } else {
-        try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) {}
+        try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) { console.warn('[hyt] the notifications did not sync', e); }
     }
 
     window.HYT_CARDS.isSiteRoot = isSiteRoot;
