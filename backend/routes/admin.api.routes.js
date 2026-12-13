@@ -36,13 +36,23 @@ const router = express.Router();
  * An account holding no scopes at all is refused rather than trusted: that is what the console
  * already does with it, and what the provisioning form grants when no box is ticked.
  */
+const SCOPE_PLAIN = {
+  view_numbers: 'seeing the platform numbers',
+  manage_users: "changing other people's roles",
+  approve_posts: 'approving posts',
+  moderate_reports: 'handling reports',
+  manage_content: 'editing content',
+  manage_services: 'managing services',
+  publish_roadmap: 'publishing the roadmap',
+};
 const adminScope = (scope) => [
   requireAuth,
   requireRole('admin'),
   (req, res, next) => {
     const held = Array.isArray(req.user && req.user.scopes) ? req.user.scopes : [];
     if (!held.includes(scope)) {
-      return next(new ApiError(403, `This action needs the ${scope} scope.`));
+      const plain = SCOPE_PLAIN[scope] || 'this action';
+      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`));
     }
     next();
   },
@@ -252,7 +262,11 @@ router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandle
     if (hierarchy.isRemoved(target)) throw new ApiError(409, 'That account has been removed. Reload the list.');
     if (role === 'admin' && target.role !== 'admin') {
       if (!hierarchy.isRootAdmin(rows, req.user.id) || !hierarchy.isActive(actor)) {
-        throw new ApiError(403, 'Only the head administrator can promote another account to administrator.');
+        const [heads] = await conn.execute('SELECT email FROM accounts WHERE id = ?', [actor ? actor.admin_head_id : null]);
+        const head = heads && heads[0] && heads[0].email;
+        throw new ApiError(403, head
+          ? `Only the primary administrator can make another account an administrator. Your seat answers to ${head}, so ask them to make the change.`
+          : 'Only the primary administrator can make another account an administrator.');
       }
       await conn.execute('UPDATE accounts SET role = ?, admin_head_id = ? WHERE id = ?', [role, actor.id, target.id]);
     } else {
