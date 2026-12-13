@@ -21,6 +21,7 @@ measurements rather than intentions:
 - [data-paths.md](data-paths.md): a course from the catalogue to a roadmap, and a student from a profile to a recommendation, hop by hop with every change of shape.
 - [roles-and-permissions.md](roles-and-permissions.md): the four roles, what the API gates, what the page gate does, and the signed-in-admin defect that was fixed plus what is still inconsistent.
 - [navigation-audit.md](navigation-audit.md): every destination, which surface offers it, and which ones no menu offers.
+- [target-navigation.md](target-navigation.md): the navigation the site should have, per audience, with the surface and the name of every destination.
 - [structural-problems.md](structural-problems.md) and [what-to-build-next.md](what-to-build-next.md): what the shape costs the person using it, and the six things worth building in order.
 
 ## Component view
