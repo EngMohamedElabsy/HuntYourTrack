@@ -22,6 +22,7 @@ measurements rather than intentions:
 - [roles-and-permissions.md](roles-and-permissions.md): the four roles, what the API gates, what the page gate does, and the signed-in-admin defect that was fixed plus what is still inconsistent.
 - [navigation-audit.md](navigation-audit.md): every destination, which surface offers it, and which ones no menu offers.
 - [target-navigation.md](target-navigation.md): the navigation the site should have, per audience, with the surface and the name of every destination.
+- [navigation-implementation-brief.md](navigation-implementation-brief.md): the shell lane's brief for building it - files, line ranges, what each step must not break, and what to measure in a browser.
 - [structural-problems.md](structural-problems.md) and [what-to-build-next.md](what-to-build-next.md): what the shape costs the person using it, and the six things worth building in order.
 
 ## Component view
