@@ -1,0 +1,1209 @@
+/* Onboarding flow — one card, one question at a time, and the plan the answers produce.
+ *
+ * The shape is the dashboard's, not the old wizard's: a single surface, a figure set in its own
+ * size, generous space, one accent. Two rules from the owner's frames are load-bearing here and
+ * are the reason several things are absent rather than small:
+ *
+ *   - nothing is printed under every step that says the same thing. A sentence belongs to the
+ *     card once, or to the one step it is about. The old wizard printed a two-line paragraph
+ *     under each of its steps and this flow has none.
+ *   - the skip, where there is one, says what it costs in the button itself ("Skip, and your plan
+ *     starts at the first step"), so the price is read before it is paid.
+ *
+ * Every value is a token from system.css: no colour, radius, shadow or face of its own, which is
+ * what scripts/ci/style-guard.js holds every stylesheet outside system.css to.
+ */
+
+.ob-shell {
+    max-width: 880px;
+    margin: 0 auto;
+    /* The site's dock is fixed to the bottom edge, so the page has to end above it: without this
+       the primary button of a short card sat under the dock on a phone. */
+    padding: var(--space-10) var(--space-5) calc(var(--space-16) + 56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
+}
+
+.ob-card {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-8);
+}
+
+/* ── the progress line and its bar ─────────────────────────────────────── */
+.ob-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.ob-count {
+    margin: 0;
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    white-space: nowrap;
+}
+
+.ob-bar {
+    flex: 1;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunken);
+    overflow: hidden;
+}
+
+.ob-bar-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    transition: width 0.25s var(--ease-out);
+}
+
+/* ── the question ──────────────────────────────────────────────────────── */
+.ob-q {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 0 0 var(--space-3);
+}
+
+/* the heading takes focus when a question opens so a screen reader reads the question first; it
+   is not a control, so it does not draw a control's ring */
+.ob-q:focus {
+    outline: none;
+}
+
+.ob-help {
+    color: var(--text-muted);
+    font-size: var(--text-md);
+    line-height: 1.55;
+    max-width: 62ch;
+    margin: 0 0 var(--space-6);
+}
+
+.ob-lede {
+    color: var(--text-muted);
+    font-size: var(--text-md);
+    line-height: 1.6;
+    max-width: 68ch;
+    margin: 0;
+}
+
+/* ── the answers ───────────────────────────────────────────────────────── */
+.ob-choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ob-group + .ob-group {
+    margin-top: var(--space-5);
+}
+
+.ob-group-label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
+.ob-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    text-align: left;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out);
+}
+
+.ob-choice:hover {
+    border-color: var(--border-strong);
+}
+
+.ob-choice:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.ob-choice.is-on {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--surface-raised));
+}
+
+.ob-choice-tick {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    /* a hairline in --border-strong measured 0.16 against the row and the empty circle all but
+       vanished in the light theme; this is the text colour at 26%, which reads as an empty control */
+    border: 1.5px solid color-mix(in srgb, var(--text) 26%, transparent);
+    border-radius: var(--radius-circle);
+    display: grid;
+    place-items: center;
+}
+
+.ob-choices-multi .ob-choice-tick {
+    border-radius: var(--radius-xs);
+}
+
+.ob-choice.is-on .ob-choice-tick {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+}
+
+.ob-choice.is-on .ob-choice-tick::after {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-circle);
+    background: var(--surface-raised);
+}
+
+.ob-choice-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ob-choice-label {
+    font-size: var(--text-md);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.ob-choice-meta {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+/* the list a long question puts behind a filter box */
+.ob-filter,
+.ob-text,
+.ob-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ob-add {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-2);
+}
+
+.ob-add .ob-input {
+    flex: 1;
+}
+
+.ob-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-field);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-md);
+}
+
+.ob-input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+textarea.ob-input {
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.ob-feedback {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    min-height: 1.2em;
+}
+
+.ob-empty {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+/* the areas question: 27 tracks in one column is a page of scrolling, in two it is a choice */
+.ob-choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.ob-choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* six short answers do not need six full-width rows: the page they sit on also carries two fields,
+   and as one column that pushed the only way forward off the bottom of a phone */
+.ob-choices.ob-choices-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.ob-fields.ob-fields-split {
+    display: grid;
+    grid-template-columns: 1fr 8rem;
+    gap: var(--space-3);
+    /* the two inputs share a baseline whatever their labels say: aligning the tops left the year
+       field hanging ten pixels lower than the one beside it */
+    align-items: start;
+}
+
+/* two lines of label in both columns, so the inputs under them start on the same line */
+.ob-fields.ob-fields-split .ob-field-label {
+    min-height: 2.4em;
+}
+
+@media (max-width: 640px) {
+    .ob-fields.ob-fields-split {
+        grid-template-columns: 1fr 7rem;
+    }
+}
+
+/* ── the footer: the skip and the two buttons ──────────────────────────── */
+.ob-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+}
+
+.ob-skip {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ob-skip:hover {
+    color: var(--text);
+}
+
+.ob-foot-pad {
+    flex: 1;
+}
+
+.ob-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+}
+
+/* ── the compact menu the areas question is ────────────────────────────── */
+.ob-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ob-picker-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.ob-picker-search {
+    flex: 1;
+}
+
+.ob-picker-count {
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    white-space: nowrap;
+}
+
+/* the list is capped and scrolls: the step keeps the height of every other step */
+/* the window the list scrolls inside, with a fade at its bottom edge: a list that ends flush at
+   the border reads as the whole list, and this one holds twenty-seven rows */
+.ob-picker-scroll {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.ob-picker-scroll::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--space-10);
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0%, var(--surface) 85%);
+}
+
+.ob-picker-list {
+    max-height: 15rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scroll-snap-type: y proximity;
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* a row arrives whole rather than sliced at the fold */
+.ob-picker-list .ob-choice {
+    scroll-snap-align: start;
+}
+
+/* rows inside the menu are denser than a card's: it is a list you scan, not a set of choices to
+   read one at a time */
+.ob-picker-list .ob-choice {
+    padding: var(--space-2) var(--space-3);
+}
+
+.ob-picker-list .ob-group-label {
+    margin-top: var(--space-2);
+}
+
+.ob-picker-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.9rem;
+}
+
+.ob-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text);
+    background: color-mix(in srgb, var(--color-primary) 10%, var(--surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-3);
+}
+
+.ob-chip-x {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ob-chip-x:hover {
+    color: var(--text);
+}
+
+.ob-picker-empty {
+    font-size: var(--text-sm);
+    color: var(--text-subtle);
+}
+
+/* ── the result: the verdict, then the plan ────────────────────────────── */
+.ob-verdict {
+    margin: var(--space-4) 0 var(--space-5);
+    padding: var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 22%, var(--border));
+    border-radius: var(--radius-xl);
+    background: color-mix(in srgb, var(--color-primary) 5%, var(--surface-raised));
+}
+
+.ob-verdict-lead {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.5;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.ob-verdict-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+}
+
+.ob-verdict-label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
+.ob-verdict-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--text-md);
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.ob-verdict-because {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    /* it wraps: a nowrap row of course titles ran off the card and was cut mid-word on a phone */
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ob-verdict-none {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.ob-verdict-gaps {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ── the offer, at the end ─────────────────────────────────────────────── */
+.ob-offer {
+    margin-top: var(--space-8);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface-sunken);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.ob-offer-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.ob-offer-line {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-width: 62ch;
+}
+
+.ob-offer-link {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── the CV block ──────────────────────────────────────────────────────── */
+/* the second door into the same verdict: one link, one file */
+.ob-upload {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+}
+
+.ob-upload-input {
+    display: none;
+}
+
+.ob-upload-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.ob-upload-status {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.ob-upload-status:empty {
+    display: none;
+}
+
+.ob-cv {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.ob-cv-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.ob-cv-line {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 66ch;
+}
+
+/* ── the pages that collect a fact ─────────────────────────────────────── */
+.ob-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+}
+
+.ob-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.ob-field-label {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-field-optional {
+    color: var(--text-subtle);
+}
+
+.ob-field-input {
+    width: 100%;
+    font-family: var(--font-sans);
+}
+
+.ob-years {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+.ob-year-row {
+    display: grid;
+    grid-template-columns: 1fr 5.5rem;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.ob-year-words {
+    min-width: 0;
+}
+
+.ob-year-title {
+    display: block;
+    font-size: var(--text-md);
+    color: var(--text);
+    line-height: 1.35;
+}
+
+.ob-year-provider {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-year-input {
+    width: 100%;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── the CV as a document ──────────────────────────────────────────────── */
+.ob-cv-doc {
+    width: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    color: var(--text);
+    font-family: var(--font-sans);
+    text-align: left;
+}
+
+.ob-cv-doc-head {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+}
+
+.ob-cv-doc-name {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--text);
+}
+
+.ob-cv-doc-line {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-cv-doc-sec {
+    margin-top: var(--space-4);
+}
+
+.ob-cv-doc-h {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
+.ob-cv-doc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ob-cv-doc-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+    align-items: baseline;
+}
+
+.ob-cv-doc-main {
+    min-width: 0;
+}
+
+.ob-cv-doc-strong {
+    display: block;
+    font-size: var(--text-md);
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.ob-cv-doc-sub {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-cv-doc-date {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ob-cv-doc-empty {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-subtle);
+}
+
+/* the first page's live document: the same element, drawn while he types */
+.ob-live {
+    margin-top: var(--space-5);
+    width: 100%;
+}
+
+/* The site's dock is fixed to the bottom edge. On a phone the flow's own column is the scroll
+   container and ends above the bar, so no line of any page can run under it - reserved once, for
+   every question and for the result, rather than page by page. Screen only: a phone printing the
+   CV still gets the whole sheet. */
+@media screen and (max-width: 960px) {
+    /* THE ACTION IS ALWAYS VISIBLE. The footer is pinned to the bottom of the flow's column on a
+       phone, so Back and Next are in the same place on every step whatever the card holds - one
+       rule for the flow instead of a height budget per page. The card's content scrolls behind it,
+       and because a sticky footer still takes its space in the flow, nothing can come to rest
+       underneath it. */
+    .ob-card:not(.ob-card-plan) .ob-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin-top: var(--space-4);
+        padding-bottom: var(--space-2);
+        background: var(--surface-raised);
+    }
+
+    /* the dock is a floating pill with a 12px gap at each side, so a card passing the bottom edge
+       showed through those gaps on the page the flow ends on. This strip wears the dock's own
+       material behind it, scoped to the flow page only - dock.css is every page's file. */
+    .ob-shell::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
+        background: var(--color-card);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        z-index: 55;
+        pointer-events: none;
+    }
+}
+
+@media screen and (max-width: 900px) {
+    .ob-shell {
+        /* the column ends where the dock begins, and scrolls inside itself from there. The height
+           the bar above it takes is measured at mount and handed in as --ob-shell-top, so nothing
+           here is a guess about another element's size. */
+        max-height: calc(100dvh - var(--ob-shell-top, 63px) - 56px - var(--space-3) - env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: calc(var(--space-6) + 56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
+        margin-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* on a phone the card and the dock share the screen: the document keeps its shape and gives back
+   the space its padding was using, so the primary button stays above the dock rather than under it */
+@media (max-width: 640px) {
+    .ob-live {
+        margin-top: var(--space-4);
+    }
+
+    .ob-live-doc,
+    .ob-cv-doc {
+        padding: var(--space-4);
+    }
+
+    .ob-cv-doc-name {
+        font-size: 1.25rem;
+    }
+}
+
+.ob-live-label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
+.ob-cv-txt {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.ob-cv-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-subtle);
+}
+
+/* the printed CV exists only for the print dialog */
+.ob-cv-print {
+    display: none;
+}
+
+@media print {
+    /* the print dialog prints the page it is given, so the page has to step out of the way: what
+       is left on the sheet is the CV and nothing else */
+    body > *:not(.ob-cv-print) {
+        display: none !important;
+    }
+
+    /* the sheet is paper, not the page's mesh: without this the gradient behind the card printed
+       around the document */
+    html,
+    body {
+        background: var(--neutral-0) !important;
+        background-image: none !important;
+    }
+
+    /* the mesh the page paints behind everything is a pseudo-element, not a background */
+    body::before,
+    body::after {
+        display: none !important;
+    }
+
+    /* the palette's own fixed steps, not the theme's: a CV printed from a dark theme still has to
+       be black ink on white paper */
+    .ob-cv-print {
+        display: block;
+        background: var(--neutral-0);
+        color: var(--neutral-900);
+        font-family: var(--font-sans);
+        font-size: 11pt;
+        line-height: 1.45;
+        padding: 0;
+        max-width: 42rem;
+        margin: 0 auto;
+    }
+
+    .ob-print-name {
+        margin: 0;
+        font-size: 20pt;
+        letter-spacing: -0.01em;
+    }
+
+    .ob-print-line {
+        margin: 2pt 0 0;
+        font-size: 10pt;
+    }
+
+    .ob-print-section {
+        margin-top: 16pt;
+    }
+
+    .ob-print-h {
+        margin: 0 0 4pt;
+        font-size: 10pt;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--neutral-400);
+        padding-bottom: 2pt;
+    }
+
+    .ob-print-list {
+        margin: 0;
+        padding-left: 14pt;
+    }
+
+    .ob-print-list li {
+        margin: 0 0 2pt;
+    }
+
+    .ob-print-foot {
+        margin-top: 18pt;
+        font-size: 8pt;
+    }
+}
+
+.ob-foot-end {
+    border-top: 0;
+    padding-top: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+/* ── the plan ──────────────────────────────────────────────────────────── */
+.ob-plan {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ob-step {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    padding: var(--space-5);
+}
+
+.ob-step.is-covered {
+    background: var(--surface-sunken);
+    border-style: dashed;
+}
+
+.ob-step-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.ob-step-n {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    display: grid;
+    place-items: center;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.ob-step-words {
+    min-width: 0;
+}
+
+.ob-step-name {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.ob-step-blurb {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.ob-step-count {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    color: var(--text-subtle);
+    white-space: nowrap;
+    padding-top: 4px;
+}
+
+.ob-courses {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ob-course {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: calc(28px + var(--space-3));
+}
+
+.ob-course-under {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.ob-course-title {
+    /* the row is a column, so an anchor would stretch to its width and draw its underline across
+       the whole card: it takes the width of its own words */
+    align-self: flex-start;
+    color: var(--text);
+    font-size: var(--text-md);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.ob-course-title:hover {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.ob-course-provider {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-course-rating {
+    font-size: var(--text-sm);
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.ob-course-free {
+    font-size: var(--text-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+    border-radius: var(--radius-pill);
+    padding: 1px var(--space-2);
+}
+
+.ob-start-here {
+    margin: var(--space-3) 0 0;
+    padding-left: calc(28px + var(--space-3));
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.ob-step-note {
+    margin: var(--space-3) 0 0;
+    padding-left: calc(28px + var(--space-3));
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.ob-covered {
+    margin: var(--space-3) 0 0;
+    padding-left: calc(28px + var(--space-3));
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+/* ── the checkpoints ───────────────────────────────────────────────────── */
+.ob-course-paid {
+    font-size: var(--text-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    padding: 1px var(--space-2);
+}
+
+.ob-checkpoints {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+}
+
+.ob-checkpoints-title {
+    margin: 0;
+    font-size: var(--text-md);
+    letter-spacing: 0.02em;
+    color: var(--text);
+}
+
+.ob-checkpoint-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    counter-reset: ob-cp;
+}
+
+.ob-checkpoint {
+    counter-increment: ob-cp;
+    font-size: var(--text-sm);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-3);
+}
+
+.ob-checkpoint::before {
+    content: counter(ob-cp) " · ";
+    color: var(--text-subtle);
+}
+
+.ob-checkpoints-line {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    max-width: 70ch;
+    line-height: 1.55;
+}
+
+.ob-note {
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--text-subtle);
+    max-width: 74ch;
+}
+
+.ob-saved {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.ob-loading {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-md);
+}
+
+@media (max-width: 640px) {
+    .ob-shell {
+        padding: var(--space-6) var(--space-4) var(--space-12);
+    }
+
+    .ob-card {
+        padding: var(--space-5);
+    }
+
+    .ob-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3);
+    }
+
+    .ob-nav {
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+
+    .ob-step-count {
+        margin-left: 0;
+        padding-top: 0;
+    }
+
+    .ob-step-head {
+        flex-wrap: wrap;
+    }
+
+    .ob-choices-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ob-verdict-cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-3);
+    }
+
+    .ob-picker-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+    }
+}

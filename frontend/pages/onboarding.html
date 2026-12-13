@@ -42,6 +42,8 @@
          the pill's own surface all live here. -->
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <!-- The flow's own shape: one card, one question at a time, the plan at the end. Tokens only. -->
+    <link rel="stylesheet" href="../css/onboarding-flow.css">
     <link rel="stylesheet" href="../css/motion.css">
 </head>
 <body class="gd-mesh-bg">
@@ -70,10 +72,9 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                 </button>
                 <!-- The account area every content page carries. Without this host the bar kept the
-                     static Sign In link below it: a student who opened the wizard from their own
-                     Settings read a signed-out header on a page they were signed in on. The link
-                     stays as the no-JavaScript fallback, and renderHeaderAuth replaces it with the
-                     account chip when there is a session. -->
+                     static Sign In link: a student who opened the flow from their own Settings read a
+                     signed-out header on a page they were signed in on. The link stays as the
+                     no-JavaScript fallback, and renderHeaderAuth replaces it when there is a session. -->
                 <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
                     <a href="auth.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
                 </div>
@@ -81,86 +82,10 @@
         </div>
     </header>
 
-    <main class="onboarding-shell">
-        <div class="onboarding-card ms-fade-up">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-                <span class="section-badge" id="step-label">Step 1 of 2 · Your Discipline</span>
-            </div>
-
-            <div class="onboarding-stepper" aria-hidden="true">
-                <div class="step-dot-pill active" id="dot-1"></div>
-                <div class="step-dot-pill" id="dot-2"></div>
-            </div>
-
-            <!-- Step 1: Discipline -->
-            <section id="step-1" class="onboarding-step">
-                <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">Choose your academic or career discipline</h1>
-                <p style="color: var(--color-muted-foreground); margin: 0;">Courses and internships from providers worldwide, ordered for your track.</p>
-
-                <div class="choice-grid" id="faculty-choices">
-                    <button type="button" class="choice-card selected" data-value="computers-ai" onclick="selectFaculty(this)">
-                        <strong>Computing &amp; AI</strong>
-                        <small style="color: var(--color-muted-foreground);">CS, Machine Learning, Cybersecurity, Cloud, Web</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="engineering" onclick="selectFaculty(this)">
-                        <strong>Engineering</strong>
-                        <small style="color: var(--color-muted-foreground);">Embedded Systems, Mechatronics, Renewable Energy</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="business" onclick="selectFaculty(this)">
-                        <strong>Business &amp; FinTech</strong>
-                        <small style="color: var(--color-muted-foreground);">Financial Markets, Analytics, MIS</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="science" onclick="selectFaculty(this)">
-                        <strong>Science &amp; Biotech</strong>
-                        <small style="color: var(--color-muted-foreground);">Bioinformatics, Genomics, Nanotech</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="law" onclick="selectFaculty(this)">
-                        <strong>Law &amp; Governance</strong>
-                        <small style="color: var(--color-muted-foreground);">Tech Law, IP Rights, Cyber Regulation</small>
-                    </button>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end;">
-                    <button type="button" class="btn btn-primary" onclick="goStep(2)">Continue →</button>
-                </div>
-            </section>
-
-            <!-- Step 2: Experience Path, Skills & Launch -->
-            <section id="step-2" class="onboarding-step" style="display: none;">
-                <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">Choose your starting path &amp; skills</h1>
-                <p style="color: var(--color-muted-foreground); margin: 0;">Pick skills for a tailored beginner roadmap, or paste CV highlights for instant ATS matching.</p>
-
-                <div style="display: flex; gap: 0.65rem; margin: 1.15rem 0 0.75rem; flex-wrap: wrap;">
-                    <button type="button" class="skill-chip-toggle selected" id="path-beginner-btn" onclick="setOnboardingPath('beginner')">Beginner · Guided Roadmap &amp; CV Builder</button>
-                    <button type="button" class="skill-chip-toggle" id="path-experienced-btn" onclick="setOnboardingPath('experienced')">Experienced · Paste/Upload CV Keywords</button>
-                </div>
-
-                <div id="experienced-cv-box" style="display: none; margin-bottom: 1rem;">
-                    <textarea id="onboarding-cv-text" rows="3" class="form-control" style="width: 100%; padding: 0.7rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);" placeholder="Paste key skills or resume summary (e.g., Python, PyTorch, Docker, React, SQL)..."></textarea>
-                </div>
-
-                <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 1.75rem;" id="skills-picker">
-                    <button type="button" class="skill-chip-toggle selected" onclick="toggleSkill(this)">Python</button>
-                    <button type="button" class="skill-chip-toggle selected" onclick="toggleSkill(this)">React &amp; Web</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Machine Learning</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Cybersecurity</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Linux &amp; Cloud</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Embedded C</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Financial Analytics</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Bioinformatics</button>
-                    <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Tech Law &amp; IP</button>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-                    <button type="button" class="btn btn-secondary" onclick="goStep(1)">← Back</button>
-                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-secondary" onclick="finishOnboarding('auth')">Sign In / Create Account</button>
-                        <button type="button" class="btn btn-primary" id="onboarding-finish-btn" onclick="finishOnboarding('explore')">Explore Courses &amp; Internships →</button>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </main>
+    <!-- The flow draws itself into this host. The page holds no question of its own: every question,
+         every option and every figure on the plan is read from the catalogue by js/onboarding-flow.js,
+         which is the same module the tests hold to the data files. -->
+    <main class="ob-shell" id="onboarding-host" aria-live="polite"></main>
 
     <script src="../js/data-cache.js"></script>
 
@@ -178,86 +103,25 @@
 <script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
+    <!-- the rule for what a plan may recommend, shared with the roadmap's canvas -->
+    <script src="../js/roadmap-layers.js"></script>
+    <!-- a CV he already has: read in this tab, matched by the engine the CV page uses -->
+    <script src="../js/cv-text.js"></script>
+    <script src="../js/cv-engine.js"></script>
+    <script src="../js/onboarding-flow.js"></script>
     <script>
-        let selectedFaculty = 'computers-ai';
-        let onboardingPath = 'beginner';
-
-        function setOnboardingPath(pathMode) {
-            onboardingPath = pathMode === 'experienced' ? 'experienced' : 'beginner';
-            document.getElementById('path-beginner-btn').classList.toggle('selected', onboardingPath === 'beginner');
-            document.getElementById('path-experienced-btn').classList.toggle('selected', onboardingPath === 'experienced');
-            document.getElementById('experienced-cv-box').style.display = onboardingPath === 'experienced' ? 'block' : 'none';
-        }
-
-        function selectFaculty(btn) {
-            document.querySelectorAll('#faculty-choices .choice-card').forEach(c => c.classList.remove('selected'));
-            btn.classList.add('selected');
-            selectedFaculty = btn.dataset.value;
-        }
-
-        function toggleSkill(btn) {
-            btn.classList.toggle('selected');
-        }
-
-        function goStep(step) {
-            [1, 2].forEach(n => {
-                const el = document.getElementById('step-' + n);
-                const dot = document.getElementById('dot-' + n);
-                if (el) el.style.display = (n === step) ? 'block' : 'none';
-                if (dot) {
-                    dot.classList.toggle('active', n === step);
-                    dot.classList.toggle('done', n < step);
-                }
-            });
-            const labels = {
-                1: 'Step 1 of 2 · Your Discipline',
-                2: 'Step 2 of 2 · Path & Skills'
-            };
-            const lbl = document.getElementById('step-label');
-            if (lbl) lbl.textContent = labels[step];
-        }
-
-        async function finishOnboarding(target) {
-            const skills = Array.from(document.querySelectorAll('#skills-picker .skill-chip-toggle.selected'))
-                .map(el => el.textContent.trim());
-            let recommendedTrack = '';
-            const cvText = (document.getElementById('onboarding-cv-text')?.value || '').trim();
-            if (onboardingPath === 'experienced' && cvText && window.HYT_API) {
-                try {
-                    const parsed = await window.HYT_API.parseCvKeywords(cvText);
-                    if (parsed && parsed.recommendedTrack) {
-                        recommendedTrack = parsed.recommendedTrack;
-                    }
-                } catch (e) {}
-            }
-            if (window.HYT_CATALOG) {
-                window.HYT_CATALOG.saveOnboardingPrefs({
-                    faculty: selectedFaculty,
-                    path: onboardingPath,
-                    recommendedTrack,
-                    skills
-                });
-            }
-            if (target === 'auth') {
-                window.HYT_NAV.go('auth.html?redirect=student.html');
-            } else {
-                const trackParam = recommendedTrack ? `&track=${encodeURIComponent(recommendedTrack)}` : '';
-                window.HYT_NAV.go(`courses.html?faculty=${encodeURIComponent(selectedFaculty)}${trackParam}`);
-            }
-        }
-    </script>
-    <script src="../js/mobile-nav.js"></script>
-    <script>
-        /* The same call every content page makes: draw the account area from the session the rest of
-           the site is already using. This page draws its own bar rather than mounting the shared
-           shell, so it has to ask for the account area the way courses.html and the catalogue do,
-           or the bar keeps the static Sign In link for a reader who is signed in. */
+        /* The flow starts when the catalogue is in hand. A failure is the module's own sentence on
+           the card - a page that cannot read the catalogue cannot ask a question about it. */
         document.addEventListener('DOMContentLoaded', function () {
             if (window.HYT_CATALOG && typeof window.HYT_CATALOG.renderHeaderAuth === 'function') {
                 window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
             }
+            if (window.HYT_ONBOARDING_FLOW) {
+                window.HYT_ONBOARDING_FLOW.mount({ host: document.getElementById('onboarding-host') });
+            }
         });
     </script>
+    <script src="../js/mobile-nav.js"></script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
