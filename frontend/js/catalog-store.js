@@ -3778,7 +3778,13 @@
         /* The shape a follow has on either data layer: the full API names the provider, the lite
            one keeps the name it was given. */
         fromRow(row) {
-            const name = row.target || row.provider_name || row.track_slug || row.targetId || '';
+            /* The name is the first field that holds a name. A row can carry the word "provider"
+               where the entity's name belongs, and reading `target` first printed that word as the
+               name of a company; a type word is never taken as a name here. */
+            const TYPE_WORDS = /^(provider|providers|employer|employers|company|companies|organisation|organization|track|tracks)$/i;
+            const named = [row.target, row.provider_name, row.name, row.targetName, row.title, row.track_slug]
+                .find((v) => v != null && String(v).trim() && !TYPE_WORDS.test(String(v).trim()));
+            const name = named != null ? named : (row.targetId || '');
             const type = row.targetType || row.entity_type || 'provider';
             return { target: String(name || ''), targetType: String(type || 'provider'), serverId: row.id == null ? null : row.id };
         },

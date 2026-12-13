@@ -935,9 +935,26 @@
           listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
           return;
         }
-        listEl.innerHTML = follows.slice(0, 5).map((f) => `
+        /* A row is the entity's name and then its type, in that order, and the name is never a type
+           word standing in for one: a follow whose record carries "provider" where a company's name
+           belongs printed "provider · company", which names nobody. The name is taken from whichever
+           field holds a real name, and a record with no name at all is left out rather than shown
+           as a word that is not a name. */
+        const TYPE_WORDS = /^(provider|providers|employer|employers|company|companies|organisation|organization|track|tracks)$/i;
+        const nameOf = (f) => {
+          const candidates = [f.target, f.targetName, f.name, f.providerName, f.provider_name, f.title];
+          const hit = candidates.find((v) => v && !TYPE_WORDS.test(String(v).trim()));
+          return hit ? String(hit).trim() : '';
+        };
+        const rows = follows.map((f) => ({ name: nameOf(f), type: String(f.targetType || f.type || 'provider').trim() }))
+          .filter((r) => r.name);
+        if (!rows.length) {
+          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
+          return;
+        }
+        listEl.innerHTML = rows.slice(0, 5).map((r) => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
-            <span><strong>${f.target}</strong> · <span class="text-muted">${f.targetType || 'provider'}</span></span>
+            <span><strong>${r.name}</strong> · <span class="text-muted">${r.type}</span></span>
             <span class="hyt-badge" style="background:color-mix(in srgb, var(--success-500) 12.0%, transparent);color:var(--success-500);font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:var(--radius-pill);">Following</span>
           </div>
         `).join('');
@@ -1675,7 +1692,10 @@
           ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel && window.HYT_LABELS.trackLabel(answers.careerTrack)) || answers.careerTrack)
           : 'Not named';
         const rows = [
-          ['Starting path', answers.path === 'experienced' ? 'Experienced · pasting CV keywords' : 'Beginner · guided roadmap'],
+          /* The two paths are "what you already have" now, not "paste a CV": the first-run flow
+             asks a student with courses or work which ones, and asks a student with nothing what he
+             wants to be able to do. The old wording described the wizard that was replaced. */
+          ['Starting path', answers.path === 'experienced' ? 'Experienced · you brought what you already have' : 'Beginner · starting from the first step'],
           ['Recommended track', trackText],
           ['Skills', Array.isArray(answers.skills) && answers.skills.length ? answers.skills.join(', ') : 'None picked']
         ];

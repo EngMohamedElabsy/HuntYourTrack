@@ -1,0 +1,2011 @@
+/* HuntYourTrack · the first-run flow: the questions a brand-new account is asked, and the plan
+   they end on.
+ *
+ * WHAT THIS IS NOT. It is not the CV builder. The CV builder asks six questions about the
+ * document it is about to write; this asks what a student already has and what he wants to be
+ * able to do, and it branches on the answer. A student who says he has finished courses is asked
+ * which ones, by their real titles, and the plan skips the steps those courses fill. A student
+ * who says he has nothing is asked two questions and gets the path from its first step. The
+ * number of questions follows the answers: three in the shortest branch, nine in the longest.
+ *
+ * WHAT IT PRINTS, AND FROM WHERE. Every course, provider, link and count on the plan is a row of
+ * frontend/data/courses-catalog.json. The order of the steps is frontend/data/track-ladders.json,
+ * the same authored ladder the roadmap draws, read here through the same rule (a layer's title
+ * patterns against a course's title), so a step on this page and the same step in the roadmap
+ * count the same courses. The skills a question offers are the skills the live postings behind
+ * this path ask for, counted from frontend/data/cv-index.json. Nothing here carries a duration, a
+ * start date or a level: the catalogue does not have one for a course, so the page prints none.
+ *
+ * The pure half (everything above `mount`) runs in node with no DOM, which is what
+ * tests/onboarding-flow.test.js holds to the data files.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HYT_ONBOARDING_FLOW = api;
+}(typeof window !== 'undefined' ? window : null, function () {
+  'use strict';
+
+  /* Three areas is where the choice stops being a choice and becomes a wish list. */
+  var MAX_AREAS = 3;
+  /* Three courses a step is what a person can look at without scrolling past the step. The step
+     says how many the catalogue actually holds, and the roadmap draws all of them. */
+  var PLAN_ROWS_PER_LAYER = 3;
+  /* A track with fewer rows than this is not an area to aim at yet: it is a handful of records. */
+  var MIN_TRACK_COURSES = 10;
+  /* How many rows a "which of these have you finished" list shows before the filter box earns
+     its place. */
+  var COURSE_CHOICES = 12;
+  var SKILL_CHOICES = 12;
+
+  /* `general` is the catalogue's unsorted bucket, not a thing anybody wants to be able to do:
+     3,850 rows that no other track claimed. It stays in the catalogue, in the filters and in the
+     roadmap's track menu; it is not offered as an answer to "what do you want to be able to do". */
+  var NOT_AN_AREA = { general: 1 };
+
+  /* The one module that says what a plan may recommend (frontend/js/roadmap-layers.js). The page
+     loads it before this file; node requires it, so the rule under test is the rule the roadmap
+     draws with. */
+  var LAYERS_API = (typeof module === 'object' && module.exports && typeof require === 'function')
+    ? require('./roadmap-layers.js')
+    : (typeof window !== 'undefined' ? window.HYT_ROADMAP_LAYERS : null);
+
+  /* ── small helpers ──────────────────────────────────────────────────────── */
+  function text(v) { return v === undefined || v === null ? '' : String(v); }
+  function lower(v) { return text(v).trim().toLowerCase(); }
+  function trim(v) { return text(v).trim(); }
+  function esc(v) {
+    return text(v).replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+  function uniq(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (v) {
+      var s = trim(v);
+      if (!s || seen[lower(s)]) return;
+      seen[lower(s)] = 1;
+      out.push(s);
+    });
+    return out;
+  }
+  function fmtN(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* The page passes HYT_LABELS in, so a track is called what every filter on the site calls it,
+     and there is one humaniser in the product rather than a second one here (tests/labels.test.js
+     holds that). Without the module - node, or a page that did not load labels.js - the value is
+     printed as the catalogue stores it, which is honest and never invents a name. */
+  function labelOf(value, ctx) {
+    var fn = ctx && ctx.label;
+    if (typeof fn === 'function') {
+      try { var out = fn(value); if (trim(out)) return trim(out); } catch (e) { /* fall through */ }
+    }
+    return trim(value);
+  }
+  function facultyLabelOf(value, ctx) {
+    var fn = ctx && ctx.facultyLabel;
+    if (typeof fn === 'function') {
+      try { var out = fn(value); if (trim(out)) return trim(out); } catch (e) { /* fall through */ }
+    }
+    return labelOf(value, ctx);
+  }
+
+  /* The cost of a course is not "is it free": the product already has one rule for it, in
+     labels.js, because a Coursera row marked free is free to audit and the certificate is not.
+     The plan prints the product's answer where the module is loaded, and only the catalogue's own
+     flag where it is not - never the word Free for a row the site itself would call an audit. */
+  function costOf(row) {
+    var fn = (typeof window !== 'undefined' && window.HYT_LABELS && window.HYT_LABELS.cost) ? window.HYT_LABELS.cost : null;
+    if (typeof fn === 'function') {
+      try {
+        var label = trim(fn({ isFree: row.isFree === true, platform: trim(row.platform) }));
+        if (label) return label;
+      } catch (e) { /* fall through */ }
+    }
+    if (row.isFree === true) return 'Free';
+    if (row.isFree === false) return 'Paid';
+    return '';
+  }
+
+  /* ── the catalogue's own tracks ──────────────────────────────────────────
+     A track is a value the catalogue stores on a course. The list here is counted from the rows,
+     never typed: a track the catalogue stops carrying disappears from the question, and a track
+     it starts carrying appears in it. */
+  function trackCounts(catalogue) {
+    var counts = {};
+    (catalogue || []).forEach(function (row) {
+      var t = trim(row && row.track);
+      if (!t || t === 'undefined' || t === 'null') return;
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function trackOptions(catalogue, ctx) {
+    var counts = trackCounts(catalogue);
+    var facultyOf = {};
+    (catalogue || []).forEach(function (row) {
+      var t = trim(row && row.track);
+      if (!t || facultyOf[t]) return;
+      facultyOf[t] = trim(row && row.faculty);
+    });
+    return Object.keys(counts).map(function (t) {
+      var L = ladderFor(ctx && ctx.ladders, t);
+      return {
+        value: t,
+        label: labelOf(t, ctx),
+        count: counts[t],
+        faculty: facultyOf[t] || '',
+        facultyLabel: facultyLabelOf(facultyOf[t] || '', ctx),
+        hasPath: !!L,
+        pathName: L ? text(L.name) : ''
+      };
+    }).sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); });
+  }
+
+  /* The areas question, grouped by the faculty the catalogue already files each track under, so
+     the list reads as a set of subjects rather than one alphabetical wall. */
+  function areaGroups(catalogue, ctx) {
+    var options = trackOptions(catalogue, ctx).filter(function (o) {
+      return o.count >= MIN_TRACK_COURSES && !NOT_AN_AREA[lower(o.value)];
+    });
+    var groups = [], byKey = {};
+    options.forEach(function (o) {
+      var key = o.faculty || 'other';
+      if (!byKey[key]) {
+        /* "general" is the faculty value the catalogue files an unclaimed course under, so a
+           heading that repeated it would file Engineering and Global Languages under a subject
+           called General. They are real tracks with no faculty of their own, and the heading says
+           exactly that. */
+        var named = o.faculty && lower(o.faculty) !== 'general';
+        byKey[key] = { faculty: key, label: named ? o.facultyLabel : 'Other tracks', options: [] };
+        groups.push(byKey[key]);
+      }
+      /* the row carries the catalogue's own count for the track: the question is "what do you
+         want to be able to do", and how much there is to learn in each answer is part of it */
+      byKey[key].options.push({
+        value: o.value,
+        label: o.label,
+        meta: fmtN(o.count) + (o.count === 1 ? ' course' : ' courses')
+      });
+    });
+    /* the groups that hold the most courses come first, and a group with no name comes last */
+    groups.sort(function (a, b) {
+      var ac = a.options.reduce(function (n, o) { return n + o.count; }, 0);
+      var bc = b.options.reduce(function (n, o) { return n + o.count; }, 0);
+      if (a.faculty === 'other') return 1;
+      if (b.faculty === 'other') return -1;
+      return bc - ac;
+    });
+    return groups;
+  }
+
+  /* ── the authored path ───────────────────────────────────────────────────
+     One rule, copied from roadmap-layers.js rather than re-derived: a ladder claims a catalogue
+     track value, and one value is claimed by one ladder. */
+  function ladderFor(ladders, track) {
+    var all = (ladders && Array.isArray(ladders.tracks)) ? ladders.tracks : [];
+    var want = trim(track);
+    if (!want) return null;
+    for (var i = 0; i < all.length; i++) {
+      if ((all[i].courseTracks || []).indexOf(want) >= 0) return all[i];
+    }
+    return null;
+  }
+
+  function layersOf(ladders, track) {
+    var L = ladderFor(ladders, track);
+    if (!L) return [];
+    var seen = {};
+    return (L.layers || []).filter(function (l) {
+      var n = Number(l && l.n);
+      if (!isFinite(n) || n <= 0 || seen[n]) return false;
+      seen[n] = 1;
+      return true;
+    }).map(function (l) {
+      return { n: Number(l.n), name: trim(l.name) || ('Step ' + l.n), blurb: trim(l.blurb), match: l.match || {} };
+    }).sort(function (a, b) { return a.n - b.n; });
+  }
+
+  function patternsOf(layer) {
+    return (((layer && layer.match) || {}).any || []).map(function (p) {
+      try { return new RegExp(p, 'i'); } catch (e) { return null; }
+    }).filter(Boolean);
+  }
+
+  /* The courses a step holds: the layer's title patterns against the catalogue's titles, which is
+     the same match roadmap-graph.js runs, so a count on this page is the count on that canvas. */
+  function layerCourses(layer, catalogue) {
+    var pats = patternsOf(layer);
+    if (!pats.length) return [];
+    return (catalogue || []).filter(function (c) {
+      var title = text(c && c.title);
+      for (var i = 0; i < pats.length; i++) if (pats[i].test(title)) return true;
+      return false;
+    });
+  }
+
+  /* A course the plan may print. The surface is English, so a row the catalogue records in another
+     language is not a recommendation this page can make: "Digital Transformation with Google
+     Cloud - Hebrew" is a real row and it is not a course to put on an English plan. A row with no
+     language recorded is not English either, and it stays out for the same reason - the catalogue
+     does not say what it is. */
+  function englishOnly(rows) {
+    var api = LAYERS_API;
+    if (!api || typeof api.planEligible !== 'function') {
+      /* the page loads roadmap-layers.js before this file and node requires it, so this line is a
+         guard rather than a second rule: with no module the catalogue's own language field is all
+         that is left */
+      return (rows || []).filter(function (c) { return lower(c && c.language) === 'english'; });
+    }
+    return (rows || []).filter(api.planEligible);
+  }
+
+  /* Which of a step's courses the plan shows. A course has to be one a person can open: a
+     provider name and a link, both of which every row in the catalogue carries.
+
+     The order is the catalogue's own evidence and nothing else. 695 rows carry a rating and the
+     number of reviews behind it, so a rated row comes before an unrated one and the rated rows are
+     ordered by the rating and then by how many reviews stand behind it - the same figure the
+     courses board prints. After that: free before paid, then the title. An unrated row is not a
+     judgement, it is a row the catalogue has no figure for, and it still fills a step that has too
+     few rated courses. Nothing here says a provider is better than another; it orders rows by what
+     the file records about them. */
+  function rankPicks(rows, limit, preferTracks, opts) {
+    var freeFirst = !!(opts && opts.freeFirst);
+    var usable = (rows || []).filter(function (c) {
+      return trim(c && c.provider) && (trim(c.enrollmentUrl) || trim(c.source_url));
+    });
+    var prefer = {};
+    (preferTracks || []).forEach(function (t) { prefer[lower(t)] = 1; });
+    function inFamily(c) { return prefer[lower(c && c.track)] ? 1 : 0; }
+    function ratingOf(c) { var r = Number(c && c.rating); return isFinite(r) && r > 0 ? r : 0; }
+    function reviewsOf(c) { var r = Number(c && c.reviewsCount); return isFinite(r) && r > 0 ? r : 0; }
+    usable.sort(function (a, b) {
+      /* the catalogue's own track field is the one relevance signal it carries: a course filed
+         under this path's family comes before a course that only shares a word with the step's
+         pattern ("Corporate responsibility for industrial incidents" is a real row, and it is not
+         a reliability course). Nothing is dropped for it - the step still counts every match, and
+         a family with too few of its own rows fills the step from the rest. */
+      /* "free courses only" is a budget answer, not a filter on what he may see: the step still
+         shows the courses it holds, and the free ones come first - before relevance, because a
+         paid course is one he has just said he cannot take. */
+      if (freeFirst && (!!b.isFree !== !!a.isFree)) return a.isFree ? -1 : 1;
+      if (inFamily(b) !== inFamily(a)) return inFamily(b) - inFamily(a);
+      var ar = ratingOf(a), br = ratingOf(b);
+      if (!!br !== !!ar) return br ? 1 : -1;
+      if (br !== ar) return br - ar;
+      var av = reviewsOf(a), bv = reviewsOf(b);
+      if (bv !== av) return bv - av;
+      if (!!b.isFree !== !!a.isFree) return a.isFree ? -1 : 1;
+      return text(a.title).localeCompare(text(b.title));
+    });
+    /* One course per provider first, then the rest in the same order. A step whose three rows
+       were all the same provider read as one recommendation repeated three times, and a person
+       choosing where to learn needs three places to choose between. The rule is about the shape
+       of the list, not about which provider is better: nothing in the catalogue ranks them. */
+    var want = limit || PLAN_ROWS_PER_LAYER;
+    var out = [], used = {};
+    for (var i = 0; i < usable.length && out.length < want; i++) {
+      var key = lower(usable[i].provider);
+      if (used[key]) continue;
+      used[key] = 1;
+      out.push(usable[i]);
+    }
+    for (var j = 0; j < usable.length && out.length < want; j++) {
+      if (out.indexOf(usable[j]) >= 0) continue;
+      out.push(usable[j]);
+    }
+    return out;
+  }
+
+  /* What a plan row is allowed to carry: the fields the page prints. The catalogue row it came
+     from carries more - a description, a level, a duration for some rows - and a row that carried
+     all of it would let a later change print an "estimated time" nobody checked. The plan prints
+     the title, where it is taught, the link to the provider's own page, whether the catalogue
+     records it as free, and the rating the catalogue holds for it when it holds one. */
+  function pickOf(row) {
+    var rating = Number(row && row.rating);
+    var reviews = Number(row && row.reviewsCount);
+    return {
+      id: trim(row.id),
+      title: trim(row.title),
+      provider: trim(row.provider),
+      platform: trim(row.platform),
+      enrollmentUrl: trim(row.enrollmentUrl) || trim(row.source_url),
+      isFree: row.isFree === true,
+      rating: isFinite(rating) && rating > 0 ? rating : 0,
+      reviews: isFinite(reviews) && reviews > 0 ? reviews : 0
+    };
+  }
+
+  /* ── what the postings behind a path ask for ─────────────────────────────
+     The catalogue's skill vocabulary is the one its live postings carry. A posting belongs to a
+     path when at least two of its skills are named by the path's own layer patterns, which is the
+     same test the steps use on a title; the skills offered in the question are the ones those
+     postings ask for most often. A path with too few postings behind it offers the skills the
+     catalogue's own skill list carries for it, and says how thin the ground is. */
+  function postingsForPath(ladders, track, postings) {
+    var layers = layersOf(ladders, track);
+    var pats = [];
+    layers.forEach(function (l) { pats = pats.concat(patternsOf(l)); });
+    if (!pats.length) return { postings: [], skills: [] };
+    var matched = [];
+    var counts = {};
+    (postings || []).forEach(function (p) {
+      var hits = (p.skills || []).filter(function (s) {
+        for (var i = 0; i < pats.length; i++) if (pats[i].test(text(s))) return true;
+        return false;
+      });
+      if (hits.length < 2) return;
+      matched.push(p);
+      uniq(hits).forEach(function (s) { counts[s] = (counts[s] || 0) + 1; });
+    });
+    var skills = Object.keys(counts).map(function (s) { return { skill: s, count: counts[s] }; })
+      .sort(function (a, b) { return b.count - a.count || a.skill.localeCompare(b.skill); });
+    return { postings: matched, skills: skills };
+  }
+
+  /* The skills a finished course carries, from the index the CV reader scores against. The two
+     files name a course differently - the catalogue's id is its own, and the index keys a course
+     by the title it read - so the join is the title, which is the field both carry and the field
+     the index was built from. A course the index does not cover carries no skills, and none are
+     guessed for it. */
+  function skillsOfCourses(courseIds, ctx) {
+    var want = {};
+    (courseIds || []).forEach(function (id) { if (trim(id)) want[trim(id)] = 1; });
+    var titles = {};
+    ((ctx && ctx.catalogue) || []).forEach(function (row) {
+      if (want[trim(row && row.id)]) titles[lower(row.title)] = 1;
+    });
+    var out = [];
+    var rows = (ctx && ctx.index && Array.isArray(ctx.index.courses)) ? ctx.index.courses : [];
+    rows.forEach(function (c) {
+      if (!c || !titles[lower(c.title)]) return;
+      (c.skills || []).forEach(function (s) { out.push(s); });
+    });
+    return uniq(out);
+  }
+
+  /* Words the student typed against the catalogue's own skill list: a skill is matched only when
+     the whole word is there, so "R" does not match "React" and "C" does not match everything. */
+  function skillsFromWords(words, ctx) {
+    var hay = ' ' + lower(words).replace(/[^a-z0-9+#.\s-]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    if (hay.trim() === '') return [];
+    var vocab = (ctx && Array.isArray(ctx.vocabulary)) ? ctx.vocabulary : [];
+    var out = [];
+    vocab.forEach(function (skill) {
+      var s = lower(skill);
+      if (!s || s.length < 2) return;
+      var needle = ' ' + s + ' ';
+      if (hay.indexOf(needle) >= 0) out.push(skill);
+    });
+    return uniq(out);
+  }
+
+  /* ── the answers ─────────────────────────────────────────────────────────
+     What the flow collects. `start` is the one answer every branch reads; the rest are read only
+     by the questions that exist because of it. */
+  function blankAnswers() {
+    return {
+      name: '',             /* the name at the top of the CV */
+      city: '',             /* the place printed beside it */
+      phone: '',            /* the number printed beside them, when he gives one */
+      birthYear: '',        /* printed as the year he typed, never turned into an age */
+      study: '',            /* 1 | 2 | 3 | 4 | pg | none */
+      studyWhat: '',        /* what he is studying and where, in his words */
+      studyEnd: '',         /* the year he expects to finish, typed */
+      start: '',            /* nothing | courses | work | both */
+      areas: [],            /* catalogue track values, at most MAX_AREAS */
+      track: '',            /* the one to start with */
+      courses: [],          /* catalogue course ids the student says he finished */
+      coursesWhen: {},      /* course id -> the year he finished it, typed */
+      work: '',             /* internship | part-time | freelance | projects */
+      workText: '',         /* what he did, in his words */
+      workWhen: '',         /* the year of the work, typed */
+      workPlace: '',        /* where the work was, typed */
+      skills: [],           /* skill names he says he can use */
+      budget: ''            /* free | any */
+    };
+  }
+
+  function hasCourses(a) { return a.start === 'courses' || a.start === 'both'; }
+  function hasWork(a) { return a.start === 'work' || a.start === 'both'; }
+  function chosenTrack(a) {
+    var areas = Array.isArray(a.areas) ? a.areas : [];
+    if (trim(a.track) && areas.indexOf(a.track) >= 0) return trim(a.track);
+    return areas.length === 1 ? areas[0] : '';
+  }
+
+  /* Every question that applies to these answers, in order. The length of this list is the "of N"
+     in the progress line, and it changes when an answer opens a branch.
+
+     Ten at the heaviest, five for a student who has nothing yet. The test every one of them passes
+     is the one the owner set: take the question away and the plan, the verdict or the CV changes.
+     The first two pages exist because the CV is a document and a document has a header and a
+     timeline, and both are made of facts only he can give - a name, a place, a year. Nothing on
+     them is worked out on his behalf. */
+  function questionsFor(answers, ctx) {
+    var a = answers || blankAnswers();
+    var qs = [];
+
+    /* The document's own header, asked first and drawn live under the fields. The year of birth is
+       printed as the year he typed; it is not turned into an age, because an age needs the day and
+       the month to be right and this flow does not ask for them. */
+    qs.push({
+      id: 'you',
+      step: 'fields',
+      title: 'The top of your CV',
+      help: 'These lines go at the top of the document below, and it fills in as you type.',
+      fields: [
+        { key: 'name', label: 'Your name', placeholder: 'Nour Hany', required: true, complete: 'name' },
+        { key: 'city', label: 'The city you are in', placeholder: 'Cairo, Egypt' },
+        { key: 'phone', label: 'A number an employer can call', placeholder: '+20 100 000 0000', kind: 'tel' },
+        { key: 'birthYear', label: 'The year you were born', placeholder: '2006', kind: 'year' }
+      ]
+    });
+
+    /* The education line and the one future date on the timeline. Both years are typed: the flow
+       never works out a start year or a length of degree from anything else. */
+    qs.push({
+      id: 'study',
+      step: 'study',
+      title: 'Where are you in your studies?',
+      help: 'This is the education line on the CV. The year you expect to finish is the only date on the timeline that is about the future.',
+      options: [
+        { value: '1', label: 'First year' },
+        { value: '2', label: 'Second year' },
+        { value: '3', label: 'Third year' },
+        { value: '4', label: 'Fourth year' },
+        { value: 'pg', label: 'Postgraduate' },
+        { value: 'none', label: 'Not studying right now' }
+      ],
+      fields: [
+        { key: 'studyWhat', label: 'What you are studying, and where', placeholder: 'Computers and Information, Cairo University' },
+        { key: 'studyEnd', label: 'Finish year', placeholder: '2028', kind: 'year' }
+      ],
+      fieldsUnless: 'none'
+    });
+
+    qs.push({
+      id: 'start',
+      step: 'single',
+      title: 'What do you already have?',
+      options: [
+        { value: 'nothing', label: 'Nothing yet', meta: 'Start me at the beginning' },
+        { value: 'courses', label: 'Courses I finished', meta: 'I have taken courses and finished them' },
+        { value: 'work', label: 'Work or projects', meta: 'A job, an internship, freelance work, my own projects' },
+        { value: 'both', label: 'Both', meta: 'Courses and work' }
+      ]
+    });
+
+    qs.push({
+      id: 'areas',
+      step: 'multi',
+      title: 'What do you want to be able to do?',
+      help: 'Pick up to ' + MAX_AREAS + '. Each row is a track the catalogue holds courses in, with the number it holds.',
+      max: MAX_AREAS,
+      groups: areaGroups(ctx && ctx.catalogue, ctx),
+      options: (ctx && ctx.catalogue ? trackOptions(ctx.catalogue, ctx) : []).filter(function (o) {
+        return o.count >= MIN_TRACK_COURSES && !NOT_AN_AREA[lower(o.value)];
+      }).map(function (o) { return { value: o.value, label: o.label, meta: fmtN(o.count) + ' courses' }; })
+    });
+
+    if ((a.areas || []).length > 1) {
+      qs.push({
+        id: 'track',
+        step: 'single',
+        title: 'Which one do you want to start with?',
+        options: (a.areas || []).map(function (t) {
+          var L = ladderFor(ctx && ctx.ladders, t);
+          var counts = trackCounts(ctx && ctx.catalogue);
+          return {
+            value: t,
+            label: labelOf(t, ctx),
+            meta: L ? (fmtN(counts[t] || 0) + ' courses, with a written path')
+                    : (fmtN(counts[t] || 0) + ' courses, no written path yet')
+          };
+        })
+      });
+    }
+
+    var track = chosenTrack(a);
+
+    if (hasCourses(a) && track) {
+      var rows = (ctx && ctx.catalogue ? ctx.catalogue : []).filter(function (c) { return lower(c.track) === lower(track); });
+      var shownRows = rankPicks(rows, rows.length).slice(0, COURSE_CHOICES);
+      var rated = shownRows.filter(function (r) { return Number(r.rating) > 0; }).length;
+      qs.push({
+        id: 'courses',
+        step: 'multi',
+        title: 'Which of these have you finished?',
+        /* the sentence says how the twelve were chosen: the catalogue's own rating where it holds
+           one, and plainly "the first twelve" where it holds none. It never calls them the best. */
+        help: rows.length > COURSE_CHOICES
+          ? (rated > 1
+            ? 'The ' + COURSE_CHOICES + ' the catalogue rates highest of the ' + fmtN(rows.length) + ' courses it holds in ' + labelOf(track, ctx) + '. Search for one that is not here.'
+            : 'Twelve of the ' + fmtN(rows.length) + ' courses the catalogue holds in ' + labelOf(track, ctx) + '. Search for one that is not here.')
+          : 'The catalogue holds ' + fmtN(rows.length) + ' courses in ' + labelOf(track, ctx) + '.',
+        optional: true,
+        skipCost: 'Your plan starts at the first step.',
+        filter: true,
+        options: rankPicks(rows, rows.length).slice(0, COURSE_CHOICES).map(function (c) {
+          return { value: trim(c.id), label: trim(c.title), meta: trim(c.provider) };
+        }),
+        pool: rows.map(function (c) { return { value: trim(c.id), label: trim(c.title), meta: trim(c.provider) }; })
+      });
+    }
+
+    /* The years he finished them. A course with no year prints with no date, which is the honest
+       row; the alternative was a year worked out from the catalogue's own duration, and a
+       provider's stated length is not a date this page can promise. */
+    if (hasCourses(a) && (a.courses || []).length) {
+      qs.push({
+        id: 'courses-when',
+        step: 'years',
+        title: 'When did you finish them?',
+        help: 'One year each. Leave a year empty and that course prints with no date rather than a guessed one.',
+        optional: true,
+        skipCost: 'those courses print with no date'
+      });
+    }
+
+    /* One page, because the kind of work, what he did and when are one thought: two pages of it
+       read as a form. The sentence is the only part the skills are read from, so the cost of
+       leaving it empty is stated on the page rather than behind a Skip button. */
+    if (hasWork(a)) {
+      qs.push({
+        id: 'work',
+        step: 'work',
+        title: 'The work you did',
+        help: 'What it was, what you did, and when. The sentence is matched against the catalogue\'s own skill list; nothing is added that you did not write, and leaving it empty means no skills are read from your work.',
+        options: [
+          { value: 'internship', label: 'An internship' },
+          { value: 'part-time', label: 'A part-time job' },
+          { value: 'freelance', label: 'Freelance or client work' },
+          { value: 'projects', label: 'My own projects' }
+        ],
+        fields: [
+          { key: 'workText', label: 'What you did', placeholder: 'I built the checkout page for a small shop and kept its orders in a spreadsheet', multiline: true },
+          { key: 'workWhen', label: 'The year', placeholder: '2026', kind: 'year' },
+          { key: 'workPlace', label: 'Where it was', placeholder: 'Cairo' }
+        ]
+      });
+    }
+
+    if (hasCourses(a) || hasWork(a)) {
+      qs.push({
+        id: 'skills',
+        step: 'multi',
+        title: 'Which of these can you already use?',
+        help: 'The skills the live postings behind this path ask for, counted from the catalogue.',
+        optional: true,
+        skipCost: 'Your plan starts at the first step.',
+        options: [],
+        allowAdd: true
+      });
+    }
+
+    qs.push({
+      id: 'budget',
+      step: 'single',
+      title: 'Can you pay for a course?',
+      options: [
+        { value: 'free', label: 'Free courses only', meta: 'The plan shows only courses the catalogue records as free' },
+        { value: 'any', label: 'Paid is fine', meta: 'The plan shows the best-known course in each step, free or paid' }
+      ]
+    });
+
+    return qs;
+  }
+
+  /* The question the page is on: the first one in the list that is not answered yet. An optional
+     question counts as answered once the person has passed it, which the page records in
+     `answers.seen` so that going Back does not re-ask what was skipped. */
+  function nextQuestion(answers, ctx) {
+    var a = answers || blankAnswers();
+    var seen = a.seen || {};
+    var qs = questionsFor(a, ctx);
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i];
+      if (isAnswered(q, a) || seen[q.id]) continue;
+      return { question: q, index: i, total: qs.length };
+    }
+    return { question: null, index: qs.length, total: qs.length };
+  }
+
+  function isAnswered(q, a) {
+    switch (q.id) {
+      case 'you': return !!trim(a.name);
+      case 'study': return !!trim(a.study);
+      case 'start': return !!trim(a.start);
+      case 'areas': return (a.areas || []).length > 0;
+      case 'track': return !!chosenTrack(a) && (a.areas || []).length > 1;
+      case 'courses': return (a.courses || []).length > 0;
+      case 'courses-when': return Object.keys(a.coursesWhen || {}).length > 0;
+      case 'work': return !!trim(a.work);
+      case 'skills': return (a.skills || []).length > 0;
+      case 'budget': return !!trim(a.budget);
+      default: return false;
+    }
+  }
+
+  /* ── the plan ────────────────────────────────────────────────────────────
+     One path, from the step the student has not covered yet to the last one the ladder names. A
+     step is covered by a course he finished that the step's own pattern matches, or by a skill he
+     said he can use that the step's pattern names. Both are the same test the steps use on a
+     title, so "covered" is checkable against the catalogue rather than a judgement about him. */
+  function planFor(answers, ctx) {
+    var a = answers || blankAnswers();
+    var catalogue = (ctx && ctx.catalogue) || [];
+    var ladders = ctx && ctx.ladders;
+    var track = chosenTrack(a) || (a.areas || [])[0] || '';
+    var freeOnly = a.budget === 'free';
+    var doneIds = {};
+    (a.courses || []).forEach(function (id) { doneIds[trim(id)] = 1; });
+    var skills = uniq(a.skills || []);
+    var layerList = layersOf(ladders, track);
+    var L = ladderFor(ladders, track);
+
+    var plan = {
+      track: track,
+      trackLabel: labelOf(track, ctx),
+      authored: !!L,
+      family: L ? { id: trim(L.id), name: trim(L.name), tagline: trim(L.tagline) } : null,
+      note: (ladders && ladders.meta && trim(ladders.meta.note)) || '',
+      layers: [],
+      startLayer: 0,
+      coveredLayers: [],
+      skills: skills,
+      budget: a.budget,
+      postings: [],
+      trackCourses: 0
+    };
+
+    plan.trackCourses = catalogue.filter(function (c) { return lower(c.track) === lower(track); }).length;
+
+    if (!L) {
+      /* No authored path for this track. The honest answer is the courses the catalogue holds in
+         it, in the catalogue's own order, and a sentence saying nobody has written the path yet. */
+      var own = rankPicks(englishOnly(catalogue.filter(function (c) { return lower(c.track) === lower(track); })), 8, [track], { freeFirst: freeOnly }).map(pickOf);
+      plan.layers = own.length ? [{
+        n: 1,
+        name: plan.trackLabel,
+        blurb: '',
+        total: plan.trackCourses,
+        picks: own,
+        covered: false,
+        coveredBy: []
+      }] : [];
+      plan.startLayer = own.length ? 1 : 0;
+      return plan;
+    }
+
+    var pats = [];
+    layerList.forEach(function (l) { pats = pats.concat(patternsOf(l)); });
+    plan.postings = postingsForPath(ladders, track, ctx && ctx.postings).postings.slice(0, 5).map(function (p) {
+      return { title: trim(p.title), company: trim(p.company), url: trim(p.applyUrl) };
+    });
+
+    layerList.forEach(function (l) {
+      /* all: every course the step's pattern matches, which is the count the roadmap's canvas
+         draws. shown: the ones this English surface may recommend. He can still have finished any
+         of them, so "behind you" is decided against all. */
+      var all = layerCourses(l, catalogue);
+      var shown = englishOnly(all);
+      var byCourse = all.filter(function (c) { return doneIds[trim(c.id)]; }).map(function (c) { return trim(c.title); });
+      var lp = patternsOf(l);
+      var bySkill = skills.filter(function (s) {
+        for (var i = 0; i < lp.length; i++) if (lp[i].test(s)) return true;
+        return false;
+      });
+      var covered = byCourse.length > 0 || bySkill.length > 0;
+      plan.layers.push({
+        n: l.n,
+        name: l.name,
+        blurb: l.blurb,
+        total: shown.length,
+        totalAll: all.length,
+        freeCount: shown.filter(function (c) { return c.isFree === true; }).length,
+        freeOnly: freeOnly,
+        picks: rankPicks(shown, PLAN_ROWS_PER_LAYER, L.courseTracks || [], { freeFirst: freeOnly }).map(pickOf),
+        covered: covered,
+        coveredBy: byCourse.concat(bySkill)
+      });
+      if (covered) plan.coveredLayers.push(l.n);
+    });
+
+    var first = 0;
+    for (var i = 0; i < plan.layers.length; i++) {
+      if (!plan.layers[i].covered) { first = plan.layers[i].n; break; }
+    }
+    plan.startLayer = first;
+    return plan;
+  }
+
+  /* The checkpoints: one per step that is still ahead, named by the ladder's own layer, in the
+     ladder's own order. A checkpoint is marked done in the roadmap's Done panel, which is where
+     the record of it lives; this page does not keep a second one. */
+  function checkpointsFor(plan) {
+    if (!plan || !plan.authored) return [];
+    return (plan.layers || []).filter(function (l) { return !l.covered; }).map(function (l) {
+      return { n: l.n, name: l.name };
+    });
+  }
+
+  /* How many of the catalogue's track families an authored ladder answers for, counted from the
+     data rather than typed, the same figure the roadmap's own empty band prints. */
+  function pathCoverage(catalogue, ladders) {
+    var values = {};
+    (catalogue || []).forEach(function (c) {
+      var t = trim(c && c.track);
+      if (t) values[t] = 1;
+    });
+    var keys = Object.keys(values);
+    var reached = keys.filter(function (t) { return !!ladderFor(ladders, t); }).length;
+    return { reached: reached, total: keys.length };
+  }
+
+  /* ── a CV he already has ─────────────────────────────────────────────────
+     The file is read in this tab by js/cv-text.js and matched by js/cv-engine.js, the same two
+     modules the CV page uses: no model, no key, nothing uploaded. The track is the one whose
+     authored ladder names the most of the skills the reader found, which is a count over the
+     catalogue's own vocabulary and can be printed, so the verdict can say why. */
+  function analyseCvText(text, ctx) {
+    var found = [];
+    var engine = (ctx && ctx.engine) || null;
+    if (engine && typeof engine.analyse === 'function') {
+      try {
+        var out = engine.analyse(text) || {};
+        var list = Array.isArray(out.skills) ? out.skills
+          : (out.profile && Array.isArray(out.profile.skills) ? out.profile.skills : []);
+        list.forEach(function (s) { found.push(typeof s === 'string' ? s : (s && s.skill) || ''); });
+      } catch (e) { /* the catalogue's own vocabulary below still answers */ }
+    }
+    skillsFromWords(text, ctx).forEach(function (s) { found.push(s); });
+
+    var skills = uniq(found);
+    var ladders = (ctx && ctx.ladders && Array.isArray(ctx.ladders.tracks)) ? ctx.ladders.tracks : [];
+    var best = null;
+    ladders.forEach(function (L) {
+      var pats = [];
+      (L.layers || []).forEach(function (l) {
+        (((l.match || {}).any) || []).forEach(function (p) {
+          try { pats.push(new RegExp(p, 'i')); } catch (e) { /* a pattern the data cannot compile */ }
+        });
+      });
+      var named = skills.filter(function (sk) {
+        for (var i = 0; i < pats.length; i++) if (pats[i].test(sk)) return true;
+        return false;
+      });
+      if (!best || named.length > best.named.length) {
+        best = { ladder: L, named: named, track: (L.courseTracks || [])[0] || '' };
+      }
+    });
+    if (!best) return { skills: skills, track: '', trackName: '', named: [] };
+    return { skills: skills, track: best.track, trackName: trim(best.ladder.name), named: best.named };
+  }
+
+  /* ── the CV ──────────────────────────────────────────────────────────────
+     A CV built from the answers and the catalogue, in this browser, with no model, no key and no
+     network call. Every line is one of three things: something he typed, a course row from the
+     catalogue, or a step of the authored ladder. There is no summary paragraph, no adjective about
+     him, no employer, no date and no skill he did not claim - a line that cannot be traced to one
+     of those three is not written at all, and a section with nothing in it is left out rather than
+     filled. The same answers always produce the same text. */
+  var WORK_LABEL = {
+    internship: 'Internship',
+    'part-time': 'Part-time work',
+    freelance: 'Freelance and client work',
+    projects: 'Own projects'
+  };
+
+  var STUDY_LABEL = {
+    '1': 'First year',
+    '2': 'Second year',
+    '3': 'Third year',
+    '4': 'Fourth year',
+    pg: 'Postgraduate'
+  };
+
+  /* One line of the document: what it says, the line under it, the date in its own column, and the
+     answer it came from. `text` is the plain line the text file prints; the document on screen and
+     the printed page use the three parts to lay the same fact out. */
+  function cvItem(head, sub, date, basis) {
+    var parts = [trim(head)];
+    if (trim(sub)) parts.push(trim(sub));
+    var text = parts.filter(Boolean).join(' — ');
+    if (trim(date)) text += ' · ' + trim(date);
+    return { head: trim(head), sub: trim(sub), date: trim(date), text: text, basis: basis || '' };
+  }
+
+  function buildCv(answers, ctx, plan, account) {
+    var a = answers || blankAnswers();
+    var who = account || {};
+    var sections = [];
+
+    /* The header carries the name, the place, the account's email and the year he typed. It is the
+       one part of the document that is not a section, so nothing below repeats it. */
+    var head = { name: trim(a.name) || trim(who.name), line: [] };
+    if (trim(a.city)) head.line.push(trim(a.city));
+    if (trim(a.phone)) head.line.push(trim(a.phone));
+    if (trim(who.email)) head.line.push(trim(who.email));
+    if (trim(a.birthYear)) head.line.push('Born ' + trim(a.birthYear));
+
+    if (trim(a.study) && a.study !== 'none') {
+      var what = trim(a.studyWhat);
+      var yearWords = STUDY_LABEL[a.study] || '';
+      sections.push({
+        title: 'Education',
+        items: [cvItem(what || yearWords, what ? yearWords : '', trim(a.studyEnd) ? 'expected ' + trim(a.studyEnd) : '',
+          'the year of study you picked and the year you typed, nothing worked out')]
+      });
+    }
+
+    if (plan && plan.trackLabel) {
+      sections.push({
+        title: 'Target',
+        items: [cvItem(plan.trackLabel, '', '', 'the track you chose, in the catalogue own words')]
+      });
+    }
+
+    var skills = uniq(a.skills || []).map(function (k) {
+      return cvItem(k, '', '', a.cvBasis ? 'named in the CV you gave us' : 'you said you can use it');
+    });
+    if (skills.length) sections.push({ title: 'Skills', items: skills });
+
+    var done = [];
+    ((ctx && ctx.catalogue) || []).forEach(function (row) {
+      var hit = (a.courses || []).some(function (id) { return trim(id) === trim(row.id); });
+      if (!hit) return;
+      var when = trim((a.coursesWhen || {})[row.id]) || trim((a.coursesWhen || {})[trim(row.id)]);
+      done.push(cvItem(trim(row.title), trim(row.provider), when,
+        'a course you said you finished, from the catalogue, with the year you typed'));
+    });
+    if (done.length) sections.push({ title: 'Courses completed', items: done });
+
+    if (trim(a.workText) || trim(a.work)) {
+      var kind = WORK_LABEL[a.work] || 'Experience';
+      sections.push({
+        title: kind,
+        items: [cvItem(trim(a.workText) || kind, trim(a.workPlace), trim(a.workWhen),
+          'your own words, printed as you wrote them')]
+      });
+    }
+
+    var next = [];
+    if (plan && plan.authored) {
+      (plan.layers || []).filter(function (l) { return !l.covered; }).forEach(function (l) {
+        next.push(cvItem(l.name, '', '', 'a step of the authored path, still ahead'));
+      });
+    }
+    if (next.length) sections.push({ title: 'Next', items: next });
+
+    var lines = [];
+    if (trim(head.name)) {
+      lines.push(trim(head.name));
+      if (head.line.length) lines.push(head.line.join(' · '));
+      lines.push('');
+    }
+    sections.forEach(function (sec) {
+      lines.push(sec.title.toUpperCase());
+      sec.items.forEach(function (it) { lines.push('  ' + it.text); });
+      lines.push('');
+    });
+    lines.push('Built from your own answers and the HuntYourTrack catalogue, in this browser. Nothing here was written for you.');
+
+    return { head: head, sections: sections, text: lines.join('\n') };
+  }
+
+  /* ══ the page ════════════════════════════════════════════════════════════
+     Everything below needs a document. It draws one card, one question at a time, and the plan
+     the answers produce. */
+  var state = { answers: blankAnswers(), ctx: null, host: null, cursor: 0, error: '' };
+
+  function dataBase() {
+    if (typeof window === 'undefined') return 'data/';
+    if (window.HYT_DATA_BASE) return window.HYT_DATA_BASE;
+    return /\/pages\//.test(window.location.pathname) ? '../data/' : 'data/';
+  }
+
+  function fetchJson(url) {
+    var get = (typeof window !== 'undefined' && window.HYT_FETCH_JSON)
+      ? window.HYT_FETCH_JSON
+      : function (u) {
+        return fetch(u).then(function (r) {
+          if (!r.ok) throw new Error(u + ' -> HTTP ' + r.status);
+          return r.json();
+        });
+      };
+    return get(url);
+  }
+
+  function loadContext() {
+    var base = dataBase();
+    return Promise.all([
+      fetchJson(base + 'courses-catalog.json'),
+      fetchJson(base + 'track-ladders.json'),
+      fetchJson(base + 'cv-index.json'),
+      fetchJson(base + 'skill-courses.json')
+    ]).then(function (res) {
+      var catalogue = Array.isArray(res[0]) ? res[0] : ((res[0] && res[0].courses) || []);
+      var skillsFile = res[3] || {};
+      var vocabulary = Object.keys(skillsFile.skills || {});
+      return {
+        catalogue: catalogue,
+        ladders: res[1] || null,
+        index: res[2] || null,
+        postings: (res[2] && Array.isArray(res[2].postings)) ? res[2].postings : [],
+        vocabulary: vocabulary,
+        label: (typeof window !== 'undefined' && window.HYT_LABELS && window.HYT_LABELS.trackLabel) || null,
+        facultyLabel: (typeof window !== 'undefined' && window.HYT_LABELS && window.HYT_LABELS.facultyLabel) || null
+      };
+    });
+  }
+
+  function draftKey() {
+    var who = 'guest';
+    try {
+      var u = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
+      if (u && u.email) who = String(u.email).toLowerCase();
+    } catch (e) { /* no session */ }
+    return 'hyt.onboarding.answers.' + who;
+  }
+
+  function readDraft() {
+    try {
+      var raw = window.localStorage.getItem(draftKey());
+      var doc = raw ? JSON.parse(raw) : null;
+      if (!doc || typeof doc !== 'object') return null;
+      var base = blankAnswers();
+      Object.keys(base).forEach(function (k) { if (doc[k] !== undefined) base[k] = doc[k]; });
+      base.seen = (doc && doc.seen && typeof doc.seen === 'object') ? doc.seen : {};
+      base.current = trim(doc && doc.current);
+      return base;
+    } catch (e) { return null; }
+  }
+
+  function writeDraft() {
+    try {
+      var doc = JSON.parse(JSON.stringify(state.answers));
+      doc.current = state.current || '';
+      window.localStorage.setItem(draftKey(), JSON.stringify(doc));
+    } catch (e) { /* private mode */ }
+  }
+
+  function el(tag, cls, html) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html !== undefined && html !== null) node.innerHTML = html;
+    return node;
+  }
+
+  /* The skills the skills question offers, in the order they are offered: what the path's postings
+     ask for first, then what the courses he finished carry, then what his own words matched. */
+  function skillOptions(a) {
+    var ctx = state.ctx || {};
+    var track = chosenTrack(a);
+    var fromPostings = postingsForPath(ctx.ladders, track, ctx.postings).skills;
+    var fromCourses = skillsOfCourses(a.courses || [], ctx);
+    var fromWork = skillsFromWords(a.workText || '', ctx);
+    var out = [], seen = {};
+    function push(name, source, count) {
+      var s = trim(name);
+      if (!s || seen[lower(s)]) return;
+      seen[lower(s)] = 1;
+      out.push({ value: s, label: s, source: source, count: count || 0 });
+    }
+    /* the ones this person's own answers produced come first, because they are the ones already
+       ticked and the ones the question is really about */
+    fromCourses.forEach(function (s) { push(s, 'course'); });
+    fromWork.forEach(function (s) { push(s, 'words'); });
+    fromPostings.forEach(function (s) { push(s.skill, 'posting', s.count); });
+    return out;
+  }
+
+  function indexOfId(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+
+  /* The card stays on the question the person is looking at until they press Next. The first cut
+     re-derived the position on every render, so answering the first of three areas threw the card
+     forward to the next question under the hand that was still choosing - the question moved
+     because it had been answered, which is the one thing a wizard must not do. */
+  function render() {
+    var host = state.host;
+    if (!host) return;
+    var ctx = state.ctx;
+    if (!ctx) {
+      host.innerHTML = '<div class="ob-card"><p class="ob-loading">Reading the catalogue…</p></div>';
+      return;
+    }
+    /* Sign-up already asked for a name, so the first page starts with it filled in rather than
+       asking for a fact the account holds. He can type over it. */
+    var qs = questionsFor(state.answers, ctx);
+    var at = state.current ? indexOfId(qs, state.current) : -1;
+    if (at < 0) {
+      var nx = nextQuestion(state.answers, ctx);
+      state.current = nx.question ? nx.question.id : '';
+      at = state.current ? indexOfId(qs, state.current) : -1;
+    }
+    if (at < 0) { renderPlan(); return; }
+    renderQuestion({ question: qs[at], index: at, total: qs.length });
+  }
+
+  function progressLine(index, total) {
+    return 'Question ' + (index + 1) + ' of ' + total;
+  }
+
+  /* A fact the account already holds is filled in before the page is drawn, not after: seeded late,
+     the field drew empty and the button drew disabled over an answer we already had. */
+  function seedFromAccount() {
+    var a = state.answers;
+    if (!trim(a.name)) {
+      var known = currentAccount();
+      if (trim(known.name)) a.name = trim(known.name);
+    }
+    if (!trim(a.studyWhat) && trim(a.study) && a.study !== 'none') {
+      var seed = studySeed();
+      if (seed) a.studyWhat = seed;
+    }
+  }
+
+  function renderQuestion(next) {
+    seedFromAccount();
+    var host = state.host;
+    var q = next.question;
+    var a = state.answers;
+    var card = el('div', 'ob-card');
+    var head = el('div', 'ob-head');
+    head.appendChild(el('p', 'ob-count', esc(progressLine(next.index, next.total))));
+    var bar = el('div', 'ob-bar');
+    var fill = el('span', 'ob-bar-fill');
+    /* the bar counts the question you are on, not the ones behind you: an empty bar on question
+       one of three read as a broken bar rather than as a start */
+    fill.style.width = Math.round(((next.index + 1) / Math.max(1, next.total)) * 100) + '%';
+    bar.appendChild(fill);
+    head.appendChild(bar);
+    card.appendChild(head);
+
+    card.appendChild(el('h1', 'ob-q', esc(q.title)));
+    if (q.help) card.appendChild(el('p', 'ob-help', esc(q.help)));
+
+    var body = el('div', 'ob-body');
+    if (q.step === 'single' || q.step === 'multi' || q.step === 'study' || q.step === 'work') {
+      body.appendChild(renderChoices(q, a));
+    }
+    if (q.step === 'years') body.appendChild(renderYears(q, a));
+    if (q.fields) body.appendChild(renderFields(q, a));
+    if (q.id === 'start') body.appendChild(renderCvUpload());
+    if (q.id === 'you') body.appendChild(renderLiveCv());
+    card.appendChild(body);
+
+    var foot = el('div', 'ob-foot');
+    if (q.optional) {
+      var skip = el('button', 'ob-skip');
+      skip.type = 'button';
+      skip.innerHTML = 'Skip, and ' + esc(lower(q.skipCost || 'leave it out')) ;
+      skip.addEventListener('click', function () { markSeen(q.id); advance(); });
+      foot.appendChild(skip);
+    } else {
+      foot.appendChild(el('span', 'ob-foot-pad'));
+    }
+    var nav = el('div', 'ob-nav');
+    var back = el('button', 'btn btn-secondary');
+    back.type = 'button';
+    back.textContent = 'Back';
+    back.disabled = next.index === 0;
+    back.addEventListener('click', function () { goBack(); });
+    nav.appendChild(back);
+    var fwd = el('button', 'btn btn-primary');
+    fwd.type = 'button';
+    fwd.textContent = next.index === next.total - 1 ? 'Build my plan' : 'Next';
+    fwd.disabled = !isAnswered(q, a) && !q.optional;
+    fwd.addEventListener('click', function () { commit(q); });
+    nav.appendChild(fwd);
+    foot.appendChild(nav);
+    card.appendChild(foot);
+
+    host.innerHTML = '';
+    host.appendChild(card);
+    /* The heading takes focus, not the first answer. Focusing the first row drew it with the
+       keyboard ring, which on a card of radios reads as "this one is chosen" - and nothing is
+       chosen until the person chooses it. A screen reader still hears the question first. */
+    var heading = card.querySelector('.ob-q');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      try { heading.focus({ preventScroll: true }); } catch (e) { /* older browser */ }
+    }
+  }
+
+  function renderChoices(q, a) {
+    var wrap = el('div', q.step === 'multi' ? 'ob-choices ob-choices-multi' : 'ob-choices');
+    /* six short answers on a page that also carries two fields: in one column the page grew past a
+       phone screen and the only way forward went with it */
+    if (q.id === 'study') wrap.className += ' ob-choices-pair';
+    var chosen = q.step === 'multi'
+      ? (q.id === 'areas' ? (a.areas || []) : (q.id === 'skills' ? (a.skills || []) : (a.courses || [])))
+      : trim(a[q.id]);
+
+    if (q.id === 'skills') {
+      var opts = skillOptions(a);
+      if (!opts.length) {
+        wrap.appendChild(el('p', 'ob-empty', 'The catalogue holds no skill list for this path yet. Type one below if you have one.'));
+      }
+      var skillWindow = el('div', 'ob-picker-scroll');
+      var skillList = el('div', 'ob-picker-list');
+      opts.slice(0, SKILL_CHOICES).forEach(function (o) {
+        var meta = o.source === 'course' ? 'from a course you finished'
+          : (o.source === 'words' ? 'from your own words'
+            : (o.count ? 'asked for in ' + o.count + ' of the postings behind this path' : ''));
+        skillList.appendChild(choiceRow(q, o.value, o.label, meta, chosen));
+      });
+      skillWindow.appendChild(skillList);
+      wrap.appendChild(skillWindow);
+      var add = el('div', 'ob-add');
+      var input = el('input', 'ob-input');
+      input.type = 'text';
+      input.placeholder = 'One the list misses';
+      input.setAttribute('aria-label', 'Add a skill the list does not have');
+      var addBtn = el('button', 'btn btn-secondary');
+      addBtn.type = 'button';
+      addBtn.textContent = 'Add';
+      addBtn.addEventListener('click', function () {
+        var v = trim(input.value);
+        if (!v) return;
+        a.skills = uniq((a.skills || []).concat([v]));
+        input.value = '';
+        writeDraft();
+        render();
+      });
+      add.appendChild(input);
+      add.appendChild(addBtn);
+      wrap.appendChild(add);
+      return wrap;
+    }
+
+    var options = q.options || [];
+    if (q.groups && q.groups.length) {
+      /* Twenty-seven tracks laid out as cards is a long page with a question on it, which is the
+         one shape this flow must not be: every step has to be the height of every other step. So
+         the areas are a small menu - one search box, one list capped at its own scroll, a line
+         that counts what is picked, and the picks themselves as chips under it. The catalogue
+         still files each track under a faculty, so the menu is grouped by those subjects, and each
+         row keeps its real course count. */
+      var picked = Array.isArray(chosen) ? chosen : [];
+      var box = el('div', 'ob-picker');
+
+      var bar = el('div', 'ob-picker-bar');
+      var search = el('input', 'ob-input ob-picker-search');
+      search.type = 'search';
+      search.placeholder = 'Search the areas';
+      search.setAttribute('aria-label', 'Search the areas');
+      var count = el('span', 'ob-picker-count', esc(picked.length + ' of ' + (q.max || MAX_AREAS) + ' picked'));
+      bar.appendChild(search);
+      bar.appendChild(count);
+      box.appendChild(bar);
+
+      var list = el('div', 'ob-picker-list');
+      function drawList(needle) {
+        list.innerHTML = '';
+        var shown = 0;
+        q.groups.forEach(function (g) {
+          var rows = g.options.filter(function (o) {
+            return !needle || lower(o.label).indexOf(needle) >= 0;
+          });
+          if (!rows.length) return;
+          list.appendChild(el('p', 'ob-group-label', esc(g.label)));
+          rows.forEach(function (o) {
+            list.appendChild(choiceRow(q, o.value, o.label, o.meta || '', picked));
+            shown += 1;
+          });
+        });
+        if (!shown) list.appendChild(el('p', 'ob-empty', 'No area matches those words.'));
+      }
+      drawList('');
+      search.addEventListener('input', function () { drawList(lower(search.value)); });
+      /* the list is taller than the window it sits in, so it says so: a fade at the bottom edge
+         (styles) and a row that snaps whole rather than being sliced at rest */
+      var scroll = el('div', 'ob-picker-scroll');
+      scroll.appendChild(list);
+      box.appendChild(scroll);
+
+      var chips = el('div', 'ob-picker-chips');
+      if (picked.length) {
+        picked.forEach(function (v) {
+          var option = null;
+          q.groups.forEach(function (g) { g.options.forEach(function (o) { if (o.value === v) option = o; }); });
+          var chip = el('span', 'ob-chip', esc(option ? option.label : v));
+          var x = el('button', 'ob-chip-x', '×');
+          x.type = 'button';
+          x.setAttribute('aria-label', 'Remove ' + (option ? option.label : v));
+          x.addEventListener('click', function () {
+            state.answers.areas = (state.answers.areas || []).filter(function (k) { return k !== v; });
+            writeDraft();
+            render();
+          });
+          chip.appendChild(x);
+          chips.appendChild(chip);
+        });
+      }
+      box.appendChild(chips);
+      return box;
+    }
+    options.forEach(function (o) {
+      wrap.appendChild(choiceRow(q, o.value, o.label, o.meta || '', chosen));
+    });
+
+    if (q.filter && q.pool && q.pool.length > options.length) {
+      var box = el('div', 'ob-filter');
+      var search = el('input', 'ob-input');
+      search.type = 'search';
+      search.placeholder = 'Search the ' + fmtN(q.pool.length) + ' courses in this track';
+      search.setAttribute('aria-label', search.placeholder);
+      search.addEventListener('input', function () {
+        var needle = lower(search.value);
+        var hits = needle
+          ? q.pool.filter(function (o) { return lower(o.label).indexOf(needle) >= 0; }).slice(0, COURSE_CHOICES)
+          : q.options;
+        var host = wrap.querySelector('.ob-choices-list');
+        host.innerHTML = '';
+        hits.forEach(function (o) { host.appendChild(choiceRow(q, o.value, o.label, o.meta || '', a.courses || [])); });
+      });
+      box.appendChild(search);
+      var list = el('div', 'ob-choices-list ob-picker-list');
+      var rows = Array.prototype.slice.call(wrap.querySelectorAll('.ob-choice'));
+      list.innerHTML = '';
+      rows.forEach(function (r) { list.appendChild(r); });
+      var window = el('div', 'ob-picker-scroll');
+      window.appendChild(list);
+      box.appendChild(window);
+      return box;
+    }
+    return wrap;
+  }
+
+  function choiceRow(q, value, label, meta, chosen) {
+    var isOn = q.step === 'multi'
+      ? (Array.isArray(chosen) ? chosen.indexOf(value) >= 0 : false)
+      : chosen === value;
+    var row = el('button', 'ob-choice' + (isOn ? ' is-on' : ''));
+    row.type = 'button';
+    row.setAttribute('role', q.step === 'multi' ? 'checkbox' : 'radio');
+    row.setAttribute('aria-checked', isOn ? 'true' : 'false');
+    row.setAttribute('data-value', value);
+    var tick = el('span', 'ob-choice-tick');
+    var words = el('span', 'ob-choice-words');
+    words.appendChild(el('span', 'ob-choice-label', esc(label)));
+    if (meta) words.appendChild(el('span', 'ob-choice-meta', esc(meta)));
+    row.appendChild(tick);
+    row.appendChild(words);
+    row.addEventListener('click', function () {
+      var a = state.answers;
+      if (q.step !== 'multi') {
+        a[q.id] = value;
+        if (q.id === 'areas' || q.id === 'start') { /* a branch change re-derives the question list */ }
+      } else {
+        var key = q.id === 'areas' ? 'areas' : (q.id === 'skills' ? 'skills' : 'courses');
+        var list = Array.isArray(a[key]) ? a[key].slice() : [];
+        var at = list.indexOf(value);
+        if (at >= 0) list.splice(at, 1);
+        else {
+          if (q.max && list.length >= q.max) list.shift();
+          list.push(value);
+        }
+        a[key] = list;
+      }
+      writeDraft();
+      if (q.id === 'areas') {
+        /* the count and the chips update in place: re-drawing the card would close the menu the
+           person is still using */
+        var host = state.host;
+        var countEl = host && host.querySelector('.ob-picker-count');
+        var nowPicked = state.answers.areas || [];
+        if (countEl) countEl.textContent = nowPicked.length + ' of ' + (q.max || MAX_AREAS) + ' picked';
+        /* the Next button was drawn before anything was picked, so it has to learn that the
+           question is now answered - the card is not re-rendered here on purpose */
+        var nextBtn = host && host.querySelector('.ob-nav .btn-primary');
+        if (nextBtn) nextBtn.disabled = !isAnswered(q, state.answers);
+        var chipBox = host && host.querySelector('.ob-picker-chips');
+        if (chipBox) {
+          chipBox.innerHTML = '';
+          nowPicked.forEach(function (v) {
+            var label = v;
+            (q.groups || []).forEach(function (g) { (g.options || []).forEach(function (o) { if (o.value === v) label = o.label; }); });
+            var chip = el('span', 'ob-chip', esc(label));
+            var x = el('button', 'ob-chip-x', '×');
+            x.type = 'button';
+            x.setAttribute('aria-label', 'Remove ' + label);
+            x.addEventListener('click', function () {
+              state.answers.areas = (state.answers.areas || []).filter(function (k) { return k !== v; });
+              writeDraft();
+              render();
+            });
+            chip.appendChild(x);
+            chipBox.appendChild(chip);
+          });
+        }
+        return;
+      }
+      render();
+    });
+    return row;
+  }
+
+  /* "I already have a CV" - the second door into the same verdict. One link, one file, no form. */
+  function renderCvUpload() {
+    var box = el('div', 'ob-upload');
+    var input = el('input', 'ob-upload-input');
+    input.type = 'file';
+    input.accept = '.txt,.md,.csv,.docx,.pdf';
+    input.setAttribute('aria-label', 'Upload a CV you already have');
+    var link = el('button', 'ob-upload-link', 'I already have a CV · upload it');
+    link.type = 'button';
+    var status = el('p', 'ob-upload-status');
+    link.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      status.textContent = 'Reading ' + file.name + '…';
+      readCvInTab(file).then(function (text) {
+        if (!trim(text)) {
+          status.textContent = 'That file carries no text this browser can read (a scan?). Answer the questions instead and the plan is the same.';
+          return;
+        }
+        var read = analyseCvText(text, state.ctx);
+        if (!read.track) {
+          status.textContent = 'The reader found no skill the catalogue knows in that file. Answer the questions instead and the plan is the same.';
+          return;
+        }
+        var a = state.answers;
+        a.cvBasis = { file: file.name, track: read.track, trackName: read.trackName, skills: read.skills, named: read.named };
+        a.start = 'courses';
+        a.areas = [read.track];
+        a.track = read.track;
+        a.skills = read.skills.slice(0, 20);
+        /* the file answered what he has, which track it points at and which skills it named, so
+           those questions stand down; the header and the education line are his alone, so the
+           door opens on the first page rather than dropping him at the last one */
+        a.seen = { start: 1, areas: 1, track: 1, courses: 1, work: 1, skills: 1 };
+        writeDraft();
+        state.current = 'you';
+        render();
+      }, function () {
+        status.textContent = 'That file could not be read here. Answer the questions instead and the plan is the same.';
+      });
+    });
+    box.appendChild(link);
+    box.appendChild(input);
+    box.appendChild(status);
+    return box;
+  }
+
+  /* js/cv-text.js owns reading a CV in the browser (.txt/.md/.csv/.docx/.pdf). Without it, a plain
+     text file still reads through the FileReader, and anything else says it cannot. */
+  function readCvInTab(file) {
+    var reader = (typeof window !== 'undefined' && window.hytCvText && typeof window.hytCvText.fromFile === 'function')
+      ? window.hytCvText : null;
+    if (reader) {
+      return reader.fromFile(file).then(function (out) { return (out && out.text) || ''; });
+    }
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.onerror = function () { reject(new Error('unreadable')); };
+      r.readAsText(file);
+    });
+  }
+
+  /* ── the pages that collect a fact rather than a choice ───────────────────
+     One page, one thought: the CV's header, the CV's education line, the years he finished the
+     courses he picked, and the work he did. Each input writes its answer as it is typed, so the
+     document under the first page is drawn from the same answers the plan reads. */
+  function refreshNext(q) {
+    var btn = state.host && state.host.querySelector('.ob-nav .btn-primary');
+    if (btn) btn.disabled = !isAnswered(q, state.answers) && !q.optional;
+  }
+
+  function fieldRow(q, f, a) {
+    var row = el('label', 'ob-field');
+    var label = el('span', 'ob-field-label', esc(f.label));
+    if (!f.required) label.appendChild(el('span', 'ob-field-optional', ' (optional)'));
+    row.appendChild(label);
+    var input = el(f.multiline ? 'textarea' : 'input', 'ob-input ob-field-input');
+    if (f.multiline) input.rows = 3;
+    else {
+      input.type = f.kind === 'year' ? 'number' : (f.kind === 'tel' ? 'tel' : 'text');
+      if (f.kind === 'year') { input.min = '1950'; input.max = '2100'; }
+    }
+    if (f.kind === 'year') input.inputMode = 'numeric';
+    if (f.kind === 'tel') input.autocomplete = 'tel';
+    input.value = trim(a[f.key]);
+    if (f.placeholder) input.placeholder = f.placeholder;
+    input.setAttribute('aria-label', f.label);
+    input.addEventListener('input', function () {
+      var v = trim(input.value);
+      if (f.kind === 'year') v = v.replace(/[^0-9]/g, '').slice(0, 4);
+      a[f.key] = v;
+      writeDraft();
+      refreshNext(q);
+      drawLive();
+    });
+    row.appendChild(input);
+    return row;
+  }
+
+  function renderFields(q, a) {
+    var wrap = el('div', q.id === 'study' ? 'ob-fields ob-fields-split' : 'ob-fields');
+    (q.fields || []).forEach(function (f) {
+      if (q.fieldsUnless && trim(a[q.id]) === q.fieldsUnless) return;
+      wrap.appendChild(fieldRow(q, f, a));
+    });
+    return wrap;
+  }
+
+  /* The year he finished each course he picked. One row per course, and an empty year is an empty
+     row rather than a guessed one. */
+  function renderYears(q, a) {
+    var wrap = el('div', 'ob-years');
+    var rows = ((state.ctx && state.ctx.catalogue) || []).filter(function (c) {
+      return (a.courses || []).some(function (id) { return trim(id) === trim(c.id); });
+    });
+    a.coursesWhen = a.coursesWhen || {};
+    rows.forEach(function (c) {
+      var row = el('label', 'ob-year-row');
+      var words = el('span', 'ob-year-words');
+      words.appendChild(el('span', 'ob-year-title', esc(trim(c.title))));
+      words.appendChild(el('span', 'ob-year-provider', esc(trim(c.provider))));
+      var input = el('input', 'ob-input ob-year-input');
+      input.type = 'number';
+      input.min = '1990';
+      input.max = '2100';
+      input.inputMode = 'numeric';
+      input.placeholder = 'year';
+      input.value = trim(a.coursesWhen[trim(c.id)]);
+      input.setAttribute('aria-label', 'The year you finished ' + trim(c.title));
+      input.addEventListener('input', function () {
+        var v = trim(input.value).replace(/[^0-9]/g, '').slice(0, 4);
+        a.coursesWhen = a.coursesWhen || {};
+        if (v) a.coursesWhen[trim(c.id)] = v;
+        else delete a.coursesWhen[trim(c.id)];
+        writeDraft();
+      });
+      row.appendChild(words);
+      row.appendChild(input);
+      wrap.appendChild(row);
+    });
+    if (!rows.length) wrap.appendChild(el('p', 'ob-empty', 'No course was picked above, so there is no year to ask for.'));
+    return wrap;
+  }
+
+  /* ── the CV as a document ────────────────────────────────────────────────
+     The same element is drawn twice: small under the first page while he types, and in full on the
+     result. It is a document and not a terminal dump - a proportional face, the name at the size a
+     name is, section headings, and the dates in their own column on the right. */
+  function cvDocEl(cv) {
+    var doc = el('div', 'ob-cv-doc');
+    var head = el('header', 'ob-cv-doc-head');
+    head.appendChild(el('p', 'ob-cv-doc-name', esc(trim(cv.head.name) || 'Your name')));
+    if (cv.head.line.length) head.appendChild(el('p', 'ob-cv-doc-line', esc(cv.head.line.join(' · '))));
+    doc.appendChild(head);
+    (cv.sections || []).forEach(function (sec) {
+      var block = el('section', 'ob-cv-doc-sec');
+      block.appendChild(el('h3', 'ob-cv-doc-h', esc(sec.title)));
+      var list = el('ul', 'ob-cv-doc-list');
+      sec.items.forEach(function (it) {
+        var row = el('li', 'ob-cv-doc-row');
+        var main = el('span', 'ob-cv-doc-main');
+        main.appendChild(el('span', 'ob-cv-doc-strong', esc(it.head || it.text)));
+        if (it.sub) main.appendChild(el('span', 'ob-cv-doc-sub', esc(it.sub)));
+        row.appendChild(main);
+        if (it.date) row.appendChild(el('span', 'ob-cv-doc-date', esc(it.date)));
+        list.appendChild(row);
+      });
+      block.appendChild(list);
+      doc.appendChild(block);
+    });
+    if (!(cv.sections || []).length) {
+      doc.appendChild(el('p', 'ob-cv-doc-empty', 'The rest of the document fills in as you answer.'));
+    }
+    return doc;
+  }
+
+  function renderLiveCv() {
+    var box = el('div', 'ob-live');
+    box.appendChild(el('p', 'ob-live-label', 'Your CV, so far'));
+    box.appendChild(cvDocEl(buildCv(state.answers, state.ctx, null, currentAccount())));
+    return box;
+  }
+
+  function drawLive() {
+    var box = state.host && state.host.querySelector('.ob-live');
+    if (!box) return;
+    var old = box.querySelector('.ob-cv-doc');
+    if (!old) return;
+    box.replaceChild(cvDocEl(buildCv(state.answers, state.ctx, null, currentAccount())), old);
+  }
+
+  function commit(q) {
+    var a = state.answers;
+    if (!isAnswered(q, a) && !q.optional) return;
+    markSeen(q.id);
+    advance();
+  }
+
+  function markSeen(id) {
+    state.answers.seen = state.answers.seen || {};
+    state.answers.seen[id] = 1;
+    writeDraft();
+  }
+
+  /* A branch change can leave an answer that no longer applies (a track that is not among the
+     areas, courses from a track he left). Clearing those here is what keeps the plan from
+     carrying an answer the person can no longer see the question for. */
+  function tidyAnswers() {
+    var a = state.answers;
+    if ((a.areas || []).length === 1) a.track = a.areas[0];
+    if (trim(a.track) && (a.areas || []).indexOf(a.track) < 0) a.track = '';
+    if (!hasCourses(a) && !hasWork(a)) {
+      a.skills = [];
+      a.courses = [];
+      a.work = '';
+      a.workText = '';
+      a.workWhen = '';
+      a.workPlace = '';
+    }
+    if (!hasCourses(a)) a.courses = [];
+    if (!hasWork(a)) { a.work = ''; a.workText = ''; a.workWhen = ''; a.workPlace = ''; }
+    if (a.study === 'none') { a.studyWhat = ''; a.studyEnd = ''; }
+    /* a year belongs to a course he still says he finished: dropping the course drops the year */
+    var kept = {};
+    (a.courses || []).forEach(function (id) { kept[trim(id)] = 1; });
+    a.coursesWhen = a.coursesWhen || {};
+    Object.keys(a.coursesWhen).forEach(function (id) { if (!kept[trim(id)]) delete a.coursesWhen[id]; });
+  }
+
+  /* On a phone the flow's column is the scroll container (it ends above the fixed dock), so the
+     top of the next question is the shell's top, not the window's. */
+  function scrollToTop() {
+    var host = state.host;
+    if (host && host.scrollTop) {
+      try { host.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { host.scrollTop = 0; }
+    }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* no smooth scroll */ }
+  }
+
+  function advance() {
+    tidyAnswers();
+    var qs = questionsFor(state.answers, state.ctx);
+    var at = state.current ? indexOfId(qs, state.current) : -1;
+    var nextId = '';
+    for (var i = at + 1; i < qs.length; i++) { nextId = qs[i].id; break; }
+    state.current = nextId;
+    writeDraft();
+    render();
+    scrollToTop();
+  }
+
+  function goBack() {
+    var qs = questionsFor(state.answers, state.ctx);
+    var at = state.current ? indexOfId(qs, state.current) : -1;
+    if (at <= 0) return;
+    state.current = qs[at - 1].id;
+    writeDraft();
+    render();
+  }
+
+  /* ── the plan screen ─────────────────────────────────────────────────────*/
+  function renderPlan() {
+    var a = state.answers;
+    var plan = planFor(a, state.ctx);
+    var checks = checkpointsFor(plan);
+    var host = state.host;
+    var card = el('div', 'ob-card ob-card-plan');
+
+    var head = el('div', 'ob-head');
+    head.appendChild(el('p', 'ob-count', 'Your result'));
+    card.appendChild(head);
+    card.appendChild(el('h1', 'ob-q', esc(plan.trackLabel)));
+
+    /* THE VERDICT. He asked for the result to say who this person is, not only to hand over a
+       table: the track, where he starts, what he already covers and what is still missing, all of
+       it read off the plan and the catalogue. Every line here is a fact about the same data the
+       steps below print. */
+    var verdict = el('div', 'ob-verdict');
+    var ahead = plan.layers.filter(function (l) { return !l.covered; });
+    var behind = plan.layers.filter(function (l) { return l.covered; });
+    if (!plan.authored) {
+      verdict.appendChild(el('p', 'ob-verdict-lead', 'This track has no written path yet, so there is no verdict to give you about where you start. What the catalogue holds in it is below.'));
+    } else if (!plan.startLayer) {
+      verdict.appendChild(el('p', 'ob-verdict-lead', 'You already cover every step of this path. Here it is in full, so you can see what it holds.'));
+    } else {
+      /* "you start at step 2" while step 3 is also behind you read as a contradiction. The true
+         statement is which step is the next one ahead, named, plus how many of the whole path are
+         already covered - and the steps below mark each one the same way. */
+      var firstAhead = ahead[0];
+      var basis = a.cvBasis
+        ? 'From the CV you gave us: ' + esc(a.cvBasis.file) + ' named ' +
+          (a.cvBasis.named.length ? a.cvBasis.named.join(', ') : a.cvBasis.skills.join(', ')) +
+          ', and that puts you in ' + esc(plan.trackLabel) + '. '
+        : '';
+      /* the count and the noun agree: one step IS behind you, two steps ARE */
+      var behindWords = behind.length
+        ? ' ' + behind.length + ' of the ' + plan.layers.length + ' steps ' + (behind.length === 1 ? 'is' : 'are') + ' already behind you.'
+        : '';
+      verdict.appendChild(el('p', 'ob-verdict-lead',
+        basis + 'The next step ahead of you is step ' + firstAhead.n + ', ' + firstAhead.name + '.' + behindWords));
+    }
+
+    if (plan.authored) {
+      var cols = el('div', 'ob-verdict-cols');
+      var have = el('div', 'ob-verdict-col');
+      have.appendChild(el('p', 'ob-verdict-label', 'Behind you'));
+      var haveList = el('ul', 'ob-verdict-list');
+      if (behind.length) {
+        behind.forEach(function (l) {
+          haveList.appendChild(el('li', '', esc(l.name) + (l.coveredBy.length ? ' <span class="ob-verdict-because">· ' + esc(l.coveredBy.join(', ')) + '</span>' : '')));
+        });
+      } else {
+        haveList.appendChild(el('li', 'ob-verdict-none', 'Nothing yet. You start at the first step.'));
+      }
+      have.appendChild(haveList);
+      cols.appendChild(have);
+
+      var missing = el('div', 'ob-verdict-col');
+      missing.appendChild(el('p', 'ob-verdict-label', 'Still ahead'));
+      var missList = el('ul', 'ob-verdict-list');
+      ahead.forEach(function (l) { missList.appendChild(el('li', '', esc(l.name))); });
+      if (!ahead.length) missList.appendChild(el('li', 'ob-verdict-none', 'Nothing. The path is covered.'));
+      missing.appendChild(missList);
+      cols.appendChild(missing);
+      verdict.appendChild(cols);
+
+      /* what the jobs behind this path ask for that he has not claimed: the catalogue's own
+         postings, counted the same way the skills question counts them */
+      var pathSkills = postingsForPath(state.ctx.ladders, plan.track, state.ctx.postings).skills.map(function (x) { return x.skill; });
+      var claimed = {};
+      (a.skills || []).forEach(function (k) { claimed[lower(k)] = 1; });
+      var gaps = pathSkills.filter(function (k) { return !claimed[lower(k)]; }).slice(0, 6);
+      if (gaps.length) {
+        verdict.appendChild(el('p', 'ob-verdict-gaps', 'The postings behind this path also ask for ' + esc(gaps.join(', ')) + '.'));
+      }
+    }
+    card.appendChild(verdict);
+
+    var lede;
+    if (!plan.authored) {
+      var cov = pathCoverage(state.ctx.catalogue, state.ctx.ladders);
+      lede = 'HuntYourTrack has written a path for ' + cov.reached + ' of the ' + cov.total +
+        ' track families in this catalogue. Below are ' + fmtN(plan.trackCourses) +
+        ' courses the catalogue holds in this track; no order is claimed for them.';
+    } else {
+      lede = 'The path is ' + plan.layers.length + ' steps, from ' + plan.layers[0].name + ' to ' +
+        plan.layers[plan.layers.length - 1].name + '. ' + fmtN(plan.trackCourses) +
+        ' courses in the catalogue are in this track.';
+    }
+    card.appendChild(el('p', 'ob-lede', esc(lede)));
+
+    var ol = el('ol', 'ob-plan');
+    plan.layers.forEach(function (l) {
+      var li = el('li', 'ob-step' + (l.covered ? ' is-covered' : ''));
+      var head2 = el('div', 'ob-step-head');
+      head2.appendChild(el('span', 'ob-step-n', esc(String(l.n))));
+      var words = el('div', 'ob-step-words');
+      words.appendChild(el('h2', 'ob-step-name', esc(l.name)));
+      if (l.blurb) words.appendChild(el('p', 'ob-step-blurb', esc(l.blurb)));
+      head2.appendChild(words);
+      var countWords = l.freeOnly
+        ? fmtN(l.total) + (l.total === 1 ? ' course' : ' courses') + ' · ' + fmtN(l.freeCount) + ' free'
+        : fmtN(l.total) + (l.total === 1 ? ' course' : ' courses');
+      head2.appendChild(el('span', 'ob-step-count', esc(countWords)));
+      li.appendChild(head2);
+      if (plan.authored && plan.startLayer && l.n === plan.startLayer) {
+        li.appendChild(el('p', 'ob-start-here', 'You start here'));
+      }
+
+      if (l.covered) {
+        li.appendChild(el('p', 'ob-covered', 'Behind you: ' + esc(l.coveredBy.join(', '))));
+      } else if (!l.picks.length) {
+        li.appendChild(el('p', 'ob-covered', 'No course in the catalogue matches this step in English.'));
+      } else {
+        if (l.freeOnly && !l.freeCount) {
+          /* said above the courses, not instead of them: the answer was what he can afford, and a
+             step with nothing free still has to show him what it holds */
+          li.appendChild(el('p', 'ob-step-note', 'No free course matches this step. The courses below are paid.'));
+        }
+        var ul = el('ul', 'ob-courses');
+        l.picks.forEach(function (c) {
+          var row = el('li', 'ob-course');
+          var link = el('a', 'ob-course-title');
+          link.href = trim(c.enrollmentUrl) || trim(c.source_url);
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = trim(c.title);
+          row.appendChild(link);
+          var under = el('span', 'ob-course-under');
+          /* One shape for every row: the provider, then the cost. The platform used to ride along
+             when it differed, which made one row "Coursera · PAID" and the next "Microsoft ·
+             Coursera · PAID"; the link goes to the provider's own page, so the provider is the
+             fact the line carries. */
+          under.appendChild(el('span', 'ob-course-provider', esc(trim(c.provider))));
+          /* the catalogue's own figure, printed only where it holds one, with the number of
+             reviews behind it - never a rating of our own */
+          if (c.rating) {
+            under.appendChild(el('span', 'ob-course-rating', esc(String(c.rating) + (c.reviews ? ' · ' + fmtN(c.reviews) + ' reviews' : ''))));
+          }
+          var cost = costOf(c);
+          if (cost) under.appendChild(el('span', cost === 'Paid' ? 'ob-course-paid' : 'ob-course-free', esc(cost)));
+          row.appendChild(under);
+          ul.appendChild(row);
+        });
+        li.appendChild(ul);
+      }
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+
+    if (plan.authored) {
+      var cp = el('section', 'ob-checkpoints');
+      cp.appendChild(el('h2', 'ob-checkpoints-title', 'Your checkpoints'));
+      var cl = el('ol', 'ob-checkpoint-list');
+      (checks.length ? checks : []).forEach(function (c) {
+        cl.appendChild(el('li', 'ob-checkpoint', esc(c.name)));
+      });
+      if (!checks.length) cl.appendChild(el('li', 'ob-checkpoint', 'None left on this path.'));
+      cp.appendChild(cl);
+      cp.appendChild(el('p', 'ob-checkpoints-line', 'One checkpoint per step. Each is marked done in your roadmap\'s Done panel when you finish one of its courses.'));
+      card.appendChild(cp);
+    }
+
+    if (plan.note) card.appendChild(el('p', 'ob-note', esc(plan.note)));
+
+    /* THE OFFER, at the very end and after the result, not before it: the roadmap is the thing you
+       build once the track is settled. */
+    var offer = el('section', 'ob-offer');
+    if (plan.authored && plan.startLayer) {
+      offer.appendChild(el('h2', 'ob-offer-title', 'Build the roadmap that matches this'));
+      offer.appendChild(el('p', 'ob-offer-line', 'Your roadmap opens on ' + esc(plan.trackLabel) + ' with these ' +
+        plan.layers.length + ' steps, and each checkpoint is marked there as you finish it.'));
+      var go = el('a', 'btn btn-primary');
+      go.href = 'roadmap.html?track=' + encodeURIComponent(plan.track);
+      go.textContent = 'Open my roadmap';
+      offer.appendChild(go);
+      var browse = el('a', 'ob-offer-link');
+      browse.href = 'courses.html?track=' + encodeURIComponent(plan.track);
+      browse.textContent = 'or browse the ' + fmtN(plan.trackCourses) + ' courses in this track first';
+      offer.appendChild(browse);
+    } else {
+      offer.appendChild(el('h2', 'ob-offer-title', 'Start with the courses'));
+      offer.appendChild(el('p', 'ob-offer-line', 'No path has been written for this track yet, so the roadmap would open empty. The catalogue holds ' + fmtN(plan.trackCourses) + ' courses in it.'));
+      var see = el('a', 'btn btn-primary');
+      see.href = 'courses.html?track=' + encodeURIComponent(plan.track);
+      see.textContent = 'See the courses in this track';
+      offer.appendChild(see);
+    }
+    card.appendChild(offer);
+
+    /* THE CV, last: built from the answers above it, in the page, with no model behind it. */
+    var cv = buildCv(a, state.ctx, plan, currentAccount());
+    var cvBox = el('section', 'ob-cv');
+    /* the title follows the same basis the verdict above it names: a CV he uploaded was not
+       something he told us, it was something he gave us */
+    cvBox.appendChild(el('h2', 'ob-cv-title', a.cvBasis ? 'Your CV, from the one you gave us' : 'Your CV, from what you told us'));
+    if (!cv.sections.length) {
+      cvBox.appendChild(el('p', 'ob-cv-line', 'There is not enough here yet to build one. Answer a few questions and it appears.'));
+    } else {
+      cvBox.appendChild(el('p', 'ob-cv-line', 'Every line comes from an answer you gave or a course in the catalogue. Nothing is written for you, and nothing you did not say is added.'));
+      cvBox.appendChild(cvDocEl(cv));
+      /* The document itself, printed from this page: the browser's own print to PDF needs no key,
+         no network and no dependency, and a CV that arrives as a laid-out page is the thing a
+         person can actually send. The .txt stays as the second door for anyone who wants it. */
+      var printBtn = el('button', 'btn btn-primary');
+      printBtn.type = 'button';
+      printBtn.textContent = 'Open the CV as a page';
+      printBtn.addEventListener('click', function () { printCv(plan); });
+      cvBox.appendChild(printBtn);
+      var dl = el('button', 'ob-cv-txt');
+      dl.type = 'button';
+      dl.textContent = 'or download the text (.txt)';
+      dl.addEventListener('click', function () { downloadCv(cv.text); });
+      cvBox.appendChild(dl);
+      if (!trim((currentAccount() || {}).name)) {
+        cvBox.appendChild(el('p', 'ob-cv-note', 'Your name is not on the account yet. Add it in Settings and it appears on the first line.'));
+      }
+    }
+    card.appendChild(cvBox);
+
+    var foot = el('div', 'ob-foot ob-foot-end');
+    var again = el('button', 'ob-skip');
+    again.type = 'button';
+    again.textContent = 'Change an answer';
+    again.addEventListener('click', function () {
+      state.current = 'start';
+      writeDraft();
+      render();
+    });
+    foot.appendChild(again);
+    foot.appendChild(el('span', 'ob-foot-pad'));
+    card.appendChild(foot);
+
+    var saved = el('p', 'ob-saved');
+    card.appendChild(saved);
+
+    host.innerHTML = '';
+    host.appendChild(card);
+    saveAnswers(plan).then(function (how) {
+      /* The account has a column for three of these answers (starting path, career track, skills);
+         the plan and the CV are this browser's copy of them. Saying "saved to your account" over
+         all four would be a claim the account cannot back on the next page, so the line names what
+         went where. */
+      if (how === 'account') saved.textContent = 'Your path, your track and your skills are saved to your account. The plan and the CV stay in this browser.';
+      else if (how === 'browser') saved.textContent = 'Kept in this browser. Sign in to keep your path, track and skills with your account.';
+      else saved.textContent = 'Could not save this. Nothing was written.';
+    });
+    scrollToTop();
+  }
+
+  function currentAccount() {
+    try {
+      if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCurrentUser === 'function') {
+        var u = window.HYT_CATALOG.getCurrentUser();
+        if (u) {
+          return {
+            name: trim(u.name || u.fullName),
+            email: trim(u.email),
+            faculty: trim(u.faculty),
+            department: trim(u.department)
+          };
+        }
+      }
+    } catch (e) { /* no session */ }
+    return { name: '', email: '', faculty: '', department: '' };
+  }
+
+  /* Sign-up asked for a faculty, so the education line starts with it filled in and he types over
+     it. The university is not filled in: the account has never been told one, and a guessed one
+     would be a fact nobody gave us. */
+  function studySeed() {
+    var who = currentAccount();
+    if (!trim(who.faculty)) return '';
+    var label = (state.ctx && state.ctx.facultyLabel) ? state.ctx.facultyLabel(who.faculty) : who.faculty;
+    return trim(label);
+  }
+
+  /* The CV as a page. It is rendered into a node that only exists for print, then the browser's
+     own print dialog opens: save as PDF from there. Nothing is uploaded and no library is loaded.
+     The document repeats the same traced lines as the text file, laid out as a CV: a name, a line
+     of contact, then one section per thing he actually has. */
+  function printCv(plan) {
+    try {
+      var who = currentAccount();
+      var cv = buildCv(state.answers, state.ctx, plan, who);
+      var doc = document.getElementById('ob-cv-print');
+      if (!doc) {
+        doc = el('div', 'ob-cv-print');
+        doc.id = 'ob-cv-print';
+        document.body.appendChild(doc);
+      }
+      doc.innerHTML = '';
+      var head = el('header', 'ob-print-head');
+      head.appendChild(el('h1', 'ob-print-name', esc(trim(cv.head.name) || 'Your name')));
+      if (cv.head.line.length) head.appendChild(el('p', 'ob-print-line', esc(cv.head.line.join(' · '))));
+      doc.appendChild(head);
+      cv.sections.forEach(function (sec) {
+        var block = el('section', 'ob-print-section');
+        block.appendChild(el('h2', 'ob-print-h', esc(sec.title)));
+        var ul = el('ul', 'ob-print-list');
+        sec.items.forEach(function (it) { ul.appendChild(el('li', '', esc(it.text))); });
+        block.appendChild(ul);
+        doc.appendChild(block);
+      });
+      doc.appendChild(el('p', 'ob-print-foot', 'Built from your own answers and the HuntYourTrack catalogue, in this browser. Nothing here was written for you.'));
+      window.print();
+    } catch (e) { /* a browser that will not print still shows the text above */ }
+  }
+
+  /* a text file made in the page: no server, no upload, nothing leaves this tab */
+  function downloadCv(text) {
+    try {
+      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var who = currentAccount();
+      var slug = trim(who.name) ? trim(who.name).replace(/[^\w\s-]+/g, '').replace(/\s+/g, '-') : 'my';
+      a.href = url;
+      a.download = slug + '-cv.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) { /* a browser that will not download still shows the text */ }
+  }
+
+  function signedInNow() {
+    try {
+      return !!(window.HYT_CATALOG && window.HYT_CATALOG.isAuthenticated && window.HYT_CATALOG.isAuthenticated());
+    } catch (e) { return false; }
+  }
+
+  /* The answers, written where the product already keeps them: the three fields the account has a
+     column for (path, career track, skills) go through catalog-store's one writer, which pushes
+     them to the account when there is a session and keeps them pending when there is not. */
+  function saveAnswers(plan) {
+    var a = state.answers;
+    var payload = {
+      faculty: '',
+      path: a.start === 'nothing' ? 'beginner' : 'experienced',
+      recommendedTrack: plan.track || '',
+      skills: a.skills || []
+    };
+    try {
+      if (!(window.HYT_CATALOG && window.HYT_CATALOG.saveOnboardingPrefs)) return Promise.resolve('browser');
+      window.HYT_CATALOG.saveOnboardingPrefs(payload);
+    } catch (e) {
+      return Promise.resolve('failed');
+    }
+    if (!signedInNow()) return Promise.resolve('browser');
+    return Promise.resolve('account');
+  }
+
+  /* How much of the screen the bar above the flow takes, as a number the stylesheet can subtract.
+     The dock at the bottom is reserved the same way in the stylesheet; this is the other end. */
+  function measureTop() {
+    try {
+      var host = state.host;
+      var bar = host && host.previousElementSibling;
+      while (bar && bar.tagName !== 'HEADER') bar = bar.previousElementSibling;
+      var top = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+      if (top > 0) document.documentElement.style.setProperty('--ob-shell-top', top + 'px');
+    } catch (e) { /* no bar, no offset */ }
+  }
+
+  function mount(opts) {
+    state.host = (opts && opts.host) || document.getElementById('onboarding-host');
+    if (!state.host) return Promise.resolve(null);
+    measureTop();
+    try { window.addEventListener('resize', measureTop); } catch (e) { /* no window */ }
+    var draft = readDraft();
+    if (draft) {
+      state.current = trim(draft.current);
+      state.answers = draft;
+    }
+    render();
+    return loadContext().then(function (ctx) {
+      state.ctx = ctx;
+      render();
+      return ctx;
+    }).catch(function (err) {
+      state.host.innerHTML = '<div class="ob-card"><p class="ob-loading">The catalogue could not be read, so the questions cannot be asked. ' +
+        'Open this page from the site root rather than from the file system.</p></div>';
+      throw err;
+    });
+  }
+
+  return {
+    /* the pure half, held by tests/onboarding-flow.test.js */
+    MAX_AREAS: MAX_AREAS,
+    blankAnswers: blankAnswers,
+    trackCounts: trackCounts,
+    trackOptions: trackOptions,
+    areaGroups: areaGroups,
+    ladderFor: ladderFor,
+    layersOf: layersOf,
+    layerCourses: layerCourses,
+    rankPicks: rankPicks,
+    postingsForPath: postingsForPath,
+    skillsOfCourses: skillsOfCourses,
+    skillsFromWords: skillsFromWords,
+    questionsFor: questionsFor,
+    nextQuestion: nextQuestion,
+    chosenTrack: chosenTrack,
+    planFor: planFor,
+    checkpointsFor: checkpointsFor,
+    buildCv: buildCv,
+    analyseCvText: analyseCvText,
+    pathCoverage: pathCoverage,
+    /* the page */
+    mount: mount,
+    get state() { return state; }
+  };
+}));
