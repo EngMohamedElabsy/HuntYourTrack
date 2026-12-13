@@ -2,10 +2,13 @@
 /**
  * Which data layer this process serves.
  *
- *   DATABASE_MODE=auto  (default) use MySQL when it answers, otherwise serve the
- *                       dataset that ships in frontend/data
- *   DATABASE_MODE=full  always the MySQL + MongoDB stack
- *   DATABASE_MODE=lite  always the file-backed dataset
+ *   DATABASE_MODE=full  (default) always the MySQL + MongoDB stack; a missing database
+ *                       is a reason to stop and name it, never to serve the dataset instead
+ *   DATABASE_MODE=lite  always the file-backed dataset, on purpose
+ *
+ * There is no third value. A value that is neither full nor lite reaches the probe below, which
+ * asks MySQL and serves the shipped dataset when it does not answer; in production that fallback
+ * refuses to start instead. Nothing should set such a value, and nothing documents one.
  *
  * The API paths and the response bodies are the same in both modes, so the
  * frontend needs no configuration either way.
