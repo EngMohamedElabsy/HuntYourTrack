@@ -28,14 +28,52 @@ async function signUp(page: Page) {
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
 
+/* Put a profile on the account, then make the panel draw from it, and only then hand the reader
+ * host back.
+ *
+ * Three waits, and each one is for a thing rather than for a timeout:
+ *
+ *   the write landed - the profile reads back with the role this call asked for. `saveProfile` is a
+ *   no-op when the page does not yet know which account it is signed in as (`profileKey()` is empty
+ *   until the session is resolved), so a test that wrote and walked away could be looking at a
+ *   reader drawn from an empty profile and would wait out its timeout for a chart that was never
+ *   asked for.
+ *
+ *   the catalogue arrived - the reader is drawn from it, and the radar needs its rows.
+ *
+ *   the panel drew from this profile - a goto to a hash on the page the browser is already on is a
+ *   same-document navigation: the section is shown, but the panel it already built is not rebuilt.
+ *   So the tab is pressed the way a person presses it, which is what redraws the reader. When the
+ *   panel has not been built yet there is no tab to press and the mount that follows reads the
+ *   profile this call just wrote, so both orders end with the reader drawn from this profile.
+ */
 async function withProfile(page: Page, profile: Record<string, unknown>) {
   await page.evaluate((p) => (window as any).HYT_FOR_YOU.saveProfile(p), profile);
+  await page.waitForFunction((saved) => {
+    const w = window as any;
+    const p = w.HYT_FOR_YOU && w.HYT_FOR_YOU.profile();
+    return !!p && String(p.targetRole || '') === String(saved);
+  }, profile.targetRole, { timeout: 20000 });
   await page.goto('/pages/student.html#for-you');
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+  await drawReader(page);
   const host = page.locator('#hyt-fy-reader-courses');
   await host.waitFor({ state: 'visible', timeout: 20000 });
   return host;
+}
+
+/* Redraw the reader from the profile in hand. The tab press is the product's own path
+ * (selectTab -> renderTab), so the chart is built by the same code a reader's click builds it with,
+ * not by a test-only hook. */
+async function drawReader(page: Page) {
+  const tab = page.locator('#hyt-fy-tab-courses');
+  if (await tab.count()) {
+    await tab.click();
+    return;
+  }
+  await page.waitForSelector('#hyt-fy-tab-courses', { timeout: 20000 });
+  await page.locator('#hyt-fy-tab-courses').click();
 }
 
 test('a track that records skills draws its shape, and the card names the denominator', async ({ page }) => {
@@ -94,13 +132,21 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
     courses.forEach((c: any) => w.HYT_CATALOG.toggleFavorite('course', c.id));
     return courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), []);
   });
+  /* the same three waits as withProfile: the saves and the profile landed, the catalogue arrived,
+     and the panel was asked to draw from them - then the chart is a normal assertion, not a timeout
+     that happens to be long enough today */
+  await page.waitForFunction((want) => {
+    const w = window as any;
+    const p = w.HYT_FOR_YOU && w.HYT_FOR_YOU.profile();
+    return !!p && String(p.targetRole || '') === String(want);
+  }, 'Data Analyst', { timeout: 20000 });
   await page.goto('/pages/student.html#for-you');
   await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
     null, { timeout: 60000 });
+  await drawReader(page);
   const host = page.locator('#hyt-fy-reader-courses');
   await host.waitFor({ state: 'visible', timeout: 20000 });
-  /* the panel draws before the catalogue arrives on a cold load, so wait for the chart itself */
-  await host.locator('.hyt-fy-radar-box').waitFor({ state: 'attached', timeout: 30000 });
+  await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
 
   /* The dashboard's own figure for the same three courses, from the same saved ids. */
   await expect.poll(async () => (await page.locator('#kpi-saved-caption').innerText()).replace(/\s+/g, ' ').trim(),
