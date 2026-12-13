@@ -216,22 +216,9 @@ body:not([data-pf-mode="owner"]) .pf-head { max-width: 820px; margin-inline: aut
 .pf-status { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text); }
 .pf-status:empty { display: none; }
 
-/* A file control is a native control until it is told otherwise: the button inside it takes the
-   same shape as every other secondary button on the site. */
-.pf-form input[type="file"] { max-width: 100%; font-size: var(--text-sm); color: var(--text-muted); }
-.pf-form input[type="file"]::file-selector-button {
-  margin-inline-end: var(--space-3);
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: var(--border-w) solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semi);
-  cursor: pointer;
-}
+/* The field and its picker are the shared file rule in system.css now; this only says a file
+   field may not run past its column. */
+.pf-form input[type="file"] { max-width: 100%; }
 
 /* What a shared link carries, said once on the page that explains it. */
 .pf-carries { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--text-muted); }
