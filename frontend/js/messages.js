@@ -172,6 +172,32 @@
   function reason(err) {
     return String((err && err.message) || err || 'unknown error');
   }
+
+  /* What a failed read actually was, in words, and whether pressing again can change it.
+   * The panel used to print the error's own text, which was "Failed to fetch" for a browser that
+   * never reached the server and a machine code such as "internal_error" for a 500: both read as
+   * the same shrug, with a Try again button under them for refusals a retry cannot fix. */
+  function readFailure(err) {
+    var status = Number(err && (err.status || (err.response && err.response.status))) || 0;
+    var text = reason(err);
+    if (!status && /failed to fetch|networkerror|load failed|network request failed|err_connection/i.test(text)) {
+      return { retry: true, sentence: 'This browser could not reach the server, so the conversation was not read: '
+        + 'the connection did not open. It is offline, or the address this page is pointed at is not answering. '
+        + 'Nothing was lost, and nothing was sent.' };
+    }
+    if (status === 401 || status === 403) {
+      return { retry: false, sentence: 'This session is no longer signed in (the server answered ' + status
+        + '), so the conversation cannot be read here. Sign in again and it will be waiting.' };
+    }
+    if (status === 404) {
+      return { retry: false, sentence: 'The server has no conversation at that address (404), so there is nothing to read.' };
+    }
+    if (status >= 500) {
+      return { retry: true, sentence: 'The server could not read the conversation and answered ' + status
+        + (text && text !== String(status) ? ' (' + text + ')' : '') + '. The thread is still on the server.' };
+    }
+    return { retry: true, sentence: 'The conversation could not be read from the server: ' + text + '.' };
+  }
   function mine(viewer, who) {
     if (serverOn()) return cachedThreads();
     return all().filter(function (t) {
@@ -1057,10 +1083,16 @@
          and can never work is worse than the honest sentence. */
       var why = reason(err);
       var permanent = (err && err.status === 501) || /full version of the site/i.test(why);
-      renderNote(host, permanent
-        ? esc(why)
-        : 'The conversation could not be read from the server: ' + esc(why) +
-          ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
+      if (permanent) {
+        /* A refusal that says the job needs the full version of the site cannot come out
+           differently on the next press, so it is printed as the limit it is, with no button. */
+        renderNote(host, esc(why));
+        return;
+      }
+      var failure = readFailure(err);
+      renderNote(host, esc(failure.sentence) + (failure.retry
+        ? ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>'
+        : ''));
     }).then(function () {
       restoreDrafts(host, entry);
       /* a conversation that is already open on a phone is brought up to fill the screen, the way
