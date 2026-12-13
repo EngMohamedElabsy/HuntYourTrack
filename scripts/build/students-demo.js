@@ -59,13 +59,13 @@ const TRACKS = path.join(DATA, 'tracks-hierarchy.json');
  */
 const STUDENTS = [
   {
-    id: 'demo-mohamed-elabsy',
+    id: 'demo-mariam-adel',
     email: 'student@huntyourtrack.local',
-    name: 'Mohamed Elabsy',
+    name: 'Mariam Adel',
     faculty: 'computers-ai',
     department: 'Computer Science',
     country: 'Egypt',
-    bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.',
+    bio: 'Third-year Computer Science student. Backend and cloud focus, currently working through Docker and Kubernetes.',
     track: 'Back-End Development',
     steps: 14,
     done: 9,
