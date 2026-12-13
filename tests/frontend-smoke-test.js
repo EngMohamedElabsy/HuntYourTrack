@@ -1,3 +1,7 @@
+/* The landing and sign-in pages, driven in a real browser: no backend, because /auth/me is mocked
+   below, and no database. Nothing ran this file in CI until it was named in
+   tests/browser-suites.txt, which the browser job reads one process per line - the only npm script
+   that pointed at it, `test:auth`, is never called by the workflow. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
