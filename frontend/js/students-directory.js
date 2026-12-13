@@ -84,10 +84,15 @@
         return q.split(' ').every(function (word) { return hay.indexOf(word) !== -1; });
     }
 
-    function searchCountLine(shown, total, query) {
+    /* The count line, filtered or not. The unfiltered wording comes from the caller, because the
+       two builds are not counting the same thing: on the server it is how many students published,
+       and on the demo build it is how many profiles ship with the copy. Borrowing the published
+       wording on the demo build made the count claim a choice those six people never made, one
+       line under a lede saying they did not make it. */
+    function searchCountLine(shown, total, query, base, noneText) {
         var q = String(query || '').trim();
-        if (!q) return countLine(total);
-        if (!shown) return 'No published profile matches "' + q + '".';
+        if (!q) return (base || countLine)(total);
+        if (!shown) return (noneText || 'No profile matches') + ' "' + q + '".';
         return shown + ' of ' + total + (total === 1 ? ' matches' : ' match') + ' "' + q + '".';
     }
 
@@ -212,6 +217,20 @@
             + 'not students who published on this server. Nobody on this list chose to publish.';
     }
 
+    /* The heading says the same thing as the lede. On the demo build nobody published, so a
+       heading reading "Students who published a profile" over the demo lede was the same
+       contradiction one line higher up. */
+    function demoTitle() { return 'Students in this demo'; }
+
+    /* The tab title and the share card carry the same sentence as the heading, so they move with
+       it: a demo build whose tab says "Students who published a profile" is the same false claim
+       one surface further out. */
+    function setTitle(text) {
+        var title = document.getElementById('pf-title');
+        if (title && text) title.textContent = text;
+        if (document && text) document.title = 'HuntYourTrack \u00b7 ' + text;
+    }
+
     function setLede(text) {
         var lede = document.getElementById('sd-lede');
         if (lede && text) lede.textContent = text;
@@ -248,25 +267,29 @@
             return;
         }
         if (state.kind === 'demo') {
+            setTitle(demoTitle());
             setLede(state.serverFailed !== undefined ? serverFailedLede(state.serverFailed) : demoLede());
-            count.textContent = demoCountLine(state.profiles.length);
             if (!state.profiles.length) {
+                count.textContent = demoCountLine(0);
                 list.appendChild(empty('This copy of the site ships no demo profiles',
                     'The demo directory that ships with this build is empty, so there is nothing to list here. '
                     + 'On the full site a student appears after they publish their own profile.'));
                 return;
             }
-            count.textContent = searchCountLine(visible.length, state.profiles.length, query);
+            count.textContent = searchCountLine(visible.length, state.profiles.length, query,
+                demoCountLine, 'No demo profile matches');
             if (query && !visible.length) {
                 list.appendChild(empty('Nothing matches that name',
-                    'Only students who published a profile appear here.',
+                    'Only the demo profiles that ship with this copy of the site are listed here.',
                     { label: 'Clear the search', onClick: clearSearch }));
                 return;
             }
             visible.forEach(function (person) { list.appendChild(row(person, true)); });
             return;
         }
-        count.textContent = searchCountLine(visible.length, state.published, query);
+        setTitle('Students who published a profile');
+        count.textContent = searchCountLine(visible.length, state.published, query,
+            countLine, 'No published profile matches');
         if (query && !visible.length) {
             list.appendChild(empty('Nothing matches that name',
                 'Only students who published a profile appear here.',
@@ -375,7 +398,7 @@
        by the fetch that answers afterwards. */
     var currentQuery = '';
 
-    var API = { directoryOf: directoryOf, matches: matches, searchCountLine: searchCountLine, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
+    var API = { directoryOf: directoryOf, matches: matches, searchCountLine: searchCountLine, demoTitle: demoTitle, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
 
     if (!document || !document.createElement) {
         if (typeof module !== 'undefined' && module.exports) module.exports = API;
