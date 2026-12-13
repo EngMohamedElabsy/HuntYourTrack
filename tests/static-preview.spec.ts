@@ -42,7 +42,7 @@ function watchApi(page: import('@playwright/test').Page) {
 test('a visitor signs up, saves, applies, reloads and signs out, and no call leaves the browser', async ({ page }) => {
   const calls = watchApi(page);
 
-  await page.goto('/pages/auth.html');
+  await page.goto('/pages/auth.html?redirect=student');
   expect(await page.evaluate(() => (window as any).HYT_API_CONFIG.useServer)).toBe(false);
   expect(await page.evaluate(() => (window as any).HYT_LOCAL_API.active())).toBe(true);
 
@@ -144,7 +144,7 @@ test('the notice says this is a demo session and keeps the way to the real thing
 });
 
 test('the demo keeps one namespaced key that survives a reload and a second tab, with no plain password', async ({ page, context }) => {
-  await page.goto('/pages/auth.html');
+  await page.goto('/pages/auth.html?redirect=student');
   await page.locator('#btn-signup').click();
   await page.locator('#signup-name').fill('Bassel Demo');
   await page.locator('#signup-email').fill('bassel.demo@example.com');
@@ -195,7 +195,7 @@ test('the demo keeps one namespaced key that survives a reload and a second tab,
 });
 
 test('a half-written document starts clean instead of throwing', async ({ page }) => {
-  await page.goto('/pages/auth.html');
+  await page.goto('/pages/auth.html?redirect=student');
   await page.evaluate((key) => localStorage.setItem(key, '{"version":1,"users":[{"email"'), DEMO_KEY);
   await page.reload();
 
