@@ -66,9 +66,11 @@ cleared site-data folder starts with none of it, so run this on the machine you 
 
 4. Sign out and leave the browser on the home page, signed out, at 1280x720.
 
-If he presents from the local stack instead, the pre-flight is the same three steps against a plain
-`npm start` (<http://127.0.0.1:3000/>): no environment variable, no generated password. A lite boot
-creates five seats and prints them with what each one can do:
+If he presents from the local stack instead, the pre-flight is the same three steps against
+`npm run start:lite` (<http://127.0.0.1:3000/>). It is not `npm start`: that command now defaults to
+the full stack, probes MySQL and MongoDB, and exits 1 when either is missing. `npm run start:lite`
+is the one that always serves the shipped dataset with no database. A lite boot creates five seats
+and prints them with what each one can do:
 
 | Seat | Password | What it does in the demo |
 | --- | --- | --- |
@@ -82,6 +84,21 @@ The admin password is fixed by the **first** boot that creates the seats: if `.d
 already carries an administrator seeded under an older command, it keeps that password. Delete
 `.data/lite-state.json` for the state described here.
 
+### The seats on the full stack (`docker compose`), which are not the lite seats
+
+| Seat | Password | What it is |
+| --- | --- | --- |
+| `student@huntyourtrack.local` | `HuntYourTrack2026!` | save a course, apply to a posting, upload a CV |
+| `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publish a posting, read the applicants |
+| `provider@huntyourtrack.local` | `HuntYourTrack2026!` | one provider page and its courses |
+| `admin@huntyourtrack.local` | `HuntYourTrackAdmin2026!` | the admin console, seven scopes |
+
+The last row is the difference that catches people: on the full stack `admin@huntyourtrack.local`
+is an **administrator** whose password comes from `ADMIN_PASSWORD` in `.env`, not a student seat on
+the demo password. `youssef.kamal@example.com` is not created by the compose stack at all (it needs
+`SEED_DEMO_ADMIN=true`). The full command list, the health check and the failure table are in
+[runbook-demo.md](../runbook-demo.md).
+
 ## 1. Home - the claim, then the numbers (0:00) [both]
 
 `https://engmohamedelabsy.github.io/HuntYourTrack/` (1.9 s to load)
@@ -89,10 +106,12 @@ already carries an administrator seeded under an older command, it keeps that pa
 - Read the headline out loud: **"Stop collecting courses. Start building a track."**
 - **Scroll once.** At 1280x720 the four numbers sit below the fold (the strip starts about 956 px
   down a 720 px viewport). Do not read them from memory while they are off screen.
-- Point at them in this order: **10,520 courses**, **5,346 providers in the directory**, **31 track
-  families**, **310 internships & programs** - and **311** once the pre-flight posting has been
-  approved, which is the state the machine will be in when he presents. The line under them reads
-  *"10,520 courses, plus a separate catalog of 1,757 Arabic-language courses"*.
+- Point at them in this order: **10,505 courses**, **5,346 providers in the directory on the deployed
+  build / 5,347 on the local stack at this tree**, **31 track families**, **310 internships & programs**
+  - and **311** once the pre-flight posting has been approved, which is the state the machine will be
+  in when he presents. The line under them reads
+  *"10,505 courses, plus a separate catalog of 1,757 Arabic-language courses"*.
+  Read the four figures off the strip on the morning; both builds print them and they are the authority.
 - One sentence of what a track is, in the product's own words: "a short list of real courses in the
   order to take them, and every course and posting links to its source."
 
@@ -201,7 +220,7 @@ this browser's, and the screening matrix says so itself.
 | After DISCIPLINE = Programming, AI & Cybersecurity | 2,015 / 1,837 + 178 | **2,015 / 1,837 + 178** (unchanged) |
 | After searching `python` | 153 / 150 + 3 | **153 / 150 + 3** (unchanged) |
 | CV check | 16 skills, 2,254 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2), 171-256 ms | same six figures; **15 ms** for the check |
-| Home strip | 10,523 courses, 5,346 providers, 31 track families, 310 internships | **10,520 / 5,346 / 31 / 310**, and **311** after the pre-flight posting is approved |
+| Home strip | 10,523 courses, 5,346 providers, 31 track families, 310 internships | **10,505 / 5,346 deployed (5,347 local) / 31 / 310**, and **311** after the pre-flight posting is approved |
 | Arabic-language courses | not quoted | **1,757**, its own catalogue |
 | Workspace Saved header | 1 saved item / 1 application sent | **1 saved item / Nothing sent** on a clean pre-flight |
 | Home load | 3.0 s to paint | **0.7 s DOMContentLoaded, 1.9 s load** |
