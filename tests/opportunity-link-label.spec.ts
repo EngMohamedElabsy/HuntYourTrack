@@ -133,10 +133,12 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    // one destination is one Tab stop: the title carries it on each face, and the icon and the
-    // pill that used to repeat it are a pointer target and gone respectively
-    expect(row.frontStops, 'the front face has one Tab stop for the details page').toBe(1);
-    expect(row.backStops, 'the back face has one Tab stop for the details page').toBe(1);
+    // The button opens the details page now (US975: the first press on a card must not leave the
+    // site), so the title and the button are the two keyboard routes on each face, and the
+    // provider's page is the second control beside them. The icon stays a pointer target out of
+    // the tab order and the pill that used to repeat the destination is gone.
+    expect(row.frontStops, 'the front face routes to the details page from the title and the button').toBe(2);
+    expect(row.backStops, 'the back face routes to the details page from the title and the button').toBe(2);
     expect(row.pill, 'no third route to the details page').toBe(false);
     expect(row.icon, 'the View Details icon is still on the card').toBe(true);
     expect(row.iconInTabOrder, 'the View Details icon is out of the tab order').toBe(false);
