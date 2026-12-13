@@ -58,7 +58,7 @@ function callRoute(query = {}) {
 const report = (id, entityType, entityId, extra = {}) => ({
   id, reporter_id: 2, entity_type: entityType, entity_id: entityId, reason: 'dead link', details: 'the link 404s',
   status: 'open', created_at: new Date('2026-12-09T10:00:00Z'), resolved_at: null,
-  reporter_name: 'Mohamed Elabsy', reporter_email: 'student@huntyourtrack.local', ...extra,
+  reporter_name: 'Mariam Adel', reporter_email: 'student@huntyourtrack.local', ...extra,
 });
 
 test.beforeEach(() => { reports = []; rowsByTable = {}; openCount = 0; queries = []; });
@@ -97,7 +97,7 @@ test('a report comes back in the shape the page reads, with the record\'s name a
       assert.ok(field in row, `every row carries ${field}, which the panel reads`);
     }
   }
-  assert.strictEqual(body.reports[0].reporter, 'Mohamed Elabsy');
+  assert.strictEqual(body.reports[0].reporter, 'Mariam Adel');
   assert.strictEqual(body.reports[0].targetType, 'course');
 });
 
