@@ -42,6 +42,11 @@ const CI_STEPS = [
   ['scripts/ci/verify-flag-grid.js'],
   ['scripts/ci/verify-registry-ids.js'],
   ['scripts/ci/verify-ladder-build.js'],
+  // A closed test is not a gate. tests/auth-security-test.js drove a real server over HTTP and
+  // asserted eight security behaviours, and nothing ran it: it was named in no list and no
+  // workflow, so it could not fail. It runs in lite mode on its own state file, which is why it
+  // needs no service, and it exits non-zero on the first failed assertion.
+  ['tests/auth-security-test.js'],
 ];
 
 function steps() {

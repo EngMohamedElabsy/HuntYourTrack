@@ -16,6 +16,11 @@ process.env.ALLOWED_ORIGINS = 'http://localhost:8080,http://127.0.0.1:8080';
 // against the shared one finds every address below already registered and answers 409 where this
 // suite expects 201. It is deleted at the end.
 process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-auth-security-${process.pid}.json`);
+// The suite drives a real server over HTTP and asserts a registration answers 201, so it needs a
+// store, not a database server. Without this it ran in full mode wherever DATABASE_MODE was unset,
+// answered 503 from a database that was not there, and failed - which is why nothing ran it. Lite
+// mode is the store this file already points at, and it needs no service.
+process.env.DATABASE_MODE = 'lite';
 
 const server = require('../backend/server');
 
