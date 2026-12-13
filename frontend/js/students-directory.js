@@ -163,12 +163,30 @@
         card.appendChild(h('p', 'sys-empty__body', body));
         if (action) {
             var actions = h('div', 'pf-empty-actions');
-            var link = h('a', 'sys-btn sys-btn--primary', action.label);
-            link.href = action.href;
-            actions.appendChild(link);
+            /* A control that goes somewhere is a link; one that re-reads is a button. The failed
+               read used to offer "Reload", which made the same request and failed the same way. */
+            var control = action.onClick
+                ? h('button', 'sys-btn sys-btn--primary', action.label)
+                : h('a', 'sys-btn sys-btn--primary', action.label);
+            if (action.onClick) {
+                control.type = 'button';
+                control.addEventListener('click', action.onClick);
+            } else {
+                control.href = action.href;
+            }
+            actions.appendChild(control);
             card.appendChild(actions);
         }
         return card;
+    }
+
+    /* The list below came from the file the site ships, not from the server. Saying "this copy has
+       no server" would be false here - there is one, it did not answer - so this sentence says
+       which list it is and why. */
+    function serverFailedLede(status) {
+        return 'The server did not answer' + (status ? ' (HTTP ' + status + ')' : '')
+            + ', so this is the demo directory that ships with the site: the profiles that come with the build, '
+            + 'not students who published on this server. Nobody on this list chose to publish.';
     }
 
     function setLede(text) {
@@ -188,20 +206,22 @@
             list.appendChild(empty('The directory did not load',
                 'The page asked for the profiles that ship with this site and did not get them back. '
                 + 'Nothing here says the directory is empty: it says the list could not be read. '
-                + 'Reload the page to try again.',
-                { label: 'Reload', href: 'students.html' }));
+                + 'Try again below: this re-reads the file, it does not reload the page.',
+                { label: 'Try again', onClick: boot }));
             return;
         }
         if (state.kind === 'failed') {
             setLede(failedLede());
             count.textContent = 'The directory could not be read.';
             list.appendChild(empty('The directory did not load',
-                'The server did not answer. Reload the page to try again.',
-                { label: 'Reload', href: 'students.html' }));
+                'The server did not answer' + (state.status ? ' (HTTP ' + state.status + ')' : '') + ', and the copy of the '
+                + 'directory that ships with this site could not be read either. Nothing here says the directory is empty: '
+                + 'it says the list could not be read.',
+                { label: 'Try the server again', onClick: boot }));
             return;
         }
         if (state.kind === 'demo') {
-            setLede(demoLede());
+            setLede(state.serverFailed !== undefined ? serverFailedLede(state.serverFailed) : demoLede());
             count.textContent = demoCountLine(state.profiles.length);
             if (!state.profiles.length) {
                 list.appendChild(empty('This copy of the site ships no demo profiles',
@@ -224,38 +244,55 @@
 
     /* The static path: the shipped file answers /profiles. A 404, a body that is not JSON, or a
        document of the wrong shape is an unreadable directory and says so. */
-    function readShipped() {
+    function readShippedRows() {
         var url = dataBase() + 'students.json';
-        window.fetch(url, { cache: 'no-cache', headers: { Accept: 'application/json' } })
+        return window.fetch(url, { cache: 'no-cache', headers: { Accept: 'application/json' } })
             .then(function (res) {
                 if (!res.ok) throw new Error('students.json ' + res.status);
                 return res.json();
             })
             .then(function (file) {
                 var dir = directoryOf(file);
-                if (!dir.ok) { draw({ kind: 'unreadable' }); return; }
-                draw({ kind: 'demo', profiles: dir.rows });
+                return dir.ok ? dir.rows : null;
             })
-            .catch(function () { draw({ kind: 'unreadable' }); });
+            .catch(function () { return null; });
+    }
+
+    function readShipped() {
+        readShippedRows().then(function (rows) {
+            if (rows === null) { draw({ kind: 'unreadable' }); return; }
+            draw({ kind: 'demo', profiles: rows });
+        });
+    }
+
+    /* A refused read is not the end of the page. The directory the site ships is already on this
+       host, so the reader gets a list and a sentence saying where it came from, instead of a
+       "reload" that makes the same request and fails the same way - which is what a reader reports
+       as the page being broken. */
+    function serverFailed(status) {
+        readShippedRows().then(function (rows) {
+            if (rows && rows.length) { draw({ kind: 'demo', profiles: rows, serverFailed: status }); return; }
+            draw({ kind: 'failed', status: status });
+        });
     }
 
     function boot() {
         if (!serverOn()) { readShipped(); return; }
         window.fetch(apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
             .then(function (res) {
-                return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, json: json }; });
+                return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
             })
             .then(function (out) {
-                if (!out.ok || !out.json || !Array.isArray(out.json.profiles)) { draw({ kind: 'failed' }); return; }
+                if (!out.ok || !out.json || !Array.isArray(out.json.profiles)) { serverFailed(out.status); return; }
                 draw({ kind: 'ok', published: Number(out.json.published) || 0, profiles: out.json.profiles });
             })
-            .catch(function () { draw({ kind: 'failed' }); });
+            .catch(function () { serverFailed(0); });
     }
 
     /* The two pure readings above, for the test that proves the shipped file and the page agree.
        Nothing below runs without a document, so requiring this file in Node answers those two and
        stops. */
-    var API = { directoryOf: directoryOf, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, dataBase: dataBase };
+    var API = { directoryOf: directoryOf, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
 
     if (!document || !document.createElement) {
         if (typeof module !== 'undefined' && module.exports) module.exports = API;
