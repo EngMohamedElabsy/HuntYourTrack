@@ -82,7 +82,7 @@
             <div class="nav-cta-group">
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, internships, or @provider..." autocomplete="off" aria-label="Search courses, internships, or providers">
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, internships, jobs, providers or people" autocomplete="off" aria-label="Search courses, internships, jobs, providers and people">
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
                 <a data-saved-link data-bar-key="saved" href="student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved items" title="Saved items">
@@ -101,16 +101,16 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Search · courses, internships, jobs and providers</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Search · courses, internships, jobs, providers and people</span>
                 <h1 id="search-page-title" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Search Results
                 </h1>
                 <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, jobs and providers.
+                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, jobs, providers and people.
                 </p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
-                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, or @provider..." oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
+                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, jobs, providers or people" oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
                 <button type="button" class="btn btn-primary" onclick="runUnifiedSearch(true)" style="white-space: nowrap;">Search</button>
             </div>
         </header>
@@ -415,8 +415,11 @@
                that read resolved - and stayed there if it never did. Do not move it back down. */
             let html = '';
             /* People: the same section the header box shows, for the same query, from the same
-               route. The shared renderer fills this slot with loading, results, or an error. */
-            if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2 && (currentTab === 'all' || currentTab === 'courses')) {
+               route. The shared renderer fills this slot with loading, results, or an error.
+               It is on EVERY tab, not only All and Courses: the owner's rule is that a search
+               returns accounts wherever it is run, and a reader who narrowed to Jobs has not
+               said they stopped looking for people. */
+            if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2) {
                 html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
             }
             if (providersPending) {
@@ -558,16 +561,9 @@
             root.setAttribute('data-search-ready', '1');
             const peopleSlot = document.getElementById('hyt-search-people');
             if (peopleSlot && window.HYT_PEOPLE) {
-                window.HYT_PEOPLE.render(peopleSlot, cleanQuery,
-                    (label) => '<h2 style="font-size:1.15rem;font-weight:800;margin:0 0 0.85rem;">' + label + '</h2>',
-                    (people) => '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.9rem;">'
-                        + people.map((p) => `
-                            <div class="panel" style="padding:1rem;display:flex;align-items:center;gap:0.75rem;">
-                                <div style="min-width:0;">
-                                    <div style="font-weight:700;font-size:0.95rem;">${escapeHtmlText(p.name)}</div>
-                                    <div style="font-size:0.78rem;color:var(--color-muted-foreground);">${escapeHtmlText([p.faculty, p.department].filter(Boolean).join(' · '))}</div>
-                                </div>
-                            </div>`).join('') + '</div>');
+                /* One card, drawn by the module that also draws the boards' panel and the header
+                   box's rows, so the three cannot describe the same account differently. */
+                window.HYT_PEOPLE.render(peopleSlot, cleanQuery, window.HYT_PEOPLE.heading, window.HYT_PEOPLE.cards);
             }
             if (window.HYT_CARDS) window.HYT_CARDS.startLiveTimers();
         }
