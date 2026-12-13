@@ -115,6 +115,9 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
   cursor: grab;
 }
 .hyt-dock-track::-webkit-scrollbar { display: none; }
+/* A tile sliced by the row's right edge keeps its icon, which is the sliver that says the
+   row continues, and drops the fragment of its name the slice would show. */
+.hyt-dock-tile.is-peek .hyt-dock-name { visibility: hidden; }
 .hyt-dock-track.is-dragging { cursor: grabbing; }
 
 .hyt-dock-tile {
