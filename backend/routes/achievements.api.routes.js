@@ -1,0 +1,139 @@
+'use strict';
+/**
+ * Achievements and certificates, on the account.
+ *
+ * The table has existed since 039_student_achievements.sql; nothing read it. So the form on the
+ * student page posted to a route that was not there, took the 404, and left the student looking
+ * at an unchanged screen. These three routes are the missing half: the same rows, the same
+ * account scoping and the same JSON shape the lite backend answers with, so a row written here
+ * is the row the achievements list and the shared profile read back.
+ *
+ * What the server records is the evidence, not a verdict. It never decides that a line is true:
+ * a kept file or an issuer link is evidence, a line typed by hand is a claim, and the page says
+ * which is which from what is stored here.
+ */
+const crypto = require('crypto');
+const express = require('express');
+const { queryAll, one, query } = require('../db/mysql');
+const { asyncHandler, ApiError } = require('../lib/http');
+const { requireAuth } = require('../middleware/auth');
+
+const router = express.Router();
+
+const TITLE_MAX = 120;
+const ISSUER_MAX = 80;
+const LINK_MAX = 500;
+const FILE_NAME_MAX = 140;
+const FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
+
+/* The row the page draws. Same keys as the lite backend answers with, including the file block,
+   so the achievements page does not need to know which backend it is talking to. */
+function achievementOut(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    issuer: row.issuer || '',
+    finished: row.finished || '',
+    evidence_type: row.evidence_type || 'none',
+    evidence_url: row.evidence_url || '',
+    file: row.file_name
+      ? {
+          name: row.file_name,
+          type: row.file_type || '',
+          size: Number(row.file_size) || 0,
+          kept: !!row.file_data,
+          data: row.file_data || '',
+        }
+      : null,
+    created_at: row.created_at || null,
+  };
+}
+
+/* One id, never derived from the account or the title: the id travels in a delete path, so it
+   must not carry anything about the person who owns it. */
+function newId() {
+  return 'ach-' + crypto.randomBytes(12).toString('hex');
+}
+
+router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    'SELECT id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+      + 'FROM student_achievements WHERE account_id = ? ORDER BY created_at DESC, id DESC',
+    [req.user.id]
+  );
+  res.json({ success: true, mode: 'mysql', count: rows.length, achievements: rows.map(achievementOut) });
+}));
+
+router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const title = String(body.title || '').trim().slice(0, TITLE_MAX);
+  if (!title) throw new ApiError(400, 'An achievement needs a title.');
+  const issuer = String(body.issuer || '').trim().slice(0, ISSUER_MAX);
+  const finished = /^\d{4}-\d{2}$/.test(String(body.finished || '')) ? String(body.finished) : '';
+  const link = String(body.link || body.evidence_url || '').trim().slice(0, LINK_MAX);
+  if (link && !/^https:\/\/[^\s]+$/i.test(link)) {
+    throw new ApiError(400, 'A verification link has to start with https://.');
+  }
+
+  const file = body.file && typeof body.file === 'object' ? body.file : null;
+  let fileRecord = null;
+  if (file && file.name) {
+    const data = typeof file.data === 'string' ? file.data : '';
+    if (data && data.length > FILE_CHARS_MAX) {
+      throw new ApiError(413, 'That certificate is too large to keep on the account. Use a file under 300 KB.');
+    }
+    if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
+      throw new ApiError(400, 'The certificate has to arrive as a base64 data URL.');
+    }
+    fileRecord = {
+      file_name: String(file.name).slice(0, FILE_NAME_MAX),
+      file_type: String(file.type || '').slice(0, 80),
+      file_size: Number(file.size) || 0,
+      file_data: data || '',
+    };
+  }
+
+  const id = newId();
+  const evidenceType = fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none');
+  await query(
+    'INSERT INTO student_achievements '
+      + '(id, account_id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data) '
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [
+      id,
+      req.user.id,
+      title,
+      issuer || null,
+      finished || null,
+      evidenceType,
+      link || null,
+      fileRecord ? fileRecord.file_name : null,
+      fileRecord ? fileRecord.file_type : null,
+      fileRecord ? fileRecord.file_size : null,
+      fileRecord ? fileRecord.file_data : null,
+    ]
+  );
+
+  /* Read the row back rather than echoing the request: what the page shows next is what the
+     table holds, including the server's own created_at. */
+  const row = await one(
+    'SELECT id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+      + 'FROM student_achievements WHERE id = ? AND account_id = ?',
+    [id, req.user.id]
+  );
+  res.status(201).json({ success: true, mode: 'mysql', achievement: achievementOut(row) });
+}));
+
+router.delete('/achievements/:id', requireAuth, asyncHandler(async (req, res) => {
+  /* Scoped to the account, so another account's id answers exactly like an id that never
+     existed. The achievements page removes a row by this route, and a 404 here is the answer
+     "not yours", not a hint that it exists. */
+  const out = await query('DELETE FROM student_achievements WHERE id = ? AND account_id = ?', [
+    String(req.params.id),
+    req.user.id,
+  ]);
+  if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
+  res.json({ success: true, mode: 'mysql', removed: req.params.id });
+}));
+
+module.exports = router;
