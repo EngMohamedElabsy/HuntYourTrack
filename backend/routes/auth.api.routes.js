@@ -14,6 +14,7 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { MAX, profileName } = require('../lib/validate');
+const { setSessionCookie, clearSessionCookie } = require('../lib/session-cookie');
 
 const router = express.Router();
 

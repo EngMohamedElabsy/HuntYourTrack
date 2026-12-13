@@ -172,3 +172,29 @@ test('the gate table matches what each page says about itself', () => {
         assert.deepEqual(declared, roles.slice().sort(), `${file} agrees with the gate`);
     }
 });
+
+test('every file that sets or clears the cookie imports it', () => {
+    /* A helper that is called but never required is a ReferenceError at sign-in time and nowhere
+       else, so it passes every test that does not sign in. The SQL router and the lite router are
+       separate files with separate imports, and CI signs in through the SQL one while these tests
+       sign in through the lite one - which is exactly how a missing import in one of them reached
+       this branch. This reads the callers instead of trusting the two files to stay in step. */
+    const HELPERS = ['setSessionCookie', 'clearSessionCookie', 'readCookie'];
+    const backend = path.join(ROOT, 'backend');
+    const lib = path.join(backend, 'lib', 'session-cookie.js');
+    const offenders = [];
+    const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) { walk(full); continue; }
+            if (!entry.name.endsWith('.js') || full === lib) continue;
+            const source = fs.readFileSync(full, 'utf8');
+            const calls = HELPERS.filter((h) => new RegExp(`(^|[^.\\w])${h}\\(`, 'm').test(source));
+            if (!calls.length) continue;
+            const imports = /require\((['"])(\.\.?\/)+(?:.*\/)?session-cookie\1\)/.test(source);
+            if (!imports) offenders.push(`${path.relative(ROOT, full)} calls ${calls.join(', ')} without importing session-cookie`);
+        }
+    };
+    walk(backend);
+    assert.deepEqual(offenders, [], 'every caller imports the cookie helpers it uses');
+});
