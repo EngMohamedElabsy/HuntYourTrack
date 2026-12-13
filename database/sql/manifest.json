@@ -319,6 +319,11 @@
       "seq": 60,
       "folder": "core",
       "file": "060_achievement_evidence_media.sql"
+    },
+    {
+      "seq": 61,
+      "folder": "student",
+      "file": "061_achievement_repo_and_linkedin.sql"
     }
   ]
 }

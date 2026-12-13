@@ -4026,6 +4026,35 @@ function liteCleanHours(value) {
   return Math.round(n * 10) / 10;
 }
 
+/* The repository and the post, held to the same rule as the MySQL route so the two backends refuse
+   the same addresses with the same words. */
+function liteCleanRepoUrl(value) {
+  if (value === undefined) return undefined;
+  const raw = String(value || '').trim().slice(0, 300);
+  if (!raw) return null;
+  let url;
+  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A repository address has to be a full https://github.com/... address.'); }
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (url.protocol !== 'https:' || !/^(www\.)?github\.com$/i.test(url.hostname) || parts.length < 2) {
+    throw new ApiError(400, 'A repository address has to be a full https://github.com/owner/repository address.');
+  }
+  return 'https://github.com/' + parts[0] + '/' + parts[1].replace(/\.git$/i, '');
+}
+
+function liteCleanLinkedInUrl(value) {
+  if (value === undefined) return undefined;
+  const raw = String(value || '').trim().slice(0, 300);
+  if (!raw) return null;
+  let url;
+  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A post address has to be a full https://www.linkedin.com/... address.'); }
+  const path = url.pathname.replace(/\/+$/, '');
+  const isPost = /^\/(posts|pulse|feed\/update)\//i.test(path);
+  if (url.protocol !== 'https:' || !/^(www\.)?linkedin\.com$/i.test(url.hostname) || !isPost) {
+    throw new ApiError(400, 'A LinkedIn address has to be a post, like https://www.linkedin.com/posts/... .');
+  }
+  return 'https://www.linkedin.com' + path;
+}
+
 function achievementOut(row) {
   return {
     id: row.id,
@@ -4037,6 +4066,8 @@ function achievementOut(row) {
     started_on: row.started_on || '',
     ended_on: row.ended_on || '',
     hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
+    repo_url: row.repo_url || '',
+    linkedin_url: row.linkedin_url || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     /* The same three keys the full mode answers with: a kept file says whether the bytes are here
@@ -4114,12 +4145,14 @@ router.post('/achievements', requireAuth, (req, res, next) => {
       };
     }
   }
-  let completedOn, startedOn, endedOn, hours;
+  let completedOn, startedOn, endedOn, hours, repoUrl, linkedinUrl;
   try {
     completedOn = liteCleanDate(body.completed_on, 'The completion date');
     startedOn = liteCleanDate(body.started_on, 'The start date');
     endedOn = liteCleanDate(body.ended_on, 'The end date');
     hours = liteCleanHours(body.hours);
+    repoUrl = liteCleanRepoUrl(body.repo_url);
+    linkedinUrl = liteCleanLinkedInUrl(body.linkedin_url);
   } catch (err) { return next(err); }
   const state = loadState();
   if (!Array.isArray(state.achievements)) state.achievements = [];
@@ -4137,6 +4170,8 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     started_on: startedOn === undefined ? '' : startedOn,
     ended_on: endedOn === undefined ? '' : endedOn,
     hours: hours === undefined ? null : hours,
+    repo_url: repoUrl === undefined ? '' : repoUrl,
+    linkedin_url: linkedinUrl === undefined ? '' : linkedinUrl,
     created_at: new Date().toISOString(),
   }, fileRecord || {});
   state.achievements.push(record);
@@ -4155,7 +4190,8 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
   if (body.title === undefined && body.issuer === undefined && body.finished === undefined
       && body.link === undefined && body.profile_kind === undefined
       && body.completed_on === undefined && body.started_on === undefined
-      && body.ended_on === undefined && body.hours === undefined) {
+      && body.ended_on === undefined && body.hours === undefined
+      && body.repo_url === undefined && body.linkedin_url === undefined) {
     return next(new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.'));
   }
   if (body.title !== undefined) {
@@ -4187,6 +4223,8 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
       row[field] = liteCleanDate(body[field], label) || '';
     }
     if (body.hours !== undefined) row.hours = liteCleanHours(body.hours);
+    if (body.repo_url !== undefined) row.repo_url = liteCleanRepoUrl(body.repo_url) || '';
+    if (body.linkedin_url !== undefined) row.linkedin_url = liteCleanLinkedInUrl(body.linkedin_url) || '';
   } catch (err) { return next(err); }
   state.achievements = rows;
   saveState();
