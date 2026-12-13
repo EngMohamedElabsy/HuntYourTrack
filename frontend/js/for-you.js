@@ -1338,7 +1338,10 @@
       internships: { discipline: 'all', region: 'all', type: 'all', org: 'all' },
       jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
     },
-    sort: { courses: 'fit', internships: 'fit', jobs: 'fit' }
+    sort: { courses: 'fit', internships: 'fit', jobs: 'fit' },
+    /* the profile's own stamp at the moment the panel was last drawn from it: see
+       redrawIfProfileMoved, which is what notices a profile written by another tab */
+    drawnProfileStamp: null
   };
 
   function regionName(v) {
@@ -2186,6 +2189,8 @@
 
     parts.push(radarCard(p));
     host.innerHTML = parts.join('');
+    /* what this panel was drawn from, so a later look can tell whether the profile has moved */
+    S.drawnProfileStamp = (p && p.updatedAt) || '';
   }
 
   function renderTab(tab) {
@@ -3051,6 +3056,24 @@
   document.addEventListener('hyt:catalogUpdated', function () {
     if (!DATA.loaded) return;
     try { renderTab(S.tab || 'courses'); } catch (e) { console.error('for-you redraw:', e); }
+  });
+
+  /* The panel is built once per account, and it is drawn from the profile in this browser at that
+     moment. A profile written somewhere else - another tab, the CV check in a second window - left
+     it drawn from the old one, so a reader who then went to For you saw the panel from before their
+     edit: a radar with no shape on it beside a role they had already named. This notices the move
+     when the section is the one being opened and redraws it, which costs one string compare when
+     nothing changed. */
+  function redrawIfProfileMoved() {
+    if (!DATA.loaded || !S.mounted) return;
+    var p = readProfile();
+    var stamp = (p && p.updatedAt) || '';
+    if (stamp === S.drawnProfileStamp) return;
+    try { renderTab(S.tab || 'courses'); } catch (e) { console.error('for-you redraw:', e); }
+  }
+  window.addEventListener('hashchange', function () {
+    if (String(window.location.hash || '').indexOf('for-you') < 0) return;
+    redrawIfProfileMoved();
   });
 
   window.HYT_FOR_YOU = {

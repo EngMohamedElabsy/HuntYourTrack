@@ -1616,9 +1616,29 @@ router.post('/follows', requireAuth, (req, res) => {
      `employer` and `company` are the same target (backend/lib/follows.js). */
   const targetType = normalizeFollowType(body);
   if (!isFollowType(targetType)) throw new ApiError(400, `targetType must be ${FOLLOW_TYPES.join(', ')}.`);
+  /* A company follow is a name, and `name` is one of the names a caller may send (lib/follows.js
+     followTargetId). A company with no identity is refused here rather than stored: the full-mode
+     route used to store it as a provider called "provider" because slugify('') answers that word,
+     and both layers answer this refusal with the same sentence. */
   const rawTarget = body.targetId || body.id || body.target || body.providerId || body.providerSlug
-    || body.providerName || body.trackSlug || body.track || '';
-  const targetId = fieldText(rawTarget, 'targetId');
+    || body.providerName || body.trackSlug || body.track || body.name || '';
+  if (targetType === 'company' && !String(rawTarget || '').trim()) {
+    throw new ApiError(400, 'A company follow needs the company it follows: send name with the '
+      + 'company, or targetId, id, providerId or providerSlug. Nothing was stored.');
+  }
+  const asked = fieldText(rawTarget, 'targetId');
+  /* A provider is followed by id, slug or the name the catalogue spells it with - the same three
+     things full mode's sentence names, and it reads all three now. The name is matched here rather
+     than inside targetExists, because that function is shared with /saves and a save that resolved
+     to a different provider would be the worse bug. */
+  let targetId = asked;
+  if (targetType === 'provider' && !targetExists('provider', asked)) {
+    const named = store().providers.find((p) => String(p.name || '').toLowerCase() === String(asked).toLowerCase());
+    if (!named) {
+      throw new ApiError(404, 'Provider not found: send providerId, providerSlug or name of a provider in the catalogue.');
+    }
+    targetId = String(named.slug || named.id);
+  }
   loadState();
   const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
   if (existing) return res.json({ success: true, follow: existing, alreadyFollowing: true });
