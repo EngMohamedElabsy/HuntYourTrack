@@ -349,10 +349,11 @@
     <section class="hyt-ws-section active" data-ws-section="overview">
       <div class="hyt-section-head">
         <div>
-          <span class="hyt-ws-kicker" id="student-overview-kicker">Student dashboard</span>
+          <!-- The headline is the headline: the kicker that said "Student dashboard" above it and
+               the dated line under it are gone. The date is still a fact the page owes the reader,
+               so it moved to the line under the figures, where it dates them rather than the
+               greeting. -->
           <h1 id="student-welcome-heading">Where you are, and what is next</h1>
-          <p data-counts-date style="margin: .3rem 0 0; font-size: .82rem; color: var(--color-muted-foreground);"></p>
-          
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" id="overview-cv-btn">Upload your CV</button>
@@ -434,31 +435,37 @@
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="saved" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-saved-label" data-one="Saved Item">Saved Items</div>
+          <div class="hyt-kpi-caption" id="kpi-saved-caption" hidden></div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
           <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Application Recorded">Applications Recorded</div>
+          <div class="hyt-kpi-caption" id="kpi-applied-caption" hidden></div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
+          <div class="hyt-kpi-value" id="kpi-verified-count">0</div>
           <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
-          <!-- The tile beside this one carries a sentence under its dash and says why it has no
-               number; this one carried the dash alone, which reads as a figure that failed to
-               load. Same shape, and the line says which of the two things is true: nothing is
-               recorded yet, or this build cannot record or count one. -->
-          <div class="hyt-kpi-note" id="kpi-verified-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;"></div>
+          <div class="hyt-kpi-caption" id="kpi-verified-caption" hidden></div>
+          <!-- Visually hidden and read aloud; its text is copied onto the card as its tooltip, so
+               the card itself carries a figure and its label and nothing else. -->
+          <span class="hyt-kpi-note" id="kpi-verified-note"></span>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">Overlap with the postings the CV check ranked highest</div>
-          <!-- A dash with no sentence under it is a figure that cannot account for itself: it
-               could mean no CV, a CV the service refused, or a number that failed to arrive.
-               This line says which, and the scoring path below keeps it true. -->
-          <div class="hyt-kpi-note" id="kpi-ats-note" style="font-size:.72rem;opacity:.75;line-height:1.35;margin-top:.2rem;">No CV read yet, so there is nothing to compare the postings with. Upload one in the CV check below.</div>
+          <div class="hyt-kpi-value" id="kpi-ats-score">0</div>
+          <!-- Short enough to sit on one line: it was the only label in the row that wrapped to
+               two lines of capitals, and the caveat under the row says what it is measuring. -->
+          <div class="hyt-kpi-label">CV overlap</div>
+          <div class="hyt-kpi-caption" id="kpi-ats-caption" hidden></div>
+          <span class="hyt-kpi-note" id="kpi-ats-note">No CV read yet, so there is nothing to compare the postings with. Upload one in the CV check below.</span>
         </div>
+        <!-- The day the figures were read, as the strip's own caption. The sentence that explains
+             a figure is not printed under it: it is the card's tooltip, so a reader who wants to
+             know why a number is zero can ask, and a reader who does not is not read a paragraph
+             inside a card. -->
+        <p class="hyt-kpi-asof" data-counts-date></p>
       </div>
 
       <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Catalog and activity charts"></div>
@@ -915,7 +922,7 @@
         if (!listEl) return;
         const follows = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getAll() : [];
         if (!follows.length) {
-          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet. Press <strong>Follow</strong> on a provider and their new courses and postings show up here.</span>';
+          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
           return;
         }
         listEl.innerHTML = follows.slice(0, 5).map((f) => `
@@ -1146,6 +1153,7 @@
           /* the recommendations read the tracks of the courses this account saved, so they are
              drawn again once those rows exist */
           renderRecommended();
+          try { renderKpiShapes(); renderKpiCaptions(); } catch (e) {}
           /* And so are the charts. They read the same two lists, and they were drawn once, at
              first paint, from whatever had landed by then - so the board held a different number
              of cards depending on how fast the server answered, and the page's height moved with
@@ -1181,8 +1189,8 @@
         const saves = serverLists.saves;
         if (saves && saves.length) {
           const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
-          const segs = Object.keys(kinds).map((k) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length })).filter((x) => x.value > 0);
-          cards.push(C.card({ title: 'What you saved', sub: saves.length + ' saved item' + (saves.length === 1 ? '' : 's'),
+          const segs = Object.keys(kinds).map((k, i) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length, color: kpiHue(i) })).filter((x) => x.value > 0);
+          cards.push(C.card({ title: 'What you saved',
             body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs) }));
           // last 14 calendar days, local time; a day with no saves is a real zero
           const days = [];
@@ -1200,7 +1208,7 @@
           if (dated) {
             const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
               tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + (per[key(dt)] || 0) + ' saved' }));
-            cards.push(C.card({ title: 'Saved per day', sub: 'Last 14 days, ' + dated + ' of your saves carry a date',
+            cards.push(C.card({ title: 'Saved per day',
               body: C.columns(rows) }));
           }
         }
@@ -1208,8 +1216,8 @@
         if (apps && apps.length) {
           const by = {};
           apps.forEach((a) => { const k = String(a.status || 'status not recorded').toLowerCase(); by[k] = (by[k] || 0) + 1; });
-          cards.push(C.card({ title: 'Applications by status', sub: apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' on your account',
-            body: (() => { const segs = Object.keys(by).map((k) => ({ label: k, value: by[k] })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
+          cards.push(C.card({ title: 'Applications by status',
+            body: (() => { const segs = Object.keys(by).map((k, i) => ({ label: k, value: by[k], color: kpiHue(i) })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
               const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
               /* The counts above say how many; this says which. Every row is the application it
                  names, and every row opens the posting it names. */
@@ -1485,7 +1493,7 @@
             .map((id) => document.getElementById(id))
             .map((el) => (el ? parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0));
           const ats = document.getElementById('kpi-ats-score');
-          const atsEmpty = !ats || /^(\s*—\s*|\s*-\s*)?$/.test(ats.textContent);
+          const atsEmpty = !ats || /^(\s*(?:0|—|-)\s*)?$/.test(ats.textContent);
           /* A pending or failed read is not an empty account: four zeros with a "could not be
              read" line under them would be one more claim nobody made. */
           /* In server mode the account is empty only once its rows have been read: 'idle' is a
@@ -1498,6 +1506,101 @@
           grid.style.display = empty ? 'none' : '';
           note.hidden = !empty;
         })();
+
+        renderKpiShapes();
+        renderKpiCaptions();
+      }
+
+      /* Each of the four figures gets a shape that suits the number behind it, because four
+       * identical rectangles say the four things are the same kind of thing and they are not.
+       * A card only grows a shape when its data is genuinely divided: saved items split by the
+       * kinds the account actually holds, applications split by status, the CV overlap as a meter
+       * against the scale it is scored on. A figure with nothing to divide stays a figure - a ring
+       * at 0 of 0, or a split bar with one segment, is a picture of a decision nobody made. */
+      /* The categorical palette, in order. A composition is divided into parts that are told apart
+       by hue, not by lightness: the chart ramp mixes toward the card colour, so a second segment
+       came out grey - a colour that reads as "no data" sitting beside one that reads as a value. */
+      function kpiHue(i) {
+        const H = ['var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-1)'];
+        return H[((i % H.length) + H.length) % H.length];
+      }
+
+      /* The caption under each figure: one short line about this student's own rows, never a
+         sentence about what the card is for. Every caption is built from the same rows the figure
+         above it counts, so the two cannot disagree, and a card with nothing to say keeps no
+         caption at all rather than a line of filler. */
+      function renderKpiCaptions() {
+        const put = (id, text) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = text || '';
+          el.hidden = !text;
+        };
+        const n = (count, one, many) => count + ' ' + (count === 1 ? one : many);
+        try {
+          const saves = Array.isArray(serverLists.saves) ? serverLists.saves : null;
+          if (!saves || !saves.length) put('kpi-saved-caption', '');
+          else {
+            const kinds = [['course', 'course', 'courses'], ['internship', 'internship', 'internships'], ['job', 'job', 'jobs'], ['provider', 'provider', 'providers']];
+            put('kpi-saved-caption', kinds.map(([k, one, many]) => {
+              const c = saves.filter((r) => (r.item_type || r.itemType) === k).length;
+              return c ? n(c, one, many) : null;
+            }).filter(Boolean).join(' \u00b7 '));
+          }
+        } catch (e) {}
+        /* The other three cards get no caption. He called the text under the numbers rambling
+           filler, and the one thing a figure cannot say for itself here is how it is split: the
+           saved card's strip shows a division and this names it. Everything else - the caveat on
+           a zero, the reason a figure is a dash - is already the card's tooltip. */
+        put('kpi-applied-caption', '');
+        put('kpi-verified-caption', '');
+        put('kpi-ats-caption', '');
+      }
+
+      function renderKpiShapes() {
+        const C = window.HYT_CHARTS;
+        if (!C) return;
+        const put = (figId, html) => {
+          const fig = document.getElementById(figId);
+          if (!fig) return;
+          const card = fig.closest('.hyt-kpi-card');
+          if (!card) return;
+          let host = card.querySelector('.hyt-kpi-shape');
+          if (!html) { if (host) host.remove(); return; }
+          if (!host) { host = document.createElement('div'); host.className = 'hyt-kpi-shape'; card.appendChild(host); }
+          host.innerHTML = html;
+        };
+        try {
+          const favs = (window.HYT_CATALOG && window.HYT_CATALOG.getFavorites) ? window.HYT_CATALOG.getFavorites() : null;
+          const courses = ((favs && favs.courses) || []).length;
+          const opps = ((favs && favs.opportunities) || []).length;
+          /* Each kind gets its own hue from the categorical palette. The chart ramp mixes toward
+             the card colour, so a second segment came out grey - which is a colour that says
+             "no data" sitting next to one that says "courses". */
+          const HUES = ['var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-1)'];
+          const segs = [];
+          if (courses) segs.push({ label: 'courses', value: courses, color: HUES[0] });
+          if (opps) segs.push({ label: 'internships and jobs', value: opps, color: HUES[1] });
+          put('kpi-saved-count', segs.length > 1 ? C.stack(segs) : '');
+        } catch (e) { /* a shape is decoration; the figure above it is the page */ }
+        try {
+          const rows = Array.isArray(serverLists.applications) ? serverLists.applications : [];
+          const by = {};
+          rows.forEach((r) => { const k = String(r.status || 'submitted'); by[k] = (by[k] || 0) + 1; });
+          const SHUES = ['var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-1)'];
+          const segs = Object.keys(by).map((k, i) => ({ label: k, value: by[k], color: SHUES[i % SHUES.length] }));
+          put('kpi-applied-count', segs.length > 1 ? C.stack(segs) : '');
+        } catch (e) {}
+        try {
+          const ats = window.HYT_LAST_ATS;
+          if (ats && Number(ats.max) > 0) {
+            const w = Math.max(0, Math.min(100, Math.round(100 * Number(ats.score) / Number(ats.max))));
+            put('kpi-ats-score', '<div class="hyt-kpi-meter" role="img" aria-label="CV overlap ' +
+              Number(ats.score) + ' out of ' + Number(ats.max) + '"><i style="--w:' + w + '%"></i></div>');
+          } else put('kpi-ats-score', '');
+        } catch (e) {}
+        /* Completed certificates keeps a plain figure: a ring needs a total to fill against and
+           this page knows of none, so a ring here would be a circle drawn around nothing. */
       }
 
       function setFacultySelect(id, value) {
@@ -1780,6 +1883,32 @@
          kept: the event covers a page that turns read-only later, the flag covers the first paint. */
       document.addEventListener('hyt:read-only', frameAsPreview);
       frameAsPreview();
+
+      /* A figure card carries a figure. The sentence that says why a figure is zero - nothing
+         recorded yet, or this build cannot count one, or the CV was never read - is still owed to
+         the reader, so it stays in the page and becomes the card's tooltip instead of a paragraph
+         inside the card. Every writer of those two notes already exists; this follows them rather
+         than duplicating their logic, so a note rewritten later is a tooltip rewritten with it. */
+      (function kpiTooltips() {
+        const pairs = ['kpi-verified-note', 'kpi-ats-note'];
+        function sync() {
+          pairs.forEach((id) => {
+            const note = document.getElementById(id);
+            if (!note) return;
+            const card = note.closest('.hyt-kpi-card');
+            if (!card) return;
+            const text = (note.textContent || '').trim();
+            if (text) card.title = text; else card.removeAttribute('title');
+          });
+        }
+        sync();
+        const observer = new MutationObserver(sync);
+        pairs.forEach((id) => {
+          const note = document.getElementById(id);
+          if (note) observer.observe(note, { childList: true, characterData: true, subtree: true });
+        });
+        document.addEventListener('hyt:session-ready', sync);
+      })();
 
       document.addEventListener('DOMContentLoaded', async () => {
         /* The devices list: one row per live session, the current one marked, and a button
