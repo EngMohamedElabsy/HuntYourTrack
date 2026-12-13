@@ -628,6 +628,19 @@
      * context are the faculty on the account and the faculty of a course the student saved, and a
      * card names whichever one it used. */
 
+    /* `empty` is the question every surface asks before it scores anything, and it used to be
+     * answered by the profile alone.
+     *
+     * A student who had set a faculty, or saved a course, and had not yet written a target role or
+     * a skill got the "Nothing can fit yet. Set a target role, add a few skills" box on all three
+     * For you tabs - while the dashboard panel above them listed the faculty as something the card
+     * knew and sent them there. The one surface that could pick for them refused, and the picks it
+     * could have made were the faculty's own courses. The account evidence is collected above, so
+     * the question is asked after it: a profile with nothing in it is only empty when the account
+     * holds nothing either. */
+    ctx.silent = !ctx.skillCount && !ctx.targetRole;
+    ctx.empty = profileIsEmpty(p) && !Object.keys(ctx.targetTracks).length && !Object.keys(ctx.targetFaculties).length;
+
     ctx.key = [currentUserId(), ctx.targetRole, Object.keys(ctx.skills).sort().join('|'),
       Object.keys(ctx.targetTracks).sort().join('|'), Object.keys(ctx.targetFaculties).sort().join('|'),
       ctx.country, ctx.city, String(ctx.remoteOk)].join('~');
@@ -795,6 +808,12 @@
     if (!readableLanguage(record.language)) out.fit = out.fit * LANGUAGE_PENALTY;
     out.pct = Math.round(out.fit * 100);
     out.label = out.hasSkillData ? (out.pct > 0 ? out.pct + '% fit' : 'no overlap') : 'no skill data';
+    /* A profile with no role and no skills has nothing to measure a percentage against, so the
+     * chip names the record the pick actually used instead of printing a fit it cannot know. */
+    if (silentProfile) {
+      if (out.trackSignal === 1) out.label = 'in the track you saved';
+      else if (out.trackSignal === 0.5) out.label = 'in your faculty';
+    }
 
     var skillHit = out.hasSkillData && out.matched.length > 0;
     var roleHit = out.roleSignal !== null && out.roleSignal > 0;
@@ -1695,6 +1714,12 @@
     return { records: DATA.jobs, kind: 'job', noun: 'live postings' };
   }
 
+  /* A silent profile has one signal, and it is a filing decision rather than a fit: the courses
+   * under one faculty run to hundreds. A list of hundreds under a heading that reads "what fits
+   * you" would be the filled-with-anything card in a new place, so a profile with no role and no
+   * skills gets six, and the tab says where they came from and how many there were to choose from. */
+  var SHORT_LIST = 6;
+
   function scoredPool(tab) {
     var ctx = context();
     if (!ctx || ctx.empty) return [];
@@ -1702,8 +1727,24 @@
     if (POOL_CACHE.byTab[tab]) return POOL_CACHE.byTab[tab];
     var src = tabSource(tab);
     var list = scoreList(src.records, src.kind, ctx);
+    if (ctx.silent) list = list.slice(0, SHORT_LIST);
     POOL_CACHE.byTab[tab] = list;
     return list;
+  }
+
+  /* What a silent profile's list was picked from, in the student's own terms: the faculty on their
+   * account, the tracks of the courses they saved, or the faculty those courses are filed under.
+   * The same three facts the matcher used, so the sentence and the list cannot disagree. */
+  function silentBasisLine(ctx) {
+    var parts = [];
+    var faculties = Object.keys(ctx.targetFaculties);
+    var ownFaculty = faculties.filter(function (k) { return ctx.targetFaculties[k] === 'account'; });
+    var savedFaculty = faculties.filter(function (k) { return ctx.targetFaculties[k] === 'saved'; });
+    var savedTracks = Object.keys(ctx.targetTracks).filter(function (k) { return ctx.targetTracks[k] === 'saved'; });
+    if (ownFaculty.length) parts.push('your faculty (' + facultyLabel(ownFaculty[0]) + ')');
+    if (savedTracks.length) parts.push('the tracks of the courses you saved');
+    else if (savedFaculty.length) parts.push('the faculty of the courses you saved');
+    return parts.length ? 'Picked from ' + parts.join(' and ') : '';
   }
 
   function jobHaystack(j) {
@@ -1804,8 +1845,11 @@
   /* ── one tab, painted ─────────────────────────────────────────────────── */
   function emptyProfileHtml(tab) {
     var noun = tab === 'courses' ? 'courses' : (tab === 'internships' ? 'internships' : 'jobs');
-    return '<strong>Nothing can fit yet.</strong>Set a target role, add a few skills, or drop a CV into the profile above, ' +
-      'and this tab fills with the ' + noun + ' that fit. ' +
+    /* The faculty is one of the answers, and it is the one a new account can give without writing
+       anything: a sentence that offered only a role, a skill or a CV hid the setting that fills
+       this tab on its own. */
+    return '<strong>Nothing can fit yet.</strong>Set a target role, add a few skills, set your faculty in Settings, ' +
+      'or drop a CV into the profile above, and this tab fills with the ' + noun + ' that fit. ' +
       '<a href="#" data-fy-open-profile="1">Set up my profile</a>';
   }
 
@@ -1827,8 +1871,11 @@
       counts[t.id] = list.length;
       if (list.length !== pool.length) filtered = true;
     });
+    /* A silent profile's list is picked from the account's own records, not fitted to a profile,
+       so the strip says that instead of "fit you". */
     pill.textContent = fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) + ' internships · '
-      + fmtN(counts.jobs) + ' jobs fit you' + (filtered ? ' with these filters' : '');
+      + fmtN(counts.jobs) + ' jobs ' + (ctx.silent ? 'picked from what your account holds' : 'fit you')
+      + (filtered ? ' with these filters' : '');
   }
 
   /* ── the panel that says what the reader can use ──────────────────────────────────────
@@ -2183,8 +2230,10 @@
 
     if (countEl) {
       countEl.textContent = total
-        ? 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
-          fmtN(total) + ' that fit you, out of ' + fmtN(src.records.length) + ' ' + src.noun + '.'
+        ? (ctx.silent
+            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.'
+            : 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
+              fmtN(total) + ' that fit you, out of ' + fmtN(src.records.length) + ' ' + src.noun + '.')
         : '';
     }
 
@@ -2802,7 +2851,10 @@
     var page = cataloguePage();
     if (!page) return;
     if (!currentUserId()) return;                     // a signed-out visitor gets no personal surface
-    if (profileIsEmpty(readProfile())) return;        // nothing to recommend from
+    /* The faculty and the saved courses count as something to recommend from, so the toggle is
+       offered on those accounts too - the same question the tabs ask, asked the same way. */
+    var early = context();
+    if (!early || early.empty) return;                // nothing to recommend from
 
     if (page === 'jobs') {
       // the jobs listing builds its own cards; the marks come from decorateAll
