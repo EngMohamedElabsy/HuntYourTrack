@@ -170,13 +170,8 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
 
 .hyt-ws-body .hyt-kpi-card::after,
 .hyt-ws-body .hyt-ws-kpi-card::after,
-.hyt-ws-body .hyt-num-tile::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: var(--border-w-accent);
-    background: var(--tile-accent);
-}
+/* The number tile's accent bar across its top edge is gone with the rest of them. */
+.hyt-ws-body .hyt-num-tile::after { content: none; }
 
 /* One accent for a row of tiles, not four.
    Each tile used to take its hue from the badge it held - brand, brand-deep, success, warn - so a
