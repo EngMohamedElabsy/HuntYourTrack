@@ -15,14 +15,14 @@ static host can and cannot do) is still the owner's decision and is unchanged.
 
 ## 1. The pages whose content is role-specific
 
-Four. Everything else on the site is public by design.
+Three. Everything else on the site is public by design. (This said four, and listed `pages/provider.html`; see the correction in the table below. A page is a role document when its own markup says `data-allowed-roles`, not when its name matches a seat.)
 
 | Page | What is role-specific about it | anon | student token | admin token | Bytes served |
 |------|-------------------------------|------|---------------|-------------|--------------|
 | `pages/admin.html` | The console: eleven sections, every admin table, the queues, the pipeline panels | 200 | 200 | 200 | 350,922 |
 | `pages/student.html` | The student's workspace: eight sections, the plan, saved, applications | 200 | 200 | 200 | 174,368 |
 | `pages/employer.html` | The employer's workspace: postings, applicants, approvals | 200 | 200 | 200 | 147,959 |
-| `pages/provider.html` | A provider's own page and its courses | 200 | 200 | 200 | 14,734 |
+| `pages/provider.html` | ~~A provider's own page and its courses~~ **Corrected: this page is public.** It is the catalogue's provider detail page, linked from the top bar's results and from `providers.html` with `?id=<slug>`, and `provider-account.js` hides the account band for visitors and for every other role. It belongs in the public list below, not in this table, and the first implementation gated it anyway because its name matches the provider seat: a student got a 403 and a visitor was bounced to sign-in, which broke provider discovery for everyone except the provider. Fixed in `backend/middleware/page-gate.js`, which now holds three pages, and `tests/page-gate.test.js` asserts both directions. | 200 | 200 | 200 | 14,734 |
 
 All four answer 200 to all three callers with `Content-Type: text/html` and
 `Cache-Control: public, max-age=0`. The server never looks at the `Authorization` header for these:
