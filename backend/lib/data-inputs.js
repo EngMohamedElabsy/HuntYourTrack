@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const env = require('../config/env');
+const registryIds = require('./registry-ids');
 
 class InputError extends Error {
   constructor(file, why) {
@@ -86,7 +87,23 @@ function readJson(file) {
 }
 
 const readData = (name) => readJson(dataPath(name));
-const readRegistry = (name) => readJson(registryPath(name));
+/**
+ * A registry document, read the one way the seed reads one.
+ *
+ * A registry that lists records by id is turned into a Map keyed by that id by nearly every reader,
+ * and a second record for one id does not merge with the first: it makes it unreachable. That is how
+ * a language correction for course-mslearn-ai-01 stopped a page-checked title from being applied and
+ * put COPY-DRIFT on two mirrors, with every check green. So the document is refused here, on the way
+ * in, naming the id and both records, rather than silently losing one of them.
+ */
+const readRegistry = (name) => {
+  const doc = readJson(registryPath(name));
+  const duplicates = registryIds.duplicatesInDocument(name, doc);
+  if (duplicates.length) {
+    throw new InputError(registryPath(name), `this registry lists the same id twice, and every reader keeps only the last record:\n  ${duplicates.join('\n  ')}`);
+  }
+  return doc;
+};
 
 /**
  * Presence first for every file, so a missing one is named before the largest document in the
