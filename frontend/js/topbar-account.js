@@ -40,6 +40,17 @@
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
     var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
 
+    var PIN_KEY = 'hyt_ui_prefs_v1';
+    function readPrefs() {
+        try { return JSON.parse(window.localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function pinnedList() {
+        var list = readPrefs().pinnedBar;
+        // An empty list is an explicit choice, not a request to restore the defaults.
+        var keys = Array.isArray(list) ? list : ['bell', 'saved'];
+        return keys.filter(function (key) { return PINNABLE.indexOf(key) >= 0; });
+    }
+
     function pinButton(key) {
         if (PINNABLE.indexOf(key) < 0) return '';
         return '<button type="button" class="hyt-menu-pin" data-pin="' + key + '" aria-pressed="false" '
@@ -240,19 +251,6 @@
         // instead of only living here: the same control, the same store, a different key. The
         // choice lives in hyt_ui_prefs_v1.pinnedBar, which is the key the workspace bar's own
         // pins already read, so it survives a reload the way a pinned accent does.
-        var PIN_KEY = 'hyt_ui_prefs_v1';
-        function readPrefs() {
-            try { return JSON.parse(window.localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (e) { return {}; }
-        }
-        function pinnedList() {
-            var list = readPrefs().pinnedBar;
-            /* The bell and the saved list start in the bar, as they always have; only an explicit
-               list is the user's own decision. Saved used to be dropped here because the bar carried
-               the saved list itself and a pin for it would have drawn a second one; now the pin is
-               what shows and hides that one control, so it belongs in the list. */
-            var base = Array.isArray(list) ? list.slice() : ['bell', 'saved'];
-            return base.filter(function (k) { return PINNABLE.indexOf(k) >= 0; });
-        }
         function isPinned(key) { return pinnedList().indexOf(key) >= 0; }
         function paintRows() {
             var pinned = pinnedList();
@@ -606,7 +604,9 @@ function ensureBell(bar) {
             window.HYT_NAV.go(dest);
         });
     }
-    wrap.style.display = 'inline-flex';
+    var pinned = pinnedList().indexOf('bell') >= 0;
+    wrap.classList.toggle('is-pinned', pinned);
+    wrap.style.display = pinned ? 'inline-flex' : 'none';
 }
 
     function fitNavIcons(root) {
