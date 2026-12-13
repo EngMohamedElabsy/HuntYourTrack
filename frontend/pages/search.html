@@ -36,6 +36,7 @@
   <script src="../js/appearance-boot.js"></script>
     <link rel="stylesheet" href="../css/fonts.css">
     
+    <link rel="stylesheet" href="../css/search-rail.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
@@ -119,27 +120,28 @@
 
         <!-- Facebook-Style Unified Search Tabs + View Switcher -->
         <div class="hyt-cat-tabs" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
-            <div id="hyt-search-tabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
-                <button type="button" class="opp-filter-chip active" id="hyt-search-tab-all" role="tab" aria-selected="true" aria-controls="search-results-root" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
-                <!-- A tab that has not counted anything yet says so. These four shipped a typed 0 and
-                     read "Courses (0)" from first paint until the catalogue had been read and the
-                     query run - on a throttled connection that is ten seconds of a page stating
-                     there are no courses, which is a claim about the catalogue and not about the
-                     load. The count is written by runUnifiedSearch once it has a result set; until
-                     then the slot holds a dash, the same mark index.html uses for a figure it has
-                     not earned. A real zero (a query that matches nothing) is still printed as 0,
-                     because by then something was counted. -->
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span class="hyt-count-figure" id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span class="hyt-count-figure" id="tab-count-internships">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span>)</span></button>
-            </div>
-
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
                 <button type="button" class="hyt-view-btn sys-press active" data-view="grid" aria-pressed="true" onclick="setSearchViewMode('grid', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
                 <button type="button" class="hyt-view-btn sys-press" data-view="list" aria-pressed="false" onclick="setSearchViewMode('list', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
             </div>
         </div>
+
+        <div class="hyt-search-types" id="hyt-search-tabs" role="tablist" aria-label="Search Result Categories">
+            <button type="button" class="opp-filter-chip active" id="hyt-search-tab-all" role="tab" aria-selected="true" aria-controls="search-results-root" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
+            <!-- A tab that has not counted anything yet says so. These four shipped a typed 0 and
+                 read "Courses (0)" from first paint until the catalogue had been read and the
+                 query run - on a throttled connection that is ten seconds of a page stating
+                 there are no courses, which is a claim about the catalogue and not about the
+                 load. The count is written by runUnifiedSearch once it has a result set; until
+                 then the slot holds a dash, the same mark index.html uses for a figure it has
+                 not earned. A real zero (a query that matches nothing) is still printed as 0,
+                 because by then something was counted. -->
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span class="hyt-count-figure" id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span class="hyt-count-figure" id="tab-count-internships">…</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-students" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="students" onclick="setSearchTab('students', this)"><span>Students (<span class="hyt-count-figure" id="tab-count-students">…</span>)</span></button>
+            </div>
 
         <button type="button" id="search-facets-toggle" class="hyt-filters-toggle" aria-expanded="false" aria-controls="search-facets">Filters</button>
         <section id="search-facets" class="hyt-filter-toolbar" aria-label="Search filters">
@@ -456,7 +458,17 @@
                It is on EVERY tab, not only All and Courses: the owner's rule is that a search
                returns accounts wherever it is run, and a reader who narrowed to Jobs has not
                said they stopped looking for people. */
-            if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2) {
+            /* The Students type is this same slot, alone: on that view every catalogue section
+               below is skipped by its own `currentTab` guard, so a reader who narrowed to Students
+               sees the people answer and nothing else. Signed out there is no people answer to
+               give, so the slot says so instead of an empty page. */
+            if (currentTab === 'students') {
+                if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn()) {
+                    html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
+                } else {
+                    html += '<p class="hyt-sd-empty" id="hyt-search-students-signed-out">Sign in to search the students who published a profile.</p>';
+                }
+            } else if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2) {
                 html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
             }
             if (providersPending) {
@@ -599,10 +611,25 @@
                answered a question nobody had finished asking. */
             root.setAttribute('data-search-ready', '1');
             const peopleSlot = document.getElementById('hyt-search-people');
+            const studentsCount = document.getElementById('tab-count-students');
+            /* Same source as the cards below it: the number is how many people cards the shared
+               renderer drew, read after it drew them, so the rail and the list cannot disagree.
+               Signed out there is nothing to count, and the slot says so rather than printing a
+               zero that would read as "no student matches". */
+            if (studentsCount && (!window.HYT_PEOPLE || !window.HYT_PEOPLE.signedIn() || !peopleSlot)) {
+                studentsCount.textContent = '\u2014';
+            }
             if (peopleSlot && window.HYT_PEOPLE) {
                 /* One card, drawn by the module that also draws the boards' panel and the header
                    box's rows, so the three cannot describe the same account differently. */
-                window.HYT_PEOPLE.render(peopleSlot, cleanQuery, window.HYT_PEOPLE.heading, window.HYT_PEOPLE.cards);
+                window.HYT_PEOPLE.render(peopleSlot, cleanQuery, window.HYT_PEOPLE.heading, window.HYT_PEOPLE.cards).then(() => {
+                    if (!studentsCount) return;
+                    /* an error, or "No one by that name", draws no card: a real zero, said only
+                       once the renderer has answered */
+                    studentsCount.textContent = String(peopleSlot.querySelectorAll('.hyt-people-card').length);
+                }).catch(() => {
+                    if (studentsCount) studentsCount.textContent = '\u2014';
+                });
             }
             if (window.HYT_CARDS) window.HYT_CARDS.startLiveTimers();
         }
