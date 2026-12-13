@@ -1971,11 +1971,12 @@
           if (!c) {
             pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(applicantReason()) + '</p>';
           } else {
-            /* All five statuses, and a ring whose centre is the same figure as the Applications
-               card. It used to plot three of them under the word "applicants", so a rejected
-               application was invisible and the panel's total disagreed with the card above it
-               without saying why. A status with no rows is a true zero from the same response and
-               is printed as one. */
+            /* All five statuses, and only those five. The card used to plot three of them under the
+               word "applicants", so a rejected application was invisible. It then carried a ring
+               whose centre repeated the Applications card and whose segments repeated the bars
+               below it, so the same five numbers were printed twice in one card and the eye learnt
+               to skip it. The bars say the share and the count once. A status with no rows is a
+               true zero from the same response and is printed as one. */
             const byStatus = [
               ['Pending review', Number(c.submitted) || 0],
               ['Shortlisted', Number(c.in_review) || 0],
@@ -1983,17 +1984,11 @@
               ['Rejected', Number(c.rejected) || 0],
               ['Withdrawn', Number(c.withdrawn) || 0]
             ];
-            const total = Number(c.total) || 0;
-            const statusChart = window.HYT_CHARTS && total > 0
-              ? '<div class="is-arming" style="margin-bottom:.75rem;">' +
-                window.HYT_CHARTS.donut(byStatus.map(([label, value]) => ({ label, value })), { big: String(total), small: 'applications' }) +
-                '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each application to your postings.</p></div>'
-              : '';
             /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
                a row that puts its figure at the far right of a full-width card leaves the middle of
                the card empty, which is the thing he is looking at. The bar length is the share of
                the queue that status holds, so the width carries the reading. */
-            pendingEl.innerHTML = statusChart + (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
+            pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
               ? window.HYT_CHARTS.bars(byStatus.map(([label, value]) => ({ label, value })), { subject: -1 })
               : byStatus.map(([label, value]) =>
                 '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
