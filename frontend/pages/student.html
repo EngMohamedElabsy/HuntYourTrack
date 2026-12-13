@@ -1541,9 +1541,22 @@
           })
         ].filter(Boolean);
 
-        /* The grid above draws catalogue cards. A saved job and a saved provider are real saves
-           too - the band and the chart count them - so each one gets a row here instead of being
-           counted and then impossible to find. A save already drawn as a card is not repeated. */
+        /* A saved job is the same kind of thing as a saved internship, so it is drawn by the same
+           call. It used to be a two-line text row here while the two cards above it were cards,
+           which made one page look like three different products. A job whose posting is not in
+           the catalogue still falls back to a row rather than vanishing. */
+        const jobCards = (serverLists.saves || []).filter((r) => String(r.item_type || '') === 'job').map((r) => {
+          const key = String(r.job_external || '');
+          if (!key || drawn.has(key)) return '';
+          const item = opps.find((o) => String(o.id) === key || String(o.external_id) === key);
+          if (!item) return '';
+          drawn.add(key);
+          return '<div class="sf-saved-item" data-saved-type="job">' + window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) + '</div>';
+        }).filter(Boolean);
+        matched.push(...jobCards);
+
+        /* What is left here is a save with no catalogue row to draw: a provider, or a posting the
+           catalogue does not hold. It gets a row rather than disappearing. */
         const escText = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const otherSaves = (serverLists.saves || []).filter((r) => {
           const kind = String(r.item_type || '');
@@ -1572,8 +1585,26 @@
           }
         }
 
+        /* The approved set draws Saved as three labelled groups. The cards are the ones the
+           renderer produced, grouped by the type each already carries; nothing about a card is
+           changed here. */
+        const groupOf = (html) => {
+          const out = { course: [], internship: [], job: [] };
+          matched.forEach((html) => {
+            const m = /data-saved-type="(course|internship|job)"/.exec(html);
+            if (m && out[m[1]]) out[m[1]].push(html);
+          });
+          return out;
+        };
+        const GROUP_LABELS = { course: 'Courses', internship: 'Internships', job: 'Jobs' };
+        const groupedHtml = (groups) => Object.keys(GROUP_LABELS).filter((k) => groups[k].length).map((k) =>
+          '<section class="sf-saved-group" data-group="' + k + '">'
+          + '<h2 class="sf-saved-group-head">' + GROUP_LABELS[k] + '<span class="sf-count">' + groups[k].length + '</span></h2>'
+          + '<div class="hyt-cards-grid sf-saved-group-grid">' + groups[k].join('') + '</div>'
+          + '</section>').join('');
+
         if (savedGrid) {
-          const cards = matched.join('');
+          const cards = matched.length ? groupedHtml(groupOf(matched)) : '';
           if (cards) savedGrid.innerHTML = cards;
           else if (otherSaves.length) savedGrid.innerHTML = '<p class="text-muted">No courses or internships saved yet.</p>';
           /* A count above zero with no card drawn is a grid that has not been given its rows
