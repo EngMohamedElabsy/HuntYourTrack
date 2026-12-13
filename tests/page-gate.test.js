@@ -47,7 +47,7 @@ function cookieValue(setCookies, name) {
     return '';
 }
 
-test('the page gate serves four documents to one account type each', async (t) => {
+test('the page gate serves each role document to its own account type', async (t) => {
     const app = createApp({ mode: 'lite' });
     const server = app.listen(0);
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -149,10 +149,39 @@ test('the page gate serves four documents to one account type each', async (t) =
         assert.ok(!String(res.headers.get('content-type') || '').includes('text/html') || res.headers.get('location'));
     });
 
-    await t.test('the provider page belongs to a provider', async () => {
-        const res = await get('/pages/provider.html', { Cookie: cookieHeader });
-        assert.equal(res.status, 403);
-        assert.match(await res.text(), /provider/i);
+    await t.test('a provider detail page is public, and the private provider surface is not', async () => {
+        /* pages/provider.html is the catalogue's provider page: the top bar's results and
+           providers.html link to it with ?id=<slug>, and provider-account.js hides the account band
+           for visitors and for every other role. Gating it took provider discovery away from
+           everyone except the provider, so this holds both directions: the document is public, and
+           the account surface behind it is not. */
+        const visitor = await fetch(`${origin}/pages/provider.html?id=some-slug`);
+        assert.equal(visitor.status, 200, 'a visitor reads a provider page');
+        assert.ok((await visitor.text()).length > 1000, 'and gets the page, not a stub');
+
+        const student = await get('/pages/provider.html?id=some-slug', { Cookie: cookieHeader });
+        assert.equal(student.status, 200, 'so does a signed-in student');
+
+        const anonMe = await fetch(`${origin}/api/v1/provider/me`);
+        assert.equal(anonMe.status, 401, 'the provider account surface still refuses a visitor');
+        const studentMe = await get('/api/v1/provider/me', { Cookie: cookieHeader });
+        assert.notEqual(studentMe.status, 200, 'and refuses a student, who is not a provider');
+
+        const write = await fetch(`${origin}/api/v1/providers/any-id/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+            body: JSON.stringify({ status: 'approved' }),
+        });
+        assert.ok([401, 403].includes(write.status), 'and a provider write is still refused');
+    });
+
+    await t.test('the public destinations the top bar offers all open for a student', async () => {
+        /* The class of defect that put a public page behind a role: walk what the dock links to and
+           require each one to open. A page added to the gate table by name alone fails here. */
+        for (const path of ['/', '/pages/courses.html', '/pages/internships.html', '/pages/jobs.html', '/pages/roadmap.html', '/pages/explore.html', '/pages/providers.html']) {
+            const res = await get(path, { Cookie: cookieHeader });
+            assert.equal(res.status, 200, `${path} opens for a signed-in student`);
+        }
     });
 
     await t.test('the API still refuses a request that carries only the cookie', async () => {
@@ -180,22 +209,22 @@ test('the gate table matches what each page says about itself', () => {
        This is the test that keeps the copy honest: the page's data-allowed-roles is the source of
        truth, and a role added to a page without the gate (or the reverse) fails here.
 
-       pages/provider.html is the one page with no client guard yet: its guard needs api.js moved
-       into its head first, which is step 5 of docs/architecture/navigation-implementation-brief.md.
-       The server gate does not wait for that - it is stricter than the page - and this list is
-       where the gap is written down rather than hidden. Adding the guard there means removing it
-       from this list, and the assertion above then holds the two copies together. */
-    const WITHOUT_A_CLIENT_GUARD = new Set(['/pages/provider.html']);
+       A page that states data-allowed-roles is a role document and belongs in the table; a page
+       that does not is not one, whatever its name suggests. pages/provider.html is the case that
+       proved it: it was gated on its name, and it is a public catalogue page. So the rule is
+       asserted in both directions - every gated page states the roles it is gated for, and every
+       role-looking page that states none is left out. */
     for (const [file, roles] of Object.entries(GATED)) {
         const html = fs.readFileSync(path.join(ROOT, 'frontend', file.replace(/^\//, '')), 'utf8');
         const match = /data-allowed-roles="([^"]*)"/.exec(html);
-        if (!match) {
-            assert.ok(WITHOUT_A_CLIENT_GUARD.has(file), `${file} states its allowed roles`);
-            continue;
-        }
+        assert.ok(match, `${file} states its allowed roles, which is what makes it a role document`);
         const declared = match[1].split(',').map((r) => r.trim().toLowerCase()).filter(Boolean).sort();
         assert.deepEqual(declared, roles.slice().sort(), `${file} agrees with the gate`);
     }
+    const providerPage = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'provider.html'), 'utf8');
+    assert.ok(!/data-allowed-roles=/.test(providerPage), 'the provider detail page states no allowed roles');
+    assert.equal(gatedPathFor('/pages/provider.html'), '', 'so it is not gated');
+    assert.equal(gatedPathFor('/pages/provider'), '', 'in either spelling');
 });
 
 test('every file that sets or clears the cookie imports it', () => {
