@@ -192,7 +192,7 @@
       return 'The link is ' + hit.page + '. We checked the address, not that you finished.';
     }
     if (state === 'attached') {
-      return 'The certificate is kept ' + whereKept() + '. Nobody has checked it.';
+      return 'The certificate is kept in this browser. Nobody has checked it.';
     }
     if (record.link) {
       var miss = checkLink(record.link, record.issuer);
@@ -212,76 +212,7 @@
 
   /* ── the store ─────────────────────────────────────────────────────────── */
 
-  /* Two stores, one shape. When the page is served by the app and somebody is signed in, the
-   * rows live on the account and every device sees them; on the static build there is no server
-   * to ask, so they live in this browser exactly as before. Which one is in use is not left for
-   * the reader to guess: storeLine() says it on the card, and every save says it again.
-   *
-   * The row shape is identical either way, so stateOf(), whyOf(), the list, the roadmap and the
-   * share page all read one thing. What the server stores is the evidence; the state is still
-   * derived from it here, never asserted by the server. */
-
-  var remote = null; /* null: not loaded; array: the account's rows */
-
-  function apiBase() {
-    var b = window.HYT_API_BASE;
-    return String(b === undefined || b === null || b === '' ? '/api/v1' : b).replace(/\/+$/, '');
-  }
-
-  function apiToken() {
-    try {
-      if (window.HYT_SERVER && typeof window.HYT_SERVER.token === 'function') return window.HYT_SERVER.token() || '';
-      return window.localStorage.getItem('hyt_token') || '';
-    } catch (err) { return ''; }
-  }
-
-  function onAccount() {
-    try {
-      if (!(window.HYT_SERVER && typeof window.HYT_SERVER.on === 'function' && window.HYT_SERVER.on())) return false;
-      return !!apiToken();
-    } catch (err) { return false; }
-  }
-
-  function fromServer(row) {
-    return {
-      id: row.id,
-      title: row.title,
-      issuer: row.issuer || '',
-      finished: row.finished || '',
-      link: row.evidence_url || '',
-      file: row.file ? { name: row.file.name, type: row.file.type || '', size: Number(row.file.size) || 0, kept: !!row.file.kept, data: row.file.data || '' } : null,
-      createdAt: row.created_at || null
-    };
-  }
-
-  function loadRemote() {
-    if (!onAccount()) { remote = null; return Promise.resolve(null); }
-    return fetch(apiBase() + '/achievements', { headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (body) {
-        if (!body) { remote = null; return null; }
-        remote = (body.achievements || []).map(fromServer);
-        return remote;
-      })
-      .catch(function () { remote = null; return null; });
-  }
-
-  function storeLine() {
-    return onAccount()
-      ? 'Saved to your account: these follow you to any device you sign in on, and a certificate you attach is kept with them.'
-      : 'Saved in this browser only: nothing here reaches your account or another device, and clearing this site\'s data deletes it.';
-  }
-
-  /* Every sentence that says where a certificate is kept reads this, so the card cannot say
-     "in this browser" while the row is on the account. */
-  function whereKept() {
-    return onAccount() ? 'with your account' : 'in this browser';
-  }
-
-  function list() {
-    if (onAccount() && remote) return remote;
-    return read().items;
-  }
+  function list() { return read().items; }
 
   function newId() {
     return 'ach-' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
@@ -360,7 +291,6 @@
     });
 
     function finish() {
-      if (onAccount()) return saveToAccount(record, notes);
       var doc = read();
       if (record.file && record.file.kept) {
         var used = fileChars(doc);
@@ -390,51 +320,7 @@
     }
   }
 
-  /* The account write. A refusal is reported, not swallowed: a save that appears to work and
-     is not on the account is the fault this whole change exists to remove. */
-  function saveToAccount(record, notes) {
-    var body = {
-      title: record.title,
-      issuer: record.issuer,
-      finished: record.finished,
-      link: record.link,
-      file: record.file && record.file.kept
-        ? { name: record.file.name, type: record.file.type, size: record.file.size, data: record.file.data }
-        : null
-    };
-    return fetch(apiBase() + '/achievements', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiToken() },
-      credentials: 'omit',
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      return res.json().catch(function () { return null; }).then(function (out) { return { res: res, out: out }; });
-    }).then(function (answer) {
-      if (!answer.res.ok) {
-        var why = (answer.out && (answer.out.error || answer.out.message)) || ('The account answered ' + answer.res.status + '.');
-        return { ok: false, message: 'Not saved: ' + why, notes: notes };
-      }
-      var saved = fromServer(answer.out.achievement);
-      if (!remote) remote = [];
-      remote.push(saved);
-      announce();
-      return { ok: true, record: saved, notes: notes };
-    }).catch(function () {
-      return { ok: false, message: 'Not saved: the account could not be reached.', notes: notes };
-    });
-  }
-
   function remove(id) {
-    if (onAccount()) {
-      var had = (remote || []).some(function (r) { return r.id === id; });
-      if (!had) return false;
-      remote = (remote || []).filter(function (r) { return r.id !== id; });
-      announce();
-      fetch(apiBase() + '/achievements/' + encodeURIComponent(id), {
-        method: 'DELETE', headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit'
-      }).catch(function () { /* the next load tells the truth */ });
-      return true;
-    }
     var doc = read();
     var before = doc.items.length;
     doc.items = doc.items.filter(function (r) { return r.id !== id; });
@@ -520,14 +406,12 @@
   function legendHtml() {
     return '<ul class="hyt-ach-legend" aria-label="What the three states mean">' +
         '<li data-state="checked"><b>Checked at the issuer</b> the link is on the issuer\'s own verification page. We checked the address, not your completion.</li>' +
-        '<li data-state="attached"><b>Certificate on file</b> a file is kept ' + whereKept() + '. Nobody has checked it.</li>' +
+        '<li data-state="attached"><b>Certificate on file</b> a file is kept in this browser. Nobody has checked it.</li>' +
         '<li data-state="claimed"><b>Not proven</b> your word only, with nothing behind it.</li>' +
       '</ul>';
   }
 
   function render() {
-    var storeNote = document.querySelector('.hyt-ach-store');
-    if (storeNote) storeNote.textContent = storeLine();
     var host = document.getElementById('ach-list');
     if (!host) return;
     var items = list().slice().sort(function (a, b) {
@@ -555,7 +439,7 @@
     if (!host || !C || typeof C.strip !== 'function') return;
     host.innerHTML = C.strip([
       { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', basis: 'the address is the issuer\'s own', goto: 'ach-list', empty: 'None checked' },
-      { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept ' + whereKept() + ', not checked', goto: 'ach-list', empty: 'No certificate files' },
+      { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept in this browser, not checked', goto: 'ach-list', empty: 'No certificate files' },
       { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No bare claims' }
     ]);
   }
@@ -612,7 +496,7 @@
       return;
     }
     if (button) { button.disabled = true; button.textContent = 'Saving...'; }
-    status('Saving ' + whereKept() + '...', 'info');
+    status('Saving in this browser...', 'info');
 
     add({ title: title, issuer: issuer, finished: finished, link: link, file: file }).then(function (result) {
       if (button) { button.disabled = false; button.textContent = 'Save this achievement'; }
@@ -623,9 +507,7 @@
       var line = state === 'checked'
         ? 'Saved, checked at the issuer: the link is on ' + (checkLink(result.record.link, result.record.issuer).issuer || 'the issuer') + '\'s own page.'
         : state === 'attached'
-          ? (onAccount()
-            ? 'Saved to your account. The certificate is kept with it, and the roadmap now shows this as done.'
-            : 'Saved. The certificate is kept in this browser, and the roadmap now shows this as done.')
+          ? 'Saved. The certificate is kept in this browser, and the roadmap now shows this as done.'
           : 'Saved as a claim. Add the certificate or the issuer link to raise it.';
       if (result.notes && result.notes.length) line += ' ' + result.notes.join(' ');
       status(line, state === 'claimed' ? 'warn' : 'ok');
@@ -635,10 +517,6 @@
   }
 
   function mount() {
-    if (onAccount()) loadRemote().then(function () { render(); });
-    document.addEventListener('hyt:session-ready', function () {
-      if (onAccount()) loadRemote().then(function () { render(); });
-    });
     var form = document.getElementById('ach-form');
     if (!form || form.getAttribute('data-mounted') === '1') return;
     form.setAttribute('data-mounted', '1');
@@ -675,8 +553,6 @@
     whyOf: whyOf,
     checkLink: checkLink,
     roadmapItems: roadmapItems,
-    whereKept: whereKept,
-    onAccount: onAccount,
     monthLabel: monthLabel,
     mount: mount,
     render: render,
