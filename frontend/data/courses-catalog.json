@@ -108,7 +108,8 @@
     "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
     "region": "North America",
     "language": "English",
-    "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw"
+    "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
+    "level": "Beginner"
   },
   {
     "id": "course-eg-edraak-01",
@@ -40013,13 +40014,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ibm.com/solutions/master-data-management",
     "skills": [],
-    "description": "",
+    "description": "Master data management helps you gain insights into volumes of data—about your products, services, customers and transactions— through self-service analytics.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/s-migr/ul/g/0a/12/master-data-management-tools-solutions-leadspace.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-amazon-web-services-3af09e",
@@ -40037,13 +40039,14 @@
     "language": "English",
     "enrollmentUrl": "https://aws.amazon.com/ai/learn/developers/",
     "skills": [],
-    "description": "",
+    "description": "Discover curated AI trainings for developers and programmers of every level. Gain experience with generative AI.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-deeplearning-ai-72d458",
@@ -40086,14 +40089,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.upv.es/estudios/master/index-es.html",
     "skills": [],
-    "description": "",
+    "description": "Portal de información dirigido al estudiante de la Universitat Politècnica de València",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Estudios de máster"
+    "previousTitle": "Estudios de máster",
+    "descriptionSource": "page"
   },
   {
     "id": "course-kennesaw-state-universit-124809",
@@ -40539,7 +40543,7 @@
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
     "duration": "",
-    "level": "",
+    "level": "Advanced",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -40547,13 +40551,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training",
     "skills": [],
-    "description": "",
+    "description": "Build practical Generative AI and Agentic AI skills to future-proof your career.Edureka's Generative AI Masters Program is a comprehensive training program designed to help you build practical expertise in Generative AI, Agentic AI, Prompt Engineering, and AI-powered business applications. Through…",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training",
+    "descriptionSource": "page"
   },
   {
     "id": "course-cole-polytechnique-f-d-r-81cdad",
@@ -40571,13 +40577,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.epfl.ch/education/teaching/course-quality-system/",
     "skills": [],
-    "description": "",
+    "description": "Indicative feedback Indicative feedback is an online system where students provide brief information to the instructors of their Bachelor and Master level courses. Running in Week 5, students are asked to provide feedback about their learning experience. Response rates are typically 40-50% and…",
     "region": "Switzerland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.epfl.ch/education/teaching/wp-content/uploads/2025/08/image-1-page-1-en-V2.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-monterrey-institute-of-t-ef9970",
@@ -40643,13 +40650,14 @@
     "language": "English",
     "enrollmentUrl": "https://fia.com.br/pos-mba/programa/",
     "skills": [],
-    "description": "",
+    "description": "O Programa do Pós-MBA FIA tem como princípio um conteúdo multidisciplinar, focado no negócio, flexível, orientado e personalizado.",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://fia.com.br/wp-content/uploads/2018/03/posmba_interno.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-indian-school-of-busines-791377",
@@ -40889,13 +40897,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cam.ac.uk/research/features/masters-of-the-universe",
     "skills": [],
-    "description": "",
+    "description": "Imagine having to design a completely automated system that could take all of the live video from all of the hundreds of thousands of cameras monitoring London, and automatically dispatch an ambulance any time any person falls and hurts themselves, anywhere in the city, without any human…",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.cam.ac.uk/sites/default/files/news/research/news/150618-skaallnight1.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-niit-adb8c2",
@@ -41009,13 +41018,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.sofi.com/learn/content/financing-vacation-timeshare-property/",
     "skills": [],
-    "description": "",
+    "description": "Timeshare financing from developers typically comes with higher interest rates: up to 20.00%. Learn about alternatives to finance or refinance your timeshare.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://d32ijn7u0aqfv4.cloudfront.net/wp/wp-content/uploads/raw/young-woman-floating-in-pool-whilst-enjoying-a-cocktail_PL17120_How_Timeshare_Financing_Works_for_Vacation_Property_1388558_st_780x440.jpeg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-s-p-jain-institute-of-ma-39d55d",
@@ -41058,13 +41068,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ie.edu/es/programas/programas-en-negocios-direccion-empresas/",
     "skills": [],
-    "description": "",
+    "description": "Proyecta tu carrera en los negocios internacionales con los mejores programas de gestión para líderes estratégicos.",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-hamburg-26aae0",
@@ -41130,13 +41141,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.jpmorganchase.com/careers/explore-opportunities/programs/cl-fulltime-associate",
     "skills": [],
-    "description": "",
+    "description": "Learn about Chase Associate Program - Full-time job opportunities at JPMorgan Chase & Co.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/images/cities/realizing-potential-callout.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-vilnius-university-ca2326",
@@ -41228,13 +41240,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.syracuse.edu/academics/programs/accounting/",
     "skills": [],
-    "description": "",
+    "description": "Syracuse University offers an accounting major in the Martin J. Whitman School of Management.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://static.cdn.syr.edu/static/www/original_images/Whitman_Accounting_BS",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-masaryk-university-2dc273",
@@ -41401,13 +41414,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ucm.es/cfp/master-formacion-permanente",
     "skills": [],
-    "description": "",
+    "description": "Universidad Complutense de Madrid. Educación Universitaria. Grados, máster, doctorados.",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-karlsruhe-institute-of-t-1be55f",
@@ -41449,13 +41463,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.honeywell.com/us/en/brands/ccc/training/virtual-instructor-led-training",
     "skills": [],
-    "description": "",
+    "description": "VILT is one of the most efficient and effective ways to bring yourself up to speed on your CCC control system. You’ll learn the fundamental principles, terminology, and functional design of your control system to maximize efficiency and minimize risk.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.honeywell.com/content/dam/honeywellbt/en/images/content-images/honeywell-forge/cb---healthier-buildings-/AdobeStock-380846510.jpeg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-wells-fargo-5039b4",
@@ -41548,13 +41563,14 @@
     "language": "English",
     "enrollmentUrl": "https://kpmg.com/content/experience-fragments/kpmgpublic/xx/en/site/rfp-form-location-selector-overlay/master.html",
     "skills": [],
-    "description": "",
+    "description": "This experience fragment is only used on the Global site and redirects site visitors to another site's RFP form.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-pavia-3c693d",
@@ -41790,13 +41806,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.marshall.usc.edu/programs/graduate-programs/accounting-masters",
     "skills": [],
-    "description": "",
+    "description": "Part of the USC Marshall School, the USC Leventhal School of Accounting offers three 1-year graduate programs and one part-time program for working professionals that will take their skills to the next level. Choose accounting, business taxation, or accounting with an emphasis in data analytics.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://uscmarshallweb.s3-us-west-2.amazonaws.com/assets/uploads/s1/pst_meta/prog-acct_hero_1440x810_h9nmlt425s.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-lausanne-a3dc23",
@@ -42187,13 +42204,14 @@
     "language": "English",
     "enrollmentUrl": "https://registrar.fsu.edu/scheduling-curriculum/course-descriptions",
     "skills": [],
-    "description": "",
+    "description": "This description must be edited. Configuration > Search and meta data > Metatag",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.fsu.edu/sites/default/files/global/FSU-Westcott-Global.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-havana-fb8285",
@@ -42360,13 +42378,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.calstate.edu/attend/degrees-certificates-credentials/Pages/default.aspx",
     "skills": [],
-    "description": "",
+    "description": "Search over 4,100 CSU degrees, certificates and credentials, offered in the classroom and online across the 22 California State University universities.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-temple-university-b5ddeb",
@@ -42681,13 +42700,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.abo.fi/kontinuerligt-larande/oppna-universitetet/kursutbud/",
     "skills": [],
-    "description": "",
+    "description": "Nedan hittar du länkar till alla kurser (enligt ämne eller fakultet) vi erbjuder läsåret 2026–2027. Anmälan till vårens kurser är öppen. Vid varje kurs finns en kursspecifik anmälningslänk.",
     "region": "Finland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.abo.fi/wp-content/uploads/2026/11/pp.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-pisa-3a9381",
@@ -42805,13 +42825,14 @@
     "language": "English",
     "enrollmentUrl": "https://centralelille.fr/formation/doctorat/",
     "skills": [],
-    "description": "",
+    "description": "Doctorat Le Doctorat (ou PhD à l'international) est le diplôme de niveau le plus élevé dans l'ensemble des systèmes éducatifs mondiaux. Indispensable pour une carrière en Recherche ou dans l'Enseignement Supérieur, il est aussi l'une des clefs de la réussite d'une carrière dans les grands groupes…",
     "region": "France",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-royal-college-of-music-d83602",
@@ -42829,13 +42850,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.rcm.ac.uk/courses/postgraduate/",
     "skills": [],
-    "description": "",
+    "description": "We offer a range of masters options for composers, performers, educators and those wishing to study the science of performance. We also offer several artist diplomas beyond masters level.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-fort-hare-8bd8f0",
@@ -42903,14 +42925,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.uh.edu/graduate-school/academics/masters-degree-programs/",
     "skills": [],
-    "description": "",
+    "description": "From accounting to world cultures, the University of Houston offers a wide variety of programs leading to the master",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uh.edu/images/interlocking-uh.png",
     "verifiedAt": "",
-    "previousTitle": "Master's Degree"
+    "previousTitle": "Master's Degree",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-hull-96a524",
@@ -43074,13 +43097,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.esri.com/en-us/training/catalog/663a68f536d6dc1f7d757853/make-an-impact-with-modern-geo-apps",
     "skills": [],
-    "description": "",
+    "description": "Learn the latest GIS technology through free live training seminars, self-paced courses, or classes taught by Esri experts. Resources are available for professionals, educators, and students.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.esri.com/content/dam/esrisites/en-us/landing-pages/esri-academy/academy-social-share.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-twente-b84306",
@@ -43472,13 +43496,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uidaho.edu/academics/degree-finder",
     "skills": [],
-    "description": "",
+    "description": "Find your ideal degree at University of Idaho. Explore over 200 undergraduate and graduate majors in engineering, business, health, science and more — on campus or online.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-seville-e310ef",
@@ -43691,13 +43716,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uni-erfurt.de/studium/studienangebot/master/geschichte-und-soziologie-anthropologie-des-vorderen-orients-mesh",
     "skills": [],
-    "description": "",
+    "description": "Sie wollen Geschichtswissenschaft des Nahen Ostens studieren? Informieren Sie sich hier zum Master-Studiengang Geschichte und Soziologie/Anthropologie des Vorderen Orients - zu den Studieninhalten, Zugangsvoraussetzungen und zur Bewerbung. Zum Studium gehört ein Auslandssemester im Libanon.",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-the-basque-9ac205",
@@ -43985,13 +44011,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.sdu.dk/da/uddannelse/bachelor/bachelor-diplomingenioer",
     "skills": [],
-    "description": "",
+    "description": "Læs alt om adgangskrav og ansøgning i både kvote 1 og kvote 2",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.sdu.dk/-/media/default-website/some/sdu_logo_1200x630.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-academy-of-performing-ar-452b62",
@@ -44009,13 +44036,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.amu.cz/en/study/modules-and-electives/",
     "skills": [],
-    "description": "",
+    "description": "Take a look at the range of Modular and Electives offered at AMU Prague. The Academy of Performing Arts offers a wide selection of modules and special subjects in the areas of music, dance, theater and film for students of all faculties. Simple registration via our system, up-to-date course dates…",
     "region": "Czechia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.amu.cz/static/shared_images/amu.png?v=1.0.58",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-alcal-463109",
@@ -44033,13 +44061,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uah.es/es/actividades-secundaria/ultimas-publicaciones/Curso-de-Formacion-de-Profesores-participantes-en-el-Concurso-de-Cristalizacion-en-la-Escuela-Madrid-2025/",
     "skills": [],
-    "description": "",
+    "description": "La Universidad de Alcalá (UAH) es una universidad pública de Madrid ubicada en Alcalá de Henares, España, y con campus en Alcalá de Henares, Guadalajara y Torrejón de Ardoz. Imparte titulaciones oficiales de grado, además de titulaciones oficiales de postgrado, doctorados, estudios propios y cursos…",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-toulouse-capitole-univer-26ad88",
@@ -44179,13 +44208,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uni-bayreuth.de/en/master/automotive-components-engineering",
     "skills": [],
-    "description": "",
+    "description": "Study now at the University of Bayreuth: The master's program \"Automotive Components Engineering\" focuses on materials, processes, components and systems of the automotive industry and related industries.",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://cdn0.scrvt.com/a534b4b72e47031e7c1755abc55cf709/b3ef8e6a1015406f/98599e90df6e/v/369741c81aa9/uni-bayreuth-fehleranalyse-automotor.JPG?nowebp=1",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-oberlin-college-e68468",
@@ -44203,13 +44233,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.oberlin.edu/arts-and-sciences/bachelor-of-science",
     "skills": [],
-    "description": "",
+    "description": "Interested in pursuing a BS degree? Learn more about bachelor of science programs at Oberlin.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.oberlin.edu/sites/default/files/2025-10/premed_global_16x9.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universidade-tecnol-gica-d4236a",
@@ -44371,13 +44402,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unak.is/english/study/education/degree-seeking-students",
     "skills": [],
-    "description": "",
+    "description": "We are pleased that you are interested in studying at the University of Akureyri. Foreign degree-seeking students apply on an equal basis with Icelandic",
     "region": "Iceland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.unak.is/static/sitemap/lg/001b1b29b43c06425d4107b0fec7dbb3-haskolinn-a-akureyri.jpg?v=1796722617",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-copenhagen-ec83c4",
@@ -44395,13 +44427,14 @@
     "language": "English",
     "enrollmentUrl": "https://nbi.ku.dk/english/research/experimental-particle-physics/icecube/masterclass/",
     "skills": [],
-    "description": "",
+    "description": "Kunne du tænke dig at være fysiker for en dag? Oplev en dag som forsker – og prøv kræfter med at arbejde med forskningsdata fra IceCube Neutrino Observatoriet på Sydpolen.",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://nbi.ku.dk/english/research/experimental-particle-physics/icecube/masterclass/PosterBottom.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-toulouse-jean-2cbc7c",
@@ -44507,7 +44540,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "1 and Level 2 Support",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -44515,13 +44548,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.trendmicro.com/en/partners/program/resellers.html",
     "skills": [],
-    "description": "",
+    "description": "Find a Trend Micro reseller or apply to resell Trend Micro products and solutions.",
     "region": "Japan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.trendmicro.com/en/partners/program/resellers.html",
+    "descriptionSource": "page"
   },
   {
     "id": "course-northumbria-university-d466ea",
@@ -44683,13 +44718,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.udacity.com/course-collection/agentic-ai",
     "skills": [],
-    "description": "",
+    "description": "Master Agentic AI with Udacity. Build real-world skills in AI agents, multi-agent systems, and automation to stay ahead in the evolving AI landscape.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://cdn.sanity.io/images/tlr8oxjg/production/7cc0b59f97026b44887add8983f9ed3b5664a3eb-1200x630.webp?fit=crop&amp;w=1200&amp;h=630",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-roskilde-university-709e6b",
@@ -45125,13 +45161,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.u-pec.fr/fr/formation/candidatures-et-inscriptions",
     "skills": [],
-    "description": "",
+    "description": "Cous souhaitez déposer votre candidature, ou vous êtes déjà admis et souhaitez procéder à votre inscription administrative et pédagogique ? Découvrez la procédure à suivre pour intégrer l'UPEC, selon votre profil : lycéen, étudiant, candidat international, en reprise d'études ou doctorant.",
     "region": "France",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.u-pec.fr/medias/photo/candidatures-et-inscriptions-upec-lyceens_1784801883336-jpg?ID_FICHE=475502",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-dannunzio-university-of--4610bc",
@@ -45414,14 +45451,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.univ-lorraine.fr/enseignements-et-formations/formation-a-distance/",
     "skills": [],
-    "description": "",
+    "description": "À l’Université de Lorraine, la Formation À Distance (FAD) correspond à une formation qualifiante ou diplômante qui se fait en grande majorité à distance (avec quelques sessions de regroupements) et une organisation permettant aux salariés, aux publics empêchés et géographiquement éloignés d’y…",
     "region": "France",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.univ-lorraine.fr/wp-content/uploads/2021/03/unys-universite-de-lorraine.png",
     "verifiedAt": "",
-    "previousTitle": "Formation à distance"
+    "previousTitle": "Formation à distance",
+    "descriptionSource": "page"
   },
   {
     "id": "course-liverpool-john-moores-un-0d94fa",
@@ -45463,13 +45501,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uned.es/universidad/inicio/estudios/masteres.html",
     "skills": [],
-    "description": "",
+    "description": "master universitarios de artes y humanidades,ciencias, ciencias sociales y juridicas,ciencias de la salud, ingeniería y aquitectura",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-springer-nature-34e13d",
@@ -45580,19 +45619,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Applied Bachelors",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.suffolk.edu/interdisciplinary-studies/degree-programs/applied-bachelors?utm_source=outfront&utm_medium=ooh&utm_campaign=undergrad",
     "skills": [],
-    "description": "",
+    "description": "Suffolk University's Applied Bachelor's degree in Healthcare Administration & Innovation is a three-year undergraduate program designed for students who seek a faster, more affordable path to a career in healthcare. This 94-credit degree can be completed in six semesters and prepares you for…",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "http://www.suffolk.edu/-/media/suffolk/images/home/suffolk_thumb.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-eduardo-mondlane-univers-16d3bf",
@@ -46298,13 +46338,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uevora.pt/estudar/cursos/cursos-formacao-bip",
     "skills": [],
-    "description": "",
+    "description": "A Universidade de Évora é uma instituição de Ensino Superior pública, situada no eixo Lisboa-Badajoz, com ensino transversal e investigação científica multidisciplinar. Mais de 1500 estudantes estrangeiros, de mais de 70 nacionalidades cruzam-se anualmente na Universidade de Évora, uma oportunidade…",
     "region": "Portugal",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-aga-khan-university-a4e59a",
@@ -46446,13 +46487,14 @@
     "language": "English",
     "enrollmentUrl": "https://tdea.edu.co/programas/educacion-continua/",
     "skills": [],
-    "description": "",
+    "description": "Inscríbete en diplomados, cursos y seminarios para actualizar tus competencias y crecer profesionalmente con la TdeA",
     "region": "Colombia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://tdea.edu.co/wp-content/uploads/2025/05/Contacto-TdeA.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-abertay-du-1932b5",
@@ -46520,13 +46562,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uwasa.fi/fi/uutishuone/uutiset/kurssi-opetti-startupien-arviointia-ja-roustausta-lupaavien-yritysten-lista",
     "skills": [],
-    "description": "",
+    "description": "30 lupaavan eurooppalaisen energia-alan startupin lista julkaistiin tiistaina EnergyVaasa Talk -webinaarissa. Listan julkaisu oli osa kansainvälisen liiketoiminnan opiskelijoiden Start-up valuation & Market Analysis -kurssia.",
     "region": "Finland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uwasa.fi/sites/default/files/styles/media_default/public/2021-02/energykeskustelu.jpg?itok=MkJ_vlhW",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-new-york-institute-of-te-2dcc19",
@@ -46716,13 +46759,14 @@
     "language": "English",
     "enrollmentUrl": "https://neo4j.com/use-cases/master-data-management/",
     "skills": [],
-    "description": "",
+    "description": "Learn how Neo4j graph databases for master data management and data governance provides a 360° view of your data with optimized query performance and data fit.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-victoria-university-517842",
@@ -46889,13 +46933,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.lseg.com/en/training/learning-centre",
     "skills": [],
-    "description": "",
+    "description": "Explore learning content designed to elevate your skills and decision-making. From self-paced modules to live sessions, gain confidence applying LSEG tools across finance, risk, and sustainability.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.lseg.com/content/dam/lseg/learning-centre/images/phase-3/hompage2.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-detroit-me-121843",
@@ -47086,13 +47131,14 @@
     "language": "English",
     "enrollmentUrl": "https://bsu-uni.edu.az/Tedris/MasterDoc",
     "skills": [],
-    "description": "",
+    "description": "Bakı Slavyan Universiteti (BSU) – fakültələr, qəbul qaydaları, elanlar və xəbərlər. Rəsmi məlumatlar bsu-uni.edu.az-da.",
     "region": "Azerbaijan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-american-university-in-b-639441",
@@ -47479,13 +47525,14 @@
     "language": "English",
     "enrollmentUrl": "https://humanists.uk/education/courses/",
     "skills": [],
-    "description": "",
+    "description": "Free online courses exploring the humanist approach to life, for anyone, anywhere, including Introducing humanism with Sandi Toksvig.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://i0.wp.com/humanists.uk/wp-content/uploads/2020/10/2020-10-01-v2-IS-Courses-on-Humanism.png?resize=1200%2C630&",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-free-university-of-bozen-22eace",
@@ -47602,13 +47649,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.udg.edu/ca/estudia/oferta-formativa/masters-universitaris",
     "skills": [],
-    "description": "",
+    "description": "Sàpigues quins són els graus, postgraus i màsters que t'ofereix la UdG",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-west-bohem-ac1cfa",
@@ -47847,13 +47895,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.euruni.edu/en/Programs/Master-s-1.html",
     "skills": [],
-    "description": "",
+    "description": "EU Business School: an English-speaking college offering flexible undergraduate and graduate business programs - Master",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "http://www.euruni.edu/Htdocs/Images/Pictures/4109.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-ochanomizu-university-213eb4",
@@ -48411,19 +48460,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Open Source",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.datadoghq.com/architecture/mastering-distributed-tracing-data-volume-challenges-and-datadogs-approach-to-efficient-sampling/",
     "skills": [],
-    "description": "",
+    "description": "See metrics from all of your apps, tools & services in one place with Datadog",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://corp.dd-static.net/img/architecture/og_images/architecture_center_og.png?fit=crop&w=1200&h=630",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-calabria-6875b4",
@@ -48513,13 +48563,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.netacad.com/courses/digital-awareness?courseLang=es-XL&instance_id=bcf7f2f6-93d6-4436-8fd6-59f87109e7ce",
     "skills": [],
-    "description": "",
+    "description": "Curso en línea gratuito de Cisco Networking Academy para aprender habilidades digitales prácticas que puede aplicar en el hogar, la escuela o el trabajo, y cómo puede mantenerse seguro en línea.",
     "region": "Bolivia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/db59d6a5-83b6-4d15-b754-984c296c3c0a/image.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-indiana-university-purdu-de8ec1",
@@ -48537,13 +48588,14 @@
     "language": "English",
     "enrollmentUrl": "https://indianapolis.iu.edu/academics/degrees-majors/",
     "skills": [],
-    "description": "",
+    "description": "Discover the wide range of degrees and majors at IU Indianapolis. Explore our list of degrees and find the perfect program for your career goals.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://indianapolis.iu.edu/images/iu-indianapolis-image.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-roosevelt-university-50b0d5",
@@ -48636,13 +48688,14 @@
     "language": "English",
     "enrollmentUrl": "https://home.norwich.edu/academics/masters-accelerated-masters",
     "skills": [],
-    "description": "",
+    "description": "Advance your career with a master's degree from Norwich University. Choose flexible on-campus or online programs, including accelerated and apprenticeship options.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://home.norwich.edu/sites/default/files/styles/width_1200/public/2026-01/accelerated-masters---hero-image.jpg?itok=Dkn2Xq82",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-central-as-31f5e9",
@@ -48651,7 +48704,7 @@
     "platform": "",
     "track": "data-science",
     "faculty": "data",
-    "duration": "",
+    "duration": "2 years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -48783,13 +48836,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.filmskolen.dk/efteruddannelser/mastering-ai-for-european-film-professionals-4",
     "skills": [],
-    "description": "",
+    "description": "Filmskolens Efteruddannelse er stolte af endnu engang at udbyde vores internationale kursusprogram for erfarne branchefolk, der vil forstå, udforske og forme betydningen af kunstig intelligens for den europæiske filmbranche.",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://api.filmskolen.fs.tula.studio/uploads/CONCEPT_21_2_a11abfdf97.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-hochschule-f-r-musik-fre-4ba4a1",
@@ -48955,13 +49009,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.kfupm.edu.sa/study/bachelor-of-science",
     "skills": [],
-    "description": "",
+    "description": "Explore KFUPM's innovative undergraduate programs in science, engineering, and technology, integrating AI from day one to prepare students for global challenges.",
     "region": "Saudi Arabia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-it-university-of-copenha-f3f5c4",
@@ -48971,7 +49026,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Time and place",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -48979,13 +49034,15 @@
     "language": "English",
     "enrollmentUrl": "https://en.itu.dk/Programmes/BSc-Programmes/Guest-Students",
     "skills": [],
-    "description": "",
+    "description": "If you are a student at another Danish educational institution, you can apply to study at ITU as a guest student.",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.itu.dk/images/itushared/atriumgrandview.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://en.itu.dk/Programmes/BSc-Programmes/Guest-Students",
+    "descriptionSource": "page"
   },
   {
     "id": "course-amrita-vishwa-vidyapeeth-0b034e",
@@ -49323,13 +49380,14 @@
     "language": "English",
     "enrollmentUrl": "https://aur.edu/program/bachelor-degree-archaeology-classics",
     "skills": [],
-    "description": "",
+    "description": "The AUR Classics and Archaeology (Archeology) Degree gives students the unique opportunity to combine their studies in the classroom with the city of Rome itself.",
     "region": "Italy",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://aur.edu/sites/default/files/arc_new_21.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-siegen-169c50",
@@ -49487,7 +49545,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Undergraduate",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -49495,14 +49553,16 @@
     "language": "English",
     "enrollmentUrl": "https://www.unisq.edu.au/study/degrees-and-courses/find-a-degree",
     "skills": [],
-    "description": "",
+    "description": "Explore our offering of future-focused degrees and choose where, when, and even how you study with UniSQ.",
     "region": "Australia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Find a degree"
+    "previousTitle": "Find a degree",
+    "source_url": "https://www.unisq.edu.au/study/degrees-and-courses/find-a-degree",
+    "descriptionSource": "page"
   },
   {
     "id": "course-cloud-native-computing-f-5094be",
@@ -50003,19 +50063,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Autodesk Certifications",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.aud.edu/aud-school/school-of-architecture-art-design/departments/department-of-architecture/department-programs/bachelor-of-architecture-barch/",
     "skills": [],
-    "description": "",
+    "description": "The Bachelor of Architecture (B.Arch.) degree at AUD is an accredited five-year program, taught by a faculty whose combination of academic qualifications and experience clearly delivers on the promise of producing highly skilled, employable and world-class architectural graduates.",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.aud.edu/media/ywgielwn/architecture-fjm_2620.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-groupement-de-recherche--d6b8ff",
@@ -50202,13 +50263,14 @@
     "language": "English",
     "enrollmentUrl": "https://ue.poznan.pl/kandydaci/master-of-public-administration-mpa/",
     "skills": [],
-    "description": "",
+    "description": "Kształcimy liderów przyszłości. Prowadzimy badania naukowe ważne dla sukcesu gospodarki.",
     "region": "Poland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ue.poznan.pl/wp-content/uploads/2022/06/tmp-home-1.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-buea-5853b1",
@@ -50217,8 +50279,8 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
-    "level": "",
+    "duration": "3 Years",
+    "level": "Undergraduate",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -50232,7 +50294,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.ubuea.cm/wp-content/uploads/2024/03/SSA_Cameroon_University_University-of-Buea_logo.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.ubuea.cm/index.php/program/b-sc-in-economics/"
   },
   {
     "id": "course-university-of-c-te-dazur-aa81d5",
@@ -50469,13 +50532,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.staffs.ac.uk/courses/undergraduate/study/art-and-design",
     "skills": [],
-    "description": "",
+    "description": "Join one of the UK’s leading universities for art and design. A creative community where you can unleash your talents and make the connections that open doors.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.staffs.ac.uk/image-library/homepage/hero-images/top5-home-hero.x307a0eda.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-yanka-kupala-state-unive-68f85f",
@@ -50696,13 +50760,14 @@
     "language": "English",
     "enrollmentUrl": "https://inha.uz/courses/1936/",
     "skills": [],
-    "description": "",
+    "description": "Курсы английского языка для детей и подростков от университета Инха в Ташкенте! ⁉️Хотите, чтобы ваш ребенок за лето существенно подтянул свой уровень английского языка? 🎉Тогда ждем вас на курсах English for pre-intermediate level learners! 🤩Наших слушателей ждет: ✅ профессиональная учебная…",
     "region": "Uzbekistan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-pontifical-bolivarian-un-da5135",
@@ -51522,13 +51587,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unia.es/estudios-y-acceso/oferta-academica/masteres-oficiales",
     "skills": [],
-    "description": "",
+    "description": "Explora nuestra variedad de Másteres Oficiales de alta calidad académica en diversas áreas. Potencia tu conocimiento y futuro profesional con UNIA.",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-berlin-school-of-economi-a5d6b4",
@@ -51916,14 +51982,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.buu.ac.th/en/bachelors-degree-2/",
     "skills": [],
-    "description": "",
+    "description": "Course Thai language course International Program Short course BUU MOOC Thai language course Bachelor’s degree Bachelor’s degree master’s degree Ph.D. Courses offered by faculties and colleges",
     "region": "Thailand",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Bachelor's degree"
+    "previousTitle": "Bachelor's degree",
+    "descriptionSource": "page"
   },
   {
     "id": "course-goa-university-e08ce0",
@@ -51989,13 +52056,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mh-luebeck.de/veranstaltung/masterclass-mit-angela-hewitt-1",
     "skills": [],
-    "description": "",
+    "description": "Die Musikhochschule Lübeck: Ein faszinierender Raum kreativer Entfaltung für Studierende aus aller Welt inmitten des Weltkulturerbes.",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-gunadarma-university-b06da5",
@@ -52283,13 +52351,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.untdf.edu.ar/2026/07/13/curso-de-posgrado-ecologia-del-perifiton-y-fitoplancton-de-aguas-continentales/",
     "skills": [],
-    "description": "",
+    "description": "Si sos estudiante avanzado de Biología o Ciencias Ambientales es tu oportunidad de capacitarte.",
     "region": "Argentina",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universitas-jember-60ba0c",
@@ -52426,19 +52495,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Bachelor of Arts (B.A.)",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.hft-stuttgart.de/architektur-und-gestaltung/bachelor-architektur",
     "skills": [],
-    "description": "",
+    "description": "Architektinnen und Architekten gestalten unsere gebaute Umwelt und nehmen so in vielfältiger Weise Einfluss darauf, wie wir leben. Der Bachelorstudiengang Architektur vermittelt alle Grundlagen, die es braucht, um diese Aufgabe verantwortungsvoll wahrnehmen zu können: Kenntnisse in technischen,…",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.hft-stuttgart.de/fileadmin/Dateien/Architektur-Gestaltung/_processed_/e/2/csm_bachelor-architektur-bewerbung-digitale-sammlung_8e823bdddd.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-la-sabana-92f4ce",
@@ -52700,13 +52770,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uwed.uz/degrees/1",
     "skills": [],
-    "description": "",
+    "description": "UWED, training of diplomatic personnel, training of specialists in international affairs, international relations, international law, world economy.",
     "region": "Uzbekistan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uwed.uz/static/images/pexels-photo-4846461.jpeg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-argentine-university-of--9ef4d4",
@@ -53166,13 +53237,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.pucpr.br/noticias/pucpr/curso-de-nutricao-da-pucpr-esta-entre-os-20-melhores-cursos-do-brasil/",
     "skills": [],
-    "description": "",
+    "description": "O curso de Nutrição da PUCPR está comemorando 18 anos de criação em grande estilo. Além de alcançar novamente as quatro estrelas no Guia do Estudante pelo quarto ano consecutivo, atingiu nota 4 no ENADE de 2016. De acordo com o relatório do INEP, o curso é o 19º curso do Brasil (total de 326 cursos…",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-sapporo-medical-universi-475c15",
@@ -53896,13 +53968,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.bsmrmu.edu.bd/content/bachelor-of-maritime-science-nautical-affiliated-academys-program",
     "skills": [],
-    "description": "",
+    "description": "Bangladesh Maritime University (BMU) is the only specialized public university for maritime education in Bangladesh. Offering world-class academic programs in marine science, maritime law, port and shipping management, and nautical studies, BMU is committed to producing skilled maritime…",
     "region": "Bangladesh",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-federal-university-of-ub-468c4b",
@@ -53920,13 +53993,14 @@
     "language": "English",
     "enrollmentUrl": "https://ufu.br/acontece/2017/06/cursos-de-capacitacao-para-a-comunidade",
     "skills": [],
-    "description": "",
+    "description": "Capacitações para mapeamentos de processos, para lideranças e para servidores em geral",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ufu.br/themes/custom/ufu/metatags.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-danish-design-school-e5aff6",
@@ -53936,7 +54010,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Professional Bachelor",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -53950,7 +54024,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://royaldanishacademy.com/sites/default/files/styles/9_5_large_wide/public/imported-file/data-slideshow-element/craft-keramik-0044.jpg?itok=PjU_ngOl",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://royaldanishacademy.com/en/programme/craft-glass-and-ceramics"
   },
   {
     "id": "course-danish-design-school-2b635d",
@@ -54163,13 +54238,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cud.ac.ae/programs/masters/management/master-of-business-administration",
     "skills": [],
-    "description": "",
+    "description": "The MBA program at CUD is uniquely designed to develop the next generation of business leaders and entrepreneurs through a transformative academic experience. Aligned with the School of Management’s mission, we emphasize rigorous practical education, high corporate ethics, and impactful research.…",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-amoud-university-af1f83",
@@ -54405,13 +54481,14 @@
     "language": "English",
     "enrollmentUrl": "https://ku.edu.so/faculty/master-public-health",
     "skills": [],
-    "description": "",
+    "description": "The Master in Public Health at Kismayo University prepares professionals to strengthen community health, research, and leadership across Somalia — advancing evidence-based practice and public service.",
     "region": "Somalia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-mount-kenya-university-41661d",
@@ -54503,13 +54580,14 @@
     "language": "English",
     "enrollmentUrl": "https://lesroches.edu/cursos/desenvolvimento-global-de-talentos/",
     "skills": [],
-    "description": "",
+    "description": "Estão disponíveis cursos para particulares e organizações. O extenso conteúdo de ensino está reunido em 12 áreas temáticas distintas.",
     "region": "Switzerland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://lesroches.edu/wp-content/uploads/2019/10/Les_roches_global_talent_development.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-national-university-of-c-1088e7",
@@ -54672,13 +54750,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.pthu.nl/onderwijs/bachelor/toelatingeisen-bachelor-theologie/",
     "skills": [],
-    "description": "",
+    "description": "Kun jij een bachelor Theologie gaan doen met jouw vooropleiding? Bekijk alle toelatingseisen voor de bachelor.",
     "region": "Netherlands",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.pthu.nl/.wh/ea/uc/i8f8f2a7f0102ed030300bf932c0212adad2d34aa4a700701c3b004760280/450x450-artikelbeeld-2025-11-22t082242.603.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-petru-maior-university-o-52660c",
@@ -54820,13 +54899,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.urp.edu.pe/oficinas/oficina-de-educacion-continua/cursos-y-programas/",
     "skills": [],
-    "description": "",
+    "description": "Universidad Ricardo Palma en Lima, Perú: conoce admisión, carreras de pregrado y posgrado, becas e investigación. Formación integral y vida universitaria, Cursos y Programas",
     "region": "Peru",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-st-aloysius-university-0b98bb",
@@ -55042,13 +55122,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.qu.edu.sa/en/colleges/cos/programs/bachelor-of-science-in-operations-research/",
     "skills": [],
-    "description": "",
+    "description": "The Operations Research Department at Al-Qassim University: The Bachelor's program prepares students to apply mathematical models and quantitative methods, with the study plan and admission requirements.",
     "region": "Saudi Arabia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.qu.edu.sa/wp-content/uploads/2025/07/qu_img_v3-768x432-1.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-sri-sathya-sai-universit-1443b4",
@@ -55690,13 +55771,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.upt.pt/arquivo/curso-de-escancao-mais-proximo-das-quintas-vitivinicolas-e-de-enoturismocurso-de-escancao-mais-proximo-das-quintas-vitivinicolas-e-de-enoturismo/",
     "skills": [],
-    "description": "",
+    "description": "No âmbito do Short Master Escanção e Mercado Global de Vinhos, Paulo Cerejeira Namora, sócio da Quinta das Fontaltas, partilhou a sua experiência de empreendedor nas áreas da Vitivinicultura e Enoturismo.",
     "region": "Portugal",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.upt.pt/wp-content/uploads/2022/02/curso_escancao-1024x683.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-belarusian-state-technol-39c876",
@@ -56134,13 +56216,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cunef.edu/estudios/master-universitario-en-acceso-al-ejercicio-de-la-abogacia-y-la-procura/",
     "skills": [],
-    "description": "",
+    "description": "El **Máster Universitario en Acceso al Ejercicio de la Abogacía y la Procura** es un programa dirigido a Graduados en Derecho que deseen alcanzar la titulación y la formación requerida para ejercer como abogado o procurador colegiado ante los tribunales españoles. El programa, impartido por un…",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://images.griddo.cunef.edu/c/cover/q/70/w/1600/p/center/f/jpeg/20230926-banner-open-day-1",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-est-cio-de-s-university-6a3140",
@@ -56403,13 +56486,14 @@
     "language": "English",
     "enrollmentUrl": "https://casperlibero.edu.br/noticias/cursos-gratuitos-de-jornalismo/",
     "skills": [],
-    "description": "",
+    "description": "Cursos gratuitos de jornalismo. Saiba mais sobre Do Grupo Estado e Oboré",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-catholic-private-univers-405b55",
@@ -56713,7 +56797,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "Description",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -56843,13 +56927,14 @@
     "language": "English",
     "enrollmentUrl": "https://lasalle.edu.co/es/programas/tecnicos-profesionales",
     "skills": [],
-    "description": "",
+    "description": "Innovación, creatividad y tecnología se suman para emprender nuevos proyectos en UniSalle. Acreditación Institucional de Alta Calidad. Formación Internacional. Financiación de Estudios. Investigación aplicada.",
     "region": "Colombia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-scuola-vaticana-di-paleo-aaa6a6",
@@ -57358,13 +57443,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uasb.edu.bo/programa-academico/diplomado-educacion-virtual-y-herramientas-tecnologicas-innovadoras/",
     "skills": [],
-    "description": "",
+    "description": "El Diplomado “Educación virtual y herramientas tecnológicas innovadoras” es una necesidad apremiante en el contexto educativo actual. La educación virtual está experimentando un crecimiento significativo, especialmente con la expansión de la tecnología y la globalización. El diplomado preparará a…",
     "region": "Ecuador",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-internatio-98b6f8",
@@ -57481,13 +57567,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.upit.ro/admission/offer/bachelor-degree",
     "skills": [],
-    "description": "",
+    "description": "Universitatea din Pitesti - Admitere 2026Studii universitare de licență",
     "region": "Romania",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.upit.ro/template/default/_admitere/images/office.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-jendouba-aff967",
@@ -57619,7 +57706,7 @@
     "platform": "",
     "track": "data-science",
     "faculty": "data",
-    "duration": "",
+    "duration": "More info",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -57628,13 +57715,14 @@
     "language": "English",
     "enrollmentUrl": "https://adelaide.edu.au/study/degrees/online/associate-degree-in-data-analytics/",
     "skills": [],
-    "description": "",
+    "description": "Study an Associate Degree in Data Analytics online to gain essential skills in data interpretation and analysis. Get industry ready at Adelaide University.",
     "region": "Australia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://adelaide.edu.au/adobe/dynamicmedia/deliver/dm-aid--1c21f816-a876-41ac-9c8b-3aebe533eeeb/au-maths-data-science-1000x663-32456.jpg?quality=82&preferwebp=true",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-avondale-university-91cb28",
@@ -58439,13 +58527,14 @@
     "language": "English",
     "enrollmentUrl": "https://alaarchivos.org/diplomados/diplomado-de-gestion-de-documentos-digitales/",
     "skills": [],
-    "description": "",
+    "description": "Objetivos Objetivos Ofrecer una visión integral de la gestión de documentos digitales en el mundo, así como brindar los elementos teóricos necesarios para comprender los ecosistemas digitales. Brindar conocimientos para […]",
     "region": "Mexico",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://alaarchivos.org/wp-content/uploads/2026/08/ImgPrincDip02.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-eastern-visayas-state-un-716573",
@@ -58561,13 +58650,14 @@
     "language": "English",
     "enrollmentUrl": "https://gbsge.com/programs/study-abroad/academic-network/",
     "skills": [],
-    "description": "",
+    "description": "Find out the complete admissions criteria for a Master of Business Administration at Geneva Business School right here.",
     "region": "Switzerland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-gazipur-agricultural-uni-d42b44",
@@ -58779,13 +58869,14 @@
     "language": "English",
     "enrollmentUrl": "https://kyu.ac.ke/academics/course-programmes-audio",
     "skills": [],
-    "description": "",
+    "description": "university, higher education institute, universities in Kenya, education, degree",
     "region": "Kenya",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-jamhuriya-university-of--77af0e",
@@ -59491,13 +59582,14 @@
     "language": "English",
     "enrollmentUrl": "https://unis.edu.gt/facultad-de-comunicacion/master-en-comunicacion-estrategica-y-reputacion/",
     "skills": [],
-    "description": "",
+    "description": "El Máster en Comunicación Estratégica y Reputación (MACER) te prepara para asumir un rol estratégico, proteger la reputación corporativa y conectar",
     "region": "Guatemala",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-college-absal-4bc843",
@@ -60233,13 +60325,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uab.edu.bo/postgraduate/diplomado/",
     "skills": [],
-    "description": "",
+    "description": "Diplomado de la Universidad Adventista de Bolivia para profesionales que desean actualizarse y fortalecer sus competencias.",
     "region": "Bolivia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uab.edu.bo/assets/img/og/og-uab.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-addis-continental-instit-b232ab",
@@ -60353,7 +60446,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Master",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -60367,7 +60460,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.uio.no/english/studies/programmes/ibsen-master/index.html"
   },
   {
     "id": "course-archive-and-research-cen-05a55d",
@@ -60385,13 +60479,14 @@
     "language": "English",
     "enrollmentUrl": "https://avg-carhif.be/en/2025/10/03/masters-theses-day-29-10-2025-9-am-1-pm/",
     "skills": [],
-    "description": "",
+    "description": "The Forum for Belgian Research in the History of Women, Gender and Sexualities organises its first Master Theses Day. Eight recently graduated Masters in History from the different universities in Belgium will present at this occasion their research in gender history. Two main themes structure this…",
     "region": "Belgium",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://avg-carhif.be/wp-content/uploads/2020/11/IGVM_2L_Horizontal_Color.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-chreso-university-ded9f8",
@@ -60577,13 +60672,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.esavmarrakech.com/formation-initiale/cinema-et-audiovisuel",
     "skills": [],
-    "description": "",
+    "description": "Formation BAC+3 en cinéma et audiovisuel à l'ESAV Marrakech. Spécialisations : montage, image, son, scénario, réalisation. Professionnalisation depuis 2006.",
     "region": "Morocco",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-columbus-university-014b3f",
@@ -60649,13 +60745,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.curtin.edu.sg/courses/diploma/",
     "skills": [],
-    "description": "",
+    "description": "Curtin diploma courses in Commerce, Computing, and Arts and Creative Industries lead to a Curtin University degree, studied in Singapore.",
     "region": "Singapore",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.curtin.edu.sg/wp-content/uploads/2025/05/pathway-flowchart-320x258-1.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-c-sar-ritz-colleges-a0b42b",
@@ -60798,13 +60895,14 @@
     "language": "English",
     "enrollmentUrl": "https://aubh.edu.bh/rt-program/bachelor-of-science-in-computer-science/",
     "skills": [],
-    "description": "",
+    "description": "This program empowers students to master programming, software development, and problem-solving. Graduates gain versatile skills to design and optimize digital solutions, driving innovation in technology, business, and research fields.",
     "region": "Bahrain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://aubh.edu.bh/wp-content/uploads/2025/11/Computer-Science-1024x683.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-iie-vega-school-ede25d",
@@ -60945,13 +61043,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.lambtoncollege.ca/programs/in-person/bsnl",
     "skills": [],
-    "description": "",
+    "description": "Build clinical knowledge and hands-on experience in a supportive environment. Prepare to become a registered nurse and make an impact in healthcare.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://lambtoncollege.ca/assets/images/ogimage.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-jos-mat-as-delgado-unive-036b3d",
@@ -60969,13 +61068,14 @@
     "language": "English",
     "enrollmentUrl": "https://ujmd.edu.sv/noticias/diplomados-especializados-con-certificacion-internacional-asder-esal-ujmd/",
     "skills": [],
-    "description": "",
+    "description": "Nuestra universidad en equipo con la Asociación Salvadoreña de Radiodifusores (ASDER) y Escuela Salvadoreña de Locución (ESAL) lanzan la convocatoria para que seas parte de 2 de los diplomados que imparte ESAL, para quienes desean hacer carrera en el mundo de la radiodifusión, la locución y el…",
     "region": "El Salvador",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ujmd.edu.sv/wp-content/uploads/2026/09/Logo_ReacreditacioCC81nUJMD-1-1080x921.avif",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-folkh-lsan-research-cent-286daf",
@@ -61089,13 +61189,14 @@
     "language": "English",
     "enrollmentUrl": "https://phd.nat.au.dk/programmes/nanoscience/",
     "skills": [],
-    "description": "",
+    "description": "Information about the PhD programme in Nanoscience at the Graduate School of Natural Sciences, Aarhus University.",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-international-centre-of--e8a55f",
@@ -61305,13 +61406,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unilibre.edu.co/noticias/curso-online-gratuito-geo-gobernanza-y-ods-para-fortalecer-comunidades-sostenibles/",
     "skills": [],
-    "description": "",
+    "description": "La Universidad Libre invita a participar en el curso gratuito “Competencias espaciales y digitales para fortalecer comunidades a través de la Geo-gobernanza y los ODS”, certificado por la Universidad de Zaragoza (España). Del 20 al 24 de octubre de 2025, modalidad online asíncrona.",
     "region": "Colombia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.unilibre.edu.co/wp-content/uploads/2025/10/universidad-zaragoza.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-manuel-s-enverga-univers-11405c",
@@ -61428,13 +61530,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mua.edu/academics/programs/mbbs-md-pathway",
     "skills": [],
-    "description": "",
+    "description": "Transition from MBBS to MD at Medical University of the Americas (MUA). Advance your medical career with our comprehensive curriculum and clinical experiences",
     "region": "Saint Kitts and Nevis",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.mua.edu/uploads/sites/10/2023/11/Dr.-Mahalingam-4-flipped-with-stethescope.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-galen-university-6500e8",
@@ -61648,13 +61751,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.rmc-cmr.ca/en/rmc-online/courses-meeting-military-course-content-requirements-bmasc",
     "skills": [],
-    "description": "",
+    "description": "List of courses Meeting the Military Course Content Requirements of the BMASc at the Royal Military College of Canada",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-st-lawrence-college-ab508c",
@@ -62114,13 +62218,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unaq.edu.mx/noticias/curso-de-induccion/",
     "skills": [],
-    "description": "",
+    "description": "El Ing. Mario Guerrero Martínez, Secretario Académico y el Ing. Federico Pérez Fuentes, Secretario de Vinculación y Planeación, encabezaron el curso de inducción para estudiantes de nuevo ingreso de Técnico Superior Universitario (TSU) e ingeniería, evento organizado por el Departamento de…",
     "region": "Mexico",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-the-caribb-cc2d86",
@@ -62234,13 +62339,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uowdubai.ac.ae/training/study-english/private-tutoring-language",
     "skills": [],
-    "description": "",
+    "description": "UOWD offers Private Language tutoring in English and Arabic as well as IELTS and TOEFL preparation programs. Contact us to book your session.",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universit-de-nzerekore-541347",
@@ -62371,7 +62477,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "2 ½ years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -62380,13 +62486,14 @@
     "language": "English",
     "enrollmentUrl": "http://www.sliate.ac.lk/course/hndit",
     "skills": [],
-    "description": "",
+    "description": "The Higher National Diploma in Information Technology (HNDIT) program at the Sri Lanka Institute of Advanced Technological Education (SLIATE) was developed and commenced in the year 2000 with the objective of producing the middle level IT professional required for the new millennium.",
     "region": "Sri Lanka",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "http://www.sliate.ac.lk/images/sliate.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-muranga-university-of-te-e62137",
@@ -62500,13 +62607,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.kf.vu.lt/en/studies/studies-in-english/bachelor-of-innovative-communication-and-entrepreneurship",
     "skills": [],
-    "description": "",
+    "description": "Vilnius University Faculty of Communication is the most cohesive school of communication sciences not only in Lithuania but also throughout East Europe.",
     "region": "Lithuania",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.kf.vu.lt/dokumentai/nuotraukos/kitos/Baneriai/programos/Heading-Study.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-vilnius-university-busin-14e499",
@@ -62699,13 +62807,14 @@
     "language": "English",
     "enrollmentUrl": "https://uhearst.ca/programmes/diplome-detudes-superieures-en-psychotherapie-desp/",
     "skills": [],
-    "description": "",
+    "description": "Obtenez le diplôme d’études supérieures en psychothérapie (DÉSP) à travers une formation progressive et expérientielle respectant les normes de l'OPAO.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://uhearst.ca/app/uploads/2023/03/1-hero-960x657-desktop.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-uppsala-monitoring-centr-8e1cd8",
@@ -62747,13 +62856,14 @@
     "language": "English",
     "enrollmentUrl": "https://univ-labe.edu.gn/courses/getting-started-with-less-beginner-crash/",
     "skills": [],
-    "description": "",
+    "description": "Less is a CSS pre-processor, meaning that it extends the CSS language, adding features that allow variables, mixins, functions and many other techniques that allow you to make CSS that is more maintainable, themable and extendable.",
     "region": "Guinea",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://univ-labe.edu.gn/wp-content/uploads/2022/11/course-20.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-canadore-college-75b386",
@@ -62819,13 +62929,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ehg.ch/ecole-hoteliere-suisse-en-management-hotelier/formation-b2b-hotellerie/",
     "skills": [],
-    "description": "",
+    "description": "Découvrez comment l’École Hôtelière de Genève accompagne les entreprises avec des formations B2B en hôtellerie, RSE, soft skills et management pour développer les talents de demain.",
     "region": "Switzerland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.ehg.ch/wp-content/uploads/2026/04/Nano-Banana-2-Elegant-professional-in-sophisticated-attire-holding-a-glowing-realistic-world-globe_1.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-catholic-university-of-c-89cf4b",
@@ -62834,10 +62945,10 @@
     "platform": "",
     "track": "engineering",
     "faculty": "engineering",
-    "duration": "",
+    "duration": "4 years",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Bachelor qualification",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -63008,7 +63119,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Untagged (11)",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -63022,7 +63133,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://cjc.edu.bz/course/index.php?categoryid=all"
   },
   {
     "id": "course-autonomous-university-of-8cc2a7",
@@ -63553,13 +63665,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.kl.ac.at/de/studium-weiterbildung/masterlehrgang-psychomotorik",
     "skills": [],
-    "description": "",
+    "description": "Zertifikat der Karl Landsteiner Privatuniversität klu und Zertifikat der Universität für Weiterbildung Krems",
     "region": "Austria",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-itu-interdisciplinary-tr-7fa3ae",
@@ -63577,13 +63690,14 @@
     "language": "English",
     "enrollmentUrl": "https://it-u.at/en/study-program/master-program/",
     "skills": [],
-    "description": "",
+    "description": "The interdisciplinary master programs at IT:U will start in the autumn of 2025. ►Innovative projects ►Expand digital skillset",
     "region": "Austria",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-lit-tipperary-4b74d8",
@@ -63845,13 +63959,14 @@
     "language": "English",
     "enrollmentUrl": "https://imb.it/en/courses/summer-course/",
     "skills": [],
-    "description": "",
+    "description": "Summer fashion courses offered by the Burgo Fashion Institute of Milan. Course presentation, duration, program and costs.",
     "region": "Italy",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://imb.it/wp-content/uploads/2020/02/corso-moda-estivo.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-kemuda-institute-88e9f8",
@@ -64415,13 +64530,14 @@
     "language": "English",
     "enrollmentUrl": "https://veterinary.rossu.edu/dvm-program/curriculum/clinical-year",
     "skills": [],
-    "description": "",
+    "description": "Clinical training at Ross Vet is unique in the diversity it offers. Learn more about the requirements, and what to expect during clinical rotations with Ross Vet.",
     "region": "Saint Kitts and Nevis",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://veterinary.rossu.edu/media/23036/rusvm-campus-sign",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-texila-american-universi-cef49c",
@@ -64603,10 +64719,10 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "Full-time: 9 months (Coursework can be completed in 6 months).",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Foundation Studies",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -64784,13 +64900,14 @@
     "language": "English",
     "enrollmentUrl": "https://portal.univali.br/idiomas/curso-preparatorio",
     "skills": [],
-    "description": "",
+    "description": "Na Univali Idiomas você também encontra cursos preparatórios para revisar conteúdos e alcançar uma boa nota no seu exame de proficiência.",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://portal.univali.br/idiomas/curso-preparatorio/opengraph-image-ixy622?963e0ed917170a64",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-the-lagoon-c2541e",
@@ -64856,13 +64973,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uraccan.edu.ni/unicam/curso-de-identidad-nacional-y-orgullo-patrio/",
     "skills": [],
-    "description": "",
+    "description": "En un cierre práctico y enriquecedor, los estudiantes de Medicina Veterinaria de la Universidad en el Campo (UNICAM) en Santa Rita, perteneciente a URACCAN CUR Las Minas, concluyeron su curso […]",
     "region": "Nicaragua",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uraccan.edu.ni/wp-content/uploads/2025/02/480588283_1092331999604948_7746885094919153836_n.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-cole-pratique-des-hautes-f047f9",
@@ -64993,7 +65111,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "Full Time: 12-16 months",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -65002,13 +65120,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uoguelph.ca/programs/master-of-biotechnology",
     "skills": [],
-    "description": "",
+    "description": "The University of Guelph Master of Biotechnology program gives you the hands-on science and business skills you need to succeed in a wide range of biotechnology careers. You’ll gain advanced scientific and technical expertise combined with business training in the commercialization of biotechnology…",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://api.liveugconthub.uoguelph.dev/sites/default/files/styles/opengraph_image/public/2026-09/simran-kaur-1680-640.jpg.jpeg?h=aaeecc08&amp;itok=TTB9LAia",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universit-adventiste-cos-2621fa",
@@ -65150,13 +65269,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.geus.dk/om-geus/nyheder/nyhedsarkiv/2009/nov/kursus-for-grundvandsforvaltere-i-kommuner-regioner-og-miljoecentre",
     "skills": [],
-    "description": "",
+    "description": "GEUS tilbyder for femte gang grundkursus i grundvandsmodellering til grundvandsforvaltere i kommuner, regioner og miljøcentre. Kurset afvikles over fem dage og består af forelæsninger, computer-øvelser og diskussioner.",
     "region": "Denmark",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-d-and-ad-f6cbcc",
@@ -65490,19 +65610,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "ProServ",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.qlik.com/us/customer-success/learn/qlik-learning",
     "skills": [],
-    "description": "",
+    "description": "Qlik Training includes instructors, coursework, & training materials, to help users quickly adopt Qlik products and utilize their full potential.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.qlik.com/qlik-og-default.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-swiss-education-group-8651c3",
@@ -65959,13 +66080,14 @@
     "language": "English",
     "enrollmentUrl": "https://magazine.reallusion.com/2026/11/06/mastering-photo-to-3d-character-likeness-with-cc5-and-blender/",
     "skills": [],
-    "description": "",
+    "description": "Discover how Off World Studio creates and animates realistic 3D characters from photos for Blender using Character Creator 5 and iClone 8.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://magazine.reallusion.com/wp-content/uploads/2026/11/RL-Magazine_1920x1080_06.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-kaplan-2714e2",
@@ -66007,13 +66129,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.kajabi.com/learn/ai-driven-content-creation",
     "skills": [],
-    "description": "",
+    "description": "Learn how to engineer and utilize prompts using an AI chatbot.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://cdn.prod.website-files.com/693317e747432cd054b3bdcd/6a8dd9e962b71f892c19cdf4_AI%20Driven%20Content%20Creation.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-geeksforgeeks-3ef907",
@@ -66369,8 +66492,8 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
-    "level": "",
+    "duration": "PT10H",
+    "level": "Beginner",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -66378,13 +66501,15 @@
     "language": "English",
     "enrollmentUrl": "https://mavenanalytics.io/course/microsoft-copilot-essentials",
     "skills": [],
-    "description": "",
+    "description": "Build future-proof data & AI skills. Learn from real experts, live and on-demand, with award-winning courses, projects, and workshops that turn skills into proven impact.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://mavenanalytics.io/course/microsoft-copilot-essentials",
+    "descriptionSource": "page"
   },
   {
     "id": "course-florin-pop-de6603",
@@ -66426,13 +66551,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.theodinproject.com/paths/full-stack-ruby-on-rails/courses/advanced-html-and-css",
     "skills": [],
-    "description": "",
+    "description": "The Odin Project empowers aspiring web developers to learn together for free",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-veracode-d3768b",
@@ -66450,13 +66576,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.veracode.com/developers/training/",
     "skills": [],
-    "description": "",
+    "description": "Build a program using Veracode Secure Code Training to empower developers to cultivate strong secure coding practices.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-iata-b168de",
@@ -66468,19 +66595,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Compliance Solutions",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.iata.org/en/programs/safety/safety-risk/sirm/sirm-insights/ground-operations---safety---sirm-30/",
     "skills": [],
-    "description": "",
+    "description": "The ongoing shortages of skilled staff, the discretionary application of the SMS and the upcoming modernization of ground handling operations continue to add a layer of complexity, warranting a more in-depth discussion at the SIRM30.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.iata.org/contentassets/1bec0ff67fb44b76bf17a90b6d555378/rsz_airworthiness.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-maximilian-schwarzmuller-5c16d3",
@@ -66723,13 +66851,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mongodb.com/services/training/public-training",
     "skills": [],
-    "description": "",
+    "description": "Live, virtual MongoDB training from our expert consulting engineers, consumed from the comfort of your home or office.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-tim-corey-036b1c",
@@ -67359,7 +67488,7 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Docker Certified Associate Exam Course",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -67389,13 +67518,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.masaischool.com/program/iit-roorkee/fde",
     "skills": [],
-    "description": "",
+    "description": "A 7-month, instructor-led online program to become a Forward Deployed Engineer: build data pipelines, RAG apps and controlled AI agents, deploy them for real customers, and earn a certificate from iHUB DivyaSampark, IIT Roorkee.",
     "region": "India",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://cdn.masaischool.com/general/og-image.webp-1793609231149-1793609231191.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-berklee-online-3c29d4",
@@ -67849,7 +67979,7 @@
     "platform": "",
     "track": "agriculture",
     "faculty": "computers-ai",
-    "duration": "",
+    "duration": "3 weeks",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -67858,13 +67988,14 @@
     "language": "English",
     "enrollmentUrl": "https://learning.eitfood.eu/courses/the-regenerative-agriculture-revolution",
     "skills": [],
-    "description": "",
+    "description": "EIT Food is supported by the EIT, a body of the European Union",
     "region": "Belgium",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://assets.learning.eitfood.eu/files/Courses/Background-image_The-Regenerative-Agriculture-Revolution_2025.png?fit=cover&amp;height=590&amp;width=1200&amp;s=VPoXZhDVA0ioJOEJBQlV8IY2cvth4AA5xIw5DgGg8AA",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-aapace-882bfc",
@@ -68192,7 +68323,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Undergraduate",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -68206,7 +68337,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://pxl01-imperialacuk.terminalfour.net/filters:format(webp)/fit-in/1440x9999999/prod01/channel_3/media/study---restricted-images/course-pages/undergraduate/aeronautics/New-Aereonautical-Engineering-3000X2000.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.imperial.ac.uk/study/courses/"
   },
   {
     "id": "course-university-of-california-a308ea",
@@ -68224,13 +68356,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ucdavis.edu/degree/undeclared-humanities",
     "skills": [],
-    "description": "",
+    "description": "The undeclared — humanities major allows you to sample a variety of majors and career options before making up your mind.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-kennesaw-state-universit-0e864f",
@@ -68998,7 +69131,7 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "Description",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -69075,19 +69208,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Máster Universitario en Finanzas/Master in Finance (MiF) por la Universidad de Navarra",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.iese.edu/master-in-finance/es/",
     "skills": [],
-    "description": "",
+    "description": "El Master en Finanzas (MiF) del IESE está diseñado para recién graduados con una sólida capacidad analítica que desean desarrollar una carrera en el sector financiero. El programa proporciona dominio técnico, visión estratégica y fundamentos éticos para liderar con excelencia e integridad en…",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.iese.edu/master-in-finance/wp-content/uploads/sites/12/2025/05/MiFHome.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-amrita-vishwa-vidyapeeth-ba1ee6",
@@ -69356,13 +69490,14 @@
     "language": "English",
     "enrollmentUrl": "https://uni-pr.edu/en/bachelor-studies",
     "skills": [],
-    "description": "",
+    "description": "A student guide to bachelor studies at the University of Prishtina: admission, enrolment and ECTS, teaching, the diploma thesis, defence and forms.",
     "region": "Kosovo",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://uni-pr.edu/assets/branding/og_image.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-saarland-university-4548fc",
@@ -69446,7 +69581,7 @@
     "track": "business",
     "faculty": "business",
     "duration": "",
-    "level": "",
+    "level": "Masters",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -69460,7 +69595,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.ouc.ac.cy/images/ERM_new.jpg#joomlaImage://local-images/ERM_new.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.ouc.ac.cy/index.php/el/studies/programmes/master/master-erm-2"
   },
   {
     "id": "course-university-of-ss-cyril-a-c49904",
@@ -69677,13 +69813,14 @@
     "language": "English",
     "enrollmentUrl": "https://baliuagu.edu.ph/posts/bachelor-of-secondary-education-bsed-major-in-english-program-learning-outcomes-plos",
     "skills": [],
-    "description": "",
+    "description": "PLOs Bachelor of Secondary Education (BSEd) Major in English Program Learning Outcomes (PLOs) PLO 1 Articulate the rootedness of education in philosophical, socio-cultural, historical, psychological, and political contexts. PLO 2 De",
     "region": "Philippines",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://baliuagu.edu.ph/images/og-image.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-touro-university-nevada-7e6461",
@@ -69799,13 +69936,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uexternado.edu.co/programa/contaduria-publica/diplomado-oficial-de-cumplimiento-compliance-officer/",
     "skills": [],
-    "description": "",
+    "description": "El gobierno nacional con la firma de los tratados internacionales se ha comprometido a incrementar la lucha contra el soborno y la corrupción. Esto requiere que la regulación nacional evidencie este compromiso y muestra de ello ha sido la sanción de la Ley 1778 de 2016 Ley Antisoborno, la Ley 1712…",
     "region": "Colombia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uexternado.edu.co/wp-content/uploads/2024/10/sarlaft-1.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-anglo-american-universit-4beaa4",
@@ -70142,13 +70280,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.hubspot.com/startups/sales-and-marketing/mastering-cold-sales-outreach",
     "skills": [],
-    "description": "",
+    "description": "See how to run cold sales outreach as a startup: build a targeted list, write emails that get replies, meet inbox sender rules, and track meetings booked.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.hubspot.com/hubfs/HSFS%20Blog_%20Mastering%20Cold%20Sales%20Outreach%20for%20Startups.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-ansys-9a0998",
@@ -70388,13 +70527,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.yu.edu/faculty-bios/zypman/curriculum",
     "skills": [],
-    "description": "",
+    "description": "Curriculum Vitae Professor Department of Physics Yeshiva University New York, NY, USA EDUCATION:",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-pomona-college-f36821",
@@ -70412,13 +70552,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.pomona.edu/academics/departments/theatre/courses-requirements",
     "skills": [],
-    "description": "",
+    "description": "Mission Statement The Pomona College Department of Theatre embodies the liberal arts education. Through a synthesis of body, mind, and spirit, theatre celebrates the community of world cultures. In an atmosphere of freedom, discipline and passion, students, faculty, and staff approach…",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-detroit-me-887168",
@@ -70582,13 +70723,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.swarthmore.edu/spanish/course-minor-spanish",
     "skills": [],
-    "description": "",
+    "description": "The Spanish minor develops advanced linguistic proficiency while fostering critical thinking, cultural awareness, and a deep understanding of the diverse literary and historical traditions of the Spanish-speaking world.Requirements",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-hanken-school-of-economi-3a2147",
@@ -70780,13 +70922,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mercer.edu/academics/bachelors-degrees-for-working-adults/",
     "skills": [],
-    "description": "",
+    "description": "Mercer University offers bachelor’s degree programs with flexibility for busy adult students. Choose from online and evening classes at four Georgia locations.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.mercer.edu/wp-content/uploads/2026/01/26-hero-bg.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-american-university-in-b-2264ab",
@@ -71167,19 +71310,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Accelerate your digital transformation",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://cloud.google.com/learn/training",
     "skills": [],
-    "description": "",
+    "description": "Grow your Google Cloud skills with hands-on training on Google Skills.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-cologne-3b5d7f",
@@ -71197,13 +71341,14 @@
     "language": "English",
     "enrollmentUrl": "https://wiso.uni-koeln.de/de/studium/master/master-international-management-cems-mim",
     "skills": [],
-    "description": "",
+    "description": "Der Master International Management ist ein international ausgerichteter Studiengang der WiSo-Fakultät. Finden Sie hier alle relevanten Information zum Studium.",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://wiso.uni-koeln.de//sites/fakultaet/bilder/studium/Master/CEMS/MSc_International-Management-CEMS-MIM-nlt.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-pontif-cia-universidade--314e7e",
@@ -71344,13 +71489,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.du.ac.bd/guideline/masters_result",
     "skills": [],
-    "description": "",
+    "description": "University of Dhaka - the highest echelon of academic excellence",
     "region": "Bangladesh",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-paris-1-pa-1d6daf",
@@ -71416,13 +71562,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unibe.ch/studium/studienangebote/bachelor/informationstage/index_ger.html",
     "skills": [],
-    "description": "",
+    "description": "Ready for check-in? Wir informieren Sie vom 1.-2. Dezember 2026 über das Bachelorstudium an der Universität Bern. Melden Sie sich jetzt an.",
     "region": "Switzerland",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.unibe.ch/unibe/portal/content/e1006/e1029/e1031/e1431278/bit_ger.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-granada-89c41c",
@@ -71586,14 +71733,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.fordham.edu/academics/degrees-and-programs/",
     "skills": [],
-    "description": "",
+    "description": "Explore the academic degrees and programs that Fordham offers, with more than 70 undergraduate degrees and programs and more than 130 graduate degrees and advanced certificate programs.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Find a Degree"
+    "previousTitle": "Find a Degree",
+    "descriptionSource": "page"
   },
   {
     "id": "course-trinity-college-50c336",
@@ -71757,13 +71905,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.enseignement.uliege.be/cms/c_9038202/fr/formation-continue",
     "skills": [],
-    "description": "",
+    "description": "Enseignement Notre société est confrontée à une évolution rapide des savoirs, des techniques, des savoir-faire et des métiers. Cette évolution permet des possibilités insoupçonnées de développements humain et économique. Dans ce contexte, l’Université de Liège occupe une place essentielle entre la…",
     "region": "Belgium",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uliege.be/plugins/ULiegePlugin/images/uLiegeLogo.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-instituto-cervantes-dbd14b",
@@ -72125,13 +72274,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.aru.ac.uk/research/postgraduate-research/degrees-we-offer",
     "skills": [],
-    "description": "",
+    "description": "Find out about the types of research degrees awarded by Anglia Ruskin University, including PhD, MPhil, Professional Doctorate, and MD (Res).",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-loyola-university-chicag-875973",
@@ -72173,13 +72323,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.clarku.edu/programs/majors-and-minors/",
     "skills": [],
-    "description": "",
+    "description": "Explore new areas of interest from a variety of disciplines as you prepare to succeed and have impact in the world.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-clemson-university-466e99",
@@ -72392,13 +72543,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cmu.ac.th/th/faculty/level/master_bachelor",
     "skills": [],
-    "description": "",
+    "description": "Chiang Mai University is University of Excellence Where Nature Nurtures Beautiful Intelligence",
     "region": "Thailand",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-rennes-2-u-8f481f",
@@ -72551,8 +72703,8 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
-    "level": "",
+    "duration": "8 months part time",
+    "level": "Undergraduate 1 results for Undergraduate 1",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -72560,13 +72712,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.open.edu.au/courses/degrees/rmit",
     "skills": [],
-    "description": "",
+    "description": "Study online with RMIT University through Open Universities Australia. Explore all degrees, subjects and short courses now.",
     "region": "Australia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.open.edu.au/courses/degrees/rmit",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-brighton-8a6d2a",
@@ -72584,13 +72738,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.brighton.ac.uk/courses/index.aspx",
     "skills": [],
-    "description": "",
+    "description": "Want to see what degrees are available? Use this university course search to get inspired and find the best uni courses to study.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-oxford-brookes-universit-481ca0",
@@ -72608,13 +72763,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.brookes.ac.uk/study/courses/january-entry",
     "skills": [],
-    "description": "",
+    "description": "Courses with a new year intake. Undergraduate, postgraduate taught, distance learning, and postgraduate research courses starting in January.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://media-cdn.brookes.ac.uk/mediacontainer/medialibraries/oxfordbrookes/2026-approved-media/images/banners/19542.webp?ext=.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-capital-one-ccbbdf",
@@ -72632,13 +72788,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.capitalone.com/cars/learn/",
     "skills": [],
-    "description": "",
+    "description": "Your one-stop shop for expert advice on finding the right car, getting a good deal, and managing your money wisely.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-pepperdine-university-79af97",
@@ -72680,14 +72837,15 @@
     "language": "English",
     "enrollmentUrl": "https://catalog.uog.edu/current/programs/overview",
     "skills": [],
-    "description": "",
+    "description": "The University of Guam offers degree programs within two colleges and four schools. It offers seven baccalaureate (B.A., B.A.Ed., BBA, BBAA, B.S., BSN, and BSW) and six master’s degrees (M.A., MAT, M.Ed., MPA, M.S., and PMBA).",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Choose Your Major"
+    "previousTitle": "Choose Your Major",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-orl-ans-fdfc01",
@@ -72926,13 +73084,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.unicaen.fr/formation/lyceen/",
     "skills": [],
-    "description": "",
+    "description": "Foire aux questions Vous venez ou vous allez nous rejoindre ? Vous vous posez plein de questions pratiques ? Toutes les réponses sont ici, pour bien",
     "region": "France",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-city-university-of-new-y-f7e1f0",
@@ -73022,13 +73181,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.udl.cat/ca/serveis/il/cursos/",
     "skills": [],
-    "description": "",
+    "description": "Página de template a una columna y sin recursos por defecto en la zona de contenido principal",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-arkansas-state-universit-38606f",
@@ -73046,13 +73206,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.astate.edu/programs/index.html",
     "skills": [],
-    "description": "",
+    "description": "Find a degree to get into the career you love. At A-State, we offer undergraduate and graduate programs to help educate Arkansas.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-liechtenst-eef54d",
@@ -73142,13 +73303,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.uaf.edu/academics/programs/index.php",
     "skills": [],
-    "description": "",
+    "description": "An interactive list of certificate, undergraduate, and graduate level programs available at the University of Alaska Fairbanks.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-ndjam-na-c4a4c0",
@@ -73216,13 +73378,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.hartford.edu/academics/graduate-professional-studies/programs/continuing-education.aspx",
     "skills": [],
-    "description": "",
+    "description": "Learn about the University of Hartford’s adult learner programs, including degree completion, part-time, certificate, non-degree, and non-credit programs.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.hartford.edu/academics/graduate-professional-studies/_images/continuing-ed-hero2-1200x516.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-american-university-of-a-9a8129",
@@ -73240,14 +73403,15 @@
     "language": "English",
     "enrollmentUrl": "https://aua.am/academics/certificate-programs/",
     "skills": [],
-    "description": "",
+    "description": "AUA offers certificate programs in teaching, education, management, hospitality, finance, and translation.",
     "region": "Armenia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://aua.am/wp-content/uploads/2024/04/certificates.jpg",
     "verifiedAt": "",
-    "previousTitle": "Graduate Certificates"
+    "previousTitle": "Graduate Certificates",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-colorado-d-0baa65",
@@ -73265,13 +73429,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cudenver.edu/academics/certificates-continuing-education",
     "skills": [],
-    "description": "",
+    "description": "Are you a professional who wants to advance your career or learn a new skill? Earn your certificate through one of our specialized programs. Learn more!",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-paderborn-344dec",
@@ -73436,14 +73601,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.uml.edu/academics/programs/?career=undergraduate&utm_source=home",
     "skills": [],
-    "description": "",
+    "description": "Explore 100+ undergraduate majors, 35+ master’s programs, 20+ doctoral programs, certificates and minors at UMass Lowell. Find the right program for you.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.uml.edu/images/3-students-mcgauvran-1400_tcm18-362906.jpg?w=x",
     "verifiedAt": "",
-    "previousTitle": "Undergraduate Majors"
+    "previousTitle": "Undergraduate Majors",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-texas-at-s-60ef13",
@@ -73461,14 +73627,15 @@
     "language": "English",
     "enrollmentUrl": "https://future.utsa.edu/programs/search/?post_types=program_undergrad",
     "skills": [],
-    "description": "",
+    "description": "Explore a world of academic possibilities with UTSA's diverse range of programs and degrees. Find your path to success at the University of Texas at San Antonio.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Undergraduate Majors"
+    "previousTitle": "Undergraduate Majors",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-texas-at-s-8e75bd",
@@ -73608,13 +73775,14 @@
     "language": "English",
     "enrollmentUrl": "https://www2.acadiau.ca/academics/graduate/current-students/masters-theses-deadlines.html",
     "skills": [],
-    "description": "",
+    "description": "Review the key steps for submitting and defending your master's thesis, and find key forms and information.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-acadia-university-fdf9af",
@@ -74018,7 +74186,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "1.5 Years, Languages: ARM",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -74149,13 +74317,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.southalabama.edu/programs/our/",
     "skills": [],
-    "description": "",
+    "description": "The goal of the Office of Undergraduate Research is to promote scholarly and creative activity in all disciplines at the undergraduate level, enhancing critical thinking, problem solving skills, creativity and written communication.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-national-chung-hsing-uni-e339d6",
@@ -74393,13 +74562,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.chapman.edu/academics/degrees-and-programs.aspx",
     "skills": [],
-    "description": "",
+    "description": "Discover personalized, hands-on degree programs taught by distinguished faculty to help you achieve your goals and become an engaged global citizen.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-st-francis-xavier-univer-bfccff",
@@ -74465,13 +74635,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cbu.ca/academics/programs/bachelor-of-education/",
     "skills": [],
-    "description": "",
+    "description": "Take on a class of your own. If your dream is having the opportunity to positively impact young lives and influence growing minds through education, the Bachelor of Education program at CBU will help you fulfil your true calling. In only 12 months, beginning each May, the 60-credit Bachelor of…",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.cbu.ca/wp-content/uploads/2024/07/Bachelor_of_Education_Feature_Student-scaled.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-new-york-university-tand-eea2b3",
@@ -74758,13 +74929,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ifao.egnet.net/recherche/formation-recherche/",
     "skills": [],
-    "description": "",
+    "description": "L’IFAO fait partie du Réseau des Écoles françaises à l’étranger; il a pour vocation l’étude des cultures qui se sont succédé en Égypte depuis la préhistoire jusqu’à l’époque moderne.",
     "region": "Egypt",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-embry-riddle-aeronautica-666f0b",
@@ -74930,14 +75102,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.fgcu.edu/academics/innovate/degreecompletion/",
     "skills": [],
-    "description": "",
+    "description": "Non-traditional students frequently have different needs and barriers than traditional students. The Innovative Education and Partnerships Department offers the below services and programs to ensure FGCU students at any stage of life can pursue higher education.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Degree Completion"
+    "previousTitle": "Degree Completion",
+    "descriptionSource": "page"
   },
   {
     "id": "course-carol-davila-university--8253b8",
@@ -75027,13 +75200,14 @@
     "language": "English",
     "enrollmentUrl": "https://funindes.com/tipo/curso/",
     "skills": [],
-    "description": "",
+    "description": "Fundación de Investigación y Desarrollo-Universidad Simón Bolívar. Más de 30 años vinculando las capacidades científicas, humanísticas y tecnológicas de la USB.",
     "region": "Venezuela",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://funindes.com/wp-content/themes/funindes/img/Funindes_Home_Portada_2020Feb21.jpg)",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-pablo-de-olavide-univers-78616b",
@@ -75211,8 +75385,8 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
-    "level": "",
+    "duration": "FEE",
+    "level": "ACTION",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -75227,7 +75401,8 @@
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Programmes Offered"
+    "previousTitle": "Programmes Offered",
+    "source_url": "https://www.udom.ac.tz/programme/index"
   },
   {
     "id": "course-andr-ssy-university-buda-42cc5c",
@@ -75540,13 +75715,14 @@
     "language": "English",
     "enrollmentUrl": "https://almamater.at/de/bachelor-studium-physiotherapie-wien-2/",
     "skills": [],
-    "description": "",
+    "description": "Fordern Sie weitere Informationen zum Bachelor-Studium Physiotherapie in Wien an. Nehmen Sie am Interview teil und bewerben Sie sich jetzt!",
     "region": "Austria",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://almamater.at/wp-content/uploads/2024/05/Physiotherapy4.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-ocad-university-edd31b",
@@ -75555,7 +75731,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "4 years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -75564,13 +75740,14 @@
     "language": "English",
     "enrollmentUrl": "https://admissions.ocadu.ca/program/indigenous-visual-culture",
     "skills": [],
-    "description": "",
+    "description": "Deepen your understanding of the visual, cultural, social, and political histories of Indigenous peoples. You will also explore your own art and design through a supportive studio-based learning environment.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-ocad-university-e4dc5c",
@@ -75830,13 +76007,14 @@
     "language": "English",
     "enrollmentUrl": "https://mu.ac.tz/verification/certificate_verification/",
     "skills": [],
-    "description": "",
+    "description": "Mzumbe University is a leading public university in Tanzania, offering quality undergraduate, postgraduate, and research programs in Morogoro.",
     "region": "Tanzania",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-ostrava-b4eb57",
@@ -75846,7 +76024,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "Language",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -75860,7 +76038,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.osu.eu/22821/courses/"
   },
   {
     "id": "course-yukon-university-c9ea9e",
@@ -75950,13 +76129,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ubi.pt/Cursos/NaoConferentes",
     "skills": [],
-    "description": "",
+    "description": "Descubra os nossos Cursos e Programas Avançados na Universidade da Beira Interior! Explore opções de graduação, pós-graduação (conferente ou não conferente de grau) e cursos internacionais adaptados para alunos globais. Desenvolva habilidades e conhecimento em um ambiente inclusivo e inovador.…",
     "region": "Portugal",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-german-university-of-adm-d89c9d",
@@ -76147,13 +76327,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.feu.edu.ph/institute-of-accounts-business-and-finance/bachelor-of-science-in-business-administration/",
     "skills": [],
-    "description": "",
+    "description": "Specializations The Bachelor of Science in Business Administration (BSBA) is a four-year program which provides professional business and management education for those who would like to become entrepreneurs or pursue a career in any field of business such as economics, finance, human capital…",
     "region": "Philippines",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.feu.edu.ph/wp-content/uploads/2024/06/thumbnail__DSC8167.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-far-eastern-university-e57aec",
@@ -76171,13 +76352,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.feu.edu.ph/institute-of-accounts-business-and-finance/bachelor-of-science-in-business-economics/",
     "skills": [],
-    "description": "",
+    "description": "The Bachelor of Science in Business Economics (BSBE) is a four-year degree program under the Institute of Accounts, Business and Finance of Far Eastern University and will be offered in the heart of the business district of Makati City, and in the capital city of the Philippines – Manila. The BS in…",
     "region": "Philippines",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.feu.edu.ph/wp-content/uploads/2024/05/BS-in-Business-Economics.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-federal-university-of-es-855807",
@@ -76292,14 +76474,15 @@
     "language": "English",
     "enrollmentUrl": "https://muroran-it.ac.jp/en/campuslife/study_sup/course/",
     "skills": [],
-    "description": "",
+    "description": "室蘭工業大学の公式ウェブサイトです。自然豊かなものづくりのまち室蘭の環境を活かし、総合的な理工学教育を通じ、未来をひらく科学技術者の育成を目指しています。",
     "region": "Japan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://muroran-it.ac.jp/f375x5my/assets/themes/01_muroran-it/img/ogp.jpg?260218",
     "verifiedAt": "",
-    "previousTitle": "Course Affiliation"
+    "previousTitle": "Course Affiliation",
+    "descriptionSource": "page"
   },
   {
     "id": "course-victor-babe-university-o-a8b3bd",
@@ -76489,13 +76672,14 @@
     "language": "English",
     "enrollmentUrl": "https://singidunum.ac.rs/upis-master-studije/study-programme/master-iz-racunarskih-finansija",
     "skills": [],
-    "description": "",
+    "description": "Master iz računarskih finansija je savremeni master akademski studijski program koji odgovara na izazove digitalne transformacije finansijskog sektora.",
     "region": "Serbia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://singidunum.ac.rs/upis-master-studije/assets/images/banner/banner001.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-art-and-design-universit-8506cb",
@@ -76552,7 +76736,7 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "48 months",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -76576,7 +76760,7 @@
     "platform": "",
     "track": "software-engineering",
     "faculty": "computers-ai",
-    "duration": "",
+    "duration": "48 months",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -76624,7 +76808,7 @@
     "platform": "",
     "track": "corporate-law",
     "faculty": "computers-ai",
-    "duration": "",
+    "duration": "1 Year",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -76633,13 +76817,14 @@
     "language": "English",
     "enrollmentUrl": "https://upsa.edu.gh/programme/llm-competition-and-consumer-protection-law-2/",
     "skills": [],
-    "description": "",
+    "description": "The LLM in Competition and Consumer Protection programme is designed …",
     "region": "Ghana",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://upsa.edu.gh/wp-content/uploads/2025/05/llm-1.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-profession-879cbb",
@@ -76648,7 +76833,7 @@
     "platform": "",
     "track": "data-science",
     "faculty": "data",
-    "duration": "",
+    "duration": "Four (4) Years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -76657,13 +76842,14 @@
     "language": "English",
     "enrollmentUrl": "https://upsa.edu.gh/programme/bsc-data-science-and-analytics/",
     "skills": [],
-    "description": "",
+    "description": "he Bachelor of Science in Data Science and Analytics programme …",
     "region": "Ghana",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://upsa.edu.gh/wp-content/uploads/2025/05/data-science.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-sib-swiss-institute-of-b-0ae7fb",
@@ -76744,7 +76930,7 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "Two years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -77213,13 +77399,14 @@
     "language": "English",
     "enrollmentUrl": "https://hfbk-hamburg.de/de/informationen/foerderangebote/foerderungen/master-stipendien-der-karl-h-ditze-stiftung",
     "skills": [],
-    "description": "",
+    "description": "Die Karl H. Ditze Stiftung kann im aktuellen Ausschreibungszeitraum keine Mittel zur Vergabe von Master-Stipendien zur Verfügung stellen. Dafür sind 4 Master-Stipendien des Freundeskreises der HFBK Hamburg ausgeschrieben:Nähere Informationen dazu finden Si",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-hochschule-f-r-bildende--291387",
@@ -77237,13 +77424,14 @@
     "language": "English",
     "enrollmentUrl": "https://hfbk-hamburg.de/de/informationen/foerderangebote/foerderungen/master-stipendien-des-freundeskreises-der-hfbk/bewerbung-master-stipendien-des-freundeskreises-der-hfbk",
     "skills": [],
-    "description": "",
+    "description": "Studium der freien Kunst in den Bereichen Malerei, Bildhauerei, Film, Zeitbezogene Medien, Design und Bühnenraum in Hamburg mit internationaler Ausrichtung.",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-institute-for-advanced-a-555683",
@@ -77252,7 +77440,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "1st October 2027 to 30th June 2028 / Full Time (9 months)",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -77261,13 +77449,14 @@
     "language": "English",
     "enrollmentUrl": "https://iaac.net/masters/master-in-advanced-architecture/",
     "skills": [],
-    "description": "",
+    "description": "Earn a top-ranked Master in Architecture in Spain at IAAC Barcelona. Study sustainability, computational design & digital fabrication in a global innovation hub.",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-institute-for-advanced-a-e81734",
@@ -77276,7 +77465,7 @@
     "platform": "",
     "track": "engineering",
     "faculty": "general",
-    "duration": "",
+    "duration": "1st October 2027 to 30th June 2028 / Full time (9 months)",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -77285,13 +77474,14 @@
     "language": "English",
     "enrollmentUrl": "https://iaac.net/masters/master-ecological-architecture-advanced-construction/",
     "skills": [],
-    "description": "",
+    "description": "Discover IAAC Barcelona’s master in sustainable construction and ecological architecture. Design regenerative buildings and biocities.",
     "region": "Spain",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-dravidian-university-4f921b",
@@ -77309,14 +77499,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.dravidianuniversity.ac.in/admissions/programme/ug-programme.html",
     "skills": [],
-    "description": "",
+    "description": "Dravidian University, Kuppam, established in 1997 by the Government of Andhra Pradesh with support from Tamil Nadu, Karnataka & Kerala. Offers UG, PG, Ph.D., B.Tech, M.Tech, Distance Education in Dravidian languages, literature, culture, linguistics, folklore, tribal studies and modern disciplines.",
     "region": "India",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Under Graduate"
+    "previousTitle": "Under Graduate",
+    "descriptionSource": "page"
   },
   {
     "id": "course-offsec-e2ea70",
@@ -77583,13 +77774,14 @@
     "language": "English",
     "enrollmentUrl": "https://univiseu.pt/estudar/nacional/licenciaturas/cursos/",
     "skills": [],
-    "description": "",
+    "description": "No ensino superior politécnico, o ciclo de estudos conducente ao grau de licenciado corresponde ao 1.º grau de formação superior e tem uma duração de seis",
     "region": "Portugal",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-protestant-university-in-29b5be",
@@ -77622,22 +77814,23 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "10 Months",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Certificate",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://ucn.ca/programs/electrical-trades-fundamentals/",
     "skills": [],
-    "description": "",
+    "description": "Study the Electrical Trades Fundamentals program at UCN Manitoba. Gain hands-on training in electrical systems, wiring, safety, and trade skills.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ucn.ca/wp-content/uploads/2025/02/Electrical-Website-40-scaled.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-college-of-th-c1dd44",
@@ -77646,22 +77839,23 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "1 – 3 years",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Certificate, Diploma, Degree",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://ucn.ca/programs/bachelor-in-ininimowin/",
     "skills": [],
-    "description": "",
+    "description": "Earn your Bachelor of Indigenous Languages at UCN Manitoba. Study Ininimowin language, culture, and revitalization through Indigenous-led education.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ucn.ca/wp-content/uploads/2025/10/Thompson-Student2.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-haramaya-university-f00948",
@@ -77742,7 +77936,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "7 hours",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -77873,14 +78067,15 @@
     "language": "English",
     "enrollmentUrl": "https://ssus.ac.in/academics/programmes/pg-programmes",
     "skills": [],
-    "description": "",
+    "description": "Official website of Sree Sankaracharya University of Sanskrit, Kalady, Keralam",
     "region": "India",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Post Graduate"
+    "previousTitle": "Post Graduate",
+    "descriptionSource": "page"
   },
   {
     "id": "course-sree-sankaracharya-sansk-6da08c",
@@ -78020,13 +78215,14 @@
     "language": "English",
     "enrollmentUrl": "https://mouau.edu.ng/download/master-of-science-in-smart-farming-and-iot-in-agriculture/",
     "skills": [],
-    "description": "",
+    "description": "MESITA (Master of Science in Smart Farming and IoT in Agriculture) is a new Master’s programme established across four universities in Nigeria to modernise agriculture through smart farming, IoT, embedded systems, and AI-based applications. The programme is delivered by the Nigerian partner…",
     "region": "Nigeria",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://mouau.edu.ng/wp-content/uploads/2026/03/AI-Web.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-hassan-first-university-a88bfe",
@@ -78355,7 +78551,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "2 Diploma in Hospitality & Tourism – Food Preparation & Cooking",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -78369,7 +78565,8 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://ucci.edu.ky/programmes/certificates-diplomas"
   },
   {
     "id": "course-university-college-of-th-13da2d",
@@ -78429,7 +78626,7 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Advanced Diploma",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -78679,13 +78876,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cmi.edu/college_programs/certificate-of-completion-in-carpentry/",
     "skills": [],
-    "description": "",
+    "description": "The Vocational Education Department offers a Certificate of Completion in Carpentry. The One year certificate program exposes students to the knowledge and skills relating to the construction industry, with a focus on carpentry.",
     "region": "Marshall Islands",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-faculty-of-chemistry-una-345a5c",
@@ -78703,13 +78901,14 @@
     "language": "English",
     "enrollmentUrl": "https://quimica.unam.mx/ensenanza/educacion-continua/diplomados/",
     "skills": [],
-    "description": "",
+    "description": "Los diplomados, modalidad educativa estructurada en módulos cuyo propósito es actualizar, profundizar los conocimientos y desarrollar o mejorar habilidades.",
     "region": "Mexico",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-chartered-institute-of-m-bf8123",
@@ -78719,7 +78918,7 @@
     "track": "general",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "4 qualification",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -78727,13 +78926,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.cim.co.uk/qualifications/certificate-in-professional-digital-marketing/",
     "skills": [],
-    "description": "",
+    "description": "The CIM Level 4 Certificate in Professional & Digital Marketing has been developed with extensive employer-led research, helping your career progression.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.cim.co.uk/qualifications/certificate-in-professional-digital-marketing/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-west-bengal-national-uni-7f8048",
@@ -78751,13 +78952,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.nujs.edu/home/academics/certificates-issuance/",
     "skills": [],
-    "description": "",
+    "description": "No. Reg/52/Oct/2023 Dated: 6th October, 2023 NOTICE Sub: Email ID for WBNUJS Certificate This is for information to all concerned that in order to make the request for various certificates for the pass out and existing students a single window contact… Continue reading Certificates Issuance",
     "region": "India",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-biozentrum-university-of-7c63af",
@@ -78841,19 +79043,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Membership",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.iiba.org/business-analysis-certifications/certificate-in-cybersecurity-analysis/",
     "skills": [],
-    "description": "",
+    "description": "IIBA-CCA certification, with the IEEE Computer Society, validates cybersecurity analysis in a business context as AI widens the risk surface.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.iiba.org/contentassets/fe1bc0923a244ebdb2ad735c48582505/cyber2-book-header-1200x630.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-international-institute--f85b33",
@@ -78865,19 +79068,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Membership",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.iiba.org/business-analysis-certifications/certificate-in-product-ownership-analysis-iiba-cpoa/",
     "skills": [],
-    "description": "",
+    "description": "IIBA-CPOA certification integrates business analysis and product ownership, so you can decide what is worth building as AI lowers the cost of building it.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.iiba.org/contentassets/e5760a7a591e40e1828f2e3e836e82d1/cpoa-stories-header-1200x630.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-sri-jayewa-053600",
@@ -78913,7 +79117,7 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "SNDT Women's University",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -78937,7 +79141,7 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "SNDT Women's University",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
@@ -78967,13 +79171,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.kingswood.edu/academic-excellence/graduate-degrees/master-of-arts-in-clinical-mental-health-counselling",
     "skills": [],
-    "description": "",
+    "description": "Pursue your calling: Gain practical training to counsel others through our Master of Arts in Clinical Mental Health Counselling Graduate Degree program.",
     "region": "Canada",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.kingswood.edu/wp-content/uploads/Prepare-Online.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-dambi-dolo-university-feb1d4",
@@ -79132,19 +79337,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Diplomado en Auditoría Médica",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.upn.edu.pe/posgrado/diplomados/auditoria-medica",
     "skills": [],
-    "description": "",
+    "description": "Diplomado en Auditoría Médica en UPN Posgrado: modalidad Virtual en vivo, 2 certificaciones incluidas. Solicita información.",
     "region": "Peru",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.upn.edu.pe/hubfs/posgrado/diplomados/auditoria-medica/RRSS-1200_630.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-private-university-of-th-a083e6",
@@ -79156,19 +79362,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Diplomado en Comunicación y Marketing Digital",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.upn.edu.pe/posgrado/diplomados/comunicacion-y-marketing-digital",
     "skills": [],
-    "description": "",
+    "description": "Diplomado en Comunicación y Marketing Digital en UPN Posgrado: modalidad Virtual en vivo, 2 certificaciones incluidas. Solicita información.",
     "region": "Peru",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.upn.edu.pe/hubfs/posgrado/diplomados/comunicacion-y-marketing-digital/RRSS-1200_630.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universit-alassane-ouatt-ce753d",
@@ -79186,13 +79393,14 @@
     "language": "English",
     "enrollmentUrl": "https://univ-ao.edu.ci/formation/unite-de-formation-et-de-recherche/",
     "skills": [],
-    "description": "",
+    "description": "Tout savoir sur nos offres de formation Les Unités de Formation et de Recherche Communication et Société Langues et Littérature Sciences Économiques et de Gestion (SEG) Sciences Juridiques Administratives et Politique (SJAP) Sciences Pharmaceutiques Odontostomatologie Sciences Médicales (SM)…",
     "region": "Ivory Coast",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universit-alassane-ouatt-27b4eb",
@@ -79210,13 +79418,14 @@
     "language": "English",
     "enrollmentUrl": "https://univ-ao.edu.ci/formation/unite-de-formation-et-de-recherche/communication-et-societe/",
     "skills": [],
-    "description": "",
+    "description": "Le Directeur de l'UFR Communication et Société Professeur BAMBA Assouman L’UFR compte cinq (5) départements qui sont : Géographie, Histoire, Philosophie, Sciences du langage et de la communication, Sociologie et Anthropologie. Le Département de GéographieDans le Département de géographie, la…",
     "region": "Ivory Coast",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-northeastern-university--fa4ec0",
@@ -79225,7 +79434,7 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "3 years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -79234,13 +79443,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.nulondon.ac.uk/degrees/undergraduate/business/",
     "skills": [],
-    "description": "",
+    "description": "Our comprehensive Business degree covers everything from financial reporting to marketing, information systems, supply chains and management.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.nulondon.ac.uk/wp-content/uploads/2022/08/Business_BSc-scaled.jpg?wsr",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-northeastern-university--e89291",
@@ -79249,7 +79459,7 @@
     "platform": "",
     "track": "business",
     "faculty": "computers-ai",
-    "duration": "",
+    "duration": "3 years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -79258,13 +79468,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.nulondon.ac.uk/degrees/undergraduate/computer-science-business/",
     "skills": [],
-    "description": "",
+    "description": "Launch your career with a Computer Science and Business degree that provides specialised training across two key disciplines.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.nulondon.ac.uk/wp-content/uploads/2022/10/Computer-Science-Business-BSc-Hons-scaled.jpg?wsr",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universidad-tecnol-gica--218bf2",
@@ -79282,13 +79493,14 @@
     "language": "English",
     "enrollmentUrl": "http://portal.unitec.edu.ve/informacion/diplomados",
     "skills": [],
-    "description": "",
+    "description": "UNITEC - Universidad Tecnológica del Centro. Formación de excelencia en Valencia, Carabobo, Venezuela.",
     "region": "Venezuela",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-luarasi-university-836992",
@@ -79452,13 +79664,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.vsm.sk/us/e/courses/",
     "skills": [],
-    "description": "",
+    "description": "The School of Management (Vysoká škola manažmentu, or VSM)offers City University of Seattle programs: the Bachelor of Science in Business Administration (BSBA) and Master of Business Administration (MBA) programs, and its diplomas are accredited in the USA by Northwest Commission on Schools and…",
     "region": "Slovakia",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universidad-antonio-ruiz-be86cc",
@@ -79548,14 +79761,15 @@
     "language": "English",
     "enrollmentUrl": "https://multimedia.una.edu.ar/cursos/posgrado/",
     "skills": [],
-    "description": "",
+    "description": "La Universidad Nacional de las Artes forma realizadores, profesionales, científicos y docentes en el campo del arte y sus disciplinas afines, con solidez profesional, espíritu crítico, mentalidad creadora y sentido ético y social, en un marco universitario contemporáneo.",
     "region": "Argentina",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Cursos de posgrado"
+    "previousTitle": "Cursos de posgrado",
+    "descriptionSource": "page"
   },
   {
     "id": "course-salam-university-81e770",
@@ -79660,7 +79874,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "Action",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -79669,13 +79883,14 @@
     "language": "English",
     "enrollmentUrl": "https://tuf.edu.pk/programs/under-graduate",
     "skills": [],
-    "description": "",
+    "description": "Apply for accredited undergraduate programs at The University of Faisalabad offering top BS degrees, modern lab facilities and expert faculty guidance.",
     "region": "Pakistan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-faisalabad-b80f9e",
@@ -79684,7 +79899,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "Action",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -79693,13 +79908,14 @@
     "language": "English",
     "enrollmentUrl": "https://tuf.edu.pk/programs/post-graduate",
     "skills": [],
-    "description": "",
+    "description": "Apply for accredited postgraduate programs at The University of Faisalabad featuring advanced MS, MPhil and PhD degrees with research support & labs.",
     "region": "Pakistan",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-centre-for-development-a-f78700",
@@ -80063,13 +80279,14 @@
     "language": "English",
     "enrollmentUrl": "https://institucional.ufpel.edu.br/cursos/cod/9078",
     "skills": [],
-    "description": "",
+    "description": "O Portal Institucional UFPel disponibiliza informações de cursos, disciplinas, projetos, servidores e unidades da Universidade Federal de Pelotas.",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://institucional.ufpel.edu.br/img/banner_fb.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-schechter-institute-of-j-d24687",
@@ -80111,13 +80328,14 @@
     "language": "English",
     "enrollmentUrl": "https://schechter.edu/programs/tali/",
     "skills": [],
-    "description": "",
+    "description": "TALI is Israel’s largest pluralistic Jewish Studies program, providing educational programs to 65,000 children throughout Israel.",
     "region": "Israel",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://schechter.edu/wp-content/uploads/2026/03/%D7%A9%D7%9B%D7%98%D7%A8-%D7%9C%D7%9E%D7%93%D7%A2%D7%99-%D7%94%D7%99%D7%94%D7%93%D7%95%D7%AA-%D7%A6%D7%99%D7%9C%D7%95%D7%9D-%D7%A2%D7%99-%D7%A0%D7%97%D7%A9%D7%95%D7%9F-%D7%A4%D7%99%D7%9C%D7%99%D7%A4%D7%A1%D7%95%D7%9F2-e1553541173358.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-geneva-school-of-diploma-60eb04",
@@ -80229,8 +80447,8 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
-    "level": "",
+    "duration": "Full Time: 3–4 Years | Part Time: 5–7 Years",
+    "level": "3 Diploma in Business Management",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -80238,13 +80456,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.lincoln-edu.ae/courses/doctor-of-business-administration-dba/",
     "skills": [],
-    "description": "",
+    "description": "Explore the Doctor of Business Administration (DBA) at LUBM. Read the programme overview and structure, then enquire online with an advisor today.",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.lincoln-edu.ae/courses/doctor-of-business-administration-dba/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-lincoln-university-of-bu-64f455",
@@ -80253,22 +80473,24 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
-    "level": "",
+    "duration": "12 -14 Months",
+    "level": "3 Diploma in Business Management",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Master of Business Administration",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.lincoln-edu.ae/courses/master-of-business-administration/",
     "skills": [],
-    "description": "",
+    "description": "The Master of Business Administration (MBA) degree has earned international renown for its role in pushing careers higher up the corporate chain. LUBM offers this UK accredited MBA program in partnership with York St John University.",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.lincoln-edu.ae/wp-content/uploads/2026/01/Master-of-Business-Administration-Student.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.lincoln-edu.ae/courses/master-of-business-administration/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-universidad-del-valle-de-693c5c",
@@ -80676,13 +80898,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.ipcb.pt/estudar/cursos/cursos-breves/",
     "skills": [],
-    "description": "",
+    "description": "A Universidade Politécnica de Castelo Branco (UPCB) é uma instituição pública de ensino superior, cuja cultura institucional se caracteriza pela riqueza proveniente da diversidade e singularidade próprias de cada uma das seis escolas que o constituem (Agrária, Artes Aplicadas, Educação, Gestão,…",
     "region": "Portugal",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-geneva-institute-for-dem-e997c1",
@@ -80724,13 +80947,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.cnfpt.fr/se-former/offres-acces-libre/formations-acces-libre/national",
     "skills": [],
-    "description": "",
+    "description": "Pour répondre aux besoins de formation des agents territoriaux et faciliter l’accès aux ressources pédagogiques, le CNFPT développe une offre diversifiée de formations numériques en accès libre. Modules autonomes, capsules de micro-learning et MOOC permettent à chacun de se former à son rythme, en…",
     "region": "France",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-cosecsa-7bce1b",
@@ -80841,19 +81065,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Candidates who successfully complete the course will earn a digital certificate.",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.garp.org/courses/foundations-of-financial-risk",
     "skills": [],
-    "description": "",
+    "description": "Foundations of Financial Risk is a self-guided e-learning course that provides an introduction to the fundamental areas of financial risk.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.garp.org/hubfs/Website/Common/Images/Featured%20Images/GARP_Courses.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-global-association-of-ri-b3309a",
@@ -80871,13 +81096,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.garp.org/courses/financial-risk-and-regulation",
     "skills": [],
-    "description": "",
+    "description": "Risk and Regulation is a four-part, self-study course designed with mid-level risk professionals in mind, and builds upon the concepts covered in the Foundations course.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.garp.org/hubfs/Website/Common/Images/Featured%20Images/GARP_Courses.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-business-school-par-d44f78",
@@ -81114,13 +81340,14 @@
     "language": "English",
     "enrollmentUrl": "https://global-labour-university.org/studying/master-courses/jawaharlal-nehru-university/",
     "skills": [],
-    "description": "",
+    "description": "The Master’s Programme in Development and Labour Studies is a full time two-year interdisciplinary course of 64 credits.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-global-labour-university-ee1b68",
@@ -81138,13 +81365,14 @@
     "language": "English",
     "enrollmentUrl": "https://global-labour-university.org/studying/master-courses/penn-state-university/",
     "skills": [],
-    "description": "",
+    "description": "GLU master’s program focuses on global workers’ rights, work and gender, race and migration, social movements, and labour relations systems.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-ecole-centrale-casablanc-34b139",
@@ -81162,13 +81390,14 @@
     "language": "English",
     "enrollmentUrl": "https://centrale-casablanca.ma/formations-initiales/formation-ingenieur-centralien/le-cursus/",
     "skills": [],
-    "description": "",
+    "description": "Présentation générale Le cursus Mobilités et Doubles Diplômes Stages et césure Observatoire des carrières Voies d’admission EXPLOREZ CETTE SECTION Présentation générale Le cursus Mobilités et Doubles Diplômes Stages et césure Observatoire des carrières Voies d’admission ORGANISATION GÉNÉRALE DE LA…",
     "region": "Morocco",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://centrale-casablanca.ma/wp-content/uploads/2023/03/Accueil-Formation-ingenieur-centralien-1-scaled.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-instituto-tecnol-gico-de-cb2afb",
@@ -81251,7 +81480,7 @@
     "track": "education",
     "faculty": "general",
     "duration": "",
-    "level": "",
+    "level": "1 -3, Block 18",
     "isFree": null,
     "certificate": "",
     "rating": "",
@@ -81259,13 +81488,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.murdochuniversitydubai.com/study/postgraduate/master-education/",
     "skills": [],
-    "description": "",
+    "description": "Master of Education in Dubai: a two-year MEd, studied on campus, online or in mixed mode. A Murdoch University degree, studied in Dubai.",
     "region": "United Arab Emirates",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.murdochuniversitydubai.com/wp-content/uploads/murdoch-university-dubai-woman-teaching-class-1440x548-1.jpg.optimal.jpg",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "source_url": "https://www.murdochuniversitydubai.com/study/postgraduate/master-education/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-technological-university-2cee2e",
@@ -81430,13 +81661,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mit.ac.ke/courses/school-of-accounts-and-finance/",
     "skills": [],
-    "description": "",
+    "description": "SCHOOL OF ACCOUNTING AND FINANCE CPA all Sections ATD all Levels CAMS CS, CICT, CCP, CIFA all sections CPSP-K (Procurement)",
     "region": "Kenya",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-machakos-institute-of-te-9a515a",
@@ -81454,13 +81686,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.mit.ac.ke/courses/school-of-hairdressing-and-beauty-therapy/",
     "skills": [],
-    "description": "",
+    "description": "NITA Courses Fashion and design Certificate in hairdressing Diploma in Hairdressing Diploma in Beauty therapy",
     "region": "Kenya",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-jinka-university-5c0f31",
@@ -81469,7 +81702,7 @@
     "platform": "",
     "track": "science",
     "faculty": "science",
-    "duration": "",
+    "duration": "4 years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -81578,14 +81811,15 @@
     "language": "English",
     "enrollmentUrl": "https://uovt.ac.lk/en/academics/courses/courses_search?level=short%20course",
     "skills": [],
-    "description": "",
+    "description": "The University of Vocational Technology (UoVT), Rathmalana, Sri Lanka — degree programmes in engineering, information, industrial and education technology, with news, events, vacancies, procurement notices and student services.",
     "region": "Sri Lanka",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Short Courses and CPD"
+    "previousTitle": "Short Courses and CPD",
+    "descriptionSource": "page"
   },
   {
     "id": "course-grow-with-google-ab0b59",
@@ -81603,13 +81837,14 @@
     "language": "English",
     "enrollmentUrl": "https://grow.google/intl/fr_ca/certificates",
     "skills": [],
-    "description": "",
+    "description": "Développez des compétences pour les emplois les plus recherchés grâce aux certificats de carrière Google. Nos programmes de certification en ligne proposent une formation professionnelle en intelligence artificielle.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/fd/90/c31ef00440b29afb5e0b18031620/hero-certificate-fr-ca-original-fo-original-format-webp.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-nptel-e9a33b",
@@ -81780,14 +82015,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.ubkou.edu.ci/formations/formation-continue/",
     "skills": [],
-    "description": "",
+    "description": "Université de Bondoukou — Excellence académique, recherche innovante et ouverture sur le monde.",
     "region": "Ivory Coast",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://ubkou.edu.ci/media/cache/partage/campus-aerial-8ddf78d2f624bfa3.jpg",
     "verifiedAt": "",
-    "previousTitle": "Formation Continue"
+    "previousTitle": "Formation Continue",
+    "descriptionSource": "page"
   },
   {
     "id": "course-university-of-bondoukou-1ac60c",
@@ -81901,14 +82137,15 @@
     "language": "English",
     "enrollmentUrl": "https://www.uninove.br/cursos/mestrado-e-doutorado/presencial",
     "skills": [],
-    "description": "",
+    "description": "Estude ainda este semestre na melhor universidade de São Paulo | Mais de 80 cursos de graduação presencial e EAD. Vestibular e ENEM. Inscreva-se hoje!",
     "region": "Brazil",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "previousTitle": "Mestrado e Doutorado"
+    "previousTitle": "Mestrado e Doutorado",
+    "descriptionSource": "page"
   },
   {
     "id": "course-techsmith-0bb725",
@@ -81920,19 +82157,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Become an expert",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.techsmith.com/learn/tutorials/",
     "skills": [],
-    "description": "",
+    "description": "We’ll guide you through our products with free tutorials, help articles, webinars and more.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.techsmith.com/learn/wp-content/uploads/2021/07/tutorials-icon-3d.png",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-techsmith-154844",
@@ -81944,19 +82182,20 @@
     "duration": "",
     "level": "",
     "isFree": null,
-    "certificate": "",
+    "certificate": "Become an expert",
     "rating": "",
     "reviewsCount": "0",
     "language": "English",
     "enrollmentUrl": "https://www.techsmith.com/learn/certification/",
     "skills": [],
-    "description": "",
+    "description": "Certification courses for full product mastery. Short courses that connect the skills to your actual work.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.techsmith.com/wp-content/uploads/2026/05/camtasia_resources_banner_join-us-for-a-webinar_resized.webp",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-becker-196a27",
@@ -81974,13 +82213,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.becker.com/cpe/certificates",
     "skills": [],
-    "description": "",
+    "description": "The Becker CPE certificate programs grant you access to course content needed to reach peak proficiency, boost your resume and earn CPE credits.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-acca-c8c1a7",
@@ -81998,13 +82238,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.accaglobal.com/gb/en/member/membership/certificate.html",
     "skills": [],
-    "description": "",
+    "description": "When you become an ACCA member an official membership certificate will be signed and sealed at our monthly council meeting. This certificate bears the ACCA seal and is an official document which confirms your amazing achievement of reaching that Chartered Certified Accountant status.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-issa-bac627",
@@ -82022,13 +82263,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.issaonline.com/pages/certificate-validation",
     "skills": [],
-    "description": "",
+    "description": "Verify an ISSA trainer's credentials here. Submit a trainer's last name and certificate number to confirm valid certification, the expiration date, and completions.",
     "region": "",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://www.issaonline.com/cdn/shop/files/issa-white-630.jpg?v=1781212400",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-borg-el-arab-technologic-e0950d",
@@ -82242,13 +82484,14 @@
     "language": "English",
     "enrollmentUrl": "https://iosh.com/business/certificate-validation",
     "skills": [],
-    "description": "",
+    "description": "Check the validity of an IOSH membership, training course or professional qualification certificate with our online checkers.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-iosh-95d69b",
@@ -82257,7 +82500,7 @@
     "platform": "",
     "track": "general",
     "faculty": "general",
-    "duration": "",
+    "duration": "Three days (full course)",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -82266,13 +82509,14 @@
     "language": "English",
     "enrollmentUrl": "https://iosh.com/qualifications-and-courses/courses/awareness-courses/managing-safely",
     "skills": [],
-    "description": "",
+    "description": "IOSH Managing Safely® is the market-leading health and safety course for line managers. It's tried, tested and trusted.",
     "region": "United Kingdom",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://iosh.com/media/aben3tmc/craig-foyle-managing-safely-trainer-nestle.jpg?width=1200&amp;height=675&amp;v=1dd77808e758a90",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-f5-df0f36",
@@ -82290,13 +82534,14 @@
     "language": "English",
     "enrollmentUrl": "https://www.f5.com/learn/ai",
     "skills": [],
-    "description": "",
+    "description": "Learn how to effectively scale, secure, and orchestrate AI infrastructure and applications through industry-leading best practices and insights.",
     "region": "United States",
     "startDate": "",
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://cdn.studio.f5.com/images/k6fem79d/production/50491ec88aefbf2b237e9bae8ce66ac8fac75c3d-1200x675.png?fit=max&w=1200&h=675",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "descriptionSource": "page"
   },
   {
     "id": "course-icaew-bd7914",
@@ -82383,7 +82628,7 @@
     "platform": "",
     "track": "education",
     "faculty": "general",
-    "duration": "",
+    "duration": "2 - 4 Years",
     "level": "",
     "isFree": null,
     "certificate": "",
@@ -82407,7 +82652,7 @@
     "platform": "",
     "track": "business",
     "faculty": "business",
-    "duration": "",
+    "duration": "3 Years",
     "level": "",
     "isFree": null,
     "certificate": "",
