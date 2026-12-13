@@ -133,3 +133,18 @@
     font-size: 0.78rem;
     color: var(--color-muted-foreground);
 }
+
+/* ── the two audience ticks ──────────────────────────────────────────────── */
+/* Stacked, never side by side: in a 240px rail two labels on one line truncate to "STUDE..." and
+   "EMPLOY...", and a filter whose name cannot be read is worse than no filter. */
+.hyt-audience {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.hyt-audience .hyt-facet-check-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
