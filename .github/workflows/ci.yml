@@ -78,8 +78,24 @@ jobs:
       # claim still resolves, still carries the title and provider the ladder prints, is in the
       # language the English plan can print, and sits under the track the ladder claims. A
       # ladder that names a course nobody ships is a path that dead-ends on a blank card.
+      # A registry that lists records by id is read with a Map keyed by that id, and a second record
+      # for one id is silent: the last one wins and the first stops existing. That is how a language
+      # correction for course-mslearn-ai-01 made the page-checked title unreachable and put COPY-DRIFT
+      # on two mirrors. This names the id and both records.
+      - name: No registry lists the same id twice
+        run: node scripts/ci/verify-registry-ids.js
+
       - name: Every roadmap step is a real catalogue course
         run: node scripts/ci/verify-track-ladders.js
+
+      # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
+      # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
+      # tool that produces it disagreeing while every course still resolved and the gate above
+      # still passed. This runs the generator in --check mode and names the drifted family, layer
+      # and step. It needs python3, which this runner has; on a machine without it the wrapper
+      # skips loudly, and on CI a missing python3 is a failure rather than a skip.
+      - name: The ladder file matches the generator that writes it
+        run: node scripts/ci/verify-ladder-build.js
 
       # TWO CHECKS, TWO DIFFERENT FAILURES - do not delete one as a duplicate of the other.
       #
