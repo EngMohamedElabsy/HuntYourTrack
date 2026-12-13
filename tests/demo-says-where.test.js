@@ -32,49 +32,66 @@ const SERVER_MODE = read('frontend/js/server-mode.js');
 const EMPLOYER = read('frontend/pages/employer.html');
 const ADMIN = read('frontend/pages/admin.html');
 
+/*
+ * A whole page is 100-350KB and node 20's test runner hangs formatting a failed
+ * assert.match on a string that size (US1306): the work is synchronous, so even
+ * --test-timeout cannot fire and the job dies on the step's own limit with no
+ * named failure. The check below is the same one - it still fails when the
+ * sentence is missing - but the failure is a short sentence a human can read
+ * instead of a 349KB one.
+ */
+const says = (page, pattern, message) => {
+  const found = typeof pattern === 'string' ? page.includes(pattern) : pattern.test(page);
+  if (!found) throw new Error(message);
+};
+const doesNotSay = (page, pattern, message) => {
+  const found = typeof pattern === 'string' ? page.includes(pattern) : pattern.test(page);
+  if (found) throw new Error(message);
+};
+
 test('one answer in words, and it is the same question live() asks', () => {
-  assert.match(SERVER_MODE, /function where\(\) \{ return live\(\) \? 'the server' : 'this browser'; \}/,
+  says(SERVER_MODE, /function where\(\) \{ return live\(\) \? 'the server' : 'this browser'; \}/,
     'where() is live() in words');
-  assert.match(SERVER_MODE, /where: where,/, 'and it is on the object every page already holds');
+  says(SERVER_MODE, /where: where,/, 'and it is on the object every page already holds');
 });
 
 test('the employer names where its postings were read from', () => {
-  assert.match(EMPLOYER, /function whereRead\(\) \{/, 'the page has the local shorthand');
-  assert.match(EMPLOYER, /HYT_SERVER\.where/, 'and it asks server-mode.js rather than deciding itself');
-  assert.match(EMPLOYER, /'Counted ' \+ from \+ ' at '/, 'the source line still composes from the read it has');
-  assert.match(EMPLOYER, /' from ' \+ whereRead\(\) \+ '\.\.\.'/, 'the reading state names the place too');
-  assert.match(EMPLOYER, /the read from ' \+ whereRead\(\) \+ ' failed/, 'and so does the failure');
-  assert.match(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the applications note as well');
-  assert.match(EMPLOYER, /Decision saved on ' \+ whereRead\(\) \+ '\.'/, 'and the decision confirmation');
+  says(EMPLOYER, /function whereRead\(\) \{/, 'the page has the local shorthand');
+  says(EMPLOYER, /HYT_SERVER\.where/, 'and it asks server-mode.js rather than deciding itself');
+  says(EMPLOYER, /'Counted ' \+ from \+ ' at '/, 'the source line still composes from the read it has');
+  says(EMPLOYER, /' from ' \+ whereRead\(\) \+ '\.\.\.'/, 'the reading state names the place too');
+  says(EMPLOYER, /the read from ' \+ whereRead\(\) \+ ' failed/, 'and so does the failure');
+  says(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the applications note as well');
+  says(EMPLOYER, /Decision saved on ' \+ whereRead\(\) \+ '\.'/, 'and the decision confirmation');
 });
 
 test('a postings read is called the server only when a server answered it', () => {
-  assert.match(EMPLOYER, /postingsRead\.source = whereRead\(\) === 'the server' \? 'server' : 'browser';/,
+  says(EMPLOYER, /postingsRead\.source = whereRead\(\) === 'the server' \? 'server' : 'browser';/,
     'the sync no longer stamps every answered read as the server');
-  assert.doesNotMatch(EMPLOYER, /postingsRead\.source = 'server';/, 'the old unconditional stamp is gone');
+  doesNotSay(EMPLOYER, /postingsRead\.source = 'server';/, 'the old unconditional stamp is gone');
 });
 
 test('the post-publish confirmation says where the post went', () => {
-  assert.match(EMPLOYER, /const postedSentence = whereRead\(\) === 'the server'/, 'the sentence is chosen, not fixed');
-  assert.match(EMPLOYER, /Saved in this browser for approval\. It appears on the jobs board here once the admin seat approves it\./,
+  says(EMPLOYER, /const postedSentence = whereRead\(\) === 'the server'/, 'the sentence is chosen, not fixed');
+  says(EMPLOYER, /Saved in this browser for approval\. It appears on the jobs board here once the admin seat approves it\./,
     'the demo build names this browser and the seat that can approve it');
-  assert.match(EMPLOYER, /Sent to admin for approval\. It appears on the jobs board once approved\./, 'the served build keeps its own words');
+  says(EMPLOYER, /Sent to admin for approval\. It appears on the jobs board once approved\./, 'the served build keeps its own words');
 });
 
 test('the admin approvals line asks whether a server is there', () => {
-  assert.match(ADMIN, /var fromServer = !!\(window\.HYT_SERVER && typeof window\.HYT_SERVER\.live === 'function'/,
+  says(ADMIN, /var fromServer = !!\(window\.HYT_SERVER && typeof window\.HYT_SERVER\.live === 'function'/,
     'the sentence asks live(), while the queue keeps its sync mode');
-  assert.match(ADMIN, /From this browser\\u2019s approval queue; no server is connected\./, 'and the other branch still exists');
+  says(ADMIN, /From this browser\\u2019s approval queue; no server is connected\./, 'and the other branch still exists');
 });
 
 test('the admin empty state does not promise a queue across machines', () => {
-  assert.match(ADMIN, /A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server\./,
+  says(ADMIN, /A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server\./,
     'the demo build says what actually happens');
-  assert.match(ADMIN, /A post lands here the moment an employer publishes one from its workspace\./, 'the served build keeps its own words');
+  says(ADMIN, /A post lands here the moment an employer publishes one from its workspace\./, 'the served build keeps its own words');
 });
 
 test('the applicant note does not name a server on a build without one', () => {
-  assert.match(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the reason is chosen, not fixed');
-  assert.match(EMPLOYER, /Applicant tracking is not available in this build\./, 'the demo build says the feature is not here');
-  assert.match(EMPLOYER, /const APPLICANT_TRACKING_NOTE = whereRead\(\) === 'the server'/, 'and so is the longer note');
+  says(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the reason is chosen, not fixed');
+  says(EMPLOYER, /Applicant tracking is not available in this build\./, 'the demo build says the feature is not here');
+  says(EMPLOYER, /const APPLICANT_TRACKING_NOTE = whereRead\(\) === 'the server'/, 'and so is the longer note');
 });
