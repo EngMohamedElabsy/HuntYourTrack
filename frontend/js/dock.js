@@ -609,6 +609,16 @@
       track.style.flex = '0 0 auto';
       track.style.width = target + 'px';
     }
+    /* The peek is an 18px sliver of the next tile, which is what tells a student the row
+       carries more than it shows. On a labelled row that sliver also cuts the next tile's
+       name in half and leaves a fragment ("Fo", "Ov") standing against the All control,
+       where it reads as a broken label rather than as a row that continues. The sliced tile
+       keeps its icon sliver and drops the name the slice would show. */
+    var edge = track.getBoundingClientRect().right;
+    kids.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.classList.toggle('is-peek', r.left < edge - 1 && r.right > edge + 1);
+    });
     syncEdges();
   }
 
