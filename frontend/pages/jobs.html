@@ -243,6 +243,8 @@
           /* A jobs board leads with jobs in its own search box. */
           primary: 'jobs',
           onInput: apply,
+          /* Enter on this board's header box filters the jobs in place, which is what it has always
+             done and what tests/jobs-header-search.spec.ts holds on both widths. */
           onSubmit: apply
         });
       });
