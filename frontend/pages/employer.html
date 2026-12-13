@@ -285,6 +285,7 @@
     }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="employer">
   <main class="hyt-workspace-main" id="employer-workspace-main">
@@ -450,7 +451,7 @@
       <div class="hyt-panel-card">
         <div class="hyt-list-toolbar">
           <input type="search" id="emp-postings-search" placeholder="Search postings by title, faculty or location" aria-label="Search postings" />
-          <select id="emp-postings-filter" aria-label="Filter postings by status">
+          <select data-hyt-menu id="emp-postings-filter" aria-label="Filter postings by status">
             <option value="all">All statuses</option>
             <option value="Active">Live</option>
             <option value="Pending review">Awaiting review</option>
@@ -490,7 +491,7 @@
             </div>
             <div class="hyt-field">
               <label for="post-kind">Listing Type</label>
-              <select id="post-kind">
+              <select data-hyt-menu id="post-kind">
                 <option value="internship">Internship / Training Program</option>
                 <option value="course" id="post-kind-course">Free Certified Course</option>
               </select>
@@ -498,7 +499,7 @@
             </div>
             <div class="hyt-field">
               <label for="post-faculty">Target Faculty</label>
-              <select id="post-faculty">
+              <select data-hyt-menu id="post-faculty">
                 <option value="Computing & AI">Computing & AI</option>
                 <option value="Engineering">Engineering</option>
                 <option value="Business & Commerce">Business & Commerce</option>
@@ -545,7 +546,7 @@
           <h1>Applicant Screening Matrix</h1>
           <p class="text-muted">Every application to a posting you published, with the decision you recorded on it.</p>
         </div>
-        <select id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
+        <select data-hyt-menu id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
           <option value="all">All Statuses</option>
           <option value="Pending">Pending</option>
           <option value="Shortlisted">Shortlisted</option>
@@ -2578,6 +2579,7 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 </body>
 </html>
