@@ -84,6 +84,12 @@ spec:
                   key: ADMIN_PASSWORD
             - name: ADMIN_NAME
               value: Platform Admin
+            # migrate.js ends by repairing the registry it carries, which rewrites three files in the
+            # app tree. This container runs with readOnlyRootFilesystem, so that write is an EROFS
+            # crash on the one run that had something to repair; CI already fails when a copy drifts,
+            # so the image's copies are repaired. Said out loud rather than discovered.
+            - name: HYT_SKIP_REGISTRY_REPAIR
+              value: "1"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
