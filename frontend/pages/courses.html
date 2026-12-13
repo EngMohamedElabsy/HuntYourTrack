@@ -116,7 +116,7 @@
                      what it holds instead of implying a live list. The date comes from the shipped
                      data's own stamp, so it cannot drift away from the rows it describes. -->
                 <p id="courses-snapshot-note" style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                    The catalogue is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrollment.
+                    Snapshot. A row means the course was found, not that it is open.
                 </p>
                 <!-- What a row in this list holds, so the thinner card reads as the shape of the data
                      rather than a fault in the page. The rows are the provider's own listing: a title,
@@ -137,9 +137,9 @@
                         var d = c && c.generated;
                         var el = document.getElementById('courses-snapshot-note');
                         if (!d || !el) return;
-                        el.textContent = 'The catalogue is a snapshot as of '
+                        el.textContent = 'Snapshot, '
                           + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-                          + ": a row says the collector found that course on the provider's site, not that it is still open for enrollment.";
+                          + '. A row means the course was found, not that it is open.';
                       })
                       .catch(function () { /* the sentence above already says it without the date */ });
                   })();

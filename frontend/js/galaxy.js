@@ -1453,21 +1453,11 @@
            check the drawing against the pill above instead of taking either on trust. */
         var coursePoints = 0;
         graph.nodes.forEach(function (n) { if (n.kind === 'course') coursePoints += 1; });
-        hint.innerHTML = 'Every course, internship and job point is a catalog row. The map draws <b>' +
-          num(coursePoints) + '</b> course points - <b>' + num(cc.courses) + '</b> catalog courses, <b>' +
-          num(cc.guidedProjects) + '</b> of them guided projects, plus <b>' + num(cc.localizations) +
-          '</b> Arabic-language courses in their own catalog - and <b>' + num(cc.opps) + '</b> internships and <b>' +
-          num(cc.jobs) + '</b> jobs.' +
-          (cc.jobsOnGeneral
-            ? ' A job row carries no discipline, so each one is placed by the words of the posting itself; <b>' +
-              num(cc.jobsOnGeneral) + '</b> of them name none and sit on Unplaced.'
-            : '') +
-          (model.placedByTrack
-            ? ' <b>' + num(model.placedByTrack) + '</b> of the catalog courses carry no faculty value and are placed by their own track.'
-            : '') +
-          (cc.providersWithCourses
-            ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
-            : '');
+        /* The strip above this line already carries the counts, one label per kind of point. The
+           sentence that used to sit here restated every one of them, and the audit measured it at
+           83 words under a map a visitor is trying to read. One line now, and the numbers stay in
+           the console line below for anyone checking the drawing. */
+        hint.innerHTML = 'Each dot is one catalogue row.';
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
             ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
