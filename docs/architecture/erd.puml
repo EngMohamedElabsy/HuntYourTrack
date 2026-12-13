@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (45 tables)
+title HuntYourTrack - MySQL schema (46 tables)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -40,10 +40,18 @@ package "Identity and access" {
   }
   entity "admin_scopes" as admin_scopes {
     * id : bigint
-    + user_id : bigint
+    + account_id : bigint
       scope : varchar(64)
     + granted_by : bigint
       granted_at : datetime
+  }
+  entity "admin_head_transfers" as admin_head_transfers {
+    * id : bigint
+      from_admin_id : bigint
+      to_admin_id : bigint
+      actor_id : bigint
+      moved_sub_admins : int
+      created_at : timestamp
   }
   entity "app_sessions" as app_sessions {
     * id : char(36)
@@ -677,7 +685,7 @@ sessions }o--|| accounts : account_id
 opportunity_applications }o--|| accounts : account_id
 student_course_enrollments }o--|| accounts : account_id
 completion_verifications }o--|| accounts : account_id
-admin_scopes }o--|| app_users : user_id
+admin_scopes }o--|| accounts : account_id
 admin_scopes }o--|| app_users : granted_by
 app_sessions }o--|| app_users : user_id
 courses }o--|| providers : provider_id
