@@ -285,7 +285,7 @@ test('a manual provider row is built like any other and still refuses a bad url'
   const ctx = {
     finalUrl: 'https://learn.example.edu/',
     verification: { status: 200, checkedAt: '2026-12-08', finalUrl: 'https://learn.example.edu/' },
-    manual: { source: 'manual', addedBy: 'Mohamed Elabsy', addedAt: '2026-12-08', factsReadFrom: 'https://learn.example.edu/about' },
+    manual: { source: 'manual', addedBy: 'Mariam Adel', addedAt: '2026-12-08', factsReadFrom: 'https://learn.example.edu/about' },
   };
   const entry = {
     kind: 'provider',
