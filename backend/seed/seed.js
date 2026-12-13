@@ -256,6 +256,9 @@ async function seedCourses(providers) {
     if (fix.title) c.title = fix.title;
     if (fix.description) c.description = fix.description;
     if (fix.enrollmentUrl) c.enrollmentUrl = fix.enrollmentUrl;
+    // the language a course is taught in, when the row's own page proves it and the harvest
+    // recorded none: a course with no language can never be printed on the English plan
+    if (fix.language) c.language = fix.language;
   }
   // the key list of the row the site ships: the registry copy carries more keys than
   // the file published, and the export reproduces the file's own keys, so the shipped

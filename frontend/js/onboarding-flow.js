@@ -203,7 +203,16 @@
       seen[n] = 1;
       return true;
     }).map(function (l) {
-      return { n: Number(l.n), name: trim(l.name) || ('Step ' + l.n), blurb: trim(l.blurb), match: l.match || {} };
+      return {
+        n: Number(l.n),
+        name: trim(l.name) || ('Step ' + l.n),
+        blurb: trim(l.blurb),
+        match: l.match || {},
+        /* the courses the step puts at its step, in the ladder's own order; a ladder written
+           before the steps existed carries none and its pattern decides */
+        steps: Array.isArray(l.steps) ? l.steps : [],
+        fork: !!l.fork
+      };
     }).sort(function (a, b) { return a.n - b.n; });
   }
 
@@ -213,9 +222,13 @@
     }).filter(Boolean);
   }
 
-  /* The courses a step holds: the layer's title patterns against the catalogue's titles, which is
-     the same match roadmap-graph.js runs, so a count on this page is the count on that canvas. */
+  /* The courses a step holds. The rule lives in roadmap-layers.js and is read here and by the
+     roadmap's canvas, so a count on this page is the count on that canvas: an authored ladder
+     names its steps by catalogue id, and a ladder written before the steps existed is decided by
+     its layer's title pattern. */
   function layerCourses(layer, catalogue) {
+    var api = LAYERS_API;
+    if (api && typeof api.layerCourses === 'function') return api.layerCourses(layer, catalogue);
     var pats = patternsOf(layer);
     if (!pats.length) return [];
     return (catalogue || []).filter(function (c) {
@@ -223,6 +236,24 @@
       for (var i = 0; i < pats.length; i++) if (pats[i].test(title)) return true;
       return false;
     });
+  }
+
+  /* The courses a step shows, in the order the step takes them. An authored ladder put its
+     courses in an order for a reason - that order is the path - so it is kept, and the only thing
+     that may move is the budget answer: a student who said "free only" sees the free ones first.
+     A step with no authored courses falls back to the ranked picks the catalogue can back. */
+  function picksFor(layer, shown, ladder, freeOnly) {
+    var authored = (layer && Array.isArray(layer.steps) && layer.steps.length) ? shown.slice() : null;
+    if (!authored) {
+      return rankPicks(shown, PLAN_ROWS_PER_LAYER, (ladder && ladder.courseTracks) || [], { freeFirst: freeOnly }).map(pickOf);
+    }
+    if (freeOnly) {
+      authored.sort(function (a, b) {
+        if ((!!b.isFree) !== (!!a.isFree)) return a.isFree ? -1 : 1;
+        return 0;
+      });
+    }
+    return authored.slice(0, PLAN_ROWS_PER_LAYER).map(pickOf);
   }
 
   /* A course the plan may print. The surface is English, so a row the catalogue records in another
@@ -708,7 +739,7 @@
         totalAll: all.length,
         freeCount: shown.filter(function (c) { return c.isFree === true; }).length,
         freeOnly: freeOnly,
-        picks: rankPicks(shown, PLAN_ROWS_PER_LAYER, L.courseTracks || [], { freeFirst: freeOnly }).map(pickOf),
+        picks: picksFor(l, shown, L, freeOnly),
         covered: covered,
         coveredBy: byCourse.concat(bySkill)
       });
