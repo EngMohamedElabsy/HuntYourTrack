@@ -3075,12 +3075,27 @@
         return { state: 'failed' };
     }
 
+    /* What a person is, in one line: the role the account holds, and the thing that role is known
+       by - the provider a seat belongs to, the team an employer hires from, the faculty and
+       department a student studies in. The role travels with every row from the server, so a reader
+       knows which kind of account a name is before opening it. */
+    function personLine(p) {
+        const role = String((p && p.role) || 'student').toLowerCase();
+        const label = role === 'employer' ? 'Employer' : role === 'provider' ? 'Provider' : 'Student';
+        const detail = role === 'provider'
+            ? (p.provider || '')
+            : role === 'employer'
+                ? (p.department || '')
+                : [p.faculty, p.department].filter(Boolean).join(' \u00b7 ');
+        return detail ? label + ' \u00b7 ' + detail : label;
+    }
+
     /* The two surfaces lay out the rows differently, but share every search state and its copy.
        Paint only the original slot: a later keystroke (or tab switch) may have replaced it. */
-    async function renderPeopleSlot(slot, q, heading, rows) {
+    async function renderPeopleSlot(slot, q, heading, rows, options) {
         const status = (text) => '<div class="hyt-sd-empty" style="padding:0.5rem 0.75rem;">' + text + '</div>';
         const title = heading('People');
-        slot.innerHTML = title + status('Searching for people…');
+        slot.innerHTML = title + status('Searching for people\u2026');
         const result = await searchPeople(q);
         if (!slot.isConnected) return;
         if (result.state === 'idle') { slot.innerHTML = ''; return; }
@@ -3098,7 +3113,14 @@
             slot.innerHTML = title + status('No one by that name');
         } else {
             slot.innerHTML = heading('People (' + result.people.length + ')') + rows(result.people);
-
+        }
+        /* A board draws a list of courses, internships or jobs; a query that names one of them
+           ("python") must not leave a sentence about people over that list. There the panel is
+           drawn only when somebody matched - the header box on the same page still reports a
+           failure, so a fault is said once, where the reader asked for people. */
+        if (options && options.onlyWhenMatched) {
+            slot.hidden = !slot.querySelector('.hyt-people-grid');
+            if (slot.hidden) slot.innerHTML = '';
         }
     }
 
@@ -3112,14 +3134,58 @@
                     <span class="hyt-sd-badge is-provider">PERSON</span>
                     <span class="hyt-sd-item-text">
                         <strong>${escapeHtml(p.name)}</strong>
-                        <small>${escapeHtml([p.faculty, p.department].filter(Boolean).join(' · '))}</small>
+                        <small>${escapeHtml(personLine(p))}</small>
                     </span>
                 </div>`).join(''));
     }
 
+    /* The results page and the boards draw the same card. It lives here, next to the fetch and the
+       copy, so a surface that adds people cannot invent its own fifth version of the row. */
+    function peopleHeading(label) {
+        return '<h2 class="hyt-people-heading">' + label + '</h2>';
+    }
+
+    function peopleCards(people) {
+        return '<div class="hyt-people-grid">' + people.map((p) => `
+            <div class="panel hyt-people-card">
+                <div class="hyt-people-card-text">
+                    <div class="hyt-people-name">${escapeHtml(p.name)}</div>
+                    <div class="hyt-people-line">${escapeHtml(personLine(p))}</div>
+                </div>
+            </div>`).join('') + '</div>';
+    }
+
+    /* A page whose own search field is not the header box binds that field here: one field, one
+       panel of people, the same component and the same copy the header box and the results page
+       use. The panel follows the field on every keystroke, and the field is the one the page
+       already filters its own list with, so a board cannot answer a search with its own kind of
+       row alone. */
+    function bindPeople(inputId, slotId) {
+        const input = document.getElementById(inputId);
+        const slot = document.getElementById(slotId);
+        if (!input || !slot || input.dataset.hytPeopleBound === '1') return;
+        input.dataset.hytPeopleBound = '1';
+        const paint = () => {
+            const q = String(input.value || '').trim();
+            if (!peopleToken() || q.length < 2) {
+                slot.hidden = true;
+                slot.innerHTML = '';
+                return Promise.resolve();
+            }
+            slot.hidden = false;
+            return renderPeopleSlot(slot, q, peopleHeading, peopleCards, { onlyWhenMatched: true });
+        };
+        input.addEventListener('input', paint);
+        return paint();
+    }
+
     window.HYT_PEOPLE = {
         signedIn: () => !!peopleToken(),
-        render: renderPeopleSlot
+        render: renderPeopleSlot,
+        heading: peopleHeading,
+        cards: peopleCards,
+        line: personLine,
+        bind: bindPeople
     };
 
     window.HYT_PROVIDER_SEARCH = {
@@ -3203,7 +3269,7 @@
                 if (!q) {
                     const recents = this.getRecent();
                     if (recents.length === 0) {
-                        dropdown.innerHTML = `<div class="hyt-sd-scroll"><div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div></div>`;
+                        dropdown.innerHTML = `<div class="hyt-sd-scroll"><div class="hyt-sd-empty">Start typing to search courses, skills, internships, jobs, providers, or <strong>people</strong></div></div>`;
                     } else {
                         dropdown.innerHTML = `<div class="hyt-sd-scroll">
                             <div class="hyt-sd-header">
