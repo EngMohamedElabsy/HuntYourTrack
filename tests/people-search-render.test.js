@@ -16,6 +16,7 @@ function harness(reply) {
   function container(peopleId) {
     return {
       set innerHTML(html) {
+        this.html = html;
         if (this.people) this.people.isConnected = false;
         this.people = html.includes(`id="${peopleId}"`) ? slot() : null;
       },
@@ -236,4 +237,51 @@ test('cards and internship details omit unrecorded regions without hiding real p
   }
   assert.match(card('Egypt'), /hyt-tag-pill">Egypt<\/span>/);
   assert.equal(tile('Egypt'), 'Egypt');
+});
+
+/* The owner's question, as a test: a person is found by name, and the row shows the photo that
+   account set - the account's own, not a copy search keeps. An account with no photo is drawn with
+   its initials, so no row collapses into a bare name beside an empty slot. */
+test('a person row draws the account photo, and initials when the account has none', () => {
+  const { window } = harness(() => response(200, { people: [] }));
+  const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const withPhoto = window.HYT_PEOPLE.cards([{ id: 'a', name: 'Mariam Adel', role: 'student', avatar: photo }]);
+  assert.ok(withPhoto.includes('hyt-person-avatar'), withPhoto);
+  assert.ok(withPhoto.includes('src="' + photo + '"'), 'the card carries the account photo: ' + withPhoto);
+  assert.ok(!withPhoto.includes('>MA<'), 'a row with a photo does not also print initials: ' + withPhoto);
+
+  const noPhoto = window.HYT_PEOPLE.cards([{ id: 'b', name: 'Mariam Adel', role: 'student', avatar: '' }]);
+  assert.ok(noPhoto.includes('hyt-person-avatar'), noPhoto);
+  assert.ok(noPhoto.includes('>MA<'), 'an account without a photo shows its initials: ' + noPhoto);
+  assert.ok(!noPhoto.includes('<img'), 'an empty photo is not an <img>: ' + noPhoto);
+
+  /* The dock's rule, on the same value: a value that is not a picture is not put in an <img src>. */
+  const hostile = window.HYT_PEOPLE.cards([{ id: 'c', name: 'Nadia Fahmy', role: 'employer', avatar: 'javascript:alert(1)' }]);
+  assert.ok(!hostile.includes('<img'), 'a value that is not a picture is not drawn as one: ' + hostile);
+  assert.ok(hostile.includes('>NF<'), hostile);
+});
+
+test('the dropdown People row draws the same photo as the card', async () => {
+  const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const [dropdownHtml] = await rendered(() => response(200, { people: [{ id: 'a', name: 'Mariam Adel', role: 'student', avatar: photo }] }));
+  assert.ok(dropdownHtml.includes('hyt-person-avatar'), dropdownHtml);
+  assert.ok(dropdownHtml.includes('src="' + photo + '"'), 'the dropdown row carries the photo too: ' + dropdownHtml);
+  assert.ok(dropdownHtml.includes('PERSON'), 'the row still says which kind of thing it is: ' + dropdownHtml);
+});
+
+/* The see-all line offers the reader's own search. It used to offer the correction instead, so a
+   box that read "mariam" said "See all results for martial" - a different question, silently. */
+test('the see-all line carries the words the reader typed, not the correction', async () => {
+  const { context, window, input, dropdown } = harness(() => response(200, { people: [] }));
+  await window.HYT_PROVIDER_SEARCH.load();
+  window.HYT_TOPBAR_SEARCH.mount({ hydrateOnFocus: false, hytMobileMirror: true });
+  window.HYT_SEARCH.suggestCorrection = () => 'martial';
+  input.value = 'mariam';
+  input.input();
+  vm.runInContext('runUnifiedSearch()', context);
+  await new Promise(setImmediate);
+  const html = dropdown.html;
+  assert.ok(html.includes('See all results for "mariam"'), html);
+  assert.ok(!html.includes('See all results for "martial"'), 'the correction is offered on its chip, not as the question: ' + html);
+  assert.ok(html.includes('data-sd-apply="martial"'), 'the correction is still offered: ' + html);
 });

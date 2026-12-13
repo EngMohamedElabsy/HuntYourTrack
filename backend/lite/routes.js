@@ -1700,6 +1700,9 @@ router.get('/people', requireAuth, (req, res) => {
       department: u.department || '',
       /* Only a provider seat has one; the field is absent on every other account. */
       provider: providerName(u.provider_slug),
+      /* The photo the account set for itself, read from the account on every search: the same
+         column the profile page and the workspace dock read, so there is no second copy to drift. */
+      avatar: u.avatar_url || '',
     }));
   res.json({ success: true, people });
 });

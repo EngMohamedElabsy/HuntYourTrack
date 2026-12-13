@@ -3101,6 +3101,24 @@
         return detail ? label + ' \u00b7 ' + detail : label;
     }
 
+    /* The photo an account set for itself, drawn the way the workspace dock draws it: the picture
+       when the account has one, the name's initials when it does not, and never an empty slot that
+       pulls the row out of shape. The account is the only copy - search carries no photo of its
+       own, so changing the photo changes the next result with it. A value that is not a picture is
+       not put in an <img src>; the dock keeps the same rule for the same reason. */
+    const PERSON_PHOTO = /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i;
+    function personAvatar(p, compact) {
+        const raw = String((p && p.avatar) || '');
+        const photo = PERSON_PHOTO.test(raw) ? raw : '';
+        const name = String((p && p.name) || '').trim();
+        const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
+            .map((word) => word.charAt(0)).join('').toUpperCase() || '?';
+        const cls = 'hyt-person-avatar' + (compact ? ' is-compact' : '');
+        return '<span class="' + cls + '">'
+            + (photo ? '<img src="' + escapeHtml(photo) + '" alt="">' : escapeHtml(initials))
+            + '</span>';
+    }
+
     /* The two surfaces lay out the rows differently, but share every search state and its copy.
        Paint only the original slot: a later keystroke (or tab switch) may have replaced it. */
     async function renderPeopleSlot(slot, q, heading, rows, options) {
@@ -3142,6 +3160,7 @@
             (label) => '<div class="hyt-sd-section-label">' + label + '</div>',
             (people) => people.map((p) => `
                 <div class="hyt-sd-item">
+                    ${personAvatar(p, true)}
                     <span class="hyt-sd-badge is-provider">PERSON</span>
                     <span class="hyt-sd-item-text">
                         <strong>${escapeHtml(p.name)}</strong>
@@ -3159,6 +3178,7 @@
     function peopleCards(people) {
         return '<div class="hyt-people-grid">' + people.map((p) => `
             <div class="panel hyt-people-card">
+                ${personAvatar(p)}
                 <div class="hyt-people-card-text">
                     <div class="hyt-people-name">${escapeHtml(p.name)}</div>
                     <div class="hyt-people-line">${escapeHtml(personLine(p))}</div>
@@ -3196,6 +3216,7 @@
         heading: peopleHeading,
         cards: peopleCards,
         line: personLine,
+        avatar: personAvatar,
         bind: bindPeople
     };
 
@@ -3348,7 +3369,6 @@
                 const jobRes = suggestion
                     ? { items: window.HYT_SEARCH.searchAndRank(jobs, suggestion) }
                     : { items: jobDirect };
-                const effectiveQuery = suggestion || q;
 
                 let html = '';
                 if (q.length >= 2 && peopleToken()) {
@@ -3486,9 +3506,13 @@
                    the scrolling panel, so on a phone with the keyboard up it sat under the last row
                    and was reachable only by scrolling a list the reader had no reason to think
                    scrolled. Two boxes: one that scrolls, one that is always there. */
+                /* The line at the bottom offers the reader's own search, so it carries the words
+                   they typed. It used to carry the correction instead, which meant a box that read
+                   "mariam" offered "See all results for martial" - the correction is offered on the
+                   chip above, where it is a suggestion, not quietly swapped in as the question. */
                 const footerHtml = `
-                    <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
-                        See all results for "${escapeHtml(effectiveQuery)}" →
+                    <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(q)}">
+                        See all results for "${escapeHtml(q)}" →
                     </a>
                 `;
 
