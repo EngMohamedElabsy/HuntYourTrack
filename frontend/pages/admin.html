@@ -236,6 +236,13 @@
                 <div class="toolbar" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;">
                     <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
                         <input type="search" id="admin-user-search" class="form-control" style="max-width:320px;" placeholder="Search name or email..." oninput="_usersPage=1;renderAdminUsersTable()">
+                        <select data-hyt-menu id="admin-users-sort" class="form-control" style="max-width:220px;" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
+                            <option value="name-asc" selected>Order: name A &rarr; Z</option>
+                            <option value="name-desc">Order: name Z &rarr; A</option>
+                            <option value="joined-desc">Order: newest joined</option>
+                            <option value="joined-asc">Order: oldest joined</option>
+                            <option value="role">Order: role, then name</option>
+                        </select>
                         <div id="admin-status-pills" style="display:flex;flex-wrap:wrap;gap:0.4rem;">
                             <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any status</button>
                             <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
@@ -449,6 +456,7 @@
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
                             Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
                             They ship with the app, are marked on every card, and are not part of the counts above.
+                            Listed by kind, then by title.
                             Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
                         </p>
                     </div>
@@ -1565,6 +1573,33 @@
                 if (statusF !== 'all' && u.status !== statusF) return false;
                 if (q && !`${u.name} ${u.email}`.toLowerCase().includes(q)) return false;
                 return true;
+            });
+
+            /* The order is the control above the table, so a reader can see which one it is and
+               change it. The rows used to come out in whatever order the account list arrived in:
+               this browser's demo seats, then the server's answer, with no way to say which. */
+            const order = (document.getElementById('admin-users-sort') || {}).value || 'name-asc';
+            const byName = (a, b) => String(a.name || a.email || '')
+                .localeCompare(String(b.name || b.email || ''), undefined, { sensitivity: 'base' });
+            /* A seat that records no join date sorts last in both date orders rather than
+               pretending to be 1970. */
+            const joinedOf = (u) => {
+                const t = Date.parse(String(u.joined || ''));
+                return Number.isNaN(t) ? null : t;
+            };
+            const byJoined = (a, b, dir) => {
+                const ta = joinedOf(a), tb = joinedOf(b);
+                if (ta === null && tb === null) return byName(a, b);
+                if (ta === null) return 1;
+                if (tb === null) return -1;
+                return dir * (ta - tb) || byName(a, b);
+            };
+            users.sort((a, b) => {
+                if (order === 'name-desc') return byName(b, a);
+                if (order === 'joined-desc') return byJoined(a, b, -1);
+                if (order === 'joined-asc') return byJoined(a, b, 1);
+                if (order === 'role') return String(a.role || '').localeCompare(String(b.role || '')) || byName(a, b);
+                return byName(a, b);
             });
 
             const pageSize = 8;
@@ -4417,6 +4452,17 @@
                     job:        { label: 'Job',        title: function (r) { return r.title; }, org: function (r) { return r.company; },  url: function (r) { return r.apply_url; } },
                     provider:   { label: 'Provider',   title: function (r) { return r.name; },  org: function (r) { return r.type; },     url: function (r) { return r.website; } }
                 };
+                /* The caption names this order, so it is applied here rather than left to the
+                   file: the rows used to print in whatever order the export wrote them. */
+                var titleOf = function (row) {
+                    var spec = KINDS[String(row.kind)];
+                    return String((spec ? spec.title(row) : (row.title || row.name || row.id)) || '');
+                };
+                rows = rows.slice().sort(function (a, b) {
+                    var ka = String(a.kind || ''), kb = String(b.kind || '');
+                    if (ka !== kb) return ka < kb ? -1 : 1;
+                    return titleOf(a).localeCompare(titleOf(b), undefined, { sensitivity: 'base' });
+                });
                 var counts = {};
                 rows.forEach(function (r) { var k = String(r.kind || 'unknown'); counts[k] = (counts[k] || 0) + 1; });
                 /* The tally is built from the rows themselves, so it always adds up to the count
