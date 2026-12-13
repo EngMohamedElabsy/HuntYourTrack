@@ -1655,7 +1655,10 @@
             return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:.\s]+$/, '') + '\u2026';
         };
         const desc = clipWords(fullDesc, 130);
-        const backDesc = clipWords(fullDesc, 200);
+        /* The back prints the record's description whole. It used to be cut at 200 characters, and on
+           a record whose only prose is that sentence the card showed a fragment of it and nothing
+           else. A back is not the front: it has the room, and the description is real content. */
+        const backDesc = fullDesc;
         // Courses paint a photograph only when a cover was reviewed by hand and says what it
         // shows (data/home-covers.json); everything else gets the designed jacket. Opportunities
         // keep the image their source publishes. See the note on compactThumb above: a provider's
@@ -2023,7 +2026,7 @@
                                 <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
                             </div>` : ''}
                             
-                            ${learnBullets.length ? `<div class="hyt-back-block">
+                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc">
                                 <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
@@ -2037,6 +2040,9 @@
                                 <strong>${isCourse ? "What you'll practice" : 'What this gets you'}</strong>
                                 <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</span>
                             </div>` : ''}
+                            ${(!backFacts.length && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
+                                ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
+                                : ''}
                         </div>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
@@ -2047,6 +2053,29 @@
                 </div>
             </div>
         </article>`;
+    }
+
+    /* Which records are turned over, keyed by the record's own id.
+       The class on the node used to be the only record of the turn, and a list that re-renders
+       recycles nodes: a card inserted for record B could arrive carrying the class that belonged to
+       record A, or a queued frame from the previous render could set it after the swap. Neither can
+       happen once the truth lives in a Set of ids and every paint derives the class from it. */
+    const TURNED = new Set();
+
+    function turnedIds() { return TURNED; }
+
+    function paintTurned(card) {
+        if (!card || !card.dataset) return;
+        const want = TURNED.has(String(card.dataset.id || ''));
+        if (card.classList.contains('is-flipped') !== want) card.classList.toggle('is-flipped', want);
+        const inner = card.querySelector('.hyt-3d-inner');
+        if (inner) inner.style.transform = want ? 'rotateY(180deg)' : '';
+        syncCardFaces(card);
+    }
+
+    function paintAllTurned(root = document) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-3d-card').forEach(paintTurned);
     }
 
     function setCardAngle(card, angle) {
@@ -2066,8 +2095,72 @@
         const inner = card.querySelector('.hyt-3d-inner');
         if (inner) inner.style.transform = `rotateY(${angle}deg)`;
         const showingBack = Math.abs(Math.round(angle / 180)) % 2 === 1;
+        const key = String(card.dataset.id || '');
+        if (key) {
+            if (showingBack) TURNED.add(key); else TURNED.delete(key);
+        }
         card.classList.toggle('is-flipped', showingBack);
         syncCardFaces(card);
+    }
+
+    /* A back can never be empty, whatever the payload that fed the card.
+       The card index the database path serves was written without descriptions, on the reasoning
+       that a card would read its excerpt from the description shards - and nothing ever did, so on
+       that path a card arrived with no prose at all and its back printed a title and nothing else.
+       Rather than trust every payload to carry the text, a card that is about to be turned and has
+       no prose fetches its own shard, which is the file the details page already reads, and fills
+       the block. The record's own text, one request, only when the card has none. */
+    /* The shard a course's full description lives in: the same FNV-1a hash description-shards.js
+       uses, repeated here because that file is only loaded by the pages that read descriptions and
+       a card can be drawn on any page. Two copies of a hash are a liability, so this one is checked
+       against the other in tests/description-shard-hash.test.js. */
+    function shardForDescription(id) {
+        if (window.HYT_DESCRIPTIONS && typeof window.HYT_DESCRIPTIONS.shardOf === 'function') {
+            return window.HYT_DESCRIPTIONS.shardOf(String(id));
+        }
+        let hash = 0x811c9dc5;
+        const text = String(id || '');
+        for (let i = 0; i < text.length; i += 1) {
+            hash ^= text.charCodeAt(i) & 0xffff;
+            hash = Math.imul(hash, 0x01000193) >>> 0;
+        }
+        return ('0' + (hash % 256).toString(16)).slice(-2);
+    }
+
+    function hydrateBackProse(card) {
+        if (!card || !card.querySelector) return;
+        const blocks = card.querySelector('.hyt-back-blocks');
+        if (!blocks) return;
+        const existing = blocks.querySelector('.hyt-back-block--desc');
+        if (existing && (existing.textContent || '').replace(/\s+/g, ' ').trim().length > 24) return;
+        const id = card.dataset.id;
+        if (!id || card.dataset.proseAsked === '1') return;
+        card.dataset.proseAsked = '1';
+        const shard = shardForDescription(id);
+        const base = window.location.pathname.indexOf('/pages/') !== -1 ? '../' : '';
+        fetch(base + 'data/descriptions/' + shard + '.json')
+            .then((response) => (response.ok ? response.json() : null))
+            .then((doc) => {
+                const text = doc && typeof doc[id] === 'string' ? doc[id].trim() : '';
+                if (!text) return;
+                const isCourse = card.dataset.kind === 'course';
+                const block = document.createElement('div');
+                block.className = 'hyt-back-block hyt-back-block--desc';
+                const heading = document.createElement('strong');
+                heading.textContent = isCourse ? 'About this course' : 'About this role';
+                const body = document.createElement('span');
+                body.className = 'hyt-back-outcome';
+                body.textContent = text;
+                block.appendChild(heading);
+                block.appendChild(body);
+                const empty = blocks.querySelector('.hyt-back-block--empty');
+                if (empty) empty.remove();
+                const facts = blocks.querySelector('.hyt-back-facts');
+                if (facts && facts.nextSibling) blocks.insertBefore(block, facts.nextSibling);
+                else if (facts) blocks.appendChild(block);
+                else blocks.insertBefore(block, blocks.firstChild);
+            })
+            .catch(() => { /* the card keeps whatever it already shows */ });
     }
 
     /* A card is born front-side-up and only a press turns it. That rule needs enforcing at the one
@@ -2078,6 +2171,7 @@
        too, so the front is the only state a list can mount in. */
     function resetCardAngles(root = document) {
         const scope = root && root.querySelectorAll ? root : document;
+        TURNED.clear();
         scope.querySelectorAll('.hyt-3d-card').forEach((card) => {
             if (!card.classList.contains('is-flipped') && !card.dataset.flipAngle) return;
             setCardAngle(card, 0);
@@ -2118,7 +2212,10 @@
                 }
                 if (!sawCard || resetScheduled.pending) return;
                 resetScheduled.pending = true;
-                requestAnimationFrame(() => { resetScheduled.pending = false; resetCardAngles(document); });
+                /* painted from the Set of record ids, not cleared: a card that is legitimately turned
+                   stays turned, and a recycled node that arrives carrying someone else's class loses
+                   it because its own id is not in the Set */
+                requestAnimationFrame(() => { resetScheduled.pending = false; paintAllTurned(document); });
             });
             observer.observe(document.body, { childList: true, subtree: true });
         }
@@ -2178,9 +2275,16 @@
         const blocks = Array.from(panel.querySelectorAll('.hyt-back-block'));
         if (!blocks.length) return;
         blocks.forEach(b => { b.hidden = false; });
+        /* A back can never be emptied to make it fit. The description and the facts are the two
+           blocks that say what the record is, and dropping them is what left a card with a title
+           and nothing under it - the Cisco "Introduction to Cybersecurity" card he sent back. Only
+           the extra blocks after them step aside, and the panel scrolls for the rest. */
         for (let i = blocks.length - 1; i >= 0; i--) {
             if (panel.scrollHeight <= panel.clientHeight + 1) break;
-            blocks[i].hidden = true;
+            const block = blocks[i];
+            if (block.classList.contains('hyt-back-block--desc') || block.classList.contains('hyt-back-block--empty')) continue;
+            if (block.classList.contains('hyt-back-facts')) continue;
+            block.hidden = true;
         }
     }
     /* The back has the same defect the front had: the description is clamped to a fixed number of
@@ -4101,6 +4205,7 @@
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
+            hydrateBackProse(card);
             // The class is the truth, not the stored angle: if the two ever drifted apart the
             // card would spin a half turn and settle back, which is what a stuck flip looks like.
             const turned = card.classList.contains('is-flipped');
