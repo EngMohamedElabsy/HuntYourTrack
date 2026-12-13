@@ -44,18 +44,22 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | `DEMO_PASSWORD` | Password given to the two seeded demo accounts, student and employer. In a database deployment the administrator is seeded only when `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD` are set; lite mode, which is the local demo and not a deployment, creates its own admin seat with the demo password. |
 | `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API. `*` reflects any origin. |
 | `HYT_SEED_ON_BOOT` | `first` seeds only when the database is empty, `always` reseeds every boot. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | The account that can administer the deployment. Required by the container stack (no default), created on first boot when no admin exists, never rewritten afterwards. The password must be at least 12 characters. |
 | `LITE_STATE_FILE`, `DATA_DIR` | Optional overrides for the lite state file and the dataset directory. |
 | `GEMINI_API_KEY` | Optional. Used by `POST /api/v1/cv/generate` for a generated CV summary; without it the endpoint falls back to the deterministic template. Nothing in the nightly pipeline uses it. |
 | `SYNC_API_BASE`, `SYNC_PAGES`, `SYNC_MAX_NEW`, `SYNC_TIMEOUT_MS` | Optional overrides for `npm run sync`. |
 | `INGEST_MAX_PAGES`, `SYNC_QUEUE_DELAY_MS`, `SYNC_INTERVAL_HOURS` | Optional overrides for the collector, including its `--daemon` interval. |
 
-**No deployment shape creates an administrator.** (Lite mode does, and lite mode is a local demo with a
-state file on the machine, not a deployment.) `docker compose up` and the Kubernetes templates set
-`DEMO_PASSWORD` for the student and employer demo accounts and never set `SEED_DEMO_ADMIN`, so a fresh
-deployment comes up with no admin account at all. Create one with
-`npm run create-admin -- --email you@example.com`, or set `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`
-before the seed runs. An installation that already has the demo admin keeps it: nothing deletes an
-account.
+**Every deployment shape creates an administrator.** The container stack requires `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` the way it requires the database passwords, and `scripts/ensure-admin.js` creates that
+account on first boot, after the seed. It creates one only when the database holds no admin, so a
+restart, a re-seed or a changed password in `.env` never rewrites an account somebody is using, and it
+refuses to start when there is no admin and no credentials to make one - a stack nobody can administer
+is not a deployment. The same step runs in the Kubernetes migrate Job, from the two keys in
+`hyt-secrets`. An installation that already has an admin keeps it.
+
+`npm run create-admin -- --email you@example.com` still works by hand, and takes the password from
+`ADMIN_PASSWORD` as well as from `--password` (the flag is visible in a process list).
 
 ## 3. Deployment shapes
 

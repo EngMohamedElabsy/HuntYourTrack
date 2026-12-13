@@ -4,6 +4,9 @@
  *
  *   node src/seed/create-admin.js --email you@example.com [--name "Your Name"] [--password '...']
  *
+ * The password may come from ADMIN_PASSWORD instead of the flag, which keeps it out of the process
+ * list; that is the form scripts/ensure-admin.js uses.
+ *
  * With no --password a random one is generated and printed once.
  */
 const crypto = require('crypto');
@@ -28,7 +31,9 @@ async function main() {
     process.exit(1);
   }
   const name = String(arg('name', 'Platform Admin'));
-  const provided = arg('password', null);
+  /* The password may also come from ADMIN_PASSWORD, which is how the container stack hands it over:
+     an argument is visible in the process list to anyone who can run ps. */
+  const provided = arg('password', process.env.ADMIN_PASSWORD || null);
   const password = typeof provided === 'string' ? provided : crypto.randomBytes(9).toString('base64url');
   if (password.length < 8) {
     console.error('Password must be at least 8 characters.');
