@@ -43,25 +43,38 @@
     let guardRead = null;     /* the promise enforceGuard() returns */
     const nativeFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
     const AUTH_PATHS = /\/api\/v1\/auth\/(me|login|register|logout)\b/;
+    /* The catalogue is fetched as files under /data/, not through the API, so an API-only gate let a
+       refused page pull four pages of opportunities plus the courses and providers files before the
+       card settled - most of the traffic on a page that shows nothing. Nothing on a refused page
+       needs those files, so they are held to the same answer as an API call. */
+    const SITE_DATA = /\/data\/[^/]+\.json(?:[?#]|$)/;
     if (nativeFetch) {
         window.fetch = function (input, init) {
             const url = typeof input === 'string' ? input : ((input && input.url) || '');
-            const isApi = /\/api\/v1\//.test(url);
-            if (!isApi || AUTH_PATHS.test(url) || !guardRead) return nativeFetch(input, init);
+            const gated = /\/api\/v1\//.test(url) || SITE_DATA.test(url);
+            if (!gated || AUTH_PATHS.test(url) || !guardRead) return nativeFetch(input, init);
             if (guardAnswer) {
                 return guardAnswer.allows
                     ? nativeFetch(input, init)
-                    : Promise.resolve(new Response(
-                        JSON.stringify({ success: false, error: 'This page belongs to another account type.' }),
-                        { status: 403, headers: { 'Content-Type': 'application/json' } }));
+                    : Promise.resolve(refusal(url));
             }
             return guardRead.then(function (user) {
                 if (user || (guardAnswer && guardAnswer.allows)) return nativeFetch(input, init);
-                return new Response(
-                    JSON.stringify({ success: false, error: 'This page belongs to another account type.' }),
-                    { status: 403, headers: { 'Content-Type': 'application/json' } });
+                return refusal(url);
             });
         };
+    }
+
+    /* The same answer for both kinds of read: the server's refusal for an API call, and an empty
+       body for a data file, so a module that parses the response does not throw on a page that is
+       already explaining itself. */
+    function refusal(url) {
+        if (!/\/api\/v1\//.test(url)) {
+            return new Response('{}', { status: 403, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response(
+            JSON.stringify({ success: false, error: 'This page belongs to another account type.' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } });
     }
 
     function revealPage() {
