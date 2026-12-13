@@ -22,9 +22,11 @@
   or by the Kubernetes CronJob, or by hand. It writes the dataset the site reads, and in full mode
   `npm run sync` reconciles MySQL against it.
 
-`DATABASE_MODE` decides which layer the process serves: `full` (MySQL and MongoDB, fails loudly if
-either is missing), `lite` (the shipped dataset, no database), or `auto` (MySQL when it answers, the
-dataset when it does not). The API paths and response bodies are identical in both layers.
+`DATABASE_MODE` decides which layer the process serves: `full` (MySQL and MongoDB, the default, and
+it fails loudly if either is missing) or `lite` (the shipped dataset, no database). The API paths and
+response bodies are identical in both layers. There is no third value: a value that is neither is only
+the start-up probe, which serves the dataset when MySQL does not answer, and production refuses that
+fallback rather than write to a file inside a container.
 
 ## 2. Environment variables
 
@@ -34,7 +36,7 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | Variable | Purpose |
 | --- | --- |
 | `PORT`, `HOST`, `NODE_ENV` | App process. Default `3000`, `0.0.0.0`, `production`. |
-| `DATABASE_MODE` | `full`, `auto` or `lite`. `docker compose` sets `full`. |
+| `DATABASE_MODE` | `full` (the default) or `lite`. `docker compose` sets `full`. |
 | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` | MySQL connection. Inside compose the host is the service name `mysql`. |
 | `MYSQL_ROOT_PASSWORD` | Used once by the MySQL container to initialize. The app never reads it. |
 | `MYSQL_PORT_PUBLISHED` | Host port for the MySQL container. Default `3307`, so a local MySQL keeps 3306. |
@@ -93,10 +95,10 @@ site and the API, and `docker-compose.yml` is the only stack. The earlier five-s
 it mounted `database/sql` into MySQL's initdb (which does not recurse into the role folders) and its
 backend image had no migrate step, so it could not come up with a working schema.
 
-The container refuses to start on anything but `DATABASE_MODE=full`. The code's default is `auto`,
-which serves the shipped dataset when MySQL does not answer, and a container doing that looks
-healthy while keeping every write in a file inside itself. `scripts/docker-entrypoint.sh` names the
-two ways out instead of starting.
+The container refuses to start on anything but `DATABASE_MODE=full`. The code's default is `full`;
+the only way to reach the shipped dataset without asking for it is an unknown value, which leaves the
+start-up probe, and a container doing that looks healthy while keeping every write in a file inside
+itself. `scripts/docker-entrypoint.sh` names the two ways out instead of starting.
 
 ### C. Kubernetes (`k8s/`)
 
