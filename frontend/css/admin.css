@@ -1511,12 +1511,15 @@
   table-layout: fixed;
   min-width: 1080px;
 }
-.hyt-course-table .hyt-col-course { width: 34%; }
-.hyt-course-table .hyt-col-provider { width: 19%; }
-.hyt-course-table .hyt-col-track { width: 15%; }
-.hyt-course-table .hyt-col-lang { width: 9%; }
-.hyt-course-table .hyt-col-source { width: 8%; }
-.hyt-course-table .hyt-col-actions { width: 15%; }
+/* Widths in pixels, not percentages: a percentage hands the actions column 15% of whatever
+   the table happens to be, which was 117px on a phone and 189px on a desktop - narrower than
+   the three controls it holds either way, so they spilled into the column beside them. */
+.hyt-course-table .hyt-col-course { width: 340px; }
+.hyt-course-table .hyt-col-provider { width: 190px; }
+.hyt-course-table .hyt-col-track { width: 150px; }
+.hyt-course-table .hyt-col-lang { width: 90px; }
+.hyt-course-table .hyt-col-source { width: 80px; }
+.hyt-course-table .hyt-col-actions { width: 230px; }
 .hyt-course-table tbody td,
 .hyt-course-table thead th { white-space: normal; }
 .hyt-course-table tbody td.hyt-actions-cell,
