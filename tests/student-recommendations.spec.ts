@@ -37,17 +37,19 @@ async function signUp(page: import('@playwright/test').Page) {
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
 
-/* The dashboard panel settles by writing its sentence; the tab settles by drawing its cards or
- * its empty line. Both are read only after they stop changing, because a read that lands between
- * the clear and the write sees "" and reports a sentence as missing that the page had not
- * written yet. */
+/* The dashboard panel settles by drawing its three links and, only when it has nothing to show,
+ * by writing one sentence saying why. The tab settles by drawing its cards or its empty line.
+ * Both are read only after they stop changing, because a read that lands between the clear and
+ * the write sees "" and reports a sentence as missing that the page had not written yet.
+ * A settled panel may hold no sentence at all: that is the state this file now expects once the
+ * account is known, so the wait cannot require text the way it did when the panel carried a
+ * standing explanation. */
 async function overviewSettled(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => {
     const basis = document.getElementById('student-recommended-basis');
     const grid = document.getElementById('student-recommended-grid');
     if (!basis || !grid) return false;
     const text = (basis.textContent || '').trim();
-    if (!text) return false;
     const w = window as any;
     const count = grid.children.length;
     const prev = w.__ovSettled;
@@ -120,8 +122,10 @@ test('a profile fills the tabs, each card with its fit chip, and not in catalogu
     links: Array.from(document.querySelectorAll('#student-recommended-grid [data-fy-open]')).map((a) => a.getAttribute('data-fy-open')),
     cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length
   }));
-  expect(overview.basis.toLowerCase()).toContain('picked for you');
-  expect(overview.basis.toLowerCase()).toContain('one list per kind');
+  /* The panel carries no standing sentence about itself: the owner asked for the explanatory
+     line under a title to go, and this was one. What it keeps is the three links and, only when
+     it is empty, the reason. A basis line coming back here is that chatter returning. */
+  expect(overview.basis.trim(), 'the panel carries no standing explanation of itself').toBe('');
   expect(overview.links).toEqual(['courses', 'internships', 'jobs']);
   expect(overview.cards, 'the cards live in the tabs, not on the dashboard').toBe(0);
 
