@@ -52,6 +52,23 @@
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
+  /* A card the reader cannot read gives up a little fit.
+   *
+   * The reader this product is built for reads Arabic and English. A record in another language is
+   * still a match - those rows are real catalogue rows - but it is a preference, not an equal: it
+   * gives up enough to settle a tie against a card the reader can read, and never enough to lose to
+   * a card that fits worse. Two per cent, so a 100% match reads 98% and a card two points better
+   * still wins. A record that states no language is not penalised, because nothing was claimed. */
+  var READABLE_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
+  var LANGUAGE_PENALTY = 0.98;
+
+  function readableLanguage(raw) {
+    var s = String(raw || '').trim().toLowerCase();
+    if (!s) return true;
+    return s.split(/[;,/|]+/).map(function (w) { return w.trim(); })
+      .some(function (w) { return READABLE_LANGS.indexOf(w) >= 0; });
+  }
+
   function readJson(key, fallback) {
     try {
       var raw = window.localStorage.getItem(key);
@@ -651,6 +668,9 @@
     var vsum = 0;
     parts.forEach(function (p) { wsum += p.w; vsum += p.w * p.v; });
     out.fit = wsum ? vsum / wsum : 0;
+    /* The language is a preference, applied where the fit is decided so the percentage a card
+       prints and the order it is drawn in cannot disagree about it. */
+    if (!readableLanguage(record.language)) out.fit = out.fit * LANGUAGE_PENALTY;
     out.pct = Math.round(out.fit * 100);
     out.label = out.hasSkillData ? (out.pct > 0 ? out.pct + '% fit' : 'no overlap') : 'no skill data';
 
@@ -2453,6 +2473,8 @@
        of two matched skills is the rarer one instead of printing the same sentence on every card. */
     skillFrequency: skillFrequency,
     scoreRecord: function (record, kind, ctx) { return scoreRecord(record, kind, ctx || context()); },
+    /* The list and the order a tab draws, so a test can hold the ranking without a browser's grid. */
+    scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     decorateAll: decorateAll,
     refresh: repaintMarks
   };
