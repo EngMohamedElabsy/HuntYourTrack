@@ -41,7 +41,9 @@ async function seedPlan(page: Page) {
 
 async function openPlan(page: Page) {
   await seedPlan(page);
-  await page.goto('/pages/roadmap.html');
+  /* The plan under test is a chosen track's plan, so the address names the track. A plain load
+     with no track chosen is the empty state now, and that has its own case below. */
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(STEPS.length);
   await expect(page.locator('#hyt-join-from option')).toHaveCount(STEPS.length);
 }
@@ -54,6 +56,21 @@ function optionPairs(page: Page) {
     return out;
   }, STEPS);
 }
+
+test('a plain load with no track chosen opens the empty plan, and choosing one draws the ladder', async ({ page }) => {
+  await page.goto('/pages/roadmap.html');
+  const track = page.locator('#hyt-rm-track');
+  await expect(track).toBeVisible();
+  await expect(track.locator('option:checked')).toHaveText('Choose a track');
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 30000 }).toBe(0);
+  await expect(page.locator('#hyt-graph g.hyt-band')).toHaveCount(1);
+  await expect(page.locator('#hyt-graph')).toContainText('Nothing here yet');
+
+  /* and the ladder is still drawn for a track the person actually chooses: without this case the
+     change above could quietly become "the roadmap never draws anything" */
+  await track.selectOption(TRACK);
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(LADDER.layers.length);
+});
 
 test('a line says what the catalogue backs, and the row says the sentence before it is drawn', async ({ page }) => {
   await openPlan(page);
@@ -130,7 +147,7 @@ test('several cards can point at one card, and each arrow lands in its own place
       edges: [], view: { x: 0, y: 0, k: 1 }, updatedAt: Date.now(),
     }));
   }, [STORE, STEPS.slice(0, 3), LADDER, TRACK] as const);
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
 
   for (const from of [STEPS[0], STEPS[1]]) {
