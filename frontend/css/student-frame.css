@@ -1199,3 +1199,16 @@ body.hyt-ws-body .sf-ap-readout {
   font-size: 12px;
   color: var(--sf-muted);
 }
+
+/* The bar at the foot of a phone screen, and the room the page keeps for it.
+ *
+ * The reserve is the bar's own measured height (student-frame.js writes it into
+ * --hyt-dock-space) plus the safe area plus a gap you can see, so the last card on the page ends
+ * above the bar instead of behind it. Before this the reserve was a fixed 60px fallback that
+ * nothing updated, which cleared a 54px bar by six pixels and nothing at all on a device with a
+ * safe-area inset. */
+@media (max-width: 960px) {
+  body.hyt-ws-body {
+    padding-bottom: calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 28px) !important;
+  }
+}
