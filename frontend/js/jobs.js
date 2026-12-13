@@ -393,6 +393,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a posting that carries its own picture keeps the full band and shows it; the band is only
        a mark plate when there is nothing to show, and that is what is-nocover says */
     var picture = typeof j.image === 'string' ? j.image : (typeof j.poster === 'string' ? j.poster : '');
+    /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
+       its track is what the card shows - never a bare logo tile. The map is built by
+       scripts/build/card-images.js and keyed by the posting id. */
+    var designedTrack = '';
+    if (!picture && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function') {
+      var art = window.HYT_CARD_IMAGES.for('job', String(j.__jid || ''));
+      if (art && art.track) designedTrack = 'assets/tracks/' + art.track + '.svg';
+      else if (art && art.src) picture = art.src;
+    }
+    if (!picture && designedTrack) {
+      return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-track-art">'
+        + '<img class="hyt-job-cover-img" src="' + esc(designedTrack) + '" alt="" loading="lazy" decoding="async">'
+        + '<div class="hyt-job-cover-brand">' + mark + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
+        + '</div>';
+    }
     if (picture) {
       return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
         + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'

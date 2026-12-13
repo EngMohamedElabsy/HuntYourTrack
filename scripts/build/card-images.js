@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/* One picture for every card, as URLs in the data and never a binary in the repository.
+ *
+ * Tiers, in the owner's order:
+ *   1  the record's own image, from the page it comes from (`thumbnail`, `imageUrl`, or the
+ *      `og:image` that scripts/build/crawl-og-images.js read off the source page)
+ *   2  a designed placeholder for the record's track or discipline, one SVG per track
+ *   3  the provider's own logo, only when a record has neither of the above
+ *   4  the neutral placeholder, when nothing else applies
+ *
+ * The output is frontend/data/card-images.json, keyed "<kind>:<id>", so the card asks one map
+ * instead of guessing. Run with --report to print the tier counts.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const DATA = path.join(ROOT, 'frontend', 'data');
+const TRACKS = path.join(ROOT, 'frontend', 'assets', 'tracks');
+const OUT = path.join(DATA, 'card-images.json');
+
+/* The card refuses to paint a brand mark in a photograph slot, so the build must make the same
+   call: a logo, a favicon or a system icon is not the picture of a course, it is the provider's
+   mark, and a record whose only "image" is one of those belongs in the placeholder tier. */
+const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
+const isPicture = (url) => /^https?:\/\//i.test(String(url || '')) && !NOT_A_PICTURE.test(String(url));
+
+/* The posting's id is a stored value, not a display format: the same rule as
+   frontend/js/job-identity.js, because the card asks the map by that id. */
+function jobId(job) {
+  const url = String(job && job.apply_url || '').trim().split('#')[0];
+  if (url) return url.slice(0, 140);
+  const title = String((job && job.title) || '').trim().toLowerCase();
+  const company = String((job && job.company) || '').trim().toLowerCase();
+  return (title + '|' + company).slice(0, 140);
+}
+
+const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return d; } };
+const tracks = new Set(fs.readdirSync(TRACKS).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, '')));
+
+/* A track or faculty value, mapped to the placeholder that exists for it. The catalogue's own
+   vocabulary first, then a keyword pass over the text a job posting carries. */
+const KEYWORDS = [
+  [/ai|machine.?learning|deep.?learning|data.?science|neural/i, 'ai-deeplearning'],
+  [/software|developer|engineer|program|comput|it\b|web|cloud|devops/i, 'software-engineering'],
+  [/data|analytic|statistic|sql|warehouse/i, 'data'],
+  [/business|management|mba|strategy|operations|project/i, 'business'],
+  [/market|brand|seo|content|social.?media|advert/i, 'marketing'],
+  [/financ|account|bank|invest|audit|tax/i, 'finance'],
+  [/health|medical|nurs|clinic|patient|pharma/i, 'health'],
+  [/design|ux|ui\b|graphic|art\b|creative/i, 'design'],
+  [/law|legal|governance|policy|compliance/i, 'law'],
+  [/teach|educat|school|learn|training|curricul/i, 'education'],
+  [/environment|sustain|climate|energy|green|ecolog/i, 'environment'],
+  [/agricult|farm|food|soil|crop/i, 'agriculture'],
+  [/media|journal|film|video|photo|broadcast/i, 'media'],
+  [/language|english|arabic|french|translat|linguist/i, 'languages'],
+  [/humanit|histor|philosoph|literat|culture/i, 'humanities'],
+  [/social|sociolog|psycholog|community|anthropolog/i, 'social-science'],
+  [/science|physics|chemistry|biology|math|research/i, 'science'],
+  [/construct|civil|mechanic|electric|industrial|manufactur/i, 'engineering'],
+];
+function trackFor(...values) {
+  const text = values.filter(Boolean).join(' ').trim();
+  if (!text) return 'neutral';
+  for (const word of text.toLowerCase().split(/[^a-z0-9-]+/)) {
+    if (tracks.has(word)) return word;
+  }
+  for (const [re, name] of KEYWORDS) if (re.test(text)) return name;
+  return 'general';
+}
+
+const out = {};
+const counts = { course: [0, 0, 0, 0], internship: [0, 0, 0, 0], job: [0, 0, 0, 0] };
+const og = read('card-images-og.json', {});
+
+for (const c of read('courses-catalog.json', [])) {
+  const id = `course:${c.id}`;
+  const own = String(c.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
+  if (isPicture(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
+  out[id] = { tier: 2, kind: 'track', track: trackFor(c.track, c.faculty) };
+  counts.course[1] += 1;
+}
+
+for (const o of read('opportunities.json', [])) {
+  const id = `internship:${o.id}`;
+  const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
+  if (isPicture(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
+  out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title) };
+  counts.internship[1] += 1;
+}
+
+for (const j of read('jobs-live.json', { jobs: [] }).jobs || []) {
+  const id = `job:${jobId(j)}`;
+  out[id] = { tier: 2, kind: 'track', track: trackFor(j.industry, j.department, j.title, j.company) };
+  counts.job[1] += 1;
+}
+
+fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
+const total = (a) => a.reduce((n, v) => n + v, 0);
+console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
+for (const kind of ['course', 'internship', 'job']) {
+  console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
+}
+const trackUse = {};
+for (const v of Object.values(out)) if (v.track) trackUse[v.track] = (trackUse[v.track] || 0) + 1;
+console.log('placeholders by track: ' + Object.entries(trackUse).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '));

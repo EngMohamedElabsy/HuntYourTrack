@@ -131,6 +131,25 @@
     //
     // A resolver that decides something has to report what it decided. This one returns the
     // mark and the name of the organization it belongs to, and every caller prints that name.
+    /* ── the picture on a card ──────────────────────────────────────────────────
+       Built by scripts/build/card-images.js into frontend/data/card-images.json, one entry per
+       record: tier 1 is the record's own image from its source page, tier 2 is a designed
+       placeholder for its track or discipline. The card asks this map only when the record
+       carries no image of its own, so nothing that already had a picture changes. */
+    function cardArt(kind, id) {
+        const map = window.HYT_CARD_IMAGES;
+        if (!map || !id || typeof map.for !== 'function') return null;
+        const entry = map.for(kind, id);
+        if (!entry) return null;
+        if (entry.src) return { src: entry.src, designed: false };
+        if (entry.track) {
+            const prefix = typeof getAssetPrefix === 'function' ? getAssetPrefix() : '../';
+            return { src: prefix + 'assets/tracks/' + entry.track + '.svg', designed: true, track: entry.track };
+        }
+        return null;
+    }
+    if (typeof window !== 'undefined') window.HYT_CARD_ART = cardArt;
+
     function resolveMark(provider, platform) {
         const fromManifest = manifestLogoFor(provider, platform);
         if (fromManifest) return fromManifest;
@@ -1630,7 +1649,10 @@
         // keep the image their source publishes. See the note on compactThumb above: a provider's
         // og:image is a banner for the page, not a picture of the course, and an unrelated
         // photograph is worse than no photograph.
-        let thumb = isCourse ? '' : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item));
+        /* A course shows the picture its source page published - that is the picture he asked for.
+           Until now a course card only ever showed a curated cover or a designed plate, and the
+           record's own thumbnail was never painted at all. */
+        let thumb = isCourse ? (item.thumbnail || '') : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item));
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
         // media slot. The card falls back to the designed cover instead.
@@ -1656,6 +1678,19 @@
             ? window.HYT_HOME_ROWS.coverFor(item.id)
             : null;
         if (curatedCover && curatedCover.src) thumb = curatedCover.src;
+        /* No picture of its own? The map has one: the source page's image, or the designed
+           placeholder for this record's track. A card never falls back to a bare logo tile. */
+        /* A logo, a favicon or a system icon in the picture slot is not the picture of a record:
+           it is the provider's mark, and the card declines to paint it as a photograph. Such a
+           record goes to the map like one with no image at all, so it gets the designed
+           placeholder for its track instead of a bare logo tile. */
+        const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
+        if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
+        let thumbDesigned = false;
+        if (!thumb) {
+            const art = cardArt(isCourse ? 'course' : 'internship', item.id);
+            if (art) { thumb = art.src; thumbDesigned = !!art.designed; }
+        }
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
             : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
