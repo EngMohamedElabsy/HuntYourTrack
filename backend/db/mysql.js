@@ -1,6 +1,7 @@
 'use strict';
 const mysql = require('mysql2/promise');
 const env = require('../config/env');
+const { schemaState } = require('./schema-state');
 
 const pool = mysql.createPool({
   host: env.mysql.host,
@@ -96,12 +97,28 @@ async function health() {
   const tables = await one(
     'SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = DATABASE()'
   );
+  /* The table count says the connection works. It never said the schema is the one this build
+   * needs: a database that stopped applying migrations has 41 tables and no message_reactions, and
+   * the count above answered exactly the same as a complete one. The ledger is what answers the
+   * real question, so it is read here and carried on the health body - the routes that need a
+   * missing table otherwise fail one at a time, as scattered 500s (backend/db/schema-state.js). */
+  let schema;
+  try {
+    schema = await schemaState(queryAll);
+  } catch (err) {
+    schema = {
+      ok: false,
+      known: false,
+      problem: `the migration ledger could not be read: ${err.code || err.message}`,
+    };
+  }
   return {
     connected: true,
     engine: 'mysql',
     version: row.version,
     database: row.db,
     tables: Number(tables.c),
+    schema,
     latencyMs: Date.now() - started,
   };
 }
