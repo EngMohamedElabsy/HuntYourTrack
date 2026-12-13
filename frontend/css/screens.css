@@ -4414,7 +4414,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   z-index: 3;
   min-width: 1.9rem;
   padding: .18rem .5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: .66rem;
   font-weight: 700;
   letter-spacing: .04em;
@@ -4474,7 +4474,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   height: 30px;
   gap: .35rem;
   padding: 0 .7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: .76rem;
   font-weight: 600;
 }
