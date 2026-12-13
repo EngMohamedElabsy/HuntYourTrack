@@ -60,6 +60,19 @@
                 team.forEach(function (member) {
                     teamByEmail[String(member.email || '').toLowerCase()] = member;
                 });
+                /* Who is reading decides what the row menu may offer. The server promotes an
+                   account to administrator only for the head administrator, and a sub-admin who
+                   presses it collects a 403 - a control that always refuses is worse than no
+                   control, so the page asks the same question of the same answer: the signed-in
+                   account's own place in this team. A member with no head above them is the head. */
+                var me = null;
+                try {
+                    me = JSON.parse(localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user') || 'null');
+                } catch (e) { me = null; }
+                var mine = me && me.email ? teamByEmail[String(me.email).toLowerCase()] : null;
+                window.HYT_ADMIN_IS_HEAD = !!(mine && !mine.headId);
+                var headMember = team.filter(function (m) { return String(m.id) === String(teamHeadId); })[0];
+                window.HYT_ADMIN_HEAD_NAME = headMember ? (headMember.name || headMember.email || '') : '';
                 return true;
             })
             .catch(function () { return false; });
@@ -420,7 +433,17 @@
     }
 
     function boot() {
-        loadTeam().then(function (ok) { if (ok) decorate(); });
+        /* The row menu draws the promote control only for the head administrator, and whether this
+           account is the head is answered by the team read. So the table is drawn again once that
+           answer is in, rather than leaving the first render's answer - which was "not known" -
+           on screen for the rest of the visit. */
+        loadTeam().then(function (ok) {
+            if (!ok) return;
+            decorate();
+            if (typeof window.renderAdminUsersTable === 'function') {
+                try { window.renderAdminUsersTable(); } catch (e) { /* the table is not built yet */ }
+            }
+        });
     }
 
     /* The table is redrawn by the page whenever the account list arrives, a filter moves, or a
