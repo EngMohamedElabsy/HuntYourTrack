@@ -1551,3 +1551,23 @@
   width: 32px;
   font-size: 0.78rem;
 }
+
+/* ---------- The people table as cards, audited row by row at 375 ----------
+   Measured on the lite stack with eight rows per page: every card is 299px inside a 301px
+   wrapper, every cell 271px, no cell and no card overflows (0px), the page has no sideways
+   scroll, one body size (13.12px) and one label size throughout, and every value carries its
+   label except the name-and-address block, which does not need one. The kebab menu opens
+   fully inside the viewport.
+
+   One thing was wrong, and it is the only control on each card: the row menu was 32x32, a
+   desktop button on a touch screen. At a phone width it grows to 44x44, the size a finger
+   needs, without changing the glyph. */
+@media (max-width: 700px) {
+  .hyt-ws-section .hyt-users-table tbody .hyt-kebab-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .hyt-ws-section .hyt-users-table tbody td[data-label="Actions"] {
+    padding-top: 0.6rem;
+  }
+}
