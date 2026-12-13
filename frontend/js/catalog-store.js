@@ -31,6 +31,17 @@
         return window.location.pathname.includes('/pages/') ? '../' : '';
     }
 
+    function opportunityImage(item) {
+        const remote = [item.imageUrl, item.thumbnail].find(value => /^(?:https?:)?\/\//i.test(value || ''));
+        if (remote) return remote;
+        // Old browser caches may still carry the page-relative values.
+        const file = [item.file, item.localFallbackThumbnail, item.imageUrl, item.thumbnail]
+            .map(value => String(value || '').trim().replace(/^(?:\.\.\/|\.\/)?assets\//, ''))
+            .find(value => /^(?:logos|opportunities)\/[\w .()\-/]+$/i.test(value) &&
+                value.split('/').every(part => part && part !== '.' && part !== '..'));
+        return file ? `${getAssetPrefix()}assets/${file.split('/').map(encodeURIComponent).join('/')}` : '';
+    }
+
     // Maps provider/institution/platform names to existing curated & official logos in frontend/assets/logos/
     // Local marks downloaded from each provider's own logo_url, keyed by name and slug.
     // Loaded once; until it arrives the hand-curated marks below are used, and boxes are
@@ -1593,13 +1604,13 @@
         // keep the image their source publishes. See the note on compactThumb above: a provider's
         // og:image is a banner for the page, not a picture of the course, and an unrelated
         // photograph is worse than no photograph.
-        let thumb = isCourse ? '' : (item.thumbnail || item.imageUrl || '');
+        let thumb = isCourse ? '' : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item));
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
         // media slot. The card falls back to the designed cover instead.
         const NON_IMAGERY_THUMBS = ['https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg', 'https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg', 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg'];
         if (thumb && NON_IMAGERY_THUMBS.indexOf(thumb) >= 0) thumb = '';
-        if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
+        if (isJob && thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
         // Every card shows the photograph its own source publishes for the item, on a home row
@@ -3735,6 +3746,7 @@
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        opportunityImage,
         recordedRegion,
         jobIdentity,
         usableJob,
