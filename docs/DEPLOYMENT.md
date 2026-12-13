@@ -112,6 +112,26 @@ npm run start:full                # or: npm start, which falls back to the datas
 npm run self-test                 # verifies databases, migrations, counts, sign-in, catalog
 ```
 
+### E. A static host, and what it cannot do
+
+A host that only serves files - the GitHub Pages build this repository used to publish, or any CDN in
+front of `frontend/` - cannot gate a page. There is no process to ask who the reader is, so the four
+role-specific documents (`pages/admin.html`, `pages/student.html`, `pages/employer.html`,
+`pages/provider.html`) are downloadable by anyone who asks for them, whatever the server does. The
+app's gate (shape A, `backend/middleware/page-gate.js`) closes that only where `backend/server.js` is
+the thing answering.
+
+Two options if a static-only surface is ever brought back, each with its cost:
+
+- **Serve the demo from the app.** One origin, the gate applies, and the static host becomes a landing
+  page or goes away. Cost: the demo lives where the API lives, so it needs the stack up.
+- **Publish without the four pages.** The build excludes them and links to the app for a workspace.
+  Cost: the published build can no longer demonstrate the console, student, employer or provider
+  workspace at all.
+
+That choice belongs to the repository owner, not to a lane, and it is recorded here so it is not
+re-derived: nothing on a static host enforces the page gate, and nothing on a static host can.
+
 ## 4. Health and verification
 
 - `GET /api/v1/health` reports the mode, MySQL connectivity and row counts, and MongoDB connectivity with
