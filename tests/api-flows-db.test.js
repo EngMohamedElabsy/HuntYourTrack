@@ -27,6 +27,7 @@ const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
 const { pool, queryAll } = require('../backend/db/mysql');
+const { currentAdminHeadId } = require('./support/admin-head');
 
 let server;
 let base;
@@ -68,9 +69,15 @@ async function makeUser(role = 'student') {
   const email = `flow-${role}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
   const password = 'TestPass123!';
   const hash = await bcrypt.hash(password, 4);
+  /* 051 makes "one admin and no head" a schema rule: accounts carries a unique index on
+     (admin_head_id IS NULL AND role = 'admin'). The first administrator to exist is the head, and
+     every other one reports to it, so a test that needs two administrators has to say which is the
+     head instead of writing a second headless row. The row goes into accounts rather than the
+     app_users view because the view has no admin_head_id column to carry it. */
+  const adminHeadId = role === 'admin' ? await currentAdminHeadId() : null;
   const result = await queryAll(
-    'INSERT INTO app_users (uuid, username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?, ?)',
-    [crypto.randomUUID(), await uniqueUsername(email), email, hash, `Flow ${role}`, role]
+    'INSERT INTO accounts (uuid, username, email, password_hash, full_name, role, admin_head_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, `Flow ${role}`, role, adminHeadId]
   );
   const id = result.insertId;
   /* An administrator always holds scopes: both seeds grant the same seven from

@@ -14,8 +14,14 @@ const staticPages = [
   { path: '/pages/student.html' },
 ];
 
+/* The admin portal is measured with the administrator the lite server actually seeds. That seat is
+ * youssef.kamal@example.com (LITE_ADMIN_EMAIL, else the default in backend/lite/routes.js);
+ * admin@huntyourtrack.local has been a student seat since US236, and signing in as it produced no
+ * token at all, so the failure read as a broken page rather than a wrong address. */
+const LITE_ADMIN_EMAIL = 'youssef.kamal@example.com';
+
 const portals = [
-  { path: '/pages/admin.html', email: 'admin@huntyourtrack.local' },
+  { path: '/pages/admin.html', email: LITE_ADMIN_EMAIL },
   { path: '/pages/student.html', email: 'student@huntyourtrack.local' },
 ];
 
