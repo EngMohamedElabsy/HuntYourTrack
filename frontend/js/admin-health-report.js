@@ -159,7 +159,10 @@
   function serverMode() {
     if (window.HYT_ADMIN_SERVER_MODE) return Promise.resolve(String(window.HYT_ADMIN_SERVER_MODE).toLowerCase());
     if (!modePromise) {
-      modePromise = fetch(base() + '/health', { cache: 'no-store', headers: { Accept: 'application/json' }, credentials: 'omit' })
+      /* /ping carries the mode and answers whether or not a database is up: asking /health here
+         meant a stopped MongoDB made the mode unknown, and the block that exists to report a
+         stopped MongoDB was the first thing to give up. */
+      modePromise = fetch(base() + '/ping', { cache: 'no-store', headers: { Accept: 'application/json' }, credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (h) { return String((h && h.mode) || '').toLowerCase(); })
         .catch(function () { return ''; });
