@@ -3323,6 +3323,18 @@
             prev.unshift(clean);
             safeWriteJson(RECENT_SEARCHES_KEY, prev.slice(0, 8));
         },
+        /* One rule for every public search box: typing filters where the reader is, and Enter takes
+           the words to the results page with the query in the address, so the answer can be linked,
+           refreshed and shared. The header box and each page's own box call this same function,
+           which is what makes the two controls behave identically instead of one of them doing
+           nothing at all on Enter. */
+        goToResults(q) {
+            const clean = String(q || '').trim();
+            if (clean) this.saveRecent(clean);
+            if (!window.HYT_NAV || typeof window.HYT_NAV.go !== 'function') return;
+            const page = `${getAssetPrefix()}pages/search.html`;
+            window.HYT_NAV.go(clean ? `${page}?q=${encodeURIComponent(clean)}` : page);
+        },
         removeRecent(q) {
             const target = String(q || '').toLowerCase();
             const next = this.getRecent().filter(x => x.toLowerCase() !== target);
@@ -3628,7 +3640,7 @@
                     if (typeof options.onSubmit === 'function') {
                         options.onSubmit(q);
                     } else {
-                        window.HYT_NAV.go(q ? `${searchPageUrl}?q=${encodeURIComponent(q)}` : searchPageUrl);
+                        this.goToResults(q);
                     }
                 } else if (e.key === 'Escape') {
                     closeDropdown();
