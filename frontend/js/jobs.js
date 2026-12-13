@@ -226,6 +226,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!btn) return;
     btn.classList.toggle('is-active', !!saved);
     btn.title = saved ? 'Saved' : 'Save this job';
+    /* Same rule as the card's toggle: the accessible name follows the state, or a screen reader
+       offers the wrong action on a job that is already saved. */
+    btn.setAttribute('aria-label', saved ? 'Saved job' : 'Save this job');
     btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
     var path = btn.querySelector('svg path');
     if (path) path.setAttribute('fill', saved ? 'currentColor' : 'none');
