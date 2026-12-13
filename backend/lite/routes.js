@@ -518,6 +518,7 @@ const startedAt = Date.now();
 // One roadmap per account per track, in the same state file as follows and saves.
 // Same paths and same shapes as backend/routes/roadmap.api.routes.js in full mode.
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
+const { roadmapProgress } = require('../lib/roadmap-progress');
 const ROADMAP_MAX_TRACK = 120;
 const ROADMAP_MAX_BYTES = 64 * 1024;
 
@@ -567,20 +568,65 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     res.set('Cache-Control', 'no-store');
     /* empty is its own answer: a client that cannot tell "nothing saved" from "could not read"
        draws an empty canvas and means it */
-    if (!best) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, empty: true });
+    if (!best) {
+      return res.json({
+        success: true, track: null, roadmap: null, updatedAt: null, empty: true, progress: roadmapProgress(null),
+      });
+    }
     return res.json({
       success: true,
       track: bestTrack,
       roadmap: best.record.roadmap,
       updatedAt: best.record.updatedAt,
       empty: false,
+      progress: roadmapProgress(best.record.roadmap),
     });
   }
   const track = roadmapTrack(req.query.track);
   const saved = (loadState().roadmaps || {})[roadmapKey(req.user.id, track)] || null;
   res.set('Cache-Control', 'no-store');
-  res.json({ success: true, track, roadmap: saved ? saved.roadmap : null, updatedAt: saved ? saved.updatedAt : null });
+  res.json({
+    success: true,
+    track,
+    roadmap: saved ? saved.roadmap : null,
+    updatedAt: saved ? saved.updatedAt : null,
+    progress: roadmapProgress(saved ? saved.roadmap : null),
+  });
 }));
+
+/* Every plan this account has saved, with how much of each is done. Same route and same shape as
+   full mode (backend/routes/roadmap.api.routes.js), counted by the same rule
+   (lib/roadmap-progress.js) from the plan the canvas stored. */
+router.get('/roadmaps', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const prefix = `${req.user.id}::`;
+  const all = loadState().roadmaps || {};
+  const roadmaps = Object.keys(all)
+    .filter((key) => key.indexOf(prefix) === 0)
+    .map((key) => {
+      const record = all[key] || {};
+      const progress = roadmapProgress(record.roadmap);
+      return {
+        track: key.slice(prefix.length),
+        boxes: progress.boxes,
+        done: progress.done,
+        percent: progress.percent,
+        empty: progress.boxes === 0,
+        savedAt: record.updatedAt || null,
+        updatedAt: record.updatedAt || null,
+      };
+    })
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  const boxes = roadmaps.reduce((sum, r) => sum + r.boxes, 0);
+  const done = roadmaps.reduce((sum, r) => sum + r.done, 0);
+  res.json({
+    success: true,
+    mode: 'lite',
+    count: roadmaps.length,
+    roadmaps,
+    totals: { roadmaps: roadmaps.length, boxes, done, percent: boxes ? Math.round((done * 100) / boxes) : null },
+  });
+});
 
 router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the roadmap as application/json.');
@@ -701,6 +747,28 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
     application: { id: application.id, targetType, targetId: id, status: 'submitted' },
   });
 }));
+
+/* The withdraw button in frontend/js/server-mode.js sends PATCH /applications/:id/status, and this
+   layer did not answer it: the student pressed Withdraw, the call 501'd, and the row stayed
+   'submitted' on the screen and in the store. Same rule as full mode
+   (backend/routes/opportunities.api.routes.js): the six statuses the enum holds, the row's owner or
+   an administrator, and the same answer shape. */
+const APPLICATION_STATUSES = ['draft', 'submitted', 'in_review', 'accepted', 'rejected', 'withdrawn'];
+
+router.patch('/applications/:id/status', requireAuth, (req, res, next) => {
+  const status = String((req.body || {}).status || '');
+  if (!APPLICATION_STATUSES.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${APPLICATION_STATUSES.join(', ')}`));
+  }
+  const row = (loadState().applications || []).find((a) => String(a.id) === String(req.params.id));
+  if (!row) return next(new ApiError(404, 'Application not found.'));
+  if (req.user.role !== 'admin' && String(row.user_id) !== String(req.user.id)) {
+    return next(new ApiError(403, 'Not your application.'));
+  }
+  row.status = status;
+  saveState();
+  res.json({ success: true, mode: 'lite', id: row.id, status });
+});
 
 router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
   const s = store();
@@ -1654,6 +1722,23 @@ router.get('/saves', requireAuth, (req, res) => {
   res.json({ success: true, count: rows.length, saved: rows, saves: rows });
 });
 
+/* Saved items by type, with a count for each of the four types saved_items can hold. Same shape
+   as backend/routes/social.api.routes.js answers in full mode, counted from the same rows
+   GET /saves reads, so the Saved page draws its three headings from the store rather than from
+   whatever the browser happened to have loaded. */
+router.get('/saves/summary', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const saves = listFor('saves', req.user.id);
+  const types = ['course', 'internship', 'job', 'provider'].map((type) => {
+    const rows = saves.filter((row) => (row.item_type || row.targetType) === type);
+    const dates = rows.map((row) => row.createdAt || row.created_at).filter(Boolean).sort();
+    return { type, count: rows.length, lastSavedAt: dates.length ? dates[dates.length - 1] : null };
+  });
+  const counts = {};
+  for (const entry of types) counts[entry.type] = entry.count;
+  res.json({ success: true, mode: 'lite', total: types.reduce((sum, entry) => sum + entry.count, 0), counts, types });
+});
+
 router.post('/saves', requireAuth, (req, res, next) => {
   const body = req.body || {};
   const itemType = String(body.itemType || body.item_type || body.type || body.targetType || 'course').toLowerCase();
@@ -2032,6 +2117,10 @@ router.post('/reports', requireAuth, (req, res, next) => {
     success: true,
     mode: 'lite',
     report: { id: report.id, entityType, entityId: report.targetId, reason: report.reason, status: report.status },
+    /* The queue item's id, the way full mode answers it (trust.api.routes.js returns the
+       moderation_queue row's id): the console uses it to decide the report it just filed, and a
+       null here read as "there is nothing to decide". */
+    moderationItemId: 'mod-' + String(report.id),
   });
 });
 
@@ -2765,6 +2854,104 @@ router.patch('/admin/users/:id/scopes', adminOnly, adminScope('manage_users'), (
   user.scopes = adminScopesFrom(req.body || {});
   saveState();
   res.json({ success: true, user: publicUser(user), mode: 'lite' });
+});
+
+/* The moderation queue, in the two paths the console calls (GET /moderation/queue and
+ * POST /moderation/:id/decision in backend/routes/trust.api.routes.js).
+ *
+ * This layer has no moderation_queue table, so the queue is the report list itself: a report filed
+ * here IS the thing an administrator decides, and its id is the queue item's id behind a `mod-`
+ * prefix. That is the honest mapping rather than a second store that could disagree with the
+ * reports the student can already see in Support - and it means a decision taken here moves the
+ * same row the student's Support thread is about.
+ *
+ * The decision words are the ones the full-mode route accepts, refused with the same sentence when
+ * they are not. `applied` is empty on purpose: this layer holds the shipped catalogue snapshot and
+ * has no stored visibility column, so a decision is recorded against the report and no catalogue
+ * row is changed. Saying `applied: []` is the truth; claiming a row was hidden would not be. */
+const MODERATION_STATES = ['pending', 'in_progress', 'done', 'rejected'];
+const MODERATION_ACTIONS = ['review', 'hide', 'remove', 'warn', 'restore'];
+
+function moderationIdOf(raw) {
+  const text = String(raw === undefined || raw === null ? '' : raw);
+  return text.indexOf('mod-') === 0 ? text.slice(4) : text;
+}
+
+router.get('/moderation/queue', adminOnly, adminScope('moderate_reports'), (req, res) => {
+  const st = loadState();
+  const users = new Map(st.users.map((u) => [u.id, u]));
+  const asked = String(req.query.state || 'all');
+  const type = String(req.query.targetType || '');
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(200, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+  const rows = (st.reports || [])
+    .filter((r) => (asked === 'all' ? true : String(r.queueState || 'pending') === asked))
+    .filter((r) => (!type ? true : String(r.targetType) === type))
+    .slice()
+    .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
+    .map((r) => {
+      const who = users.get(r.userId) || null;
+      return {
+        id: 'mod-' + String(r.id),
+        report_id: r.id,
+        target_type: r.targetType,
+        target_id: r.targetId,
+        action: r.queueAction || 'review',
+        priority: Number(r.priority || 3),
+        state: r.queueState || 'pending',
+        notes: r.details || null,
+        created_at: r.createdAt || null,
+        decided_at: r.decidedAt || null,
+        reason: r.reason || null,
+        details: r.details || null,
+        report_status: r.status || 'open',
+        reporter_name: who ? who.full_name : null,
+      };
+    });
+  const total = rows.length;
+  res.json({
+    success: true,
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+    count: rows.slice((page - 1) * limit, (page - 1) * limit + limit).length,
+    queue: rows.slice((page - 1) * limit, (page - 1) * limit + limit),
+  });
+});
+
+router.post('/moderation/:id/decision', adminOnly, adminScope('moderate_reports'), (req, res, next) => {
+  const body = req.body || {};
+  const state = String(body.state || 'done');
+  const action = String(body.action || 'review');
+  if (!MODERATION_STATES.includes(state)) return next(new ApiError(400, 'Invalid state.'));
+  if (!MODERATION_ACTIONS.includes(action)) return next(new ApiError(400, 'Invalid action.'));
+  const st = loadState();
+  const report = (st.reports || []).find((r) => String(r.id) === String(moderationIdOf(req.params.id)));
+  if (!report) return next(new ApiError(404, 'Moderation item not found.'));
+  report.queueState = state;
+  report.queueAction = action;
+  report.decidedAt = new Date().toISOString();
+  report.decidedBy = req.user.uuid || req.user.id;
+  /* done resolves the report, rejected closes it as dismissed, and the two in-between states say a
+     person has picked it up. The words are reports.status's own enum, not a second vocabulary. */
+  if (state === 'done') report.status = 'actioned';
+  else if (state === 'rejected') report.status = 'dismissed';
+  else report.status = 'triaged';
+  saveState();
+  res.json({
+    success: true,
+    mode: 'lite',
+    item: {
+      id: 'mod-' + String(report.id),
+      report_id: report.id,
+      state: report.queueState,
+      action: report.queueAction,
+      decided_at: report.decidedAt,
+      report_status: report.status,
+    },
+    applied: [],
+  });
 });
 
 router.get('/admin/reports', adminOnly, adminScope('moderate_reports'), (req, res) => {
@@ -3655,6 +3842,98 @@ router.delete('/achievements/:id', requireAuth, (req, res, next) => {
   state.achievements = rows;
   saveState();
   res.json({ success: true, mode: 'lite', removed: req.params.id });
+});
+
+/* ---------------------------------------------------------------- badges
+ *
+ * GET /badges: what the account has earned, counted from the rows this layer holds. Same route,
+ * same keys and same thresholds as backend/routes/badges.api.routes.js in full mode, so a page
+ * drawn against one data layer reads the same shape from the other.
+ *
+ * One badge cannot be earned here and the answer says so rather than hiding it: a verified course
+ * completion is a `course_completions` row, and this layer has no store for one. It is answered
+ * with 0, which is the truth in lite - the row does not exist - and it becomes earnable the moment
+ * the same page runs against MySQL.
+ *
+ * `at` is the target-th row's own date, exactly as the MySQL route reads it, so an earned badge
+ * carries the day the rows reached the threshold and not the day it was first asked about.
+ */
+function liteBadgeDate(rows, fields) {
+  const dates = rows
+    .map((row) => {
+      for (const field of fields) {
+        if (row && row[field]) return String(row[field]);
+      }
+      return null;
+    })
+    .filter(Boolean)
+    .sort();
+  return dates;
+}
+
+function liteBadge(key, label, description, tier, target, unit, evidence, rows, fields) {
+  const dates = liteBadgeDate(rows, fields);
+  const current = rows.length;
+  return {
+    key, label, description, tier, target, unit,
+    current,
+    earned: current >= target,
+    earnedAt: current >= target ? String(dates[target - 1] || '').slice(0, 10) || null : null,
+    evidence,
+  };
+}
+
+router.get('/badges', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const state = loadState();
+  const mine = (rows, field) => (rows || []).filter((row) => String(row[field]) === String(req.user.id));
+  const saves = mine(state.saves, 'userId');
+  const applications = mine(state.applications, 'user_id');
+  const achievements = mine(state.achievements, 'user_id');
+  const follows = mine(state.follows, 'userId');
+  const prefix = `${req.user.id}::`;
+  const roadmapKeys = Object.keys(state.roadmaps || {}).filter((key) => key.indexOf(prefix) === 0);
+  const roadmaps = roadmapKeys.map((key) => state.roadmaps[key] || {});
+  const finished = roadmaps.filter((record) => roadmapProgress(record.roadmap).percent === 100);
+  const liveProfiles = Object.keys(state.profiles || {})
+    .map((id) => state.profiles[id])
+    .filter((row) => row && String(row.userId) === String(req.user.id) && !row.revokedAt);
+  const withEvidence = achievements.filter((row) => (row.evidence_type && row.evidence_type !== 'none')
+    && (row.evidence_url || row.file_name));
+
+  const badges = [
+    liteBadge('first-save', 'First save', 'Saved a course, internship or job.', 'bronze', 1, 'saved item',
+      { table: 'saved_items', column: 'created_at', where: 'user_id = the account' }, saves, ['createdAt', 'created_at']),
+    liteBadge('first-application', 'First application', 'Applied to one opportunity.', 'bronze', 1, 'application',
+      { table: 'applications', column: 'submitted_at', where: 'user_id = the account' }, applications, ['submitted_at']),
+    liteBadge('five-applications', 'In the running', 'Applied to five opportunities.', 'silver', 5, 'applications',
+      { table: 'applications', column: 'submitted_at', where: 'user_id = the account' }, applications, ['submitted_at']),
+    liteBadge('plan-started', 'Plan started', 'Saved a roadmap for a track.', 'bronze', 1, 'roadmap',
+      { table: 'user_roadmaps', column: 'created_at', where: 'user_id = the account' }, roadmaps, ['updatedAt']),
+    liteBadge('plan-completed', 'Plan finished', 'Finished every box on a saved roadmap.', 'gold', 1, 'finished roadmap',
+      { table: 'user_roadmaps', column: 'updated_at', where: 'user_id = the account, payload done = payload boxes' },
+      finished, ['updatedAt']),
+    liteBadge('course-verified', 'Course verified', 'Recorded a course completion that was verified.', 'silver', 1, 'verified course',
+      { table: 'course_completions', column: 'created_at', where: "user_id = the account AND status = 'verified'" }, [], []),
+    liteBadge('achievement-recorded', 'On the record', 'Added an achievement or a certificate.', 'bronze', 1, 'achievement',
+      { table: 'student_achievements', column: 'created_at', where: 'account_id = the account' }, achievements, ['created_at']),
+    liteBadge('achievement-evidence', 'Proof kept', 'Three achievements with evidence attached.', 'gold', 3, 'achievements with evidence',
+      { table: 'student_achievements', column: 'created_at', where: "account_id = the account AND evidence_type <> 'none' AND (evidence_url <> '' OR file_name IS NOT NULL)" },
+      withEvidence, ['created_at']),
+    liteBadge('profile-published', 'Profile published', 'Published a profile link a company can open.', 'silver', 1, 'published profile',
+      { table: 'profile_publications', column: 'published_at', where: 'account_id = the account AND revoked_at IS NULL' }, liveProfiles, ['publishedAt']),
+    liteBadge('follows-three', 'Following', 'Followed three providers, tracks or companies.', 'bronze', 3, 'follows',
+      { table: 'follows', column: 'created_at', where: 'user_id = the account' }, follows, ['createdAt']),
+  ];
+  res.json({
+    success: true,
+    mode: 'lite',
+    accountId: req.user.id,
+    earned: badges.filter((b) => b.earned).length,
+    total: badges.length,
+    badges,
+    computedAt: new Date().toISOString(),
+  });
 });
 
 module.exports = { router, roleForToken };
