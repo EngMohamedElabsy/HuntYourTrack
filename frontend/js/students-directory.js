@@ -298,8 +298,7 @@
         }
         if (!state.profiles.length) {
             list.appendChild(empty('No student has published a profile yet',
-                'A student appears here after they publish their own profile, from the profile page. '
-                + 'Nothing is listed until then, and nobody is listed without choosing to be.'));
+                'Students appear here when they publish from their profile.'));
             return;
         }
         visible.forEach(function (person) { list.appendChild(row(person, false)); });
