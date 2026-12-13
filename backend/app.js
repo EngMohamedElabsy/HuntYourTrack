@@ -119,12 +119,23 @@ function createApp(options = {}) {
   // naming that domain in the environment first. The deploy path used to pin
   // ALLOWED_ORIGINS=http://localhost:3000, which is correct for exactly one machine and wrong for
   // every real one. ALLOWED_ORIGINS stays for a caller that really is somewhere else.
+  /* Is the caller the origin that served this request? Compared against the Host the request
+   * carries and nothing else.
+   *
+   * It used to prefer X-Forwarded-Host, which the caller writes. With ALLOWED_ORIGINS naming its
+   * origins - the documented way to lock this down - a request from https://attacker.example that
+   * also sent `X-Forwarded-Host: attacker.example` got its origin reflected back with
+   * Access-Control-Allow-Credentials: true. Nothing was gained by that today, because the API
+   * authenticates from the Authorization header and never from the cookie; it becomes a real hole
+   * the day an endpoint reads the session cookie, which now exists in the browser.
+   *
+   * A deployment behind a reverse proxy that rewrites Host is the one case this cannot answer for
+   * itself, and it says so the documented way: name the public origin in ALLOWED_ORIGINS. That is
+   * an operator decision, not one a request header gets to make. */
   const sameHostAsRequest = (origin, req) => {
     try {
       const fromOrigin = new URL(origin).host.toLowerCase();
-      // behind a proxy the request's own Host is the upstream name, so the public one is the header
-      const forwarded = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
-      const host = (forwarded || String(req.headers.host || '')).toLowerCase();
+      const host = String(req.headers.host || '').toLowerCase();
       return Boolean(fromOrigin) && fromOrigin === host;
     } catch (error) {
       return false;
