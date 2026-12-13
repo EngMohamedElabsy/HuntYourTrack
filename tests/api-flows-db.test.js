@@ -290,6 +290,71 @@ test('saves and saved searches (MySQL row + MongoDB payload)', async () => {
   assert.equal(searches.body.savedSearches[0].resultCount, 26, 'the result count is stored with the search');
 });
 
+test('approved employer posting saves survive a fresh session in full mode', async (t) => {
+  const employer = await makeUser('employer');
+  const admin = await makeUser('admin');
+  const student = await makeUser('student');
+  const postingIds = [];
+  t.after(async () => {
+    for (const id of postingIds) await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [id]);
+  });
+
+  const save = (headers, itemType, id) => api('/saves', {
+    method: 'POST', headers, body: JSON.stringify({ itemType, id }),
+  });
+  const savedIds = {};
+  const titles = {};
+  for (const itemType of ['internship', 'job']) {
+    const title = `Save regression ${itemType}`;
+    titles[itemType] = title;
+    const created = await api('/opportunities', {
+      method: 'POST', headers: authHeaders(employer),
+      body: JSON.stringify({ kind: itemType, title, org: 'Save Regression Company' }),
+    });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const id = created.body.posting.id;
+    assert.match(id, /^post-/);
+    postingIds.push(id);
+    assert.equal((await save(authHeaders(student), itemType, id)).status, 404, 'pending postings cannot be saved');
+
+    const approved = await api(`/approvals/${id}`, {
+      method: 'PATCH', headers: authHeaders(admin),
+      body: JSON.stringify({ decision: itemType === 'job' ? 'approved_once' : 'approved_permanent' }),
+    });
+    assert.equal(approved.status, 200, JSON.stringify(approved.body));
+    const saved = await save(authHeaders(student), itemType, id);
+    assert.equal(saved.status, 201, JSON.stringify(saved.body));
+    savedIds[itemType] = saved.body.saved.id;
+    const repeated = await save(authHeaders(student), itemType, id);
+    assert.equal(repeated.status, 201, JSON.stringify(repeated.body));
+    assert.equal(repeated.body.saved.id, savedIds[itemType], 'saving again reuses the same row');
+  }
+
+  assert.equal((await api('/auth/logout', { method: 'POST', headers: authHeaders(student) })).status, 200);
+  const login = await api('/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: student.email, password: student.password }),
+  });
+  assert.equal(login.status, 200, JSON.stringify(login.body));
+  const headers = authHeaders(login.body);
+  const list = await api('/saves', { headers });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.equal(list.body.count, 2);
+  for (const [index, itemType] of ['internship', 'job'].entries()) {
+    const row = list.body.saved.find((entry) => entry.item_type === itemType);
+    assert.ok(row, `GET /saves returns the ${itemType} in the new session`);
+    assert.equal(row.id, savedIds[itemType]);
+    assert.equal(row[`${itemType}_external`], postingIds[index]);
+    assert.equal(row[`${itemType}_title`], titles[itemType]);
+    if (itemType === 'job') assert.equal(row.job_company, 'Save Regression Company');
+    const filtered = await api(`/saves?type=${itemType}`, { headers });
+    assert.equal(filtered.status, 200, JSON.stringify(filtered.body));
+    assert.deepEqual(filtered.body.saved.map((entry) => entry.id), [row.id]);
+    assert.equal((await api(`/saves/${row.id}`, { method: 'DELETE', headers })).status, 200);
+  }
+  assert.equal((await api('/saves', { headers })).body.count, 0);
+});
+
 test('reports create a moderation item, and a decision changes catalogue visibility', async () => {
   const admin = await makeUser('admin');
   const adminHeaders = authHeaders(admin);
