@@ -272,7 +272,14 @@ test('the student dashboard mounts the same roadmap, Plan and Map', async ({ pag
   // the dock's Roadmap entry is a section, not a link; on a phone the side dock is not on screen,
   // so ask the workspace for the section instead of pressing a button that may be hidden
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('roadmap'));
-  await expect(page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').first()).toBeVisible({ timeout: 30000 });
+  /* The mounted surface opens on no track chosen, which is the empty plan: one band, no boxes.
+     Choosing a track is what draws the plan, so the case proves both halves. */
+  const surfaceTrack = page.locator('#hyt-roadmap-surface #hyt-rm-track');
+  await expect(surfaceTrack).toBeVisible({ timeout: 30000 });
+  await expect(surfaceTrack.locator('option:checked')).toHaveText('Choose a track');
+  await expect(page.locator('#hyt-roadmap-surface #hyt-graph g.hyt-band')).toHaveCount(1);
+  await surfaceTrack.selectOption(FIRST_TRACK);
+  await expect(page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').first()).toBeVisible({ timeout: 45000 });
   // the ladder is deleted, not hidden
   await expect(page.locator('#student-faculty-select')).toHaveCount(0);
   await expect(page.locator('#student-roadmap-list')).toHaveCount(0);
@@ -363,7 +370,8 @@ test('the plan keeps a box whose course left the catalogue, and says so', async 
       ids: [deadId], pos: {}, edges: [], notes: {}, custom: {}, layers: 1, layout: 'canvas', track
     }));
   }, [EMAIL, DEAD_COURSE, FIRST_TRACK]);
-  await page.goto('/pages/roadmap.html');
+  /* the plan is stored per track, so the page has to be told which one it is opening */
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(FIRST_TRACK));
   await expect(page.locator('#hyt-plan-panel')).toBeVisible();
 
   const notice = page.locator('#hyt-rm-orphans');
