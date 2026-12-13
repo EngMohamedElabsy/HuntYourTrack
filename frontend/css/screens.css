@@ -4627,9 +4627,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    empty card between its last block and the action row. While the back is showing, the front leaves
    the flow and the back takes its own height: a short record makes a shorter card, a record with
    skills and bullets makes a taller one. Nothing is stretched to fill a box. */
-.hyt-3d-card.is-flipped .hyt-3d-back { position: relative; }
-.hyt-3d-card.is-flipped .hyt-3d-front { position: absolute; inset: 0; }
-/* the grid stretches every card to its row's height, which is what kept a short back at the front's
-   height. A flipped card takes its own height instead; the row keeps the room it needs for the
-   cards still showing their front. */
-.hyt-3d-card.is-flipped { align-self: start; }
+/* The card keeps the height its front gives it while it is turned. Letting a flipped card size to
+   its back was tried and taken out: the card left the flow, and a record whose back is short
+   collapsed to nothing and disappeared from the grid. The back fills the height it has with real
+   content instead - the prose is unclamped, and the description is printed in full. */

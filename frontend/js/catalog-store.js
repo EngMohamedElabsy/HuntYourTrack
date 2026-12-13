@@ -1712,8 +1712,12 @@
            A real photograph keeps the slot to itself, which is why this flag is separate from
            thumbDesigned: only the has-cover-base branch reads it. */
         const plateCover = !!thumb && thumbDesigned;
+        /* A record whose only image is the provider's logo used to take the clean-cover branch: a
+           band with the mark and the name and no picture, which collapsed to nothing on the
+           Middlesex card and left the card with a hole in it. Such a record now paints its plate
+           like any other, with the mark and the name on top of it, so the band always has height. */
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
-            : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
+            : (opts.coverOnly === true || !thumb);
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training program or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
