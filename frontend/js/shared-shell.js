@@ -2246,16 +2246,30 @@
     }
 
     function markDemoChip() {
-        /* The demo mark is gone from the product. The account chip is a name; nothing is added
-           beside it. Kept as a no-op so every existing caller stays valid, and it clears a mark
-           left behind by a page drawn before this change. */
+        /* The chip carries the account's name and the role it signs in as. The label is the
+           account's own role, not a demo flag, and a page drawn before this change is repaired
+           here rather than left with an older mark. */
         var chip = document.getElementById('hyt-ws-profile-chip');
-        if (chip) {
-            var mark = chip.querySelector('.hyt-demo-mark');
+        if (!chip) return false;
+        var seat = '';
+        try {
+            var u = sessionUser();
+            seat = String((u && u.role) || '').toUpperCase();
+        } catch (e) { seat = ''; }
+        var mark = chip.querySelector('.hyt-demo-mark');
+        if (!seat) {
             if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
             chip.removeAttribute('data-demo');
+            return false;
         }
-        return false;
+        if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'hyt-demo-mark hyt-seat-mark';
+            chip.appendChild(mark);
+        }
+        if (mark.textContent !== seat) mark.textContent = seat;
+        mark.setAttribute('title', 'Signed in as the ' + seat.toLowerCase() + ' seat');
+        return true;
     }
 
     window.HYT_DEMO_MARK = { mark: markDemoChip, isDemo: isDemoUser, preview: previewSurface };

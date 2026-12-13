@@ -258,10 +258,35 @@
     };
   }
 
+  /* Every account call goes through the page's own server transport. On the static build that
+     transport is the demo store answering in the browser; calling fetch() directly posted to the
+     host and came back 404, and the card printed "Not saved: The account answered 404." */
+  function send(method, path, body) {
+    if (window.HYT_SERVER && typeof window.HYT_SERVER.request === 'function'
+        && !(typeof window.HYT_SERVER.on === 'function' && !window.HYT_SERVER.on())) {
+      return window.HYT_SERVER.request(method, path, body === undefined ? undefined : body);
+    }
+    var opts = { method: method, headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit' };
+    if (body !== undefined) {
+      opts.headers['content-type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(apiBase() + path, opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (out) {
+        if (!res.ok) {
+          var why = (out && (out.error || out.message)) || ('The account answered ' + res.status + '.');
+          var err = new Error(why);
+          err.status = res.status;
+          throw err;
+        }
+        return out;
+      });
+    });
+  }
+
   function loadRemote() {
     if (!onAccount()) { remote = null; return Promise.resolve(null); }
-    return fetch(apiBase() + '/achievements', { headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit' })
-      .then(function (res) { return res.ok ? res.json() : null; })
+    return send('GET', '/achievements')
       .then(function (body) {
         if (!body) { remote = null; return null; }
         remote = (body.achievements || []).map(fromServer);
@@ -428,25 +453,15 @@
         ? { name: record.file.name, type: record.file.type, size: record.file.size, data: record.file.data }
         : null
     };
-    return fetch(apiBase() + '/achievements', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiToken() },
-      credentials: 'omit',
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      return res.json().catch(function () { return null; }).then(function (out) { return { res: res, out: out }; });
-    }).then(function (answer) {
-      if (!answer.res.ok) {
-        var why = (answer.out && (answer.out.error || answer.out.message)) || ('The account answered ' + answer.res.status + '.');
-        return { ok: false, message: 'Not saved: ' + why, notes: notes };
-      }
-      var saved = fromServer(answer.out.achievement);
+    return send('POST', '/achievements', body).then(function (out) {
+      var saved = fromServer(out.achievement);
       if (!remote) remote = [];
       remote.push(saved);
       announce();
       return { ok: true, record: saved, notes: notes };
-    }).catch(function () {
-      return { ok: false, message: 'Not saved: the account could not be reached.', notes: notes };
+    }).catch(function (err) {
+      var why = (err && err.message) || 'the account could not be reached.';
+      return { ok: false, message: 'Not saved: ' + why, notes: notes };
     });
   }
 
@@ -456,9 +471,8 @@
       if (!had) return false;
       remote = (remote || []).filter(function (r) { return r.id !== id; });
       announce();
-      fetch(apiBase() + '/achievements/' + encodeURIComponent(id), {
-        method: 'DELETE', headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit'
-      }).catch(function () { /* the next load tells the truth */ });
+      send('DELETE', '/achievements/' + encodeURIComponent(id))
+        .catch(function () { /* the next load tells the truth */ });
       return true;
     }
     var doc = read();
