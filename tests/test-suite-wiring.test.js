@@ -37,6 +37,7 @@ const listLines = fs.readFileSync(LIST_FILE, 'utf8').split('\n').map((line) => l
 /* Tests that cannot run without a database, and where they do run instead. A reason has to say
    what is missing, so the next person can tell a deliberate exclusion from a forgotten file. */
 const EXCLUDED = {
+  'backend-modular-api.test.js': 'asserts a health check answers 200, which needs a server and a database; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'api-flows-db.test.js': 'needs MySQL and MongoDB; it is not behind tests/run-api-if-databases.js, so it runs when a person points it at a live pair',
   'mongo-db-name.test.js': 'needs a running MongoDB to read the database name from the connection; not behind tests/run-api-if-databases.js',
   'opportunities-db.test.js': 'needs MySQL and MongoDB; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',

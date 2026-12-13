@@ -25,7 +25,7 @@ SQL_MANIFEST = os.path.join(SQL_ROOT, 'manifest.json')
 OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
 
 GROUPS = [
-    ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'app_password_resets',
+    ('Identity and access', ['app_users', 'admin_scopes', 'admin_head_transfers', 'app_sessions', 'app_password_resets',
                              'roles', 'users', 'student_profiles', 'profile_publications',
                              'student_achievements',
                              'sessions', 'schema_migrations']),
