@@ -31,7 +31,7 @@
 
     var LIMITS = {
         name: 120, department: 80, faculty: 40, country: 60, bio: 400,
-        track: 80, id: 64, steps: 9999,
+        track: 80, id: 64, steps: 9999, skill: 60, skills: 12,
         rows: 12, title: 120, from: 80, year: 9, url: 400,
         links: 6, linkTitle: 60,
         photo: 6000
@@ -75,6 +75,25 @@
         if (year) out.year = year;
         var url = safeUrl(item.url);
         if (url) out.url = url;
+        /* What stands behind the row, when the row says: a file kept with the account, the issuer's
+           own page, or nothing. It travels because it is the one thing a reader of a shared profile
+           needs in order to tell a checked-looking row from an unchecked one, and the page that
+           draws the row is not the page that holds the account. An older link carries none, and
+           "none" is exactly what it has. */
+        var evidence = str(item.evidence, 8);
+        if (evidence === 'file' || evidence === 'link' || evidence === 'none') out.evidence = evidence;
+        return out;
+    }
+
+    /* A list of short words: what a person can do. Not a row - there is nothing to open - so it is
+       its own shape, with the same cap and the same trimming as every other string here. */
+    function skills(list) {
+        if (!Array.isArray(list)) return [];
+        var out = [];
+        for (var i = 0; i < list.length && out.length < LIMITS.skills; i++) {
+            var word = str(list[i], LIMITS.skill);
+            if (word && out.indexOf(word) < 0) out.push(word);
+        }
         return out;
     }
 
@@ -103,6 +122,9 @@
             bio: str(src.bio, LIMITS.bio),
             track: str(src.track, LIMITS.track),
             steps: Math.max(0, Math.min(LIMITS.steps, Math.round(Number(src.steps) || 0))),
+            /* The skills the student can show, which is the first thing a reader asks after the
+               name. Short words, capped like every other list here. */
+            skills: skills(src.skills),
             achievements: rows(src.achievements, 'title', 'from', LIMITS.rows),
             certificates: rows(src.certificates, 'title', 'from', LIMITS.rows),
             courses: rows(src.courses, 'title', 'from', LIMITS.rows),
