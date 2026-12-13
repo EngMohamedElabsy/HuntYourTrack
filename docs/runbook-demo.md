@@ -70,9 +70,11 @@ The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on fi
 password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
 when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
 
-**On the demo pin** (the build the stack lane is holding), the map is different: `admin@huntyourtrack.local`
-has **no row at all**, and the administrator is `youssef.kamal@example.com` on the demo password.
-Typing `admin@huntyourtrack.local` there answers `Invalid email or password.`
+**On the demo pin** (the build the stack lane is holding), the map is different, per that lane's
+reading of the pin: `admin@huntyourtrack.local` has **no row at all**, and the administrator is
+`youssef.kamal@example.com` on the demo password. Typing `admin@huntyourtrack.local` there answers
+`Invalid email or password.` I could not fetch the pin commit from here to check it myself, so treat
+that line as the stack lane's map and confirm it before 8:55 by signing in once.
 
 If a seat refuses to sign in, you are on the other tree's map. `git log --oneline -1` tells you
 which tree you are on; do not fix it by guessing passwords on stage.
