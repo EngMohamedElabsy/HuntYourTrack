@@ -1691,6 +1691,11 @@
             const art = cardArt(isCourse ? 'course' : 'internship', item.id);
             if (art) { thumb = art.src; thumbDesigned = !!art.designed; }
         }
+        /* A designed plate is the card's picture when the record has none of its own, so the card
+           keeps saying whose it is on top of it: the provider's mark and name, and the type badge.
+           A real photograph keeps the slot to itself, which is why this flag is separate from
+           thumbDesigned: only the has-cover-base branch reads it. */
+        const plateCover = !!thumb && thumbDesigned;
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
             : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
@@ -1908,7 +1913,7 @@
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    <span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>
+                    ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${!hasVisual ? '' : isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
@@ -1917,9 +1922,9 @@
                         ${coverLink}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
-                        <div class="hyt-cover-base" aria-hidden="true">
-                            <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
-                            ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
+                        <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
+                            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}<span>${escapeHtml(provider)}</span></div>
+                            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
                         </div>
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                         ${coverLink}
