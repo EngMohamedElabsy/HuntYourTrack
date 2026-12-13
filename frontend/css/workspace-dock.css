@@ -2166,16 +2166,23 @@ html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
      colour pill can never be stranded on a line of its own away from the presets it belongs to. */
   .hyt-appear-control { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
   /* Six presets used to be squeezed onto one line until the text was unreadable and the last chip
-     was clipped. A group now wraps into as many readable rows as the width needs. */
+     was clipped. A group now wraps into as many readable rows as the width needs.
+     It is flex rather than a grid because of what the last row does. A grid of equal columns
+     leaves the odd option out alone in a cell with a hole beside it - at 375 that was Small and
+     Default, Large and Larger, then Largest on its own with a third of the row empty, which
+     reads as a mistake. With a flex basis the options wrap at the same 100px minimum and the
+     last row's options grow to fill it: two and two and a full-width Largest, or three and two
+     at 480, and nothing squeezed below its label because a flex item never shrinks under its
+     own text. */
   .hyt-seg {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
     border-radius: 16px;
     padding: 0.3rem;
   }
-  .hyt-seg-btn { width: 100%; justify-content: center; white-space: nowrap; text-align: center; }
+  .hyt-seg-btn { flex: 1 1 100px; width: auto; justify-content: center; white-space: nowrap; text-align: center; }
   .hyt-color { margin-left: 0; }
   .hyt-spec-row { justify-content: stretch; }
   .hyt-spec { width: 100%; }
