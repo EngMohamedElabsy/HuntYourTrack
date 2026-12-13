@@ -91,7 +91,7 @@
       "region": "",
       "language": "English",
       "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
-      "descriptionSource": "excerpt",
+      "descriptionSource": "page",
       "level": "Beginner",
       "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/"
     },
