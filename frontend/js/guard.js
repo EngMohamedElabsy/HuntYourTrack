@@ -244,14 +244,26 @@
         })();
 
         const role = String((user && user.role) || '').toLowerCase();
-        const home = role === 'admin'
-            ? { href: prefix + 'admin.html', label: 'Open the admin console' }
-            : (role === 'employer'
-                ? { href: prefix + 'employer.html', label: 'Open the employer workspace' }
-                : { href: prefix + 'student.html', label: 'Open your dashboard' });
-        const held = role === 'admin' ? 'an administrator' : (role === 'employer' ? 'an employer' : 'a student');
+        /* Four roles, not three. A provider is not a student: before this the map sent every role
+           that was not admin or employer to the student dashboard and called it a student, so a
+           provider who reached a student page was told they were a student and offered a button to
+           the page they had just been refused. */
+        const ROLE_HOME = {
+            admin: { href: prefix + 'admin.html', label: 'Open the admin console' },
+            employer: { href: prefix + 'employer.html', label: 'Open the employer workspace' },
+            provider: { href: prefix + 'provider.html', label: 'Open your provider page' },
+            student: { href: prefix + 'student.html', label: 'Open your dashboard' }
+        };
+        const ROLE_NOUN = {
+            admin: 'an administrator',
+            employer: 'an employer',
+            provider: 'a provider',
+            student: 'a student'
+        };
+        const home = ROLE_HOME[role] || ROLE_HOME.student;
+        const held = ROLE_NOUN[role] || 'a student';
         const needs = allowedRoles.length
-            ? allowedRoles.map((r) => (r === 'admin' ? 'an administrator' : (r === 'employer' ? 'an employer' : 'a student'))).join(' or ')
+            ? allowedRoles.map((r) => ROLE_NOUN[r] || 'a student').join(' or ')
             : 'another account type';
 
         if (!document.body) {
