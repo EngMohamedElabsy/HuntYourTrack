@@ -30,23 +30,41 @@ function collections() {
   };
 }
 
+/* How long the health probe may spend finding a server. The application client keeps the driver's
+ * default five seconds (backend/db/mongo.js connect()), because a real request would rather wait
+ * than fail; a probe would rather fail than hang. Measured: with MongoDB stopped, /api/v1/health
+ * took 5.01s - and the Kubernetes readiness probe is timeoutSeconds: 5 (k8s/05-backend.yaml:86),
+ * so the pod flapped at exactly that boundary instead of settling on "not ready". */
+const PROBE_TIMEOUT_MS = Number(process.env.MONGO_PROBE_TIMEOUT_MS || 1500);
+
 async function health() {
   const started = Date.now();
-  const d = await connect();
-  const ping = await d.command({ ping: 1 });
-  const collectionsList = await d.listCollections().toArray();
-  const counts = {};
-  for (const c of collectionsList) {
-    counts[c.name] = await d.collection(c.name).estimatedDocumentCount();
+  /* Its own client, closed on the way out. This used to reuse the application's cached client, and
+   * that had two costs: a stopped server left every probe waiting out the app client's five-second
+   * selection timeout, and each failed probe built a MongoClient that was never closed - a probe
+   * every ten seconds leaked one for as long as the database stayed down. A probe should also be
+   * measuring a connection it just made, not one that happened to be open. */
+  const probe = new MongoClient(env.mongo.uri, { serverSelectionTimeoutMS: PROBE_TIMEOUT_MS });
+  try {
+    await probe.connect();
+    const d = probe.db(env.mongo.db);
+    const ping = await d.command({ ping: 1 });
+    const collectionsList = await d.listCollections().toArray();
+    const counts = {};
+    for (const c of collectionsList) {
+      counts[c.name] = await d.collection(c.name).estimatedDocumentCount();
+    }
+    return {
+      connected: ping.ok === 1,
+      engine: 'mongodb',
+      version: (await d.admin().serverInfo()).version,
+      database: d.databaseName,
+      collections: counts,
+      latencyMs: Date.now() - started,
+    };
+  } finally {
+    await probe.close().catch(() => {});
   }
-  return {
-    connected: ping.ok === 1,
-    engine: 'mongodb',
-    version: (await d.admin().serverInfo()).version,
-    database: d.databaseName,
-    collections: counts,
-    latencyMs: Date.now() - started,
-  };
 }
 
 async function logEvent(type, payload = {}) {
