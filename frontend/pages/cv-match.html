@@ -343,7 +343,8 @@
         var t = token();
         if (!t) return;                       /* no account: no row, and nothing to say about one */
         F.figures(host, CARDS);
-        host.hidden = false;
+        /* the frame gives this row display:grid by id, which out-ranks [hidden] */
+        host.style.display = '';
 
         fetch(base() + '/auth/cv', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -351,7 +352,7 @@
             var cv = body && body.cv ? body.cv : null;
             /* an account with no CV has no figures to draw: the row goes away rather than sitting
                at four dashes that will never fill */
-            if (!cv || !cv.fileName) { host.hidden = true; host.innerHTML = ''; return; }
+            if (!cv || !cv.fileName) { host.style.display = 'none'; host.innerHTML = ''; return; }
             F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
               cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
             F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');
