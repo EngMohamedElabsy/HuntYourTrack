@@ -25,7 +25,7 @@ const SIGNUP = {
 };
 
 async function signUp(page: import('@playwright/test').Page) {
-  await page.goto('/pages/auth.html');
+  await page.goto('/pages/auth.html?redirect=student');
   await page.locator('#btn-signup').click();
   await page.locator('#signup-name').fill(SIGNUP.name);
   await page.locator('#signup-email').fill(SIGNUP.email);
