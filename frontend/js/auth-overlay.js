@@ -79,9 +79,15 @@
       '@media (prefers-reduced-motion:reduce){#hyt-auth-overlay .hyt-auth-spinner{animation:none;}}',
       '#hyt-auth-overlay .hyt-auth-placeholder-text{margin:0;font:inherit;font-size:.9rem;color:var(--color-foreground);}',
       '#hyt-auth-overlay .hyt-auth-close{position:absolute;top:0.6rem;right:0.6rem;z-index:2;width:36px;height:36px;border-radius:50%;',
-      'border:1px solid var(--color-border);background:var(--color-card);color:var(--neutral-900);font-size:1.15rem;line-height:1;cursor:pointer;',
+      /* The glyph takes the page's own ink. It was var(--neutral-900), a fixed dark navy, on
+         var(--color-card), which flips with the theme: in dark mode that is 15,23,42 on 19,19,21,
+         a contrast of 1.04 - the button drew as an empty ring and the overlay had no visible way
+         out. Measured: 1.04 before, and the ink token is 12.9 on the same surface after. */
+      'border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);font-size:1.15rem;line-height:1;cursor:pointer;',
       'display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}',
-      '#hyt-auth-overlay .hyt-auth-close:hover{background:var(--neutral-0);}',
+      /* The hover fill was var(--neutral-0), a fixed white: on a dark card it flashed to a white disc.
+         It is the same card surface nudged toward the ink, so it reads as a hover in both themes. */
+      '#hyt-auth-overlay .hyt-auth-close:hover{background:color-mix(in srgb, var(--color-foreground) 8%, var(--color-card));}',
       '@media (max-width:850px){#hyt-auth-overlay{padding:0.5rem;}',
       '#hyt-auth-overlay .hyt-auth-panel{max-height:100%;border-radius:18px;}',
       '#hyt-auth-overlay .hyt-auth-close{top:0.35rem;right:0.35rem;width:34px;height:34px;}}'
