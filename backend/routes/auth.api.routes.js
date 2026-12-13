@@ -547,6 +547,15 @@ router.post('/forgot', asyncHandler(async (req, res) => {
   if (!EMAIL_RE.test(email)) { res.json(answer); return; }
   if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
 
+  if (!reset.configuredOrigin()) {
+    /* Fail closed and say why. A link built from anything the caller sent is the hole this
+       replaced; a link built from nothing is not worth sending. */
+    console.error('[reset] PUBLIC_ORIGIN is not set: no reset link can be built, so none is sent. '
+      + 'Set it to the origin people reach this site on, for example https://your.host');
+    res.json(answer);
+    return;
+  }
+
   const row = await one('SELECT id FROM app_users WHERE email = ?', [email]);
   if (row) {
     const token = reset.mintToken();
@@ -555,7 +564,7 @@ router.post('/forgot', asyncHandler(async (req, res) => {
        VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), ?)`,
       [crypto.randomUUID(), row.id, reset.hashToken(token), reset.TTL_MINUTES, req.ip || null]
     );
-    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(req, token)) });
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(token)) });
     await mongo.logEvent('auth.password.forgot', { actorId: row.id, ip: req.ip });
   }
   res.json(answer);
