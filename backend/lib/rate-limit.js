@@ -18,6 +18,25 @@ const buckets = new Map();
 const STALE_MS = 10 * 60 * 1000;
 
 /**
+ * Look at `key` without spending anything.
+ *
+ * The sign-in limiter needs this: a bucket is checked before the password is verified and spent
+ * only when the attempt fails, so a correct password is never refused because someone else was
+ * guessing at the same address. peek() answers the question the check asks - is there a token
+ * there - and leaves the bucket exactly as it was.
+ *
+ * @returns {{allowed: boolean, retryAfter: number, remaining: number}} same shape as take()
+ */
+function peek(key, { capacity = 3, refillPerMinute = 10, at = Date.now() } = {}) {
+  const perMs = refillPerMinute / 60000;
+  const bucket = buckets.get(key);
+  const tokens = bucket ? Math.min(capacity, bucket.tokens + (at - bucket.at) * perMs) : capacity;
+  if (tokens >= 1) return { allowed: true, retryAfter: 0, remaining: Math.floor(tokens) };
+  const waitMs = (1 - tokens) / perMs;
+  return { allowed: false, retryAfter: Math.max(1, Math.ceil(waitMs / 1000)), remaining: 0 };
+}
+
+/**
  * Spend one token at `key`.
  * @returns {{allowed: boolean, retryAfter: number, remaining: number}}
  *   retryAfter is whole seconds until the next token, or 0 when the request was allowed.
@@ -50,4 +69,4 @@ function sweep(at = Date.now()) {
 const timer = setInterval(() => sweep(), STALE_MS);
 if (typeof timer.unref === 'function') timer.unref();
 
-module.exports = { take, sweep, LIMITS: { capacity: 3, refillPerMinute: 10 } };
+module.exports = { peek, take, sweep, LIMITS: { capacity: 3, refillPerMinute: 10 } };
