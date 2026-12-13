@@ -19,9 +19,9 @@ test('signed out, Save on a course keeps it in this browser and the button says 
   await page.goto('/pages/details.html?type=course&id=' + encodeURIComponent(COURSE));
 
   const save = page.locator('#details-fav-btn');
-  await expect(save).toHaveText(/Save to Favorites/, { timeout: 25000 });
+  await expect(save).toHaveText(/Save to favorites/, { timeout: 25000 });
   await save.click();
-  await expect(save).toHaveText(/Saved in Favorites/, { timeout: 5000 });
+  await expect(save).toHaveText(/Saved in favorites/, { timeout: 5000 });
 
   const stored = await page.evaluate(() => {
     const out: Record<string, string> = {};
