@@ -62,7 +62,11 @@ body.hyt-ws-body {
 
 body.hyt-ws-body .hyt-workspace-main {
   max-width: 1320px;
-  padding: 26px 40px 96px 104px;
+  padding-block: 26px 96px;
+  padding-inline-end: 40px;
+  /* the inline start is the rail's, read from the shell's own variables: a fixed 104px here held
+     the page where it was when the dock folded, so the room the dock gave up was never taken */
+  padding-inline-start: calc(var(--rail-inset, 0px) + var(--rail-w, 56px) + 12px);
   margin: 0 auto;
 }
 
@@ -168,20 +172,27 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
 }
 
 /* ------------------------------------------------------------------- the dock */
+/* The shell owns this element's position and its fold: it pins the rail, and the arrow folds it
+   with a transform. So the frame sets the shape only - never `position` or `transform`, which is
+   how the rail's own spec broke (folded to 0, and static below 960 where it must stay a bar).
+   The vertical centring is done with `translate`, which composes with the shell's transform
+   instead of replacing it. */
 body.hyt-ws-body #hyt-dock.hyt-dock,
 body.hyt-ws-body .hyt-dock {
-  position: fixed;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 56px;
-  padding: 8px 6px;
+  /* geometry is the shell's: it pins the rail, sizes it, folds it and gives the page the room
+     back. The frame paints the surface only - a width or a transform here fought the fold
+     (the page stopped moving by the width the dock gave up) and held the rail at 56px below
+     960 where the shell wants a bar along the bottom. */
   border-radius: var(--radius-3xl);
   background: color-mix(in srgb, var(--sf-card) 92%, transparent);
   border: 1px solid var(--sf-line);
   box-shadow: var(--sf-shadow);
   backdrop-filter: blur(18px);
   z-index: 55;
+}
+
+@media (min-width: 961px) {
+  body.hyt-ws-body .hyt-dock { padding: 8px 6px; }
 }
 
 body.hyt-ws-body .hyt-dock .hyt-dock-row { flex-direction: column; gap: 4px; }
@@ -918,21 +929,7 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
    Below the dock's breakpoint the page draws its own phone bar, so the rail is not
    pinned to the side; and the four figures fold to two so a number is never cut. */
 @media (max-width: 860px) {
-  body.hyt-ws-body #hyt-dock.hyt-dock,
-  body.hyt-ws-body .hyt-dock {
-    position: static;
-    left: auto;
-    top: auto;
-    transform: none;
-    width: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  body.hyt-ws-body .hyt-dock .hyt-dock-row { flex-direction: row; }
-  body.hyt-ws-body .hyt-dock .hyt-dock-track { flex-direction: row; }
+  /* the dock is the shell's at this width - a bar along the bottom - so nothing here moves it */
   body.hyt-ws-body .hyt-dock .hyt-dock-name { display: none; }
 
   body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
