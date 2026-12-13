@@ -278,6 +278,29 @@ test('a path he already covers entirely is a covered path, not a missing one', (
   assert.deepStrictEqual(flow.checkpointsFor(plan), [], 'so there are no checkpoints left');
 });
 
+test('a field he types that the catalogue does not hold is kept and recorded as a gap', () => {
+  /* The list of areas is the catalogue's tracks and it is not every field a person can name. A
+     typed field is not mapped to the nearest track - that would put him on a path he did not
+     choose - and it is not dropped either: it stays in his own words on his answers and it is
+     named once as a gap in the catalogue. */
+  const typed = 'Marine acoustics';
+  const plan = flow.planFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], areasText: [typed], budget: 'any' }), CTX);
+  assert.deepStrictEqual(plan.track ? [plan.track] : [], ['ai-deeplearning'], 'the plan uses the track he picked, not the words he typed');
+  assert.deepStrictEqual(flow.gapsFor(answers({ areasText: [typed] }), CTX), [typed], 'the typed field is the recorded gap');
+  assert.deepStrictEqual(flow.gapsFor(answers({ areasText: ['Data Science'] }), CTX), [],
+    'a field the catalogue does hold is not a gap, however it is spelled');
+  const withSkill = flow.gapsFor(answers({ areasText: [typed], skills: ['Python'] }), CTX);
+  assert.deepStrictEqual(withSkill, [typed], 'a skill from the catalogue adds no gap of its own');
+  /* a job title he types is kept the same way, and it is not scored: nothing in the index backs it */
+  assert.deepStrictEqual(flow.gapsFor(answers({ jobText: 'Marine surveyor' }), CTX), ['Marine surveyor'],
+    'a typed job title is kept and named');
+  const typedJob = flow.planFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], track: 'ai-deeplearning', jobText: 'Marine surveyor', budget: 'any' }), CTX);
+  assert.ok(typedJob.postings.length > 0, 'the postings behind the path are still the catalogue rows');
+  const withoutTyped = flow.planFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], track: 'ai-deeplearning', budget: 'any' }), CTX);
+  assert.deepStrictEqual(typedJob.layers.map((l) => l.name), withoutTyped.layers.map((l) => l.name),
+    'a typed title changes no step, because no posting backs it');
+});
+
 test('the checkpoints are the steps still ahead, in order, named by the ladder', () => {
   const plan = flow.planFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], budget: 'any' }), CTX);
   const checks = flow.checkpointsFor(plan);
