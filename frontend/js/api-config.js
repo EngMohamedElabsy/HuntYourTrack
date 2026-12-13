@@ -25,20 +25,52 @@
    * the page URL, or call HYT_API.use('http://localhost:3000') in the console. The
    * value may be an origin, or an origin plus /api/v1. HYT_API.off() puts the page
    * back on the shipped JSON. */
+  /* ?api= is a development switch, and it used to accept any host at all.
+   *
+   * A link to the real sign-in page with ?api=https://somewhere.example made the real form post the
+   * password it was given to that host - the address bar still showed ours - and the choice was
+   * written to this browser, so every later visit kept sending there. On any other page the same
+   * link sent the session token without the person doing anything.
+   *
+   * So a value is accepted only when it is the origin that served this page, or a loopback address
+   * (a development server on the same machine). A stored value that is neither is deleted on
+   * sight, because a browser that once opened a bad link must not stay pointed at it. */
+  function loopbackHost(hostname) {
+    var h = String(hostname || '').toLowerCase();
+    return h === 'localhost' || h === '::1' || h === '[::1]'
+      || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)
+      || /\.localhost$/.test(h);
+  }
+  function acceptableBase(value) {
+    var text = String(value == null ? '' : value).trim();
+    if (!text) return '';
+    var parsed;
+    try {
+      parsed = new URL(text, window.location.href);
+    } catch (err) {
+      return '';
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    if (parsed.origin === window.location.origin) return text;
+    if (loopbackHost(parsed.hostname)) return text;
+    return '';
+  }
+
   var fromUrl = '';
   try {
-    fromUrl = new URLSearchParams(window.location.search).get('api') || '';
+    fromUrl = acceptableBase(new URLSearchParams(window.location.search).get('api'));
   } catch (err) {
     fromUrl = '';
   }
-  var chosen = fromUrl;
-  if (!chosen) {
-    try {
-      chosen = window.localStorage.getItem('hytApiBase') || '';
-    } catch (err) {
-      chosen = '';
-    }
+  var storedBase = '';
+  try {
+    var stored = window.localStorage.getItem('hytApiBase') || '';
+    storedBase = acceptableBase(stored);
+    if (stored && !storedBase) window.localStorage.removeItem('hytApiBase');
+  } catch (err) {
+    storedBase = '';
   }
+  var chosen = fromUrl || storedBase;
   var override = '';
   if (chosen) {
     override = String(chosen).replace(/\/+$/, '');

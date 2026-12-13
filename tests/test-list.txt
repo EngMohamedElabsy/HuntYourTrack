@@ -10,6 +10,7 @@ tests/admin-scopes.test.js
 tests/admin-services.test.js
 tests/admin-users-lifecycle.test.js
 tests/all-param.test.js
+tests/api-base-override.test.js
 tests/application-posting-removed.test.js
 tests/apply-copy.test.js
 tests/arabic-catalogue.test.js
