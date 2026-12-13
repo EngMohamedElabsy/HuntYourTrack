@@ -29,7 +29,43 @@
     pendingStyle.textContent = 'html.hyt-auth-pending body{visibility:hidden !important;}';
     (document.head || html).appendChild(pendingStyle);
 
+    /* Nothing on a guarded page may ask the server for data the reader has no right to.
+     *
+     * The page's own modules fire their reads as soon as they load, which is before this guard has
+     * answered. On pages/employer.html opened by a student that produced a clean card and a dirty
+     * network log: /employer/applicants, /approvals and /employers/me/follow were all sent, all
+     * refused with 403, none of them of any use to the person reading. The guard is the first
+     * script on every guarded page, so the gate is installed here: every API call waits for the
+     * guard's answer, and a page the guard refused answers its own calls with the same 403 the
+     * server would have sent, without touching the network. The sign-in endpoints are let through
+     * because the guard's own session read is one of them. */
+    let guardAnswer = null;   /* null until the guard decides, then { allows } */
+    let guardRead = null;     /* the promise enforceGuard() returns */
+    const nativeFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+    const AUTH_PATHS = /\/api\/v1\/auth\/(me|login|register|logout)\b/;
+    if (nativeFetch) {
+        window.fetch = function (input, init) {
+            const url = typeof input === 'string' ? input : ((input && input.url) || '');
+            const isApi = /\/api\/v1\//.test(url);
+            if (!isApi || AUTH_PATHS.test(url) || !guardRead) return nativeFetch(input, init);
+            if (guardAnswer) {
+                return guardAnswer.allows
+                    ? nativeFetch(input, init)
+                    : Promise.resolve(new Response(
+                        JSON.stringify({ success: false, error: 'This page belongs to another account type.' }),
+                        { status: 403, headers: { 'Content-Type': 'application/json' } }));
+            }
+            return guardRead.then(function (user) {
+                if (user || (guardAnswer && guardAnswer.allows)) return nativeFetch(input, init);
+                return new Response(
+                    JSON.stringify({ success: false, error: 'This page belongs to another account type.' }),
+                    { status: 403, headers: { 'Content-Type': 'application/json' } });
+            });
+        };
+    }
+
     function revealPage() {
+        guardAnswer = { allows: true };
         html.classList.remove('hyt-auth-pending');
         const style = document.getElementById('hyt-auth-pending-style');
         if (style) style.remove();
@@ -56,6 +92,9 @@
      * or off a page while the server was unreachable, still holds a session that may be fine,
      * and signing them out of it would be the guard's mistake, not their account's state. */
     function redirectToAuth(errorCode, sessionEnded) {
+        /* The page is leaving, so nothing it asks for now is wanted: a queued read is answered with
+           the refusal instead of being sent while the browser is on its way to the sign-in card. */
+        guardAnswer = { allows: false };
         if (sessionEnded) clearLocalSession();
 
         let pageName = window.location.pathname.split('/').pop() || 'index.html';
@@ -126,6 +165,7 @@
     }
 
     function showSignedOut(surface) {
+        guardAnswer = { allows: false };
         const style = document.createElement('style');
         style.id = 'hyt-signed-out-style';
         style.textContent = cardStyle('hyt-signed-out');
@@ -171,6 +211,7 @@
      * is not the problem, so nothing here clears it: the page says which workspace it is, which
      * account they hold, and offers the one press that reaches their own. */
     function showWrongWorkspace(user) {
+        guardAnswer = { allows: false };
         const style = document.createElement('style');
         style.id = 'hyt-wrong-workspace-style';
         style.textContent = cardStyle('hyt-wrong-workspace');
@@ -305,7 +346,17 @@
         return user;
     }
 
-    const ready = enforceGuard().catch(() => null);
+    /* A throw inside the guard used to end as "no session" with nothing anywhere to say why: a card
+       that failed to render looked exactly like a page that had decided the reader was signed out.
+       One line, naming the guard, so the next person to break this reads the reason in the console
+       instead of watching a page stay blank. No stack: the message is what matters here. */
+    const ready = enforceGuard().catch(function (err) {
+        if (window.console && typeof window.console.warn === 'function') {
+            window.console.warn('[hyt-guard] the page guard failed, and the page was treated as having no session:', err && err.message ? err.message : err);
+        }
+        return null;
+    });
+    guardRead = ready;
     window.HYT_AUTH_READY = ready;
     window.HYTGuard = {
         ready,
