@@ -82,6 +82,26 @@ function repairCopies(shippedPath, copyPaths) {
     return result;
 }
 
+/**
+ * The same comparison as repairCopies, without writing anything: what WOULD change, per copy.
+ * A deployment whose app tree is read-only uses this to report the drift it cannot repair.
+ */
+function detectCopies(shippedPath, copyPaths) {
+    const shippedRows = readRows(shippedPath);
+    const result = {};
+    let total = 0;
+    for (const file of copyPaths) {
+        if (!fs.existsSync(file)) {
+            result[file] = { removed: [], skipped: 'missing' };
+            continue;
+        }
+        const removed = repairRows(readRows(file), shippedRows);
+        total += removed.length;
+        result[file] = { removed };
+    }
+    return { total, copies: result };
+}
+
 function relative(file) {
     return path.relative(ROOT, file).split(path.sep).join('/');
 }
@@ -114,4 +134,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { repairRows, repairCopies, main, SHIPPED, COPIES };
+module.exports = { repairRows, repairCopies, detectCopies, main, SHIPPED, COPIES };

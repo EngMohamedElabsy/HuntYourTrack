@@ -42,6 +42,23 @@ function splitSchemaObjects(rows) {
   return { views, tables };
 }
 
+/* A deployment's migrate Job runs with readOnlyRootFilesystem, and the repair writes into the app
+   tree. The flag is explicit so the skip is a decision someone made, not a failure nobody noticed. */
+/** Which copies carry an invented key right now, and which files they are. */
+function registryDrift() {
+  const { detectCopies, SHIPPED, COPIES } = require('../../scripts/ci/repair-registry-certificate');
+  const result = detectCopies(SHIPPED, COPIES);
+  const files = Object.entries(result.copies)
+    .filter(([, outcome]) => outcome.removed.length > 0)
+    .map(([file, outcome]) => `${path.relative(path.join(__dirname, '..', '..'), file).split(path.sep).join('/')} (${outcome.removed.length})`);
+  return { total: result.total, files };
+}
+
+function skipRegistryRepair(environment = process.env) {
+  const value = String(environment.HYT_SKIP_REGISTRY_REPAIR || '').trim().toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
+}
+
 async function main() {
   const drop = process.argv.includes('--drop');
   const plan = loadPlan();
@@ -123,7 +140,28 @@ async function main() {
   // The registry copy can carry a key its producer stopped writing (the provider pass used to
   // put certificate: "" on every record). Repair it here, before anything compares the copies:
   // the nightly's guard runs after this step, and running it again removes nothing.
-  repairRegistry();
+  //
+  // The repair REWRITES three files under the app directory (frontend/data and database/registry,
+  // database/nosql), so it cannot run where the app tree is mounted read-only - which is how the
+  // migrate Job runs. There it is also unnecessary: CI fails when a copy drifts, so the image's
+  // copies are already repaired. A deployment says so with HYT_SKIP_REGISTRY_REPAIR=1 rather than
+  // discovering it as an EROFS crash on the one run that had something to repair.
+  if (skipRegistryRepair()) {
+    /* A skip that says nothing is how a deployment serving stale catalogue data looks exactly like a
+       clean one. So the drift is still detected, named file by file, and the Job fails when there is
+       any: every one of those copies is either served by the site or read by the seed, so a deploy on
+       them would serve a catalogue its producer stopped writing. */
+    const drift = registryDrift();
+    if (drift.total === 0) {
+      console.log('[migrate] registry repair skipped (HYT_SKIP_REGISTRY_REPAIR): this tree is read-only, and the copies carry no invented key');
+    } else {
+      console.error(`[migrate] registry repair skipped (HYT_SKIP_REGISTRY_REPAIR) and ${drift.total} invented certificate key(s) remain in: ${drift.files.join(', ')}`);
+      console.error('[migrate] this container cannot write the app tree. Those copies are served by the site or read by the seed, so a deploy on them would serve a catalogue its producer stopped writing. Failing the Job instead.');
+      process.exit(1);
+    }
+  } else {
+    repairRegistry();
+  }
 }
 
 if (require.main === module) {
@@ -133,4 +171,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE };
+module.exports = { splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE, skipRegistryRepair, registryDrift };
