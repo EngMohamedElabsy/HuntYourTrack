@@ -61,9 +61,9 @@ body.hyt-ws-body {
 }
 
 body.hyt-ws-body .hyt-workspace-main {
-  max-width: 1320px;
+  /* the measure and the gutter are the shell's (--shell-measure / --shell-gutter in
+     workspace-dock.css); this page only sets its own vertical rhythm and its rail offset */
   padding-block: 26px 96px;
-  padding-inline-end: 40px;
   /* the inline start is the rail's, read from the shell's own variables: a fixed 104px here held
      the page where it was when the dock folded, so the room the dock gave up was never taken */
   padding-inline-start: calc(var(--rail-inset, 0px) + var(--rail-w, 56px) + 12px);

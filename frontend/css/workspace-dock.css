@@ -873,12 +873,28 @@ body.hyt-reduced-motion *::after {
   transform: translateY(-50%) translateX(0);
 }
 
+/* The workspace measure, decided once here rather than per page.
+ *
+ * Every workspace page used to pick its own: 1320 on the student dashboard, 1080 on the profile,
+ * 1400 on the catalogue. On a 1440 screen that read as three products - one leaving a wide band
+ * of empty page on each side, one running edge to edge. So there is one measure and one gutter,
+ * and a page that has two kinds of content divides this width instead of stretching one column
+ * or leaving the rest blank.
+ *
+ * 1400 because a 1440 desktop should look like a desktop: 40px of page on each side at that size
+ * is enough to read as a frame without wasting a third of the screen, and the gutter scales down
+ * to 20px on a laptop and up to 44px on a very wide monitor rather than being a fixed band. */
+:root {
+  --shell-measure: 1400px;
+  --shell-gutter: clamp(20px, 2.6vw, 44px);
+}
+
 /* Main Workspace Container (Fluid full-width, zero dock overlap) */
 .hyt-workspace-main {
   width: 100%;
-  max-width: 1440px;
+  max-width: var(--shell-measure);
   margin: 0 auto;
-  padding: 1.75rem 1.75rem 3.5rem 5.5rem;
+  padding: 1.75rem var(--shell-gutter) 3.5rem 5.5rem;
   box-sizing: border-box;
 }
 
