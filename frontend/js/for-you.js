@@ -1954,11 +1954,6 @@
     return { track: '', reason: 'none' };
   }
 
-  function radarTrackName(track) {
-    var words = String(track || '').replace(/[-_]+/g, ' ').trim();
-    return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
-  }
-
   function radarPoints(axes, values) {
     var n = axes.length;
     return values.map(function (v, i) {
@@ -2031,7 +2026,7 @@
         return String((c && c.track) || '') === roleTrack;
       }).length : 0;
       parts.push('<p class="hyt-fy-radar-note">' + (roleTrack && roleTotal
-        ? 'This track\u2019s courses do not record skills yet: ' + fmtN(roleTotal) + ' ' + esc(radarTrackName(roleTrack)) +
+        ? 'This track\u2019s courses do not record skills yet: ' + fmtN(roleTotal) + ' ' + esc(trackLabel(roleTrack) || roleTrack) +
           ' courses, and none of them lists a skill. That is a gap in the catalogue, not a reading of you, so there is nothing to plot.'
         : named.length || savedCount
           ? 'Your skills do not point at a track the catalogue records skills for yet, so there is nothing to plot here.'
@@ -2041,7 +2036,7 @@
     }
 
     var row = byTrack[pick.track];
-    var name = radarTrackName(pick.track);
+    var name = trackLabel(pick.track) || pick.track;
     var total = DATA.courses.filter(function (c) { return String((c && c.track) || '') === pick.track; }).length;
     if (row.courses < 3 || Object.keys(row.skills).length < 3) {
       parts.push('<p class="hyt-fy-radar-note">This track’s courses do not record skills yet: ' +

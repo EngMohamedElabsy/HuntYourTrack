@@ -45,7 +45,7 @@ test('a track that records skills draws its shape, and the card names the denomi
 
   await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
   await expect(host.locator('.hyt-fy-radar-labels span')).not.toHaveCount(0);
-  await expect(host).toContainText(/The outline is the share of the [\d,]+ Data science courses that record a skill/);
+  await expect(host).toContainText(/The outline is the share of the [\d,]+ Data Science courses that record a skill/);
   await expect(host).toContainText(/out of [\d,]+ courses in the track/);
   await expect(host).toContainText(/The track is the one your target role reads like/);
   await expect(host).toContainText(/You have evidence of \d+ of these \d+ skills/);
