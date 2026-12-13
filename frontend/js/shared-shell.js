@@ -169,7 +169,7 @@
                         <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
-                        <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
+                        <a href="${navHref('providers.html')}">${wsNavIcon('M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16|M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20')}<span>Providers</span></a>
                         <a href="${navHref('students.html')}">${wsNavIcon('M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2|M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8|M21 21v-2a4 4 0 0 0-3-3.87|M15 3.13a4 4 0 0 1 0 7.75')}<span>Students</span></a>
                     </nav>
 
@@ -628,10 +628,21 @@
     // saved list is not the Courses page and lighting it would say the user is somewhere they
     // are not. Adding a destination is one line here.
     var SECTION_NAV = {
-        overview: 'index.html',
         'for-you': 'courses.html',
         roadmap: 'roadmap.html'
     };
+    /* `overview: 'index.html'` was here and it was wrong.
+     *
+     * The dashboard opens on its overview section, so every visit to the workspace marked the Home
+     * item active, revealed its label through
+     * `.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span` and told the reader - and a screen
+     * reader, through aria-current - that they were on the landing page while they were on their own
+     * dashboard. Measured on ccd610c7 in a signed-in frame: the Home item carried is-active and its
+     * label painted, while the other five stayed icon-only.
+     * The workspace's overview is not index.html and there is no nav item that means "your
+     * dashboard", so by this map's own rule - a section that is not in it lights nothing - it lights
+     * nothing. The catalogue and the roadmap entries are left alone; whether the dashboard's
+     * for-you section is the Courses page is a separate question for its owner. */
     function markActiveNav(sectionId) {
         var nav = document.querySelector('.hyt-ws-nav-links');
         if (!nav) return;
