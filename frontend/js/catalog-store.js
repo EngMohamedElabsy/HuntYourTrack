@@ -143,8 +143,12 @@
         if (!entry) return null;
         if (entry.src) return { src: entry.src, designed: false };
         if (entry.track) {
-            const prefix = typeof getAssetPrefix === 'function' ? getAssetPrefix() : '../';
-            return { src: prefix + 'assets/tracks/' + entry.track + '.svg', designed: true, track: entry.track };
+            /* The plate is drawn here, from the record's own id, so no two cards in a track show
+               the same picture and nothing is stored as a file. */
+            const plate = (map && typeof map.plate === 'function')
+                ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
+            if (!plate) return null;
+            return { src: plate, designed: true, track: entry.track };
         }
         return null;
     }

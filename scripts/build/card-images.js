@@ -17,7 +17,19 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
-const TRACKS = path.join(ROOT, 'frontend', 'assets', 'tracks');
+/* The track vocabulary, with the hue and the motif each one paints. The plates themselves are
+   generated in the browser from the record id, so there is no SVG file per track: twenty files
+   drawn once each made every card in a track look identical, which the owner called a problem.
+   The palette and the motif stay here, the composition is per record. */
+const TRACK_PAINT = {
+  agriculture: [96, 'grid'], 'ai-deeplearning': [268, 'net'], business: [212, 'grid'],
+  data: [186, 'bars'], design: [330, 'dots'], education: [142, 'bars'],
+  engineering: [26, 'grid'], environment: [120, 'dots'], finance: [204, 'bars'],
+  general: [222, 'grid'], health: [158, 'grid'], humanities: [46, 'dots'],
+  languages: [8, 'dots'], law: [238, 'bars'], marketing: [312, 'bars'],
+  media: [348, 'bars'], neutral: [216, 'dots'], science: [172, 'net'],
+  'social-science': [286, 'grid'], 'software-engineering': [196, 'bars'],
+};
 const OUT = path.join(DATA, 'card-images.json');
 
 /* The card refuses to paint a brand mark in a photograph slot, so the build must make the same
@@ -37,7 +49,7 @@ function jobId(job) {
 }
 
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return d; } };
-const tracks = new Set(fs.readdirSync(TRACKS).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, '')));
+const tracks = new Set(Object.keys(TRACK_PAINT));
 
 /* A track or faculty value, mapped to the placeholder that exists for it. The catalogue's own
    vocabulary first, then a keyword pass over the text a job posting carries. */
@@ -73,6 +85,15 @@ function trackFor(...values) {
 
 const out = {};
 const counts = { course: [0, 0, 0, 0], internship: [0, 0, 0, 0], job: [0, 0, 0, 0] };
+/* No two cards may show the same picture: a URL is used once, by the first record that carries
+   it, and every later record holding that same URL falls to its own generated plate. */
+const used = new Map();
+const duplicated = new Set();
+let displaced = 0;
+const claim = (url, id) => {
+  if (used.has(url)) { duplicated.add(url); displaced += 1; return false; }
+  used.set(url, id); return true;
+};
 const og = read('card-images-og.json', {});
 /* The verdicts from scripts/build/check-card-images.js. A URL that did not answer 200 with an
    image content type is demoted to the record's track placeholder rather than left on the card. */
@@ -87,8 +108,9 @@ let demoted = 0;
 for (const c of read('courses-catalog.json', [])) {
   const id = `course:${c.id}`;
   const own = String(c.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
-  if (isPicture(own)) demoted += 1;
+  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
+  if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
+  else if (isPicture(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(c.track, c.faculty) };
   counts.course[1] += 1;
 }
@@ -96,8 +118,9 @@ for (const c of read('courses-catalog.json', [])) {
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
   const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
-  if (isPicture(own)) demoted += 1;
+  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
+  if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
+  else if (isPicture(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title, o.desc) };
   counts.internship[1] += 1;
 }
@@ -112,6 +135,7 @@ fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
 console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
+console.log(`distinct source urls ${used.size}; ${duplicated.size} urls appear on more than one record and ${displaced} records moved to their own plate so no picture repeats`);
 for (const kind of ['course', 'internship', 'job']) {
   console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
 }

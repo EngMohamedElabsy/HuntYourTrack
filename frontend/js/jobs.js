@@ -396,12 +396,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
        its track is what the card shows - never a bare logo tile. The map is built by
        scripts/build/card-images.js and keyed by the posting id. */
-    /* HYT_CARD_ART is the one resolver: it returns the record's own source image when there is
-       one and the designed plate for its track otherwise, already prefixed for /pages/. Asking it
-       here is what keeps a posting's plate off a 404: the map's keys are track names, and the
-       tracks live at the site root, so 'assets/tracks/x.svg' from /pages/jobs.html points at
-       /pages/assets/tracks/x.svg, which does not exist. The plate carries the art alone; the
-       employer's mark is already 12px below it at the top of the body. */
+    /* HYT_CARD_ART is the one resolver: the record's own source image when there is one, and
+       otherwise the plate for its track, drawn in the browser from the posting's own id. Nothing
+       is fetched for a plate, so there is no path to get wrong. The employer's mark is already
+       12px below the cover at the top of the body. */
     var artSrc = '';
     if (!picture) {
       var art = (typeof window.HYT_CARD_ART === 'function')
@@ -409,8 +407,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         : (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function'
             ? window.HYT_CARD_IMAGES.for('job', String(j.__jid || '')) : null);
       if (art && art.src) artSrc = art.src;
-      else if (art && art.track) {
-        artSrc = (window.location.pathname.indexOf('/pages/') !== -1 ? '../' : '') + 'assets/tracks/' + art.track + '.svg';
+      else if (art && art.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function') {
+        artSrc = window.HYT_CARD_IMAGES.plate(art.track, art.key || ('job:' + String(j.__jid || '')));
       }
     }
     if (!picture && artSrc) {
