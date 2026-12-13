@@ -78,3 +78,58 @@
         font-weight: 700;
     }
 }
+
+/* ── the checkbox lists in the rail ──────────────────────────────────────── */
+.hyt-filter-item-label {
+    display: block;
+    margin: 0 0 0.35rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+
+.hyt-facet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-height: 13.5rem;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+}
+
+.hyt-facet-check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.35rem;
+    border-radius: var(--radius-md, 0.5rem);
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
+.hyt-facet-check:hover {
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+}
+
+.hyt-facet-check input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--brand-500);
+    cursor: pointer;
+}
+
+.hyt-facet-check-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hyt-facet-check-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    color: var(--color-muted-foreground);
+}
