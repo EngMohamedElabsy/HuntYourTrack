@@ -103,13 +103,13 @@ function wrongWorkspaceHtml(role, allowed) {
   a.in{background:#3b6cf6;color:#fff}
   a.out{border:1px solid #2a3550;color:#e8edf7}
 </style></head>
-<body><main><div class="card">
+<body><main><div class="card" id="hyt-wrong-workspace">
 <p class="tag">Signed in, wrong page</p>
 <h1>You are signed in as ${escapeHtml(held)}</h1>
 <p>This page is for ${escapeHtml(needs)}. Your session is still open and nothing has been signed
 out: the console, your saved items and your account are where you left them.</p>
 <div class="actions">
-<a class="in" href="/pages/${escapeHtml(home)}">${escapeHtml(homeLabel)}</a>
+<a class="in hyt-so-in" href="/pages/${escapeHtml(home)}">${escapeHtml(homeLabel)}</a>
 <a class="out" href="/">Back to the site</a>
 </div>
 </div></main></body></html>`;
