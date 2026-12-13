@@ -1919,15 +1919,24 @@
         const match = Array.from(el.options).find(
           (o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === low
         );
-        if (match) { el.value = match.value; return; }
-        if (!raw) { el.value = ''; return; }
-        const extra = document.createElement('option');
-        extra.value = raw;
-        extra.textContent = (window.HYT_LABELS && typeof window.HYT_LABELS.facultyLabel === 'function')
-          ? window.HYT_LABELS.facultyLabel(raw)
-          : raw;
-        el.appendChild(extra);
-        el.value = raw;
+        if (match) el.value = match.value;
+        else if (!raw) el.value = '';
+        else {
+          const extra = document.createElement('option');
+          extra.value = raw;
+          extra.textContent = (window.HYT_LABELS && typeof window.HYT_LABELS.facultyLabel === 'function')
+            ? window.HYT_LABELS.facultyLabel(raw)
+            : raw;
+          el.appendChild(extra);
+          el.value = raw;
+        }
+        /* The trigger prints the option's words, and it printed them once when the menu was built.
+           Setting the value here is not a change event, so a faculty the account already holds -
+           "computers-ai" - stayed behind a trigger reading "Not set" while the value underneath was
+           right, which reads as a form that lost the answer. Say the words again after the value
+           moves. A menu that has not attached yet reads the value when it builds, so this is only
+           needed when one is already there. */
+        if (el.__hytMenu && typeof el.__hytMenu.sync === 'function') el.__hytMenu.sync();
       }
 
       /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
