@@ -110,6 +110,7 @@ package "Identity and access" {
       created_at : timestamp
       updated_at : timestamp
     + account_id : bigint
+      for_you_json : json
   }
   entity "profile_publications" as profile_publications {
       id : char(22)
