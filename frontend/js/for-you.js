@@ -2216,8 +2216,8 @@
     var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
     if (chip) chip.textContent = fmtN(applyFilters(tab, pool).length);
     /* Two numbers, each saying what it counts: what fits this profile, and how much there is in
-       the catalogue to fit. A reader can then tell "9 that fit you" from "10,505 courses", and
-       neither number is doing the other's job. */
+       the catalogue to fit. A reader can then tell the fit count from the catalogue's own count,
+       and neither number is doing the other's job. Neither is written here - both are read. */
     try {
       var btnEl = document.getElementById('hyt-fy-tab-' + tab);
       var srcForTotal = tabSource(tab);
