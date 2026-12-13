@@ -114,10 +114,10 @@ test('a real name still saves, and an empty optional field still clears', async 
   const { api, storage } = loadDemo();
   await signUp(api, storage);
 
-  const named = await api.send('PATCH', '/auth/profile', JSON.stringify({ name: '  Mohamed Elabsy  ', faculty: 'Engineering' }));
+  const named = await api.send('PATCH', '/auth/profile', JSON.stringify({ name: '  Mariam Adel  ', faculty: 'Engineering' }));
   const body = await readBody(named);
   assert.strictEqual(named.status, 200);
-  assert.strictEqual(String(body.user.name).trim(), 'Mohamed Elabsy', `name stored as ${JSON.stringify(body.user.name)}`);
+  assert.strictEqual(String(body.user.name).trim(), 'Mariam Adel', `name stored as ${JSON.stringify(body.user.name)}`);
 
   const cleared = await readBody(await api.send('PATCH', '/auth/profile', JSON.stringify({ faculty: '' })));
   assert.strictEqual(cleared.user.faculty, null, 'an emptied optional field clears rather than being refused');
