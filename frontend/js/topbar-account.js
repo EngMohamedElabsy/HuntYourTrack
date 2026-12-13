@@ -174,7 +174,7 @@
         var avatar = esc(String(full).trim().charAt(0).toUpperCase() || 'U');
         try {
             var saved = user.avatarUrl || (user.email && window.localStorage.getItem('hyt_avatar_' + String(user.email).toLowerCase()));
-            if (saved) avatar = '<img src="' + esc(saved) + '" alt="' + esc(short) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
+            if (saved && !(window.HYT_TOPBAR && window.HYT_TOPBAR.paintAvatar)) avatar = '<img src="' + esc(saved) + '" alt="' + esc(short) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
         } catch (e) {}
         return '<button type="button" class="nav-user-pill hyt-account-chip" id="hyt-account-chip" '
             + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
@@ -492,6 +492,10 @@
             + (role === 'provider' && user.providerSlug ? '?id=' + encodeURIComponent(user.providerSlug) : '');
         fixSavedLink(role);
         host.innerHTML = chipHtml(user, role) + menuHtml(role, portal);
+        if (window.HYT_TOPBAR && window.HYT_TOPBAR.paintAvatar) {
+            window.HYT_TOPBAR.paintAvatar(host.querySelector('.user-avatar-circle'), user.avatarUrl,
+                user.name || user.email || BADGES[role]);
+        }
         /* One menu per page carries the id older code and the audits look for. The first menu drawn
            on a page takes it; a page that draws two bars keeps the second on its class and its
            data-hyt-account-menu mark, so a lookup by id can never land on the menu that is hidden
