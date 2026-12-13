@@ -1,0 +1,471 @@
+[
+ {
+  "family": "data-ai",
+  "layer": 1,
+  "layerName": "Python and the maths",
+  "node": "Probability",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "cloud-devops",
+  "layer": 1,
+  "layerName": "Systems and networks",
+  "node": "Scripting",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "web",
+  "layer": 1,
+  "layerName": "The page",
+  "node": "Accessibility and the browser",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mobile",
+  "layer": 2,
+  "layerName": "Build a screen",
+  "node": "Android and Compose",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mobile",
+  "layer": 3,
+  "layerName": "Data on the phone",
+  "node": "REST and JSON",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mobile",
+  "layer": 3,
+  "layerName": "Data on the phone",
+  "node": "Sync and offline",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mobile",
+  "layer": 4,
+  "layerName": "Quality",
+  "node": "Performance",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 3,
+  "layerName": "Research",
+  "node": "Personas and journeys",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 4,
+  "layerName": "Interface",
+  "node": "Layout and typography",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 5,
+  "layerName": "Show the work",
+  "node": "Handoff to engineers",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 5,
+  "layerName": "Show the work",
+  "node": "Case studies",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design-practice",
+  "layer": 2,
+  "layerName": "Visual craft",
+  "node": "Typography and colour",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 1,
+  "layerName": "Finance foundations",
+  "node": "Economics",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 2,
+  "layerName": "Markets and instruments",
+  "node": "Derivatives and risk",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 5,
+  "layerName": "Risk, fraud and regulation",
+  "node": "Regulation and compliance",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "science",
+  "layer": 2,
+  "layerName": "Mathematics",
+  "node": "Statistics",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "engineering",
+  "layer": 2,
+  "layerName": "Design and drawing",
+  "node": "CAD and modelling",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "global-languages",
+  "layer": 2,
+  "layerName": "Structure",
+  "node": "Vocabulary",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "global-languages",
+  "layer": 5,
+  "layerName": "Culture and proof",
+  "node": "Translation and interpreting",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "digital-marketing",
+  "layer": 3,
+  "layerName": "Search and ads",
+  "node": "Conversion",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "digital-marketing",
+  "layer": 4,
+  "layerName": "Email and automation",
+  "node": "Automation and CRM",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "education",
+  "layer": 4,
+  "layerName": "Research and evidence",
+  "node": "Evaluation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "education",
+  "layer": 5,
+  "layerName": "Schools and systems",
+  "node": "Leadership and administration",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "networking",
+  "layer": 4,
+  "layerName": "Network security",
+  "node": "Firewalls and segmentation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mechanical-engineering",
+  "layer": 4,
+  "layerName": "Model it",
+  "node": "Simulation and FEA",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mechanical-engineering",
+  "layer": 4,
+  "layerName": "Model it",
+  "node": "Design for manufacture",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mechanical-engineering",
+  "layer": 5,
+  "layerName": "Build it",
+  "node": "Design project",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "public-health",
+  "layer": 2,
+  "layerName": "Measure it",
+  "node": "Epidemiology",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "public-health",
+  "layer": 2,
+  "layerName": "Measure it",
+  "node": "Biostatistics",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "public-health",
+  "layer": 2,
+  "layerName": "Measure it",
+  "node": "Surveillance",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "public-health",
+  "layer": 3,
+  "layerName": "Intervene",
+  "node": "Evaluation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 2,
+  "layerName": "Signals and systems",
+  "node": "Filtering and DSP",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 3,
+  "layerName": "Power and energy",
+  "node": "Batteries and EVs",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 4,
+  "layerName": "Embedded hardware",
+  "node": "Hardware description",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 5,
+  "layerName": "Build and measure",
+  "node": "Prototype project",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 5,
+  "layerName": "Build and measure",
+  "node": "Standards and safety",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "medicine-healthcare",
+  "layer": 1,
+  "layerName": "The body in front of you",
+  "node": "Physiology",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "medicine-healthcare",
+  "layer": 3,
+  "layerName": "Clinical skills",
+  "node": "Procedures and monitoring",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "medicine-healthcare",
+  "layer": 4,
+  "layerName": "Ethics, law and evidence",
+  "node": "Law and policy",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "medicine-healthcare",
+  "layer": 5,
+  "layerName": "Careers and systems",
+  "node": "Careers in care",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 2,
+  "layerName": "Find and test an idea",
+  "node": "Validation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 2,
+  "layerName": "Find and test an idea",
+  "node": "Competitive analysis",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 3,
+  "layerName": "Money",
+  "node": "Pricing and revenue",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 4,
+  "layerName": "Build and sell",
+  "node": "Build the product",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 5,
+  "layerName": "Scale and lead",
+  "node": "Scaling",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 5,
+  "layerName": "Scale and lead",
+  "node": "Negotiation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 1,
+  "layerName": "Soil, plants and climate",
+  "node": "Climate and water",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 2,
+  "layerName": "Farming practice",
+  "node": "Livestock",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 2,
+  "layerName": "Farming practice",
+  "node": "Pest and disease",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 3,
+  "layerName": "Sustainability",
+  "node": "Agroforestry",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 4,
+  "layerName": "Economics and policy",
+  "node": "Markets and trade",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 4,
+  "layerName": "Economics and policy",
+  "node": "Policy and extension",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "english-communication",
+  "layer": 3,
+  "layerName": "English for study",
+  "node": "Reading for study",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "english-communication",
+  "layer": 4,
+  "layerName": "Speaking and listening",
+  "node": "Listening",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "english-communication",
+  "layer": 5,
+  "layerName": "Prove the level",
+  "node": "IELTS",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 2,
+  "layerName": "Sustainable practice",
+  "node": "Agroforestry and biodiversity",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 2,
+  "layerName": "Sustainable practice",
+  "node": "Integrated systems",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 3,
+  "layerName": "Climate and policy",
+  "node": "Certification and standards",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 4,
+  "layerName": "Measure and improve",
+  "node": "Monitoring and data",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 4,
+  "layerName": "Measure and improve",
+  "node": "Life-cycle and footprint",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 1,
+  "layerName": "Mechanics and materials",
+  "node": "Materials",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 2,
+  "layerName": "Structures",
+  "node": "Loads and analysis",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 2,
+  "layerName": "Structures",
+  "node": "Earthquake and wind",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 4,
+  "layerName": "Infrastructure",
+  "node": "Transport",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 4,
+  "layerName": "Infrastructure",
+  "node": "Geotechnical",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 5,
+  "layerName": "Practise civil engineering",
+  "node": "Safety and standards",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 5,
+  "layerName": "Practise civil engineering",
+  "node": "Sustainability",
+  "why": "the catalogue holds no course for this step"
+ }
+]
