@@ -127,7 +127,7 @@
                      then the slot holds a dash, the same mark index.html uses for a figure it has
                      not earned. A real zero (a query that matches nothing) is still printed as 0,
                      because by then something was counted. -->
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
                 <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">…</span>)</span></button>
                 <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">…</span>)</span></button>
                 <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span id="tab-count-orgs">…</span>)</span></button>
@@ -377,6 +377,15 @@
                 });
             }
             document.getElementById('tab-count-courses').textContent = (matchedCourses.length || companyCourses.length).toLocaleString('en-US');
+            /* With nothing typed, that number is the whole course pool: the harvested catalogue
+               plus the rows an administrator added. The catalogue page prints the same total as a
+               sum (10,063 catalogue courses + 442 added by admin), and a bare "Courses (10,505)"
+               beside it read as a second, unrelated total. This names the two sets the number
+               counts. It is copy, not arithmetic: nothing is recomputed here, and the note is
+               shown only while the number is that whole pool, because a search narrows it to
+               matches and a match count is not the inventory. */
+            const courseScope = document.getElementById('tab-scope-courses');
+            if (courseScope) courseScope.hidden = !!cleanQuery;
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
             document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
@@ -477,7 +486,7 @@
                     html += `
                         <div style="margin-bottom: 2.25rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')})</h2>
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')}${cleanQuery ? '' : ', incl. added by admin'})</h2>
                                 ${currentTab === 'all' && matchedCourses.length > 12 ? `<a class="btn btn-secondary btn-sm" href="courses.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</a>` : ''}
                             </div>
                             <div class="${viewClass}">

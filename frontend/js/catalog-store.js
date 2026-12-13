@@ -3827,6 +3827,14 @@
         return (window.HYT_NAV && typeof window.HYT_NAV.withApiBase === 'function') ? window.HYT_NAV.withApiBase(url) : url;
     }
 
+    /* The same name, compared the same way on both sides. A company follow stores the employer's
+       display name and a slug derived from it, and a row written before the API carried the name
+       back answered with the slug alone - so "Note Org" and "note-org" are the same follow here,
+       which is the comparison the button needs and the one an exact match was failing. */
+    function followKey(value) {
+        return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+
     window.HYT_FOLLOWS = {
         getAll() {
             return safeReadJson(FOLLOWS_KEY, []);
@@ -3882,11 +3890,11 @@
         isFollowing(targetName) {
             // Following is account state: with no API there is no account to follow from.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return false;
-            const t = String(targetName || '').trim().toLowerCase();
+            const t = followKey(targetName);
             if (!t) return false;
             const user = getCurrentUser();
             const email = (user && user.email ? user.email : 'guest').toLowerCase();
-            return this.getAll().some(f => f.userEmail === email && f.target.toLowerCase() === t);
+            return this.getAll().some(f => f.userEmail === email && followKey(f.target) === t);
         },
         getFollowersCount(targetName) {
             const t = String(targetName || '').trim().toLowerCase();
