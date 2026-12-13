@@ -130,6 +130,40 @@ async function run() {
         // subtitle above these cards still promises "live deadline countdown timers", which is a
         // copy question for whoever owns the landing page, not something a smoke test should bless.
 
+        /* Two checks came here from tests/rigorous-e2e-audit.js, which asserted this same landing
+           page and had gone stale against it: its hero selector, its dock count, its radar canvas
+           id and its hard-redirect route guards all described a site that no longer exists, so it
+           stopped at its first section and never ran the rest. The two below are the ones from its
+           i18n and leak sections that had no home here; the rest of it was already covered by
+           tests/guards.spec.ts, navigation.spec.ts, responsive.spec.ts, roadmap-map.spec.ts and
+           tests/auth-e2e-flow-test.js. */
+        const arabicRegex = /[\u0600-\u06FF]/;
+        const landingText = await page.evaluate(() => document.body.innerText);
+        assert.equal(arabicRegex.test(landingText), false, 'Zero Arabic characters allowed across the entire landing page DOM');
+        const leakedArabic = await page.evaluate(() => {
+            const arabic = /[\u0600-\u06FF]/;
+            return Array.from(document.querySelectorAll('[data-i18n]')).map((el) => ({
+                key: el.getAttribute('data-i18n'),
+                text: el.tagName === 'INPUT' ? el.placeholder : el.innerText
+            })).filter((item) => arabic.test(item.text));
+        });
+        assert.deepEqual(leakedArabic, [], 'Zero Arabic strings allowed in English mode');
+
+        // A guest is never shown a door to the admin console or the developer pages.
+        const guestToolLinks = await page.evaluate(() => Array.from(document.querySelectorAll('nav a[href]'))
+            .map((a) => a.getAttribute('href') || '')
+            .filter((href) => /admin\.html|components\.html|workflow\.html/.test(href)));
+        assert.deepEqual(guestToolLinks, [], 'Guest view must never link to admin, components or workflow pages');
+
+        // The 3D card flip: front, back, front again.
+        const flipButton = page.locator('.btn-flip-card').first();
+        assert.equal(await flipButton.count(), 1, 'A career track card must offer the 3D flip');
+        await flipButton.click();
+        assert.equal(await page.locator('.track-card').first().evaluate((el) => el.classList.contains('flipped')), true, 'The flip button must turn the card over');
+        await page.locator('.btn-flip-card-back').first().click();
+        assert.equal(await page.locator('.track-card').first().evaluate((el) => el.classList.contains('flipped')), false, 'The back button must turn it back');
+
+
         // -------------------------------------------------------------
         // 2. TEST STRICT ROUTE GUARDING (admin.html & student.html)
         // -------------------------------------------------------------
@@ -190,7 +224,7 @@ async function run() {
         await page.goto(`http://127.0.0.1:${address.port}/auth.html`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Auth page should have zero horizontal overflow on 375px mobile');
 
-        console.log('✅ Landing smoke assertions passed: title, LTR/English defaults, hero galaxy canvas and the Track Hunter section, no language toggle, the dark/light switch in both directions, pre-seeded opportunities, the sign-in card and its password mask, and no horizontal overflow on the landing and auth pages at 375px.');
+        console.log('✅ Landing smoke assertions passed: title, LTR/English defaults, hero galaxy canvas and the Track Hunter section, no language toggle, no Arabic in the English UI, the dark/light switch in both directions, pre-seeded opportunities, no admin or developer link for a guest, the 3D card flip, the sign-in card and its password mask, and no horizontal overflow on the landing and auth pages at 375px.');
     } finally {
         if (browser) await browser.close();
         if (server.listening) {
