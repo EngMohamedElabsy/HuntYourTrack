@@ -195,3 +195,57 @@
     .hyt-ach-row { grid-template-columns: auto minmax(0, 1fr); }
     .hyt-ach-remove { grid-column: 2; justify-self: start; }
 }
+
+/* ── what was kept, and what he has already ──────────────────────────────── */
+
+/* A file input cannot be refilled after a reload, so the card names the file it kept right
+   where the empty control sits. Without this line the box said "No file chosen" over a
+   certificate that was safely stored and listed below. */
+.hyt-ach-kept {
+    margin: calc(var(--space-2) * -1) 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-left: var(--border-w-accent) solid var(--state-info);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+}
+.hyt-ach-kept[hidden] { display: none; }
+
+/* Suggestions under the title: what this account is already registered in, and what it has
+   already recorded, so the field is picked from rather than typed blind. */
+.hyt-ach-suggest { position: relative; }
+.hyt-ach-suggest[hidden] { display: none; }
+.hyt-ach-suggest-list {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    z-index: 30;
+    max-height: 15rem;
+    overflow: auto;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    border: var(--border-w) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    box-shadow: var(--shadow-lg);
+}
+.hyt-ach-suggest-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+}
+.hyt-ach-suggest-item:hover,
+.hyt-ach-suggest-item[data-active="true"] { background: var(--color-muted); }
+.hyt-ach-suggest-where { color: var(--color-muted-foreground); font-size: var(--text-xs); white-space: nowrap; }
