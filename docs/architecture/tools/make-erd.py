@@ -11,6 +11,13 @@ foreign key. Without the foreign-key clauses a table that later repoints its key
 being drawn against the table it no longer references. The
 schema_migrations table that migrate.js creates itself is added at the end.
 
+A table does not always stay a table. 016_accounts.sql renames app_users to accounts and
+users to users_legacy, drops the second, and leaves two views behind, so RENAME TABLE,
+DROP TABLE, CREATE VIEW and DROP VIEW are applied too: the rename carries the entity and
+every foreign key that pointed at the old name, and a name that becomes a view stops being
+drawn as a table. Without that the diagram kept the pre-016 shape - `accounts`, the table
+everything now points at, was missing, and seventeen relations pointed at a view.
+
     python3 docs/architecture/tools/make-erd.py            # writes erd.puml
     python3 docs/architecture/tools/make-erd.py --check     # fails if erd.puml is stale
 """
@@ -25,8 +32,8 @@ SQL_MANIFEST = os.path.join(SQL_ROOT, 'manifest.json')
 OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
 
 GROUPS = [
-    ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'app_password_resets',
-                             'roles', 'users', 'student_profiles', 'profile_publications',
+    ('Identity and access', ['accounts', 'admin_scopes', 'app_sessions', 'app_password_resets',
+                             'roles', 'student_profiles', 'profile_publications',
                              'student_achievements',
                              'sessions', 'schema_migrations']),
     ('Catalogue', ['providers', 'provider_connectors', 'provider_connector_runs',
@@ -94,6 +101,17 @@ def statements(sql):
 COL_RE = re.compile(r'`?(\w+)`?\s+([A-Za-z]+(?:\s+UNSIGNED)?(?:\s*\([^)]*\))?)')
 FK_RE = re.compile(r'FOREIGN KEY\s*\(\s*`?(\w+)`?\s*\)\s*REFERENCES\s*`?(\w+)`?\s*\(\s*`?(\w+)`?', re.I)
 
+# A definition inside CREATE TABLE is a table constraint when it STARTS with one of these words.
+# It used to be a prefix test, so a column called `checked` or `checked_at` began with CHECK and
+# was thrown away as a constraint: two columns were missing from the diagram for that reason.
+CONSTRAINT_HEAD_RE = re.compile(r'(?:PRIMARY\s+KEY|UNIQUE|KEY|INDEX|FULLTEXT|SPATIAL|CONSTRAINT|CHECK)\b')
+RENAME_TABLE_RE = re.compile(r'^RENAME\s+TABLE\s+(.+)$', re.I | re.S)
+CREATE_VIEW_RE = re.compile(
+    r'^CREATE\s+(?:OR\s+REPLACE\s+)?(?:ALGORITHM\s*=\s*\w+\s+)?(?:DEFINER\s*=\s*\S+\s+)?'
+    r'(?:SQL\s+SECURITY\s+\w+\s+)?VIEW\s+`?(\w+)`?', re.I)
+DROP_VIEW_RE = re.compile(r'^DROP\s+VIEW\s+(?:IF\s+EXISTS\s+)?`?(\w+)`?', re.I)
+DROP_TABLE_RE = re.compile(r'^DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(.+)$', re.I | re.S)
+
 
 def migration_paths():
     """Every migration, in the order the runner applies it: the manifest's list, not a sort."""
@@ -105,7 +123,10 @@ def migration_paths():
 # A guarded migration prepares its DDL as a string literal: SET @sql := IF(..., 'ALTER TABLE ...',
 # 'DO 0'); PREPARE ... The statement the database actually runs lives inside the quotes, so it is
 # parsed here as well, or the diagram quietly loses the column the guard adds (040, 041, 043).
-QUOTED_DDL_RE = re.compile(r"'((?:ALTER|CREATE)\s+TABLE\b[^']*)'", re.I)
+# The quoted statement can contain single quotes of its own, doubled for the SQL string literal
+# (ENUM(''achievement'', ''certificate'')). Stopping at the first quote cut the type short, so the
+# doubled form is part of the match and is unescaped before the statement is parsed.
+QUOTED_DDL_RE = re.compile(r"'((?:ALTER|CREATE)\s+TABLE\b(?:[^']|'')*)'", re.I)
 
 
 def apply_statement(stmt, schema):
@@ -114,6 +135,14 @@ def apply_statement(stmt, schema):
         create(stmt, schema)
     elif head.startswith('ALTER TABLE'):
         alter(stmt, schema)
+    elif head.startswith('RENAME TABLE'):
+        rename_table(stmt, schema)
+    elif head.startswith(('CREATE VIEW', 'CREATE OR REPLACE VIEW', 'CREATE ALGORITHM')):
+        create_view(stmt, schema)
+    elif head.startswith('DROP VIEW'):
+        drop_view(stmt, schema)
+    elif head.startswith('DROP TABLE'):
+        drop_table(stmt, schema)
 
 
 def parse(schema):
@@ -122,7 +151,7 @@ def parse(schema):
         for stmt in statements(sql):
             apply_statement(stmt, schema)
             for quoted in QUOTED_DDL_RE.findall(stmt):
-                apply_statement(quoted, schema)
+                apply_statement(quoted.replace("''", "'"), schema)
     schema['schema_migrations'] = {
         'cols': [('filename', 'varchar(160)'), ('applied_at', 'datetime')],
         'pk': ['filename'],
@@ -144,9 +173,9 @@ def create(stmt, schema):
     for part in split_top(body[:i - 1]):
         part = part.strip()
         upper = part.upper()
-        if upper.startswith('PRIMARY KEY'):
+        if CONSTRAINT_HEAD_RE.match(upper) and upper.startswith('PRIMARY KEY'):
             pk += re.findall(r'`?(\w+)`?', part[part.index('(') + 1:part.rindex(')')])
-        elif upper.startswith(('UNIQUE', 'KEY', 'INDEX', 'FULLTEXT', 'CONSTRAINT', 'CHECK')):
+        elif CONSTRAINT_HEAD_RE.match(upper):
             fm = FK_RE.search(part)
             if fm:
                 fk[fm.group(1)] = (fm.group(2), fm.group(3))
@@ -158,6 +187,49 @@ def create(stmt, schema):
             if cm:
                 cols.append((cm.group(1), cm.group(2)))
     schema[name] = {'cols': cols, 'pk': pk, 'fk': fk, 'fk_names': fk_names}
+
+
+def rename_table(stmt, schema):
+    """Move an entity to its new name, and every foreign key that pointed at the old one.
+
+    MySQL carries the foreign keys with the rename, so the diagram has to as well: the tables
+    that reference app_users still say app_users in their own CREATE TABLE, which is why the
+    relations pointed at a view after 016 renamed the table to accounts."""
+    m = RENAME_TABLE_RE.match(stmt.strip())
+    if not m:
+        return
+    for part in split_top(m.group(1)):
+        pair = re.match(r'\s*`?(\w+)`?\s+TO\s+`?(\w+)`?\s*$', part.strip(), re.I)
+        if not pair:
+            continue
+        old, new = pair.group(1), pair.group(2)
+        if old in schema:
+            schema[new] = schema.pop(old)
+        for table in schema.values():
+            for column, (parent, referenced) in list(table['fk'].items()):
+                if parent == old:
+                    table['fk'][column] = (new, referenced)
+
+
+def create_view(stmt, schema):
+    """A name that becomes a view stops being a table: the entity and its relations go."""
+    m = CREATE_VIEW_RE.match(stmt.strip())
+    if m:
+        schema.pop(m.group(1), None)
+
+
+def drop_view(stmt, schema):
+    m = DROP_VIEW_RE.match(stmt.strip())
+    if m:
+        schema.pop(m.group(1), None)
+
+
+def drop_table(stmt, schema):
+    m = DROP_TABLE_RE.match(stmt.strip())
+    if not m:
+        return
+    for name in re.findall(r'`?(\w+)`?', m.group(1)):
+        schema.pop(name, None)
 
 
 def alter(stmt, schema):
