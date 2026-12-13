@@ -494,25 +494,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return null;
   }
 
-  /* the courses the authored ladder places in one layer: same title match the
-     ladder page uses, so the counts here and there agree */
+  /* the courses the authored ladder places in one layer: the step's own courses when the ladder
+     names them, and the layer's title pattern when it does not. One rule, in roadmap-layers.js,
+     so the count here and the count the plan prints are the same number */
   function layerMatches(ladderId, layer) {
     var key = ladderId + ':' + layer.n;
     if (layerCountCache[key]) return layerCountCache[key];
-    var pats = ((layer.match && layer.match.any) || []).map(function (p) {
-      try { return new RegExp(p, 'i'); } catch (e) { return null; }
-    }).filter(Boolean);
+    var api = window.HYT_ROADMAP_LAYERS;
+    var hits;
+    if (api && typeof api.layerCourses === 'function') {
+      hits = api.layerCourses(layer, CATALOG, byId);
+    } else {
+      var pats = ((layer.match && layer.match.any) || []).map(function (p) {
+        try { return new RegExp(p, 'i'); } catch (e) { return null; }
+      }).filter(Boolean);
+      hits = pats.length ? CATALOG.filter(function (c) {
+        var t = String(c.title || '');
+        for (var i = 0; i < pats.length; i++) if (pats[i].test(t)) return true;
+        return false;
+      }) : [];
+    }
     /* the same pool the onboarding plan draws from (roadmap-layers.js owns the rule): a step that
        counted a course the plan refuses to print would show two numbers for one step */
-    var eligible = (window.HYT_ROADMAP_LAYERS && typeof window.HYT_ROADMAP_LAYERS.planEligible === 'function')
-      ? window.HYT_ROADMAP_LAYERS.planEligible
-      : function () { return true; };
-    var hits = pats.length ? CATALOG.filter(function (c) {
-      if (!eligible(c)) return false;
-      var t = String(c.title || '');
-      for (var i = 0; i < pats.length; i++) if (pats[i].test(t)) return true;
-      return false;
-    }) : [];
+    var eligible = (api && typeof api.planEligible === 'function') ? api.planEligible : function () { return true; };
+    hits = hits.filter(function (c) { return eligible(c); });
     if (CATALOG.length) layerCountCache[key] = hits;
     return hits;
   }
@@ -2200,6 +2205,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function planSentence() {
     var coverage = ladderCoverage();
+    /* every family has a ladder now, so a band that says otherwise is a data fault rather than a
+       gap in the paths: it says what the student can do instead of counting paths that all exist */
+    if (coverage.reached >= coverage.total) {
+      return 'This track family has no authored path on file, so this roadmap is what you put in it.';
+    }
     return 'HuntYourTrack has written a ladder for ' + coverage.reached + ' of the ' + coverage.total +
       ' track families in the catalog, and this is not one of them. So this roadmap is what you put in it.';
   }
