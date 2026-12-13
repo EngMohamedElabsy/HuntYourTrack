@@ -32,7 +32,18 @@ const WIDTH = /^(0|[0-9.]+(px|em|rem|pt|%)|thin|medium|thick)$/i;
 const STYLE = /^(none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i;
 
 function canonicalValue(prop, value) {
-  const v = String(value).trim().replace(/\s+/g, ' ');
+  let v = String(value).trim().replace(/\s+/g, ' ');
+  /* `background: none !important` and `background: transparent !important` are the same
+     declaration to every browser and were still two different lines here, because the spelling
+     test compared the whole value including the flag. Take the flag off, canonicalise what is
+     left, put it back. */
+  const important = /\s*!important$/i.test(v);
+  if (important) v = v.replace(/\s*!important$/i, '').trim();
+  const out = canonicalBody(prop, v);
+  return important ? out + ' !important' : out;
+}
+
+function canonicalBody(prop, v) {
   if (prop === 'background' && v === 'none') return 'transparent';
   if (SHORTHAND.test(prop)) {
     const parts = [];
@@ -59,11 +70,53 @@ function canonicaliseCss(text) {
   return String(text)
     .split('\n')
     .map((line) => {
+      /* One declaration on its own line: the shape an authored stylesheet has. */
       const m = line.match(/^(\s*)([a-z-]+)(\s*:\s*)(.+?)(;?)$/i);
-      if (!m) return line;
-      return m[1] + m[2] + m[3] + canonicalValue(m[2].toLowerCase(), m[4]) + m[5];
+      if (m) return m[1] + m[2] + m[3] + canonicalValue(m[2].toLowerCase(), m[4]) + m[5];
+      /* A whole rule on one line, which is the shape this block is written in: every rule the
+         page keeps is minified onto a single line, so the per-line branch above never matched
+         one and the canonical form was never applied to the declarations that matter. That is
+         why the copy kept going stale between lanes: each Chrome's spelling was written down
+         verbatim, and the next lane's Chrome spelled it differently. */
+      const rule = line.match(/^(.*\{)([^{}]*)(\}.*)$/);
+      if (!rule) return line;
+      return rule[1] + canonicalDeclarations(rule[2]) + rule[3];
     })
     .join('\n');
+}
+
+/* The declarations in a block, split where a declaration really ends: not inside a url(), a
+   quoted string or a data: URI, all of which can contain a semicolon. */
+function splitDeclarations(block) {
+  const out = [];
+  let depth = 0;
+  let quote = '';
+  let current = '';
+  for (let i = 0; i < block.length; i += 1) {
+    const ch = block[i];
+    if (quote) {
+      current += ch;
+      if (ch === quote && block[i - 1] !== '\\') quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; current += ch; continue; }
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ';' && depth === 0) { out.push(current); current = ''; continue; }
+    current += ch;
+  }
+  if (current) out.push(current);
+  return out;
+}
+
+function canonicalDeclarations(block) {
+  return splitDeclarations(block)
+    .map((decl) => {
+      const dm = decl.match(/^(\s*)([a-z-]+)(\s*:\s*)(.+?)(\s*)$/i);
+      if (!dm) return decl;
+      return dm[1] + dm[2] + dm[3] + canonicalValue(dm[2].toLowerCase(), dm[4]) + dm[5];
+    })
+    .join(';');
 }
 
 module.exports = { canonicaliseCss, canonicalValue };
@@ -319,12 +372,32 @@ async function main() {
   if (check) {
     /* the page may have been written by a different Chrome: compare canonical to canonical */
     const blockInPage = html.slice(html.indexOf(START) + START.length, endAt);
-    const pageCanonical = html.slice(0, startAt) + canonicaliseCss(blockInPage) + html.slice(endAt + END.length);
+    const pageCanonical = html.slice(0, startAt) + START + canonicaliseCss(blockInPage) + END + html.slice(endAt + END.length);
     if (pageCanonical === next || next === html) {
       console.log(`404.html styles are current (${Math.round(block.length / 1024)}KB inline)`);
       return 0;
     }
     console.error('404.html styles are out of date: run node scripts/ci/inline-404-styles.js');
+    /* Say WHAT is stale. "Out of date" with no line is what made this fail three times tonight
+       without anyone able to see the difference from the log: the author regenerates, the check
+       disagrees again, and the log holds one sentence. Print the first few lines that differ, the
+       copy first and the fresh render second, so the next lane can tell a browser spelling apart
+       from a real stylesheet change. */
+    const pageLines = pageCanonical.split('\n');
+    const nextLines = next.split('\n');
+    const shown = [];
+    for (let i = 0; i < Math.max(pageLines.length, nextLines.length) && shown.length < 4; i += 1) {
+      const a = String(pageLines[i] ?? '(no line)');
+      const b = String(nextLines[i] ?? '(no line)');
+      if (a === b) continue;
+      let at = 0;
+      while (at < a.length && at < b.length && a[at] === b[at]) at += 1;
+      const from = Math.max(0, at - 60);
+      shown.push(
+        `  line ${i + 1}, first difference at column ${at + 1}\n    in the page: ...${a.slice(from, from + 200)}\n    fresh      : ...${b.slice(from, from + 200)}`
+      );
+    }
+    console.error(`the copy and a fresh render differ on ${shown.length >= 4 ? 'at least four' : shown.length} line(s):\n${shown.join('\n')}`);
     process.exit(1);
   }
 
