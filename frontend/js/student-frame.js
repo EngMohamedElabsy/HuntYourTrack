@@ -215,71 +215,77 @@
   function groupSaved() {
     var grid = document.getElementById('student-saved-grid');
     if (!grid) return;
-    var items = grid.querySelectorAll('[data-saved-type]');
-    if (!items.length) return;
     var section = document.querySelector('[data-ws-section="saved"]');
     if (!section) return;
+
+    var items = [].slice.call(grid.querySelectorAll('[data-saved-type]'));
+    var others = document.getElementById('student-saved-others');
+    var rows = others ? [].slice.call(others.children) : [];
+    if (!items.length && !rows.length) return;
 
     var host = document.getElementById('sf-saved-groups');
     if (!host) {
       host = el('div', 'sf-saved-groups');
       host.id = 'sf-saved-groups';
       var strip = document.getElementById('student-strip-saved');
-      var anchor = strip && strip.nextSibling;
-      if (strip && anchor) section.insertBefore(host, anchor);
+      var bar = section.querySelector('.sf-secbar');
+      if (bar && bar.nextSibling) section.insertBefore(host, bar.nextSibling);
       else if (strip) strip.parentNode.insertBefore(host, strip.nextSibling);
       else section.appendChild(host);
-      var oldPanel = grid.closest('.hyt-panel-card');
-      if (oldPanel) oldPanel.classList.add('sf-legacy-figures');
     }
+
+    /* Rebuild only when the cards themselves changed. The page repaints its grid, and rebuilding
+       on every mutation fed the observer its own writes until the page locked up; a signature of
+       what is drawn ends that, because a pass with nothing new changes nothing. */
+    var sig = items.map(function (n) { return n.dataset.savedType + ':' + (n.textContent || '').length; }).join('|')
+      + '#' + rows.length;
+    if (host.dataset.sfSig === sig) return;
+    host.dataset.sfSig = sig;
 
     var types = [
       { key: 'course', label: 'Courses' },
       { key: 'internship', label: 'Internships' },
       { key: 'job', label: 'Jobs' }
     ];
-    var othersRows = document.getElementById('student-saved-others');
-    var othersCount = othersRows ? othersRows.children.length : 0;
-
     types.forEach(function (t) {
-      var mine = [];
-      items.forEach(function (n) { if (n.dataset.savedType === t.key) mine.push(n); });
-      /* jobs are listed as rows, not cards, so the Jobs group exists when those rows do */
-      var rowsOnly = (t.key === 'job' && !mine.length && othersCount > 0);
-      if (!mine.length && !rowsOnly) return;
+      var mine = items.filter(function (n) { return n.dataset.savedType === t.key; });
+      var listRows = t.key === 'job' ? rows : [];
+      var count = mine.length + listRows.length;
       var panel = host.querySelector('[data-group="' + t.key + '"]');
+      if (!count) { if (panel) panel.parentNode.removeChild(panel); return; }
       if (!panel) {
         panel = el('section', 'hyt-panel-card sf-group');
         panel.dataset.group = t.key;
-        panel.innerHTML = '<h2>' + esc(t.label) + '<span class="sf-pill sf-pill--muted">' + (mine.length || othersCount) + '</span></h2>'
-          + '<div class="hyt-cards-grid sf-group-grid"></div>';
         host.appendChild(panel);
       }
-      var target = panel.querySelector('.sf-group-grid');
-      /* The dashboard repaints its grid, so a fresh render arrives while the previous render's
-         cards sit in the panel. Take the panel down to the cards this render produced, and only
-         when this render produced some - emptying a group the page has not reached yet left a
-         blank panel on screen while the rest of the row was already filled. */
-      var same = target.children.length === mine.length && mine.every(function (n, i) { return target.children[i] === n; });
-      if (mine.length && !same) {
-        while (target.firstChild) target.removeChild(target.firstChild);
-        mine.forEach(function (n) { target.appendChild(n); });
+      panel.innerHTML = '<h2>' + esc(t.label)
+        + '<span class="sf-pill sf-pill--muted">' + count + '</span></h2>'
+        + '<div class="hyt-cards-grid sf-group-grid"></div>';
+      var box = panel.querySelector('.sf-group-grid');
+      /* Copies, not moves: the page owns those nodes and repaints them, and moving them out of its
+         grid is what made the two fight. A copy keeps the card the page drew, and arm() wires the
+         controls on it the same way it wires the originals. */
+      mine.forEach(function (n) { box.appendChild(cleanClone(n)); });
+      listRows.forEach(function (n) {
+        var wrap = el('div', 'sf-group-rows');
+        wrap.appendChild(cleanClone(n));
+        box.appendChild(wrap);
+      });
+      if (window.HYT_CARDS && typeof window.HYT_CARDS.arm === 'function') {
+        try { window.HYT_CARDS.arm(box); } catch (e) {}
       }
-      mine.forEach(function (n) { if (n.style.display) n.style.display = ''; });
-      /* only when the number moved: writing the same text replaces the text node, which is a
-         childList mutation, which wakes the observer, which groups again - a loop that froze
-         the page the first time the jobs panel was created */
-      var pill = panel.querySelector('.sf-pill');
-      var want = String(mine.length || (t.key === 'job' ? othersCount : 0));
-      if (pill && pill.textContent !== want) pill.textContent = want;
     });
 
-    /* jobs and providers the page lists as rows rather than cards follow the jobs group */
-    var others = document.getElementById('student-saved-others');
-    if (others && others.children.length) {
-      var jobsPanel = host.querySelector('[data-group="job"]');
-      if (jobsPanel && others.parentNode !== jobsPanel) jobsPanel.appendChild(others);
-    }
+    var oldPanel = grid.closest('.hyt-panel-card');
+    if (oldPanel) oldPanel.classList.add('sf-legacy-figures');
+  }
+
+  /* A copy carries the card's own ids with it, and two nodes with one id is a broken page. */
+  function cleanClone(node) {
+    var copy = node.cloneNode(true);
+    copy.removeAttribute('id');
+    [].slice.call(copy.querySelectorAll('[id]')).forEach(function (n) { n.removeAttribute('id'); });
+    return copy;
   }
 
   /* The dashboard paints its saved cards after the session resolves, and it can replace the
@@ -464,7 +470,7 @@
          the page fight its renderer (it repaints the grid, we move the new cards, it repaints
          again) and the page locks up. The bar and the filter are safe and stay; the groups come
          back rendered from state, with HYT_CARDS.arm wiring the cards, not by moving nodes. */
-      try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
+      try { watchSaved(); groupSaved(); } catch (e) {}
       try { searchHint(); } catch (e) {}
     });
   }
