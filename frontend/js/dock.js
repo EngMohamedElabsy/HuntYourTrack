@@ -102,14 +102,12 @@
 
   function publicItems() { var m = model(); return m ? m.public.slice() : []; }
 
-  /* The student's dock does not carry Jobs. It only opened the same Jobs destination the top bar
-     already has, the reader asked for it gone, and losing it costs nothing: the page, the bar link
-     and the posting count are untouched. The item is dropped from the dock's own list, so it is
-     gone from the sheet as well; every other role keeps it, because for them Jobs is their work. */
+  /* Every role reads the same five public destinations. The student list used to drop the public
+     Jobs entry because the student role carried a Jobs tile of its own; that tile is gone (it was
+     the one role-dock entry that opened a page the top bar already links), so the sheet's Site
+     group lists Jobs once for every role instead of twice for the employer and the admin. */
   function publicItemsFor(r) {
-    var list = publicItems();
-    if (r !== 'student') return list;
-    return list.filter(function (i) { return i.id !== 'jobs'; });
+    return publicItems();
   }
   function roleItems(r) { var m = model(); return m && r ? tagRole(m.items(r)) : []; }
 
