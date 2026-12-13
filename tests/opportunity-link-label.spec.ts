@@ -8,12 +8,12 @@ import { test, expect } from '@playwright/test';
    page "Apply Now" on a page that describes an event rather than taking an application.
 
    The rule is easy for a later refactor to drop, so it is pinned in all three directions below.
-   The card no longer asks the rule about an internship, though: the details page carries the
-   in-app apply ("Apply through HuntYourTrack") beside the employer's own link, and a visitor who
-   leaves the site from the card never learns that application exists. So an internship card's one
-   action opens the details page, and the second test holds every card on the internships page to
-   that route. A course is enrolled from the provider, not applied to, so it keeps its own button
-   and its own two routes to the details page - the third test holds that in place. */
+   The cards no longer ask the rule at all, though: every card's one action now opens this site's
+   details page (tests/card-first-press.spec.ts holds that), so the label on a card is chosen by
+   what the card opens, not by where the record's own address points. What the rule still answers,
+   and what these tests keep, is the label on the control that does leave the site - the details
+   page's primary. The second test holds every internship card to the details route, and the third
+   holds a course card to its own details page and to one Tab stop per face. */
 
 const CARD_ACTION = '.opp-footer-actions a.btn-primary, .hyt-card-actions a.btn-primary';
 
@@ -111,7 +111,7 @@ test('an internship card opens the details page, where the application starts', 
   }
 });
 
-test('a course card keeps its own button, and one Tab stop per face for the details page', async ({ page }) => {
+test('a course card opens its own page, and offers one Tab stop per face to it', async ({ page }) => {
   await page.goto('/pages/courses.html');
   await expect(page.locator(CARD_ACTION).first()).toBeAttached({ timeout: 20000 });
 
@@ -121,10 +121,12 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
     const action = front ? front.querySelector('.hyt-card-actions a.btn-primary') : null;
     const stops = (face: Element | null) => (face ? face.querySelectorAll('a[href*="details.html"]:not([tabindex="-1"])').length : -1);
     return {
+      id: card.getAttribute('data-id') || '',
       label: action ? (action.textContent || '').replace(/\s+/g, ' ').trim() : '',
+      href: action ? action.getAttribute('href') || '' : '',
+      target: action ? action.getAttribute('target') : null,
       pill: !!(front && front.querySelector('.hyt-details-pill')),
       icon: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn')),
-      iconInTabOrder: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn:not([tabindex="-1"])')),
       frontStops: stops(front),
       backStops: stops(back),
     };
@@ -132,14 +134,18 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
 
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
-    expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    // one destination is one Tab stop: the title carries it on each face, and the icon and the
-    // pill that used to repeat it are a pointer target and gone respectively
-    expect(row.frontStops, 'the front face has one Tab stop for the details page').toBe(1);
-    expect(row.backStops, 'the back face has one Tab stop for the details page').toBe(1);
+    /* A course is enrolled from the provider, not applied to, so the label names a page rather
+       than an application - and the page it names is this site's, since the card's press no longer
+       leaves for the provider (tests/card-first-press.spec.ts holds that across every list). */
+    expect(row.label, 'a course names a page, never an application').toBe('View details →');
+    expect(row.href, 'a course card opens its own details page').toBe(`details.html?type=course&id=${encodeURIComponent(row.id)}`);
+    expect(row.target, 'and not in a new tab').toBeNull();
+    // one destination is one Tab stop: the title and the button carry it on each face, and the
+    // icon and the pill that used to repeat it are gone
+    expect(row.frontStops, 'the front face has two Tab stops for the details page').toBe(2);
+    expect(row.backStops, 'the back face has two Tab stops for the details page').toBe(2);
     expect(row.pill, 'no third route to the details page').toBe(false);
-    expect(row.icon, 'the View Details icon is still on the card').toBe(true);
-    expect(row.iconInTabOrder, 'the View Details icon is out of the tab order').toBe(false);
+    expect(row.icon, 'the icon that repeated the button is gone').toBe(false);
   }
 });
 

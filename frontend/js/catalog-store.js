@@ -1560,10 +1560,15 @@
         if (isJob) item = { ...item, id: jobIdentity(item) };
         const prefix = opts.inPages ? '' : 'pages/';
         const detailsUrl = `${prefix}details.html?type=${normalizedKind}&id=${encodeURIComponent(item.id)}`;
-        const jobApplyUrl = isJob ? (item.apply_url || item.applyUrl || '') : '';
-        const jobHasApply = /^https?:\/\//i.test(jobApplyUrl);
-        const actionUrl = isJob ? (jobHasApply ? jobApplyUrl : detailsUrl)
-            : ((isCourse ? item.enrollmentUrl : item.applyUrl) || detailsUrl);
+        /* ── where the card's one action goes ──────────────────────────────────
+           It opens this site's own page for the record, whatever address the record carries. An
+           internship card already worked that way. A course card and a job card did not: their
+           button was an anchor to the provider's or the employer's site, opened in a new tab, so
+           the first press on a card left HuntYourTrack before the reader had seen the facts they
+           were about to agree to (the owner's report of 12 Dec, item 3). Nothing is hidden by
+           this: the details page carries the off-site address as its primary control, beside the
+           record's own facts, and names the host it opens. */
+        const actionLabel = isCourse ? 'View details →' : 'View details & apply';
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : ((isJob && item.company) || item.orgName || item.orgNameEn || 'Partner Organization');
         // a provider string can carry a partnership, and the record keeps it in credit: the card
@@ -1694,38 +1699,13 @@
         // destination, and two stops for one page is one stop too many. A screen reader meets the
         // card once, as the title, and a pointer meets the picture it aimed at.
         const coverLink = `<a class="hyt-card-media-link" href="${detailsUrl}" tabindex="-1" aria-hidden="true"></a>`;
-        // The same rule covers the View Details icon and the small Details pill that used to sit
-        // under the primary: one destination is one Tab stop. The icon stays where the design puts
-        // it and answers a pointer, out of the tab order and out of the accessibility tree; the
-        // pill is gone, because a third route to the page a title already opens is a control a
-        // keyboard user walks past twice and a screen reader announces twice. The title is the
-        // card's one stop per face, which is why it keeps its name and its focus ring.
+        // One destination is one Tab stop per face. The primary button and the title both open the
+        // details page now, and the View Details icon that used to sit beside the primary is gone:
+        // it pointed at the page the button beside it already opens, out of the tab order and out
+        // of the accessibility tree, so it was a pointer target for a destination the card had
+        // already given the reader twice. The cover's anchor stays - it is the picture a thumb
+        // aims at - and it is out of the tab order for the same reason.
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
-        const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-        // ── where an application starts ────────────────────────────────────────
-        // An internship is applied to on the details page: that page carries the in-app apply
-        // ("Apply through HuntYourTrack", components.js owns the dialog) beside the employer's own
-        // link, and it offers both for every internship row in the opportunities store. The card's
-        // one action therefore opens that page. A visitor who leaves the site from the card never
-        // learns an in-app application exists, which is what the wide green button was doing.
-        //
-        // The details page's own test is an internship row that is in the opportunities store
-        // (details.html). A card is only ever drawn from such a row, so on the card that test is
-        // the same set as "this record is an internship". Measured on main cc2497b5: every
-        // internship card answered getById with its own row - 18 of 18 on internships.html,
-        // 12 of 12 on search.html, 2 of 2 on student.html, out of 309 rows in the store.
-        //
-        // A course keeps its own button: a course is enrolled from the provider, not applied to.
-        //
-        // One limit is inherited, not introduced here: an application to a catalogue internship is
-        // recorded and shown to the student, and an employer's Hiring Hub only reads applications
-        // joined to its own postings (the rows the API marks source:'employer'). So the in-app
-        // apply reaches an employer on those rows only, and the employer's own link on the details
-        // page is the route that always reaches somebody. That is the details page's existing
-        // behaviour and this change does not alter it.
-        const inAppApply = !isCourse && !isJob && item.type !== 'job';
-        const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
-            : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -1812,10 +1792,7 @@
                         </div>` : ''}
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
-                            ${inAppApply
-                                ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
-                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
+                            <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${actionLabel}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
@@ -1869,10 +1846,7 @@
                             </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
-                            ${inAppApply
-                                ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
-                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
-                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
+                            <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${actionLabel}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                     </div>
@@ -3564,45 +3538,12 @@
     }
 
     /*
-     * What the opportunity card's button says has to match where it goes. The rule lives in
-     * opportunity-label.js so it can be tested as a table of URLs; this falls back to the old
-     * two-way choice if that file is not on the page.
-     */
-    /*
      * A course row whose target is a login or enrolment gate must not promise the action: 82
      * MaharaTech rows point at a generic /login/index.php because every per-course page sits
      * behind enrolment, and "Enroll Free" there promises a tap that lands on a login form with no
-     * course attached. The gate check comes first; the link target itself is unchanged.
+     * course attached. The rule is opportunity-label.js's, and the details page is where it is
+     * asked now that the card's button opens that page instead of the provider's.
      */
-    /* A card's CTA is ONE element whose label is chosen at render time, so the colour has to be
-       chosen in the same place: a label that names a commit - Enrol, Apply - takes the action colour,
-       and a label that only navigates - View course, View project, Visit their site - takes the
-       brand. The owner's brief of 12 Dec: red belongs on the important buttons, apply and enrol.
-
-       No course card commits any more: the button is an anchor that opens the provider's page, so
-       the label is "View course" and the card takes the brand. The one label left that starts with
-       an action word is the job card's "Apply on the employer's site", which names the application
-       the reader is going there to make, and it keeps the action colour. */
-    function commitClass(label) {
-        return /^\s*(enrol|enroll|apply)\b/i.test(String(label || '')) ? ' btn-commit' : '';
-    }
-
-    function courseActionLabel(item, url) {
-        if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.courseLabelFor === 'function') {
-            return window.HYT_OPP_LABEL.courseLabelFor(item, url);
-        }
-        // the same rule as opportunity-label.js, for a page that did not load it: a card's button
-        // opens a page, so it says so, whatever the row's price is
-        if (item.type === 'Guided Project') return 'View project →';
-        return 'View course →';
-    }
-
-    function opportunityLabel(item, url) {
-        if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.labelFor === 'function') {
-            return window.HYT_OPP_LABEL.labelFor(item, url);
-        }
-        return isSiteRoot(url) ? 'Visit their site →' : 'Apply Now →';
-    }
 
     /*
      * A description cut to a character budget without cutting a word. The word boundary wins when it

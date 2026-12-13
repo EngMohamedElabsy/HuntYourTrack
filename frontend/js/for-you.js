@@ -723,7 +723,6 @@
   /* ── the marks on a card ──────────────────────────────────────────────── */
   var STAR_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
     '<path d="m12 3 2.6 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.7 19.8l1.1-6.1L3.3 9.4l6.1-.8z"/></svg>';
-  var INFO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>';
   var FLIP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>';
 
   function fitTitle(m) {
@@ -914,6 +913,12 @@
     };
   }
 
+  /* ── where the card's one action goes ───────────────────────────────────
+     This is the jobs board's card, drawn here for the student's own list, so it follows the same
+     rule: the button opens this site's details page, where the employer's own address sits beside
+     the facts. It used to be an anchor to apply_url in a new tab, which left the site on the first
+     press (the owner's report of 12 Dec, item 3). The class stays hyt-job-apply because
+     screens.css sizes the card's one action through it. */
   function jobCardHtml(j, m) {
     ensureJobFlip();
     var jid = String(j.__jid || '');
@@ -922,7 +927,6 @@
       return '<span class="hyt-job-chip">' + esc(s) + '</span>';
     }).join('');
     var desc = cleanJobDesc(j.description);
-    var applyHref = esc(j.apply_url);
 
     var front = '<div class="hyt-job-face hyt-job-face--front">' +
       '<div class="hyt-job-cover"><span class="hyt-job-kind">Job</span>' +
@@ -947,8 +951,7 @@
       (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(jobPosted(j.posted_date)) + '</dd></div>' : '') +
       '</dl>' +
       '<div class="hyt-job-actions">' +
-      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company || 'the employer') + ' \u2197</a>' +
-      '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="' + detailsHref + '">' + INFO_SVG + '</a>' +
+      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + detailsHref + '">View details &amp; apply</a>' +
       '</div>' +
       '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">' +
       FLIP_SVG + '<span class="hyt-flip-label">Details</span></button></div>' +
@@ -981,8 +984,7 @@
         '</span></div>' : '') +
       whyHtml(m) +
       '<div class="hyt-job-actions">' +
-      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company || 'the employer') + ' \u2197</a>' +
-      '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="' + detailsHref + '">' + INFO_SVG + '</a>' +
+      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + detailsHref + '">View details &amp; apply</a>' +
       '</div></div>';
 
     return '<article class="hyt-job-card is-live hyt-job-flip hyt-fy-card' +

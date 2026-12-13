@@ -792,8 +792,8 @@
 
             /* What the primary button says, and what pressing it does. The button is an anchor: it
                opens the provider's page in a new tab, and nothing on this page can enrol anybody
-               while the product has no enrolment to record. So a course says "View course" here,
-               the same words its card uses, and not "Enroll free".
+               while the product has no enrolment to record. So a course says what that press does,
+               and never "Enroll free".
 
                It also stops claiming the state. Pressing it used to write the course into a list in
                this browser and rewrite the button to "Enrolled · Opening site →", while the account
@@ -806,11 +806,19 @@
                The provider's name stays out of the label for a measured reason: "Enroll free on
                Massachusetts Institute of Technology →" was 346px in a 310px button and clipped to
                "...gy →". The panel header and the line above the button already name the provider. */
+            /* A course's label is opportunity-label.js's rule, not a word typed here. That rule knows
+               the rows whose provider page is a login wall: 82 MaharaTech rows point at a generic
+               /login/index.php, and 83 more were opened by hand and landed there, so the control
+               says "Log in to view →" rather than promising a course page. The rule was asked on
+               the card while the card's button went off-site; the off-site press happens on this
+               page now, so the rule is asked here. */
+            const courseCtaLabel = () => (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.courseLabelFor === 'function')
+                ? window.HYT_OPP_LABEL.courseLabelFor(item, actionUrl)
+                : (isProject ? 'View project →' : 'View course →');
             const primaryLabel = handSignIn ? 'Open the sign-in page ↗'
                 : (handListing ? 'Open the catalogue entry →'
                     : (isJob ? 'Apply on their site ↗'
-                        : (isProject ? 'View project →'
-                            : (isCourse ? 'View course →' : 'Apply on partner site →'))));
+                        : (isCourse ? courseCtaLabel() : 'Apply on partner site →')));
             /* The action colour belongs to a label that names a commit. A job's "Apply on their site"
                says the application happens there, and keeps it; a course's "View course" only opens a
                page, so it takes the brand colour like every other navigating control. */
