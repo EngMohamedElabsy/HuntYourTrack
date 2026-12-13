@@ -167,6 +167,7 @@ async function main() {
 
   console.log(`\nTest seats on the ${result.mode} data layer${result.mode === 'lite' ? ` (${result.stateFile})` : ''}.`);
   if (result.created.length) console.log(`  created: ${result.created.map((a) => a.email).join(', ')}`);
+  if (result.reset && result.reset.length) console.log(`  already there, password reset to the resolved demo password: ${result.reset.map((a) => a.email).join(', ')}`);
   if (result.present.length) console.log(`  already there, left alone: ${result.present.map((a) => a.email).join(', ')}`);
   if (result.notes && result.notes.length) result.notes.forEach((n) => console.log('  ' + n));
   if (result.checked) {
