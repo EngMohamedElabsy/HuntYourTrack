@@ -1912,6 +1912,108 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce('Layout reset to the default arrangement.', 'Undo', undo);
   }
 
+  /* Tidy: one press that organises what the person already arranged.
+     He asked for a control "like a dice" - press it and the layout becomes easy to read, with
+     the arrows kept and not turned around. So it does not choose a new order for him: it keeps
+     the order the boxes are already in, and the arrows are never touched. state.edges is the
+     person's own record of what points at what, and a tidy that redrew them would be a
+     different plan.
+
+     The arrangement is the plan's own levels, one row per layer, because that is the shape its
+     arrows already have: a ladder's edges run from one layer to the next, so a row per layer
+     puts every arrow between two neighbouring rows, where it is a short step through the gutter.
+     Arranging by reading order instead - which is what this did first - scattered the layers
+     across rows and every arrow then had to cross the arrangement to reach its target: measured
+     on the Data Science ladder, 8 of 12 arrows passed over a card that was not one of their two
+     ends. A tidy whose arrows look scrambled is the thing he asked us to prevent, so the levels
+     decide the rows.
+     A plan with no layers at all (only boxes of his own) has no such shape to follow, and falls
+     back to a grid whose column count is the one closest to the shape of the panel. */
+  function tidyLayout() {
+    if (!el.cv) return;
+    var list = items().filter(function (c) { return !c.ach; });
+    if (!list.length) { announce('Nothing to tidy yet.'); return; }
+    pushUndo();
+    var rect = el.cv.getBoundingClientRect();
+    /* Wider gutters than the default 28px spacing, because an arrow has to be able to run between
+       two boxes without touching either: the router keeps 9px of clearance at each end and bends
+       up to 26px, so a 28px gutter leaves it no clean route and it falls back to going around the
+       outside of the whole arrangement. */
+    var gapX = 64, gapY = 52;
+    var pad = 36;
+    /* The order the person sees: rows first, and within a row left to right. A 24px tolerance
+       keeps two boxes that are meant to be side by side in the same row instead of splitting
+       them because one sits a few pixels higher. */
+    var order = list.slice().sort(function (a, b) {
+      var pa = state.pos[a.id] || { x: 0, y: 0 }, pb = state.pos[b.id] || { x: 0, y: 0 };
+      if (Math.abs(pa.y - pb.y) > 24) return pa.y - pb.y;
+      if (pa.x !== pb.x) return pa.x - pb.x;
+      return list.indexOf(a) - list.indexOf(b);
+    });
+    var widest = 0;
+    order.forEach(function (c) { widest = Math.max(widest, measure(c.id).w); });
+    var colW = widest + gapX;
+
+    /* the rows: one per level, and a box the catalogue gives no layer goes under the last one */
+    var levels = {}, levelOrder = [], anyLayer = false;
+    order.forEach(function (c) {
+      var n = layerOf(c);
+      if (n) anyLayer = true;
+      var key = n ? String(n) : 'x';
+      if (!levels[key]) { levels[key] = []; levelOrder.push(key); }
+      levels[key].push(c);
+    });
+    levelOrder.sort(function (a, b) {
+      if (a === 'x') return 1;
+      if (b === 'x') return -1;
+      return Number(a) - Number(b);
+    });
+
+    var rows = [];
+    if (anyLayer) {
+      rows = levelOrder.map(function (k) { return levels[k]; });
+    } else {
+      /* no layers to follow: a grid whose shape matches the panel's. Filling the width instead
+         put the fourteen boxes of a ladder into seven columns two deep and the fit that followed
+         shrank them to 45%, which is a tidy that makes the plan unreadable. */
+      var totalH = 0;
+      order.forEach(function (c) { totalH += measure(c.id).h; });
+      var avgRowH = totalH / order.length + gapY;
+      var panelAspect = rect.width / Math.max(1, rect.height);
+      var cols = 1, best = Infinity;
+      for (var n = 1; n <= order.length; n++) {
+        var score = Math.abs(Math.log(((n * colW) / (Math.ceil(order.length / n) * avgRowH)) / panelAspect));
+        if (score < best - 1e-9) { best = score; cols = n; }
+      }
+      for (var i = 0; i < order.length; i += cols) rows.push(order.slice(i, i + cols));
+    }
+
+    var positions = {}, y = pad, maxRowW = 0;
+    rows.forEach(function (row) { maxRowW = Math.max(maxRowW, row.length * colW - gapX); });
+    rows.forEach(function (row) {
+      var rowH = 0;
+      row.forEach(function (c) { rowH = Math.max(rowH, measure(c.id).h); });
+      var rowW = row.length * colW - gapX;
+      var x0 = pad + Math.max(0, (maxRowW - rowW) / 2);
+      row.forEach(function (c, i) { positions[c.id] = { x: Math.round(x0 + i * colW), y: Math.round(y) }; });
+      y += rowH + gapY;
+    });
+
+    withMove(function () {
+      order.forEach(function (c) {
+        state.pos[c.id] = positions[c.id];
+        placeNode(nodeEls[c.id], c.id);
+      });
+    });
+    syncEdges();
+    /* a tidy the person cannot see is not a tidy: show the whole result, and let them zoom back
+       in from there */
+    fitView();
+    save();
+    announce('Tidied into ' + rows.length + (rows.length === 1 ? ' row' : ' rows') +
+      (anyLayer ? ', one per layer' : '') + '. Every arrow kept.', 'Undo', undo);
+  }
+
   /* the boxes must be reachable when the page is opened on a narrower screen
      than the one the view was saved on: fit only when they do not fit */
   function contentFits() {
@@ -3455,6 +3557,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (zout) zout.addEventListener('click', function () { zoomAt(1 / 1.2); });
     var zfit = document.getElementById('hyt-zoom-fit');
     if (zfit) zfit.addEventListener('click', function () { fitView(); announce('Zoomed to fit every box.'); });
+    var tidy = document.getElementById('hyt-tidy');
+    if (tidy) tidy.addEventListener('click', tidyLayout);
     var reset = document.getElementById('hyt-reset-layout');
     if (reset) reset.addEventListener('click', resetLayout);
 
