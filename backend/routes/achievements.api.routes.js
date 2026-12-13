@@ -17,6 +17,7 @@ const express = require('express');
 const { queryAll, one, query } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 
 const router = express.Router();
 
@@ -50,7 +51,8 @@ function achievementOut(row) {
           data: row.file_data || '',
         }
       : null,
-    created_at: row.created_at || null,
+    /* an instant, like every other timestamp the student's reads answer (lib/timestamps.js) */
+    created_at: isoAt(row.created_at),
   };
 }
 
