@@ -7,6 +7,9 @@
 var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
   var ALL = [], VIEW = [], SECTIONS = [], els = {};
+  /* False until the posting file and the hand-added rows have been read. Nothing about the list
+     can be said before then - not a count, not an empty state - because there is no list yet. */
+  var BOARD_READ = false;
   /* how much of a section is drawn at rest, and how much each press adds: 2,500 cards in the
      document at once is a slow page on a phone, so a section opens with its first six and
      grows on demand */
@@ -624,6 +627,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function render() {
+    /* Before the file has been read there is no list to filter, and the empty state belongs to the
+       read rather than to the filters: "No posting matches those filters" over a board that was
+       never read is a false claim about the data. This page printed exactly that whenever the
+       company-logo map landed before the posting file, and a reader could not tell it from a
+       board with no matches. */
+    if (!BOARD_READ || !els.list) return;
     VIEW = filters();
     SECTIONS = sectionsFor(VIEW);
     els.list.innerHTML = VIEW.length
@@ -766,11 +775,43 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
     if (!els.list) return;
     renderApprovedPosts();
+    /* A read that never answers is not a slow read. With data/jobs-live.json held open this page
+       left #hyt-job-list empty and said nothing at all: a reader could not tell a board with no
+       postings from one whose file never arrived. So the box carries one sentence while it waits,
+       and the read gets a deadline, the way provider.js's directory read does. On expiry the page
+       says what happened; if the file arrives after that, the board is drawn over the sentence, so
+       a slow link ends late instead of broken. */
+    var READ_DEADLINE_MS = 10000;
+    function withDeadline(promise, ms, label) {
+      return new Promise(function (resolve, reject) {
+        var timer = setTimeout(function () { reject(new Error(label + ' did not answer within ' + ms + 'ms')); }, ms);
+        promise.then(function (v) { clearTimeout(timer); resolve(v); },
+                     function (e) { clearTimeout(timer); reject(e); });
+      });
+    }
+    function unreadable() {
+      els.list.innerHTML = '<p class="hyt-rm-none">The posting data could not be loaded. Open the page from the site root.</p>';
+    }
+    els.list.innerHTML = '<p class="hyt-rm-none hyt-job-waiting">Reading the postings list from data/jobs-live.json.</p>';
     /* The collected file and the hand-added rows are read together. A posting an administrator
        typed in is listed with the rest, marked on its card, and never counted as collected. */
-    var collectedFile = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); });
+    var collectedRead = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); });
     var handAddedRows = (window.HYT_MANUAL ? window.HYT_MANUAL.forKind('job') : Promise.resolve([]));
-    Promise.all([collectedFile, handAddedRows]).then(function (both) {
+    /* the read itself is kept, not the raced promise: the deadline may give up while this is still
+       in flight, and the page still wants to draw the file when it lands */
+    var board = Promise.all([collectedRead, handAddedRows]);
+    withDeadline(board, READ_DEADLINE_MS, 'data/jobs-live.json').then(drawBoard).catch(function (err) {
+      var late = /did not answer/.test(String(err && err.message));
+      if (!late) { unreadable(); return; }
+      els.list.innerHTML = '<p class="hyt-rm-none">data/jobs-live.json did not answer within '
+        + (READ_DEADLINE_MS / 1000) + ' seconds, so there is nothing to show here yet. Reload the page to try again.</p>'
+        + '<p class="hyt-rm-none">Nothing here says the board is empty: the list is drawn by itself when the file arrives.</p>';
+      if (els.count) els.count.textContent = 'The postings list did not arrive.';
+      board.then(drawBoard).catch(unreadable);
+    });
+
+    function drawBoard(both) {
+      BOARD_READ = true;
       var data = both[0] || {};
       var manualRows = (both[1] || []).filter(usable);
       ALL = (data.jobs || data || []).filter(usable);
@@ -875,8 +916,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
       render();
       hydrateSaves();
-    }).catch(function () {
-      els.list.innerHTML = '<p class="hyt-rm-none">The posting data could not be loaded. Open the page from the site root.</p>';
-    });
+    }
   });
 })();
