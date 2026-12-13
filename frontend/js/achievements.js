@@ -620,13 +620,23 @@
       if (form && form.reset) form.reset();
       render();
       var state = stateOf(result.record);
+      /* A stored link whose address belongs to somebody other than the issuer named is still a
+         claim, and the toast has to say so. It used to read "Add the certificate or the issuer
+         link", which sends a student looking for a link they have already given: what is missing
+         is the right link, not any link. The row underneath already says this; the toast now
+         agrees with it. */
+      var given = result.record && result.record.link ? checkLink(result.record.link, result.record.issuer) : null;
       var line = state === 'checked'
         ? 'Saved, checked at the issuer: the link is on ' + (checkLink(result.record.link, result.record.issuer).issuer || 'the issuer') + '\'s own page.'
         : state === 'attached'
           ? (onAccount()
             ? 'Saved to your account. The certificate is kept with it, and the roadmap now shows this as done.'
             : 'Saved. The certificate is kept in this browser, and the roadmap now shows this as done.')
-          : 'Saved as a claim. Add the certificate or the issuer link to raise it.';
+          : given && given.reason === 'mismatch'
+            ? 'Saved as a claim: that link is ' + given.page + ', which is not the issuer you named. It stays a claim until that issuer\'s own link or a certificate is added.'
+            : given && given.reason === 'unknown'
+              ? 'Saved as a claim: that address is not one this page can check, so the claim stands until a certificate or a checkable link is added.'
+              : 'Saved as a claim. Add the certificate or the issuer link to raise it.';
       if (result.notes && result.notes.length) line += ' ' + result.notes.join(' ');
       status(line, state === 'claimed' ? 'warn' : 'ok');
       var row = document.querySelector('.hyt-ach-row[data-id="' + result.record.id + '"]');
