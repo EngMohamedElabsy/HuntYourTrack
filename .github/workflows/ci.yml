@@ -81,6 +81,15 @@ jobs:
       - name: Every roadmap step is a real catalogue course
         run: node scripts/ci/verify-track-ladders.js
 
+      # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
+      # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
+      # tool that produces it disagreeing while every course still resolved and the gate above
+      # still passed. This runs the generator in --check mode and names the drifted family, layer
+      # and step. It needs python3, which this runner has; on a machine without it the wrapper
+      # skips loudly, and on CI a missing python3 is a failure rather than a skip.
+      - name: The ladder file matches the generator that writes it
+        run: node scripts/ci/verify-ladder-build.js
+
       # TWO CHECKS, TWO DIFFERENT FAILURES - do not delete one as a duplicate of the other.
       #
       #   ERD matches the migrations   the .puml was generated FROM the schema, so it goes
