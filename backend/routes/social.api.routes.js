@@ -148,10 +148,26 @@ router.post('/saves', requireAuth, asyncHandler(async (req, res) => {
   const rawId = body.id || body.itemId || body.externalId;
   let column = null;
   let value = null;
+  /* Set when the id names a row in a catalogue that is not the `courses` table. The key it makes
+     has to be its own, because the four-part form names the four catalogue columns and this save
+     has none of them - every Arabic save would otherwise share the key 'course:0:0:0:0'. */
+  let targetKeyOverride = null;
   if (itemType === 'course') {
     const row = /^\d+$/.test(String(rawId)) ? await one('SELECT id FROM courses WHERE id = ?', [Number(rawId)]) : await one('SELECT id FROM courses WHERE external_id = ?', [String(rawId)]);
-    if (!row) throw new ApiError(404, 'Course not found.');
-    column = 'course_id'; value = row.id;
+    if (row) { column = 'course_id'; value = row.id; }
+    else {
+      /* The Arabic catalogue is a catalogue in its own right: 1,757 rows the site advertises, kept
+         in arabic_courses, and none of them in `courses`. The bookmark on an Arabic card sent its
+         id here and got 404 "Course not found." for every row, while the card painted itself saved.
+         The row is stored as a course with no course_id (there is no `courses` row to point at) and
+         a target_key that carries the Arabic id, so the save survives and the read below can name
+         it. No column and no key are added: saved_items.course_id is nullable and the unique key
+         already spans (user_id, target_key). */
+      const ar = await one('SELECT external_id FROM arabic_courses WHERE external_id = ?', [String(rawId)]);
+      if (!ar) throw new ApiError(404, 'Course not found.');
+      column = 'course_id'; value = null;
+      targetKeyOverride = 'course:ar:' + String(ar.external_id).slice(0, 140);
+    }
   } else if (itemType === 'internship') {
     const row = /^\d+$/.test(String(rawId)) ? await one('SELECT id FROM internships WHERE id = ?', [Number(rawId)]) : await one('SELECT id FROM internships WHERE external_id = ?', [String(rawId)]);
     if (!row) throw new ApiError(404, 'Internship not found.');
@@ -165,7 +181,7 @@ router.post('/saves', requireAuth, asyncHandler(async (req, res) => {
     if (!providerId) throw new ApiError(404, 'Provider not found.');
     column = 'provider_id'; value = providerId;
   }
-  const targetKey = `${itemType}:${column === 'course_id' ? value : 0}:${column === 'internship_id' ? value : 0}:${column === 'job_id' ? value : 0}:${column === 'provider_id' ? value : 0}`;
+  const targetKey = targetKeyOverride || `${itemType}:${column === 'course_id' ? value : 0}:${column === 'internship_id' ? value : 0}:${column === 'job_id' ? value : 0}:${column === 'provider_id' ? value : 0}`;
   await queryAll(
     `INSERT INTO saved_items (user_id, item_type, ${column}, note, target_key) VALUES (?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE note = VALUES(note)`,
@@ -194,6 +210,34 @@ router.get('/saves', requireAuth, asyncHandler(async (req, res) => {
       ORDER BY s.created_at DESC`,
     params
   );
+  /* A save of an Arabic edition has no `courses` row to join, so the LEFT JOIN above answers null
+     for it and the saved grid had no id and no title to draw: the save landed and vanished from
+     the one screen built to show it. Its Arabic id is in target_key ('course:ar:<external>'), so
+     the rows are named from arabic_courses in one query, and the row leaves here looking like any
+     other saved course. */
+  const arIds = rows
+    .filter((r) => String(r.item_type) === 'course' && !r.course_external && /^course:ar:/.test(String(r.target_key || '')))
+    .map((r) => String(r.target_key).slice('course:ar:'.length));
+  if (arIds.length) {
+    const placeholders = arIds.map(() => '?').join(',');
+    const arRows = await queryAll(
+      `SELECT external_id, title, provider, platform, thumbnail FROM arabic_courses WHERE external_id IN (${placeholders})`,
+      arIds
+    );
+    const byExternal = new Map(arRows.map((a) => [String(a.external_id), a]));
+    rows.forEach((r) => {
+      if (String(r.item_type) !== 'course' || r.course_external) return;
+      const key = String(r.target_key || '');
+      if (!/^course:ar:/.test(key)) return;
+      const ar = byExternal.get(key.slice('course:ar:'.length));
+      if (!ar) return;
+      r.course_external = ar.external_id;
+      r.course_title = ar.title;
+      r.provider_name = r.provider_name || ar.provider || ar.platform || null;
+      r.thumbnail_url = r.thumbnail_url || ar.thumbnail || null;
+      r.arabic = true;
+    });
+  }
   res.json({ success: true, count: rows.length, saved: rows });
 }));
 

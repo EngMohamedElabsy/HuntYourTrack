@@ -475,6 +475,16 @@ html.hyt-theme-anim body * {
   flex-shrink: 0;
 }
 
+/* One order for the account cluster, at every width: the pinned marks (the bookmark lives here),
+   then the theme switch, then the bell, then the avatar. That is the order the public bar already
+   draws (bookmark, theme, bell), and it used to differ here - the workspace bar put the bell first
+   - so the same bookmark sat in a different place depending on the page. Ordering the pins host
+   rather than the bookmark keeps the rule true for any destination he pins, not just Saved. */
+.hyt-ws-user-cluster .hyt-bar-pins { order: 1; }
+.hyt-ws-user-cluster #hyt-theme-btn { order: 2; }
+.hyt-ws-user-cluster .hyt-notif-wrap { order: 3; }
+.hyt-ws-user-cluster .hyt-ws-avatar-chip { order: 4; }
+
 .hyt-ws-avatar-chip {
   display: inline-flex;
   align-items: center;
@@ -1716,6 +1726,13 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
 }
 .hyt-bar-pins:empty { display: none; }
 .hyt-bar-item { flex: 0 0 auto; }
+
+/* The saved list's link is drawn as an anchor, so it inherits the site's link ink - which is the
+   accent - while the theme switch and the bell beside it are buttons in the foreground ink. In the
+   bar that made the one control that only navigates look like the accent-marked active state of a
+   saved item. It is the same ink as its neighbours now, and the accent stays for hover. */
+.hyt-ws-user-cluster a#hyt-ws-bookmarks-btn { color: var(--color-foreground); }
+.hyt-ws-user-cluster a#hyt-ws-bookmarks-btn:hover { color: var(--color-primary); }
 .hyt-bar-pin-in { animation: hyt-bar-pin-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes hyt-bar-pin-in {
   from { opacity: 0; transform: scale(0.72); }
@@ -1845,10 +1862,11 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
 @media (max-width: 768px) {
   /* brand at the far left, then the space, then the cluster against the right edge */
   .hyt-ws-user-cluster { position: relative; }
-  /* the theme switch, then the bell, then the avatar with its name */
-  .hyt-ws-user-cluster #hyt-theme-btn { order: 1; }
-  .hyt-ws-user-cluster .hyt-notif-wrap { order: 2; }
-  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { order: 3; }
+  /* the pinned marks, then the theme switch, then the bell, then the avatar with its name - the
+     same order the wide bar uses, so a phone and a desktop put the bookmark in the same place */
+  .hyt-ws-user-cluster #hyt-theme-btn { order: 2; }
+  .hyt-ws-user-cluster .hyt-notif-wrap { order: 3; }
+  .hyt-ws-user-cluster .hyt-bar-pins { order: 1; }
   .hyt-ws-user-cluster .hyt-ws-avatar-chip { order: 4; }
   /* sign out is a menu item now, not a button in the bar */
   .hyt-ws-user-cluster #hyt-ws-signout { display: none; }
@@ -1860,12 +1878,14 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
 }
 
-/* The bar's order is fixed: the theme switch, then whatever the user pinned, then the account.
-   The bell sits immediately against the avatar chip with nothing between them. */
+/* The bar's order is fixed, and it is the public bar's order: whatever the user pinned (the
+   bookmark lives there), then the theme switch, then the bell, then the account. The bell used
+   to sit first here and last on the public pages, so the same bookmark moved between pages. */
 .hyt-ws-user-cluster { flex-direction: row; }
-.hyt-ws-user-cluster > #hyt-theme-btn { order: 1; }
-.hyt-ws-user-cluster > #hyt-bar-pins { order: 2; }
-.hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 3; }
+.hyt-ws-user-cluster > #hyt-bar-pins { order: 1; }
+.hyt-ws-user-cluster > #hyt-theme-btn { order: 2; }
+.hyt-ws-user-cluster > .hyt-notif-wrap { order: 3; }
+.hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 4; }
 
 /* ── Appearance panel ──────────────────────────────────────────────────────── */
 /* Three pairings, two tokens each plus the compensation tokens that keep them from looking like
