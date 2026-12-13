@@ -2951,7 +2951,12 @@
                 try {
                     const data = await window.HYT_SERVER.request('GET', '/providers?status=' + wanted + '&limit=200');
                     ((data && data.providers) || []).forEach((p) => { status[p.slug] = wanted; });
-                } catch (err) { /* then the shipped file is what the table can show */ }
+                } catch (err) {
+                    /* The shipped file below is a snapshot of what the statuses were, so the table
+                       shows a provider as verified or suspended on no evidence at all. It stays as
+                       the fallback; the failed read is written down instead of vanishing. */
+                    console.warn('[admin] provider statuses came from the shipped file: the server read failed', err);
+                }
             }
             const flagged = [];
             try {
@@ -2959,7 +2964,11 @@
                 ((data && data.reports) || []).forEach((r) => {
                     if (String(r.targetType) === 'provider') flagged.push(String(r.targetId));
                 });
-            } catch (err) { /* no open-report list, so no flag badge */ }
+            } catch (err) {
+                /* Without this list no provider row carries a flag, which reads as "nothing has
+                   been reported" rather than "the list could not be read". */
+                console.warn('[admin] reported providers are not flagged: the report list did not answer', err);
+            }
             _providerServerState = { status, flagged };
             return _providerServerState;
         }

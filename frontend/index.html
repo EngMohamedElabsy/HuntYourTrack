@@ -1936,8 +1936,10 @@
         function json(url) {
             // through the shared cache: another script on this page asks for the same
             // catalog, and one fetch and one parse is enough for both
-            if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url).catch(function () { return null; });
-            return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+            /* null here is drawn as an empty section, so a file that did not arrive and a file
+               that arrived empty looked the same. Both paths still answer null; both say why. */
+            if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url).catch(function (err) { console.warn('[hyt] ' + url + ' did not load', err); return null; });
+            return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function (err) { console.warn('[hyt] ' + url + ' did not load', err); return null; });
         }
         // the same read, but only once the browser is idle: the catalog is 6.9MB and the page
         // has no reason to spend someone's data on it while they are still reading the first screen
