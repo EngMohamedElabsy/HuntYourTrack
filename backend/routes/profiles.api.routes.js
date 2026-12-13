@@ -96,7 +96,7 @@ router.get('/profiles/:id', asyncHandler(async (req, res) => {
      leave the server. The file and the evidence URL stay behind. */
   const rows = await queryAll(
     `SELECT title, issuer, finished, evidence_type FROM student_achievements
-     WHERE user_id = ? ORDER BY created_at DESC LIMIT 40`,
+     WHERE user_id = ? AND profile_kind IS NULL ORDER BY created_at DESC LIMIT 40`,
     [row.account_id]
   ).catch(() => []);
   const achievements = (rows || []).map((r) => ({
