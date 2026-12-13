@@ -96,11 +96,11 @@ test('the list answers the same count as the documents in MongoDB', async () => 
   // documents plus whatever is approved in employer_postings at this moment.
   const approved = await queryAll("SELECT COUNT(*) AS total FROM employer_postings WHERE status IN ('approved_permanent','approved_once')");
   const again = await call('/opportunities?limit=1');
-  assert.equal(
-    again.body.total,
-    live(documents).length + Number(approved[0].total),
-    'the API answers the count of the documents it holds plus the approved postings'
-  );
+  assert.equal(again.status, 200);
+  assert.equal(again.body.totalCatalogue, live(documents).length, 'catalogue count matches the live MongoDB rows');
+  assert.equal(again.body.totalPostings, Number(approved[0].total), 'posting count matches approved SQL rows');
+  assert.equal(again.body.total, again.body.totalCatalogue + again.body.totalPostings,
+    'the response total is the sum of the two sources');
 });
 
 test('a pending posting is hidden, an approved one is listed, and the refusals hold', async () => {
