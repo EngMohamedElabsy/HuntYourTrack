@@ -1050,10 +1050,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (img.complete) apply();
   }
 
+  /* A step card is a course box like any other box on the plan, so it carries the same two things
+     a course box carries and it did not: its own note, written by the person and shown under the
+     card, and the control that adds the next box after it. Its chevron already opens the panel
+     with the courses in the step; the panel now carries the note as well, so opening a box shows
+     everything about it in one place. Draw-arrow and mark-done are untouched. */
   function stepBodyHtml(c) {
     var color = colorOf(c);
     var open = !!openSteps[c.id];
     var shown = open ? c.courses.slice(0, 5) : [];
+    var note = state.notes[c.id];
     return '<div class="hyt-node-head">' + (state.showNums === false ? '' :
           '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
@@ -1062,12 +1068,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
+      (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
       (open ? '<div class="hyt-node-courses"><ul>' + shown.map(function (k) {
         return '<li><a href="details.html?id=' + encodeURIComponent(k.id) + '">' + esc(k.title) + '<span>' + esc(k.provider || '') + '</span></a></li>';
       }).join('') + '</ul>' +
-        (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') + '</div>' : '') +
+        (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') +
+        '<button type="button" class="hyt-node-note-btn" data-edit="' + esc(c.id) + '">' +
+          (note ? 'Edit the note on this box' : 'Write a note on this box') + '</button>' +
+        '</div>' : '') +
       '<div class="hyt-node-actions">' +
         doneButton(c) +
+        '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="' + (note ? 'Edit the note on this box' : 'Add a note to this box') + '" aria-label="' + (note ? 'Edit the note on ' : 'Add a note to ') + esc(c.title) + '">&#9998;</button>' +
+        '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove this block" aria-label="Remove ' + esc(c.title) + '">&times;</button>' +
       '</div>' +
       '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
