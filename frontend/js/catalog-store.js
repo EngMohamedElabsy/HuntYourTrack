@@ -802,6 +802,18 @@
             return _coursesCache.find(c => c.id === id) || null;
         },
 
+        /* One Arabic-catalogue row by id, for a page that was handed one. details.html is reached
+           from that catalogue's own cards, and those rows are not in the pool the page reads:
+           loadArabicCatalogue swaps the pool for a page that lists them, and this page lists one.
+           So the row is read here instead, from the same cached file, without touching the pool a
+           details page is in the middle of reading. Resolves null when the id is not one of them. */
+        getArabicCourseById(id) {
+            const want = String(id == null ? '' : id);
+            return loadArabicCompactCourses().then(function (list) {
+                return list.find(function (c) { return String(c && c.id) === want; }) || null;
+            });
+        },
+
         // The live postings the jobs page shows, filtered and named by the shared rules above.
         getAllJobs() {
             return _jobsCache ? _jobsCache.slice() : [];
@@ -1491,8 +1503,25 @@
         const title = item.title || '';
         const provider = item.provider || 'Provider';
         const langLabel = item.language || '';
-        const url = item.enrollmentUrl || '#';
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
+        /* ── the control every card type offers ─────────────────────────────────
+           An internship card offers one labelled control that opens this site's details page, and
+           a course card drawn from the full catalogue offers the same one. This card, which is the
+           shape the Arabic catalogue's rows take, offered none: its title and its only button both
+           left for the provider, so the two card types did not read as the same product (the
+           owner's report of 12 Dec, item 2). It now offers the same control in the same place, and
+           it opens the same surface - details.html - so the provider's own address is offered
+           there, beside the row's facts.
+
+           `catalog=ar` travels with the link because these rows are not in the pool details.html
+           reads: loadArabicCatalogue swaps the pool on the page that lists them, and a details page
+           is a fresh load of the other pool. The parameter is how that page knows to ask the
+           Arabic file for this one row. */
+        // the same two-way address renderUnifiedCard writes: from a page at the site root the
+        // details page is one directory down, and from a page inside pages/ it is the neighbour.
+        // `prefix` above is the asset prefix and points the other way, so it is not reused here.
+        const detailsPrefix = window.location.pathname.includes('/pages/') ? '' : 'pages/';
+        const detailsUrl = `${detailsPrefix}details.html?type=course&id=${encodeURIComponent(item.id)}&catalog=ar`;
         const isFav = CatalogStore.isFavorite('course', item.id);
         // A compact record carries the picture its own provider publishes for the course, and the
         // tile paints it from that URL: the reader's browser fetches the image from the provider's
@@ -1527,13 +1556,13 @@
                 ${renderLogoBox(provider, provider, 14)}
                 <span class="hyt-compact-org-name">${escapeHtml((() => { const c = courseCredit({ ...item, provider }); return (c.author ? `${c.author}${c.rest}` : c.where) || provider; })())}</span>
             </div>
-            <h2 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h2>
+            <h2 class="hyt-compact-title"><a href="${escapeHtml(detailsUrl)}">${escapeHtml(title)}</a></h2>
             <div class="hyt-compact-meta">
                 <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View course</a>
+                <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm">View details</a>
                 <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>

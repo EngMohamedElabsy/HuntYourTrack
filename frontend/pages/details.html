@@ -367,6 +367,22 @@
                 }
             }
 
+            /* The Arabic catalogue's rows are in neither the catalogue nor its shards either. They
+               ship in data/courses-arabic.json, and a card from that list links here with
+               catalog=ar, because the page that lists them swapped its pool for that file and this
+               page starts on the other one. Reading the single row is 788 KB against the
+               catalogue's 11.4 MB, and the parameter means only a link that came from that list
+               pays it: every other course id reaches the catalogue exactly as it did before. */
+            let arabicCourse = null;
+            if (!shardCourse && !handAddedCourse && id && type !== 'internship' && type !== 'job'
+                && params.get('catalog') === 'ar' && typeof store.getArabicCourseById === 'function') {
+                try {
+                    arabicCourse = await store.getArabicCourseById(id);
+                } catch (e) {
+                    console.warn('[details] Arabic catalogue lookup failed; using the full catalogue', e);
+                }
+            }
+
             /* Await full catalog & opportunities hydration BEFORE resolving ID, and remember
                whether each one answered. A shard hit, a hand-added hit or a shard that says the id
                is absent is already an answer, so the catalogue is not read at all in those cases -
@@ -379,7 +395,7 @@
             let catalogueRead = { ok: true, value: null, attempted: false };
             let opportunityRead = { ok: true, value: null, attempted: false };
             try {
-                const needsCatalogue = !(shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship');
+                const needsCatalogue = !(shardCourse || handAddedCourse || arabicCourse || shardSaysAbsent || type === 'internship');
                 const waiting = [];
                 if (needsCatalogue && typeof store.syncCatalog === 'function') {
                     waiting.push(readWithRetry(function () { return store.syncCatalog(); },
@@ -432,7 +448,7 @@
                            a synchronous read of the store the page's own data lives in. */
                         demoPostingById(id);
                 } else {
-                    item = shardCourse || handAddedCourse || store.getCourseById(id);
+                    item = shardCourse || handAddedCourse || arabicCourse || store.getCourseById(id);
                 }
             }
 
