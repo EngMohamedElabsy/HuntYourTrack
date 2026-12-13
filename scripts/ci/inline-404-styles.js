@@ -32,7 +32,18 @@ const WIDTH = /^(0|[0-9.]+(px|em|rem|pt|%)|thin|medium|thick)$/i;
 const STYLE = /^(none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i;
 
 function canonicalValue(prop, value) {
-  const v = String(value).trim().replace(/\s+/g, ' ');
+  let v = String(value).trim().replace(/\s+/g, ' ');
+  /* `background: none !important` and `background: transparent !important` are the same
+     declaration to every browser and were still two different lines here, because the spelling
+     test compared the whole value including the flag. Take the flag off, canonicalise what is
+     left, put it back. */
+  const important = /\s*!important$/i.test(v);
+  if (important) v = v.replace(/\s*!important$/i, '').trim();
+  const out = canonicalBody(prop, v);
+  return important ? out + ' !important' : out;
+}
+
+function canonicalBody(prop, v) {
   if (prop === 'background' && v === 'none') return 'transparent';
   if (SHORTHAND.test(prop)) {
     const parts = [];
