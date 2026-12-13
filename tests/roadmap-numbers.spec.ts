@@ -69,7 +69,7 @@ async function readOrder(page: Page) {
 
 test('dragging a box changes where it sits and not the number it carries', async ({ page }) => {
   await seedPlan(page);
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
 
   /* the plan canvas sits below the page's own heading, so bring it up before dragging:
@@ -120,7 +120,7 @@ test('dragging a box changes where it sits and not the number it carries', async
 
 test('a box that joins later takes the next number, never one already in use', async ({ page }) => {
   await seedPlan(page);
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
 
   // remove the second box, then add it back: it returns with the number it left with
@@ -136,7 +136,7 @@ test('a box that joins later takes the next number, never one already in use', a
 
 test('a card stays where it is dropped, and the space around it survives a reload', async ({ page }) => {
   await seedPlan(page);
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
   await page.evaluate(() => {
     const host = document.getElementById('hyt-graph')!;
@@ -175,7 +175,7 @@ test('a card stays where it is dropped, and the space around it survives a reloa
 
 test('the numbers can be turned off from the plan settings, and the choice survives a reload', async ({ page }) => {
   await seedPlan(page);
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 
@@ -192,4 +192,16 @@ test('the numbers can be turned off from the plan settings, and the choice survi
   await page.locator('.hyt-settings-summary').click();
   await page.locator('#hyt-setting-numbers').check();
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
+});
+
+/* The plan opens empty now: a plain load has no track chosen, so there is nothing to number and
+   nothing to drag. That state gets its own case, and the cases above put a track on the plan
+   first, which is the only way a box exists to drag. */
+test('with no track chosen the plan is empty, so there is nothing to number yet', async ({ page }) => {
+  await page.goto('/pages/roadmap.html');
+  const track = page.locator('#hyt-rm-track');
+  await expect(track).toBeVisible();
+  await expect(track.locator('option:checked')).toHaveText('Choose a track');
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 30000 }).toBe(0);
+  await expect(page.locator('#hyt-graph')).toContainText('Nothing here yet');
 });
