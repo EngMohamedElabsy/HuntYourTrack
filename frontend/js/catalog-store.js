@@ -3233,6 +3233,26 @@
         return paint();
     }
 
+    /* One read for everything the front door draws. index.html used to hydrate the whole catalogue -
+       10,063 rows, 11.4 MB - to draw nine cards and to label seven chips with per-track counts. That
+       was the single largest cost on the site, paid on every visit to the front door. data/home.json
+       carries those two answers and nothing else: sixty rows, and a count per track. The promise is
+       cached here so the row and the chips share one request instead of making two. */
+    (function () {
+        var pending = null;
+        window.HYT_HOME = {
+            load: function () {
+                if (pending) return pending;
+                var url = getAssetPrefix() + 'data/home.json';
+                var read = window.HYT_FETCH_JSON
+                    ? window.HYT_FETCH_JSON(url)
+                    : fetch(url).then(function (r) { return r.ok ? r.json() : null; });
+                pending = Promise.resolve(read).catch(function () { return null; });
+                return pending;
+            }
+        };
+    })();
+
     window.HYT_PEOPLE = {
         signedIn: () => !!peopleToken(),
         render: renderPeopleSlot,
@@ -4738,14 +4758,19 @@
    claiming the old total. */
 (function () {
   'use strict';
+  var homeTrackCounts = null;
   if (typeof document === 'undefined') return;
   function relabel() {
     var chips = document.querySelectorAll('.hunter-quick-chip[onclick*="hookQuickChip"]');
-    if (!chips.length || !window.HYT_CATALOG || typeof window.HYT_CATALOG.getAllCourses !== 'function') return;
-    var all = window.HYT_CATALOG.getAllCourses() || [];
-    if (!all.length) return;
-    var tally = {};
-    all.forEach(function (c) { if (c && c.track) tally[c.track] = (tally[c.track] || 0) + 1; });
+    if (!chips.length) return;
+    if (!homeTrackCounts && (!window.HYT_CATALOG || typeof window.HYT_CATALOG.getAllCourses !== 'function')) return;
+    var tally = homeTrackCounts;
+    if (!tally) {
+      var all = window.HYT_CATALOG.getAllCourses() || [];
+      if (!all.length) return;
+      tally = {};
+      all.forEach(function (c) { if (c && c.track) tally[c.track] = (tally[c.track] || 0) + 1; });
+    }
     Array.prototype.forEach.call(chips, function (chip) {
       var m = /hookQuickChip\('([^']+)'/.exec(chip.getAttribute('onclick') || '');
       if (!m) return;
@@ -4771,6 +4796,17 @@
     if (started) return;
     if (!document.querySelector('.hunter-quick-chip[onclick*="hookQuickChip"]')) return;
     started = true;
+    /* the counts are in the landing file now; the catalogue is only the fallback for a page whose
+       home.json did not arrive */
+    if (window.HYT_HOME) {
+      window.HYT_HOME.load().then(function (home) {
+        if (home && home.trackCounts) { homeTrackCounts = home.trackCounts; relabel(); return; }
+        if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
+          window.HYT_CATALOG.syncCatalog().then(relabel).catch(function () {});
+        }
+      }).catch(function () {});
+      return;
+    }
     if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
       window.HYT_CATALOG.syncCatalog().then(relabel).catch(function () {});
     }
