@@ -238,27 +238,25 @@ jobs:
       # were never executed: `npm test` runs node:test only. This step is the browser
       # job the stage is named after.
       - name: Run the Playwright browser suite
+        id: suite
         run: |
           set -o pipefail
-          npx playwright test --reporter=line 2>&1 | tee playwright-output.txt
+          npx playwright test --reporter=line,html 2>&1 | tee playwright-output.txt
 
-      # A red job that says only "Process completed with exit code 1" costs a turn to
-      # whoever has to find out why, and the job log is admin-only. The line reporter
-      # already prints the spec file, the test title, the assertion and the call log for
-      # every failure, so the summary reproduces that block rather than trying to parse
-      # it: a reader can ignore extra lines, but cannot recover a name that was dropped.
-      - name: Name the failing specs on the run page
-        if: failure()
+      # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
+      # find out why, and the job log is admin-only. The first version of this step had two faults,
+      # both visible on run 48999434399: it printed from the first numbered failure block to the end
+      # of the file, which came to 1,094 KB and was refused by GitHub's 1,024 KB step-summary limit,
+      # so the step meant to name the failure failed instead of it; and it ran only on a red, so a
+      # green run said nothing about what it measured.
+      # scripts/ci/playwright-summary.js prints the counts on every run, names each failure block up
+      # to a fixed cap (five blocks, twenty thousand characters), and says plainly when the step
+      # exited non-zero while the run reported 0 failed, which is not a test failure.
+      - name: Say how many tests ran, and name any that failed
+        if: always()
         run: |
-          {
-            echo '## Playwright failures'
-            echo ''
-            echo '```'
-            awk '/^[[:space:]]*[0-9]+\) /{p=1} p' playwright-output.txt || true
-            echo '```'
-            echo ''
-            echo 'Full run log is in the playwright-output.txt artifact.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/ci/playwright-summary.js --log playwright-output.txt \
+            --outcome "${{ steps.suite.outcome }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the browser suite's artifacts when it fails
         if: failure()
@@ -267,6 +265,7 @@ jobs:
           name: playwright-results
           path: |
             test-results/
+            playwright-report/
             playwright-output.txt
           retention-days: 7
 
