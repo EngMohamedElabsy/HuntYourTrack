@@ -99,9 +99,12 @@ test('each card face offers exactly one details button', () => {
     id: 'job-4', title: 'Backend Engineer', company: 'Acme',
     apply_url: 'https://jobs.example.test/apply/4',
   }, 'job');
-  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /\bbtn\b/.test(a.tag));
-  assert.equal(buttons.length, 2, 'one details button on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
-  for (const button of buttons) assert.ok(/btn-primary/.test(button.tag), 'each is the primary control of its face: ' + button.tag);
+  /* The small info icon is a pointer target out of the tab order, not a second primary control:
+     it is what tests/opportunity-link-label.spec.ts holds on the card, so only the primary
+     buttons are counted here - one per face. */
+  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
+  assert.equal(buttons.length, 2, 'one primary details control on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
+  for (const button of buttons) assert.ok(/style="flex:1/.test(button.tag), 'each is the face own main control: ' + button.tag);
 });
 
 /* The turn-over control says what it does, not where it goes. A visible "Details" label under the

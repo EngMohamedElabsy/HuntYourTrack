@@ -1733,6 +1733,10 @@
         // apply reaches an employer on those rows only, and the employer's own link on the details
         // page is the route that always reaches somebody. That is the details page's existing
         // behaviour and this change does not alter it.
+        /* The card keeps the small info icon beside the primary control: it is a pointer target for
+           the details page, out of the tab order, so a keyboard reader still meets that page once.
+           The card's own test holds it there (tests/opportunity-link-label.spec.ts). */
+        const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         const inAppApply = !isCourse && !isJob && item.type !== 'job';
         const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
             : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
@@ -1837,6 +1841,7 @@
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${primaryLabel}</a>
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
@@ -1891,6 +1896,7 @@
                         <div class="hyt-back-actions">
                             <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${primaryLabel}</a>
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                     </div>
