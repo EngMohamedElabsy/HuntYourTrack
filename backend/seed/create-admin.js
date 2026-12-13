@@ -56,7 +56,7 @@ async function main() {
   }
   await transaction(async (conn) => {
     for (const scope of ADMIN_SCOPES) {
-      await conn.execute('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [userId, scope]);
+      await conn.execute('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [userId, scope]);
     }
   });
   await mongo.connect();

@@ -274,6 +274,11 @@
       "seq": 51,
       "folder": "admin",
       "file": "051_admin_head_transfer.sql"
+    },
+    {
+      "seq": 52,
+      "folder": "admin",
+      "file": "052_admin_scope_account_id.sql"
     }
   ]
 }

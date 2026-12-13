@@ -28,13 +28,13 @@ CREATE TABLE IF NOT EXISTS app_users (
 -- admin scopes: fine-grained permissions behind the admin role
 CREATE TABLE IF NOT EXISTS admin_scopes (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id     BIGINT UNSIGNED NOT NULL,
+  account_id  BIGINT UNSIGNED NOT NULL,
   scope       VARCHAR(64)     NOT NULL,
   granted_by  BIGINT UNSIGNED NULL,
   granted_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_admin_scope (user_id, scope),
-  CONSTRAINT fk_admin_scopes_user  FOREIGN KEY (user_id)    REFERENCES app_users(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_admin_scope (account_id, scope),
+  CONSTRAINT fk_admin_scopes_account FOREIGN KEY (account_id) REFERENCES app_users(id) ON DELETE CASCADE,
   CONSTRAINT fk_admin_scopes_grant FOREIGN KEY (granted_by) REFERENCES app_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

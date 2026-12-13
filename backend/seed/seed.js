@@ -837,7 +837,7 @@ async function seedDemoAccounts() {
     );
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {
-        await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [result.insertId, scope]);
+        await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [result.insertId, scope]);
       }
     }
     out.push({ email: account.email, role: account.role, status: 'created' });

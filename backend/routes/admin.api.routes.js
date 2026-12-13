@@ -148,7 +148,7 @@ router.get('/admin/users', ...adminScope('manage_users'), asyncHandler(async (re
   const scopesByUser = new Map();
   if (rows.length) {
     const scopeRows = await queryAll(
-      `SELECT user_id, scope FROM admin_scopes WHERE user_id IN (${rows.map(() => '?').join(',')})`,
+      `SELECT account_id, scope FROM admin_scopes WHERE account_id IN (${rows.map(() => '?').join(',')})`,
       rows.map((r) => r.id)
     );
     for (const row of scopeRows) {
@@ -240,7 +240,7 @@ router.get('/admin/reports', ...adminScope('moderate_reports'), asyncHandler(asy
 async function adminTeam() {
   const rows = await queryAll('SELECT id, uuid, email, full_name, role, status, admin_head_id FROM accounts');
   const scopesByUser = new Map();
-  for (const r of await queryAll('SELECT user_id, scope FROM admin_scopes')) {
+  for (const r of await queryAll('SELECT account_id, scope FROM admin_scopes')) {
     const id = Number(r.user_id);
     if (!scopesByUser.has(id)) scopesByUser.set(id, []);
     scopesByUser.get(id).push(r.scope);
@@ -304,7 +304,7 @@ function adminScopesFrom(body) {
 /* The permissions editor writes here. A caller may only change scopes if it holds manage_users
    itself, so a narrowly scoped admin cannot widen its own account. */
 router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
-  const callerScopes = await queryAll('SELECT scope FROM admin_scopes WHERE user_id = ?', [req.user.id]);
+  const callerScopes = await queryAll('SELECT scope FROM admin_scopes WHERE account_id = ?', [req.user.id]);
   if (!callerScopes.some((r) => r.scope === 'manage_users')) {
     throw new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.');
   }
@@ -320,9 +320,9 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
   }
   const scopes = adminScopesFrom(req.body || {});
   await transaction(async (conn) => {
-    await conn.execute('DELETE FROM admin_scopes WHERE user_id = ?', [row.id]);
+    await conn.execute('DELETE FROM admin_scopes WHERE account_id = ?', [row.id]);
     for (const scope of scopes) {
-      await conn.execute('INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)', [row.id, scope, req.user.id]);
+      await conn.execute('INSERT IGNORE INTO admin_scopes (account_id, scope, granted_by) VALUES (?, ?, ?)', [row.id, scope, req.user.id]);
     }
   });
   await mongo.logEvent('admin.user.scopes', { actorId: req.user.id, targetId: row.id, scopes });
@@ -529,7 +529,7 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
     const fromHead = hierarchy.headIdOf(row);
     for (const scope of ADMIN_SCOPES) {
       await conn.execute(
-        'INSERT INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE scope = ?',
+        'INSERT INTO admin_scopes (account_id, scope, granted_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE scope = ?',
         [row.id, scope, req.user.id, scope]
       );
     }
