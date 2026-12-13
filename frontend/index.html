@@ -1302,14 +1302,6 @@
                 const safeFullName = escapeNavHtml(fullName);
                 const safeEmail = escapeNavHtml(email);
                 const signOutLabel = "Sign out";
-                let avatarCircleHtml = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-                try {
-                    const savedAvatar = localStorage.getItem('hyt_avatar_' + (email || '').toLowerCase());
-                    if (savedAvatar) {
-                        avatarCircleHtml = `<img src="${savedAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-circle);">`;
-                    }
-                } catch (e) {}
-
                 const sessionHtml = `
                     <div class="hyt-notif-wrap" style="position:relative;">
                         <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
