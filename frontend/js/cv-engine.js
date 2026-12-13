@@ -114,6 +114,10 @@ const GENERIC_CAPABILITIES = new Map([
  * foreign. */
 const COURSE_LANGUAGES = new Set(['', 'en', 'eng', 'english', 'ar', 'ara', 'arabic']);
 
+function languageOffered(course) {
+  return COURSE_LANGUAGES.has(String((course && course.language) || '').trim().toLowerCase());
+}
+
 /* The languages the reader declares on their own CV.
  *
  * The check refused courses in other languages for its own gap finder but never asked what the
@@ -133,10 +137,7 @@ const LANGUAGE_NAMES = ['English', 'Arabic', 'French', 'Spanish', 'German', 'Ita
 
 function extractLanguages(text) {
   const src = String(text || '');
-  /* A heading a person actually writes: "Languages", "Language", "Language skills", "Languages:",
-     in the three languages this product sees most. */
   const HEADING = /(?:^|\n)[ \t]*(?:language(?:s)?(?:\s+skills)?|langues|idiomas|sprachen|اللغات)[ \t]*:?[ \t]*\n?/gi;
-  /* Where a languages block ends: a blank line, or a line that is plainly the next heading. */
   const NEXT_SECTION = /^(?:experience|education|skills|projects|certifications?|work history|employment|summary|profile|awards|interests|references|الخبرات|التعليم|المهارات)\b/i;
   const scopes = [];
   let m;
@@ -144,7 +145,6 @@ function extractLanguages(text) {
     const after = src.slice(m.index + m[0].length);
     const inline = /^[^\n]{0,200}$/.exec(after);
     if (inline && inline[0].trim()) scopes.push(inline[0]);
-    /* the block that follows the heading, up to a blank line or the next heading */
     const rest = after.split(/\n[ \t]*\n/)[0].split('\n').slice(0, 12);
     const block = [];
     rest.forEach(function (line) {
@@ -161,10 +161,6 @@ function extractLanguages(text) {
     });
   });
   return found;
-}
-
-function languageOffered(course) {
-  return COURSE_LANGUAGES.has(String((course && course.language) || '').trim().toLowerCase());
 }
 
 /** The language a refused course is taught in, for the sentence that refuses it. */
@@ -1039,9 +1035,7 @@ function run(options) {
       skillCount: found.size,
       yearsExperience: match.extractYears(text),
       education: match.extractEducation(text),
-      /* What the reader states they can read. Empty when the CV has no languages section: that is
-         "not declared", which the profile treats differently from "declared none". */
-      languages: extractLanguages(text),
+      languages: match.extractLanguages(text),
     },
     matches,
     gaps,
