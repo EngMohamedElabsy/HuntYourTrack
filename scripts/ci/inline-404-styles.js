@@ -361,7 +361,7 @@ async function main() {
   if (check) {
     /* the page may have been written by a different Chrome: compare canonical to canonical */
     const blockInPage = html.slice(html.indexOf(START) + START.length, endAt);
-    const pageCanonical = html.slice(0, startAt) + canonicaliseCss(blockInPage) + html.slice(endAt + END.length);
+    const pageCanonical = html.slice(0, startAt) + START + canonicaliseCss(blockInPage) + END + html.slice(endAt + END.length);
     if (pageCanonical === next || next === html) {
       console.log(`404.html styles are current (${Math.round(block.length / 1024)}KB inline)`);
       return 0;
@@ -375,13 +375,18 @@ async function main() {
     const pageLines = pageCanonical.split('\n');
     const nextLines = next.split('\n');
     const shown = [];
-    for (let i = 0; i < Math.max(pageLines.length, nextLines.length) && shown.length < 6; i += 1) {
-      if (pageLines[i] === nextLines[i]) continue;
+    for (let i = 0; i < Math.max(pageLines.length, nextLines.length) && shown.length < 4; i += 1) {
+      const a = String(pageLines[i] ?? '(no line)');
+      const b = String(nextLines[i] ?? '(no line)');
+      if (a === b) continue;
+      let at = 0;
+      while (at < a.length && at < b.length && a[at] === b[at]) at += 1;
+      const from = Math.max(0, at - 60);
       shown.push(
-        `  line ${i + 1}\n    in the page: ${String(pageLines[i] ?? '(no line)').slice(0, 240)}\n    fresh      : ${String(nextLines[i] ?? '(no line)').slice(0, 240)}`
+        `  line ${i + 1}, first difference at column ${at + 1}\n    in the page: ...${a.slice(from, from + 200)}\n    fresh      : ...${b.slice(from, from + 200)}`
       );
     }
-    console.error(`the copy and a fresh render differ on ${shown.length >= 6 ? 'at least six' : shown.length} line(s):\n${shown.join('\n')}`);
+    console.error(`the copy and a fresh render differ on ${shown.length >= 4 ? 'at least four' : shown.length} line(s):\n${shown.join('\n')}`);
     process.exit(1);
   }
 
