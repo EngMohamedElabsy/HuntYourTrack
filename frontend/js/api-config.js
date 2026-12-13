@@ -71,7 +71,12 @@
    * for a promise would render the gate first and take it back. ?api= and a stored hytApiBase still
    * win when they are set, and file:// or github.io never make the request at all. */
   var servedByUs = false;
+  /* What the probe actually did, so a page can say which endpoint it could not reach instead of
+     claiming the site is a static preview. A reader running the app on a port where the API is not
+     answering is owed the address it tried. */
+  var apiProbe = { attempted: false, url: baseUrl + '/ping', ok: false, status: 0 };
   if (!fromFile && !onPages && !override) {
+    apiProbe.attempted = true;
     try {
       var probe = new window.XMLHttpRequest();
       /* /ping, not /health: this asks whether the process is serving the API, and /health answers
@@ -83,8 +88,12 @@
       probe.open('GET', baseUrl + '/ping', false);
       probe.send(null);
       servedByUs = probe.status >= 200 && probe.status < 300;
+      apiProbe.ok = servedByUs;
+      apiProbe.status = probe.status;
     } catch (err) {
       servedByUs = false;
+      apiProbe.ok = false;
+      apiProbe.status = 0;
     }
   }
 
@@ -95,7 +104,8 @@
        false: the shipped JSON only, the offline demo.
        True when the page came from a server that answers the API on its own origin, or an ?api=
        override is set. */
-    useServer: !!override || servedByUs
+    useServer: !!override || servedByUs,
+    apiProbe: apiProbe
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
 
