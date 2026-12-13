@@ -189,8 +189,18 @@ jobs:
           echo "✓ Security supply chain checks completed."
 
   # Stage 3: Playwright Headless Browser Smoke Suite (Chained to 1 & 2)
+  #
+  # FOUR RUNNERS, ONE CHECK. This suite is 450 tests and on one runner it took 10 to 12 minutes, which
+  # is what every merge in this repository waited on. --shard divides the tests, not the coverage:
+  # each of the four shards runs its quarter of the same suite, in the same browser, with the same
+  # timeouts, and every test still runs exactly once across them.
+  #
+  # What the branch protects is not any of these jobs. It is `🧪 3. Playwright Browser Smoke Suite`,
+  # the gate below, whose name is deliberately unchanged: it is a required status check in the
+  # branch protection settings, and a required check that quietly renames itself blocks every merge
+  # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright Browser Smoke Suite
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 4
     needs: [code-standards, security-audit]
     # A red gate above must not hide whether the site works: without this, a failing job 1 or 2
     # skips this one, the run shows it as skipped rather than failed, and everyone reads that as
@@ -198,10 +208,17 @@ jobs:
     # went green for the first time.
     if: always()
     runs-on: ubuntu-24.04
-    # A hung spec must not hold the gate for the platform default of six hours. The suite
-    # finishes in nine or ten minutes when it is healthy; twenty is generous, and a job that
-    # reaches it fails loudly instead of sitting in_progress with nothing to read.
+    # A hung spec must not hold the gate for the platform default of six hours. One shard is a
+    # quarter of a suite that finishes in ten minutes whole, so twenty minutes is far more than a
+    # healthy shard needs, and a job that reaches it fails loudly instead of sitting in_progress
+    # with nothing to read.
     timeout-minutes: 20
+    strategy:
+      # One shard's red must not cancel the other three: a cancelled shard reports nothing, and the
+      # point of four is to have all four answers from one run.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -222,6 +239,16 @@ jobs:
           sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
           sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
 
+      # Four runners download the same 120 MB browser otherwise. The key carries the pinned
+      # Playwright version (package.json, 1.64.1), so a bump misses the cache instead of restoring
+      # a browser the suite was not written for, and the install step below still verifies the
+      # cached copy and downloads anything missing.
+      - name: Cache the Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-1.64.1
+
       - name: Install Root, Backend & Playwright Dependencies
         run: |
           npm ci --ignore-scripts
@@ -236,12 +263,12 @@ jobs:
       # so the two suites get a job each and neither can spend the other's budget.
       # The five *.spec.ts files (guards, navigation, responsive, motion, security)
       # were never executed: `npm test` runs node:test only. This step is the browser
-      # job the stage is named after.
-      - name: Run the Playwright browser suite
+      # job the stage is named after, and --shard is the only thing that changed about it.
+      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 4)
         id: suite
         run: |
           set -o pipefail
-          npx playwright test --reporter=line,html 2>&1 | tee playwright-output.txt
+          npx playwright test --shard=${{ matrix.shard }}/4 --reporter=line,html 2>&1 | tee playwright-output.txt
 
       # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
       # find out why, and the job log is admin-only. The first version of this step had two faults,
@@ -255,19 +282,46 @@ jobs:
       - name: Say how many tests ran, and name any that failed
         if: always()
         run: |
-          node scripts/ci/playwright-summary.js --log playwright-output.txt \
-            --outcome "${{ steps.suite.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Shard ${{ matrix.shard }} of 4"
+            node scripts/ci/playwright-summary.js --log playwright-output.txt \
+              --outcome "${{ steps.suite.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the browser suite's artifacts when it fails
+      - name: Keep this shard's artifacts when it fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-results-shard-${{ matrix.shard }}
           path: |
             test-results/
             playwright-report/
             playwright-output.txt
           retention-days: 7
+
+  # The check the branch protects, and the reason the four shards can be renamed freely.
+  #
+  # Branch protection on main names `🧪 3. Playwright Browser Smoke Suite` (read from
+  # repos/{owner}/{repo}/branches/main/protection on 2026-12-14). This job carries that exact name and
+  # does nothing but answer for the shards: green when all four are green, red when any of them is
+  # not, so the required check keeps its name while the work behind it is split four ways.
+  browser-gate:
+    name: 🧪 3. Playwright Browser Smoke Suite
+    needs: [browser-smoke-tests]
+    # always(): the gate has to report a verdict even when a shard failed, and a job that is skipped
+    # reads as "not required yet" to branch protection instead of as a failure.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        run: |
+          result='${{ needs.browser-smoke-tests.result }}'
+          echo "The four Playwright shards finished: $result"
+          if [ "$result" != 'success' ]; then
+            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 4' in this run; each one prints its own counts and names its failures."
+            exit 1
+          fi
 
   # Stage 7: the node suite. Separate from the browser job so that a stall in one cannot consume
   # the other's twenty minutes: the two measure different things and each has to report.
@@ -335,7 +389,7 @@ jobs:
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
   team-metrics:
     name: 📊 4. Team Velocity & Deadline Monitor
-    needs: [browser-smoke-tests, node-tests]
+    needs: [browser-gate, node-tests]
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository
