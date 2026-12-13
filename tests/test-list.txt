@@ -149,6 +149,7 @@ tests/students-directory-static.test.js
 tests/test-suite-wiring.test.js
 tests/thread-pair.test.js
 tests/token-accent-guard.test.js
+tests/token-secret-production.test.js
 tests/track-chips.test.js
 tests/transaction-retry.test.js
 tests/typed-counts.test.js
