@@ -1323,3 +1323,178 @@
 .hyt-ws-section #admin-kpis .hyt-kpi8-card:nth-child(4n + 4) {
   border-top-color: var(--brand-400);
 }
+
+/* ---------- catalog table: filter bar, scrolling window, row density ----------
+   The catalog table lists 12,573 rows on the shipped build, and it used to page them fifteen at
+   a time: 839 pages of Previous/Next. It now scrolls the whole list, with a filter for every column
+   above it and a density control that sets the row height and the text size together, so an admin
+   can choose between reading a row and seeing forty of them. The row height is a token the script
+   reads back from the rendered row, so the numbers here and the numbers in the window maths cannot
+   drift apart without the measurement correcting it. */
+.hyt-cat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.85rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+.hyt-cat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 170px;
+  flex: 1 1 190px;
+  max-width: 300px;
+}
+.hyt-cat-field-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-cat-field .form-control {
+  width: 100%;
+  min-width: 0;
+}
+.hyt-cat-clear {
+  align-self: flex-end;
+}
+.hyt-cat-density {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-end;
+  flex-wrap: wrap;
+}
+.hyt-density-btn {
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hyt-density-btn[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-background, var(--neutral-950));
+}
+.hyt-cat-table-wrap[data-density="compact"] {
+  --hyt-cat-row-h: 34px;
+  font-size: 0.78rem;
+}
+.hyt-cat-table-wrap[data-density="comfortable"] {
+  --hyt-cat-row-h: 44px;
+  font-size: 0.86rem;
+}
+.hyt-cat-table-wrap[data-density="large"] {
+  --hyt-cat-row-h: 58px;
+  font-size: 0.96rem;
+}
+.hyt-cat-table tbody td {
+  height: var(--hyt-cat-row-h, 44px);
+  max-height: var(--hyt-cat-row-h, 44px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hyt-cat-table tbody td .hyt-row-actions {
+  flex-wrap: nowrap;
+}
+.hyt-cat-spacer td {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* The spacer rows carry the height of the rows that are off screen, and a cell's own padding would
+   be added on top of it: a zero-height spacer then drew an empty band above and below the window,
+   which read as a gap in the table. These two rules have to outrank the shared .data-table padding,
+   so they name the table and the row together. */
+.hyt-cat-table tbody tr.hyt-cat-spacer td {
+  padding: 0;
+  border: 0;
+  height: auto;
+  max-height: none;
+  line-height: 0;
+  font-size: 0;
+  background: transparent;
+}
+.hyt-cat-empty {
+  padding: 1.1rem 0.6rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.86rem;
+  white-space: normal;
+}
+.hyt-cat-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hyt-cat-jump-input {
+  width: 6.5rem;
+  min-width: 0;
+}
+
+/* The row height is only half of density: the row cannot shrink below the controls it carries, so
+   the compact setting also tightens the cell padding and the buttons, and the large setting opens
+   the padding up. Without this the compact setting changed the font size and left the row at the
+   comfortable height, which is the same "no zoom" the control exists to fix. */
+.hyt-cat-table-wrap[data-density="compact"] .hyt-cat-table tbody td {
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+.hyt-cat-table-wrap[data-density="compact"] .hyt-cat-table .btn,
+.hyt-cat-table-wrap[data-density="compact"] .hyt-cat-table .role-tag,
+.hyt-cat-table-wrap[data-density="compact"] .hyt-cat-table .status-badge {
+  font-size: 0.66rem;
+  padding: 0.1rem 0.35rem;
+  line-height: 1.25;
+}
+.hyt-cat-table-wrap[data-density="compact"] .hyt-cat-table .hyt-row-link {
+  font-size: 0.78rem;
+}
+.hyt-cat-table-wrap[data-density="large"] .hyt-cat-table tbody td {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+/* Comfortable is the default, so it is the one that has to fit the most rows without the text
+   becoming hard to read: the cell padding is the difference between 9 rows on screen and 12. */
+.hyt-cat-table-wrap[data-density="comfortable"] .hyt-cat-table tbody td {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+.hyt-cat-table-wrap[data-density="comfortable"] .hyt-cat-table .btn {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+/* Every cell is one line, so the table has to say how wide each column is: with the automatic
+   layout a long provider name widened the table past its wrapper and the Actions buttons slid out
+   of view, which is the sideways scroll this table was already blamed for. Fixed layout plus a
+   width per column keeps the six columns inside the card, cuts the long ones with an ellipsis, and
+   keeps the row one height whatever the content. */
+.hyt-cat-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.hyt-cat-table th:nth-child(1),
+.hyt-cat-table td:nth-child(1) { width: 24%; }
+.hyt-cat-table th:nth-child(2),
+.hyt-cat-table td:nth-child(2) { width: 16%; }
+.hyt-cat-table th:nth-child(3),
+.hyt-cat-table td:nth-child(3) { width: 11%; }
+.hyt-cat-table th:nth-child(4),
+.hyt-cat-table td:nth-child(4) { width: 18%; }
+.hyt-cat-table th:nth-child(5),
+.hyt-cat-table td:nth-child(5) { width: 11%; }
+.hyt-cat-table th:nth-child(6),
+.hyt-cat-table td:nth-child(6) { width: 20%; }
+.hyt-cat-table tbody td.hyt-actions-cell {
+  overflow: visible;
+}
