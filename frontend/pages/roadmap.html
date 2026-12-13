@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-role="student">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
@@ -33,140 +33,296 @@
     <meta name="twitter:description" content="Your roadmap: the courses you are taking, in the order you take them, each step linked to its source.">
     <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="../js/appearance-boot.js"></script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap"></noscript>
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/landing.css">
-    <link rel="stylesheet" href="../css/screens.css">
-    <link rel="stylesheet" href="../css/roadmap-surface.css">
-
+  <!-- The self-hosted faces the workspace draws with: the same file the dashboard loads, so this
+       page is set in the same type and reaches no font CDN. -->
+  <link rel="stylesheet" href="../css/fonts.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
+  <script src="../js/counts-date.js"></script>
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
-    <link rel="stylesheet" href="../css/motion.css">
+  <script src="../js/api-required.js"></script>
+  <script src="../js/api-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/server-mode.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/screens.css">
+  <link rel="stylesheet" href="../css/workspace-dock.css">
+  <link rel="stylesheet" href="../css/sec-bar.css">
+  <link rel="stylesheet" href="../css/mobile-shell.css">
+  <link rel="stylesheet" href="../css/dash-shapes.css">
+  <link rel="stylesheet" href="../css/dashboard-surfaces.css">
+  <link rel="stylesheet" href="../css/role-boards.css">
+  <!-- the roadmap surface's own styles, the same file the dashboard's Roadmap section links -->
+  <link rel="stylesheet" href="../css/roadmap-surface.css">
+  <!-- the achievements store, so this page draws the same done boxes the dashboard does -->
+  <link rel="stylesheet" href="../css/achievements.css">
+  <script src="../js/rail-prepaint.js"></script>
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/popover-menu.css">
+  <!-- The approved student design set: palette, top bar, dock, section bar, figure card,
+       panel and control states. Loaded last so it settles the page's own rules, exactly as
+       the dashboard loads it. -->
+  <link rel="stylesheet" href="../css/student-frame.css">
 </head>
-<body class="gd-mesh-bg">
- <script src="../js/api-required.js"></script>
- <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving your roadmap to your account');</script>
-    <nav class="landing-nav" id="main-nav">
-        <div class="nav-container">
-            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
-                <span class="brand-mark">
-                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-                </span>
-                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
-            </a>
-
-            <ul class="nav-menu">
-                <li><a href="../index.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
-                <li><a href="courses.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
-                <li><a href="internships.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 3 2 10l10 7 10-7z"/><path d="M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7"/></svg><span class="nav-txt">Internships</span></a></li>
-                <li><a href="jobs.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
-                <li><a href="roadmap.html" class="nav-link active" aria-current="page"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
-                <li><a href="providers.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg><span class="nav-txt">Providers</span></a></li>
-            </ul>
-
-            <div class="nav-cta-group">
-                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships, jobs and people">
-                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
-                </div>
-                <a data-saved-link data-bar-key="saved" href="student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved items" title="Saved items">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                </a>
-                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                </button>
-                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
-                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
-                </div>
-            </div>
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
+  <main class="hyt-workspace-main" id="roadmap-workspace-main">
+    <section class="hyt-ws-section active" data-ws-section="roadmap">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Roadmap</h1>
+          <p class="hyt-rm-lede" id="hyt-rm-lede"
+             data-lede-plan="Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate."
+             data-lede-map="Every line on this map says why it is there: your saved courses, the providers behind them, the skills those courses teach, and the live postings that ask for those skills."
+             data-lede-done="The part of the roadmap that is not a plan any more: what you marked done, the day you finished it, and whatever you have to show for it.">Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate.</p>
         </div>
-    </nav>
+      </div>
 
-    <main class="explore-shell">
-        <header class="explore-header">
-            <div>
-                <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">Your roadmap</h1>
-                <p class="hyt-rm-lede" id="hyt-rm-lede"
-                   data-lede-plan="Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate."
-                   data-lede-map="Every line on this map says why it is there: your saved courses, the providers behind them, the skills those courses teach, and the live postings that ask for those skills."
-                   data-lede-done="The part of the roadmap that is not a plan any more: what you marked done, the day you finished it, and whatever you have to show for it.">Lay your plan out the way you want it. Search for a course to add a box, drag it anywhere on the canvas, and join two boxes to say how they relate.</p>
-            </div>
-        </header>
+      <!-- Four figures about the plan on this page, drawn as dashes and filled by the module
+           that owns each one: the plan's own progress and the surface's summary() contract.
+           A figure is never printed before the read behind it has answered. -->
+      <div id="sf-figures" class="hyt-kpi-grid" aria-label="Your plan at a glance"></div>
+      <!-- One sentence, and only when the account read failed: what is drawn below is then this
+           browser's copy, and the page says so instead of letting it pass for the account's. -->
+      <p class="hyt-rm-lede" id="hyt-rm-plan-note" hidden></p>
+      <!-- The page's own empty state: nothing chosen, nothing saved. The canvas says the same
+           thing in its own drawing; this is the line a reader lands on first, with the one
+           control that starts a plan. -->
+      <div id="hyt-rm-empty" hidden></div>
 
-        <!-- the roadmap surface, built by frontend/js/roadmap-surface.js so this page and the
-             student dashboard mount one surface rather than two that look alike -->
-        <div id="hyt-roadmap-surface"></div>
-    <script src="../js/roadmap-surface.js"></script>
-    </main>
+      <!-- the roadmap surface, built by frontend/js/roadmap-surface.js so this page and the
+           student dashboard mount one surface rather than two that look alike -->
+      <div id="hyt-roadmap-surface"></div>
+      <script src="../js/roadmap-surface.js"></script>
+    </section>
+  </main>
 
-    <script src="../js/api-data.js"></script>
-    <script src="../js/api.js"></script>
-    <script src="../js/server-mode.js"></script>
-    <script src="../js/logo-form.js"></script>
-    <script src="../js/i18n.js"></script>
-    <script src="../js/theme-reveal.js"></script>
-    <script src="../js/logo-kind.js"></script>
-        <script src="../js/manual-postings.js"></script>
-<script src="../js/opportunity-label.js"></script>
-<script src="../js/job-identity.js"></script>
-<!-- The canvas asks this file whether to animate; without it every transition here would be
-     decided by the device preference alone and the in-app Motion switch would do nothing. -->
-<script src="../js/motion-pref.js"></script>
-<script src="../js/catalog-store.js"></script>
-<script src="../js/topbar-account.js"></script>
-    <script src="../js/course-ids.js"></script>
-    <!-- the achievements store, so the public roadmap draws the same done boxes the dashboard does -->
+  <script src="../js/i18n.js"></script>
+  <script src="../js/theme-reveal.js"></script>
+  <script src="../js/motion-pref.js"></script>
+  <script src="../js/logo-kind.js"></script>
+  <script src="../js/manual-postings.js"></script>
+  <script src="../js/opportunity-label.js"></script>
+  <script src="../js/job-identity.js"></script>
+  <script src="../js/catalog-store.js"></script>
+  <script src="../js/course-ids.js"></script>
+  <!-- the achievements store, so the public roadmap draws the same done boxes the dashboard does -->
   <script src="../js/date-format.js"></script>
   <script src="../js/achievements.js"></script>
-    <script src="../js/roadmap-layers.js"></script>
+  <script src="../js/roadmap-layers.js"></script>
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-done.js"></script>
-    <script src="../js/roadmap-map.js"></script>
-    
-    <script src="../js/mobile-nav.js"></script>
-  <script>
-    // keep the header in step with the signed-in session on this page too
-    document.addEventListener('DOMContentLoaded', function () {
-      if (window.HYT_CATALOG && window.HYT_CATALOG.renderHeaderAuth) {
-        window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
-      }
-    });
-  </script>
-
-    <script>
-      /* the header search box is on every page; this is the pages that carry it without a
-         filter of their own, so Enter or a suggestion opens the unified search page */
-      document.addEventListener('DOMContentLoaded', function () {
-        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
-          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
-        }
-      });
-    </script>
-    <script src="../js/auth-overlay.js"></script>
-    <!-- One dock on every page: the list, then the renderer. Both stand down on a page
-         that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
-    <script src="../js/dock-model.js"></script>
-    <script src="../js/dock.js"></script>
+  <script src="../js/roadmap-map.js"></script>
+  <!-- the shell: the same bar, dock and account chip the dashboard draws, from one file -->
+  <script src="../js/workspace-dock.js"></script>
+  <script src="../js/mobile-shell.js"></script>
+  <script src="../js/shared-shell.js"></script>
+  <script src="../js/mobile-nav.js"></script>
+  <script src="../js/dock-model.js"></script>
+  <script src="../js/dock.js"></script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
-<script src="../js/count-up.js"></script>
+  <script src="../js/count-up.js"></script>
+  <script src="../js/page-frame.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* This page is one destination, not a set of dashboard sections. Every other destination in
+         the dock is a section of the dashboard, so the rail links to it there instead of to a
+         hash this page does not carry; the roadmap itself is a section of this page, which is how
+         the rail knows to mark it and which group the page head names. */
+      function dockItems() {
+        var model = window.HYT_DOCK_MODEL;
+        if (!model) return [];
+        return model.items('student').map(function (item) {
+          if (item.id === 'roadmap') return item;
+          return Object.assign({}, item, { href: 'pages/student.html#' + item.id });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.HYT_SHARED_SHELL && typeof window.HYT_SHARED_SHELL.mount === 'function') {
+          window.HYT_SHARED_SHELL.mount({
+            role: 'student',
+            roleLabel: 'Student',
+            defaultSection: 'roadmap',
+            items: dockItems()
+          });
+        }
+
+        /* The shell's saved shortcut and its account menu ask the workspace controller for a
+           section. Only one section is on this page; the rest live on the dashboard, so that is
+           where the controller sends them - and the roadmap itself is already on screen. */
+        window.HYT_WORKSPACE = {
+          select: function (id) {
+            var wanted = String(id || 'overview');
+            if (wanted === 'roadmap') return;
+            window.location.href = 'student.html#' + wanted;
+          }
+        };
+
+        /* the bar's search field is on every workspace page; this is the binding for it */
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-ws-search-input', dropdownId: 'hyt-ws-search-dropdown' });
+        }
+
+        /* This page is the Roadmap destination, so the bar says so. The shell's own map of
+           sections to destinations is deliberately empty (a dashboard section is not a page), so
+           the page marks itself, the way the catalogue pages mark themselves in their markup. */
+        var link = document.querySelector('.hyt-ws-nav-links a[href$="roadmap.html"]');
+        if (link) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
+      });
+    })();
+  </script>
+  <script>
+    /* The figures above the plan.
+     *
+     * Every one of them is read from the plan the surface below holds - the module that owns it -
+     * and from nothing else: the surface's summary() contract for the track and the next step, and
+     * roadmap-graph's own progress() for what is done, which is the same rule the canvas paints.
+     * A card is drawn as a dash and keeps its dash until its own read answers; a plan with no box
+     * on it draws no figure row at all, because four dashes describe nothing.
+     *
+     * The row is repainted on hyt:roadmap-change, the event the canvas dispatches whenever it
+     * renders, so a box added, dragged, marked done or cleared moves the figures with it.
+     */
+    (function () {
+      'use strict';
+      var F = window.HYT_PAGE_FRAME;
+      var R = window.HYT_ROADMAP;
+      var S = window.HYT_ROADMAP_SURFACE;
+      var HOST = 'sf-figures';
+      var painted = false;
+
+      var CARDS = [
+        { key: 'done', icon: 'check', label: 'Boxes done' },
+        { key: 'track', icon: 'roadmaps', label: 'Track' },
+        { key: 'next', icon: 'next', label: 'Next step' },
+        { key: 'kept', icon: 'kept', label: 'Saved' }
+      ];
+
+      function trackName(slug) {
+        if (!slug) return '';
+        if (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
+          var name = window.HYT_LABELS.trackLabel(slug);
+          if (name) return name;
+        }
+        return String(slug);
+      }
+
+      function byLabel(rows) {
+        var out = {};
+        (rows || []).forEach(function (r) { if (r && r.label) out[r.label] = r; });
+        return out;
+      }
+
+      function keptCaption() {
+        var source = (R && typeof R.source === 'function') ? R.source() : '';
+        if (source === 'account') return 'where this plan is saved';
+        if (source === 'unread') return 'your account could not be read just now';
+        return 'where this plan is saved';
+      }
+
+      function keptValue() {
+        var source = (R && typeof R.source === 'function') ? R.source() : '';
+        if (source === 'account') return 'On your account';
+        if (source === 'unread') return 'Not read';
+        if (source === 'empty') return 'Nothing saved';
+        return 'In this browser';
+      }
+
+      function paint() {
+        if (!F || !R || !R.state) return;
+        var host = document.getElementById(HOST);
+        var emptyBox = document.getElementById('hyt-rm-empty');
+        var note = document.getElementById('hyt-rm-plan-note');
+        if (!host) return;
+
+        var st = R.state;
+        var boxes = Array.isArray(st.ids) ? st.ids.length : 0;
+        var track = st.track || '';
+        /* Where the plan came from decides whether there is a plan to count. 'empty' means the
+           account holds nothing for this track and what the canvas draws is the ladder offered to
+           the student - fourteen boxes nobody saved - so counting those as "0 of 14 done" would be
+           a figure about a plan that does not exist. Only a plan that was read (or this browser's
+           own copy of one) gets figures. */
+        var source = (typeof R.source === 'function') ? R.source() : '';
+        var noPlan = source === 'empty' || (!boxes && !track);
+
+        if (noPlan) {
+          host.hidden = true;
+          if (emptyBox) {
+            if (!track) {
+              /* nothing chosen: the page says what a roadmap is and offers the one control that
+                 starts one, instead of a row of dashes above an empty canvas */
+              F.empty(emptyBox, {
+                title: 'No roadmap yet',
+                text: 'A roadmap is a short list of real courses in the order you take them. Choose the track you are working towards below, and the first box is one search away.',
+                action: {
+                  label: 'Choose a track',
+                  onClick: function () {
+                    var sel = document.getElementById('hyt-rm-track');
+                    if (sel) { sel.focus(); sel.scrollIntoView({ block: 'center' }); }
+                  }
+                }
+              });
+            } else {
+              /* a track chosen and nothing saved: the boxes below are the ladder's offer, and the
+                 page says so before the student mistakes it for their own plan */
+              F.empty(emptyBox, {
+                title: 'Nothing on this plan yet',
+                text: 'The boxes below are the ladder HuntYourTrack wrote for this track, not your plan. Add the first one and it is kept on your account; until then there is nothing here to count.',
+              });
+            }
+          }
+        } else {
+          if (emptyBox) F.clear(emptyBox);
+          host.hidden = false;
+        }
+
+        if (!painted) { F.figures(host, CARDS); painted = true; }
+        if (host.hidden) return;
+
+        /* what is done, by the canvas's own rule: it leaves out a box that cannot be marked and a
+           done record whose box has left the plan */
+        var prog = (typeof R.progress === 'function') ? R.progress() : null;
+        if (prog) {
+          F.set(host, 'done', prog.done + ' of ' + prog.total, 'marked done on this plan');
+        } else if (boxes) {
+          F.set(host, 'done', null, 'no box on this plan can be marked done');
+        }
+
+        var rows = byLabel(S && typeof S.summary === 'function' ? S.summary() : []);
+        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null),
+          rows.track ? rows.track.basis : 'the track this plan was built on');
+        F.set(host, 'next', rows['next step'] ? rows['next step'].value : null,
+          'the first box on the canvas');
+        F.set(host, 'kept', keptValue(), keptCaption());
+
+        if (note) {
+          var unread = (typeof R.source === 'function') && R.source() === 'unread';
+          note.hidden = !unread;
+          note.textContent = unread
+            ? 'Your plan could not be read from your account just now, so what is drawn below is this browser\u2019s copy of it.'
+            : '';
+        }
+      }
+
+      function start() {
+        paint();
+        /* the surface answers on its own schedule (a browser copy first, the account's read
+           after it), so the figures are repainted when it says it rendered */
+        document.addEventListener('hyt:roadmap-change', function () {
+          try { paint(); } catch (e) { /* a figure is not worth a broken page */ }
+        });
+        [400, 1200, 2600].forEach(function (ms) { setTimeout(paint, ms); });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+      else start();
+    })();
+  </script>
 </body>
 </html>
