@@ -33,6 +33,7 @@ function achievementOut(row) {
     id: row.id,
     title: row.title,
     issuer: row.issuer || '',
+    profile_kind: row.profile_kind || null,
     finished: row.finished || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
@@ -57,8 +58,9 @@ function newId() {
 
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const rows = await queryAll(
-    'SELECT id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
-      + 'FROM student_achievements WHERE account_id = ? ORDER BY created_at DESC, id DESC',
+    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+      + 'FROM student_achievements WHERE account_id = ? AND profile_kind IS '
+      + (req.query.profile === '1' ? 'NOT NULL' : 'NULL') + ' ORDER BY created_at DESC, id DESC',
     [req.user.id]
   );
   res.json({ success: true, mode: 'mysql', count: rows.length, achievements: rows.map(achievementOut) });
@@ -69,7 +71,12 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const title = String(body.title || '').trim().slice(0, TITLE_MAX);
   if (!title) throw new ApiError(400, 'An achievement needs a title.');
   const issuer = String(body.issuer || '').trim().slice(0, ISSUER_MAX);
-  const finished = /^\d{4}-\d{2}$/.test(String(body.finished || '')) ? String(body.finished) : '';
+  const kind = body.profile_kind;
+  if (kind != null && kind !== 'achievement' && kind !== 'certificate') {
+    throw new ApiError(400, 'A profile item must be an achievement or a certificate.');
+  }
+  const dateFormat = kind ? /^\d{4}(-\d{2})?$/ : /^\d{4}-\d{2}$/;
+  const finished = dateFormat.test(String(body.finished || '')) ? String(body.finished) : '';
   const link = String(body.link || body.evidence_url || '').trim().slice(0, LINK_MAX);
   if (link && !/^https:\/\/[^\s]+$/i.test(link)) {
     throw new ApiError(400, 'A verification link has to start with https://.');
@@ -97,14 +104,15 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const evidenceType = fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none');
   await query(
     'INSERT INTO student_achievements '
-      + '(id, account_id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data) '
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       id,
       req.user.id,
       title,
       issuer || null,
       finished || null,
+      kind || null,
       evidenceType,
       link || null,
       fileRecord ? fileRecord.file_name : null,
@@ -117,7 +125,7 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   /* Read the row back rather than echoing the request: what the page shows next is what the
      table holds, including the server's own created_at. */
   const row = await one(
-    'SELECT id, title, issuer, finished, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [id, req.user.id]
   );
