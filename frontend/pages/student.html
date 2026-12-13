@@ -2419,7 +2419,10 @@
             saved: true
           };
           var kpi = document.getElementById('kpi-ats-score');
-          if (kpi) kpi.textContent = String(cv.score);
+          /* A score out of 100 printed bare reads as "62 of what" - the number needs its unit, and
+             the unit is a percent only when the scale is 100. */
+          var scoreText = max === 100 ? (Number(cv.score) + '%') : (cv.score + ' / ' + max);
+          if (kpi) kpi.textContent = scoreText;
           var ringEl = document.getElementById('cv-ats-ring');
           if (ringEl && window.HYT_CHARTS && max > 0) {
             ringEl.innerHTML = window.HYT_CHARTS.ring({ value: Number(cv.score), total: max, big: String(cv.score), aria: 'CV readiness ' + cv.score + ' of ' + max });
@@ -2428,11 +2431,32 @@
           var head = document.getElementById('cv-ats-head');
           if (head) head.style.display = 'block';
           var big = document.getElementById('cv-ats-score-big');
-          if (big) big.textContent = String(cv.score);
+          if (big) big.textContent = scoreText;
           var basisEl = document.getElementById('cv-ats-basis');
           if (basisEl) basisEl.textContent = window.HYT_LAST_ATS.basis;
           var label = document.getElementById('ats-score-label');
           if (label) label.textContent = 'Checked against the catalogue';
+          /* The skills the check found are on the account with the score, and this path used to
+             print the score and leave them behind: after a reload the card showed a number and no
+             skills, which reads as though the CV had none. */
+          var skillList = document.getElementById('ats-keywords-list');
+          var keptSkills = Array.isArray(cv.skills) ? cv.skills.filter(Boolean) : [];
+          if (skillList && keptSkills.length) {
+            skillList.innerHTML = '';
+            var keptPills = document.createElement('div');
+            keptPills.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem;';
+            keptSkills.slice(0, 24).forEach(function (sk) {
+              var pill = document.createElement('span');
+              pill.className = 'hyt-tag-pill';
+              pill.textContent = typeof sk === 'string' ? sk : (sk.name || sk.skill || '');
+              keptPills.appendChild(pill);
+            });
+            skillList.appendChild(keptPills);
+            var keptLine = document.createElement('div');
+            keptLine.style.fontSize = '0.85rem';
+            keptLine.textContent = keptSkills.length + ' skill' + (keptSkills.length === 1 ? '' : 's') + ' found in this CV.';
+            skillList.appendChild(keptLine);
+          }
           if (window.HYT_STUDENT_CHARTS) window.HYT_STUDENT_CHARTS();
           /* The empty banner promises that the saved items, applications and CV score will appear
              here. With a CV on the account that promise is half kept already, so it says so
