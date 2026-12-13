@@ -24,6 +24,8 @@ const providerRoutes = require('./routes/provider.api.routes');
 const profileRoutes = require('./routes/profiles.api.routes');
 const achievementRoutes = require('./routes/achievements.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
+const { createPageGate } = require('./middleware/page-gate');
+const { resolveToken } = require('./middleware/auth');
 const rateLimit = require('./lib/rate-limit');
 
 /* MySQL errno values that mean the schema is not the one this build needs. They are not bugs in a
@@ -285,6 +287,25 @@ function createApp(options = {}) {
   app.use('/api/v1', api);
   // Convenience alias so /api/health works exactly as documented.
   if (mode === 'full') app.use('/api', healthRouter);
+
+  /* The four documents that belong to one account type each are served only to that type.
+   *
+   * They used to be static files like any other: /pages/admin.html answered 200 to a request with
+   * no session at all, 350,922 bytes of console markup hidden after the fact by frontend/js/guard.js.
+   * The API behind them was always gated; the document was not. The gate sits in front of the
+   * static handler because that is the only place a document request can be answered with
+   * something other than the file.
+   *
+   * It reads the session cookie, which is the one carrier a browser navigation brings. The API
+   * still accepts only the Authorization header (middleware/auth.js), so the cookie opens
+   * documents and no endpoint.
+   *
+   * Lite mode answers from its own session store, so the demo that runs without MySQL is gated
+   * the same way rather than redirecting a signed-in person to a sign-in page. */
+  const roleForCookie = mode === 'lite'
+    ? (token) => require('./lite/routes').roleForToken(token)
+    : (token) => resolveToken(token, { withScopes: false }).then((user) => (user ? { role: user.role } : null));
+  app.use(createPageGate({ lookup: roleForCookie }));
 
   // maxAge 0 so a browser revalidates on reload: the frontend is swapped in place
   // during development and a cached stylesheet would hide the new build.

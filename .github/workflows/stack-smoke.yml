@@ -211,6 +211,9 @@ jobs:
           test "$opportunities" -eq "$opps"
 
       - name: One process serves the site and the API
+        env:
+          ADMIN_EMAIL: ops@ci.example
+          ADMIN_PASSWORD: ci-admin-password-0123456789
         run: |
           set -euo pipefail
           # fetch to a file and read the file: piping curl into grep -q lets grep exit on the first
@@ -219,11 +222,44 @@ jobs:
           grep -qi 'huntyourtrack' /tmp/smoke-index.html
           title="$(grep -o -i '<title>[^<]*' /tmp/smoke-index.html | head -1 || true)"
           echo "index: $(wc -c < /tmp/smoke-index.html) bytes, ${title:-no title tag}"
-          for path in /pages/student.html /pages/employer.html /data/opportunities.json; do
+
+          # Data and public pages: served to anyone.
+          for path in /data/opportunities.json; do
             code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")"
             echo "$path -> $code"
             test "$code" -eq 200
           done
+
+          # The four role pages are one account type's documents, not data. This step used to ask for
+          # /pages/student.html anonymously and require 200, which was the defect itself: the console
+          # and the three workspaces were downloadable by anyone who typed the path, and
+          # frontend/js/guard.js hid the markup only after it had arrived. Now an anonymous ask gets
+          # the sign-in page with the page it was trying to reach, in both the spelled-out and the
+          # extension-less form.
+          for path in /pages/admin.html /pages/student.html /pages/employer.html /pages/provider.html /pages/admin; do
+            read -r code target <<< "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:3000$path")"
+            echo "$path -> $code $target"
+            test "$code" -eq 302
+            case "$target" in
+              */pages/auth.html?redirect=*) ;;
+              *) echo "anonymous $path did not land on sign-in"; exit 1 ;;
+            esac
+          done
+
+          # And the same page is served to the account type it belongs to, so this is a gate and not
+          # a wall. The administrator is the account the stack was asked to create above.
+          curl -fsS -c /tmp/smoke.jar -o /dev/null -X POST http://localhost:3000/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}"
+          for path in /pages/admin.html /pages/admin; do
+            code="$(curl -s -b /tmp/smoke.jar -o /tmp/smoke-admin.html -w '%{http_code}' "http://localhost:3000$path")"
+            echo "admin session $path -> $code ($(wc -c < /tmp/smoke-admin.html) bytes)"
+            test "$code" -eq 200
+            grep -qi 'huntyourtrack' /tmp/smoke-admin.html
+          done
+          code="$(curl -s -b /tmp/smoke.jar -o /dev/null -w '%{http_code}' http://localhost:3000/pages/student.html)"
+          echo "admin session /pages/student.html -> $code"
+          test "$code" -eq 403
 
       - name: The connector list is admin-only
         run: |
