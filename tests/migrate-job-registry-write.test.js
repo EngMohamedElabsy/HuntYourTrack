@@ -18,7 +18,8 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { skipRegistryRepair } = require('../backend/db/migrate');
+const { skipRegistryRepair, registryDrift } = require('../backend/db/migrate');
+const { detectCopies } = require('../scripts/ci/repair-registry-certificate');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -40,7 +41,8 @@ test('the migrate Job sets it, and the repair still runs everywhere else', () =>
   assert.match(job, /- name: HYT_SKIP_REGISTRY_REPAIR\n\s+value: "1"/, 'the Job says it cannot write the tree');
   assert.match(job, /readOnlyRootFilesystem: true/, 'and keeps the hardening that makes the write impossible');
   const migrate = fs.readFileSync(path.join(ROOT, 'backend', 'db', 'migrate.js'), 'utf8');
-  assert.match(migrate, /if \(skipRegistryRepair\(\)\) \{[\s\S]{0,400}repairRegistry\(\);/, 'the repair is skipped only through that decision');
+  assert.match(migrate, /if \(skipRegistryRepair\(\)\) \{/, 'the repair is skipped only through that decision');
+  assert.match(migrate, /\} else \{\s*repairRegistry\(\);\s*\}/, 'and still runs when the flag is not set');
 });
 
 test('the files the repair writes are the reason this is needed', () => {
@@ -49,4 +51,30 @@ test('the files the repair writes are the reason this is needed', () => {
   for (const copy of copies) {
     assert.ok(repair.includes(copy), `the repair rewrites a file under ${copy.replace(/, /g, '/').replace(/'/g, '')}, so a read-only tree cannot run it`);
   }
+});
+
+test('drift is detected without writing, so a read-only tree can report it', () => {
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-drift-'));
+  const shipped = path.join(dir, 'shipped.json');
+  const copy = path.join(dir, 'copy.json');
+  fs.writeFileSync(shipped, JSON.stringify([{ id: 'c1', title: 'no key' }]));
+  fs.writeFileSync(copy, JSON.stringify([{ id: 'c1', title: 'no key', certificate: '' }]));
+
+  const drift = detectCopies(shipped, [copy]);
+  assert.strictEqual(drift.total, 1, 'the invented key is found');
+  assert.deepStrictEqual(drift.copies[copy].removed, ['c1']);
+  const after = JSON.parse(fs.readFileSync(copy, 'utf8'));
+  assert.strictEqual(after[0].certificate, '', 'and nothing was written: the copy still holds it');
+
+  const clean = detectCopies(shipped, [shipped]);
+  assert.strictEqual(clean.total, 0);
+});
+
+test('the migrate step reports the drift it cannot repair and fails on it', () => {
+  const migrate = fs.readFileSync(path.join(ROOT, 'backend', 'db', 'migrate.js'), 'utf8');
+  assert.match(migrate, /const drift = registryDrift\(\);/, 'the skip path detects drift rather than assuming none');
+  assert.match(migrate, /invented certificate key\(s\) remain in: \$\{drift\.files\.join/, 'and names the files in the log');
+  assert.match(migrate, /Failing the Job instead[\s\S]{0,40}process\.exit\(1\)/, 'and fails when there is any');
+  assert.strictEqual(typeof registryDrift, 'function', 'the detection is the same one the repair uses');
 });
