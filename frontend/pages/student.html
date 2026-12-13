@@ -665,7 +665,8 @@
               <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
               <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
             </div>
-            <p class="hyt-ach-hint">The name of the course, certificate or competition, written the way the certificate writes it.</p>
+            <p class="hyt-ach-hint">The name of the course, certificate or competition, written the way the certificate writes it. Two letters suggest courses the catalogue already holds; picking one fills the name and the provider, and shows the course's own address.</p>
+            <p class="hyt-ach-hint" id="ach-course" hidden></p>
             <div class="hyt-ach-pair">
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
@@ -2943,18 +2944,54 @@
 
   var field = document.getElementById('ach-title');
   var box = document.getElementById('ach-suggest');
+  var where = document.getElementById('ach-course');
   var issuerField = document.getElementById('ach-issuer');
   if (!field || !box) return;
 
   var entries = [];
   var loaded = false;
+  var catalogue = null;
 
-  function addEntry(name, where, issuer) {
+  function addEntry(name, where, issuer, extra) {
     var title = String(name || '').trim();
     if (!title) return;
     var key = title.toLowerCase();
     for (var i = 0; i < entries.length; i++) if (entries[i].key === key) return;
-    entries.push({ title: title, key: key, where: where || '', issuer: issuer || '' });
+    var entry = { title: title, key: key, where: where || '', issuer: issuer || '' };
+    if (extra) { entry.url = extra.url || ''; entry.track = extra.track || ''; entry.platform = extra.platform || ''; }
+    entries.push(entry);
+  }
+
+  /* The catalogue is the only place that knows a course exists outside this browser, so a reader
+     who typed a course we already hold should be offered that course rather than a blank form.
+     It is read once, on the first keystroke, and kept: ten thousand rows of titles cost nothing
+     next to the fetch the page already made. What a catalogue row can fill is the title, the
+     provider and the course's own address. It holds no level and no duration, so this cannot
+     offer either; the hours field stays the reader's own answer. */
+  function catalogueEntries() {
+    if (catalogue) return catalogue;
+    catalogue = [];
+    try {
+      var rows = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
+        ? window.HYT_CATALOG.getAllCourses() : [];
+      (rows || []).forEach(function (row) {
+        var title = String((row && row.title) || '').trim();
+        if (!title) return;
+        catalogue.push({
+          title: title,
+          key: title.toLowerCase(),
+          where: 'in the catalogue',
+          issuer: String(row.provider || '').trim(),
+          url: String(row.enrollmentUrl || row.source_url || '').trim(),
+          track: String(row.track || '').trim(),
+          platform: String(row.platform || '').trim()
+        });
+      });
+    } catch (e) {
+      /* A page without the catalogue still suggests from the reader's own record. */
+      catalogue = [];
+    }
+    return catalogue;
   }
 
   function load() {
@@ -2987,7 +3024,15 @@
   function draw() {
     var q = String(field.value || '').trim().toLowerCase();
     if (q.length < 2) { hide(); return; }
-    var hits = entries.filter(function (e) { return e.key.indexOf(q) !== -1; }).slice(0, 6);
+    /* The reader's own record first - something already on their profile is a better guess than a
+       catalogue row - then real courses from the catalogue that match the words typed. */
+    var mine = entries.filter(function (e) { return e.key.indexOf(q) !== -1; });
+    var seen = {};
+    mine.forEach(function (e) { seen[e.key] = true; });
+    var fromCatalogue = catalogueEntries().filter(function (e) {
+      return !seen[e.key] && e.key.indexOf(q) !== -1;
+    }).slice(0, 6);
+    var hits = mine.concat(fromCatalogue).slice(0, 6);
     if (!hits.length) { hide(); return; }
     var list = document.createElement('ul');
     list.className = 'hyt-ach-suggest-list';
@@ -3000,6 +3045,7 @@
       b.setAttribute('role', 'option');
       b.dataset.title = e.title;
       b.dataset.issuer = e.issuer;
+      b.dataset.url = e.url || '';
       var name = document.createElement('span');
       name.textContent = e.title;
       b.appendChild(name);
@@ -3018,6 +3064,16 @@
       if (!btn) return;
       field.value = btn.dataset.title || '';
       if (issuerField && !String(issuerField.value || '').trim() && btn.dataset.issuer) issuerField.value = btn.dataset.issuer;
+      /* The catalogue course's own address is shown, not put into the verification link: an
+         enrolment page says where the course is, and that field is evidence that the reader
+         finished it. Filling it here would turn a course listing into a claim of completion. */
+      if (where && btn.dataset.url) {
+        where.textContent = 'This course: ' + btn.dataset.url;
+        where.hidden = false;
+      } else if (where) {
+        where.hidden = true;
+        where.textContent = '';
+      }
       hide();
       field.focus();
     });
