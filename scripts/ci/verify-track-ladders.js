@@ -10,7 +10,7 @@
  * when a step would never reach a student (wrong language, a degree programme page, a track the
  * ladder does not claim, or a title its own layer's pattern does not match).
  *
- * It also holds the shape the plan is built on: five layers per family, three nodes in every
+ * It also holds the shape the plan is built on: up to five layers per family, three nodes in every
  * layer (a layer may hold two only where the file itself declares the missing step under
  * meta.gaps, because the catalogue holds no honest course for it), and every node behind a real
  * course. A hole that is declared and a hole that is not are different things: the first is the
@@ -187,8 +187,19 @@ function main() {
       }
     }
     if (!familySteps) fail(`${id}: the ladder names no course at all`);
-    if ((ladder.layers || []).length !== LAYERS_PER_FAMILY) {
-      fail(`${id}: ${(ladder.layers || []).length} layers, the plan is ${LAYERS_PER_FAMILY}`);
+    /* A ladder may hold fewer stages than the five the plan is built on, and it may not hold more.
+       The case that exists is a family whose last stage found nothing in the catalogue: dropping it
+       leaves a path of four stages that all hold a course, where keeping it printed a fifth stage
+       with nothing behind it. What no ladder may do is end on a stage with no course in it - the
+       empty stage the plan draws is for a stage someone adds by hand, not for a shipped path. */
+    const layerCount = (ladder.layers || []).length;
+    if (layerCount > LAYERS_PER_FAMILY) {
+      fail(`${id}: ${layerCount} layers, the plan holds ${LAYERS_PER_FAMILY}`);
+    }
+    if (!layerCount) fail(`${id}: the ladder holds no layer`);
+    const last = ladder.layers[layerCount - 1] || {};
+    if (!(Array.isArray(last.nodes) ? last.nodes.length : 0)) {
+      fail(`${id}: the last stage "${String(last.name || '')}" holds no course, so the path ends on an empty step`);
     }
     perFamily.push({ id, family: tracks[0], layers: (ladder.layers || []).length, nodes: familyNodes, steps: familySteps });
   }
