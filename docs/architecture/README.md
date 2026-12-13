@@ -42,7 +42,7 @@ that recomputes it are in [data-figures.md](data-figures.md).
 
 Everything that needs an account goes through `frontend/js/api-config.js` and
 `frontend/js/api-required.js`. On a page served by this process the API is the same origin and is used
-directly. On GitHub Pages or from `file://` there is no API on that origin, so `useServer` stays false and
+directly. From `file://` there is no API on that origin, so `useServer` stays false and
 every read comes from the shipped JSON. The account surfaces then render in read-only mode: the real
 panels are drawn from the export, a bar at the top of the page says "Read-only: shipped data, no server.
 Writes are off.", and each control that would write is disabled and answers with the reason instead of
@@ -153,7 +153,7 @@ connectors is public, so it is empty today. `GET /api/v1/admin/connectors` lists
 
 Three shapes ship.
 
-1. **GitHub Pages** serves `frontend/` as a static artifact. `.github/workflows/deploy.yml` verifies the data
+1. **One deploy**: the app process serves `frontend/` and the API on one origin.
    counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin, so the
    site is read-only there: the catalog and the three dashboards render from the shipped export behind
    the read-only bar, and nothing can be written. This is a deliberate shape, not a broken deployment, and
