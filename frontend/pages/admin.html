@@ -4181,9 +4181,9 @@
 
         function approvalActions(postId, compact) {
             const btn = compact ? 'btn btn-secondary btn-sm' : 'btn btn-secondary btn-sm';
-            return '<button type="button" class="' + btn + '" data-appr="approved_permanent" data-post="' + postId + '">Approve permanently</button>'
-                + '<button type="button" class="' + btn + '" data-appr="approved_once" data-post="' + postId + '">Approve once</button>'
-                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
+            return '<button type="button" class="' + btn + '" title="The post stays live and does not come back for review." data-appr="approved_permanent" data-post="' + postId + '">Approve permanently</button>'
+                + '<button type="button" class="' + btn + '" title="This one posting goes live, and the next one is reviewed again." data-appr="approved_once" data-post="' + postId + '">Approve once</button>'
+                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" title="The post is taken back and stops appearing as live." data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
         function pendingApprovalActions(postId) {
@@ -4258,13 +4258,8 @@
                         <div>
                             <h3>Nothing is waiting for a decision</h3>
                             <p>${(window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'the server')
-                                ? 'A post lands here the moment an employer publishes one from its workspace.'
-                                : 'A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server.'} Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
-                        </div>
-                        <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>Approve permanently</b><span>The post stays live and does not come back for review.</span></div>
-                            <div class="hyt-empty-step"><b>Approve once</b><span>This one posting goes live, and the next one is reviewed again.</span></div>
-                            <div class="hyt-empty-step"><b>Revoke</b><span>The post is taken back and stops appearing as live.</span></div>
+                                ? 'A post lands here when an employer publishes one.'
+                                : 'A post an employer publishes in this browser lands here; this build has no server.'}</p>
                         </div>
                         <div class="hyt-empty-actions">
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
@@ -4418,14 +4413,9 @@
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
                         <div>
                             <h3>No course reports are open</h3>
-                            <p>Nothing is waiting on you. ${serverOn
-                                ? 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.'
-                                : 'No API is running, so this list is what this browser holds.'} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
-                        </div>
-                        <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
-                            <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Block</b><span>Take the course out of the catalogue when the link is dead or the page changed hands. It stops appearing to learners; the record and their saves stay.</span></div>
+                            <p>${serverOn
+                                ? 'A report a student files appears here on the next load.'
+                                : 'No API is running, so this list is what this browser holds.'}</p>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalogue</a>
@@ -4455,7 +4445,7 @@
                         <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-left:auto;">
-                        ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener" title="Confirm it still resolves to the provider's own page.">Open the ${adminEsc(typeLabel)}</a>` : ''}
                         <details class="hyt-report-reply" style="flex-basis:100%;">
                             <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
                             <div style="display:flex;gap:.45rem;margin-top:.5rem;align-items:flex-start;">
@@ -4465,10 +4455,10 @@
                             <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
                         </details>
                         ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
-                            ? `<button type="button" class="btn btn-danger btn-sm" id="report-block-${r.id}" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
+                            ? `<button type="button" class="btn btn-danger btn-sm" id="report-block-${r.id}" title="Takes the course out of the catalogue. The record and learners' saves stay." onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
                             : ''}
                         ${String(typeLabel).toLowerCase() === 'course' && status !== 'open' && String(r.resolution || '') === 'blocked'
-                            ? `<button type="button" class="btn btn-secondary btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
+                            ? `<button type="button" class="btn btn-secondary btn-sm" title="Returns the course to the catalogue." onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
                             : ''}
                         <span id="report-decide-${r.id}">${reportDecideControls(r.id, status)}</span>
                         <p id="report-decision-note-${r.id}" role="status" aria-live="polite" style="flex-basis:100%;margin:.15rem 0 0;font-size:.8rem;"></p>

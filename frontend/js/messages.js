@@ -772,8 +772,8 @@
           <div>
             <h3>No conversations yet</h3>
             <p>${viewer === 'admin'
-              ? 'Student, employer and provider messages all arrive here. A conversation appears the moment one of them writes, with the account it came from attached, and your reply goes back into it.'
-              : 'Nothing here yet. Write in the box below and the conversation opens with it, with every reply in order after that.'}</p>
+              ? 'A conversation appears here when one of them writes.'
+              : 'Write below to start a conversation.'}</p>
           </div>
           ${viewer === 'admin' ? `<div class="hyt-empty-actions">
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
