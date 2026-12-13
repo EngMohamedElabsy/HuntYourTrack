@@ -58,11 +58,11 @@ test('a pinned Saved adds no second Save control to a page that already carries 
   expect(controls.length, `one Save control on the page, found ${JSON.stringify(controls)}`).toBe(1);
 });
 
-test('a page with no rail still offers exactly one Save control', async ({ page }, testInfo) => {
-  /* At phone width this page's own bookmark is hidden by the layout and there is no rail and no
-     phone dock tile to replace it: a real gap, but not this fix's, and not something the pin can
-     reach into a bar that is not on the page. The desktop projects hold the rule. */
-  test.skip(testInfo.project.name.includes('mobile'), 'courses.html has no Save control at phone width; tracked separately from #1990');
+test('a page with no rail still offers exactly one Save control', async ({ page }) => {
+  /* This case used to be skipped at phone width: the layout hid the page's own bookmark, and the
+     catalogue boards have no rail and no Saved tile in the phone dock, so a signed-in student had
+     no way to the saved list at all (#2117). The bookmark is no longer hidden there, so the phone
+     projects hold the same rule as the desktop ones: exactly one reachable Save control. */
   await signInAsStudent(page);
   await page.goto(`${LITE}/pages/courses.html?api=${LITE}`);
   await page.waitForTimeout(2000);
