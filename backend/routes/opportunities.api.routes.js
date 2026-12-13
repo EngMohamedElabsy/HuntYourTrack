@@ -8,6 +8,7 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
 const { internshipOut, jobOut } = require('../lib/shapes');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const mongo = require('../db/mongo');
 
 const router = express.Router();
@@ -282,7 +283,12 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
      is a row naming an id nothing can resolve, and the page used to print its fallback word for it -
      "Opportunity" - which reads like a title. The read says so instead: the id is there, the posting
      it names is not. */
+  /* The two timestamps this row carries leave as instants, the same shape GET /employer/applicants
+     answers for the same row: a page that prints one and sorts by the other must not have to know
+     which endpoint it came from. */
   const out = rows.map((r) => Object.assign({}, r, {
+    submitted_at: isoAt(r.submitted_at),
+    updated_at: isoAt(r.updated_at),
     postingRemoved: !!(r.posting_external && !r.posting_title),
   }));
   res.json({ success: true, count: out.length, applications: out });
