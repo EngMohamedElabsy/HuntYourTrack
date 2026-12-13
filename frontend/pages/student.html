@@ -980,17 +980,32 @@
         listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
       }
 
-      function renderFollowedUpdates() {
-        const listEl = document.getElementById('student-followed-updates-list');
-        if (!listEl) return;
-        const follows = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getAll() : [];
-        if (!follows.length) {
-          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
-          return;
-        }
+      /* Follows: which rows are this account's, where the list came from, and how to leave one.
+       *
+       * window.HYT_FOLLOWS keeps every follow this browser has made, for every account that has used
+       * it, so a row belongs to this student only when its userEmail is theirs - the same test
+       * isFollowing() applies to the buttons on a card. The account is the record: sync() reads
+       * GET /follows and rewrites the browser copy, and the card says which of the two it drew,
+       * because a count that quietly came from a stale browser list is a number the student cannot
+       * check against anything.
+       *
+       * This card used to be read-only: five rows, a "Following" badge and no way to leave one. The
+       * follow control everywhere else on the site is window.HYT_FOLLOWS.toggle, which unfollows
+       * when the row is already followed, so a row here uses the same control rather than a second
+       * way of doing it. */
+      const followState = { rows: [], source: 'browser' };
+
+      function escFollow(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function accountFollowRows() {
+        const F = window.HYT_FOLLOWS;
+        if (!F || typeof F.getAll !== 'function') return [];
+        const email = String((currentUser && currentUser.email) || '').trim().toLowerCase();
         /* A row is the entity's name and then its type, in that order, and the name is never a type
            word standing in for one: a follow whose record carries "provider" where a company's name
-           belongs printed "provider · company", which names nobody. The name is taken from whichever
+           belongs printed "provider \u00b7 company", which names nobody. The name is taken from whichever
            field holds a real name, and a record with no name at all is left out rather than shown
            as a word that is not a name. */
         const TYPE_WORDS = /^(provider|providers|employer|employers|company|companies|organisation|organization|track|tracks)$/i;
@@ -999,19 +1014,71 @@
           const hit = candidates.find((v) => v && !TYPE_WORDS.test(String(v).trim()));
           return hit ? String(hit).trim() : '';
         };
-        const rows = follows.map((f) => ({ name: nameOf(f), type: String(f.targetType || f.type || 'provider').trim() }))
+        return (F.getAll() || [])
+          .filter((f) => !email || String(f.userEmail || '').trim().toLowerCase() === email)
+          .map((f) => ({ name: nameOf(f), type: String(f.targetType || f.type || 'provider').trim().toLowerCase() }))
           .filter((r) => r.name);
+      }
+
+      /* Draw what this browser has, then ask the account and draw again. */
+      function loadFollows() {
+        const F = window.HYT_FOLLOWS;
+        followState.rows = accountFollowRows();
+        followState.source = 'browser';
+        renderFollowedUpdates();
+        if (!F || typeof F.sync !== 'function') return Promise.resolve(false);
+        return Promise.resolve(F.sync()).then((ok) => {
+          if (ok) followState.source = 'account';
+          followState.rows = accountFollowRows();
+          renderFollowedUpdates();
+          try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
+          return ok;
+        }).catch(() => false);
+      }
+
+      function renderFollowedUpdates() {
+        const listEl = document.getElementById('student-followed-updates-list');
+        if (!listEl) return;
+        const rows = followState.rows;
         if (!rows.length) {
           listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
           return;
         }
-        listEl.innerHTML = rows.slice(0, 5).map((r) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
-            <span><strong>${r.name}</strong> · <span class="text-muted">${r.type}</span></span>
-            <span class="hyt-badge" style="background:color-mix(in srgb, var(--success-500) 12.0%, transparent);color:var(--success-500);font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:var(--radius-pill);">Following</span>
+        listEl.innerHTML = rows.slice(0, 5).map((r, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
+            <span><strong>${escFollow(r.name)}</strong> \u00b7 <span class="text-muted">${escFollow(r.type)}</span></span>
+            <button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>
           </div>
         `).join('');
+        if (rows.length > 5) {
+          listEl.innerHTML += '<span class="text-muted" style="font-size:.82rem;">and ' + (rows.length - 5) +
+            ' more, counted above</span>';
+        }
       }
+
+      /* One listener on the container, so a redraw never stacks a second handler on the same row. */
+      (function wireUnfollow() {
+        const listEl = document.getElementById('student-followed-updates-list');
+        if (!listEl || listEl.getAttribute('data-unfollow-wired') === '1') return;
+        listEl.setAttribute('data-unfollow-wired', '1');
+        listEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-unfollow]');
+          if (!btn) return;
+          const row = followState.rows[Number(btn.getAttribute('data-unfollow'))];
+          const F = window.HYT_FOLLOWS;
+          if (!row || !F || typeof F.toggle !== 'function') return;
+          btn.disabled = true;
+          btn.textContent = 'Unfollowing\u2026';
+          Promise.resolve(F.toggle(row.name, row.type, btn)).then(() => {
+            followState.rows = accountFollowRows();
+            renderFollowedUpdates();
+            try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
+          }).catch(() => {
+            btn.disabled = false;
+            btn.textContent = 'Try again';
+          });
+        });
+      })();
 
       /* initStudentUiPrefs lived here. It read seven element ids - the two selects and five
          checkboxes the settings card used before it became the panel's rows - and every one of them
@@ -1319,6 +1386,41 @@
               C.legend([{ label: 'skills recognized in the CV', value: ats.skills || 0 }, { label: 'postings scored against them', value: ats.postings || 0 }].filter((r) => r.value > 0)) +
               '</div></div>' }));
         }
+        /* Who you follow, counted where the board had an empty space.
+         *
+         * The row is hidden when it has nothing to draw, so on an account with follows and no saves
+         * the space between the figures and the panels was blank: a student who follows providers
+         * had no reading of it on the overview, only the five rows in the panel beside it. The kinds
+         * are named rather than summed into one number, because "12 follows" reads the same whether
+         * it is twelve providers or twelve tracks, and those are not the same thing. */
+        const follows = followState.rows;
+        if (follows.length) {
+          const KIND = { provider: 'providers', employer: 'employers', company: 'employers', track: 'tracks' };
+          const byKind = {};
+          follows.forEach((f) => {
+            const k = KIND[f.type] || (f.type ? f.type + 's' : 'other');
+            byKind[k] = (byKind[k] || 0) + 1;
+          });
+          const segs = Object.keys(byKind).sort((a, b) => byKind[b] - byKind[a])
+            .map((k, i) => ({ label: k, value: byKind[k], color: kpiHue(i) }));
+          cards.push(C.card({
+            title: 'Who you follow',
+            sub: 'The providers, employers and tracks on your account',
+            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + follows.length + '</b> ' +
+              '<span class="text-muted">' + (follows.length === 1 ? 'follow' : 'follows') + '</span></p>' +
+              C.stack(segs) + C.legend(segs) +
+              /* The number is not a dead end: the rows it counts are on this page, in the panel
+                 beside the board, and that panel is where a follow is left. The link goes there
+                 rather than to a directory, because "you follow 12" is only useful if the next
+                 press can act on the 12. */
+              '<p class="text-muted" style="margin:.6rem 0 0;font-size:.82rem;">' +
+              '<a href="#student-followed-updates-card">See them, and leave one, below</a></p>',
+            source: followState.source === 'account'
+              ? "Your account's own follows, read from GET /follows."
+              : "This browser's copy of your follows: the account has not answered yet, so this is what this device remembers."
+          }));
+        }
+
         host.style.display = cards.length ? '' : 'none';
         host.innerHTML = cards.join('');
         if (cards.length) C.arm(host);
@@ -2330,7 +2432,7 @@
           await window.HYT_CATALOG.syncCatalog();
         }
         renderRecommended();
-        renderFollowedUpdates();
+        loadFollows();
         renderSavedAndApps();
         // Server mode: the account's saves and applications replace this device's
         // copies, and a save that the server refused says so instead of pretending.
