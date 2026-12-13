@@ -3473,10 +3473,16 @@ function achievementOut(row) {
   };
 }
 
+/* The account's whole record, and the public slice of it - the same contract the MySQL route
+   carries, in the same words: with no parameter this is everything the account holds, and
+   `?profile=1` is public only. It used to be the other way round - the parameter chose between two
+   buckets - which is why an item added on one surface was invisible on the other. */
 router.get('/achievements', requireAuth, (req, res) => {
   const state = loadState();
-  const rows = (state.achievements || []).filter((r) => String(r.user_id) === String(req.user.id) && Boolean(r.profile_kind) === (req.query.profile === '1'));
-  res.json({ success: true, mode: 'lite', count: rows.length, achievements: rows.map(achievementOut) });
+  const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
+  const rows = (state.achievements || []).filter((r) => String(r.user_id) === String(req.user.id)
+    && (!publicOnly || Boolean(r.profile_kind)));
+  res.json({ success: true, mode: 'lite', scope: publicOnly ? 'public' : 'all', count: rows.length, achievements: rows.map(achievementOut) });
 });
 
 router.post('/achievements', requireAuth, (req, res, next) => {

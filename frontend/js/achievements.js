@@ -398,6 +398,11 @@
       issuer: record.issuer,
       finished: record.finished,
       link: record.link,
+      /* What you add here is part of your profile: the kind is what puts the row on the shared
+         profile, and this card used to post none, so everything added here was invisible on the
+         profile page while the card showed it. The two surfaces now read one record, and an item
+         added on either is on the profile unless the student takes it off. */
+      profile_kind: record.profile_kind || 'achievement',
       file: record.file && record.file.kept
         ? { name: record.file.name, type: record.file.type, size: record.file.size, data: record.file.data }
         : null
