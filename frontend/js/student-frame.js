@@ -78,9 +78,41 @@
       + '</div>';
   }
 
+  /* The row is drawn before any read answers, with a dash in every figure. A figure shows a number
+     only when the read that owns it has answered; until then it shows a dash, never a zero and
+     never a partial count painted as final. */
+  function figureRow() {
+    var grid = document.getElementById('hyt-kpi-grid');
+    if (!grid || document.getElementById('sf-figures')) return document.getElementById('sf-figures');
+    var row = el('div', 'hyt-kpi-grid');
+    row.id = 'sf-figures';
+    row.innerHTML = figureCard('saved', 'Saved', '\u2014', '')
+      + figureCard('roadmaps', 'Roadmaps', '\u2014', '')
+      + figureCard('cv', 'CV match', '\u2014', '')
+      + figureCard('badge', 'Badges', '\u2014', '');
+    grid.parentNode.insertBefore(row, grid);
+    grid.classList.add('sf-legacy-figures');
+    return row;
+  }
+
+  /* One figure, one read: whichever answer arrives first fills only its own card. */
+  function fillFigure(index, value, caption) {
+    var row = document.getElementById('sf-figures');
+    if (!row) return;
+    var card = row.children[index];
+    if (!card) return;
+    var v = card.querySelector('.hyt-kpi-value');
+    var c = card.querySelector('.hyt-kpi-caption');
+    if (v && value !== undefined) v.textContent = String(value);
+    if (c && caption !== undefined) c.textContent = String(caption);
+  }
+
   function buildFigures(state) {
     var grid = document.getElementById('hyt-kpi-grid');
-    if (!grid || document.getElementById('sf-figures')) return;
+    if (!grid) return;
+    var existing = document.getElementById('sf-figures');
+    if (existing && existing.dataset.sfFilled === '1') return;
+    if (existing) existing.parentNode.removeChild(existing);
 
     var saved = state.saved || [];
     var byType = { course: 0, internship: 0, job: 0, provider: 0 };
@@ -105,14 +137,31 @@
     var total = state.milestones.length;
     var milestoneCaption = total ? earned + ' of ' + total + ' earned' : 'Not tracked yet';
 
-    var row = el('div', 'hyt-kpi-grid');
-    row.id = 'sf-figures';
-    row.innerHTML = figureCard('saved', 'Saved', String(savedTotal), esc(savedCaption))
-      + figureCard('roadmaps', 'Roadmaps', String(roadmapCount), esc(roadmapCaption))
-      + figureCard('cv', 'CV match', cvValue, esc(cvCaption))
-      + figureCard('badge', 'Badges', String(earned), esc(milestoneCaption));
-    grid.parentNode.insertBefore(row, grid);
-    grid.classList.add('sf-legacy-figures');
+    var row = figureRow();
+    if (!row) return;
+    fillFigure(0, String(savedTotal), esc(savedCaption));
+    fillFigure(1, String(roadmapCount), esc(roadmapCaption));
+    fillFigure(2, cvValue, esc(cvCaption));
+    fillFigure(3, String(earned), esc(milestoneCaption));
+    row.dataset.sfFilled = '1';
+  }
+
+  /* The CV figure belongs to the page's own read of the score, which lands on its own schedule.
+     It is watched rather than assumed, and it fills only itself. */
+  function watchCvFigure() {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var raw = (document.getElementById('kpi-ats-score') || {}).textContent;
+      var ats = num(raw);
+      if (raw !== undefined && String(raw).trim() !== '' ) {
+        if (ats > 0) fillFigure(2, Math.round(ats) + '%', 'Gaps found against the catalogue');
+        else fillFigure(2, '0%', 'No CV read yet');
+        clearInterval(timer);
+        return;
+      }
+      if (tries > 40) clearInterval(timer);
+    }, 250);
   }
 
   /* ------------------------------------------------------------- the CV panel */
@@ -462,7 +511,12 @@
 
   /* ------------------------------------------------------------------- start */
   function run() {
+    try { figureRow(); } catch (e) {}
     readState().then(function (state) {
+      /* the CV figure is the page's own read, so it is watched only once the account's read has
+         answered: before that, the score element still holds its default and a default is not an
+         answer */
+      try { watchCvFigure(); } catch (e) {}
       try { buildFigures(state); } catch (e) { /* a figure row is not worth a broken page */ }
       try { buildOverviewExtras(state); } catch (e) {}
       try { buildSavedBar(state); } catch (e) {}
