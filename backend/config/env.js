@@ -30,7 +30,12 @@ const env = {
     // signs the bearer token; the session row is what actually authenticates
     secret: process.env.TOKEN_SECRET || 'huntyourtrack-local-development-secret',
   },
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || '*').split(',').map((s) => s.trim()).filter(Boolean),
+  /* Unset is the permissive default this has always had, for `node backend/server.js` on a laptop.
+     An explicitly empty value is different and means no extra origins, which is what the deploy path
+     sets: there the site and the API are one process, so the browser is already same-origin. Read
+     as `|| '*'` the empty string fell back to the wildcard, and the stack stayed open. */
+  allowedOrigins: (process.env.ALLOWED_ORIGINS === undefined ? '*' : String(process.env.ALLOWED_ORIGINS))
+    .split(',').map((s) => s.trim()).filter(Boolean),
   // auto: use MySQL when it answers, otherwise serve the shipped dataset.
   databaseMode: String(process.env.DATABASE_MODE || 'auto').trim().toLowerCase(),
   liteStateFile: process.env.LITE_STATE_FILE || path.join(__dirname, '..', '..', '.data', 'lite-state.json'),

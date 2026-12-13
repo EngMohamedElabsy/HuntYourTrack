@@ -19,9 +19,11 @@ Where the two disagree, §6 says so and says which one this page treats as the c
 - **Body:** JSON, `Content-Type: application/json`. The limit is **1 MB**; a larger body is a 413.
   The only other accepted bodies are `multipart/form-data` on `POST /cv/analyze` (one file, 5 MB)
   and `application/json` on `PUT /roadmap` (which refuses anything else with 415).
-- **CORS:** the origin is reflected, so a page hosted elsewhere may call the API. When
-  `ALLOWED_ORIGINS` is the default `*`, no `Access-Control-Allow-Credentials` header is sent,
-  because this API has no cookie to send. Name your origins in `ALLOWED_ORIGINS` to get it.
+- **CORS:** an origin is allowed when its host is the host the request arrived on (the site this
+  process serves, including behind a proxy that sets `X-Forwarded-Host`), or when it is named in
+  `ALLOWED_ORIGINS`. Anything else gets no `Access-Control-Allow-Origin` at all. With
+  `ALLOWED_ORIGINS=*` any origin is reflected and no `Access-Control-Allow-Credentials` header is
+  sent, because this API has no cookie to send; a reflected origin gets it.
 - **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on the lists that paginate:
   `/courses`, `/providers`, `/internships`, `/jobs`, `/follows/feed`, `/reports`,
   `/moderation/queue`, `/admin/users`, `/admin/courses`, `/admin/providers`, `/admin/connectors`,
