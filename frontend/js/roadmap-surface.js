@@ -54,6 +54,7 @@
                  link and the link is clickable. Free canvas only: the ordered views are the
                  plan's own shape. -->
             <button type="button" id="hyt-add-note" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Add a note to the canvas" title="Add a note to the canvas">Note</button>
+            <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-pressed="false">Draw note</button>
             <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
             <!-- Full screen is for the crowded plan: the graph takes the viewport, the tools stay
                  reachable, and the way back is this same button or Escape. -->
