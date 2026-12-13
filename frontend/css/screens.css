@@ -2281,6 +2281,14 @@ a[data-saved-link].has-saves svg,
 .hyt-prov-fact dd a { color: var(--color-primary); text-decoration: none; }
 .hyt-prov-fact dd a:hover { text-decoration: underline; }
 .hyt-prov-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+/* The last action in this row names the provider, and a provider's name is not a length the card
+   can plan for. "Search the catalog for "Prof. Dr. Assen Zlatarov" University" measured 445px in
+   a 300px row at 390, and its right end landed at x=490 on a 390px viewport, past the card's own
+   edge. The row already wraps, so the button takes the row's width and wraps its own label
+   instead of holding one line that cannot fit. "Save provider" keeps its width on purpose: its
+   label changes when it is pressed, and a control that resizes under the pointer is worse than a
+   wide one. */
+.hyt-prov-hero-actions .btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: break-word; }
 .hyt-prov-section-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .hyt-prov-section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
 
