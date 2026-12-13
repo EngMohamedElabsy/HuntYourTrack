@@ -293,6 +293,31 @@ async function buildCounts(built) {
   };
 }
 
+/**
+ * home.json: everything the front door draws, in one file.
+ *
+ * index.html used to hydrate the whole catalogue - 10,063 rows, 11.4 MB - for two things: the nine
+ * cards in the course row, and the per-track tallies printed on the seven radar chips. Nothing else
+ * on that page reads a course row. This file carries exactly those two answers: the sixty rows a
+ * home row can draw, and a count per track, which is a few dozen numbers.
+ *
+ * It is written by the export from the same builder as the catalogue, so the slice cannot drift
+ * from the file it was cut from, and a harvest that adds courses changes both in one run. The name
+ * is home.json rather than a slice of the catalogue because there must not be two payload files:
+ * anything else the front door needs later (the globe's pins, the logo strip) joins this file
+ * instead of adding a second one.
+ */
+const HOME_COURSE_SLICE = 60;
+
+async function buildHomeFile() {
+  const courses = await buildCourses();
+  const trackCounts = {};
+  for (const course of courses) {
+    if (course && course.track) trackCounts[course.track] = (trackCounts[course.track] || 0) + 1;
+  }
+  return { courses: courses.slice(0, HOME_COURSE_SLICE), trackCounts };
+}
+
 async function buildSkillCourses() {
   // read straight from skill_index: the list and its published values were imported
   // once (015_skill_index.sql) and the file is now written from them, not the reverse
@@ -414,6 +439,7 @@ module.exports = {
   datasetMeta,
   shardNameOf,
   buildCourses,
+  buildHomeFile,
   buildCardIndex,
   buildCourseDescriptionShards,
   buildProviders,
