@@ -637,7 +637,7 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const s = loadState();
   if (!s.applications) s.applications = [];
   /* One application per student per target: the rule MySQL enforces with
-     uq_applications_user_target (database/sql/core/028_application_target_unique.sql). This layer
+     uq_applications_user_target (database/sql/student/028_application_target_unique.sql). This layer
      has no keys, so the check lives here. Without it the same candidate appears twice in the
      employer's table. A second call answers with the row that already exists rather than an error,
      because the application is on the server and the dialog should say so. */
