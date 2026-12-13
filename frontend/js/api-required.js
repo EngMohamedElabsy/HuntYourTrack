@@ -78,6 +78,20 @@
   }
 
   /* The sentence every surface uses. `what` names what the feature does. */
+  /* The API this page was served from did not answer its own probe. That is a different situation
+     from the shipped static build, and it deserves the address: "something went wrong" is not a
+     sentence a person can act on, and not one a test should lock in. */
+  function apiDown() {
+    var cfg = window.HYT_API_CONFIG || {};
+    var probe = cfg.apiProbe;
+    if (!probe || !probe.attempted || probe.ok) return null;
+    var url = probe.url || (cfg.baseUrl ? cfg.baseUrl + '/ping' : '');
+    var where = url ? url.replace(/^https?:\/\//, '') : 'the API';
+    return 'This page cannot reach the API at ' + where
+      + (probe.status ? ' (it answered ' + probe.status + ')' : ' (no answer)')
+      + '. Nothing on this page came from a server, and nothing you do here is saved.';
+  }
+
   function message(what) {
     return String(what || 'This feature') + ' needs an account on the full version of the site. Nothing was sent or saved.'
   }
@@ -447,6 +461,7 @@
   }
 
   window.HYT_API_REQUIRED = {
+    apiDown: apiDown,
     off: off,
     demo: demoOn,
     demoMessage: demoMessage,
