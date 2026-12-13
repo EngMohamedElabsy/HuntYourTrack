@@ -204,18 +204,19 @@
                         <div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>
                             <div class="hyt-account-menu-row" data-menu-key="bell">
                                 <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="true" aria-label="Notifications is kept in the bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="true" aria-label="Notifications: this shortcut is in the top bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="dashboard">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show dashboard beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Keep My dashboard in the top bar." title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="saved">
-                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
+                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" data-saved-link aria-label="Saved items" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span data-saved-label>Saved items</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="true" aria-label="Saved items: this shortcut is in the top bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="settings">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Show settings beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Keep Settings in the top bar." title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="logout">
                                 <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Sign out</span></button>
@@ -396,7 +397,46 @@
     var PIN_STORE_KEY = 'hyt_ui_prefs_v1';
     /* Sign out is an action, not a place. Pinning it put a permanent sign-out button in the bar
        and a pin control on the one menu row where a pin means nothing. */
-    var PIN_ORDER = ['bell', 'dashboard', 'settings'];
+    /* One destination, one name. The saved list is "Saved items" in the bar, in the account menu
+       and in the accessible name of every bookmark to it, at both widths. It used to be three
+       names for one place - "Saved items (6)" in the dashboard bar, "Saved items" in the menu,
+       "Saved Favorites" on the catalogue pages - so a screen reader moving between pages heard a
+       different shortcut each time. The count joins the name only where the number is known: a
+       page that has not read the account's saves says "Saved items" and never "Saved items (0)". */
+    function savedItemsLabel(count) {
+        var n = Number(count);
+        return n > 0 ? 'Saved items (' + n + ')' : 'Saved items';
+    }
+    window.hytSavedLabel = savedItemsLabel;
+    /* Set the one name everywhere it is drawn, given a count the caller actually knows. */
+    window.hytSetSavedLabels = function (count) {
+        var label = savedItemsLabel(count);
+        Array.prototype.forEach.call(document.querySelectorAll('a[data-saved-link], #hyt-ws-bookmarks-btn'), function (el) {
+            el.setAttribute('aria-label', label);
+            el.title = label;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-saved-label]'), function (el) {
+            el.textContent = label;
+        });
+    };
+    /* The saved list is a pin like the others. It used to be unconditional - drawn by
+       renderBarPins whether or not anyone wanted it there - so a bar that already had three marks
+       could not be made to carry one fewer. The destination is still the same one, reached from
+       the account menu when it is not pinned; what changed is that the person decides. */
+    /* The count travels with the name, on every page that can read the account: the bar link, the
+       account menu row and the public pages' bookmark all say "Saved items (6)" or all say "Saved
+       items". A page that cannot read the account - signed out, or the API off - keeps the name
+       without a number rather than claiming zero, which is the one thing a count must not do. */
+    function syncSavedCount() {
+        var api = window.HYT_SERVER;
+        if (!api || typeof api.on !== 'function' || !api.on() || !api.saves || typeof api.saves.list !== 'function') return;
+        Promise.resolve(api.saves.list()).then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            window.hytSetSavedLabels(rows.length);
+        }).catch(function () {});
+    }
+    window.hytSyncSavedCount = syncSavedCount;
+    var PIN_ORDER = ['saved', 'bell', 'dashboard', 'settings'];
     var PIN_ICONS = {
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
         saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
@@ -426,7 +466,7 @@
            never opens the menu; what changed is that it is now a choice like the other three rows
            instead of a control with no pin at all. Only an explicit list - including an empty one
            - is read as the user's decision. */
-        if (!Array.isArray(raw)) return ['bell'];
+        if (!Array.isArray(raw)) return ['saved', 'bell'];
         return PIN_ORDER.filter(function (k) { return raw.indexOf(k) >= 0; });
     }
     function unreadCount() {
@@ -511,7 +551,11 @@
         var host = document.getElementById('hyt-bar-pins');
         if (!host) return;
         /* the bell is a permanent member of the bar now, so the pin list must not draw a second one */
-        var keys = visibleBarKeys().filter(function (k) { return k !== 'bell'; });
+        /* The bell is drawn by its own wrap, and the saved list by its own link below: neither is
+           a pin slot, or the bar would carry two bookmarks and two bells - the same "one
+           destination, two controls" fault this file was rewritten to end. The pin still decides
+           whether that link is drawn. */
+        var keys = visibleBarKeys().filter(function (k) { return k !== 'bell' && k !== 'saved'; });
         var pinned = pinnedKeys();
         var animateKey = options && options.animate;
         var reduce = motionReduced();
@@ -529,15 +573,22 @@
         /* One saved control per bar, on the destination: a page that already draws its own bookmark
            (index.html carries one in its static markup) must not get a second from here. This is the
            same rule the public bar applies to its pins. */
-        var alreadyHasSaved = Array.from(document.querySelectorAll('a[aria-label="Saved Favorites"], #hyt-ws-bookmarks-btn'))
-            .some(function (el) { return el.offsetParent !== null; });
-        if (savedHref && host.getAttribute('data-guest') !== '1' && !alreadyHasSaved) {
+        /* Asked the same way the pin order asks it: does THIS bar already carry this destination?
+           The static bookmarks declare themselves with data-bar-key="saved", so the answer does not
+           depend on whether one happens to be visible at this width right now. A visibility test
+           passed while the page's own bookmark was hidden and then drew a second one the moment a
+           breakpoint showed it. */
+        var barRoot = host.closest('header, nav, .hyt-ws-topbar, .landing-nav') || document;
+        var alreadyHasSaved = !!barRoot.querySelector('[data-bar-key="saved"]');
+        if (savedHref && host.getAttribute('data-guest') !== '1' && pinned.indexOf('saved') >= 0 && !alreadyHasSaved) {
             var savedLink = document.createElement('a');
             savedLink.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
             savedLink.id = 'hyt-ws-bookmarks-btn';
             savedLink.href = savedHref;
-            savedLink.setAttribute('aria-label', 'Saved items');
-            savedLink.title = 'Saved items';
+            savedLink.setAttribute('data-saved-link', '');
+            savedLink.setAttribute('data-bar-key', 'saved');
+            savedLink.setAttribute('aria-label', savedItemsLabel());
+            savedLink.title = savedItemsLabel();
             /* Signed out, there is no list to open, and this link is drawn by script rather than by
                the page's markup: the one rule that hides every Saved bookmark without a session
                (html:not(.hyt-has-session) [data-signed-in-only], css/system.css) can only reach it
@@ -550,6 +601,10 @@
             savedLink.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
             host.appendChild(savedLink);
         }
+        /* Every page that shows a count on this link has just had it thrown away with the old
+           node, so tell them the bar was drawn again. */
+        try { window.dispatchEvent(new CustomEvent('hyt:barPinsChanged')); } catch (e) {}
+        syncSavedCount();
         keys.forEach(function (key) {
             var node = makeBarItem(key);
             if (animateKey === key && !reduce) node.classList.add('hyt-bar-pin-in');
@@ -575,9 +630,15 @@
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             /* The same words the public bar's copy of this control uses, so one state does not
                read two ways depending on which half of the site drew the menu. */
+            /* One template for all four pins, in both states. The sentence is about the shortcut,
+               never about the destination, so it reads the same whether the row is Notifications,
+               Saved, My dashboard or Settings, and "take it out" can only mean the thing the
+               sentence is about. */
+            /* The row's own printed label, then the sentence: four pins sharing one accessible
+               name is the same defect as four unlabelled buttons, only harder to see. */
             btn.setAttribute('aria-label', on
-                ? PIN_LABELS[key] + ' is kept in the bar. Press to take it out.'
-                : 'Keep ' + PIN_LABELS[key] + ' in the bar');
+                ? PIN_LABELS[key] + ': this shortcut is in the top bar. Press to take it out.'
+                : 'Keep ' + PIN_LABELS[key] + ' in the top bar.');
             btn.title = on ? 'Kept in the bar' : 'Keep in the bar';
             btn.classList.toggle('is-pinned', on);
             /* The row says it as well: the pin glyph cannot say "pinned" on a phone, and the
@@ -591,6 +652,10 @@
             if (row) row.textContent = PIN_LABELS[key];
         });
     }
+
+    ['hyt:serverSaveOk', 'hyt:serverSaveFailed', 'hyt:favoritesChanged'].forEach(function (name) {
+        window.addEventListener(name, function () { syncSavedCount(); });
+    });
 
     function togglePin(key) {
         /* Every row behaves the same way now, Notifications included. The bell used to have no pin
