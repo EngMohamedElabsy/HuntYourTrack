@@ -21,6 +21,14 @@ data or opening the site on another device removes them. An application is recor
 but never sent to the employer, and posting a job needs a server. [Run it locally](#run-it) to use it
 rather than look at it. The other limits are in [What is not built yet](#what-is-not-built-yet).
 
+## What it looks like
+
+The landing page and the course catalogue, shot from this build on 13 December 2026.
+
+![The landing page: one track as the answer, and the courses-by-country globe](docs/screenshots/01-landing.png)
+
+![The course catalogue: filters down the side, one card per course, each opening its provider's own page](docs/screenshots/02-catalogue.png)
+
 ## The idea
 
 **A track.** A track is a short ordered list of real courses, in the order to take them, that leads to a
@@ -130,6 +138,15 @@ defined in `backend/lib/admin-scopes.js`.
 <!-- still: an employer submits a posting, it waits in the queue, and an administrator accepts it | path to come -->
 
 ## How the project is built
+
+| Layer | What runs | Where |
+| --- | --- | --- |
+| Site | static HTML, CSS and ES modules, no build step | `frontend/` |
+| API | Node 20, Express 4, `/api/v1`, bearer tokens | `backend/` |
+| Stores | MySQL 8.0, MongoDB 7.0, or the shipped JSON in lite mode, behind one set of response shapes | `backend/db/`, `backend/lite/` |
+| Data | the JSON files the site and the API both read | `frontend/data/` |
+| Tests | `node:test` suites and Playwright specs on Chromium | `tests/` |
+| Delivery | GitHub Actions (CI, Pages deploy, catalog sync), docker compose, the k8s manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
 
 Twenty units, each with one job.
 
@@ -317,7 +334,17 @@ flowchart LR
 
 `frontend/` is static files with no build step. `backend/` is one Express process serving the site and
 `/api/v1` from three interchangeable layers with the same row shapes. Diagrams, and the tables behind
-them, are in [docs/architecture/README.md](docs/architecture/README.md).
+them, are in [docs/architecture/README.md](docs/architecture/README.md):
+
+| Diagram | What it shows |
+| --- | --- |
+| [Components](docs/architecture/component.png) | the four surfaces, the one API and the three stores |
+| [ERD](docs/architecture/erd.png) | the tables the migrations leave behind, drawn from the schema |
+| [Ingestion sequence](docs/architecture/ingestion-sequence.png) | one collector run, from source to published file |
+| [Deployment](docs/architecture/deployment.png) | the four deployment shapes, including the read-only Pages one |
+
+Each diagram has its PlantUML source beside it, and the ERD is regenerated from the migrations rather
+than drawn by hand.
 
 What the app keeps on the server, and what it only keeps in this browser, is one table with the rule above it: [docs/persistence.md](docs/persistence.md).
 
@@ -402,3 +429,24 @@ Graduation project, Damanhour University, Faculty of Computers and Information, 
 Design files: [Figma UI](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW) and
 [FigJam architecture board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq). Built for educational and
 academic evaluation.
+
+## Licence and attribution
+
+No licence file is added here: the licence is the owner's decision, and until it is made nothing in this
+repository grants a right to reuse the code.
+
+What the project ships that came from someone else, and what it enforces about it:
+
+- **A course or a posting is facts plus a link.** A card carries the fields the source published and
+  links to the provider's own page, which is where the course is taught and where enrollment happens.
+  The catalogue is an index of pages published elsewhere, not a copy of anyone's course material.
+- **Provider logos are the providers' own marks**, kept in `frontend/assets/logos/`. They identify
+  the provider a row came from and belong to those providers.
+- **The six typefaces in `frontend/assets/fonts/` are vendored with the site.** They are third-party
+  fonts and their own licences apply; this repository does not restate them.
+- **The tooling survey** in [docs/architecture/references.md](docs/architecture/references.md) names each
+  open-source project it learned from, with that project's licence and exactly what was taken.
+
+The two rules the code itself keeps: every card links to its source, and a field the record does not
+carry is left blank rather than filled in. `npm run data:check` fails the deploy when a published figure
+disagrees with the file behind it.
