@@ -57,7 +57,8 @@ const SCRIPT_ALLOWLIST = [
     { path: 'frontend/js/galaxy.js', reason: 'canvas background art: the colours are pixel data for a drawing API, not a theme decision' },
     { path: 'frontend/js/hero-galaxy.js', reason: 'canvas background art, same as galaxy.js' },
     { path: 'frontend/js/ocean-background.js', reason: 'canvas background art, same as galaxy.js' },
-    { path: 'frontend/js/region-mark.js', reason: 'a flag drawn as SVG art, not a surface colour' }
+    { path: 'frontend/js/region-mark.js', reason: 'a flag drawn as SVG art, not a surface colour' },
+    { path: 'frontend/js/card-images.js', reason: 'the card plate is SVG art generated per record from its track palette - the same category as galaxy.js, and the hue has to vary per record, so it cannot be a theme token' }
 ];
 
 /* Individual values that are a decision rather than a leftover, named one at a time so

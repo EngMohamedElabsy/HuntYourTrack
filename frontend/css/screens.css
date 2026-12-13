@@ -1023,8 +1023,15 @@ a[data-saved-link].has-saves svg,
   white-space: nowrap;
 }
 .hyt-job-save-label { line-height: 1; }
+/* At the narrow width the label is what got hidden, not the mark: the markup ships the label
+   hidden and the rule below used to hide the bookmark too, so the save control rendered as an
+   empty padded box - a control with nothing in it, wider than the 36px square beside it, which
+   is the clipped square the owner caught on the 390 job card. The icon is the control; it stays,
+   and the button keeps its square so the row fits inside the card. */
 @media (max-width: 480px) {
-  .hyt-job-save--labeled > svg { display: none; }
+  .hyt-job-save--labeled > svg { display: block; }
+  .hyt-job-save--labeled .hyt-job-save-label { display: none; }
+  .hyt-icon-sq-btn.hyt-job-save--labeled { width: 36px; min-width: 36px; padding: 0; }
 }
 
 /* ---------- Sprint 6: 3D Flip Card & Gold Save Celebration ---------- */
