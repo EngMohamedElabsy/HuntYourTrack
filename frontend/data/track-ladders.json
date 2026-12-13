@@ -9,10 +9,31 @@
   "steps": "Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.",
   "gaps": [
    {
+    "family": "data-ai",
+    "layer": 1,
+    "layerName": "Python and the maths",
+    "node": "Probability",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "cloud-devops",
+    "layer": 1,
+    "layerName": "Systems and networks",
+    "node": "Scripting",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "mobile",
     "layer": 3,
     "layerName": "Data on the phone",
     "node": "Sync and offline",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design",
+    "layer": 3,
+    "layerName": "Research",
+    "node": "Personas and journeys",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -27,6 +48,48 @@
     "layer": 5,
     "layerName": "Show the work",
     "node": "Handoff to engineers",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 2,
+    "layerName": "Visual craft",
+    "node": "Drawing and composition",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 2,
+    "layerName": "Visual craft",
+    "node": "Typography and colour",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "fintech",
+    "layer": 1,
+    "layerName": "Finance foundations",
+    "node": "Economics",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "fintech",
+    "layer": 2,
+    "layerName": "Markets and instruments",
+    "node": "Derivatives and risk",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "fintech",
+    "layer": 5,
+    "layerName": "Risk, fraud and regulation",
+    "node": "Regulation and compliance",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "science",
+    "layer": 2,
+    "layerName": "Mathematics",
+    "node": "Statistics",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -58,10 +121,38 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "digital-marketing",
+    "layer": 4,
+    "layerName": "Email and automation",
+    "node": "Automation and CRM",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "education",
+    "layer": 4,
+    "layerName": "Research and evidence",
+    "node": "Evaluation",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "education",
+    "layer": 5,
+    "layerName": "Schools and systems",
+    "node": "Leadership and administration",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "networking",
     "layer": 4,
     "layerName": "Network security",
     "node": "Firewalls and segmentation",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "mechanical-engineering",
+    "layer": 4,
+    "layerName": "Model it",
+    "node": "Simulation and FEA",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -93,6 +184,13 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "entrepreneurship",
+    "layer": 5,
+    "layerName": "Scale and lead",
+    "node": "Negotiation",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "agriculture",
     "layer": 2,
     "layerName": "Farming practice",
@@ -104,6 +202,13 @@
     "layer": 5,
     "layerName": "Work in the field",
     "node": "Research and trials",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "english-communication",
+    "layer": 4,
+    "layerName": "Speaking and listening",
+    "node": "Listening",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -139,6 +244,13 @@
     "layer": 2,
     "layerName": "Structures",
     "node": "Earthquake and wind",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
+    "layer": 5,
+    "layerName": "Practise civil engineering",
+    "node": "Sustainability",
     "why": "the catalogue holds no course for this step"
    }
   ]
@@ -346,7 +458,9 @@
        "word",
        "data literacy",
        "data analysis",
-       "spreadsheet"
+       "spreadsheet",
+       "work",
+       "working"
       ]
      },
      "nodes": [
@@ -377,13 +491,11 @@
       {
        "name": "Working with data",
        "match": [
-        "data literacy",
-        "data analysis",
-        "spreadsheet"
+        "work",
+        "working"
        ],
        "courses": [
-        "edx-davidson-college-the-essentials-of-data-literacy-online-course",
-        "coursera-S5Z3XP6bEeucKgqtjqzixw"
+        "course-university-of-california-362f50"
        ]
       }
      ],
@@ -407,23 +519,13 @@
        "free": true
       },
       {
-       "course": "edx-davidson-college-the-essentials-of-data-literacy-online-course",
-       "title": "The Essentials of Data Literacy Online Course",
-       "provider": "Davidson College",
-       "free": false
-      },
-      {
-       "course": "coursera-S5Z3XP6bEeucKgqtjqzixw",
-       "title": "Data Literacy – What is it and why does it matter?",
-       "provider": "University of Warsaw",
+       "course": "course-university-of-california-362f50",
+       "title": "Communication in Remote Work",
+       "provider": "University of California, Irvine",
        "free": false
       }
      ],
-     "fork": true,
-     "drawsOn": [
-      "",
-      "humanities"
-     ]
+     "fork": true
     },
     {
      "n": 4,
@@ -1312,7 +1414,8 @@
        "clean code",
        "software architecture",
        "system design",
-       "microservice"
+       "microservice",
+       "architecture"
       ]
      },
      "nodes": [
@@ -1341,13 +1444,10 @@
       {
        "name": "Architecture",
        "match": [
-        "software architecture",
-        "system design",
-        "microservice"
+        "architecture"
        ],
        "courses": [
-        "edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture",
-        "coursera-PKMFvwkmEfGRuRI3dERAEQ"
+        "edx-delft-university-of-technology-architecture-algorithms-and-protocols-of-a-quantum-computer-and-quantum-internet"
        ]
       }
      ],
@@ -1371,20 +1471,11 @@
        "free": false
       },
       {
-       "course": "edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture",
-       "title": "Introduction to Cloud Foundry and Cloud Native Software Architecture",
-       "provider": "Linux Foundation",
-       "free": false
-      },
-      {
-       "course": "coursera-PKMFvwkmEfGRuRI3dERAEQ",
-       "title": "Scalable Availability in Software Architecture",
-       "provider": "Atchison Academy",
+       "course": "edx-delft-university-of-technology-architecture-algorithms-and-protocols-of-a-quantum-computer-and-quantum-internet",
+       "title": "Architecture, Algorithms, and Protocols of a Quantum Computer and Quantum Internet",
+       "provider": "Delft University of Technology",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "cloud-devops"
      ]
     },
     {
@@ -2613,16 +2704,6 @@
        "courses": [
         "course-massachusetts-institute--f65c47"
        ]
-      },
-      {
-       "name": "Probability",
-       "match": [
-        "probability",
-        "statistic"
-       ],
-       "courses": [
-        "coursera-MqfA4jinEeqEYQpOQt3ikw"
-       ]
       }
      ],
      "steps": [
@@ -2643,16 +2724,7 @@
        "title": "Matrix Calculus for Machine Learning and Beyond",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "coursera-MqfA4jinEeqEYQpOQt3ikw",
-       "title": "Probability Foundations for Data Science and AI",
-       "provider": "University of Colorado Boulder",
-       "free": false
       }
-     ],
-     "drawsOn": [
-      "data-science"
      ]
     },
     {
@@ -3083,18 +3155,6 @@
         "coursera-24LXldnhEfG7gxL__EX9LQ",
         "course-amazon-web-services-068dfa"
        ]
-      },
-      {
-       "name": "Scripting",
-       "match": [
-        "bash",
-        "shell",
-        "scripting",
-        "powershell"
-       ],
-       "courses": [
-        "coursera-AYo-eFBEEe-MDQr_2VUPzw"
-       ]
       }
      ],
      "steps": [
@@ -3121,16 +3181,7 @@
        "title": "AWS Network Connectivity Options",
        "provider": "Amazon Web Services",
        "free": false
-      },
-      {
-       "course": "coursera-AYo-eFBEEe-MDQr_2VUPzw",
-       "title": "Linux Bash Shell Scripting with Real-Life Examples",
-       "provider": "Packt",
-       "free": false
       }
-     ],
-     "drawsOn": [
-      "software-engineering"
      ]
     },
     {
@@ -5132,17 +5183,6 @@
        "courses": [
         "coursera-Yqrg5Dv0EfCJQw7oo_4uLw"
        ]
-      },
-      {
-       "name": "Personas and journeys",
-       "match": [
-        "persona",
-        "journey",
-        "service design"
-       ],
-       "courses": [
-        "edx-delft-university-of-technology-design-in-healthcare-using-patient-journey-mapping"
-       ]
       }
      ],
      "steps": [
@@ -5157,17 +5197,10 @@
        "title": "Test, Learn, Evolve: Usability Testing in Figma",
        "provider": "Coursera",
        "free": false
-      },
-      {
-       "course": "edx-delft-university-of-technology-design-in-healthcare-using-patient-journey-mapping",
-       "title": "Design in Healthcare: Using Patient Journey Mapping",
-       "provider": "Delft University of Technology",
-       "free": false
       }
      ],
      "drawsOn": [
-      "design",
-      "health"
+      "design"
      ]
     },
     {
@@ -5444,28 +5477,6 @@
      },
      "nodes": [
       {
-       "name": "Drawing and composition",
-       "match": [
-        "drawing",
-        "composition",
-        "sketch"
-       ],
-       "courses": [
-        "course-california-institute-of--eaf4de"
-       ]
-      },
-      {
-       "name": "Typography and colour",
-       "match": [
-        "typograph",
-        "colou?r"
-       ],
-       "courses": [
-        "course-massachusetts-institute--374ded",
-        "course-skillshare-dec5ca"
-       ]
-      },
-      {
        "name": "Image and illustration",
        "match": [
         "illustration",
@@ -5480,24 +5491,6 @@
      ],
      "steps": [
       {
-       "course": "course-california-institute-of--eaf4de",
-       "title": "The Art of Filmmaking: Composition and Moving Image",
-       "provider": "California Institute of the Arts",
-       "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--374ded",
-       "title": "Art of Color",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      },
-      {
-       "course": "course-skillshare-dec5ca",
-       "title": "Adobe Lightroom Essentials Pt. 1: Editing & Color Basics",
-       "provider": "Skillshare",
-       "free": false
-      },
-      {
        "course": "course-adobe-a6132b",
        "title": "Adobe Photoshop Foundations",
        "provider": "Adobe",
@@ -5511,7 +5504,6 @@
       }
      ],
      "drawsOn": [
-      "general",
       "ui-ux-design"
      ]
     },
@@ -5845,17 +5837,6 @@
         "coursera-vo2-2icdEe-_Bw7l9wp8FQ",
         "coursera-rc5KG0aUEeWG1w6arGoEIQ"
        ]
-      },
-      {
-       "name": "Economics",
-       "match": [
-        "economics",
-        "economy",
-        "microeconomic"
-       ],
-       "courses": [
-        "course-university-of-wolverhamp-815f7c"
-       ]
       }
      ],
      "steps": [
@@ -5882,16 +5863,7 @@
        "title": "Accounting Analytics",
        "provider": "University of Pennsylvania",
        "free": false
-      },
-      {
-       "course": "course-university-of-wolverhamp-815f7c",
-       "title": "Accounting, Finance and Economics",
-       "provider": "University of Wolverhampton",
-       "free": false
       }
-     ],
-     "drawsOn": [
-      "business"
      ]
     },
     {
@@ -5936,18 +5908,6 @@
        "courses": [
         "coursera-PsEoIpBoEfCAowr_1oEn-Q"
        ]
-      },
-      {
-       "name": "Derivatives and risk",
-       "match": [
-        "derivative",
-        "option",
-        "risk management"
-       ],
-       "courses": [
-        "coursera-RHsxQtoSEeeHwhJGCo5gVg",
-        "edx-inter-american-development-bank-risk-management-in-development-projects"
-       ]
       }
      ],
      "steps": [
@@ -5968,22 +5928,7 @@
        "title": "Capital Markets: Analyze, Evaluate & Invest",
        "provider": "EDUCBA",
        "free": false
-      },
-      {
-       "course": "coursera-RHsxQtoSEeeHwhJGCo5gVg",
-       "title": "FinTech Risk Management",
-       "provider": "The Hong Kong University of Science and Technology",
-       "free": false
-      },
-      {
-       "course": "edx-inter-american-development-bank-risk-management-in-development-projects",
-       "title": "Risk Management in Development Projects",
-       "provider": "Inter-American Development Bank",
-       "free": false
       }
-     ],
-     "drawsOn": [
-      "business"
      ]
     },
     {
@@ -6177,7 +6122,12 @@
        "kyc",
        "emerging market",
        "inclusion",
-       "financial inclusion"
+       "financial inclusion",
+       "emerg",
+       "emerging",
+       "fintech",
+       "market",
+       "markets"
       ]
      },
      "nodes": [
@@ -6193,27 +6143,17 @@
        ]
       },
       {
-       "name": "Regulation and compliance",
-       "match": [
-        "regulat",
-        "compliance",
-        "aml",
-        "kyc"
-       ],
-       "courses": [
-        "course-educba-fd384e",
-        "course-educba-0edce6"
-       ]
-      },
-      {
        "name": "Fintech in emerging markets",
        "match": [
-        "emerging market",
-        "inclusion",
-        "financial inclusion"
+        "emerg",
+        "emerging",
+        "fintech",
+        "market",
+        "markets"
        ],
        "courses": [
-        "coursera-ygIOxERBEe-YIQr_7tz45w"
+        "course-university-of-cape-town-1bcb01",
+        "course-massachusetts-institute--aa583a"
        ]
       }
      ],
@@ -6225,28 +6165,17 @@
        "free": false
       },
       {
-       "course": "course-educba-fd384e",
-       "title": "Analyze & Evaluate Retail Banking Operations & Compliance",
-       "provider": "EDUCBA",
+       "course": "course-university-of-cape-town-1bcb01",
+       "title": "Building Fintech Startups in Emerging Markets",
+       "provider": "University of Cape Town",
        "free": false
       },
       {
-       "course": "course-educba-0edce6",
-       "title": "Anti-Money Laundering (AML): Detect Suspicious Activity",
-       "provider": "EDUCBA",
-       "free": false
-      },
-      {
-       "course": "coursera-ygIOxERBEe-YIQr_7tz45w",
-       "title": "Perspectives in Digital Transformation: Financial Inclusion",
-       "provider": "Banco Interamericano de Desarrollo",
-       "free": false
+       "course": "course-massachusetts-institute--aa583a",
+       "title": "Consumer Finance: Markets, Product Design, and FinTech",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       }
-     ],
-     "drawsOn": [
-      "business",
-      "corporate-law",
-      "general"
      ]
     }
    ],
@@ -6388,17 +6317,6 @@
         "coursera-JxyCduf4Ee-ccQr_xjRSew",
         "edx-delft-university-of-technology-linear-algebra-ii-matrices-and-linear-transformations"
        ]
-      },
-      {
-       "name": "Statistics",
-       "match": [
-        "statistic",
-        "probability"
-       ],
-       "courses": [
-        "coursera-MqfA4jinEeqEYQpOQt3ikw",
-        "course-massachusetts-institute--404e4f"
-       ]
       }
      ],
      "steps": [
@@ -6425,22 +6343,7 @@
        "title": "Linear Algebra II: Matrices and Linear Transformations",
        "provider": "Delft University of Technology",
        "free": false
-      },
-      {
-       "course": "coursera-MqfA4jinEeqEYQpOQt3ikw",
-       "title": "Probability Foundations for Data Science and AI",
-       "provider": "University of Colorado Boulder",
-       "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--404e4f",
-       "title": "Introduction to Probability and Statistics",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
       }
-     ],
-     "drawsOn": [
-      "data-science"
      ]
     },
     {
@@ -6552,7 +6455,9 @@
        "geolog",
        "ocean",
        "atmospher",
-       "astronom"
+       "astronom",
+       "earth",
+       "space"
       ]
      },
      "nodes": [
@@ -6583,13 +6488,12 @@
       {
        "name": "Earth and space",
        "match": [
-        "geolog",
-        "ocean",
-        "atmospher",
-        "astronom"
+        "earth",
+        "space"
        ],
        "courses": [
-        "course-massachusetts-institute--1676b8"
+        "course-university-of-arizona-b9acd2",
+        "course-massachusetts-institute--f69800"
        ]
       }
      ],
@@ -6619,16 +6523,19 @@
        "free": true
       },
       {
-       "course": "course-massachusetts-institute--1676b8",
-       "title": "Introduction to Ocean Science and Engineering",
+       "course": "course-university-of-arizona-b9acd2",
+       "title": "Astronomy: Exploring Time and Space",
+       "provider": "University of Arizona",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--f69800",
+       "title": "Ecology I: The Earth System",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       }
      ],
-     "fork": true,
-     "drawsOn": [
-      "engineering"
-     ]
+     "fork": true
     },
     {
      "n": 5,
@@ -6765,7 +6672,9 @@
        "engineering mathematics",
        "statics",
        "physics for engineer",
-       "calculus"
+       "calculus",
+       "material",
+       "materials"
       ]
      },
      "nodes": [
@@ -6784,13 +6693,12 @@
       {
        "name": "Materials",
        "match": [
-        "materials science",
-        "material selection",
-        "mechanics of materials"
+        "material",
+        "materials"
        ],
        "courses": [
-        "coursera-UbuqnnBvEfGyvhIxPR7wOQ",
-        "course-massachusetts-institute--32c63d"
+        "coursera-lo08qFSsEe2HYQ674WURew",
+        "coursera-USF7A9RWEfCOyw4T7tU5XQ"
        ]
       },
       {
@@ -6820,16 +6728,16 @@
        "free": false
       },
       {
-       "course": "coursera-UbuqnnBvEfGyvhIxPR7wOQ",
-       "title": "Structure of Ceramics: Materials Science Fundamentals",
-       "provider": "Korea Advanced Institute of Science and Technology(KAIST)",
+       "course": "coursera-lo08qFSsEe2HYQ674WURew",
+       "title": "Material Jetting and Stereolithography",
+       "provider": "Arizona State University",
        "free": false
       },
       {
-       "course": "course-massachusetts-institute--32c63d",
-       "title": "Fundamentals of Materials Science",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
+       "course": "coursera-USF7A9RWEfCOyw4T7tU5XQ",
+       "title": "Materials Used for Additive Manufacturing",
+       "provider": "University of Miami",
+       "free": false
       },
       {
        "course": "course-birla-institute-of-techn-c5b5f3",
@@ -6839,9 +6747,7 @@
       }
      ],
      "drawsOn": [
-      "health",
-      "mechanical-engineering",
-      "science"
+      "mechanical-engineering"
      ]
     },
     {
@@ -8415,17 +8321,6 @@
        ]
       },
       {
-       "name": "Automation and CRM",
-       "match": [
-        "automation",
-        "crm",
-        "funnel"
-       ],
-       "courses": [
-        "course-starweaver-a4443f"
-       ]
-      },
-      {
        "name": "E-commerce",
        "match": [
         "e-commerce",
@@ -8453,12 +8348,6 @@
        "free": false
       },
       {
-       "course": "course-starweaver-a4443f",
-       "title": "Automation for Business: Boost Productivity & Drive Growth",
-       "provider": "STARWEAVER",
-       "free": false
-      },
-      {
        "course": "course-google-grow-01",
        "title": "Grow with Google: Digital Marketing & E-Commerce Foundations",
        "provider": "Google",
@@ -8470,9 +8359,6 @@
        "provider": "Skillshare",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "business"
      ]
     },
     {
@@ -9311,7 +9197,9 @@
        "analytics",
        "evaluation",
        "impact",
-       "measurement"
+       "measurement",
+       "school",
+       "schools"
       ]
      },
      "nodes": [
@@ -9329,23 +9217,11 @@
       {
        "name": "Data in schools",
        "match": [
-        "data",
-        "statistic",
-        "analytics"
+        "school",
+        "schools"
        ],
        "courses": [
-        "course-massachusetts-institute--3db443"
-       ]
-      },
-      {
-       "name": "Evaluation",
-       "match": [
-        "evaluation",
-        "impact",
-        "measurement"
-       ],
-       "courses": [
-        "coursera-CEXjYhkoEfGNCQ7sHipDIw"
+        "futurelearn-university-of-reading-antiracist-teaching-in-schools"
        ]
       }
      ],
@@ -9357,20 +9233,11 @@
        "free": false
       },
       {
-       "course": "course-massachusetts-institute--3db443",
-       "title": "Matrix Methods in Data Analysis, Signal Processing, and Machine Learning",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      },
-      {
-       "course": "coursera-CEXjYhkoEfGNCQ7sHipDIw",
-       "title": "Data Processing, Machine Learning, and Model Evaluation",
-       "provider": "John Wiley & Sons",
+       "course": "futurelearn-university-of-reading-antiracist-teaching-in-schools",
+       "title": "Anti-racist Teaching in Schools",
+       "provider": "University of Reading",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "ai-deeplearning"
      ]
     },
     {
@@ -9387,7 +9254,8 @@
        "management",
        "higher education",
        "university",
-       "college teaching"
+       "college teaching",
+       "systems"
       ]
      },
      "nodes": [
@@ -9396,21 +9264,10 @@
        "match": [
         "policy",
         "system",
-        "reform"
+        "systems"
        ],
        "courses": [
-        "course-university-of-alberta-20a0c6"
-       ]
-      },
-      {
-       "name": "Leadership and administration",
-       "match": [
-        "leadership",
-        "administration",
-        "management"
-       ],
-       "courses": [
-        "coursera-Sn1Wh2CfEfCA0Qr_wn9qKQ"
+        "course-university-of-cape-town-fec492"
        ]
       },
       {
@@ -9427,15 +9284,9 @@
      ],
      "steps": [
       {
-       "course": "course-university-of-alberta-20a0c6",
-       "title": "A Complete Reinforcement Learning System (Capstone)",
-       "provider": "University of Alberta",
-       "free": false
-      },
-      {
-       "course": "coursera-Sn1Wh2CfEfCA0Qr_wn9qKQ",
-       "title": "Leadership Problem-Solving with AI: Think Like a Leader",
-       "provider": "Saïd Business School",
+       "course": "course-university-of-cape-town-fec492",
+       "title": "Disability Inclusion in Education: Building Systems of Support",
+       "provider": "University of Cape Town",
        "free": false
       },
       {
@@ -9444,10 +9295,6 @@
        "provider": "Universitat Autònoma de Barcelona",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "ai-deeplearning",
-      "business"
      ]
     }
    ],
@@ -10429,6 +10276,8 @@
        "additive",
        "3d printing",
        "digital manufacturing",
+       "material",
+       "materials",
        "manufacturing",
        "processe",
        "processes"
@@ -10438,12 +10287,11 @@
       {
        "name": "Materials",
        "match": [
-        "materials science",
-        "metallurg",
-        "mechanics of materials"
+        "material",
+        "materials"
        ],
        "courses": [
-        "course-massachusetts-institute--32c63d"
+        "course-massachusetts-institute--47162f"
        ]
       },
       {
@@ -10472,8 +10320,8 @@
      ],
      "steps": [
       {
-       "course": "course-massachusetts-institute--32c63d",
-       "title": "Fundamentals of Materials Science",
+       "course": "course-massachusetts-institute--47162f",
+       "title": "Thermodynamics and Kinetics of Materials",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       },
@@ -10491,7 +10339,7 @@
       }
      ],
      "drawsOn": [
-      "health"
+      "engineering"
      ]
     },
     {
@@ -10508,19 +10356,20 @@
        "actuator",
        "control",
        "sensor",
-       "instrument"
+       "instrument",
+       "design",
+       "machine"
       ]
      },
      "nodes": [
       {
        "name": "Machine design",
        "match": [
-        "machine design",
-        "mechanism",
-        "machine element"
+        "design",
+        "machine"
        ],
        "courses": [
-        "course-massachusetts-institute--a2f418"
+        "course-massachusetts-institute--bc2954"
        ]
       },
       {
@@ -10548,8 +10397,8 @@
      ],
      "steps": [
       {
-       "course": "course-massachusetts-institute--a2f418",
-       "title": "Precision Machine Design",
+       "course": "course-massachusetts-institute--bc2954",
+       "title": "Design and Manufacturing I",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       },
@@ -10567,7 +10416,7 @@
       }
      ],
      "drawsOn": [
-      "design"
+      "engineering"
      ]
     },
     {
@@ -10604,24 +10453,13 @@
        ]
       },
       {
-       "name": "Simulation and FEA",
-       "match": [
-        "finite element",
-        "\bfea\b",
-        "simulation of"
-       ],
-       "courses": [
-        "course-massachusetts-institute--19cc82"
-       ]
-      },
-      {
        "name": "Design for manufacture",
        "match": [
         "design",
         "manufacture"
        ],
        "courses": [
-        "course-university-at-buffalo-860746"
+        "course-massachusetts-institute--887ca7"
        ]
       }
      ],
@@ -10633,21 +10471,14 @@
        "free": false
       },
       {
-       "course": "course-massachusetts-institute--19cc82",
-       "title": "Finite Element Analysis of Solids and Fluids I",
+       "course": "course-massachusetts-institute--887ca7",
+       "title": "Design and Manufacturing II",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-university-at-buffalo-860746",
-       "title": "Digital Manufacturing & Design",
-       "provider": "University at Buffalo",
-       "free": false
       }
      ],
      "fork": true,
      "drawsOn": [
-      "design",
       "engineering"
      ]
     },
@@ -12395,17 +12226,6 @@
        ]
       },
       {
-       "name": "Negotiation",
-       "match": [
-        "negotiat",
-        "deal",
-        "persuasion"
-       ],
-       "courses": [
-        "coursera-fDxeIHxUEeuV5Q4JzJFoXQ"
-       ]
-      },
-      {
        "name": "Leadership",
        "match": [
         "leadership",
@@ -12425,12 +12245,6 @@
        "free": false
       },
       {
-       "course": "coursera-fDxeIHxUEeuV5Q4JzJFoXQ",
-       "title": "Speaking and Presenting: Pitches and Persuasion",
-       "provider": "University of Michigan",
-       "free": false
-      },
-      {
        "course": "edx-rwth-aachen-university-innovation-and-creativity-management",
        "title": "Innovation and Creativity Management",
        "provider": "RWTH Aachen University",
@@ -12438,8 +12252,7 @@
       }
      ],
      "drawsOn": [
-      "business",
-      "general"
+      "business"
      ]
     }
    ],
@@ -13153,17 +12966,6 @@
        ]
       },
       {
-       "name": "Listening",
-       "match": [
-        "listening",
-        "comprehension"
-       ],
-       "courses": [
-        "course-massachusetts-institute--fb5077",
-        "course-alex-genadinik-4da91e"
-       ]
-      },
-      {
        "name": "Grammar",
        "match": [
         "grammar",
@@ -13190,18 +12992,6 @@
        "free": false
       },
       {
-       "course": "course-massachusetts-institute--fb5077",
-       "title": "Listening to the Customer",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      },
-      {
-       "course": "course-alex-genadinik-4da91e",
-       "title": "Active Listening For Professionals",
-       "provider": "Alex Genadinik",
-       "free": false
-      },
-      {
        "course": "course-massachusetts-institute--e23bae",
        "title": "Grammar of a Less Familiar Language",
        "provider": "Massachusetts Institute of Technology",
@@ -13215,7 +13005,6 @@
       }
      ],
      "drawsOn": [
-      "general",
       "global-languages"
      ]
     },
@@ -13403,7 +13192,9 @@
        "mixed farm",
        "polyculture",
        "agroforestry",
-       "biodiversity"
+       "biodiversity",
+       "system",
+       "systems"
       ]
      },
      "nodes": [
@@ -13432,14 +13223,11 @@
        "name": "Integrated systems",
        "match": [
         "integrated",
-        "rotat",
-        "livestock",
-        "silvopasture",
-        "mixed farm",
-        "polyculture"
+        "system",
+        "systems"
        ],
        "courses": [
-        "edx-inter-american-development-bank-sustainable-infrastructure-a-comprehensive-vision-for-development"
+        "course-university-of-environmen-86d179"
        ]
       }
      ],
@@ -13457,14 +13245,13 @@
        "free": false
       },
       {
-       "course": "edx-inter-american-development-bank-sustainable-infrastructure-a-comprehensive-vision-for-development",
-       "title": "Sustainable Infrastructure: An Integrated Vision for Development",
-       "provider": "Inter-American Development Bank",
+       "course": "course-university-of-environmen-86d179",
+       "title": "Accounting Systems and Auditing – University of Environment and Sustainable Development",
+       "provider": "University of Environment and Sustainable Development",
        "free": false
       }
      ],
      "drawsOn": [
-      "",
       "agriculture",
       "science"
      ]
@@ -14009,17 +13796,6 @@
        "courses": [
         "coursera-1uk7gGDBEfG3bg6ZDi685w"
        ]
-      },
-      {
-       "name": "Sustainability",
-       "match": [
-        "sustainab",
-        "environmental impact",
-        "climate"
-       ],
-       "courses": [
-        "course-massachusetts-institute--7ce96b"
-       ]
       }
      ],
      "steps": [
@@ -14034,17 +13810,10 @@
        "title": "Chemical Process Safety",
        "provider": "L&T EduTech",
        "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--7ce96b",
-       "title": "D-Lab: Water, Climate Change, and Health",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
       }
      ],
      "drawsOn": [
       "engineering",
-      "health",
       "mechanical-engineering"
      ]
     }
