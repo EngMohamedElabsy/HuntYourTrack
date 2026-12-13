@@ -139,6 +139,7 @@
 
     <script src="../js/rail-prepaint.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="hyt-ws-body admin-layout" data-secbar="1" data-hyt-role="admin">
     <!-- Main Workspace Area (Topbar & Side Dock mounted by shared-shell.js) -->
@@ -378,13 +379,13 @@
                 </div>
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
                     <input type="search" id="admin-catalog-search" class="form-control" style="min-width:260px;max-width:340px;" placeholder="Search course or internship title..." oninput="_catalogPage=1;renderAdminCatalogTable()">
-                    <select id="admin-catalog-kind" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
+                    <select data-hyt-menu id="admin-catalog-kind" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="all">Courses &amp; Internships</option>
                         <option value="course">Free Courses</option>
                         <option value="internship">Internships</option>
                     </select>
                     <span class="hyt-flag-local">Flag is kept in this browser only; another admin will not see it.</span>
-                    <select id="admin-catalog-sort" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
+                    <select data-hyt-menu id="admin-catalog-sort" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="newest">Sort: Newest / Default</option>
                         <option value="az">Sort: Alphabetical A–Z</option>
                         <option value="track">Sort: Track / Department</option>
@@ -418,19 +419,19 @@
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
                     <input id="admin-provider-search" type="search" class="form-control" placeholder="Search the provider registry..." style="min-width:240px;max-width:320px;" oninput="renderAdminProviderDirectory()">
-                    <select id="admin-provider-type" class="form-control" style="max-width:190px;" aria-label="Filter providers by type" onchange="renderAdminProviderDirectory()">
+                    <select data-hyt-menu id="admin-provider-type" class="form-control" style="max-width:190px;" aria-label="Filter providers by type" onchange="renderAdminProviderDirectory()">
                         <option value="all">All provider types</option>
                         <option value="university">Universities</option>
                         <option value="company">Companies</option>
                         <option value="individual">Individuals</option>
                     </select>
-                    <select id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="renderAdminProviderDirectory()">
+                    <select data-hyt-menu id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="renderAdminProviderDirectory()">
                         <option value="all">All statuses</option>
                         <option value="approved">Approved</option>
                         <option value="flagged">Flagged</option>
                         <option value="removed">Removed</option>
                     </select>
-                    <select id="admin-provider-sort" class="form-control" style="min-width:200px;max-width:240px;" onchange="renderAdminProviderDirectory()">
+                    <select data-hyt-menu id="admin-provider-sort" class="form-control" style="min-width:200px;max-width:240px;" onchange="renderAdminProviderDirectory()">
                         <option value="courses">Sort: Course Count</option>
                         <option value="az">Sort: Alphabetical A–Z</option>
                     </select>
@@ -483,7 +484,7 @@
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
                     <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
-                        <select id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
+                        <select data-hyt-menu id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
                             <option value="all">All sources</option>
                             <option value="platform-partner">Platform partner</option>
                             <option value="site-crawl">Their own site</option>
@@ -704,7 +705,7 @@
             <div class="panel-card">
                 <div class="hyt-list-toolbar">
                     <input type="search" id="admin-course-q" placeholder="Search courses by title or provider" aria-label="Search courses" />
-                    <select id="admin-course-source" aria-label="Filter courses by source file">
+                    <select data-hyt-menu id="admin-course-source" aria-label="Filter courses by source file">
                         <option value="all">All courses</option>
                         <option value="english">Main catalogue</option>
                         <option value="arabic">Arabic catalogue</option>
@@ -784,7 +785,7 @@
                     </div>
                     <div class="form-group">
                         <label for="admin-notify-recipient">Recipient</label>
-                        <select id="admin-notify-recipient" class="form-control">
+                        <select data-hyt-menu id="admin-notify-recipient" class="form-control">
                             <option value="all">Every student</option>
                         </select>
                     </div>
@@ -805,7 +806,7 @@
                 <p class="hyt-perm-denied-who" id="hyt-perm-denied-who"></p>
                 <div class="hyt-perm-denied-switch" id="hyt-perm-denied-switch-wrap" hidden>
                     <label for="hyt-perm-denied-switch">Demo: continue as</label>
-                    <select id="hyt-perm-denied-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)"></select>
+                    <select data-hyt-menu id="hyt-perm-denied-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)"></select>
                 </div>
             </div>
         </section>
@@ -4671,6 +4672,7 @@
          row. Loaded last on purpose: it wraps the functions the scripts above define rather than
          editing them, so this page keeps working unchanged when no server answers. -->
     <script src="../js/admin-accounts.js"></script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 </body>
 </html>

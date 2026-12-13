@@ -288,10 +288,11 @@ test('the schema widens jobs.location to what the collector may send', () => {
   // One over-long value used to lose the whole jobs step of the seed (ER_DATA_TOO_LONG), so the
   // column and the collector's own cap have to agree. This reads the migrations rather than a
   // live database, so it runs in CI without one.
-  const dir = path.join(__dirname, '..', 'database', 'sql', 'core');
+  const sqlRoot = path.join(__dirname, '..', 'database', 'sql');
+  const manifest = JSON.parse(fs.readFileSync(path.join(sqlRoot, 'manifest.json'), 'utf8'));
   let width = 300; // the value in 001_schema.sql
-  for (const file of fs.readdirSync(dir).sort()) {
-    const sql = fs.readFileSync(path.join(dir, file), 'utf8');
+  for (const entry of manifest.migrations) {
+    const sql = fs.readFileSync(path.join(sqlRoot, entry.folder, entry.file), 'utf8');
     for (const match of sql.matchAll(/ALTER TABLE\s+jobs\s+MODIFY COLUMN\s+location\s+VARCHAR\((\d+)\)/gi)) {
       width = Math.max(width, Number(match[1]));
     }

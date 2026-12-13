@@ -1168,6 +1168,10 @@ a[title="Saved Favorites"].has-saves svg,
   box-shadow: var(--shadow-md);
 }
 
+/* The rail owns how wide a field is; how a field looks comes from the shared rule in system.css. */
+.hyt-filter-item select,
+.hyt-filter-item input { width: 100%; }
+
 .hyt-filter-item {
   display: flex;
   flex-direction: column;
@@ -1182,18 +1186,6 @@ a[title="Saved Favorites"].has-saves svg,
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--color-muted-foreground);
-}
-
-.hyt-filter-item select,
-.hyt-filter-item input {
-  height: 40px;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-size: 0.86rem;
-  width: 100%;
 }
 
 .hyt-filter-reset-btn {
