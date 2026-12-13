@@ -46,6 +46,10 @@
                 <button type="button" id="hyt-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
                 <button type="button" id="hyt-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit every box in the view">Fit</button>
             </div>
+            <!-- Tidy is the dice he asked for: one press that organises the arrangement he
+                 made, and leaves every arrow where it points. It sits beside Fit because it is
+                 about the view of the plan, not about its content. -->
+            <button type="button" id="hyt-tidy" class="hyt-tool-btn hyt-tool-wide hyt-tidy-btn" data-canvas-only aria-label="Tidy the boxes into a neat arrangement, keeping every arrow" title="Tidy the boxes into a neat arrangement, keeping every arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.3" fill="currentColor" stroke="none"/></svg><span>Tidy</span></button>
             <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
             <!-- Full screen is for the crowded plan: the graph takes the viewport, the tools stay
                  reachable, and the way back is this same button or Escape. -->
