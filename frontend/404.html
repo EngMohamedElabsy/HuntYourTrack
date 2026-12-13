@@ -278,7 +278,7 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 @media (max-width: 480px){
 .hyt-account-chip:has(.hyt-demo-mark) .user-name-text { display: none; }
 }
-.landing-nav .nav-menu .nav-link > svg, .landing-nav .nav-cta-group a[aria-label="Saved Favorites"] > svg, .hyt-ws-nav-links > a > svg, .hyt-ws-topbar a[aria-label="Saved Favorites"] > svg { inline-size: 24px !important; block-size: 24px !important; }
+.landing-nav .nav-menu .nav-link > svg, .landing-nav .nav-cta-group a[data-saved-link] > svg, .hyt-ws-nav-links > a > svg, .hyt-ws-topbar a[data-saved-link] > svg { inline-size: 24px !important; block-size: 24px !important; }
 @media (max-width: 768px){
 :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: 5; }
 :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper .brand-title { padding-block: 0.25rem; background: var(--color-card); box-shadow: 0 0 0 0.25rem var(--color-card), var(--shadow-md); border-radius: var(--radius-sm); }
@@ -676,7 +676,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-opening, body.hyt-reduced-motion .h
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     <input id="hyt-topbar-search-input" type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs">
                 </form>
-                <a href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved Favorites" title="Saved Favorites">
+                <a data-saved-link data-bar-key="saved" href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved items" title="Saved items">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </a>
                 <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
