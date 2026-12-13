@@ -287,7 +287,12 @@ jobs:
         # hide whether these suites work. On the first run of this branch the Playwright step went
         # red on four opportunity-card assertions that belong to another lane, and this step was
         # skipped, so the run said nothing at all about the two suites it was added for.
-        if: always()
+        #
+        # Shard 1 only. The two suites in the list are not sharded, so running this step in the
+        # matrix would run each of them four times and report four verdicts for one suite. Shard 1
+        # is the shard that has Chromium and the installed dependencies already, so it costs one
+        # extra minute there instead of a fifth job that pays for its own install.
+        if: always() && matrix.shard == 1
         timeout-minutes: 10
         run: |
           set -eo pipefail
