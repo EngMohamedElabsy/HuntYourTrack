@@ -146,6 +146,18 @@
         <button type="button" id="search-facets-toggle" class="hyt-filters-toggle" aria-expanded="false" aria-controls="search-facets">Filters</button>
         <section id="search-facets" class="hyt-filter-toolbar" aria-label="Search filters">
             <div class="hyt-filter-rest">
+                <!-- The reader asked to decide whether he is looking at student-shaped results or
+                     employer-shaped ones, with a tick rather than a dropdown. Students is the people
+                     answer; Employers is every catalogue row - courses, internships, postings and
+                     providers. Both are ticked, so a reader who touches nothing gets the whole
+                     answer: an unticked default would read as a bug, not as a filter. -->
+                <div class="hyt-filter-item">
+                    <span class="hyt-filter-item-label">Results from</span>
+                    <div class="hyt-audience" role="group" aria-label="Result kinds">
+                        <label class="hyt-facet-check" for="hyt-audience-students"><input type="checkbox" id="hyt-audience-students" name="audience" value="students" checked><span class="hyt-facet-check-name">Students</span></label>
+                        <label class="hyt-facet-check" for="hyt-audience-employers"><input type="checkbox" id="hyt-audience-employers" name="audience" value="employers" checked><span class="hyt-facet-check-name">Employers</span></label>
+                    </div>
+                </div>
                 <small>Filters apply to catalogue results. People matches stay visible.</small>
                 <div class="hyt-filter-item"><span class="hyt-filter-item-label">Discipline</span><div class="hyt-facet-list" data-facet="discipline" role="group" aria-label="Discipline"></div></div>
                 <div class="hyt-filter-item"><span class="hyt-filter-item-label">Sub-track</span><div class="hyt-facet-list" data-facet="subtrack" role="group" aria-label="Sub-track"></div></div>
@@ -200,6 +212,36 @@
             const name = String(v || '').trim();
             const hit = IDENTITY_VARIANTS && IDENTITY_VARIANTS[name];
             return String(hit || name).toLowerCase();
+        }
+
+        /* Which halves of the answer the reader wants. Both on is the whole answer; unticking one
+           drops that half from the results, and the rail's counts follow because the same pass
+           writes both. The choice lives in the address bar beside the query, so a link carries it. */
+        const AUDIENCE_KEY = 'hyt_search_audience_v1';
+        function audienceWanted(kind) {
+            const box = document.getElementById(kind === 'students' ? 'hyt-audience-students' : 'hyt-audience-employers');
+            return box ? box.checked : true;
+        }
+        function wireAudience() {
+            const boxes = [...document.querySelectorAll('input[name="audience"]')];
+            if (!boxes.length) return;
+            const params = new URLSearchParams(window.location.search);
+            const fromUrl = params.get('audience');
+            let saved = null;
+            try { saved = window.localStorage.getItem(AUDIENCE_KEY); } catch (_) {}
+            const raw = fromUrl !== null ? fromUrl : saved;
+            if (raw !== null && raw !== undefined) {
+                const wanted = String(raw).split(',').map(v => v.trim()).filter(Boolean);
+                boxes.forEach(b => { b.checked = wanted.includes(b.value); });
+            }
+            boxes.forEach(b => b.addEventListener('change', () => {
+                const on = boxes.filter(x => x.checked).map(x => x.value);
+                try { window.localStorage.setItem(AUDIENCE_KEY, on.join(',')); } catch (_) {}
+                const url = new URL(window.location.href);
+                url.searchParams.set('audience', on.join(','));
+                try { window.history.replaceState(window.history.state, '', url); } catch (_) {}
+                runUnifiedSearch();
+            }));
         }
 
         let currentTab = 'all';
@@ -325,6 +367,8 @@
         }
 
         function runUnifiedSearch(saveToRecent = false) {
+            const employersOn = audienceWanted('employers');
+            const studentsOn = audienceWanted('students');
             const store = window.HYT_CATALOG;
             if (!store || !window.HYT_SEARCH) return;
 
@@ -437,6 +481,14 @@
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
             document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
+            /* The rail's numbers are the answer the reader is looking at, so they follow the ticks:
+               with Employers off there are no catalogue rows to count, whatever the query matched. */
+            if (!employersOn) {
+                ['courses', 'internships', 'jobs', 'orgs'].forEach(k => {
+                    const cell = document.getElementById('tab-count-' + k);
+                    if (cell) cell.textContent = '0';
+                });
+            }
 
             const titleEl = document.getElementById('search-page-title');
             if (titleEl) {
@@ -474,13 +526,17 @@
                below is skipped by its own `currentTab` guard, so a reader who narrowed to Students
                sees the people answer and nothing else. Signed out there is no people answer to
                give, so the slot says so instead of an empty page. */
-            if (currentTab === 'students') {
+            /* A blank page caused by the reader's own filter is the most confusing state a search
+               page has, so the empty case says which ticks are off and how to undo it. */
+            if (!employersOn && !studentsOn) {
+                html += '<p class="hyt-sd-empty" id="hyt-search-audience-none">Nothing is ticked under Results from, so there is nothing to show. Tick Students or Employers in the filters to see results again.</p>';
+            } else if (studentsOn && (currentTab === 'students' || !employersOn)) {
                 if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn()) {
                     html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
                 } else {
                     html += '<p class="hyt-sd-empty" id="hyt-search-students-signed-out">Sign in to search the students who published a profile.</p>';
                 }
-            } else if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2) {
+            } else if (studentsOn && window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn() && cleanQuery.length >= 2) {
                 html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
             }
             if (providersPending) {
@@ -499,7 +555,7 @@
                 html += `<div class="hyt-sd-typo-bar" id="hyt-typo-banner" style="margin-bottom:1rem;border-radius:var(--radius-xl);background:var(--color-card);border:1px solid var(--color-border);padding:0.75rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;"><span>No exact match for "<strong>${safeRaw}</strong>" — Showing closest results for</span> <button type="button" class="hyt-did-you-mean-chip" onclick="document.getElementById('unified-search-input').value='${safeSug}';runUnifiedSearch(true);">${safeSug.toUpperCase() === safeSug ? safeSug : safeSug}</button>${altHtml}</div>`;
             }
 
-            if (currentTab === 'all' || currentTab === 'orgs') {
+            if (employersOn && (currentTab === 'all' || currentTab === 'orgs')) {
                 const orgSlice = currentTab === 'all' ? matchedOrgs.slice(0, 6) : matchedOrgs.slice(0, 30);
                 if (orgSlice.length > 0) {
                     html += `
@@ -527,7 +583,7 @@
                and a reader concludes the catalogue has none of that company's courses, which is the
                exact doubt this whole thread exists to kill. The provider's own courses are listed
                here, from the same catalogue, and the count in the heading is the catalogue's own. */
-            if (matchedProviders.length && matchedCourses.length === 0 && (currentTab === 'all' || currentTab === 'courses')) {
+            if (employersOn && matchedProviders.length && matchedCourses.length === 0 && (currentTab === 'all' || currentTab === 'courses')) {
                 const top = matchedProviders[0];
                 const own = companyCourses;
                 if (own.length) {
@@ -544,7 +600,7 @@
                 }
             }
 
-            if (currentTab === 'all' || currentTab === 'courses') {
+            if (employersOn && (currentTab === 'all' || currentTab === 'courses')) {
                 const courseSlice = currentTab === 'all' ? matchedCourses.slice(0, 12) : matchedCourses.slice(0, 48);
                 if (courseSlice.length > 0) {
                     html += `
@@ -562,7 +618,7 @@
                 }
             }
 
-            if (currentTab === 'all' || currentTab === 'internships') {
+            if (employersOn && (currentTab === 'all' || currentTab === 'internships')) {
                 const oppSlice = currentTab === 'all' ? matchedOpps.slice(0, 12) : matchedOpps.slice(0, 48);
                 if (oppSlice.length > 0) {
                     html += `
@@ -580,7 +636,7 @@
                 }
             }
 
-            if (currentTab === 'all' || currentTab === 'jobs') {
+            if (employersOn && (currentTab === 'all' || currentTab === 'jobs')) {
                 const jobSlice = currentTab === 'all' ? matchedJobs.slice(0, 12) : matchedJobs.slice(0, 48);
                 if (jobSlice.length > 0) {
                     // a posting is not a course and not an internship: it has a company, a
@@ -647,6 +703,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            wireAudience();
             if (window.HYT_CATALOG) {
                 window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
                 setSearchViewMode(currentView);
