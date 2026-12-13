@@ -26,7 +26,8 @@ const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
 
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
-const { pool, queryAll, one } = require('../backend/db/mysql');
+const { pool, queryAll } = require('../backend/db/mysql');
+const { currentAdminHeadId } = require('./support/admin-head');
 
 let server;
 let base;
@@ -73,11 +74,7 @@ async function makeUser(role = 'student') {
      every other one reports to it, so a test that needs two administrators has to say which is the
      head instead of writing a second headless row. The row goes into accounts rather than the
      app_users view because the view has no admin_head_id column to carry it. */
-  let adminHeadId = null;
-  if (role === 'admin') {
-    const head = await one("SELECT id FROM accounts WHERE role = 'admin' AND admin_head_id IS NULL ORDER BY id LIMIT 1");
-    adminHeadId = head ? head.id : null;
-  }
+  const adminHeadId = role === 'admin' ? await currentAdminHeadId() : null;
   const result = await queryAll(
     'INSERT INTO accounts (uuid, username, email, password_hash, full_name, role, admin_head_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
     [crypto.randomUUID(), await uniqueUsername(email), email, hash, `Flow ${role}`, role, adminHeadId]
