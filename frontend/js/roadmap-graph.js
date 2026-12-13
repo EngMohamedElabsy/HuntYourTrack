@@ -564,10 +564,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function ladderForTrack(track) {
     if (!LADDERS || !Array.isArray(LADDERS.tracks)) return null;
+    var t = String(track == null ? '' : track).trim();
+    if (!t) return null;
     for (var i = 0; i < LADDERS.tracks.length; i++) {
-      if ((LADDERS.tracks[i].courseTracks || []).indexOf(track) >= 0) return LADDERS.tracks[i];
+      if ((LADDERS.tracks[i].courseTracks || []).indexOf(t) >= 0) return LADDERS.tracks[i];
+    }
+    /* A stored plan can name the family itself ("data-ai") rather than one of the course tracks
+       that family covers ("ai-deeplearning", "bioinformatics"): the family id is what the
+       first-run flow hands over and what the profile card prints, and the row keeps whatever
+       track it was written under. The scan above only knew course tracks, so a plan stored under
+       the family id resolved to no ladder at all: the account held it, the profile card read
+       "40% 2 of 5 steps done", and the roadmap page told the student their own saved plan was not
+       in the catalog and drew nothing. The family's ladder is the right answer for its own id. */
+    for (var j = 0; j < LADDERS.tracks.length; j++) {
+      if (String(LADDERS.tracks[j].id || '').trim() === t) return LADDERS.tracks[j];
     }
     return null;
+  }
+
+  /* The words a stored track value is shown under. A family id is not a slug the labels file
+     knows, so it printed as "Data Ai"; the ladder carries the name people see on the card. */
+  function labelForTrack(track) {
+    var L = ladderById(String(track == null ? '' : track).trim());
+    if (L && L.name) return L.name;
+    return window.HYT_LABELS ? window.HYT_LABELS.trackLabel(track) : String(track == null ? '' : track);
   }
 
   /* the courses the authored ladder places in one layer: the step's own courses when the ladder
@@ -3557,7 +3577,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var placeholder = '<option value=""' + (state.track ? '' : ' selected') + '>Choose a track</option>';
     sel.innerHTML = placeholder + tracks.map(function (t) {
       /* the option's value stays the stored track so the filter still matches it; only the words change */
-      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(t) : t) + '</option>';
+      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(labelForTrack(t)) + '</option>';
     }).join('');
     sel.value = state.track || '';
   }
@@ -4241,7 +4261,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          applies - and the page falls back to the track it remembered. */
       var asked = '';
       try { asked = String(new URLSearchParams(window.location.search).get('track') || '').trim(); } catch (e) { asked = ''; }
-      var askedIsATrack = !!asked && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; });
+      /* A link may name a course track the catalogue carries, or the family id a stored plan can
+         be under - the first-run flow hands over whichever the plan it just made was written
+         under, and a family id used to be ignored as unknown, so ?track=data-ai opened the empty
+         canvas instead of the plan. */
+      var askedIsATrack = !!asked && (CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; })
+        || !!ladderForTrack(asked));
       /* What the page opens on: the track the address names, the one this browser remembers for
          this account, or nothing at all. The catalogue's first track used to be the fallback, so a
          plain load opened with a track selected that nobody had chosen and drew that family's
@@ -4429,12 +4454,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
           if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
           if (latest.track === state.track && (state.ids.length || state.cards.length)) return;
-          /* the named track has to be one this page can open: a stored row can outlive its track in
-             the catalogue, and opening that id would draw a plan under a track nobody can select */
-          var known = CATALOG.some(function (c) { return c && c.track === latest.track; });
+          /* A stored plan always draws. This gate used to require the stored track to be a course
+             track the catalogue carries, and on anything else it announced "which the catalog no
+             longer lists" and drew nothing - which told a student that the plan their account
+             holds, and the profile card still counts, was not theirs to see. A family id is a
+             track this page can open now (ladderForTrack resolves it), and a key that resolves to
+             nothing at all is still the student's own plan: it is adopted and drawn as it was
+             saved, and the sentence names what is missing - the step ladder - and points at the
+             track menu, instead of saying the plan is not in the catalogue. */
+          var known = CATALOG.some(function (c) { return c && c.track === latest.track; }) || !!ladderForTrack(latest.track);
           if (!known) {
-            announce('Your newest saved plan is on "' + latest.track + '", which the catalog no longer lists. Showing ' + (state.track || 'the first track') + ' instead.');
-            return;
+            announce('Your saved plan is open here, as it was saved. Its track is "' + labelForTrack(latest.track) + '", which this page has no step ladder for, so no steps are listed. Pick a track from the menu to see one.');
           }
           var incoming = adopt(latest.roadmap, blank());
           rememberRecordedWidth(incoming);
@@ -4469,6 +4499,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     layers: function () { return layerModel(); },
     layerOf: layerOf,
     family: familyLabel,
+    /* the words a stored track value is shown under, so a figure beside the canvas cannot print a
+       slug where the canvas prints the name: a plan stored under the family id "data-ai" reads
+       "Data Science and AI" here and "Data AI" from the label registry alone */
+    trackLabel: function (v) { return labelForTrack(v); },
     coverage: ladderCoverage,
     /* read-only: the kinds of line a pair of boxes can carry, so a test can hold the Join row
        to the data instead of to a hard-coded list */
