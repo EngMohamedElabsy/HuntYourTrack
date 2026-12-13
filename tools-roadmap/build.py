@@ -173,6 +173,22 @@ PINS = {
  ('design-practice', 'Project studio'): ['course-massachusetts-institute--4262d9'],
  ('design-practice', 'Documentation'): ['course-adobe-ee2a41'],
  ('design-practice', 'Portfolio'): ['coursera-e7Q_luaOEfCd-xKyx35L5Q'],
+ # Data science and AI: the SQL-and-storage step was taking a big-data ethics course and a Spark
+ # course because both titles carry the word "data". Pinned to the two rows that teach SQL and
+ # where the data actually lives.
+ # Data science: the literacy step was taking a clinical-trials data course because its title
+ # carries both words. Pinned to the two rows that teach data literacy itself.
+ ('data-science', 'Data literacy'): ['edx-davidson-college-the-essentials-of-data-literacy-online-course', 'coursera-S5Z3XP6bEeucKgqtjqzixw'],
+ ('data-ai', 'SQL and storage'): ['coursera-z2hE2VfwEfCekhJDthqyWw', 'coursera-wBYtMroaEfCh_g7IcfE8GQ'],
+ # Web: the CSS step was taking a JavaScript course because its title carried both words.
+ ('web', 'CSS'): ['course-the-odin-project-8f7ea9', 'course-scrimba-e9e524'],
+ # Software engineering: three steps the pool could not tell apart. "Complexity and performance"
+ # took a SQL performance course, "Architecture" took a quantum-computer architecture course, and
+ # "Build something real" took an intro-programming course and a scrum course. Each pinned to rows
+ # that teach the thing the step names.
+ ('software-engineering', 'Complexity and performance'): ['course-university-of-california-e43e28', 'course-massachusetts-institute--ead922'],
+ ('software-engineering', 'Architecture'): ['coursera-PKMFvwkmEfGRuRI3dERAEQ', 'edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture'],
+ ('software-engineering', 'Build something real'): ['course-meta-c79e55', 'coursera-qnjhdI7-Ee6xzArT8MnIvQ'],
  ('business', 'What leadership is'): ['futurelearn-deakin-university-what-is-leadership'],
  ('cybersecurity', 'Security basics'): ['course-sec-02'],
  ('humanities', 'Literary theory'): ['course-massachusetts-institute--a86589'],
