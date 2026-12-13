@@ -28,21 +28,58 @@
   pointer-events: none;
 }
 
+/* A menu trigger sits in the same rows as text fields, so it is the same shape: the height, side
+   padding, radius, border and type size all come from the shared field rule in system.css, with
+   this file's own colour tokens as the fallback for a surface that does not load that stylesheet. */
+/* ── The field a page mounts ──────────────────────────────────────────────────────────────────
+   The wrapper is the hook a composing row styles: it is a column flex box that never exceeds the
+   share it is given, so a trigger at 40% of a 375px row sits beside a text field with neither one
+   clipping. Nothing here decides the row's layout - the row's own CSS does, from this class. */
+.hyt-menu-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hyt-menu-field > .hyt-menu-trigger {
+  width: 100%;
+}
+
+.hyt-menu-label {
+  font-size: var(--text-sm, 0.8rem);
+  font-weight: var(--weight-medium, 500);
+  color: var(--text-muted, var(--color-muted-foreground));
+}
+
+/* The value, in its own box so a narrow trigger ellipsises the words and keeps its caret. */
+.hyt-menu-trigger-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hyt-menu-trigger {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 38px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
-  color: var(--color-foreground);
+  min-height: 42px;
+  padding: 0 var(--space-3, 0.75rem);
+  border: var(--border-w, 1px) solid var(--border-strong, var(--color-border));
+  border-radius: var(--radius-md, var(--radius-lg));
+  background: var(--surface-raised, var(--color-surface, var(--color-card-solid, var(--neutral-0))));
+  color: var(--text, var(--color-foreground));
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-md, 0.875rem);
   text-align: left;
   cursor: pointer;
   transition: border-color 150ms ease-out, background 150ms ease-out;
+}
+
+@media (max-width: 700px) {
+  .hyt-menu-trigger { min-height: 44px; }
 }
 
 /* The trigger has to say it opens a list. A native <select> carried a caret and this replaced one,
@@ -54,12 +91,16 @@
   content: "";
   flex: none;
   margin-left: auto;
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid currentColor;
-  opacity: 0.55;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  /* The site's own stroke chevron, not a filled triangle: a triangle is what the operating system
+     draws on a native select, and a control that reads as an OS widget in a page with its own look
+     is the thing this replaces. A mask keeps it the trigger's own ink in every palette. */
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") center / 13px 13px no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") center / 13px 13px no-repeat;
+  opacity: 0.7;
+  transition: transform 150ms ease-out;
 }
 
 .hyt-menu-trigger[aria-expanded="true"]::after {
@@ -72,9 +113,12 @@
   border-color: var(--color-border-strong);
 }
 
+/* The same focus ring a text field draws, so tabbing through a filter row looks like one row of
+   controls rather than a ring and a glow. */
 .hyt-menu-trigger:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--brand, var(--color-accent));
+  box-shadow: var(--shadow-focus, 0 0 0 3px color-mix(in srgb, var(--color-accent) 32%, transparent));
 }
 
 .hyt-menu-trigger[aria-expanded="true"] {
@@ -271,4 +315,169 @@ body.hyt-reduced-motion .hyt-menu-panel .hyt-menu-item,
 @keyframes hytMenuItemIn {
   from { opacity: 0; transform: translateY(-2px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ── The same menu on a phone ────────────────────────────────────────────────────────────────
+   Below 700px the panel stops being a box beside its trigger and becomes a sheet at the bottom of
+   the window over a backdrop: an anchored list under a thumb is clipped by the window, sits under
+   the keyboard, and puts 34px rows where a finger needs 44. It is the same panel, the same rows and
+   the same keyboard path, placed differently - one menu, two placements. */
+.hyt-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  pointer-events: none;
+}
+
+.hyt-menu-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.hyt-reduced-motion .hyt-menu-backdrop {
+  transition: none;
+}
+
+@media (max-width: 700px) {
+  /* The inline top/left a desktop open wrote would fight the sheet's own edges, so every edge the
+     sheet owns is stated here rather than inherited from the last placement. */
+  .hyt-menu-panel.hyt-menu-sheet {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: min(70vh, 34rem);
+    padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+    mask-image: none;
+    transform-origin: bottom center;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* A grabber, so the sheet reads as something that came up from the bottom edge rather than a
+     card that happens to be there. */
+  .hyt-menu-panel.hyt-menu-sheet::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 2px auto 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+  }
+
+  .hyt-menu-panel.hyt-menu-sheet .hyt-menu-item {
+    min-height: 44px;
+    font-size: 0.95rem;
+    padding: 0 0.75rem;
+  }
+
+  /* The sheet grows up from the edge it is attached to; growing from the trigger's corner would
+     make it fly in from the middle of the window. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hyt-menu-panel.hyt-menu-sheet.is-open {
+      animation: hytMenuSheetUp 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    }
+  }
+}
+
+@keyframes hytMenuSheetUp {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ── A filter that holds more than one answer ────────────────────────────────────────────────
+   The footer is inside the scrolling panel and sticks to its bottom edge, so Clear and Done are
+   reachable without scrolling a 148-row list back down. */
+.hyt-menu-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 4px -6px 0;
+  padding: 8px 6px 10px;
+  background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
+  border-top: 1px solid var(--color-border);
+}
+
+.hyt-menu-foot-btn {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.hyt-menu-foot-btn:hover {
+  border-color: var(--color-border-strong);
+}
+
+.hyt-menu-foot-btn--primary {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.hyt-menu-foot-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .hyt-menu-panel.hyt-menu-sheet .hyt-menu-foot { margin: 4px -8px 0; padding: 10px 8px 2px; }
+  .hyt-menu-panel.hyt-menu-sheet .hyt-menu-foot-btn { min-height: 44px; font-size: 0.92rem; }
+}
+
+/* ── A list long enough to search ────────────────────────────────────────────────────────────
+   Past a dozen rows the panel carries its own field. The field sticks to the top of the panel so
+   the query stays visible while the rows scroll under it, and the list scrolls inside itself: the
+   panel's max-height already caps it, and nothing here grows the page. */
+.hyt-menu-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  min-height: 38px;
+  margin: 0 0 6px;
+  padding: 0 var(--space-3, 0.75rem);
+  border: var(--border-w, 1px) solid var(--border-strong, var(--color-border));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface, var(--color-surface, var(--neutral-0)));
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: var(--text-md, 0.875rem);
+}
+
+.hyt-menu-search:focus {
+  outline: none;
+  border-color: var(--brand, var(--color-accent));
+  box-shadow: var(--shadow-focus, 0 0 0 3px color-mix(in srgb, var(--color-accent) 32%, transparent));
+}
+
+/* A filtered-out row is display:none, not [hidden]: every row is a flex box, and a display value
+   in a class beats the hidden attribute's own rule. */
+.hyt-menu-item.is-filtered-out {
+  display: none;
+}
+
+.hyt-menu-noresult {
+  padding: 10px 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-muted, var(--color-muted-foreground));
+}
+
+@media (max-width: 700px) {
+  .hyt-menu-panel.hyt-menu-sheet .hyt-menu-search { min-height: 44px; font-size: 0.95rem; }
 }
