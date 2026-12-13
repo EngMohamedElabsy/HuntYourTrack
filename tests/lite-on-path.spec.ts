@@ -91,14 +91,17 @@ test('a student session is told the console belongs to another account type, and
   await signIn(page, 'student@huntyourtrack.local');
   await page.waitForURL(/student\.html/);
 
-  await page.goto(`${LITE}/pages/admin.html`);
-  /* No bounce to auth.html: the page says which account type it is for and which one this is, and
-     the button reaches the workspace the student actually has. A sign-in form here read as being
-     logged out, which is the defect #2149 removed. */
+  const answer = await page.goto(`${LITE}/pages/admin.html`);
+  /* No bounce to auth.html, and no sign-in form: the console is not this account's document, so the
+     server refuses it with 403 and the same card the guard used to draw after the markup had
+     already arrived - which account type the page is for, which one this is, and one press to the
+     workspace the student actually has. A sign-in form here read as being logged out, which is the
+     defect #2149 removed; serving the console first was the defect the server gate removes. */
+  expect(answer?.status()).toBe(403);
   await expect(page.locator('#hyt-wrong-workspace')).toBeVisible();
   await expect(page).toHaveURL(/\/pages\/admin\.html/);
   await expect(page.locator('#hyt-wrong-workspace h1')).toContainText('signed in as a student');
-  await expect(page.locator('#hyt-wrong-workspace a.hyt-so-in')).toHaveAttribute('href', 'student.html');
+  await expect(page.locator('#hyt-wrong-workspace a.hyt-so-in')).toHaveAttribute('href', '/pages/student.html');
   await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
 });
 
