@@ -243,6 +243,14 @@
         // resizes, revealed by clip-path, so a label cannot re-wrap while it moves and the blur
         // is not re-rastered every frame.
         if (dockEl && window.HYT_RAIL) window.HYT_RAIL.mount(dockEl, items);
+        /* The rail carries every destination once, and the bar's pin list may only add the ones the
+           page does not already carry. The shell draws the bar before this rail has any items in
+           it, so at that moment the answer is "nothing here yet" and a pinned Saved would be drawn
+           a second time beside the rail's own (issue #1990). Now that the rail is populated, the
+           bar asks the question again. */
+        if (dockEl && window.HYT_BAR && typeof window.HYT_BAR.render === 'function') {
+            window.HYT_BAR.render({});
+        }
 
         // Wire Global Workspace Search (Inline Dropdown + Enter -> pages/search.html?q=...)
         const searchForm = document.getElementById('hyt-ws-search-form');
