@@ -78,7 +78,7 @@ async function makeUser(role = 'student') {
      path can create, and the admin routes refuse it. */
   if (role === 'admin') {
     for (const scope of ADMIN_SCOPES) {
-      await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [id, scope]);
+      await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [id, scope]);
     }
   }
   createdUsers.push({ id, email });
@@ -118,7 +118,7 @@ test.after(async () => {
     }
     await queryAll('DELETE FROM reports WHERE reporter_id = ?', [id]).catch(() => {});
     await queryAll('DELETE FROM app_sessions WHERE user_id = ?', [id]).catch(() => {});
-    await queryAll('DELETE FROM admin_scopes WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM admin_scopes WHERE account_id = ?', [id]).catch(() => {});
     await queryAll('DELETE FROM app_users WHERE id = ?', [id]).catch(() => {});
     if (db) {
       await db.collection('saved_searches').deleteMany({ user_id: id }).catch(() => {});
