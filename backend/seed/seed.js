@@ -794,7 +794,7 @@ const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
 const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || process.env.LITE_ADMIN_PASSWORD || '');
 const DEMO_ACCOUNTS = [
-  { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+  { email: 'student@huntyourtrack.local', full_name: 'Mariam Adel', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
   /* A provider seat, provisioned here exactly as an administrator would provision one: bound to a
      provider in the directory by slug, read-only, and never reachable from a registration form. */
