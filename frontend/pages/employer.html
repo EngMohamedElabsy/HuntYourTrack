@@ -857,7 +857,19 @@
           return;
         }
         if (postingsRead.done) {
-          el.textContent = 'Counted from the server at ' + postingsStamp() + '.';
+          /* One line, and it names both reads: the postings stamp, then where the applications
+             count came from and when. The applications sentence is the one this page carried
+             before the card pass, kept word for word - a figure that cannot say where it was
+             read from is a figure a reader has to trust. */
+          let line = 'Counted from the server at ' + postingsStamp() + '.';
+          if (applicantState.counts && applicantState.readAt) {
+            const iso = applicantState.readAt.toISOString();
+            line += ' The applications to them were read from ' + whereRead() + ' at '
+              + (window.HYT_LABELS && window.HYT_LABELS.dateTime
+                ? window.HYT_LABELS.dateTime(iso)
+                : iso.slice(0, 16).replace('T', ' ')) + '.';
+          }
+          el.textContent = line;
           return;
         }
         el.textContent = 'Reading from the server\u2026';
