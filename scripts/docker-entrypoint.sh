@@ -1,10 +1,33 @@
 #!/bin/sh
-# Container entrypoint: wait for both databases, apply migrations, seed once, start.
+# Container entrypoint: refuse a mode this image cannot honour, wait for both databases, apply
+# migrations, check the schema is complete, seed once, start.
 #
-# Nothing here is hidden: every step prints the line it is about to run, so a
-# failure names the layer (database, migration, seed, server) instead of leaving a
-# half-started container behind.
+# Nothing here is hidden: every step prints the line it is about to run, so a failure names the
+# layer (mode, database, migration, schema, seed, server) instead of leaving a half-started
+# container behind.
 set -e
+
+# ---- the mode is not a preference here -------------------------------------------------------
+# This image exists to serve the database. DATABASE_MODE defaults to `auto` in the code, which
+# serves the shipped dataset when MySQL does not answer within four seconds - a container that
+# comes up "healthy", renders every page, signs people in, and keeps every write in a file inside
+# itself that the next restart throws away. Compose sets full; anything else is a mistake worth
+# stopping on, and the two ways out are named.
+case "${DATABASE_MODE:-}" in
+  full)
+    ;;
+  lite)
+    echo "[entrypoint] DATABASE_MODE=lite: this image serves the full stack, not the shipped dataset."
+    echo "[entrypoint] Run the dataset-only demo from a checkout instead: npm run start:lite"
+    exit 1
+    ;;
+  *)
+    echo "[entrypoint] DATABASE_MODE is '${DATABASE_MODE:-unset}', and this image serves the full stack."
+    echo "[entrypoint] Set DATABASE_MODE=full (docker-compose.yml does) so the app cannot fall back to"
+    echo "[entrypoint] the shipped dataset. For the dataset-only demo run npm run start:lite instead."
+    exit 1
+    ;;
+esac
 
 echo "[entrypoint] waiting for MySQL at ${MYSQL_HOST:-mysql}:${MYSQL_PORT:-3306}/${MYSQL_DB:-huntyourtrack}"
 node scripts/wait-for.js mysql
@@ -18,6 +41,13 @@ else
   echo "[entrypoint] applying migrations in the order database/sql/manifest.json lists"
   node backend/db/migrate.js
 fi
+
+# The migrate above exits non-zero when a file fails, so this is the other half: a ledger that is
+# short for a reason nothing printed - a restored volume, a database created by hand, a job that
+# never ran. Starting anyway is how a deploy ends up serving a site that 500s on the newest
+# features and looks fine everywhere else.
+echo "[entrypoint] checking this database matches the migrations in this image"
+node scripts/verify-schema.js
 
 case "${HYT_SEED_ON_BOOT:-first}" in
   skip)

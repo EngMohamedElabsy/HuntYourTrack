@@ -28,7 +28,7 @@ that recomputes it are in [data-figures.md](data-figures.md).
 | Data access | `backend/db/mysql.js`, `backend/db/mongo.js`, `backend/lite/` | MySQL pool, MongoDB collections, and the file-backed dataset layer. All three produce the same row shapes, so the response mappers are shared. |
 | CV engine | `backend/cv/` | Deterministic keyword match against the catalog's own skill vocabulary, so the same CV and the same catalog give the same score. The separate CV summary endpoint can call Gemini when a key is configured, and returns a fixed template when it is not. |
 | Collector | `scripts/ingestion/`, `scripts/ci/`, `backend/sync/` | Fetch, normalize, gate, dedupe, publish, report, and the guard that fails a bad run. |
-| Delivery | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` | Pages deploy, nightly cron, CI, the container stack, and manifests that have not been applied. |
+| Delivery | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `k8s/` | Pages deploy, nightly cron, CI, the container stack, and manifests that have not been applied. |
 
 ## The four surfaces
 
@@ -158,7 +158,7 @@ Three shapes ship.
    site is read-only there: the catalog and the three dashboards render from the shipped export behind
    the read-only bar, and nothing can be written. This is a deliberate shape, not a broken deployment, and
    the README says so before it offers the link.
-2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile.app` on 3000,
+2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile` on 3000,
    `mysql:8.0.36` published on 3307, `mongo:7.0.14` published on 27018, with health checks that gate the
    app's start. The app container waits for both, runs the migrations, seeds on first boot, then serves the
    site and `/api/v1`. `.github/workflows/stack-smoke.yml` runs the same command on GitHub's runners and

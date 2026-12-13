@@ -153,7 +153,7 @@ Twenty units, each with one job.
 | 16 | Admin console | accounts, catalog, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
 | 17 | The static site | 18 application pages, 58 application modules, 17 application stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
 | 18 | Tests | the Node suites and the Playwright specs | `tests/` |
-| 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
+| 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `k8s/` |
 | 20 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
 
 The units divide the work in four bands.
@@ -208,7 +208,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Three services: the app (`Dockerfile.app`, Node 20), MySQL 8.0.36 and MongoDB 7.0.14, all health checked,
+Three services: the app (`Dockerfile`, Node 20), MySQL 8.0.36 and MongoDB 7.0.14, all health checked,
 and the app starts only once both databases answer. It migrates, seeds on first boot and serves on
 <http://localhost:3000>. MySQL publishes on 3307 and MongoDB on 27018. `docker compose down` keeps the two
 data volumes, `down -v` deletes them.
