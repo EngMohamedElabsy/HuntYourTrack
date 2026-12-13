@@ -2065,7 +2065,7 @@
     var marks = axes.map(function (s, i) { return have.indexOf(s) >= 0 ? i : -1; })
       .filter(function (i) { return i >= 0; });
 
-    parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500, #4f8ef7)' }], marks));
+    parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500)' }], marks));
     parts.push('<div class="hyt-fy-radar-key">' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
       '<span>how much ' + esc(name) + ' leans on each skill</span></span>' +
