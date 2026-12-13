@@ -178,6 +178,10 @@
 
         const inPages = /\/pages\//.test(window.location.pathname);
         const prefix = inPages ? '' : 'pages/';
+        /* One press to the workspace the account holds is the point of this card, but a card alone
+           on a bare page with one button is a dead end for a reader who does not want that
+           workspace right now, so the way back to the site sits beside it. */
+        const back = inPages ? '../index.html' : 'index.html';
         const apiQuery = (function () {
             try {
                 const q = new URLSearchParams(window.location.search).get('api');
@@ -211,6 +215,7 @@
             + '<p>This page is for ' + needs + '. Your session is still open and nothing has been signed out: the console, your saved items and your account are where you left them.</p>'
             + '<div class="hyt-so-actions">'
             + '<a class="hyt-so-in" href="' + home.href + apiQuery + '">' + home.label + '</a>'
+            + '<a class="hyt-so-out" href="' + back + '">Back to the site</a>'
             + '</div></div>';
         document.body.appendChild(panel);
     }
