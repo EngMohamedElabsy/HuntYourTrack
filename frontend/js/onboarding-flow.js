@@ -419,6 +419,7 @@
      by the questions that exist because of it. */
   function blankAnswers() {
     return {
+      level: '',            /* beginner | intermediate | working, when sign-up asked and he answered */
       name: '',             /* the name at the top of the CV */
       city: '',             /* the place printed beside it */
       phone: '',            /* the number printed beside them, when he gives one */
@@ -428,7 +429,10 @@
       studyEnd: '',         /* the year he expects to finish, typed */
       start: '',            /* nothing | courses | work | both */
       areas: [],            /* catalogue track values, at most MAX_AREAS */
+      areasText: [],         /* fields he typed that the catalogue does not hold, in his words */
       track: '',            /* the one to start with */
+      job: '',              /* the posting behind the path he would want to apply for */
+      jobText: '',          /* the job he typed when the five postings were none of them his */
       courses: [],          /* catalogue course ids the student says he finished */
       coursesWhen: {},      /* course id -> the year he finished it, typed */
       work: '',             /* internship | part-time | freelance | projects */
@@ -542,6 +546,25 @@
 
     var track = chosenTrack(a);
 
+    /* The postings behind this path are real rows of the index the CV reader scores against, so
+       the question offers the jobs this track actually leads to and nothing else. What it changes:
+       the skills question offers that posting's skills first, and the verdict names what that job
+       asks for that he has not claimed. */
+    if (track) {
+      var behind = postingsBehind(ctx, track);
+      if (behind.length) {
+        qs.push({
+          id: 'job',
+          step: 'single',
+          title: 'Which of these would you want to apply for?',
+          help: 'Real postings the catalogue holds behind this path, with the company that posted them. Pick one and the plan leans towards what it asks for.',
+          optional: true,
+          skipCost: 'the plan leans towards nothing in particular',
+          options: behind
+        });
+      }
+    }
+
     if (hasCourses(a) && track) {
       var rows = (ctx && ctx.catalogue ? ctx.catalogue : []).filter(function (c) { return lower(c.track) === lower(track); });
       var shownRows = rankPicks(rows, rows.length).slice(0, COURSE_CHOICES);
@@ -617,6 +640,9 @@
       });
     }
 
+    /* No typed door on this one, deliberately: the two answers are exhaustive - every course the
+       catalogue holds is either free or it is not - so a field here could not change the plan, and
+       a question that cannot change anything is the padding the owner ruled out. */
     qs.push({
       id: 'budget',
       step: 'single',
@@ -650,8 +676,9 @@
       case 'you': return !!trim(a.name);
       case 'study': return !!trim(a.study);
       case 'start': return !!trim(a.start);
-      case 'areas': return (a.areas || []).length > 0;
+      case 'areas': return (a.areas || []).length > 0 || (a.areasText || []).length > 0;
       case 'track': return !!chosenTrack(a) && (a.areas || []).length > 1;
+      case 'job': return !!trim(a.job) || !!trim(a.jobText);
       case 'courses': return (a.courses || []).length > 0;
       case 'courses-when': return Object.keys(a.coursesWhen || {}).length > 0;
       case 'work': return !!trim(a.work);
@@ -1011,11 +1038,48 @@
     return node;
   }
 
+  /* The postings behind a track, as the choices the job question offers. One row per title and
+     company, the strongest five, each carrying the skills it asks for so the rest of the flow can
+     read them without looking anything up again. */
+  function postingsBehind(ctx, track) {
+    var seen = {};
+    var out = [];
+    postingsForPath(ctx && ctx.ladders, track, ctx && ctx.postings).postings.forEach(function (p) {
+      var title = trim(p.title);
+      var company = trim(p.company);
+      if (!title) return;
+      var key = lower(title + '|' + company);
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({
+        value: title + '|' + company,
+        label: title,
+        meta: company ? company : 'the posting does not name a company',
+        skills: (p.skills || []).slice(0, 8)
+      });
+    });
+    return out.slice(0, 5);
+  }
+
+  /* What the posting he picked asks for, taken from the row the question offered. */
+  function jobSkills(answers, ctx) {
+    var a = answers || blankAnswers();
+    var want = trim(a.job);
+    if (!want) return [];
+    var hit = postingsBehind(ctx, chosenTrack(a) || (a.areas || [])[0] || '').filter(function (o) {
+      return o.value === want;
+    })[0];
+    return hit ? hit.skills : [];
+  }
+
   /* The skills the skills question offers, in the order they are offered: what the path's postings
      ask for first, then what the courses he finished carry, then what his own words matched. */
   function skillOptions(a) {
     var ctx = state.ctx || {};
     var track = chosenTrack(a);
+    /* The job he picked comes before the rest of the path: the skills that posting asks for are
+       the ones he would need first to apply for it. */
+    var picked = jobSkills(a, ctx).map(function (k) { return { skill: k, count: 0, source: 'job' }; });
     var fromPostings = postingsForPath(ctx.ladders, track, ctx.postings).skills;
     var fromCourses = skillsOfCourses(a.courses || [], ctx);
     var fromWork = skillsFromWords(a.workText || '', ctx);
@@ -1030,6 +1094,7 @@
        ticked and the ones the question is really about */
     fromCourses.forEach(function (s) { push(s, 'course'); });
     fromWork.forEach(function (s) { push(s, 'words'); });
+    picked.forEach(function (p) { push(p.skill, 'job'); });
     fromPostings.forEach(function (s) { push(s.skill, 'posting', s.count); });
     return out;
   }
@@ -1070,8 +1135,24 @@
 
   /* A fact the account already holds is filled in before the page is drawn, not after: seeded late,
      the field drew empty and the button drew disabled over an answer we already had. */
+  var LEVEL_WORDS = {
+    beginner: 'just starting out',
+    intermediate: 'part of the way in',
+    working: 'already working in the field'
+  };
+
+  /* What sign-up asked is not asked again: "I already work in the field" answers the question
+     about what he has, and "just starting out" answers it the other way. */
+  function seedLevel() {
+    var a = state.answers;
+    if (trim(a.start) || !trim(a.level)) return;
+    if (a.level === 'working') a.start = 'work';
+    else if (a.level === 'beginner') a.start = 'nothing';
+  }
+
   function seedFromAccount() {
     var a = state.answers;
+    seedLevel();
     if (!trim(a.name)) {
       var known = currentAccount();
       if (trim(known.name)) a.name = trim(known.name);
@@ -1169,7 +1250,8 @@
       opts.slice(0, SKILL_CHOICES).forEach(function (o) {
         var meta = o.source === 'course' ? 'from a course you finished'
           : (o.source === 'words' ? 'from your own words'
-            : (o.count ? 'asked for in ' + o.count + ' of the postings behind this path' : ''));
+            : (o.source === 'job' ? 'asked for in the job you picked'
+              : (o.count ? 'asked for in ' + o.count + ' of the postings behind this path' : '')));
         skillList.appendChild(choiceRow(q, o.value, o.label, meta, chosen));
       });
       skillWindow.appendChild(skillList);
@@ -1260,9 +1342,97 @@
           chips.appendChild(chip);
         });
       }
+      /* the second door: a field the list misses is typed, kept in his words, and never mapped to
+         the nearest track - a silent remap would put him on a path he did not choose */
+      (a.areasText || []).forEach(function (v) {
+        var typedChip = el('span', 'ob-chip', esc(v));
+        var typedX = el('button', 'ob-chip-x', '\u00d7');
+        typedX.type = 'button';
+        typedX.setAttribute('aria-label', 'Remove ' + v);
+        typedX.addEventListener('click', function () {
+          state.answers.areasText = (state.answers.areasText || []).filter(function (k) { return k !== v; });
+          writeDraft();
+          render();
+        });
+        typedChip.appendChild(typedX);
+        chips.appendChild(typedChip);
+      });
       box.appendChild(chips);
+      var addField = el('div', 'ob-add');
+      var fieldInput = el('input', 'ob-input');
+      fieldInput.type = 'text';
+      fieldInput.placeholder = 'A field the list misses';
+      fieldInput.setAttribute('aria-label', 'Add a field the list does not have');
+      var fieldBtn = el('button', 'btn btn-secondary');
+      fieldBtn.type = 'button';
+      fieldBtn.textContent = 'Add';
+      fieldBtn.addEventListener('click', function () {
+        var v = trim(fieldInput.value);
+        if (!v) return;
+        state.answers.areasText = uniq((state.answers.areasText || []).concat([v]));
+        fieldInput.value = '';
+        writeDraft();
+        render();
+      });
+      addField.appendChild(fieldInput);
+      addField.appendChild(fieldBtn);
+      box.appendChild(addField);
       return box;
     }
+    /* The job page is five real postings on one card, and on a phone that ran past the pinned
+       footer, which sliced the last card through its own company line. The list is a window with a
+       fade at its edge instead: every card can be read in full, the fade says there are more, and
+       the footer sits outside it. */
+    if (q.id === 'job') {
+      var jobWindow = el('div', 'ob-picker-scroll');
+      var jobList = el('div', 'ob-picker-list ob-picker-list-tall');
+      options.forEach(function (o) {
+        jobList.appendChild(choiceRow(q, o.value, o.label, o.meta || '', chosen));
+      });
+      jobWindow.appendChild(jobList);
+      wrap.appendChild(jobWindow);
+      /* the second door: five postings are the ones the catalogue holds behind this path, not
+         every job a person could name. A typed title is kept in his words and it adds no skills,
+         because nothing in the index backs it. */
+      if (trim(a.jobText)) {
+        var jobChip = el('span', 'ob-chip', esc(trim(a.jobText)));
+        var jobX = el('button', 'ob-chip-x', '\u00d7');
+        jobX.type = 'button';
+        jobX.setAttribute('aria-label', 'Remove ' + trim(a.jobText));
+        jobX.addEventListener('click', function () {
+          state.answers.jobText = '';
+          state.answers.job = '';
+          writeDraft();
+          render();
+        });
+        jobChip.appendChild(jobX);
+        var jobChips = el('div', 'ob-picker-chips');
+        jobChips.appendChild(jobChip);
+        wrap.appendChild(jobChips);
+      }
+      var jobAdd = el('div', 'ob-add');
+      var jobInput = el('input', 'ob-input');
+      jobInput.type = 'text';
+      jobInput.placeholder = 'A job the list misses';
+      jobInput.setAttribute('aria-label', 'Add a job the list does not have');
+      var jobBtn = el('button', 'btn btn-secondary');
+      jobBtn.type = 'button';
+      jobBtn.textContent = 'Add';
+      jobBtn.addEventListener('click', function () {
+        var v = trim(jobInput.value);
+        if (!v) return;
+        state.answers.jobText = v;
+        state.answers.job = '';
+        jobInput.value = '';
+        writeDraft();
+        render();
+      });
+      jobAdd.appendChild(jobInput);
+      jobAdd.appendChild(jobBtn);
+      wrap.appendChild(jobAdd);
+      return wrap;
+    }
+
     options.forEach(function (o) {
       wrap.appendChild(choiceRow(q, o.value, o.label, o.meta || '', chosen));
     });
@@ -1609,8 +1779,15 @@
     tidyAnswers();
     var qs = questionsFor(state.answers, state.ctx);
     var at = state.current ? indexOfId(qs, state.current) : -1;
+    var seen = state.answers.seen || {};
     var nextId = '';
-    for (var i = at + 1; i < qs.length; i++) { nextId = qs[i].id; break; }
+    /* The next question that still has something to ask: a page already answered - by him, or by
+       the level he gave at sign-up - is passed over rather than shown and then stepped through. */
+    for (var i = at + 1; i < qs.length; i++) {
+      if (isAnswered(qs[i], state.answers) || seen[qs[i].id]) continue;
+      nextId = qs[i].id;
+      break;
+    }
     state.current = nextId;
     writeDraft();
     render();
@@ -1627,6 +1804,28 @@
   }
 
   /* ── the plan screen ─────────────────────────────────────────────────────*/
+  /* What he typed that the catalogue does not hold. A gap is recorded, not dropped and not
+     rounded to the nearest row: the field he typed stays in his own words on his answers, it never
+     becomes a track, a step, a course or a plan row, and the verdict names it once. */
+  function gapsFor(answers, ctx) {
+    var a = answers || blankAnswers();
+    var known = {};
+    ((ctx && ctx.catalogue) || []).forEach(function (c) {
+      var t = trim(c && c.track);
+      if (!t) return;
+      known[lower(t)] = 1;
+      known[lower(labelOf(t, ctx))] = 1;
+    });
+    var gaps = [];
+    (a.areasText || []).forEach(function (v) {
+      var w = trim(v);
+      if (w && !known[lower(w)]) gaps.push(w);
+    });
+    /* a typed job title is a posting the index does not hold: kept, never scored */
+    if (trim(a.jobText)) gaps.push(trim(a.jobText));
+    return uniq(gaps);
+  }
+
   function renderPlan() {
     var a = state.answers;
     var plan = planFor(a, state.ctx);
@@ -1664,8 +1863,14 @@
       var behindWords = behind.length
         ? ' ' + behind.length + ' of the ' + plan.layers.length + ' steps ' + (behind.length === 1 ? 'is' : 'are') + ' already behind you.'
         : '';
+      var levelWords = LEVEL_WORDS[lower(a.level)];
       verdict.appendChild(el('p', 'ob-verdict-lead',
-        basis + 'The next step ahead of you is step ' + firstAhead.n + ', ' + firstAhead.name + '.' + behindWords));
+        basis + 'The next step ahead of you is step ' + firstAhead.n + ', ' + firstAhead.name + '.' + behindWords
+        + (levelWords ? ' You told us at sign-up that you are ' + levelWords + '.' : '')));
+    }
+    var gaps = gapsFor(a, state.ctx);
+    if (gaps.length) {
+      verdict.appendChild(el('p', 'ob-verdict-gaps', 'Not in the catalogue yet, kept in your own words: ' + esc(gaps.join(', ')) + '.'));
     }
 
     if (plan.authored) {
@@ -1694,12 +1899,20 @@
 
       /* what the jobs behind this path ask for that he has not claimed: the catalogue's own
          postings, counted the same way the skills question counts them */
-      var pathSkills = postingsForPath(state.ctx.ladders, plan.track, state.ctx.postings).skills.map(function (x) { return x.skill; });
       var claimed = {};
       (a.skills || []).forEach(function (k) { claimed[lower(k)] = 1; });
-      var gaps = pathSkills.filter(function (k) { return !claimed[lower(k)]; }).slice(0, 6);
-      if (gaps.length) {
-        verdict.appendChild(el('p', 'ob-verdict-gaps', 'The postings behind this path also ask for ' + esc(gaps.join(', ')) + '.'));
+      var jobPicked = trim(a.job) ? trim(a.job).split('|') : [];
+      var jobWanted = jobSkills(a, state.ctx).filter(function (k) { return !claimed[lower(k)]; }).slice(0, 6);
+      if (jobPicked.length && jobWanted.length) {
+        verdict.appendChild(el('p', 'ob-verdict-gaps',
+          'The job you picked, ' + esc(jobPicked[0]) + (jobPicked[1] ? ' at ' + esc(jobPicked[1]) : '') +
+          ', asks for ' + esc(jobWanted.join(', ')) + ', which you have not claimed yet.'));
+      } else {
+        var pathSkills = postingsForPath(state.ctx.ladders, plan.track, state.ctx.postings).skills.map(function (x) { return x.skill; });
+        var gaps = pathSkills.filter(function (k) { return !claimed[lower(k)]; }).slice(0, 6);
+        if (gaps.length) {
+          verdict.appendChild(el('p', 'ob-verdict-gaps', 'The postings behind this path also ask for ' + esc(gaps.join(', ')) + '.'));
+        }
       }
     }
     card.appendChild(verdict);
@@ -1806,6 +2019,21 @@
       browse.href = 'courses.html?track=' + encodeURIComponent(plan.track);
       browse.textContent = 'or browse the ' + fmtN(plan.trackCourses) + ' courses in this track first';
       offer.appendChild(browse);
+    } else if (plan.authored) {
+      /* The path exists and every step of it is behind him. Saying "no path has been written for
+         this track" here - which is what the last branch said - contradicts the verdict three
+         lines above it. */
+      offer.appendChild(el('h2', 'ob-offer-title', 'Build the roadmap that matches this'));
+      offer.appendChild(el('p', 'ob-offer-line', 'Every step of this path is already behind you, so the roadmap opens with all ' +
+        plan.layers.length + ' marked done. It is where the record of finishing them lives.'));
+      var doneGo = el('a', 'btn btn-primary');
+      doneGo.href = 'roadmap.html?track=' + encodeURIComponent(plan.track);
+      doneGo.textContent = 'Open my roadmap';
+      offer.appendChild(doneGo);
+      var doneBrowse = el('a', 'ob-offer-link');
+      doneBrowse.href = 'courses.html?track=' + encodeURIComponent(plan.track);
+      doneBrowse.textContent = 'or browse the ' + fmtN(plan.trackCourses) + ' courses in this track';
+      offer.appendChild(doneBrowse);
     } else {
       offer.appendChild(el('h2', 'ob-offer-title', 'Start with the courses'));
       offer.appendChild(el('p', 'ob-offer-line', 'No path has been written for this track yet, so the roadmap would open empty. The catalogue holds ' + fmtN(plan.trackCourses) + ' courses in it.'));
@@ -2001,9 +2229,22 @@
       state.current = trim(draft.current);
       state.answers = draft;
     }
+    /* The level sign-up asked is applied before the first question is drawn, so the question it
+       answers is never shown and then withdrawn. */
+    seedLevel();
     render();
     return loadContext().then(function (ctx) {
       state.ctx = ctx;
+      /* The draft is keyed by the signed-in address, and the session is not known until the
+         catalogue has loaded, so the level sign-up wrote is picked up here rather than being
+         missed by a read that happened before the page knew who was reading it. */
+      if (!trim(state.answers.level)) {
+        var late = readDraft();
+        if (late && trim(late.level)) {
+          state.answers.level = late.level;
+          seedLevel();
+        }
+      }
       render();
       return ctx;
     }).catch(function (err) {
@@ -2031,6 +2272,7 @@
     nextQuestion: nextQuestion,
     chosenTrack: chosenTrack,
     planFor: planFor,
+    gapsFor: gapsFor,
     checkpointsFor: checkpointsFor,
     buildCv: buildCv,
     analyseCvText: analyseCvText,
