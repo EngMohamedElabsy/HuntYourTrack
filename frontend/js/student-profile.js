@@ -10,10 +10,16 @@
    Where the data comes from, and why:
      - the account (name, department, faculty, country, bio, photo) — the same record the workspace
        reads, so the photo a student set in Settings is the photo here;
-     - the onboarding answers (track) and the plan for that track (steps) — the account's own work;
+     - the account's own reads, one per figure: GET /roadmaps for the track and how far along it
+       the student is, GET /achievements for the rows and the evidence behind each one, and
+       GET /saves/summary for what the account holds that the link does not carry. Each figure
+       starts as a dash and is filled by the read that owns it;
      - a profile record of its own, `hyt_profile_v1::<user>`, for the four lists a student types by
        hand. In server mode new achievements and certificates live on the account;
        older browser entries and hand-entered courses and links stay in the browser.
+
+   A visitor holding a shared link is the exception, and it is not a gap: their figures come from
+   the snapshot the link carries, because that snapshot is the only record they have.
 
    What it never does: write to the account, the plan or the saved list, or put anything about the
    reader into the page. A shared link is untrusted input — every string in it is set as text and
@@ -58,7 +64,10 @@
         accountItems: { achievements: [], certificates: [] },
         /* The row the add form is currently editing, when it is editing one: { kind, accountId }.
            Add and Remove existed and nothing let a student correct a row they had already saved. */
-        editing: null
+        editing: null,
+        /* One entry per read the figures wait on, null until that read answers. A figure drawn
+           from a null is a dash; a figure drawn from a zero is a zero that was read. */
+        reads: { roadmaps: null, items: null, saves: null }
     };
 
     /* ── storage ────────────────────────────────────────────────────────────── */
@@ -179,16 +188,73 @@
     function accountTrack(user, plan) {
         var onboarding = user && user.onboarding && typeof user.onboarding === 'object' ? user.onboarding : null;
         if (onboarding && onboarding.careerTrack) return String(onboarding.careerTrack).slice(0, 80);
-        /* No answers yet: the plan's own track is the next best thing the account holds, and it
-           is the student's own choice rather than a guess about them. */
+        /* No answers yet: the newest plan the account holds is the track they are on, and it is
+           the student's own choice rather than a guess about them. */
+        var read = state.reads.roadmaps;
+        if (read && Array.isArray(read.roadmaps) && read.roadmaps.length) {
+            var newest = read.roadmaps[0];
+            if (newest && newest.track) return String(newest.track).slice(0, 80);
+        }
         for (var i = 0; i < plan.tracks.length; i++) {
             if (plan.tracks[i].track) return String(plan.tracks[i].track).slice(0, 80);
         }
         return '';
     }
 
+    /* How far along the track the student is, and which record that answer came from.
+       The account's own read wins whenever it has answered, because that is the row every other
+       page counts from; the browser's plan is the fallback for a build with no server behind it,
+       which is the only case where the browser is the record. `answered` is false when neither has
+       spoken, and then the page draws a dash rather than a zero. */
+    function planTotals(user) {
+        var read = state.reads.roadmaps;
+        if (read && read.totals && typeof read.totals.boxes === 'number') {
+            return {
+                done: read.totals.done,
+                total: read.totals.boxes,
+                percent: read.totals.percent,
+                plans: read.totals.roadmaps,
+                answered: true,
+                source: 'account'
+            };
+        }
+        var plan = planProgress(user);
+        if (plan.total) {
+            return {
+                done: plan.done,
+                total: plan.total,
+                percent: Math.round((plan.done * 100) / plan.total),
+                plans: plan.tracks.length,
+                answered: true,
+                source: 'browser'
+            };
+        }
+        /* A plan read that answered with no plans is an answer: this account has none. */
+        if (read && read.totals) return { done: 0, total: 0, percent: null, plans: 0, answered: true, source: 'account' };
+        return { done: 0, total: 0, percent: null, plans: 0, answered: false, source: '' };
+    }
+
+    /* The skills the wizard recorded, in the order the student chose them. Read from the account's
+       own onboarding answers; an account that never answered the wizard has none, and then the
+       card says so instead of drawing an empty row. */
+    function accountSkills(user) {
+        var onboarding = user && user.onboarding && typeof user.onboarding === 'object' ? user.onboarding : null;
+        var list = onboarding && Array.isArray(onboarding.skills) ? onboarding.skills : [];
+        var out = [];
+        list.forEach(function (raw) {
+            var skill = String(raw === undefined || raw === null ? '' : raw).trim().slice(0, 60);
+            if (!skill || out.indexOf(skill) >= 0) return;
+            out.push(skill);
+            if (out.length >= 12) return;
+        });
+        return out;
+    }
+
     function modelFromAccount(user, record) {
         var plan = planProgress(user);
+        var totals = planTotals(user);
+        var track = accountTrack(user, plan);
+        var saves = state.reads.saves;
         return {
             id: String(user.id || user.email || ''),
             at: Date.now(),
@@ -197,9 +263,25 @@
             faculty: user.faculty || '',
             country: user.country || '',
             bio: user.bio || '',
-            track: accountTrack(user, plan),
-            steps: plan.total,
-            done: plan.done,
+            track: track,
+            /* The slug is what the account stores; the label is what a reader can read. */
+            trackName: trackLabel(track),
+            steps: totals.total,
+            done: totals.done,
+            percent: totals.percent,
+            plans: totals.plans,
+            planAnswered: totals.answered,
+            planSource: totals.source,
+            /* What the account holds that the link does not carry. Undefined until the read
+               answers, so the note says nothing rather than saying zero - except on a build with no
+               server behind it, where the browser's own copy is the only record there is. */
+            saved: saves && typeof saves.total === 'number'
+                ? saves.total
+                : (serverOn() ? undefined : savedCount(user)),
+            savedTypes: saves && Array.isArray(saves.types) ? saves.types : null,
+            /* What the student can do, from the skills they ticked in their first questions. It is
+               the one list on this page that is theirs by name rather than by count. */
+            skills: accountSkills(user),
             achievements: record.achievements.concat(state.accountItems.achievements),
             certificates: record.certificates.concat(state.accountItems.certificates),
             courses: record.courses,
@@ -262,6 +344,43 @@
         return window.HYT_LABELS && window.HYT_LABELS.facultyLabel ? window.HYT_LABELS.facultyLabel(value) : String(value);
     }
 
+    /* A track is stored as a slug ('ai-deeplearning'). The catalogue already owns the words for
+       every slug it keeps, so the page asks it rather than printing the slug at a reader. */
+    function trackLabel(value) {
+        if (!value) return '';
+        return window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(value) : String(value);
+    }
+
+    /* The day a row was finished, as the account stores it: a month ('2026-11'), a day
+       ('2026-11-14') or a bare year. Anything else is not printed, because a date this page
+       guessed at is a date the student did not give. */
+    function finishedLabel(value) {
+        var raw = String(value || '').trim();
+        if (!raw) return '';
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var month = /^(\d{4})-(\d{2})$/.exec(raw);
+        if (month) {
+            var m = Number(month[2]);
+            return m >= 1 && m <= 12 ? months[m - 1] + ' ' + month[1] : month[1];
+        }
+        var day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+        if (day) {
+            var d = Number(day[2]);
+            return d >= 1 && d <= 12 ? d + ' ' + months[d - 1] + ' ' + day[1] : day[1];
+        }
+        return /^\d{4}$/.test(raw) ? raw : '';
+    }
+
+    /* What stands behind a row, in the row's own words. The account stores one of three things and
+       never a verdict: a file the student attached, the issuer's own page, or nothing at all. The
+       page says which, so a reader can tell a checked-looking row from an unchecked one. */
+    function evidenceOf(item) {
+        var kind = String((item && item.evidence) || 'none');
+        if (kind === 'file') return { tone: 'good', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+        if (kind === 'link') return { tone: 'accent', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
+        return { tone: 'muted', label: 'Your word only', says: 'Nothing is attached, so this is what the student says.' };
+    }
+
     /* ── the profile card ───────────────────────────────────────────────────── */
 
     function photoNode(model) {
@@ -295,22 +414,31 @@
        read that store carries no count, and then the line says the plan's size rather than
        inventing a zero. */
     function planLine(model) {
-        if (!model.steps) return 'No plan built for it yet';
+        if (!model.planAnswered) return '';
+        if (!model.steps) return 'No roadmap saved yet';
         var planned = model.steps === 1 ? '1 step planned' : model.steps + ' steps planned';
-        if (typeof model.done !== 'number') return planned;
         if (!model.done) return 'None of the ' + (model.steps === 1 ? 'step' : model.steps + ' steps') + ' marked done yet';
         return model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done';
     }
 
     function profileCard(model) {
-        var card = h('article', 'sys-card pf-card');
+        var card = h('article', 'hyt-panel-card pf-card');
 
         var ident = h('div', 'pf-ident');
         ident.appendChild(photoNode(model));
+        /* The name is the page's own heading, above this card: printing it here as well made the
+           page say it twice in two sizes, one under the other. What the card adds is everything
+           under the name - where they study, what they wrote about themselves, their links. */
         var body = h('div', 'pf-ident-body');
-        body.appendChild(h('h2', 'pf-name', model.name || 'A student'));
         var meta = metaLine(model);
         if (meta) body.appendChild(h('p', 'pf-meta', meta));
+        /* The account's photo, or the plain fact that it has none. A circle with initials is a
+           fallback, not a portrait, so the card says which one this is. */
+        if (!model.photo) {
+            body.appendChild(h('p', 'pf-note pf-photo-note', state.mode === 'owner'
+                ? 'No photo on your account yet.'
+                : 'No photo on this profile.'));
+        }
         if (model.bio) body.appendChild(h('p', 'pf-bio', model.bio));
         if (model.links.length) {
             var links = h('ul', 'pf-chips');
@@ -325,59 +453,108 @@
             });
             body.appendChild(links);
         }
+        /* What they are on and what they can do, as chips under the line about them: the two
+           questions a reader asks before any number on this page. */
+        var chips = h('ul', 'pf-chips');
+        if (model.track || model.trackName) {
+            var trackChip = h('li');
+            trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip',
+                'Track: ' + (model.trackName || trackLabel(model.track))));
+            chips.appendChild(trackChip);
+        }
+        (model.skills || []).forEach(function (skill) {
+            var li = h('li');
+            li.appendChild(h('span', 'pf-chip pf-skill-chip', skill));
+            chips.appendChild(li);
+        });
+        if (chips.children.length) body.appendChild(chips);
+        /* An account with nothing to say about itself says that, in its own sentence, rather than
+           leaving a shape with no words in it. */
+        if (!meta && !model.bio && !(model.skills || []).length) {
+            body.appendChild(h('p', 'pf-bio pf-ident-empty', state.mode === 'owner'
+                ? 'Nothing about you yet beyond your name. A photo and a line about yourself are added in Settings, and the skills come from your first questions.'
+                : 'This student has not written anything about themselves yet.'));
+        }
         ident.appendChild(body);
         card.appendChild(ident);
 
-        if (model.track || model.steps) {
-            var track = h('div', 'pf-track');
-            var trackText = h('div', 'pf-track-text');
-            trackText.appendChild(h('p', 'pf-track-label', 'Track'));
-            trackText.appendChild(h('p', 'pf-track-name', model.track || 'No track named yet'));
-            trackText.appendChild(h('p', 'pf-track-steps', planLine(model)));
-            track.appendChild(trackText);
-            card.appendChild(track);
-        }
-
-        var tiles = h('div', 'sys-tiles pf-tiles');
-        [['achievements', 'Achievements'], ['certificates', 'Certificates'], ['courses', 'Courses'], ['links', 'Links']]
-            .forEach(function (pair) {
-                var tile = h('div', 'sys-tile');
-                tile.appendChild(h('span', 'sys-tile__value', String(model[pair[0]].length)));
-                tile.appendChild(h('span', 'sys-tile__label', pair[1]));
-                tiles.appendChild(tile);
-            });
-        card.appendChild(tiles);
-
         if (state.mode === 'owner') {
-            var saved = savedCount(state.user);
-            card.appendChild(h('p', 'pf-account-note',
-                saved
-                    ? 'Your account also holds ' + saved + (saved === 1 ? ' saved item' : ' saved items') + '. Saved items stay on your account and are not in the link.'
-                    : 'Saved items and your plan stay on your account; the link carries only what is on this page.'));
+            /* The account's own read says what it holds; the browser's copy is what a build with no
+               server behind it can count. A read that has not answered says nothing about the
+               number, and still says the one thing that matters: saved items are not in the link. */
+            var note;
+            if (typeof model.saved === 'number') {
+                var parts = (model.savedTypes || [])
+                    .filter(function (t) { return t && Number(t.count) > 0; })
+                    .map(function (t) { return Number(t.count) + ' ' + t.type + (Number(t.count) === 1 ? '' : 's'); });
+                note = model.saved
+                    ? 'Your account holds ' + model.saved + (model.saved === 1 ? ' saved item' : ' saved items')
+                      + (parts.length ? ' (' + parts.join(', ') + ')' : '')
+                      + '. Saved items stay on your account and are not in the link.'
+                    : 'Your account holds no saved items yet. Saved items stay on your account and are not in the link.';
+            } else {
+                note = 'Saved items and your plan stay on your account; the link carries only what is on this page.';
+            }
+            card.appendChild(h('p', 'pf-account-note', note));
         }
         return card;
     }
 
-    /* ── a section: three rows or an empty line ─────────────────────────────── */
+    /* ── a section: its rows, or the sentence that says what is missing ────── */
+
+    /* What a section says when it holds nothing. It names the thing that is missing and the one
+       control that fills it, because an empty list that only says "empty" leaves the reader to
+       work out what to do next. A visitor is told the same thing without the controls, since the
+       controls are not theirs to press. */
+    var EMPTY = {
+        achievements: {
+            owner: 'Nothing finished yet. Add the course, programme or award you finished with the form on this page, and it appears here.',
+            visitor: 'Nothing listed here yet.'
+        },
+        certificates: {
+            owner: 'No certificates yet. Add one with the form on this page and attach the file or the issuer\u2019s link, so a reader can see what stands behind it.',
+            visitor: 'No certificates listed.'
+        },
+        courses: {
+            owner: 'No courses added by hand. Save a course from the catalogue and it lands on your account\u2019s Saved list; add a course here only if you took it somewhere this site does not list.',
+            visitor: 'No courses listed.'
+        },
+        links: {
+            owner: 'No links yet. Add a portfolio, a repository or a profile address with the form on this page.',
+            visitor: 'No links listed.'
+        }
+    };
 
     function emptyRow(key) {
-        if (state.mode === 'owner') {
-            return h('p', 'pf-empty-row', 'Nothing here yet. Add one with the form on this page and it appears here straight away.');
-        }
-        return h('p', 'pf-empty-row', key === 'certificates' ? 'No certificates listed.' : 'Nothing listed here.');
+        var meta = EMPTY[key] || EMPTY.achievements;
+        var line = h('p', 'pf-empty-row sf-empty', state.mode === 'owner' ? meta.owner : meta.visitor);
+        return line;
     }
 
     function rowNode(key, item, index) {
         var li = h('li', 'pf-row');
         var main = h('div', 'pf-row-main');
-        main.appendChild(h('p', 'pf-row-title', item.title || item.url));
-        var bits = [item.from, item.year].filter(Boolean);
-        if (bits.length) main.appendChild(h('p', 'pf-row-meta', bits.join(' · ')));
-        /* A row that carries a link says so where the eye already is, rather than only when the
-           pointer lands on it: a reader should know there is something to open at a glance. */
-        if (item.url) {
-            var badge = h('span', 'hyt-tag-pill pf-row-kind', 'Link');
-            main.appendChild(badge);
+        var title = h('p', 'pf-row-title', item.title || item.url);
+        main.appendChild(title);
+        /* The issuer, the day it was finished and the hours the student recorded. Only the facts the
+           row holds: a field that was left empty is not printed as a placeholder. */
+        var bits = [item.from, finishedLabel(item.year)];
+        if (typeof item.hours === 'number' && item.hours > 0) {
+            bits.push(item.hours + (item.hours === 1 ? ' hour' : ' hours'));
+        }
+        var meta = bits.filter(Boolean);
+        if (meta.length) main.appendChild(h('p', 'pf-row-meta', meta.join(' · ')));
+        /* What stands behind the row, on the row itself: an account row says which of the three
+           kinds of evidence it carries, and the row's own sentence says what that means. */
+        if (item.evidence) {
+            /* An account row says which of the three kinds of evidence it carries - on the owner's
+               own page and in a shared link alike, because the row that travels carries it. */
+            var evidence = evidenceOf(item);
+            var pill = h('span', 'sf-pill sf-pill--' + evidence.tone + ' pf-row-evidence', evidence.label);
+            pill.title = evidence.says;
+            main.appendChild(pill);
+        } else if (item.url) {
+            main.appendChild(h('span', 'sf-pill sf-pill--plain pf-row-kind', 'Link'));
         }
         li.appendChild(main);
         /* The row's controls sit in one cell: on a phone they share the line under the title
@@ -411,13 +588,15 @@
     function sectionNode(key) {
         var meta = KINDS[key];
         var rows = state.model[key];
-        var card = h('section', 'sys-card pf-section');
-        var head = h('div', 'sys-card__head');
-        head.appendChild(h('h2', 'sys-card__title', meta.heading));
-        head.appendChild(h('span', 'sys-badge', rows.length ? String(rows.length) : 'Empty'));
+        var card = h('section', 'hyt-panel-card pf-section');
+        var head = h('div', 'hyt-section-head');
+        head.appendChild(h('h2', 'pf-section-title', meta.heading));
+        head.appendChild(h('span', 'sf-pill sf-pill--plain pf-section-count', rows.length ? String(rows.length) : 'Empty'));
         card.appendChild(head);
-        if (key === 'certificates') {
-            card.appendChild(h('p', 'pf-note', 'Added by the student. HuntYourTrack has not checked these.'));
+        if (key === 'certificates' || key === 'achievements') {
+            card.appendChild(h('p', 'pf-note',
+                'Each row says what stands behind it: a file kept with the account, the issuer\u2019s own '
+                + 'page, or the student\u2019s word. HuntYourTrack checks none of them.'));
         }
         if (!rows.length) {
             card.appendChild(emptyRow(key));
@@ -427,6 +606,92 @@
         rows.forEach(function (item, index) { list.appendChild(rowNode(key, item, index)); });
         card.appendChild(list);
         return card;
+    }
+
+    /* ── the four figures ───────────────────────────────────────────────────── */
+    /*
+       The profile is read for four things: how far the track has come, and what the student has
+       finished, certified and linked. Each one is drawn as a dash before the read that owns it
+       answers, and filled by that read alone - so a slow /roadmaps leaves the roadmap figure a dash
+       while the achievements figure beside it is already a number. A visitor's figures come from the
+       snapshot their link carries, which is the only record they have.
+     */
+    var FIGURES = [
+        { key: 'roadmap', label: 'Roadmap', icon: 'roadmaps' },
+        { key: 'achievements', label: 'Achievements', icon: 'badge' },
+        { key: 'certificates', label: 'Certificates', icon: 'cv' },
+        { key: 'links', label: 'Links', icon: 'saved' }
+    ];
+
+    var FIGURE_ICON = {
+        roadmaps: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+        badge: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.6 14.6 7 22l5-3 5 3-1.6-7.4"/></svg>',
+        cv: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+        saved: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1L13 19"/></svg>'
+    };
+
+    /* One figure, one source. A value of undefined means the read has not answered, and that is
+       drawn as a dash; a zero is a number that was read and is drawn as a zero. */
+    function figureValue(key) {
+        var model = state.model;
+        var owner = state.mode === 'owner';
+        if (key === 'roadmap') {
+            if (owner && !model.planAnswered) return { value: undefined, caption: '' };
+            if (!model.steps) return { value: '\u2014', caption: 'No roadmap saved yet' };
+            /* A shared link carries the boxes and the done count, not a percentage: the two numbers
+               it does carry are what the share of them is, so the figure is worked out from those
+               rather than printed as a dash beside a caption that already knows the answer. */
+            var percent = model.percent;
+            if (percent === null || percent === undefined) {
+                percent = Math.round((Number(model.done || 0) * 100) / model.steps);
+            }
+            return {
+                value: percent + '%',
+                caption: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done'
+            };
+        }
+        if (owner && !state.reads.items) return { value: undefined, caption: '' };
+        var rows = model[key] || [];
+        var caption = '';
+        if (key === 'achievements') caption = rows.length ? 'Finished, with their evidence' : 'Nothing finished yet';
+        if (key === 'certificates') caption = rows.length ? 'Issued, with their evidence' : 'No certificates yet';
+        if (key === 'links') caption = rows.length ? 'Added by the student' : 'No links yet';
+        return { value: String(rows.length), caption: caption };
+    }
+
+    function renderFigures() {
+        var host = document.getElementById('pf-figures');
+        if (!host || !state.model) return;
+        if (state.mode === 'none' || state.mode === 'broken' || state.mode === 'loading'
+            || state.mode === 'gone' || state.mode === 'unread') { host.hidden = true; return; }
+        host.hidden = false;
+        host.textContent = '';
+        FIGURES.forEach(function (figure) {
+            var shown = figureValue(figure.key);
+            var card = h('div', 'hyt-kpi-card');
+            var icon = h('div', 'hyt-kpi-icon-badge');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = FIGURE_ICON[figure.icon];
+            card.appendChild(icon);
+            card.appendChild(h('div', 'hyt-kpi-label', figure.label));
+            var value = h('div', 'hyt-kpi-value', shown.value === undefined ? '\u2014' : shown.value);
+            value.id = 'pf-figure-' + figure.key;
+            card.appendChild(value);
+            card.appendChild(h('div', 'hyt-kpi-caption', shown.caption));
+            host.appendChild(card);
+        });
+        /* A dash is an honest answer, and a reader who wants a number needs the one control that
+           makes one. The line sits under the row, where the figure it belongs to is. */
+        var old = document.getElementById('pf-figure-action');
+        if (old) old.remove();
+        if (state.mode === 'owner' && state.model.planAnswered && !state.model.steps) {
+            var line = h('p', 'pf-figure-action');
+            var build = h('a', null, 'Build the roadmap for your track');
+            build.href = 'roadmap.html';
+            line.appendChild(build);
+            line.id = 'pf-figure-action';
+            host.parentNode.insertBefore(line, host.nextSibling);
+        }
     }
 
     /* ── the three states that are not a profile ────────────────────────────── */
@@ -563,47 +828,42 @@
     /* ── render ─────────────────────────────────────────────────────────────── */
 
     function renderHead() {
-        var eyebrow = document.getElementById('pf-eyebrow');
         var title = document.getElementById('pf-title');
         var lede = document.getElementById('pf-lede');
+        if (!title || !lede) return;
+        /* The head is the profile's own name where there is one: this page is what a company opens,
+           and the first line of it should be who the person is rather than the name of the page. */
         if (state.mode === 'owner') {
-            eyebrow.textContent = 'Your public profile';
-            title.textContent = 'What a visitor sees';
+            title.textContent = (state.model && state.model.name) || 'Your profile';
             lede.textContent = 'This is your profile as somebody you send it to will read it. Everything below is yours to add, '
                 + 'and it appears here the moment you add it.';
             return;
         }
         if (state.mode === 'none') {
-            eyebrow.textContent = 'Student profile';
             title.textContent = 'Shared profiles land here';
             lede.textContent = 'A profile a student sends opens on this page, on any device, with no account needed.';
             return;
         }
         if (state.mode === 'loading') {
-            eyebrow.textContent = 'Student profile';
             title.textContent = 'Opening the link';
             lede.textContent = 'Reading the profile the link points at.';
             return;
         }
         if (state.mode === 'gone') {
-            eyebrow.textContent = 'Student profile';
             title.textContent = 'A link that did not open';
             lede.textContent = 'This link does not open a profile.';
             return;
         }
         if (state.mode === 'broken') {
-            eyebrow.textContent = 'Student profile';
             title.textContent = 'A link that did not open';
             lede.textContent = 'Nothing was changed and nothing was lost: this page could not read what the link carried.';
             return;
         }
         if (state.mode === 'unread') {
-            eyebrow.textContent = 'Student profile';
             title.textContent = 'A link that could not be checked';
             lede.textContent = 'The profile did not load. Nothing here says the link is off.';
             return;
         }
-        eyebrow.textContent = 'Student profile';
         title.textContent = (state.model && state.model.name) || 'A student';
         lede.textContent = 'Shared with you from HuntYourTrack.';
     }
@@ -626,15 +886,28 @@
 
     function renderMain() {
         var host = document.getElementById('pf-col-main');
+        var identity = document.getElementById('pf-identity');
         host.textContent = '';
+        if (identity) identity.textContent = '';
+        /* A page with no profile to show has no figures to show either: four dashes above "this link
+           did not open" would read as a profile that failed to load rather than one that never was. */
+        var figures = document.getElementById('pf-figures');
+        var noProfile = state.mode === 'none' || state.mode === 'broken' || state.mode === 'loading'
+            || state.mode === 'gone' || state.mode === 'unread';
+        if (figures) figures.hidden = noProfile;
         if (state.mode === 'none') { host.appendChild(noneCard()); return; }
         if (state.mode === 'broken') { host.appendChild(brokenCard()); return; }
         if (state.mode === 'loading') { host.appendChild(loadingCard()); return; }
         if (state.mode === 'gone') { host.appendChild(goneCard()); return; }
         if (state.mode === 'unread') { host.appendChild(unreadCard()); return; }
-        if (state.mode === 'self') host.appendChild(selfBar());
-        if (state.mode === 'visitor' || state.mode === 'self') host.appendChild(snapshotStamp(state.model));
-        host.appendChild(profileCard(state.model));
+        /* The order is the one a reader needs: who this is and what they can do, then the figures,
+           then what they finished. The identity card and the notice above it are drawn into their
+           own host, which sits above the figures in the page. */
+        if (identity) {
+            if (state.mode === 'self') identity.appendChild(selfBar());
+            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
+            identity.appendChild(profileCard(state.model));
+        }
         LIST_KEYS.forEach(function (key) { host.appendChild(sectionNode(key)); });
         var summary = document.getElementById('pf-share-summary');
         if (summary) summary.textContent = shareSummary();
@@ -658,9 +931,13 @@
         return canvas.toDataURL('image/jpeg', quality);
     }
 
-    function loadImage(src) {
+    /* An image, decoded. `cors` asks for the anonymous cross-origin mode, which is what makes a
+       canvas that has drawn it readable again: without it a photo hosted somewhere else taints the
+       canvas and toDataURL throws, so an account whose photo is a link could never be thumbnailed. */
+    function loadImage(src, cors) {
         return new Promise(function (resolve, reject) {
             var img = new Image();
+            if (cors && /^https:\/\//i.test(String(src || ''))) img.crossOrigin = 'anonymous';
             img.onload = function () { resolve(img); };
             img.onerror = function () { reject(new Error('That image could not be read.')); };
             img.src = src;
@@ -690,14 +967,36 @@
         });
     }
 
-    /* The copy of the photo a link can carry: a pasted link travels as itself, an uploaded file
-       travels as a thumbnail. Anything else travels as nothing, and the share card says so. */
+    /* The copy of the photo a link can carry.
+     *
+     * Whatever the account stores - a pasted https link or an uploaded data image - the link gets
+     * a 96px thumbnail, never the original: the codec's budget for a photo is 6,000 characters and
+     * a 300 KB photo behind a URL is not a photo the payload can hold. The thumbnail is made on the
+     * click (this runs from payloadForShare, not on load), so a profile page that is only being
+     * read never pays for a canvas draw and a re-encode.
+     *
+     * Two ways this can still end in the URL itself, and both are honest: an image the browser
+     * cannot read (a dead link), or one served without CORS - the canvas is tainted, toDataURL
+     * throws, and a link to the picture is better than a profile with no face. The share card's
+     * sentence about the photo follows what actually came back. */
+    var THUMB_STEPS = [[THUMB_MAX, 0.7], [THUMB_MAX, 0.55], [80, 0.55], [64, 0.5]];
+    var PHOTO_IN_LINK_MAX = 5800;
+
     function photoForLink(photo) {
         if (!photo) return Promise.resolve('');
-        if (/^https:\/\//i.test(photo)) return Promise.resolve(photo);
-        return loadImage(photo).then(function (img) {
-            return encodeImage(img, THUMB_MAX, 0.7);
-        }).catch(function () { return ''; });
+        return loadImage(photo, true).then(function (img) {
+            var smallest = '';
+            for (var i = 0; i < THUMB_STEPS.length; i++) {
+                var step = THUMB_STEPS[i];
+                smallest = encodeImage(img, step[0], step[1]);
+                if (smallest.length <= PHOTO_IN_LINK_MAX) return smallest;
+            }
+            /* Even the smallest step is over the budget: a link to the picture beats a broken
+               payload, and the codec will refuse the payload if it still does not fit. */
+            return /^https:\/\//i.test(photo) ? photo : smallest;
+        }).catch(function () {
+            return /^https:\/\//i.test(photo) ? photo : '';
+        });
     }
 
     function copyText(text) {
@@ -1144,15 +1443,26 @@
         } catch (err) { return ''; }
     }
 
+    /* One account row, as the page draws it. The evidence fields travel with the row because the
+       row is where they are read: an achievement without them is a claim the page cannot label. */
     function accountItem(row) {
         if (!row || !row.id) throw new Error('The account did not return a saved item.');
-        return { accountId: row.id, title: row.title, from: row.issuer, year: row.finished,
-            url: SHARE.safeUrl(row.evidence_url) };
+        return {
+            accountId: row.id,
+            title: row.title,
+            from: row.issuer,
+            year: row.finished,
+            hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
+            evidence: row.evidence_type || 'none',
+            fileName: row.file && row.file.name ? String(row.file.name) : '',
+            url: SHARE.safeUrl(row.evidence_url)
+        };
     }
 
     function redrawOwnerItems() {
         state.model = modelFromAccount(state.user, state.record);
         renderMain();
+        renderFigures();
     }
 
     /* Edit: put the row's own values back into the form and remember which row it is. The form
@@ -1183,6 +1493,9 @@
         return accountCall('/achievements' + suffix, method, body);
     }
 
+    /* The rows the profile shows: the ones the student put on their public profile. A row with no
+       profile_kind is on their own record but not on this page, which is the boundary the API's
+       ?profile=1 keeps, and this page is the public view of that record. */
     function loadAccountItems() {
         return profileItemsCall('GET', '?profile=1').then(function (body) {
             if (!Array.isArray(body.achievements)) throw new Error('The account did not return a list.');
@@ -1192,8 +1505,27 @@
                 if (row.profile_kind === 'certificate') items.certificates.push(accountItem(row));
             });
             state.accountItems = items;
+            state.reads.items = { count: body.achievements.length };
             redrawOwnerItems();
         });
+    }
+
+    /* The other two figures, each read on its own so a slow one cannot hold the others back: the
+       roadmap the track block and the roadmap figure count from, and the saved summary the account
+       note counts from. A read that fails leaves its own figure a dash and says nothing about the
+       rest of the page. */
+    function loadAccountReads() {
+        var reads = [
+            accountCall('/roadmaps', 'GET').then(function (body) {
+                state.reads.roadmaps = body && typeof body === 'object' ? body : null;
+                redrawOwnerItems();
+            }).catch(function () { /* its own figure stays a dash */ }),
+            accountCall('/saves/summary', 'GET').then(function (body) {
+                state.reads.saves = body && typeof body === 'object' ? body : null;
+                redrawOwnerItems();
+            }).catch(function () { /* its own note says nothing */ })
+        ];
+        return Promise.all(reads);
     }
 
     function publishCall(method, body) {
@@ -1239,6 +1571,7 @@
                 country: model.country,
                 bio: model.bio,
                 track: model.track,
+                skills: model.skills,
                 steps: model.steps,
                 done: model.done,
                 achievements: model.achievements,
@@ -1368,6 +1701,7 @@
     function render() {
         renderHead();
         renderMain();
+        renderFigures();
         renderSide();
         document.body.setAttribute('data-pf-mode', state.mode);
     }
@@ -1424,9 +1758,26 @@
         });
     }
 
+    /* The bar's chip belongs to the account, not to the page: a signed-in student reads their own
+       name and photo in the same chip the workspace pages draw, and a visitor reads "Sign in". The
+       builder draws it before this module runs; this fills it with the person it found. */
+    function paintBarAccount() {
+        if (!window.HYT_TOPBAR || typeof window.HYT_TOPBAR.updateAccount !== 'function') return;
+        var user = state.user;
+        if (!user) { window.HYT_TOPBAR.updateAccount({ signedOut: true }); return; }
+        var name = String(user.name || user.fullName || '').trim();
+        window.HYT_TOPBAR.updateAccount({
+            user: user,
+            name: name || 'Account',
+            initial: String(name || user.email || 'A').charAt(0).toUpperCase(),
+            href: 'student.html'
+        });
+    }
+
     function boot() {
         var payload = SHARE.read(window.location.href);
         state.user = readSession();
+        paintBarAccount();
 
         if (payload) {
             var decoded = SHARE.decode(payload);
@@ -1459,6 +1810,7 @@
                     setStatus('pf-add-status', 'Your account items could not be loaded. Refresh before adding another.');
                     return false;
                 }).then(function (ok) { if (submit && ok !== false) submit.disabled = false; });
+                loadAccountReads();
             }
             return;
         }
