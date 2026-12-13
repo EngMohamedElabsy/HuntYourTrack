@@ -1,0 +1,86 @@
+'use strict';
+/**
+ * Facts read off a course's own page, applied to the catalogue row.
+ *
+ * The document this reads (database/registry/course-enrichment.json) is written by
+ * scripts/enrichment/build-course-enrichment.js from pages scripts/enrichment/read-course-pages.js
+ * actually fetched, and every fact in it carries the page it came from, the day it was read and the
+ * words it was read from. This module is the only place that decides what those facts do to a row,
+ * so the seed and the applier cannot disagree:
+ *
+ *   - a fact fills a field that is EMPTY. A row that already states a duration keeps it: the
+ *     catalogue's own value came from the source and this is a second opinion, not a repair.
+ *   - a fact with no value, an empty array, or a field the entry does not carry changes nothing.
+ *   - nothing is derived. There is no default, no mapping from a topic to a skill, no level
+ *     guessed from a title. Absence stays absence.
+ */
+
+const FIELDS = ['description', 'skills', 'level', 'duration', 'certificate'];
+
+function isEmpty(value) {
+    if (value === null || value === undefined) return true;
+    if (Array.isArray(value)) return value.length === 0;
+    return String(value).trim() === '';
+}
+
+/**
+ * Fields the build guard holds to a page: scripts/ci/verify-data-counts.js fails on a row that
+ * carries one with no source_url, because a level printed on a card is a claim about the course.
+ * A fact read from a page satisfies that rule by naming the page, which is what source_url is for.
+ */
+const SOURCED_FIELDS = new Set(['level']);
+
+/** one row with this entry's facts on the fields that are empty; never overwrites, never invents */
+function applyEnrichment(row, entry) {
+    const out = Object.assign({}, row);
+    const applied = [];
+    if (!entry || !entry.fields) return { row: out, applied };
+    let pageUrl = '';
+    for (const field of FIELDS) {
+        const fact = entry.fields[field];
+        if (!fact || isEmpty(fact.value)) continue;
+        if (!isEmpty(row[field])) continue;
+        out[field] = Array.isArray(fact.value) ? fact.value.slice() : String(fact.value);
+        applied.push(field);
+        if (SOURCED_FIELDS.has(field) && fact.url) pageUrl = String(fact.url);
+    }
+    // the page the sourced value was read from, when the row publishes none of its own
+    if (pageUrl && isEmpty(row.source_url)) out.source_url = pageUrl;
+    return { row: out, applied };
+}
+
+/** the entries of a document, keyed by course id, for a run that applies the whole thing */
+function indexById(doc) {
+    const map = new Map();
+    for (const entry of (doc && doc.courses) || []) {
+        if (entry && entry.id) map.set(String(entry.id), entry);
+    }
+    return map;
+}
+
+/**
+ * Apply a whole document to a list of rows, in place, the way the seed does.
+ * @returns {{applied: Map<string, string[]>, entries: number}}
+ */
+function applyToRows(rows, doc) {
+    const byId = indexById(doc);
+    const applied = new Map();
+    for (const row of rows) {
+        const entry = byId.get(String(row.id));
+        if (!entry) continue;
+        const result = applyEnrichment(row, entry);
+        if (!result.applied.length) continue;
+        for (const field of result.applied) row[field] = result.row[field];
+        applied.set(String(row.id), result.applied);
+    }
+    return { applied, entries: byId.size };
+}
+
+/** the provenance a row's description carries: a page read, or a cut excerpt, or nothing */
+function descriptionSourceFor(entry, excerpt) {
+    const fact = entry && entry.fields && entry.fields.description;
+    if (fact && !isEmpty(fact.value)) return 'page';
+    return excerpt && String(excerpt).endsWith('\u2026') ? 'excerpt' : null;
+}
+
+module.exports = { FIELDS, isEmpty, applyEnrichment, applyToRows, indexById, descriptionSourceFor };
