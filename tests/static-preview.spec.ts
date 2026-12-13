@@ -106,7 +106,10 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
   await waitForFigureSettled(page, '#kpi-applied-count');
   await expect(page.locator('#kpi-saved-count')).toHaveText('2');
   await expect(page.locator('#kpi-applied-count')).toHaveText('1');
-  await expect(page.locator('#student-saved-grid > *')).toHaveCount(2);
+  /* The Saved page draws its cards in labelled groups now, so the grid holds groups rather than
+     one card per child. What the test is for is that both saves are on the page, so it counts the
+     cards themselves, whichever group holds them. */
+  await expect(page.locator('[data-ws-section="saved"] [data-saved-type]')).toHaveCount(2);
   await expect(page.locator('#student-applications-list')).toContainText(oppTitle);
   await expect(page.locator('#student-applications-list')).toContainText('submitted');
 

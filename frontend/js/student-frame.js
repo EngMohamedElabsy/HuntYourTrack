@@ -441,27 +441,12 @@
       savedFilter.type = value;
       filterSaved();
     });
-    /* Until the three groups are drawn, the panel under the bar holds the cards only. It must not
-       call itself the whole set: the bar counts every save, jobs included. */
+    /* The page now draws the three groups itself, each with its own heading and count, so the
+       panel heading that used to say what the single grid held is dropped rather than left to
+       disagree with them. */
     var panel = grid.closest('.hyt-panel-card');
     var head = panel && panel.querySelector('h2');
-    if (head) {
-      /* counted from the account's own rows, not from the grid: the bar is built before the
-         dashboard has painted its cards, and reading the DOM there said "0 of 7" */
-      var cardCount = byType.course + byType.internship;
-      var want = 'Courses and internships';
-      var note = cardCount + ' of ' + total + ' saved';
-      if (head.dataset.sfTitle !== want) {
-        head.textContent = want;
-        head.dataset.sfTitle = want;
-        var pill = el('span', 'sf-pill sf-pill--muted');
-        pill.textContent = note;
-        head.appendChild(pill);
-      } else {
-        var existing = head.querySelector('.sf-pill');
-        if (existing && existing.textContent !== note) existing.textContent = note;
-      }
-    }
+    if (head) head.style.display = 'none';
 
     if (bar && !bar.querySelector('.sf-secbar-search')) {
       var spacer = el('div', 'sf-secbar-spacer');
