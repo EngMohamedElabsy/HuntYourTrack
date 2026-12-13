@@ -1300,14 +1300,15 @@ a[data-saved-link].has-saves svg,
   overflow-wrap: anywhere;
 }
 
-/* the back's prose is the record's own words, so it is shown in full where the card has room and
-   clamped to three lines where it does not: a clamp ends on a whole line with an ellipsis, which is
-   the difference between this and the mid-word cut the internship cards had. */
+/* the back's prose is the record's own words. It used to stop at three lines per bullet, and the
+   blocks column stopped at its content, so a card whose front face is taller than its back showed
+   a band of empty card between the last block and the action row - more than half the card at 390.
+   The prose now takes the height the card has: the blocks column grows into it, and the bullets
+   wrap instead of ending on a clamp. The panel still scrolls if a record's own words outrun the
+   card, so nothing is hidden under the edge. */
 .hyt-3d-back .hyt-back-bullets li {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: list-item;
+  overflow: visible;
 }
 
 @media (max-width: 700px) {
@@ -1938,7 +1939,14 @@ a[data-saved-link].has-saves svg,
   flex-direction: column;
   gap: 0.65rem;
   margin: 0.5rem 0 auto;
+  /* the blocks fill what the back has left, so the action row is not separated from the content
+     by a band of empty card */
+  flex: 1 1 auto;
+  min-height: 0;
 }
+/* the prose block takes the height the card has left: the last block grows, so the back ends where
+   the action row begins instead of a band of empty card sitting between them */
+.hyt-3d-back .hyt-back-blocks > .hyt-back-block:last-child { flex: 1 1 auto; min-height: 0; }
 .hyt-back-block {
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-lg);
