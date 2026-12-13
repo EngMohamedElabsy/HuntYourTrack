@@ -93,10 +93,13 @@ router.get('/profiles/:id', asyncHandler(async (req, res) => {
     : null;
   if (!row) throw new ApiError(404, NOTHING_OPENS);
   /* Same rule as the lite path: the rows come from the account, and only the four public fields
-     leave the server. The file and the evidence URL stay behind. */
+     leave the server. The file and the evidence URL stay behind.
+     account_id, not user_id: 039_student_achievements.sql keys the table on the account, and this
+     read is wrapped in .catch, so a wrong column name does not fail here - it answers 200 with an
+     empty list, which is the one answer a public profile page must not invent. */
   const rows = await queryAll(
     `SELECT title, issuer, finished, evidence_type FROM student_achievements
-     WHERE user_id = ? AND profile_kind IS NULL ORDER BY created_at DESC LIMIT 40`,
+     WHERE account_id = ? AND profile_kind IS NULL ORDER BY created_at DESC LIMIT 40`,
     [row.account_id]
   ).catch(() => []);
   const achievements = (rows || []).map((r) => ({
