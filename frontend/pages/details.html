@@ -905,10 +905,10 @@
                               panel's button and reads the same state, so the two can never disagree,
                               and it is display:none above 960px, where the panel is already in view.
                               It sits BELOW the description, not between the title and it: on a phone
-                              the reading order was title, Save to Favorites, description, so the one
+                              the reading order was title, Save to favorites, description, so the one
                               thing that says what the posting is came after a button. */
                           `<button type="button" id="details-fav-top" class="btn details-fav-compact ${isFav ? 'btn-accent' : 'btn-secondary'}" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
+                            ${isFav ? 'Saved in favorites ✓' : 'Save to favorites'}
                         </button>`}
                     </article>
 
@@ -1049,12 +1049,12 @@
                             : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
+                            ${isFav ? 'Saved in favorites ✓' : 'Save to favorites'}
                         </button>
 
                         <button type="button" id="details-report-btn" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;" onclick="openReportIssueModal('${type}', '${item.id}', '${String(title).replace(/'/g, '')}', '${actionUrl || ''}')">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                            Report Issue
+                            Report issue
                         </button>
 
                         ${/* Where the primary button sends the reader. "Apply on partner site" says
@@ -1182,7 +1182,7 @@
             /* A refusal on the last attempt put "Report not sent" on this control, and the
                dialog is a new one each time: the label goes back before it opens again. */
             const opener = document.getElementById('details-report-btn');
-            if (opener) { opener.textContent = 'Report Issue'; opener.removeAttribute('title'); }
+            if (opener) { opener.textContent = 'Report issue'; opener.removeAttribute('title'); }
             const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
             if (!user) {
                 /* Every other way into an account on this page is the card over the page, so this
@@ -1310,7 +1310,7 @@
            save that lands anywhere on this page moves both of them. */
         function syncDetailsFav(added) {
             document.querySelectorAll('[data-details-fav]').forEach((b) => {
-                b.textContent = added ? 'Saved in Favorites ✓' : 'Save to Favorites';
+                b.textContent = added ? 'Saved in favorites ✓' : 'Save to favorites';
                 b.classList.toggle('btn-accent', added);
                 b.classList.toggle('btn-secondary', !added);
                 b.setAttribute('aria-pressed', added ? 'true' : 'false');
