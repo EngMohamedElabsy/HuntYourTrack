@@ -159,7 +159,11 @@
           select: function (id) {
             var wanted = String(id || 'overview');
             if (wanted === 'roadmap') return;
-            window.location.href = 'student.html#' + wanted;
+            /* Through HYT_NAV, so the API base the app was served under travels with the
+               reader: a bare location assignment drops it and leaves the app on any
+               deployment that is not at the site root. Every page loads js/api-config.js,
+               which defines it. */
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go('student.html#' + wanted);
           }
         };
 
