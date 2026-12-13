@@ -1,0 +1,13 @@
+-- 045_for_you_profile.sql
+-- The For you profile belongs to the account, not to one browser.
+--
+-- It lived in localStorage under hyt.profile.<id>, so a student who set a target role and a few
+-- skills on one machine opened For you on another and found the section with all its controls and
+-- no cards, which reads as a card being taken away. The browser copy stays as a cache for the
+-- signed-out demo, where nothing is uploaded; the account's row is the record, and the page says
+-- which one answered.
+--
+-- Only the profile fields and the skills the CV check found are stored. The CV's text and file
+-- never are: the page promises in words that a CV is read in the browser and nothing of it is
+-- uploaded, and that promise has to stay true.
+ALTER TABLE student_profiles ADD COLUMN for_you_json JSON NULL;

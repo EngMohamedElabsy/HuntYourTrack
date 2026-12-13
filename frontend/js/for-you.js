@@ -196,6 +196,8 @@
     next.updatedAt = new Date().toISOString();
     writeJson(key, next);
     CTX_CACHE.key = '';
+    /* the account is the record; this is the cache the signed-out demo reads */
+    pushProfile(next);
     return next;
   }
 
@@ -1311,6 +1313,8 @@
   var S = {
     mounted: false,
     wired: false,
+    /* the account's copy replaced this browser's, and the panel says so once */
+    profileFromAccount: false,
     tab: 'courses',
     page: { courses: 1, internships: 1, jobs: 1 },
     q: { courses: '', internships: '', jobs: '' },
@@ -1321,6 +1325,102 @@
     },
     sort: { courses: 'fit', internships: 'fit', jobs: 'fit' }
   };
+
+  /* ── the profile on the account ──────────────────────────────────────────────────────────
+   *
+   * The profile used to live in this browser and nowhere else, so a student who set it on one
+   * machine opened For you on another and found the section with its controls and no cards, which
+   * reads as a card being taken away. The account holds it now.
+   *
+   * The browser copy stays, because the signed-out demo must keep working with nothing uploaded: a
+   * visitor with no session writes to localStorage and no request leaves the page. When the two
+   * disagree the account's copy wins, and the panel says so in one line rather than switching the
+   * student's profile silently.
+   *
+   * What is sent is the profile and the skills the CV check found. The CV's text and file are never
+   * sent, because the page promises in words that a CV is read in the browser and nothing of it is
+   * uploaded. */
+  function forYouApiBase() {
+    return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+  }
+
+  function forYouToken() {
+    try {
+      if (window.HYT_API && typeof window.HYT_API.getToken === 'function') {
+        var t = window.HYT_API.getToken();
+        if (t) return t;
+      }
+      return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (e) { return ''; }
+  }
+
+  function profileForUpload(p) {
+    var found = (p && p.cv && Array.isArray(p.cv.found)) ? p.cv.found : [];
+    return {
+      targetRole: String((p && p.targetRole) || ''),
+      skills: (p && Array.isArray(p.skills)) ? p.skills : [],
+      country: String((p && p.country) || ''),
+      city: String((p && p.city) || ''),
+      level: String((p && p.level) || ''),
+      languages: (p && Array.isArray(p.languages)) ? p.languages : [],
+      cvFound: found,
+      remoteOk: !p || p.remoteOk !== false
+    };
+  }
+
+  function pushProfile(p) {
+    var token = forYouToken();
+    if (!token) return Promise.resolve(false);
+    return fetch(forYouApiBase() + '/auth/for-you', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + token },
+      credentials: 'omit',
+      body: JSON.stringify(profileForUpload(p))
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  /* The account's profile into the browser copy, and whether it replaced something different. */
+  function profileFromAccount(stored) {
+    var key = profileKey();
+    if (!key || !stored) return false;
+    var local = readProfile();
+    var next = {
+      v: 1,
+      targetRole: String(stored.targetRole || ''),
+      skills: Array.isArray(stored.skills) ? stored.skills : [],
+      country: String(stored.country || ''),
+      city: String(stored.city || ''),
+      remoteOk: stored.remoteOk !== false,
+      level: String(stored.level || ''),
+      languages: Array.isArray(stored.languages) ? stored.languages : [],
+      cv: (Array.isArray(stored.cvFound) && stored.cvFound.length) ? { found: stored.cvFound } : null,
+      updatedAt: String(stored.updatedAt || '')
+    };
+    var before = JSON.stringify([local.targetRole, local.skills, local.country, local.city, local.level, local.languages]);
+    var after = JSON.stringify([next.targetRole, next.skills, next.country, next.city, next.level, next.languages]);
+    writeJson(key, next);
+    CTX_CACHE.key = '';
+    if (before !== after) S.profileFromAccount = true;
+    return true;
+  }
+
+  function syncProfile() {
+    var token = forYouToken();
+    if (!token) return Promise.resolve(false);
+    return fetch(forYouApiBase() + '/auth/for-you', {
+      headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+      credentials: 'omit'
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var stored = data && data.profile;
+        if (stored && !profileIsEmpty(stored)) return profileFromAccount(stored);
+        var local = readProfile();
+        if (!profileIsEmpty(local)) { pushProfile(local); return true; }
+        return false;
+      })
+      .catch(function () { return false; });
+  }
 
   function regionName(v) {
     var r = String(v || 'Global').trim();
@@ -2123,6 +2223,9 @@
     var levels = Object.keys(levelCounts).filter(function (k) { return k !== 'not stated'; })
       .sort(function (a, b) { return levelCounts[b] - levelCounts[a] || a.localeCompare(b); });
     var want = String(p.level || '').trim();
+    if (S.profileFromAccount) {
+      parts.push('<p class="hyt-fy-reader-note">Your profile came from your account, not from this browser.</p>');
+    }
     parts.push('<div class="hyt-fy-reader-row"><label class="hyt-fy-reader-level">Level ' +
       '<select data-fy-level>' +
       '<option value="">Any level (' + fmtN(Object.keys(levelCounts).reduce(function (t, k) { return t + levelCounts[k]; }, 0)) + ')</option>' +
@@ -2918,12 +3021,15 @@
 
     loadData().then(function () {
       buildVocab();
-      if (host && signedIn) mountStudent();
-      if (S.wired) return;
-      S.wired = true;
-      watchCards();
-      decorateAll(document);
-      mountCatalogue();
+      var ready = (host && signedIn) ? syncProfile() : Promise.resolve(false);
+      return ready.then(function () {
+        if (host && signedIn) mountStudent();
+        if (S.wired) return;
+        S.wired = true;
+        watchCards();
+        decorateAll(document);
+        mountCatalogue();
+      });
     }).catch(function (err) {
       if (host && signedIn && !S.mounted) {
         sectionNote(host, 'This could not be built: ' + ((err && err.message) ? err.message : 'the catalog did not load') +

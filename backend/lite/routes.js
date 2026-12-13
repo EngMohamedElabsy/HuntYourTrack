@@ -1079,6 +1079,53 @@ router.get('/auth/cv', requireAuth, (req, res) => {
   res.json({ success: true, cv: publicCv(req.user.cv) });
 });
 
+/* ── the For you profile, on the account ──────────────────────────────────────────────────────
+ *
+ * The same shape and the same limits the API router applies, because the two layers must not
+ * disagree about what a stored profile is. What is kept is the profile and the skills the CV check
+ * found; the CV's text and file never reach here.
+ */
+const FOR_YOU_LIMITS = { targetRole: 120, country: 80, city: 80, level: 40, skills: 40, languages: 20, cvFound: 400 };
+
+function forYouText(value, max) {
+  return (typeof value === 'string' ? value.trim() : '').slice(0, max);
+}
+
+function forYouList(value, max) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = new Set();
+  value.forEach((raw) => {
+    const name = forYouText(raw, 60);
+    const key = name.toLowerCase();
+    if (!name || seen.has(key) || out.length >= max) return;
+    seen.add(key);
+    out.push(name);
+  });
+  return out;
+}
+
+router.put('/auth/for-you', requireAuth, (req, res) => {
+  const b = req.body || {};
+  req.user.forYou = {
+    targetRole: forYouText(b.targetRole, FOR_YOU_LIMITS.targetRole),
+    skills: forYouList(b.skills, FOR_YOU_LIMITS.skills),
+    country: forYouText(b.country, FOR_YOU_LIMITS.country),
+    city: forYouText(b.city, FOR_YOU_LIMITS.city),
+    level: forYouText(b.level, FOR_YOU_LIMITS.level),
+    languages: forYouList(b.languages, FOR_YOU_LIMITS.languages),
+    cvFound: forYouList(b.cvFound, FOR_YOU_LIMITS.cvFound),
+    remoteOk: b.remoteOk !== false,
+    updatedAt: new Date().toISOString()
+  };
+  saveState();
+  res.json({ success: true, profile: req.user.forYou });
+});
+
+router.get('/auth/for-you', requireAuth, (req, res) => {
+  res.json({ success: true, profile: req.user.forYou || null });
+});
+
 /* Deleting your own account, against the JSON store. The same cascade the API router applies, for
  * the same reasons, written once here so the two layers cannot disagree:
  *   - the login is soft-deleted: the row survives with status 'deleted', an address nothing can

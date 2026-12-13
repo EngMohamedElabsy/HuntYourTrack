@@ -279,6 +279,11 @@
       "seq": 52,
       "folder": "admin",
       "file": "052_admin_scope_account_id.sql"
+    },
+    {
+      "seq": 53,
+      "folder": "student",
+      "file": "045_for_you_profile.sql"
     }
   ]
 }

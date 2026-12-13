@@ -419,6 +419,82 @@ router.get('/cv', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, cv: publicCv(row) });
 }));
 
+/* ── the For you profile ────────────────────────────────────────────────────────────────────────
+ *
+ * It lived in one browser, so a student who set it on one machine opened For you on another and
+ * found the section with its controls and no cards. The account is the record now and the browser
+ * copy is a cache for the signed-out demo.
+ *
+ * What is stored is the profile and the skills the CV check found, and nothing else: the CV's text
+ * and file are never sent here, because the page promises in words that a CV is read in the
+ * browser and nothing of it is uploaded. Every field is bounded and unknown keys are dropped, so a
+ * caller cannot use the row as storage.
+ */
+const FOR_YOU_LIMITS = { targetRole: 120, country: 80, city: 80, level: 40, skills: 40, languages: 20, cvFound: 400 };
+
+function textField(value, max) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.slice(0, max);
+}
+
+function listField(value, max) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = new Set();
+  value.forEach((raw) => {
+    const name = textField(raw, 60);
+    const key = name.toLowerCase();
+    if (!name || seen.has(key) || out.length >= max) return;
+    seen.add(key);
+    out.push(name);
+  });
+  return out;
+}
+
+function forYouFromBody(body) {
+  const b = body || {};
+  return {
+    targetRole: textField(b.targetRole, FOR_YOU_LIMITS.targetRole),
+    skills: listField(b.skills, FOR_YOU_LIMITS.skills),
+    country: textField(b.country, FOR_YOU_LIMITS.country),
+    city: textField(b.city, FOR_YOU_LIMITS.city),
+    level: textField(b.level, FOR_YOU_LIMITS.level),
+    languages: listField(b.languages, FOR_YOU_LIMITS.languages),
+    cvFound: listField(b.cvFound, FOR_YOU_LIMITS.cvFound),
+    remoteOk: b.remoteOk !== false
+  };
+}
+
+function forYouOut(row) {
+  const raw = row && row.for_you_json;
+  if (!raw) return null;
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+router.put('/for-you', requireAuth, asyncHandler(async (req, res) => {
+  const profile = forYouFromBody(req.body || {});
+  await queryAll(
+    `INSERT INTO student_profiles (user_id, account_id, full_name, for_you_json)
+     VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE for_you_json = VALUES(for_you_json)`,
+    [req.user.uuid, req.user.id, req.user.full_name, JSON.stringify(profile)]
+  );
+  res.json({ success: true, profile });
+}));
+
+router.get('/for-you', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one(
+    'SELECT for_you_json FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1',
+    [req.user.id, req.user.uuid]
+  );
+  res.json({ success: true, profile: forYouOut(row) });
+}));
+
 /* Deleting your own account.
  *
  * The cascade, and why it is this shape (the owner's call, 2026-12-13):
