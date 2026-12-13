@@ -61,7 +61,23 @@ test('the compose file no longer carries a demo password', () => {
 test('the seed prints the password it generated, so a person can still sign in', () => {
   const seed = fs.readFileSync(path.join(ROOT, 'backend', 'seed', 'seed.js'), 'utf8');
   assert.match(seed, /resolveDemoPassword\(process\.env\)/, 'the seed asks the resolver instead of holding a constant');
-  assert.match(seed, /\[seed\] demo password: \$\{DEMO_PASSWORD\}/, 'the seed still prints the password');
+  assert.match(seed, /\[seed\] demo password: \$\{demoPassword\.password\}/, 'the seed still prints the password');
   assert.match(seed, /demoPassword\.generated \?/, 'and says when it made one up for this run');
   assert.ok(!/DEMO_PASSWORD \|\| 'HuntYourTrack2026!'/.test(seed), 'the constant fallback is gone from the seed');
+});
+
+test('a re-seed prints no password, because the value it would print matches nothing', () => {
+  const seed = fs.readFileSync(path.join(ROOT, 'backend', 'seed', 'seed.js'), 'utf8');
+  /* Resolving at import time generated a fresh password on every run, including a run that created
+     nothing: the printed value then belonged to no account. It is resolved only when an account is
+     actually created, and the print is guarded by whether that happened. */
+  assert.match(seed, /let demoPassword = null;/, 'the password is resolved lazily');
+  assert.match(seed, /if \(!demoPassword\) demoPassword = resolveDemoPassword/, 'and only once, when an account is being created');
+  assert.match(seed, /if \(demoPassword\) \{[\s\S]{0,400}already existed, so their passwords are unchanged/, 'a run that created nothing says so instead of printing a stale value');
+});
+
+test('the password is printed and never written to a file', () => {
+  const seed = fs.readFileSync(path.join(ROOT, 'backend', 'seed', 'seed.js'), 'utf8');
+  assert.ok(!seed.includes('writeFileSync'), 'the seed writes no file at all, so the password cannot land in one');
+  assert.ok(!/JSON\.stringify\([^)]*demoPassword/.test(seed), 'and it is not serialised into the run summary either');
 });

@@ -793,9 +793,14 @@ async function seedMongo(courseIdMap, payloadMeta) {
 // changed password.
 /* The demo seats are real accounts, so their password is not a constant in this repository: a
    deployment that never set DEMO_PASSWORD gets one generated at seed time and printed below, and a
-   laptop keeps the value docs/run-locally.md names. See backend/lib/demo-password.js. */
-const demoPassword = resolveDemoPassword(process.env);
-const DEMO_PASSWORD = demoPassword.password;
+   laptop keeps the value docs/run-locally.md names. See backend/lib/demo-password.js.
+   Resolved only when an account is actually created: a re-seed on a database that already has them
+   must not generate a fresh password and print it, because that value would match nothing. */
+let demoPassword = null;
+function demoPasswordFor() {
+  if (!demoPassword) demoPassword = resolveDemoPassword(process.env);
+  return demoPassword.password;
+}
 // an admin is never seeded with a password that lives in this repository: it is off
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
@@ -834,7 +839,7 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'already present' });
       continue;
     }
-    const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
+    const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : demoPasswordFor(), env.auth.bcryptRounds);
     const result = await queryAll(
       `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, email_verified)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
@@ -960,7 +965,11 @@ async function main() {
   console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
   const demo = await seedDemoAccounts();
   for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
-  console.log(`[seed] demo password: ${DEMO_PASSWORD}${demoPassword.generated ? ' (generated for this run: DEMO_PASSWORD was not set)' : ''}`);
+  if (demoPassword) {
+    console.log(`[seed] demo password: ${demoPassword.password}${demoPassword.generated ? ' (generated for this run: DEMO_PASSWORD was not set)' : ''}`);
+  } else {
+    console.log('[seed] the demo accounts already existed, so their passwords are unchanged and no password is printed');
+  }
   const hiring = await seedDemoHiring();
   console.log(hiring.skipped
     ? `[seed] demo hiring skipped: ${hiring.skipped}`
