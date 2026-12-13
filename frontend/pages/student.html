@@ -650,7 +650,8 @@
           <form id="ach-form" novalidate>
             <div class="hyt-ach-field">
               <label for="ach-title">What you finished</label>
-              <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" />
+              <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
+              <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
             </div>
             <p class="hyt-ach-hint">The name of the course, certificate or competition, written the way the certificate writes it.</p>
             <div class="hyt-ach-pair">
@@ -669,6 +670,9 @@
               <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" />
             </div>
             <p class="hyt-ach-hint">Attach the certificate itself - a PDF or a photo of it (PNG, JPG, WebP, TXT or DOCX). It is what turns the line from "not proven" into "certificate on file".</p>
+            <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
+                 leaving an empty control to be read as "your file is gone". -->
+            <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
             <div class="hyt-ach-field">
               <label for="ach-link">Or the issuer's verification link</label>
               <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
@@ -2638,5 +2642,161 @@
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
   <script src="../js/brand-lockup.js"></script>
+<script>
+/* Two things the achievements card owes the reader, both about not leaving them to guess.
+ *
+ * 1. A file input cannot be refilled after a reload, so the card names the file it kept right
+ *    under the box that now says "No file chosen" - otherwise the form contradicts the store.
+ * 2. The title is picked from what this account is already registered in (its saved courses)
+ *    and what it has already recorded, instead of being typed blind. The list is drawn from the
+ *    account's own rows, never from a catalogue-wide guess.
+ */
+(function () {
+  'use strict';
+
+  function size(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' bytes';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  var keptEl = document.getElementById('ach-file-kept');
+  var input = document.getElementById('ach-file');
+
+  /* The same helper the card footer reads, so the notice above the list cannot say "browser"
+     while the footer says "your account". */
+  function keptWhere() {
+    try {
+      if (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.whereKept === 'function') return window.HYT_ACHIEVEMENTS.whereKept();
+    } catch (e) { /* fall through */ }
+    return 'in this browser';
+  }
+
+  function drawKept() {
+    if (!keptEl) return;
+    var rows = [];
+    try { rows = (window.HYT_ACHIEVEMENTS && window.HYT_ACHIEVEMENTS.list()) || []; } catch (e) { rows = []; }
+    var kept = rows.filter(function (r) { return r && r.file && r.file.kept && r.file.name; });
+    if (!kept.length) { keptEl.hidden = true; keptEl.textContent = ''; return; }
+    var latest = kept[kept.length - 1];
+    keptEl.textContent = 'Kept ' + keptWhere() + ': ' + latest.file.name + ' \u00b7 ' + size(latest.file.size)
+      + (kept.length > 1 ? ' (and ' + (kept.length - 1) + ' more certificate' + (kept.length > 2 ? 's' : '') + ')' : '')
+      + '. The box above starts empty for the next one; open or remove a kept file from the list below.';
+    keptEl.hidden = false;
+  }
+
+  if (input) {
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (!keptEl) return;
+      if (!f) { drawKept(); return; }
+      keptEl.textContent = 'Selected: ' + f.name + ' \u00b7 ' + size(f.size) + '. It is kept ' + keptWhere() + ' when you save.';
+      keptEl.hidden = false;
+    });
+  }
+  document.addEventListener('hyt:achievements-changed', drawKept);
+  document.addEventListener('DOMContentLoaded', drawKept);
+  setTimeout(drawKept, 600);
+  setTimeout(drawKept, 1800);
+
+  var field = document.getElementById('ach-title');
+  var box = document.getElementById('ach-suggest');
+  var issuerField = document.getElementById('ach-issuer');
+  if (!field || !box) return;
+
+  var entries = [];
+  var loaded = false;
+
+  function addEntry(name, where, issuer) {
+    var title = String(name || '').trim();
+    if (!title) return;
+    var key = title.toLowerCase();
+    for (var i = 0; i < entries.length; i++) if (entries[i].key === key) return;
+    entries.push({ title: title, key: key, where: where || '', issuer: issuer || '' });
+  }
+
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    try {
+      ((window.HYT_ACHIEVEMENTS && window.HYT_ACHIEVEMENTS.list()) || []).forEach(function (r) {
+        addEntry(r.title, 'already recorded', r.issuer);
+      });
+    } catch (e) { /* no store yet */ }
+    try {
+      if (window.HYT_SERVER && window.HYT_SERVER.on && window.HYT_SERVER.on()) {
+        Promise.resolve(window.HYT_SERVER.saves.list()).then(function (rows) {
+          (rows || []).forEach(function (r) {
+            var name = r.course_title || r.internship_title || r.job_title;
+            addEntry(name, 'saved to your account', r.job_company || '');
+          });
+          if (document.activeElement === field) draw();
+        }).catch(function () { /* the list is an offer, not a requirement */ });
+      }
+    } catch (e) { /* signed out */ }
+  }
+
+  function hide() {
+    box.hidden = true;
+    box.innerHTML = '';
+    field.setAttribute('aria-expanded', 'false');
+  }
+
+  function draw() {
+    var q = String(field.value || '').trim().toLowerCase();
+    if (q.length < 2) { hide(); return; }
+    var hits = entries.filter(function (e) { return e.key.indexOf(q) !== -1; }).slice(0, 6);
+    if (!hits.length) { hide(); return; }
+    var list = document.createElement('ul');
+    list.className = 'hyt-ach-suggest-list';
+    list.setAttribute('role', 'listbox');
+    hits.forEach(function (e) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hyt-ach-suggest-item';
+      b.setAttribute('role', 'option');
+      b.dataset.title = e.title;
+      b.dataset.issuer = e.issuer;
+      var name = document.createElement('span');
+      name.textContent = e.title;
+      b.appendChild(name);
+      if (e.where) {
+        var where = document.createElement('span');
+        where.className = 'hyt-ach-suggest-where';
+        where.textContent = e.where;
+        b.appendChild(where);
+      }
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    list.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    list.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.hyt-ach-suggest-item') : null;
+      if (!btn) return;
+      field.value = btn.dataset.title || '';
+      if (issuerField && !String(issuerField.value || '').trim() && btn.dataset.issuer) issuerField.value = btn.dataset.issuer;
+      hide();
+      field.focus();
+    });
+    box.innerHTML = '';
+    box.appendChild(list);
+    box.hidden = false;
+    field.setAttribute('aria-expanded', 'true');
+  }
+
+  field.addEventListener('focus', function () { load(); draw(); });
+  field.addEventListener('input', function () { load(); draw(); });
+  field.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { hide(); return; }
+    if (ev.key === 'ArrowDown') {
+      var first = box.querySelector('.hyt-ach-suggest-item');
+      if (first) { ev.preventDefault(); first.focus(); }
+    }
+  });
+  field.addEventListener('blur', function () { setTimeout(hide, 150); });
+})();
+</script>
 </body>
 </html>
