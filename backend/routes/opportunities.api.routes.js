@@ -8,6 +8,7 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
 const { internshipOut, jobOut } = require('../lib/shapes');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const mongo = require('../db/mongo');
 
 const router = express.Router();
@@ -205,6 +206,27 @@ async function resolveTarget(targetType, id) {
   throw new ApiError(400, 'targetType must be course, internship, job or posting.');
 }
 
+/* POST /opportunities/apply is retired, and this route is what retires it.
+ *
+ * It is the last writer of opportunity_applications, a table no read in this project lists: an
+ * application filed through it was stored and then invisible to the student, the employer and the
+ * admin alike. It also took the applicant from the body's own `applicantEmail` in the original
+ * handler, which is a different account's application written by anyone who asked. Its own
+ * controller now refuses a posting id (410) and requires a session, so what was left was the
+ * legacy opportunity catalogue's ids, filed where nothing reads them.
+ *
+ * Answering here, in the API, means the legacy module behind it never runs for this path: one
+ * application store (applications, written by POST /applications) and no second table to drift.
+ * 410 rather than 404 because the path existed and callers deserve to be told what replaced it.
+ * An anonymous caller gets 401 first, from the same middleware every other write uses.
+ */
+router.post('/opportunities/apply', requireAuth, asyncHandler(async (req, res) => {
+  throw new ApiError(410,
+    'POST /opportunities/apply is retired. It filed rows in opportunity_applications, a table no '
+    + 'read in this project lists, so the application was stored and never shown. Apply through '
+    + 'POST /applications with targetType course, internship, job or posting.');
+}));
+
 router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const targetType = String(body.targetType || '').toLowerCase();
@@ -261,7 +283,12 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
      is a row naming an id nothing can resolve, and the page used to print its fallback word for it -
      "Opportunity" - which reads like a title. The read says so instead: the id is there, the posting
      it names is not. */
+  /* The two timestamps this row carries leave as instants, the same shape GET /employer/applicants
+     answers for the same row: a page that prints one and sorts by the other must not have to know
+     which endpoint it came from. */
   const out = rows.map((r) => Object.assign({}, r, {
+    submitted_at: isoAt(r.submitted_at),
+    updated_at: isoAt(r.updated_at),
     postingRemoved: !!(r.posting_external && !r.posting_title),
   }));
   res.json({ success: true, count: out.length, applications: out });
