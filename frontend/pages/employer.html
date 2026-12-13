@@ -368,6 +368,19 @@
         font-size: 0.68rem;
       }
     }
+
+    /* The five application statuses take the height of the card they sit in. Two cards share a
+       row, so both stretch to the taller one, and a card whose content ends early leaves a band
+       of nothing under its last row. Spacing the rows through the card fills that band with the
+       reading the card already carries: every row keeps its own baseline and its own track width,
+       and no figure is padded or invented. Stacked at 375 the card is as tall as its content, so
+       there is nothing to distribute and the rows keep their compact spacing. */
+    .hyt-panel-card.is-status-bars { display: flex; flex-direction: column; }
+    .hyt-panel-card.is-status-bars #emp-pending-applicants-summary { flex: 1 1 auto; }
+    .hyt-panel-card.is-status-bars .hyt-hbars { flex: 1 1 auto; justify-content: space-between; }
+    @media (max-width: 700px) {
+      .hyt-panel-card.is-status-bars .hyt-hbars { flex: 0 0 auto; justify-content: flex-start; }
+    }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
@@ -473,7 +486,7 @@
       </div>
 
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
-        <div class="hyt-panel-card" style="margin-bottom:0;">
+        <div class="hyt-panel-card is-status-bars" style="margin-bottom:0;">
           <div class="hyt-card-head">
             <div>
               <h2>Applications to your postings</h2>
