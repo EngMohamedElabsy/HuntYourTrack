@@ -21,7 +21,18 @@ async function buildHealth() {
   } catch (err) {
     mongodb = { connected: false, engine: 'mongodb', error: err.message };
   }
-  const ok = mysql.connected && mongodb.connected;
+  /* Three things have to hold, not two. A database that answers but is missing migrations is not
+   * healthy: the routes that read the missing tables fail one at a time, and the caller reading
+   * this body is the only one that can be told why. `schema` is the ledger comparison
+   * (backend/db/schema-state.js); it is absent on a build that could not read it at all, which the
+   * problem line below still names. */
+  const schema = mysql && mysql.schema ? mysql.schema : null;
+  const schemaOk = !schema || schema.ok !== false;
+  const ok = mysql.connected && mongodb.connected && schemaOk;
+  const problems = [];
+  if (!mysql.connected) problems.push(`MySQL is not reachable: ${mysql.error || 'no answer'}`);
+  if (mysql.connected && !schemaOk) problems.push(schema.problem || 'the schema is behind this build: run npm run migrate');
+  if (!mongodb.connected) problems.push(`MongoDB is not reachable: ${mongodb.error || 'no answer'}`);
   return {
     status: ok ? 'ok' : 'degraded',
     service: 'HuntYourTrack API',
@@ -30,6 +41,8 @@ async function buildHealth() {
     engine: 'Express + MySQL 8 (relational core) + MongoDB 7 (document side)',
     uptimeSeconds: Math.round(process.uptime()),
     db: { mysql, mongodb },
+    schema,
+    problem: ok ? null : problems.join(' '),
     latencyMs: Date.now() - started,
     timestamp: new Date().toISOString(),
   };
@@ -38,6 +51,16 @@ async function buildHealth() {
 router.get('/health', asyncHandler(async (req, res) => {
   const health = await buildHealth();
   res.status(health.status === 'ok' ? 200 : 503).json(health);
+}));
+
+// The ledger on its own, for an operator who wants the list rather than the verdict: which
+// migrations this build expects, which the database has recorded, and which are missing. Answers
+// 503 while any are missing, so a check can gate on the status alone.
+router.get('/health/schema', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store, max-age=0');
+  const health = await buildHealth();
+  const schema = health.schema || { ok: false, known: false, problem: 'the migration ledger could not be read' };
+  res.status(schema.ok ? 200 : 503).json({ service: 'HuntYourTrack API', ...schema, timestamp: new Date().toISOString() });
 }));
 
 // Measured health for the admin dashboard: every component answers with a value that
