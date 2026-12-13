@@ -74,7 +74,13 @@
   if (!fromFile && !onPages && !override) {
     try {
       var probe = new window.XMLHttpRequest();
-      probe.open('GET', baseUrl + '/health', false);
+      /* /ping, not /health: this asks whether the process is serving the API, and /health answers
+         for the databases. Asking /health meant one stopped dependency (a 503) told every page
+         there was no server at all, so a signed-in visitor was shown the shipped-data preview
+         with a demo account. /ping touches nothing, so the answer is also immediate - the
+         synchronous request below used to block a page load for the five seconds a dead
+         MongoDB took to time out. */
+      probe.open('GET', baseUrl + '/ping', false);
       probe.send(null);
       servedByUs = probe.status >= 200 && probe.status < 300;
     } catch (err) {
