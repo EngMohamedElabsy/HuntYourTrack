@@ -264,6 +264,11 @@
       "seq": 49,
       "folder": "student",
       "file": "043_profile_publications_replaced_by.sql"
+    },
+    {
+      "seq": 50,
+      "folder": "student",
+      "file": "044_profile_achievement_kind.sql"
     }
   ]
 }
