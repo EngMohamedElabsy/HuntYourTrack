@@ -410,27 +410,12 @@
     return Boolean(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced());
   }
 
-  /* Count a numeral up to the figure it already carries. The text is the real number from the
-     first frame, so this is the only animation here that rewrites text; reduced motion skips it
-     and the number never leaves its final value. */
+  /* Count a numeral up to the figure it already carries. The animation itself lives in
+     js/count-up.js now, because every figure on the page counts, not only the one card a caller
+     armed: this asks it to look at the same subtree, and a page that loads without it keeps the
+     final number it already has. */
   function countUp(root) {
-    if (reduced()) return;
-    (root || document).querySelectorAll('.hyt-count[data-count-to]').forEach(function (el) {
-      if (el.getAttribute('data-counting') === '1') return;
-      var to = Number(el.getAttribute('data-count-to'));
-      if (!isFinite(to) || to === 0) return;
-      el.setAttribute('data-counting', '1');
-      var t0 = 0, dur = 900;
-      function frame(now) {
-        if (!t0) t0 = now;
-        var k = Math.min(1, (now - t0) / dur);
-        var eased = 1 - Math.pow(1 - k, 3);
-        el.textContent = n(Math.round(to * eased));
-        if (k < 1) window.requestAnimationFrame(frame);
-        else { el.textContent = n(to); el.removeAttribute('data-counting'); }
-      }
-      window.requestAnimationFrame(frame);
-    });
+    if (window.HYT_COUNT && typeof window.HYT_COUNT.scan === 'function') window.HYT_COUNT.scan(root || document);
   }
 
   /* bars and columns start at zero (class is-arming) and grow once; reduced motion shows them as they are */

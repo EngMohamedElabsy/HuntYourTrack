@@ -386,7 +386,9 @@
         ['Took', num(result.tookMs || 0) + ' ms'],
       ];
       summary.innerHTML = items.map(function (row) {
-        return '<li><b>' + esc(row[1]) + '</b> <span>' + esc(row[0]) + '</span></li>';
+        /* The count is a figure and counts up when the summary is drawn (js/count-up.js); a row
+           whose value carries a word, such as "12 ms", is left as it is. */
+        return '<li><b class="hyt-count-figure">' + esc(row[1]) + '</b> <span>' + esc(row[0]) + '</span></li>';
       }).join('');
     }
 
