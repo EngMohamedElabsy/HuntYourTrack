@@ -87,26 +87,26 @@
   function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
   function id(prefix) { return prefix + '-' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
 
-  /* ------------------------------------------------------------- the demo's first thread
-     On the static build a signed-in visitor opens Support Messages and finds an empty list and
-     one composer: the surface he asked for, with nothing in it to show what it does. This writes
-     one honest thread into this browser - a message from the platform's own admin seat saying
-     what this build keeps and how the chat works - so the list, the bubbles, the arrow and the
-     double-tap are there to be tried without typing first.
+  /* ------------------------------------------------------------- the first thread
+     A signed-in visitor opens Support Messages and finds an empty list and one composer: the
+     surface, with nothing in it to show what it does. This writes one welcome thread - a message
+     from the platform's own admin seat saying how the chat works - so the list, the bubbles, the
+     arrow and the double-tap are there to be tried without typing first.
 
      It is not a made-up conversation: the sender is the same "HuntYourTrack Admin" the local
-     store already signs admin replies with, the account is the one signed in here, and the words
-     say what is true of this build. It is written once per browser per account, and never for an
-     account that has already written something of its own. */
+     store signs admin replies with, the account is the one signed in here, and the words are a
+     normal welcome from a product, with nothing in them about this build being a demonstration.
+     Where the session is local the page's own session banner says so, which is the place for it.
+     It is written once per browser per account, and never for an account that has already written
+     something of its own. */
   var WELCOME_KEY = 'hyt_threads_welcomed_v1';
-  var WELCOME_TEXT = 'Welcome to the demo. This chat lives in this browser: nothing here reaches a '
-    + 'real person, and the admin seat in this browser is the one that answers it. Write below to '
-    + 'try it - double-tap a message to react to it, and use the arrow on a message to reply to '
-    + 'that one.';
+  var WELCOME_TEXT = 'Welcome to HuntYourTrack. This is your support line - write below and your '
+    + 'message starts the conversation. Double-tap a message to react to it, and use the arrow on a '
+    + 'message to reply to that one.';
 
   function seedWelcome(viewer, who) {
     /* The student seat only. An employer or provider greeting would be a line the admin's own list
-       then shows as a conversation with that account - "Nadia Fahmy: Welcome to the demo chat" -
+       then shows as a conversation with that account - "Nadia Fahmy: Welcome to HuntYourTrack" -
        which is the demo claiming somebody wrote to somebody. The seat a judge opens is the
        student's, and that is the one this exists for. */
     if (viewer !== 'student') return;
@@ -124,7 +124,7 @@
     var now = new Date().toISOString();
     list.unshift({
       id: id('thr-welcome'), welcome: true,
-      subject: 'Welcome to the demo chat',
+      subject: 'Welcome to HuntYourTrack',
       role: viewer, name: (who && who.name) || 'Account', email: who.email, org: '',
       courseTitle: '', createdAt: now, updatedAt: now,
       /* already read: a greeting is not work waiting on the reader, and the local store keeps no

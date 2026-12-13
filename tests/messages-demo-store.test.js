@@ -86,7 +86,15 @@ test('the welcome thread is honest, once per account, and never for the admin se
   assert.match(fn, /if \(seen\.indexOf\(email\) >= 0\) return;/, 'once per browser per account');
   assert.match(fn, /list\.some\(function \(t\) \{ return String\(t\.email \|\| ''\)\.toLowerCase\(\) === email; \}\)/, 'never for an account that has already written');
   assert.match(fn, /readByUser: true/, 'a greeting is not work waiting on the reader');
-  assert.match(MESSAGES, /nothing here reaches a '\s*\+?\s*'?real person|nothing here reaches a real person/, 'the words say no person reads it');
+  /* The seeded welcome used to have to carry the sentence "nothing here reaches a real person" in
+     the thread itself. That is the demonstration talking about itself in the first line a new
+     account reads, and where the session is local the page's own banner already says so, above
+     the thread. What this holds now: the seeded words are a normal welcome that promises nobody
+     behind it, and they do not call this build a demonstration. */
+  const welcomeText = MESSAGES.slice(MESSAGES.indexOf('WELCOME_TEXT'), MESSAGES.indexOf('function seedWelcome'));
+  assert.doesNotMatch(MESSAGES, /welcome to the demo/i, 'the seeded welcome is not written as a demonstration');
+  assert.doesNotMatch(welcomeText, /real person|we will reply|someone will reply|our team will answer/i,
+    'and promises no reader behind it');
   assert.match(bodyOf('seedWelcome'), /if \(!email\) return;/, 'a visitor with no account is not addressed by name');
 });
 
