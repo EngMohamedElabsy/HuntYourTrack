@@ -2759,7 +2759,13 @@
         if (!tokens || tokens.length === 0) return 1;
         const title = String(item.title || item.titleEn || '');
         const trackMeta = [item.track, item.faculty, item.discipline, ...(item.skills || [])].filter(Boolean).join(' ');
-        const orgMeta = [item.provider, item.orgName, item.orgNameEn, item.platform].filter(Boolean).join(' ');
+        /* A posting has no provider field: its organisation is `company` and where it is is
+           `location`. The jobs board matches both, so this reads both for a posting too, or the
+           two surfaces would answer one word with two numbers for a second reason besides the
+           description - and the label each now prints would be describing the wrong difference. */
+        const isPosting = !!(item.apply_url || item.employment_type);
+        const orgMeta = [item.provider, item.orgName, item.orgNameEn, item.platform,
+            isPosting ? item.company : null, isPosting ? item.location : null].filter(Boolean).join(' ');
         const desc = String(item.description || item.desc || item.descEn || '');
 
         let totalScore = 0;
