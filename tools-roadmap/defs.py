@@ -256,7 +256,7 @@ LAYERS = {
     N('Adobe Creative Cloud', 'adobe|photoshop|illustrator|indesign'),
     N('Canva and quick tools', 'canva|piktochart|creately')]),
   L('Research', 'Talk to users and let the evidence change the design.', [
-    N('User research', 'user research|ethnograph|design research|research methods for design'),
+    N('User research', 'user research|research process|ethnograph|design research|research methods'),
     N('Usability testing', 'usability|testing|prototyp'),
     N('Personas and journeys', 'persona|journey|service design')]),
   L('Interface', 'Layouts, type, colour and the system a product is built from.', [
@@ -296,24 +296,24 @@ FAMILIES += [
 LAYERS.update({
  'design-practice': [
   L('Think like a designer', 'Start from the problem and the person, not the software.', [
-    N('Design thinking', 'design thinking|design process|ideation'),
-    N('Creative practice', 'creative|creativity|studio'),
+    N('Design thinking', 'design thinking|design process|visual design process'),
+    N('Creative practice', 'creative practice|collage|studio|method and form|experiment'),
     N('Research for design', 'design research|research method|inquiry')]),
   L('Visual craft', 'Colour, type and composition.', [
-    N('Drawing and composition', 'drawing|composition|sketch'),
+    N('Drawing and composition', 'draw|sketch|composition|figure'),
     N('Typography and colour', 'typograph|colou?r'),
-    N('Image and illustration', 'illustration|photoshop|image')]),
+    N('Image and illustration', 'illustrat|image|photoshop|illustrator|graphic design')]),
   L('Make in a medium', 'Pick a medium and finish something in it.', [
     N('3D and Blender', '3d|blender|sculpt'),
     N('Games and interactive', 'game|unity|unreal|interactive'),
-    N('Video and motion', 'video|motion|animation|film')]),
+    N('Video and motion', 'motion|animat|video|vfx')]),
   L('Design at scale', 'A room, a building, a city.', [
-    N('Architecture', 'architect'),
+    N('Architecture', 'architect|architectural design|building design'),
     N('Urban and landscape', 'urban|landscape|city'),
     N('Interiors and exhibition', 'interior|exhibition|spatial')]),
   L('A body of work', 'One finished project, documented.', [
     N('Project studio', 'studio|project|workshop'),
-    N('Documentation', 'documentation|process|case study'),
+    N('Documentation', 'documentation|document design|process|case study'),
     N('Portfolio', 'portfolio|exhibition')]),
  ],
  'fintech': [
