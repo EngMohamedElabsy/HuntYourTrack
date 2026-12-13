@@ -188,7 +188,7 @@ test('the seat cannot be self-registered', async () => {
 });
 
 test('an administrator provisions a second seat, and that seat reads only its own provider', async () => {
-  const admin = await login('admin@huntyourtrack.local', DEMO_PASSWORD);
+  const admin = await login('youssef.kamal@example.com', DEMO_PASSWORD);
 
   const created = await json('/api/v1/auth/admin/provision', {
     method: 'POST',
@@ -225,7 +225,7 @@ test('an administrator provisions a second seat, and that seat reads only its ow
 });
 
 test('a provisioned seat must name a provider the directory has, and only an admin may make one', async () => {
-  const admin = await login('admin@huntyourtrack.local', DEMO_PASSWORD);
+  const admin = await login('youssef.kamal@example.com', DEMO_PASSWORD);
   const unknown = await json('/api/v1/auth/admin/provision', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${admin.token}` },

@@ -156,6 +156,20 @@ function adminOnly(req, res, next) {
  * already does with such an account - every section is closed to it - and what the provisioning
  * form now grants when no box is ticked.
  */
+/* The scope names are internal; a refusal that names one tells the person nothing they can act on.
+   Each scope gets a plain phrase, and the sentence points at the primary administrator who can
+   grant it. */
+const SCOPE_PLAIN = {
+  view_numbers: 'seeing the platform numbers',
+  manage_users: "changing other people's roles",
+  approve_posts: 'approving posts',
+  moderate_reports: 'handling reports',
+  manage_content: 'editing content',
+  manage_services: 'managing services',
+  publish_roadmap: 'publishing the roadmap',
+  manage_catalogue: 'editing the catalogue',
+  answer_support: 'answering support requests',
+};
 function adminScope(scope) {
   return function requireAdminScope(req, res, next) {
     const user = req.user || currentUser(req);

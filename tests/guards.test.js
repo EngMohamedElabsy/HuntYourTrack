@@ -37,7 +37,7 @@ test.before(async () => {
   const stamp = Date.now();
   studentToken = await tokenFor('student@huntyourtrack.local', 'HuntYourTrack2026!', 'student');
   employerToken = await tokenFor('employer@huntyourtrack.local', 'HuntYourTrack2026!', 'employer');
-  adminToken = await tokenFor('admin@huntyourtrack.local', 'HuntYourTrack2026!', 'admin');
+  adminToken = await tokenFor('youssef.kamal@example.com', 'HuntYourTrack2026!', 'admin');
   secondStudent = await tokenFor(`guard.b.${stamp}@huntyourtrack.local`, 'GuardPass2026!', 'student');
   secondEmployer = await tokenFor(`guard.e2.${stamp}@huntyourtrack.local`, 'GuardPass2026!', 'employer');
   assert.ok(studentToken && employerToken && adminToken && secondStudent && secondEmployer, 'the guard suite needs one session per role');
