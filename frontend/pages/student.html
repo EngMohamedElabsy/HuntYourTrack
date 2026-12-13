@@ -261,14 +261,9 @@
       font-weight: 600;
       color: var(--color-foreground);
     }
+    /* width is layout; the shape comes from the shared field rule in system.css */
     .hyt-field input, .hyt-field select, .hyt-field textarea {
       width: 100%;
-      padding: 0.65rem 0.85rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--color-border);
-      background: var(--color-background);
-      color: var(--color-foreground);
-      font: inherit;
     }
     .hyt-avatar-preview {
       width: 68px;
@@ -349,6 +344,7 @@
     }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
   <main class="hyt-workspace-main" id="student-workspace-main">
@@ -606,7 +602,7 @@
           </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
             <label for="verify-method-select">Evidence</label>
-            <select id="verify-method-select">
+            <select data-hyt-menu id="verify-method-select">
               <option value="certificate_url">Official certificate URL</option>
               <option value="github_project">GitHub capstone repository</option>
               <option value="quiz">Short assessment (3 questions)</option>
@@ -761,7 +757,7 @@
             </div>
             <div class="hyt-field">
               <label for="settings-faculty">Faculty</label>
-              <select id="settings-faculty">
+              <select data-hyt-menu id="settings-faculty">
                 <option value="">Not set</option>
                 <option value="computers">Faculty of Computers & Artificial Intelligence</option>
                 <option value="engineering">Faculty of Engineering</option>
@@ -2825,6 +2821,7 @@
          that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 <script>
 /* Two things the achievements card owes the reader, both about not leaving them to guess.
