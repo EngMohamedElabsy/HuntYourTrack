@@ -57,22 +57,51 @@
         var opts = { headers: { Accept: 'application/json' }, credentials: 'same-origin' };
         if (token) opts.headers.Authorization = 'Bearer ' + token;
 
+        /* THE SESSION, AWAITED RATHER THAN SAMPLED.
+         *
+         * This gate used to look for window.HYT_AUTH_READY exactly twice: once now and once from
+         * a setTimeout(0). guard.js is the next parser-blocking script, but it sets that promise
+         * after it has verified the session against the server, which on a normal load is tens of
+         * milliseconds later - and if it had not arrived inside that one tick, the only remaining
+         * path was a 15s timer that resolved false. The gate then answered every admin read with
+         * a 403 it had invented itself, without sending a request: the console showed an empty
+         * People table and "Registered accounts 0" while the API was answering 200 with every
+         * account. Measured on the demo pin: six plain loads, six empty tables.
+         *
+         * So: await the promise whenever it appears, and also listen for the event guard.js
+         * dispatches once it has a session, so a gate created before the guard still learns the
+         * answer. Three outcomes, and they are not the same thing:
+         *   true    an administrator session, verified by the guard
+         *   false   verified, and it is not an administrator - the synthetic 403 below is right
+         *   null    the check has not finished; say so and let the caller retry, never invent a
+         *           refusal on the guard's behalf
+         */
         var accepted = new Promise(function (resolve) {
+          var done = false;
+          var finish = function (value) { if (!done) { done = true; resolve(value); } };
           var settle = function (user) {
-            resolve(!!user && String(user.role || '').toLowerCase() === 'admin');
+            finish(!!user && String(user.role || '').toLowerCase() === 'admin');
           };
-          var wait = function () {
+          /* the event first: it fires whether or not the promise was defined when we looked */
+          try {
+            document.addEventListener('hyt:session-ready', function (e) { settle(e && e.detail); }, { once: true });
+          } catch (e) { /* no DOM: the promise path below still runs */ }
+          /* then the promise, for as long as it takes to appear */
+          var waited = 0;
+          var look = function () {
+            if (done) return;
             if (window.HYT_AUTH_READY && typeof window.HYT_AUTH_READY.then === 'function') {
-              window.HYT_AUTH_READY.then(settle, function () { resolve(false); });
-              return true;
+              window.HYT_AUTH_READY.then(settle, function () { finish(null); });
+              return;
             }
-            return false;
+            waited += 25;
+            if (waited >= 5000) { finish(null); return; }
+            setTimeout(look, 25);
           };
-          if (wait()) return;
-          /* guard.js is the next script on the page: one turn of the loop is enough to see it */
-          setTimeout(wait, 0);
-          /* a guard that redirects never resolves its promise, and the page is leaving */
-          setTimeout(function () { resolve(false); }, 15000);
+          look();
+          /* A guard that redirects never resolves its promise and the page is leaving; a check
+             that is simply slow is not a refusal. This only bounds the wait. */
+          setTimeout(function () { finish(null); }, 20000);
         });
 
         var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -82,14 +111,13 @@
             var adminScoped = /\/api\/v1\/(admin\/|approvals|employer\/approvals)/.test(url);
             if (!adminScoped) return nativeFetch(input, init);
             return accepted.then(function (ok) {
-              if (ok) return nativeFetch(input, init);
-              /* The header is the difference between the server refusing this session and the
-                 page's own gate answering before the session check has finished. The table reads
-                 it: a refusal is a refusal, and the gate's answer means "not checked yet" or "the
-                 server could not be reached", which are different sentences and one of them
-                 heals on its own. */
+              if (ok === true) return nativeFetch(input, init);
+              /* ok === false is a verified non-administrator: the same refusal the server would
+                 have sent, and the page reports it as a refusal. ok === null is the check not
+                 having finished, which is not a refusal - the header says which one this is, so
+                 the caller retries one and stops on the other. */
               return new Response('{"success":false,"error":"An administrator session is required."}',
-                { status: 403, headers: { 'Content-Type': 'application/json', 'X-HYT-Guard': 'pending' } });
+                { status: 403, headers: { 'Content-Type': 'application/json', 'X-HYT-Guard': ok === false ? 'refused' : 'pending' } });
             });
           };
         }
@@ -1525,22 +1553,27 @@
                     setUsersState('db', said);
                 } else if (out.status === 0) {
                     setUsersState('starting', 'The server is starting. Waiting for it to answer.');
-                } else if (out.guard) {
-                    /* The page's own gate answered, not the server: the session check has not
-                       finished, or it could not reach the server at all. Wait for it, then ask
-                       again - once it is satisfied the same request goes through. */
+                } else if (out.guard === 'refused') {
+                    /* Verified, and this account is not an administrator: that is a refusal. */
+                    setUsersState('refused', 'This account is signed in but is not an administrator, so the account list is not readable here.');
+                    return { users: null, status: out.status };
+                } else if (out.guard === 'pending') {
+                    /* The page's gate answered before the session check had finished. It is not a
+                       refusal and nothing has been decided: wait for the check, then ask again.
+                       The gate now awaits the same promise, so this path is the 20s backstop
+                       rather than the normal one. */
                     setUsersState('starting', 'Checking this session with the server before reading the account list.');
                     const ready = window.HYT_AUTH_READY && typeof window.HYT_AUTH_READY.then === 'function' ? window.HYT_AUTH_READY : null;
-                    if (ready) {
-                        const ok = await ready.then(function (u) { return !!u && String(u.role || '').toLowerCase() === 'admin'; }, function () { return false; });
-                        if (!ok) {
-                            setUsersState('offline', 'The server could not be reached to check this session. Reload once it is up.');
-                            return { users: null, status: 0 };
-                        }
-                        continue;
+                    if (!ready) {
+                        setUsersState('offline', 'The session check has not finished. Reload once the server is up.');
+                        return { users: null, status: 0 };
                     }
-                    setUsersState('offline', 'The server could not be reached to check this session. Reload once it is up.');
-                    return { users: null, status: 0 };
+                    const checked = await ready.then(function (u) { return !!u && String(u.role || '').toLowerCase() === 'admin'; }, function () { return false; });
+                    if (!checked) {
+                        setUsersState('offline', 'The session could not be checked with the server. Reload once it is up.');
+                        return { users: null, status: 0 };
+                    }
+                    continue;
                 } else if (out.status === 401 || out.status === 403) {
                     setUsersState('refused', 'This session is not allowed to read the account list (' + out.status + ').');
                     return { users: null, status: out.status };
@@ -5279,7 +5312,10 @@
         ]);
         return;
       }
-      if (!list || !list.length) { host.innerHTML = ''; return; }
+      /* An empty answer is a reading: zero admins, zero employer seats, zero suspended. It used
+         to blank the strip, so a server that plainly holds no accounts lost the same row of the
+         page a failed read did. Only "no list at all" leaves the strip undrawn. */
+      if (!list) { host.innerHTML = ''; return; }
       var live = list.filter(function (u) { return u && !u.deleted; });
       var srcEl = document.getElementById('admin-people-source');
       if (srcEl) {
@@ -5290,7 +5326,6 @@
           ? 'Counted from the account list the server sent, read at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.'
           : 'Counted from the accounts stored in this browser; no server answered.';
       }
-      if (!live.length) { host.innerHTML = ''; return; }
       var admins = live.filter(function (u) { return u.role === 'admin'; }).length;
       var seats = live.filter(function (u) { return u.role === 'employer'; }).length;
       var off = live.filter(function (u) { return u.status === 'suspended'; }).length;
