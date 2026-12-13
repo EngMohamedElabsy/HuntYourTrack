@@ -26,10 +26,16 @@ const MIN_TOKEN_SECRET_LENGTH = 16;
  */
 function resolveTokenSecret(environment = process.env) {
   const fromEnvironment = environment.TOKEN_SECRET;
+  const nodeEnv = String(environment.NODE_ENV || '').trim().toLowerCase();
+  /* A value that is set is used as it is outside production, however short: refusing or quietly
+     replacing it would make a laptop sign tokens with a different secret than the one it was given,
+     which is a far worse surprise than a weak local secret. The length rule is a production rule. */
+  if (typeof fromEnvironment === 'string' && fromEnvironment.length > 0 && nodeEnv !== 'production') {
+    return fromEnvironment;
+  }
   if (typeof fromEnvironment === 'string' && fromEnvironment.length >= MIN_TOKEN_SECRET_LENGTH) {
     return fromEnvironment;
   }
-  const nodeEnv = String(environment.NODE_ENV || '').trim().toLowerCase();
   if (nodeEnv === 'production') {
     throw new Error(fromEnvironment
       ? `TOKEN_SECRET is ${fromEnvironment.length} characters; production needs at least ${MIN_TOKEN_SECRET_LENGTH} characters. Generate one with \`openssl rand -hex 32\`.`

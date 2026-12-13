@@ -42,8 +42,8 @@ test('production with a real secret uses it', () => {
 test('outside production the laptop default still applies, and a set value wins', () => {
   assert.strictEqual(resolveTokenSecret({}), DEVELOPMENT_TOKEN_SECRET);
   assert.strictEqual(resolveTokenSecret({ NODE_ENV: 'development' }), DEVELOPMENT_TOKEN_SECRET);
-  assert.strictEqual(resolveTokenSecret({ NODE_ENV: 'test', TOKEN_SECRET: 'short' }), DEVELOPMENT_TOKEN_SECRET,
-    'a short value is ignored outside production rather than refused, which is what a test constant needs');
+  assert.strictEqual(resolveTokenSecret({ NODE_ENV: 'test', TOKEN_SECRET: 'short' }), 'short',
+    'outside production a set value is used as it is, however short: a laptop must sign with what it was given');
   assert.strictEqual(resolveTokenSecret({ NODE_ENV: 'development', TOKEN_SECRET: 'b'.repeat(20) }), 'b'.repeat(20));
 });
 
