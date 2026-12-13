@@ -712,7 +712,13 @@
             if (peopleSlot && window.HYT_PEOPLE) {
                 /* One card, drawn by the module that also draws the boards' panel and the header
                    box's rows, so the three cannot describe the same account differently. */
-                window.HYT_PEOPLE.render(peopleSlot, cleanQuery, window.HYT_PEOPLE.heading, window.HYT_PEOPLE.cards).then(() => {
+                /* The Students type is the one surface that names a kind of account, so it draws
+                   that kind and nothing else; every other tab keeps the rule that a search returns
+                   accounts wherever it is run. */
+                const peopleOptions = currentTab === 'students'
+                    ? { role: 'student', emptyText: 'No student by that name' }
+                    : undefined;
+                window.HYT_PEOPLE.render(peopleSlot, cleanQuery, window.HYT_PEOPLE.heading, window.HYT_PEOPLE.cards, peopleOptions).then(() => {
                     if (!studentsCount) return;
                     /* an error, or "No one by that name", draws no card: a real zero, said only
                        once the renderer has answered */
