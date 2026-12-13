@@ -1822,7 +1822,7 @@
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         ${courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map(escapeHtml).join(', ')}</p>` : ''}
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
