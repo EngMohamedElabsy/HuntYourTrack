@@ -36,19 +36,67 @@
          two queued behind that crowd: on the served build the account list took seconds to be
          even sent, and until it answered People & Access showed this browser's demo seats over
          an empty table. The console's inline code consumes these promises below. */
+      /* One gate for every admin read on this page: the guard's own answer.
+       *
+       * These reads used to start before guard.js had run, so a student, an employer and a
+       * provider each opened the console, sent /admin/users, /admin/stats, /approvals and the
+       * pipeline reads, and collected 403s before the guard sent them to sign-in. The redirect
+       * was right and nothing protected came back; the defect is the sequencing, and on a slow
+       * link the refusals landed first and the console drew failures it never needed to show.
+       *
+       * So the page asks nothing of an admin-only endpoint until the guard has accepted an admin,
+       * and it asks nothing at all when the guard refuses. The gate is one fetch wrapper rather
+       * than a promise in each module, because a module added later must not be able to reopen
+       * the hole by forgetting it. A request the guard refuses is answered here with the same
+       * 403 the server would have sent, so a module's own failure path still runs.
+       */
       window.__HYT_ADMIN_EARLY = (function () {
         var base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
         var token = '';
         try { token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) {}
         var opts = { headers: { Accept: 'application/json' }, credentials: 'same-origin' };
         if (token) opts.headers.Authorization = 'Bearer ' + token;
+
+        var accepted = new Promise(function (resolve) {
+          var settle = function (user) {
+            resolve(!!user && String(user.role || '').toLowerCase() === 'admin');
+          };
+          var wait = function () {
+            if (window.HYT_AUTH_READY && typeof window.HYT_AUTH_READY.then === 'function') {
+              window.HYT_AUTH_READY.then(settle, function () { resolve(false); });
+              return true;
+            }
+            return false;
+          };
+          if (wait()) return;
+          /* guard.js is the next script on the page: one turn of the loop is enough to see it */
+          setTimeout(wait, 0);
+          /* a guard that redirects never resolves its promise, and the page is leaving */
+          setTimeout(function () { resolve(false); }, 15000);
+        });
+
+        var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+        if (nativeFetch) {
+          window.fetch = function (input, init) {
+            var url = typeof input === 'string' ? input : ((input && input.url) || '');
+            var adminScoped = /\/api\/v1\/(admin\/|approvals|employer\/approvals)/.test(url);
+            if (!adminScoped) return nativeFetch(input, init);
+            return accepted.then(function (ok) {
+              if (ok) return nativeFetch(input, init);
+              return new Response('{"success":false,"error":"An administrator session is required."}',
+                { status: 403, headers: { 'Content-Type': 'application/json' } });
+            });
+          };
+        }
+
         var ask = function (path) {
-          return token ? fetch(base + path, opts).catch(function () { return null; }) : Promise.resolve(null);
+          if (!token) return Promise.resolve(null);
+          return fetch(base + path, opts).catch(function () { return null; });
         };
         var counts = window.HYT_FETCH_JSON
           ? window.HYT_FETCH_JSON('../data/counts.json').catch(function () { return null; })
           : null;
-        return { users: ask('/admin/users?limit=200'), stats: ask('/admin/stats'), counts: counts };
+        return { users: ask('/admin/users?limit=200'), stats: ask('/admin/stats'), counts: counts, accepted: accepted };
       })();
     </script>
     <script src="../js/server-mode.js"></script>
