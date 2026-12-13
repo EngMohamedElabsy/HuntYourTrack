@@ -1928,6 +1928,14 @@
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
         if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
         if (fieldLine) backFacts.push(['Field', fieldLine]);
+        /* The back had a void in the middle on a record that states no duration, level or field:
+           the Middlesex course card was the one he sent back, and it carried nothing but its title
+           between two rules. These are the record's own fields, printed as facts, so the back is
+           filled with what the catalogue knows rather than with space. */
+        if (regionLabel) backFacts.push(['Country', regionLabel]);
+        if (langLabel) backFacts.push(['Language', langLabel]);
+        if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
+        backFacts.push(['Type', isCourse ? 'Course' : (isJob ? 'Job' : 'Internship')]);
 
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
