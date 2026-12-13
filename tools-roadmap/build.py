@@ -106,7 +106,7 @@ def pick(node, used, blocked, rows_all, on_anchor, first_layer, want, avoid_prov
         return [c for c in rows if c['id'] not in used and c['id'] not in blocked
                 and any(rx.search(c.get('title') or '') for rx in rxs)]
     pats = [t for t in node['terms'].split('|') if t.strip()]
-    cands = matches(rows_all[0]) or matches(rows_all[1]) or matches(rows_all[2])
+    cands = matches(rows_all[0]) or matches(rows_all[1])
     if not cands:   # the step's own name is a second, stricter signal: a word of it in the title
         words = name_words(node)
         pats = sorted(words)
@@ -160,8 +160,14 @@ def build():
             return bool(anchor.search((c.get('title') or '') + ' ' + (c.get('provider') or '')))
         own = [c for c in CAT if (c.get('track') or '') in fams and usable(c) and ont.search(c.get('title') or '') and on_anchor(c)]
         drawn = [c for c in CAT if (c.get('track') or '') in fam['draws'] and usable(c)]
-        wide = [c for c in CAT if usable(c) and on_anchor(c)]
-        rows_all = (own, drawn, wide)
+        # There is no third pool. A step used to fall back to the whole catalogue filtered by the
+        # family's anchor word, and that is how a naval-architecture course ("Design Principles for
+        # Ocean Vehicles") reached the first box of the design roadmap and "Poker Theory and
+        # Analytics" reached a mobile app's crash reporting: the anchor matched the word, not the
+        # subject. A step now comes from the family's own rows or from a hand-picked neighbour, and
+        # where neither holds an honest course the step is declared a hole in meta.gaps instead of
+        # being filled with a course about something else.
+        rows_all = (own, drawn)
         base = 2 if len(own) >= 80 else 1     # a rich family can offer a choice at every step
         used, layers = set(), []
         for spec in LAYERS[fam['id']]:
