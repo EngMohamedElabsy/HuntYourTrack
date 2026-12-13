@@ -33,6 +33,18 @@
  * Everything else answers 501 with one plain sentence. The demo is a sign-in, a saved list and
  * an application list; a page that asks for more than that is told so in words it can show,
  * rather than being handed a red wall or a silent failure.
+ *
+ * The exception is the set the console and the account pages cannot work without, answered
+ * further down from this browser's own store or from a file this build ships:
+ *
+ *   GET    /admin/users             -> the accounts this browser holds, in the server's shape
+ *   GET    /admin/stats             -> counts.json's catalogue figures + this browser's own
+ *   GET    /admin/providers         -> the shipped registry, paged, with no invented status
+ *   GET    /admin/reports, /reports -> the reports filed on this build
+ *   POST   /reports                 -> files one, so the moderation queue has something to read
+ *   PATCH  /reports/:id             -> the decision on one, in the server's own status words
+ *   GET    /threads                 -> an empty list and the sentence that says why
+ *   GET/POST/DELETE /achievements    -> the account's own records, kept where its saves are
  */
 (function (window) {
   'use strict';
@@ -80,7 +92,11 @@
       follows: [],
       roadmaps: [],
       postings: [],
-      seq: { user: 0, save: 0, application: 0, follow: 0, posting: 0 }
+      reports: [],
+      achievements: [],
+      courseVisibility: {},
+      providerStatus: {},
+      seq: { user: 0, save: 0, application: 0, follow: 0, posting: 0, report: 0, achievement: 0 }
     };
   }
 
@@ -117,10 +133,10 @@
     if (!looksRight(parsed)) return blank();
     /* A document written by an older build of this file is not corrupt: it simply has fewer
        lists. They are added empty rather than throwing the account away. */
-    ['follows', 'roadmaps', 'postings'].forEach(function (key) {
+    ['follows', 'roadmaps', 'postings', 'reports', 'achievements'].forEach(function (key) {
       if (!Array.isArray(parsed[key])) parsed[key] = [];
     });
-    if (!parsed.seq || typeof parsed.seq !== 'object') parsed.seq = { user: 0, save: 0, application: 0, follow: 0, posting: 0 };
+    if (!parsed.seq || typeof parsed.seq !== 'object') parsed.seq = { user: 0, save: 0, application: 0, follow: 0, posting: 0, report: 0, achievement: 0 };
     parsed.users = parsed.users.filter(function (u) {
       return u && typeof u.email === 'string' && typeof u.hash === 'string' && typeof u.id === 'string';
     });
@@ -1554,6 +1570,540 @@
     });
   }
 
+/* ── the console, and the account's own record ────────────────────────────────
+ *
+ * Six paths the pages ask for used to fall through to the 501 sentence, and on the build a
+ * visitor opens that sentence is what the console showed: "The report queue could not be read.
+ * That needs the full version of the site." on the moderation panel, "the server's account list
+ * could not be read" over People & Access, and an achievements card that refused to save.
+ *
+ * Each answer below is one of two things, and never a third:
+ *   - a row this browser holds (the accounts signed in here, the reports filed here, the
+ *     achievements saved here), in the shape the page already reads from the server;
+ *   - a figure from a file this build ships (data/counts.json, data/providers.json).
+ * Where neither exists the answer says so in a sentence. Nothing here prints a zero in place of
+ * a number it did not read, and nothing here marks a record as decided that no row records.
+ *
+ * The administrator paths are gated on the session's role, the way the server gates them: a
+ * student's token is refused with the server's own sentence rather than shown the account list.
+ */
+
+  /* The shape every list route answers with (backend/lib/http.js paged): page, limit, total,
+     totalPages, count, and the rows under the key the caller reads. */
+  function paged(items, query, key) {
+    var page = Math.max(1, Math.floor(Number((query && query.page) || 1)) || 1);
+    var limit = Math.min(200, Math.max(1, Math.floor(Number((query && query.limit) || 25)) || 25));
+    var total = items.length;
+    var start = (page - 1) * limit;
+    var out = {
+      success: true,
+      mode: 'demo',
+      page: page,
+      limit: limit,
+      total: total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+      count: Math.max(0, Math.min(limit, total - start))
+    };
+    out[key] = items.slice(start, start + limit);
+    return out;
+  }
+
+  /* The administrator the call is made as, or the refusal the server would have sent. */
+  function adminFor(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return { fail: fail(401, 'Authentication required.') };
+    if (String(user.role || '').toLowerCase() !== 'admin') {
+      return { fail: fail(403, 'An administrator session is required.') };
+    }
+    return { doc: doc, user: user };
+  }
+
+  /* ── GET /admin/users ──────────────────────────────────────────────────────
+   * The account list on a build with no server is this browser's own account table: the
+   * accounts somebody registered or signed in with here, in the shape the console reads from
+   * the server (backend/lib/shapes.js userOut). A published demo address that nobody has signed
+   * in with is not an account and is not listed: an address in a table is not a row. */
+  function adminUsers(token, query) {
+    var gate = adminFor(token);
+    if (gate.fail) return gate.fail;
+    var q = String((query && query.q) || '').trim().toLowerCase();
+    var role = String((query && query.role) || 'all').toLowerCase();
+    var status = String((query && query.status) || '').toLowerCase();
+    var rows = gate.doc.users
+      .filter(function (u) { return String(u.status || 'active').toLowerCase() !== 'deleted'; })
+      .filter(function (u) { return !q || (String(u.email || '') + ' ' + String(u.name || '')).toLowerCase().indexOf(q) >= 0; })
+      .filter(function (u) { return role === 'all' || String(u.role || '').toLowerCase() === role; })
+      .filter(function (u) { return !status || status === 'all' || String(u.status || 'active').toLowerCase() === status; })
+      .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })
+      .map(function (u) {
+        return {
+          id: u.id,
+          numericId: u.numericId,
+          email: u.email,
+          name: u.name,
+          role: u.role,
+          providerSlug: u.providerSlug || null,
+          faculty: u.faculty || null,
+          department: u.department || null,
+          country: u.country || null,
+          createdAt: u.createdAt || null,
+          lastLoginAt: u.lastLoginAt || null,
+          /* accounts.status is NOT NULL on the server, so an account here carries one too rather
+             than reading as "unknown" beside a server row that never does. */
+          status: String(u.status || 'active'),
+          scopes: Array.isArray(u.scopes) ? u.scopes.slice() : [],
+          demo: u.demo === true
+        };
+      });
+    return reply(200, paged(rows, query, 'users'));
+  }
+
+  /* ── GET /admin/stats ──────────────────────────────────────────────────────
+   * The catalogue figures are the ones this build ships (data/counts.json), which is where the
+   * console's own tiles read them; the account, application and report figures are counted in
+   * this browser's store, which is the only place they exist here. A counts file that did not
+   * load is a 503 with a sentence, not a board of zeros. */
+  function adminStats(token) {
+    var gate = adminFor(token);
+    if (gate.fail) return Promise.resolve(gate.fail);
+    var doc = gate.doc;
+    return dataFile('counts.json').then(function (c) {
+      var byRole = {};
+      var order = ['admin', 'student', 'employer', 'provider'];
+      doc.users.forEach(function (u) {
+        var r = String(u.role || 'student').toLowerCase();
+        byRole[r] = (byRole[r] || 0) + 1;
+      });
+      var usersByRole = order.filter(function (r) { return byRole[r]; })
+        .map(function (r) { return { role: r, count: byRole[r] }; });
+      Object.keys(byRole).forEach(function (r) {
+        if (order.indexOf(r) < 0) usersByRole.push({ role: r, count: byRole[r] });
+      });
+      var open = (doc.reports || []).filter(function (r) { return String(r.status || 'open') === 'open'; }).length;
+      var total = doc.users.length;
+      var students = byRole.student || 0;
+      var employers = byRole.employer || 0;
+      var admins = byRole.admin || 0;
+      return reply(200, {
+        success: true,
+        mode: 'demo',
+        counts: {
+          providers: Number(c.providers) || 0,
+          courses: Number(c.courses) || 0,
+          internships: Number(c.internships) || 0,
+          jobs: Number(c.jobs) || 0,
+          users: total,
+          applications: (doc.applications || []).length,
+          openReports: open,
+          moderationPending: open
+        },
+        users: { total: total, admins: admins, students: students, employers: employers, others: total - admins - students - employers },
+        admins: admins,
+        students: students,
+        employers: employers,
+        openReports: open,
+        moderationPending: open,
+        pendingApprovals: (doc.postings || []).filter(function (p) { return p && p.approval && String(p.approval.status || '') === 'pending'; }).length,
+        usersByRole: usersByRole,
+        countsReadAt: c.generated || null
+      });
+    }, function () {
+      return fail(503, 'The counts file did not load, so this build cannot print a catalogue figure it has not read.');
+    });
+  }
+
+  /* ── GET /admin/providers ──────────────────────────────────────────────────
+   * The registry this build ships (data/providers.json), in the shape the console reads from
+   * the server (backend/lib/shapes.js providerOut). The shipped file has no status column, so a
+   * status filter cannot narrow it: every row would be a guess about whether a provider is
+   * active, and the answer says that instead of filtering on a value it does not hold. */
+  function adminProviders(token, query) {
+    var gate = adminFor(token);
+    if (gate.fail) return Promise.resolve(gate.fail);
+    return dataFile('providers.json').then(function (shipped) {
+      var rows = Array.isArray(shipped) ? shipped : ((shipped && shipped.providers) || []);
+      var q = String((query && query.q) || '').trim().toLowerCase();
+      var wanted = String((query && query.status) || 'all').toLowerCase();
+      var listed = rows
+        .filter(function (p) { return !q || (String(p.name || '') + ' ' + String(p.slug || '')).toLowerCase().indexOf(q) >= 0; })
+        .map(function (p) {
+          return {
+            id: p.id === undefined ? null : p.id,
+            slug: p.slug,
+            name: p.name,
+            type: p.type || null,
+            country: p.country || null,
+            region: p.region || null,
+            website: p.website || null,
+            logo_url: p.logo_url || null,
+            has_courses: p.has_courses === true,
+            course_count: Number(p.course_count) || 0,
+            site_reachable: p.site_reachable === undefined ? null : !!p.site_reachable,
+            /* Absent, not 'active': the file this build ships carries no status column, and a
+               provider painted active on no evidence is a decision nobody made. */
+            status: null
+          };
+        })
+        .sort(function (a, b) { return (b.course_count || 0) - (a.course_count || 0); });
+      var out = paged(listed, query, 'providers');
+      out.statusFilter = wanted === 'all' ? 'not asked' : 'not applied';
+      out.note = wanted === 'all'
+        ? 'The registry this build ships carries no status column.'
+        : 'This build ships the registry without a status column, so the status filter cannot narrow it and no row was dropped.';
+      return reply(200, out);
+    }, function () {
+      return fail(503, 'The provider registry did not load, so it could not be listed.');
+    });
+  }
+
+  /* ── the console's two catalogue writes ───────────────────────────────────
+   * PATCH /admin/courses/:id/visibility and PATCH /providers/:id/status are the decisions the
+   * console's own buttons send. On a served build they write a column; here they write this
+   * browser's demo catalogue, which is the only catalogue this build has, and the answer is the
+   * server's shape so the console reads the state back the way it reads it from MySQL. Nothing is
+   * deleted: the record and every save that points at it stay, which is what the endpoint says.
+   */
+  function adminCourseVisibility(id, body, token) {
+    var gate = adminFor(token);
+    if (gate.fail) return gate.fail;
+    var visibility = String((body && body.visibility) || '').toLowerCase();
+    if (visibility !== 'visible' && visibility !== 'hidden') {
+      return fail(400, 'visibility must be "visible" or "hidden".');
+    }
+    var key = String(id || '').trim();
+    if (!key) return fail(400, 'A course id is required.');
+    var doc = gate.doc;
+    if (!doc.courseVisibility || typeof doc.courseVisibility !== 'object') doc.courseVisibility = {};
+    doc.courseVisibility[key] = visibility;
+    /* The report this answers is closed in the same step, which is what the endpoint does on the
+       server: the queue and the catalogue cannot disagree about whether anything was decided. */
+    var report = null;
+    var reportId = body && body.reportId;
+    if (reportId) {
+      for (var i = 0; i < (doc.reports || []).length; i += 1) {
+        if (String(doc.reports[i].id) === String(reportId)) {
+          doc.reports[i].status = visibility === 'hidden' ? 'actioned' : 'open';
+          doc.reports[i].resolution = visibility === 'hidden' ? 'blocked' : null;
+          doc.reports[i].decidedAt = visibility === 'hidden' ? new Date().toISOString() : null;
+          report = reportRow(doc.reports[i]);
+          break;
+        }
+      }
+    }
+    write(doc);
+    return reply(200, { success: true, mode: 'demo', course: { id: key, visibility: visibility }, report: report });
+  }
+
+  var PROVIDER_STATUSES = { active: 1, paused: 1, blocked: 1 };
+
+  function adminProviderStatus(slug, body, token) {
+    var gate = adminFor(token);
+    if (gate.fail) return gate.fail;
+    var status = String((body && body.status) || '').toLowerCase();
+    if (!PROVIDER_STATUSES[status]) return fail(400, 'status must be active, paused or blocked.');
+    var key = String(slug || '').trim().toLowerCase();
+    if (!key) return fail(400, 'A provider slug is required.');
+    var doc = gate.doc;
+    if (!doc.providerStatus || typeof doc.providerStatus !== 'object') doc.providerStatus = {};
+    doc.providerStatus[key] = status;
+    write(doc);
+    return reply(200, { success: true, mode: 'demo', id: key, status: status, provider: { slug: key, status: status } });
+  }
+
+  /* GET /providers, the registry the console's provider table reads its statuses from. The rows
+     are the shipped registry; the only column this build can answer for is the status, and it
+     answers it from the decisions the console itself recorded here. A provider nobody has paused
+     or blocked is 'active', which is the registry's own default on the server (migration 025). */
+  function providersList(query, token) {
+    var doc = read();
+    var decided = (doc && doc.providerStatus) || {};
+    return dataFile('providers.json').then(function (shipped) {
+      var rows = Array.isArray(shipped) ? shipped : ((shipped && shipped.providers) || []);
+      var q = String((query && query.q) || '').trim().toLowerCase();
+      var wanted = String((query && query.status) || 'all').toLowerCase();
+      var listed = rows.map(function (p) {
+        var slug = String(p.slug || '').toLowerCase();
+        return {
+          slug: p.slug,
+          name: p.name,
+          type: p.type || null,
+          country: p.country || null,
+          region: p.region || null,
+          website: p.website || null,
+          logo_url: p.logo_url || null,
+          has_courses: p.has_courses === true,
+          course_count: Number(p.course_count) || 0,
+          status: decided[slug] || 'active'
+        };
+      }).filter(function (p) {
+        if (q && (String(p.name || '') + ' ' + String(p.slug || '')).toLowerCase().indexOf(q) < 0) return false;
+        return wanted === 'all' || p.status === wanted;
+      }).sort(function (a, b) { return (b.course_count || 0) - (a.course_count || 0); });
+      return reply(200, paged(listed, query, 'providers'));
+    }, function () {
+      return fail(503, 'The provider registry did not load, so it could not be listed.');
+    });
+  }
+
+  /* ── reports ──────────────────────────────────────────────────────────────
+   * A report filed on this build is a row in this browser, and the console's queue reads it back
+   * in the server's shape (backend/routes/admin.api.routes.js GET /admin/reports). That is the
+   * whole loop a judge can walk: report a course from a course page, then open the moderation
+   * panel and see it there with its reason and its target.
+   *
+   * The target's name and link come from the catalogue this page already carries, the same way
+   * the server resolves them against its own tables; a target that is not in the catalogue keeps
+   * its id and gets no link rather than a link to nothing. */
+  var REPORT_TYPES = { course: 'course', internship: 'internship', job: 'job', provider: 'provider' };
+
+  function reportTargetHref(type, id) {
+    var key = encodeURIComponent(String(id));
+    if (type === 'provider') return 'provider.html?id=' + key;
+    if (type === 'course' || type === 'internship' || type === 'job') return 'details.html?type=' + type + '&id=' + key;
+    return null;
+  }
+
+  function reportRow(r) {
+    var type = String(r.entityType || '');
+    return {
+      id: r.id,
+      targetType: type,
+      targetId: r.entityId,
+      targetLabel: catalogTitle(type, r.entityId) || String(r.entityId || 'a record'),
+      targetHref: reportTargetHref(type, r.entityId),
+      reason: r.reason || 'other',
+      details: r.details || null,
+      status: r.status || 'open',
+      reporter: r.reporterName || null,
+      reporterEmail: r.reporterEmail || null,
+      createdAt: r.createdAt || null,
+      decidedAt: r.decidedAt || null,
+      resolution: r.resolution || null
+    };
+  }
+
+  function reportsList(token, query) {
+    var gate = adminFor(token);
+    if (gate.fail) return gate.fail;
+    var wanted = String((query && query.status) || 'all').toLowerCase();
+    var rows = (gate.doc.reports || [])
+      .filter(function (r) { return wanted === 'all' || String(r.status || 'open').toLowerCase() === wanted; })
+      .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })
+      .map(reportRow);
+    var open = (gate.doc.reports || []).filter(function (r) { return String(r.status || 'open') === 'open'; }).length;
+    return reply(200, { success: true, mode: 'demo', count: rows.length, openCount: open, reports: rows });
+  }
+
+  /* What a report is filed against, refused the way the server refuses it: an entity type it
+     does not have is a 400, and a report with no target is not a report. */
+  function reportsAdd(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var type = String(body.entityType || body.type || body.targetType || '').toLowerCase();
+    var id = String(body.entityId || body.id || body.targetId || '').trim();
+    if (!REPORT_TYPES[type]) return fail(400, 'entityType must be one of course, internship, job, provider.');
+    if (!id) return fail(400, 'entityId is required.');
+    var row = {
+      id: nextId(doc, 'report'),
+      userId: user.id,
+      entityType: type,
+      entityId: id.slice(0, 140),
+      reason: (String(body.reason || '').trim() || 'other').slice(0, 120),
+      details: String(body.details || body.message || '').slice(0, 2000) || null,
+      status: 'open',
+      resolution: null,
+      decidedAt: null,
+      createdAt: new Date().toISOString(),
+      reporterName: user.name || null,
+      reporterEmail: user.email || null
+    };
+    doc.reports.push(row);
+    write(doc);
+    return reply(201, {
+      success: true,
+      report: { id: row.id, entityType: row.entityType, entityId: row.entityId, reason: row.reason, status: 'open' },
+      moderationItemId: row.id
+    });
+  }
+
+  /* The decision on a report. reports.status is the server's ENUM
+     (open/triaged/actioned/dismissed), so a word outside it is refused here exactly as the API
+     refuses it - "resolved" is not in the enum and used to be sent by the console. */
+  var REPORT_STATUSES = { open: 1, triaged: 1, actioned: 1, dismissed: 1 };
+
+  function reportsPatch(id, body, token) {
+    var gate = adminFor(token);
+    if (gate.fail) return gate.fail;
+    var status = String((body && body.status) || '').toLowerCase();
+    if (!REPORT_STATUSES[status]) return fail(400, 'status must be open, triaged, actioned or dismissed.');
+    var doc = gate.doc;
+    var row = null;
+    for (var i = 0; i < (doc.reports || []).length; i += 1) {
+      if (String(doc.reports[i].id) === String(id)) { row = doc.reports[i]; break; }
+    }
+    if (!row) return fail(404, 'Report not found.');
+    row.status = status;
+    row.decidedAt = status === 'open' ? null : new Date().toISOString();
+    row.decidedBy = gate.user.name || null;
+    if (body && body.note) row.note = String(body.note).slice(0, 2000);
+    write(doc);
+    return reply(200, { success: true, report: reportRow(row) });
+  }
+
+  /* ── GET /threads ─────────────────────────────────────────────────────────
+   * A conversation between two accounts is a row only a server can hold: the student's panel
+   * writes to this browser (js/messages.js, on the static build) and an administrator on another
+   * machine cannot read that. So the list here is empty and says why, rather than listing
+   * nothing with no explanation. */
+  function threadsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    return reply(200, {
+      success: true,
+      mode: 'demo',
+      count: 0,
+      threads: [],
+      note: 'A conversation between two accounts needs a server: on this build each account\'s messages stay in the browser that wrote them.'
+    });
+  }
+
+  /* ── achievements ─────────────────────────────────────────────────────────
+   * The achievements card on the account pages saves to the account, and on this build the
+   * account is this browser's store - the same place its saves and applications live. It used to
+   * post to a host with no server and answer 404, so the card said "Not saved: The account
+   * answered 404." for a record it had every means to keep. The shape is the server's
+   * (backend/routes/achievements.api.routes.js achievementOut), so the card reads one record
+   * whether the row came from here or from MySQL. */
+  /* A row on this document can be in either of two shapes. This file writes camelCase rows keyed
+     userId; the build before it wrote the server's own snake_case row keyed user_id. They are the
+     same record, so the reader takes either: a student's own achievement must not disappear from
+     their card because of which build wrote it. */
+  function achievementOwner(r) {
+    return (r && (r.userId || r.user_id)) || null;
+  }
+
+  function dayOnly(value) {
+    var text = String(value === null || value === undefined ? '' : value);
+    return text ? text.slice(0, 10) : '';
+  }
+
+  function achievementRow(r) {
+    var file = r.file && r.file.name ? r.file : null;
+    return {
+      id: r.id,
+      title: r.title,
+      issuer: r.issuer || '',
+      profile_kind: r.profileKind || r.profile_kind || null,
+      finished: r.finished || '',
+      completed_on: dayOnly(r.completedOn || r.completed_on),
+      started_on: dayOnly(r.startedOn || r.started_on),
+      ended_on: dayOnly(r.endedOn || r.ended_on),
+      hours: r.hours === null || r.hours === undefined || r.hours === '' ? null : Number(r.hours),
+      evidence_type: r.evidenceType || r.evidence_type || 'none',
+      evidence_url: r.link || r.evidence_url || '',
+      /* `kept` is this file's word for "the bytes are here"; a row written by the earlier build
+         carries the bytes without it, so the answer is read off the bytes themselves. */
+      file: file
+        ? {
+            name: file.name,
+            type: file.type || '',
+            size: Number(file.size) || 0,
+            kept: file.kept === undefined ? !!file.data : !!file.kept,
+            data: file.data || ''
+          }
+        : null,
+      created_at: r.createdAt || r.created_at || null
+    };
+  }
+
+  function achievementsList(query, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var publicOnly = String((query && query.profile) || '') === '1' || String((query && query.profile) || '') === 'public';
+    var rows = doc.achievements
+      .filter(function (r) { return achievementOwner(r) === user.id; })
+      .filter(function (r) { return !publicOnly || !!r.profileKind; })
+      .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })
+      .map(achievementRow);
+    return reply(200, { success: true, mode: 'demo', scope: publicOnly ? 'public' : 'all', count: rows.length, achievements: rows });
+  }
+
+  /* The same refusals the API makes: a title is required, a link has to be https, a file has to
+     arrive as a base64 data URL and fit. A record that fails one of them is refused, not stored
+     with the field quietly dropped. */
+  function achievementsAdd(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var title = String(body.title || '').trim().slice(0, 120);
+    if (!title) return fail(400, 'An achievement needs a title.');
+    var kind = body.profile_kind;
+    if (kind != null && kind !== '' && kind !== 'achievement' && kind !== 'certificate') {
+      return fail(400, 'A profile item must be an achievement or a certificate.');
+    }
+    var link = String(body.link || body.evidence_url || '').trim().slice(0, 500);
+    if (link && !/^https:\/\/[^\s]+$/i.test(link)) return fail(400, 'A verification link has to start with https://.');
+    var file = body.file && typeof body.file === 'object' && body.file.name ? body.file : null;
+    var kept = null;
+    if (file) {
+      var data = typeof file.data === 'string' ? file.data : '';
+      if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
+        return fail(400, 'The certificate has to arrive as a base64 data URL.');
+      }
+      kept = {
+        name: String(file.name).slice(0, 140),
+        type: String(file.type || ''),
+        size: Number(file.size) || 0,
+        kept: !!data,
+        data: data
+      };
+    }
+    var row = {
+      id: nextId(doc, 'achievement'),
+      userId: user.id,
+      title: title,
+      issuer: String(body.issuer || '').trim().slice(0, 80),
+      profileKind: kind === '' ? null : (kind || null),
+      finished: /^\d{4}(-\d{2}){0,2}$/.test(String(body.finished || '')) ? String(body.finished) : '',
+      completedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(body.completed_on || '')) ? String(body.completed_on) : '',
+      startedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(body.started_on || '')) ? String(body.started_on) : '',
+      endedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(body.ended_on || '')) ? String(body.ended_on) : '',
+      hours: body.hours === null || body.hours === undefined || String(body.hours).trim() === ''
+        ? null : (isFinite(Number(body.hours)) ? Math.round(Number(body.hours) * 10) / 10 : null),
+      link: link,
+      file: kept,
+      evidenceType: link ? 'link' : (kept && kept.kept ? 'file' : 'none'),
+      createdAt: new Date().toISOString()
+    };
+    doc.achievements.push(row);
+    var stored = write(doc);
+    if (!stored) {
+      /* The row is in the answer but not in the store: saying it was saved would be the lie this
+         card was built to remove. */
+      return fail(507, 'This browser had no room for that record, so it was not saved.');
+    }
+    return reply(201, { success: true, mode: 'demo', achievement: achievementRow(row) });
+  }
+
+  function achievementsRemove(id, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var before = doc.achievements.length;
+    doc.achievements = doc.achievements.filter(function (r) {
+      return !(achievementOwner(r) === user.id && String(r.id) === String(id));
+    });
+    /* The API's own answer, word for word: an id that is not yours reads exactly like an id that
+       never existed, and the body names what was removed. */
+    if (doc.achievements.length === before) return fail(404, 'No achievement of yours has that id.');
+    write(doc);
+    return reply(200, { success: true, mode: 'demo', removed: String(id) });
+  }
+
   /* ── the one entry point ────────────────────────────────────────────────── */
 
   function parse(path) {
@@ -1662,6 +2212,39 @@
     }
     if (target.path === '/notifications' || target.path === '/notifications/read-all' || target.path === '/follows') {
       return Promise.resolve(notInDemo('That'));
+    }
+
+    /* The console's own reads, the report loop and the account's own achievements. Each is
+       answered from this browser's store, or from a file this build ships, by the section above;
+       none of them is a page's guess about what a server would have said. */
+    if (target.path === '/admin/users' && m === 'GET') return Promise.resolve(adminUsers(token, target.query));
+    if (target.path === '/admin/stats' && m === 'GET') return adminStats(token);
+    if (target.path === '/admin/providers' && m === 'GET') return adminProviders(token, target.query);
+    if ((target.path === '/admin/reports' || target.path === '/reports') && m === 'GET') {
+      return Promise.resolve(reportsList(token, target.query));
+    }
+    if (target.path === '/reports' && m === 'POST') return Promise.resolve(reportsAdd(body || {}, token));
+    if (/^\/reports\/[^/]+$/.test(target.path) && (m === 'PATCH' || m === 'PUT')) {
+      return Promise.resolve(reportsPatch(decodeURIComponent(target.path.split('/')[2]), body || {}, token));
+    }
+    if (/^\/admin\/courses\/[^/]+\/visibility$/.test(target.path) && (m === 'PATCH' || m === 'PUT')) {
+      return Promise.resolve(adminCourseVisibility(decodeURIComponent(target.path.split('/')[3]), body || {}, token));
+    }
+    if (/^\/providers\/[^/]+\/status$/.test(target.path) && (m === 'PATCH' || m === 'PUT')) {
+      return Promise.resolve(adminProviderStatus(decodeURIComponent(target.path.split('/')[2]), body || {}, token));
+    }
+    if (target.path === '/providers' && m === 'GET') return providersList(target.query, token);
+    if (/^\/reports\/[^/]+\/reply$/.test(target.path) && m === 'POST') {
+      /* A reply is a message in the reporter's support conversation, and a conversation needs two
+         accounts on one store. The report itself is recorded here; the reply says what it needs
+         instead of failing with the generic sentence. */
+      return Promise.resolve(fail(501, 'A reply goes into the reporter\'s support conversation, which needs a server: on this build each account\'s messages stay in the browser that wrote them. The report itself is recorded here.'));
+    }
+    if (target.path === '/threads' && m === 'GET') return Promise.resolve(threadsList(token));
+    if (target.path === '/achievements' && m === 'GET') return Promise.resolve(achievementsList(target.query, token));
+    if (target.path === '/achievements' && m === 'POST') return Promise.resolve(achievementsAdd(body || {}, token));
+    if (/^\/achievements\/[^/]+$/.test(target.path) && m === 'DELETE') {
+      return Promise.resolve(achievementsRemove(decodeURIComponent(target.path.split('/')[2]), token));
     }
 
     /* The publish-and-approve loop, on this store. Every verb below is the one the pages

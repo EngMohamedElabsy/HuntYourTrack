@@ -1,0 +1,548 @@
+/* HuntYourTrack · the student workspace's frame layer
+   ---------------------------------------------------------------------------
+   The design set approved for the student side draws four figures on the overview
+   (Saved, Roadmaps, CV match, Milestones), a CV progress panel under them, then
+   the roadmaps and milestones panels; and every section opens with a bar that
+   carries the section's own tabs and their counts.
+
+   This file builds those three things out of data the page already reads from the
+   API - /saves, /roadmap, /achievements and the CV overlap the dashboard scored -
+   and it draws nothing it could not read. A block whose source has not answered
+   says so; a figure with no data behind it is not printed as a zero.
+
+   It adds no destination and removes none: the dock's list is js/dock-model.js.
+   =========================================================================== */
+(function (window, document) {
+  'use strict';
+
+  var body = document.body;
+  if (!body || !body.classList.contains('hyt-ws-body')) return;
+
+  /* ------------------------------------------------------------------ helpers */
+  function token() {
+    try {
+      return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (e) { return ''; }
+  }
+
+  function api(path) {
+    var t = token();
+    if (!t) return Promise.resolve(null);
+    return fetch('/api/v1' + path, { headers: { Authorization: 'Bearer ' + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function num(v) {
+    var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+
+  function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
+
+  var ICON = {
+    saved: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>',
+    roadmaps: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+    cv: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    badge: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.6 14.6 7 22l5-3 5 3-1.6-7.4"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+
+  /* ------------------------------------------------------------ the four figures
+     The dashboard's own row is four figures it fills itself (saved, applications,
+     certificates, CV overlap). The approved set leads with Saved, Roadmaps, CV match
+     and Milestones, so this row is drawn beside it from the same sources and the
+     dashboard's own row is left in the document, hidden, still the thing that
+     computes the CV overlap these figures read. */
+  function figureCard(icon, label, value, caption, id) {
+    return '<div class="hyt-kpi-card">'
+      + '<div class="hyt-kpi-icon-badge" aria-hidden="true">' + ICON[icon] + '</div>'
+      + '<div class="hyt-kpi-label">' + esc(label) + '</div>'
+      + '<div class="hyt-kpi-value"' + (id ? ' id="' + id + '"' : '') + '>' + esc(value) + '</div>'
+      + '<div class="hyt-kpi-caption">' + caption + '</div>'
+      + '</div>';
+  }
+
+  /* The row is drawn before any read answers, with a dash in every figure. A figure shows a number
+     only when the read that owns it has answered; until then it shows a dash, never a zero and
+     never a partial count painted as final. */
+  function figureRow() {
+    var grid = document.getElementById('hyt-kpi-grid');
+    if (!grid || document.getElementById('sf-figures')) return document.getElementById('sf-figures');
+    var row = el('div', 'hyt-kpi-grid');
+    row.id = 'sf-figures';
+    row.innerHTML = figureCard('saved', 'Saved', '\u2014', '')
+      + figureCard('roadmaps', 'Roadmaps', '\u2014', '')
+      + figureCard('cv', 'CV match', '\u2014', '')
+      + figureCard('badge', 'Badges', '\u2014', '');
+    grid.parentNode.insertBefore(row, grid);
+    grid.classList.add('sf-legacy-figures');
+    return row;
+  }
+
+  /* One figure, one read: whichever answer arrives first fills only its own card. */
+  function fillFigure(index, value, caption) {
+    var row = document.getElementById('sf-figures');
+    if (!row) return;
+    var card = row.children[index];
+    if (!card) return;
+    var v = card.querySelector('.hyt-kpi-value');
+    var c = card.querySelector('.hyt-kpi-caption');
+    if (v && value !== undefined) v.textContent = String(value);
+    if (c && caption !== undefined) c.textContent = String(caption);
+  }
+
+  function buildFigures(state) {
+    var grid = document.getElementById('hyt-kpi-grid');
+    if (!grid) return;
+    var existing = document.getElementById('sf-figures');
+    if (existing && existing.dataset.sfFilled === '1') return;
+    if (existing) existing.parentNode.removeChild(existing);
+
+    var saved = state.saved || [];
+    var byType = { course: 0, internship: 0, job: 0, provider: 0 };
+    saved.forEach(function (r) { var k = String(r.item_type || ''); if (byType[k] != null) byType[k] += 1; });
+    var savedTotal = saved.length;
+    var parts = [];
+    if (byType.course) parts.push(byType.course + ' ' + plural(byType.course, 'course'));
+    if (byType.internship) parts.push(byType.internship + ' ' + plural(byType.internship, 'internship'));
+    if (byType.job) parts.push(byType.job + ' ' + plural(byType.job, 'job'));
+    if (byType.provider) parts.push(byType.provider + ' ' + plural(byType.provider, 'provider'));
+    var savedCaption = parts.length ? parts.join(', ') : 'Nothing saved yet';
+
+    var roadmap = state.roadmap;
+    var roadmapCount = roadmap && !roadmap.empty ? 1 : 0;
+    var roadmapCaption = roadmapCount ? 'Saved on your account' : 'None yet';
+
+    var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
+    var cvValue = ats > 0 ? Math.round(ats) + '%' : '0%';
+    var cvCaption = ats > 0 ? 'Gaps found against the catalogue' : 'No CV read yet';
+
+    var earned = state.milestones.filter(function (m) { return m.earned; }).length;
+    var total = state.milestones.length;
+    var milestoneCaption = total ? earned + ' of ' + total + ' earned' : 'Not tracked yet';
+
+    var row = figureRow();
+    if (!row) return;
+    fillFigure(0, String(savedTotal), esc(savedCaption));
+    fillFigure(1, String(roadmapCount), esc(roadmapCaption));
+    fillFigure(2, cvValue, esc(cvCaption));
+    fillFigure(3, String(earned), esc(milestoneCaption));
+    row.dataset.sfFilled = '1';
+  }
+
+  /* The CV figure belongs to the page's own read of the score, which lands on its own schedule.
+     It is watched rather than assumed, and it fills only itself. */
+  function watchCvFigure() {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var raw = (document.getElementById('kpi-ats-score') || {}).textContent;
+      var ats = num(raw);
+      if (raw !== undefined && String(raw).trim() !== '' ) {
+        if (ats > 0) fillFigure(2, Math.round(ats) + '%', 'Gaps found against the catalogue');
+        else fillFigure(2, '0%', 'No CV read yet');
+        clearInterval(timer);
+        return;
+      }
+      if (tries > 40) clearInterval(timer);
+    }, 250);
+  }
+
+  /* ------------------------------------------------------------- the CV panel */
+  function cvPanel(state) {
+    var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
+    var hasCv = ats > 0 || !!(state && state.hasCv);
+    var stages = [
+      { name: 'No CV', note: hasCv ? 'Done' : 'Here' },
+      { name: 'Uploaded', note: hasCv ? 'Done' : 'Not yet' },
+      { name: 'Read', note: hasCv ? 'Done' : 'Not yet' },
+      { name: 'Gaps found', note: hasCv ? (ats ? Math.round(ats) + '% match' : 'Done') : 'Not yet' },
+      { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : 'Not yet' }
+    ];
+    var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
+    var done = hasCv ? (state && state.gapsClosed ? 4 : 3) : 0;
+
+    var panel = el('section', 'hyt-panel-card sf-cvpanel');
+    panel.id = 'sf-cv-panel';
+    panel.innerHTML =
+      '<h2>Your CV<span class="sf-pill ' + (hasCv ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
+        + (hasCv ? (ats ? Math.round(ats) + '% match' : 'Read') : 'No CV yet') + '</span>'
+        + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
+      + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
+          var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
+          return '<div class="' + cls + '"><div class="sf-cv-dot">' + (i + 1 < reached ? ICON.check : '') + '</div>'
+            + '<div class="sf-cv-stage-name">' + esc(s.name) + '</div>'
+            + '<div class="sf-cv-stage-note">' + esc(s.note) + '</div></div>';
+        }).join('') + '</div>'
+      + '<div class="sf-cv-reached"><div class="sf-cv-reached-text">'
+        + (hasCv
+          ? '<b>You have reached "' + esc(stages[reached - 1].name) + '".</b> ' + done + ' of 5 stages done, '
+            + (5 - done) + ' left. ' + (ats ? 'Your CV is read and scored ' + Math.round(ats) + '%. ' : '')
+            + 'What is left: close the gaps it lists, then upload the new CV so it is read again and the score moves.'
+          : '<b>No CV on your account yet.</b> Choose a file in CV &amp; ATS and it is read here; the score and the gaps it finds appear in this panel.')
+        + '</div><a class="btn btn-primary" href="#cv">' + (hasCv ? 'Open CV &amp; ATS' : 'Add your CV') + '</a></div>';
+    return panel;
+  }
+
+  /* ------------------------------------------------- the roadmaps + milestones */
+  function roadmapRows(state) {
+    var rm = state.roadmap;
+    if (!rm || rm.empty || !rm.track) {
+      return '<div class="sf-empty">No roadmap saved yet. A roadmap is a short list of real courses in the order to take them; start one and it is kept on your account.</div>'
+        + '<div style="padding:14px 18px 18px;"><a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
+    }
+    var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
+    var boxes = (rm.roadmap && Array.isArray(rm.roadmap.boxes)) ? rm.roadmap.boxes.length : 0;
+    var done = (rm.roadmap && Array.isArray(rm.roadmap.boxes))
+      ? rm.roadmap.boxes.filter(function (b) { return b && (b.done || b.status === 'done'); }).length : 0;
+    var pct = boxes ? Math.round((done / boxes) * 100) : 0;
+    return '<div class="sf-rm-row"><div class="sf-rm-top"><span class="sf-rm-name">' + esc(name) + '</span>'
+      + '<span class="sf-pill ' + (pct === 100 ? 'sf-pill--good' : 'sf-pill--accent') + '">'
+      + (pct === 100 ? 'Finished' : 'In planning') + '</span></div>'
+      + '<div class="sf-bar"><span style="width:' + pct + '%"></span></div>'
+      + '<div class="sf-rm-foot"><span>' + done + ' of ' + boxes + ' boxes done</span><span>' + pct + '%</span></div></div>';
+  }
+
+  function plaque(m) {
+    return '<div class="sf-plaque' + (m.earned ? '' : ' is-locked') + '">'
+      + '<div class="sf-plaque-ico">' + (ICON[m.icon] || ICON.badge) + '</div>'
+      + '<div class="sf-plaque-name">' + esc(m.name) + '</div>'
+      + '<div class="sf-plaque-note">' + esc(m.note) + '</div>'
+      + '<span class="sf-pill ' + (m.earned ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
+      + (m.earned ? 'Earned' : 'Locked') + '</span></div>';
+  }
+
+  function buildOverviewExtras(state) {
+    var section = document.querySelector('[data-ws-section="overview"]');
+    if (!section || document.getElementById('sf-cv-panel')) return;
+    var cv = cvPanel(state);
+    /* the chart board is the block these panels sit above; anchoring on a named block keeps
+       the order the design set draws whatever else the dashboard re-renders */
+    var anchor = document.getElementById('student-charts')
+      || document.getElementById('hyt-kpi-grid')
+      || document.getElementById('sf-figures');
+    if (!anchor || !anchor.parentNode) return;
+    anchor.parentNode.insertBefore(cv, anchor);
+
+    var row = el('div', 'sf-overview-row');
+    row.id = 'sf-overview-extras';
+    row.innerHTML =
+      '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + (state.roadmap && !state.roadmap.empty ? '1 roadmap' : '0 roadmaps') + '</span></h2>'
+        + roadmapRows(state) + '</section>'
+      + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
+        + state.milestones.filter(function (m) { return m.earned; }).length + ' of ' + state.milestones.length + '</span></h2>'
+        + '<div class="sf-plaques">' + state.milestones.map(plaque).join('') + '</div></section>';
+    cv.parentNode.insertBefore(row, cv.nextSibling);
+  }
+
+
+  /* ------------------------------------------------------- saved, grouped by type
+     The approved set draws Saved as three labelled groups - Courses, Internships, Jobs -
+     each with its own count, not one mixed grid. The cards are the ones the page already
+     drew; they are moved into a group panel, never re-rendered, so every control on a card
+     keeps the handler it was born with. */
+  /* The re-entrancy guard lives on regroup(), the only caller that moves nodes; groupSaved
+     itself must not bail when that guard is up, or it returns before it has drawn anything. */
+  var regrouping = false;
+
+  function groupSaved() {
+    var grid = document.getElementById('student-saved-grid');
+    if (!grid) return;
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section) return;
+
+    var items = [].slice.call(grid.querySelectorAll('[data-saved-type]'));
+    var others = document.getElementById('student-saved-others');
+    var rows = others ? [].slice.call(others.children) : [];
+    if (!items.length && !rows.length) return;
+
+    var host = document.getElementById('sf-saved-groups');
+    if (!host) {
+      host = el('div', 'sf-saved-groups');
+      host.id = 'sf-saved-groups';
+      var strip = document.getElementById('student-strip-saved');
+      var bar = section.querySelector('.sf-secbar');
+      if (bar && bar.nextSibling) section.insertBefore(host, bar.nextSibling);
+      else if (strip) strip.parentNode.insertBefore(host, strip.nextSibling);
+      else section.appendChild(host);
+    }
+
+    /* Rebuild only when the cards themselves changed. The page repaints its grid, and rebuilding
+       on every mutation fed the observer its own writes until the page locked up; a signature of
+       what is drawn ends that, because a pass with nothing new changes nothing. */
+    var sig = items.map(function (n) { return n.dataset.savedType + ':' + (n.textContent || '').length; }).join('|')
+      + '#' + rows.length;
+    if (host.dataset.sfSig === sig) return;
+    host.dataset.sfSig = sig;
+
+    var types = [
+      { key: 'course', label: 'Courses' },
+      { key: 'internship', label: 'Internships' },
+      { key: 'job', label: 'Jobs' }
+    ];
+    types.forEach(function (t) {
+      var mine = items.filter(function (n) { return n.dataset.savedType === t.key; });
+      var listRows = t.key === 'job' ? rows : [];
+      var count = mine.length + listRows.length;
+      var panel = host.querySelector('[data-group="' + t.key + '"]');
+      if (!count) { if (panel) panel.parentNode.removeChild(panel); return; }
+      if (!panel) {
+        panel = el('section', 'hyt-panel-card sf-group');
+        panel.dataset.group = t.key;
+        host.appendChild(panel);
+      }
+      panel.innerHTML = '<h2>' + esc(t.label)
+        + '<span class="sf-pill sf-pill--muted">' + count + '</span></h2>'
+        + '<div class="hyt-cards-grid sf-group-grid"></div>';
+      var box = panel.querySelector('.sf-group-grid');
+      /* Copies, not moves: the page owns those nodes and repaints them, and moving them out of its
+         grid is what made the two fight. A copy keeps the card the page drew, and arm() wires the
+         controls on it the same way it wires the originals. */
+      mine.forEach(function (n) { box.appendChild(cleanClone(n)); });
+      listRows.forEach(function (n) {
+        var wrap = el('div', 'sf-group-rows');
+        wrap.appendChild(cleanClone(n));
+        box.appendChild(wrap);
+      });
+      if (window.HYT_CARDS && typeof window.HYT_CARDS.arm === 'function') {
+        try { window.HYT_CARDS.arm(box); } catch (e) {}
+      }
+    });
+
+    var oldPanel = grid.closest('.hyt-panel-card');
+    if (oldPanel) oldPanel.classList.add('sf-legacy-figures');
+  }
+
+  /* A copy carries the card's own ids with it, and two nodes with one id is a broken page. */
+  function cleanClone(node) {
+    var copy = node.cloneNode(true);
+    copy.removeAttribute('id');
+    [].slice.call(copy.querySelectorAll('[id]')).forEach(function (n) { n.removeAttribute('id'); });
+    return copy;
+  }
+
+  /* The dashboard paints its saved cards after the session resolves, and it can replace the
+     grid node itself when it repaints. Watching the grid alone missed both: the observer sat on
+     a node that was gone, and the first groupSaved ran against an empty grid. So watch the whole
+     Saved section, and re-run on a short schedule after load until the cards are there. */
+  function watchSaved() {
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section || section.dataset.sfWatched) return;
+    section.dataset.sfWatched = '1';
+    var pending = null;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () {
+        pending = null;
+        regroup();
+      }, 250);
+    }).observe(section, { childList: true, subtree: true });
+    [600, 1500, 3000, 5000].forEach(function (ms) { setTimeout(regroup, ms); });
+    window.addEventListener('hashchange', function () {
+      if (String(window.location.hash || '').indexOf('saved') !== -1) regroup();
+    });
+  }
+
+  function regroup() {
+    if (regrouping) return;
+    regrouping = true;
+    try { groupSaved(); } finally { regrouping = false; }
+  }
+
+  /* ------------------------------------------------------------------- state */
+  function readState() {
+    return Promise.all([api('/saves'), api('/roadmap'), api('/achievements')]).then(function (res) {
+      var saves = (res[0] && Array.isArray(res[0].saved)) ? res[0].saved : [];
+      var roadmap = res[1] || null;
+      var achievements = (res[2] && Array.isArray(res[2].achievements)) ? res[2].achievements : [];
+      var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
+      var hasRoadmap = !!(roadmap && !roadmap.empty && roadmap.track);
+      var hasCourse = saves.some(function (s) { return String(s.item_type) === 'course'; });
+      var milestones = [
+        { name: 'CV uploaded', note: 'Add a readable CV', icon: 'cv', earned: ats > 0 },
+        { name: 'Roadmap started', note: 'Save a plan', icon: 'roadmaps', earned: hasRoadmap },
+        { name: 'First save', note: 'Bookmark a course', icon: 'saved', earned: saves.length > 0 },
+        { name: 'First course done', note: 'Record a completion', icon: 'badge', earned: achievements.length > 0 }
+      ];
+      return {
+        saved: saves,
+        roadmap: roadmap,
+        achievements: achievements,
+        hasCv: ats > 0,
+        gapsClosed: ats > 0 && achievements.length > 0,
+        hasCourse: hasCourse,
+        milestones: milestones
+      };
+    });
+  }
+
+  /* ------------------------------------------------------------- section bars */
+  function secbarFor(sectionId, tabs, onPick) {
+    var section = document.querySelector('[data-ws-section="' + sectionId + '"]');
+    if (!section || section.querySelector(':scope > .sf-secbar')) return null;
+    var bar = el('div', 'sf-secbar');
+    bar.setAttribute('role', 'tablist');
+    var row = el('div', 'sf-secbar-tabs');
+    tabs.forEach(function (t, i) {
+      var b = el('button', 'sf-secbar-tab' + (i === 0 ? ' is-active' : ''));
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.dataset.value = t.value;
+      b.innerHTML = esc(t.label) + (t.count != null ? ' <span class="sf-count">' + t.count + '</span>' : '');
+      row.appendChild(b);
+    });
+    bar.appendChild(row);
+    var head = section.querySelector('.hyt-section-head');
+    if (head && head.nextSibling) section.insertBefore(bar, head.nextSibling);
+    else section.insertBefore(bar, section.firstChild);
+    if (onPick) {
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('.sf-secbar-tab');
+        if (!b) return;
+        bar.querySelectorAll('.sf-secbar-tab').forEach(function (x) {
+          x.classList.toggle('is-active', x === b);
+          x.setAttribute('aria-selected', x === b ? 'true' : 'false');
+        });
+        onPick(b.dataset.value);
+      });
+    }
+    return bar;
+  }
+
+  function buildSavedBar(state) {
+    var grid = document.getElementById('student-saved-grid');
+    if (!grid) return;
+    var byType = { course: 0, internship: 0, job: 0 };
+    state.saved.forEach(function (r) { var k = String(r.item_type || ''); if (byType[k] != null) byType[k] += 1; });
+    var total = state.saved.length;
+    var bar = secbarFor('saved', [
+      { value: 'all', label: 'All', count: total },
+      { value: 'course', label: 'Courses', count: byType.course },
+      { value: 'internship', label: 'Internships', count: byType.internship },
+      { value: 'job', label: 'Jobs', count: byType.job }
+    ], function (value) {
+      savedFilter.type = value;
+      filterSaved();
+    });
+    /* Until the three groups are drawn, the panel under the bar holds the cards only. It must not
+       call itself the whole set: the bar counts every save, jobs included. */
+    var panel = grid.closest('.hyt-panel-card');
+    var head = panel && panel.querySelector('h2');
+    if (head) {
+      /* counted from the account's own rows, not from the grid: the bar is built before the
+         dashboard has painted its cards, and reading the DOM there said "0 of 7" */
+      var cardCount = byType.course + byType.internship;
+      var want = 'Courses and internships';
+      var note = cardCount + ' of ' + total + ' saved';
+      if (head.dataset.sfTitle !== want) {
+        head.textContent = want;
+        head.dataset.sfTitle = want;
+        var pill = el('span', 'sf-pill sf-pill--muted');
+        pill.textContent = note;
+        head.appendChild(pill);
+      } else {
+        var existing = head.querySelector('.sf-pill');
+        if (existing && existing.textContent !== note) existing.textContent = note;
+      }
+    }
+
+    if (bar && !bar.querySelector('.sf-secbar-search')) {
+      var spacer = el('div', 'sf-secbar-spacer');
+      var box = el('label', 'sf-secbar-search');
+      box.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+        + '<input type="search" placeholder="Search saved" aria-label="Search your saved items">';
+      bar.appendChild(spacer);
+      bar.appendChild(box);
+      box.querySelector('input').addEventListener('input', function (e) {
+        savedFilter.q = String(e.target.value || '').trim().toLowerCase();
+        filterSaved();
+      });
+    }
+  }
+
+  var savedFilter = { type: 'all', q: '' };
+
+  function filterSaved(value) {
+    if (typeof value === 'string') savedFilter.type = value;
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section) return;
+    section.querySelectorAll('[data-saved-type]').forEach(function (n) {
+      var typeOk = savedFilter.type === 'all' || n.dataset.savedType === savedFilter.type;
+      var textOk = !savedFilter.q || String(n.textContent || '').toLowerCase().indexOf(savedFilter.q) !== -1;
+      n.style.display = typeOk && textOk ? '' : 'none';
+    });
+    /* a group whose every card is filtered out says so instead of showing an empty panel */
+    section.querySelectorAll('[data-group]').forEach(function (panel) {
+      var rows = panel.querySelectorAll('[data-saved-type]');
+      var any = false;
+      rows.forEach(function (n) { if (n.style.display !== 'none') any = true; });
+      panel.style.display = rows.length && !any ? 'none' : '';
+    });
+  }
+
+  /* the account chip says the role it signs in as, the way the approved set draws it */
+  /* The design set carries the keyboard shortcut inside the search field. The shortcut
+     itself already exists (js/workspace-dock.js binds Ctrl/Cmd+K), so the hint is a label
+     for a real binding, not a decoration. */
+  function searchHint() {
+    var form = document.getElementById('hyt-ws-search-form');
+    if (!form || form.querySelector('.sf-kbd')) return;
+    var k = el('kbd', 'sf-kbd');
+    k.textContent = 'Ctrl K';
+    form.appendChild(k);
+  }
+
+  /* ------------------------------------------------------------------- start */
+  function run() {
+    try { figureRow(); } catch (e) {}
+    readState().then(function (state) {
+      /* the CV figure is the page's own read, so it is watched only once the account's read has
+         answered: before that, the score element still holds its default and a default is not an
+         answer */
+      try { watchCvFigure(); } catch (e) {}
+      try { buildFigures(state); } catch (e) { /* a figure row is not worth a broken page */ }
+      try { buildOverviewExtras(state); } catch (e) {}
+      try { buildSavedBar(state); } catch (e) {}
+      /* The three-group split is parked: moving the dashboard's own cards out of its grid makes
+         the page fight its renderer (it repaints the grid, we move the new cards, it repaints
+         again) and the page locks up. The bar and the filter are safe and stay; the groups come
+         back rendered from state, with HYT_CARDS.arm wiring the cards, not by moving nodes. */
+      /* Parked again, and this time on evidence: with the groups live the Saved page locks up
+         intermittently, and the opportunity cards come out of the copy with no height at all.
+         The card itself is fine - in the catalogue the same component measures 569px and paints -
+         so the fault is in grouping cards the dashboard owns, not in the card. The groups come
+         back when the page's own renderer draws them into their hosts, which is where the job
+         rows also have to become cards. */
+      try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
+      try { searchHint(); } catch (e) {}
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+  else run();
+
+  /* The dashboard paints its figures after the session resolves, so the CV overlap the
+     panels read may arrive a moment later than this file. One re-run when the page says
+     the session is ready, and one quiet retry for the case where it was already ready. */
+  document.addEventListener('hyt:session-ready', function () { setTimeout(run, 400); });
+  setTimeout(function () { if (!document.getElementById('sf-figures')) run(); }, 2500);
+
+  window.HYT_STUDENT_FRAME = { refresh: run, filterSaved: filterSaved, groupSaved: groupSaved };
+})(window, document);

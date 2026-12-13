@@ -175,8 +175,14 @@
         return /@huntyourtrack\.local$/i.test(String(user.email || ''));
     }
 
-    function demoMark(user) {
-        return isDemoAccount(user) ? '<span class="hyt-demo-mark" title="A demo account on seeded data, not your own account">Demo</span>' : '';
+    /* The chip is the account's name and the role it signs in as, as every frame in the set draws
+       it. The label comes from the account's own role - STUDENT, EMPLOYER, ADMIN - never from a
+       demo flag, and it is absent only when the account has no role at all. */
+    function roleMark(user, role) {
+        var label = String(role || (user && user.role) || '').toUpperCase();
+        if (!label) return '';
+        return '<span class="hyt-demo-mark hyt-seat-mark" title="Signed in as the '
+            + esc(label.toLowerCase()) + ' seat">' + esc(label) + '</span>';
     }
 
     function chipHtml(user, role) {
@@ -191,7 +197,7 @@
             + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
             + '<span class="user-avatar-circle">' + avatar + '</span>'
             + '<span class="user-name-text">' + esc(short) + '</span>'
-            + demoMark(user)
+            + roleMark(user, role)
             + '<span class="dropdown-caret" aria-hidden="true">&#9662;</span>'
             + '</button>';
     }

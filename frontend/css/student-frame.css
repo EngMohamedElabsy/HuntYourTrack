@@ -1,0 +1,1017 @@
+/* HuntYourTrack · the student workspace, drawn to the approved design set
+   ---------------------------------------------------------------------------
+   Twelve frames were approved for the student side (01 Overview, 02 Catalogue,
+   03 Saved, 04 My track, 05 Roadmaps, 06 CV & ATS, 07 Achievements, 08 Support
+   chat, 09 Profile, 10 Settings, 11 Entry, 12 Every control). This file is the
+   shape language those frames share: the palette, the top bar, the dock, the
+   section bar, the figure card, the panel, the row and the control states.
+
+   It is loaded after the page's own stylesheets and only on student surfaces, so
+   nothing here can change an admin, employer or public page. Every rule names a
+   class the page already renders; no markup was invented to be styled, and the
+   colours are the site's own tokens where one exists (--color-*, --brand-*), so
+   the light theme keeps working instead of being painted over.
+   =========================================================================== */
+
+/* ------------------------------------------------------------------ palette */
+/* Every colour below is a token from css/system.css, by role. The frame's own ground,
+   cards, hairlines and action colour live there as --ground-*, --line-*, --ink-* and
+   --action-*, so a theme switch moves this page with the rest of the site and no raw
+   value appears in this file. */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  --sf-page:        var(--ground-page);
+  --sf-page-glow:   var(--ground-page-wash);
+  --sf-card:        var(--ground-card);
+  --sf-card-raised: var(--ground-card-raised);
+  --sf-card-inset:  var(--ground-card-inset);
+  --sf-line:        var(--line-hairline);
+  --sf-line-strong: var(--line-hairline-strong);
+  --sf-ink:         var(--ink-title);
+  --sf-ink-soft:    var(--ink-body);
+  --sf-muted:       var(--ink-quiet);
+  --sf-faint:       var(--ink-faint);
+  --sf-accent:      var(--action-fill);
+  --sf-accent-ink:  var(--action-on-fill);
+  --sf-accent-soft: var(--action-wash);
+  --sf-accent-line: var(--action-hairline);
+  --sf-good:        var(--ok-fill);
+  --sf-good-soft:   var(--ok-wash);
+  --sf-warn:        var(--warn-fill);
+  --sf-warn-soft:   var(--warn-wash);
+  --sf-bad:         var(--bad-fill);
+  --sf-bad-soft:    var(--bad-wash);
+  --sf-radius-sm:   var(--radius-md);
+  --sf-radius:      var(--radius-xl);
+  --sf-radius-lg:   var(--radius-2xl);
+  --sf-shadow:      var(--shadow-panel);
+  --sf-ring:        0 0 0 2px var(--sf-page), 0 0 0 4px var(--sf-accent);
+}
+
+/* ------------------------------------------------------------------ the page */
+body.hyt-ws-body {
+  background-color: var(--sf-page);
+  background-image:
+    radial-gradient(900px 460px at 62% -12%, var(--sf-page-glow), transparent 70%),
+    radial-gradient(700px 380px at 8% 108%, var(--action-wash), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--sf-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+body.hyt-ws-body .hyt-workspace-main {
+  max-width: 1320px;
+  padding-block: 26px 96px;
+  padding-inline-end: 40px;
+  /* the inline start is the rail's, read from the shell's own variables: a fixed 104px here held
+     the page where it was when the dock folded, so the room the dock gave up was never taken */
+  padding-inline-start: calc(var(--rail-inset, 0px) + var(--rail-w, 56px) + 12px);
+  margin: 0 auto;
+}
+
+/* --------------------------------------------------------------- the top bar */
+body.hyt-ws-body .hyt-ws-topbar {
+  background: color-mix(in srgb, var(--sf-page) 88%, transparent);
+  border-bottom: 1px solid var(--sf-line);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+body.hyt-ws-body .hyt-ws-topbar-inner {
+  max-width: none;
+  height: 64px;
+  padding: 0 22px 0 18px;
+  gap: 14px;
+  display: flex;
+  align-items: center;
+}
+
+body.hyt-ws-body .hyt-ws-brand-group { gap: 18px; }
+
+body.hyt-ws-body .brand-wrapper { display: inline-flex; align-items: center; gap: 9px; }
+
+body.hyt-ws-body .hyt-ws-topbar .brand-text,
+body.hyt-ws-body .hyt-ws-topbar .brand-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sf-ink);
+}
+
+/* the seven site links: quiet icons until one is the page you are on */
+body.hyt-ws-body .hyt-ws-topbar nav a,
+body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-link {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sf-muted);
+  border: 1px solid transparent;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+body.hyt-ws-body .hyt-ws-topbar nav a:hover,
+body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-link:hover {
+  color: var(--sf-ink);
+  background: color-mix(in srgb, var(--sf-ink) 6%, transparent);
+}
+
+body.hyt-ws-body .hyt-ws-topbar nav a.is-active,
+body.hyt-ws-body .hyt-ws-topbar nav a[aria-current="page"] {
+  color: var(--sf-ink);
+  background: color-mix(in srgb, var(--sf-ink) 8%, transparent);
+  border-color: var(--sf-line);
+}
+
+/* the search pill */
+body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-search,
+body.hyt-ws-body .hyt-ws-topbar #hyt-topbar-search,
+body.hyt-ws-body .hyt-ws-topbar .search-trigger {
+  height: 38px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  color: var(--sf-muted);
+  padding: 0 12px;
+}
+
+body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-search:hover,
+body.hyt-ws-body .hyt-ws-topbar #hyt-topbar-search:hover,
+body.hyt-ws-body .hyt-ws-topbar .search-trigger:hover {
+  border-color: var(--sf-line-strong);
+  color: var(--sf-ink-soft);
+}
+
+/* the account chip: name, then the role it signs in as */
+body.hyt-ws-body .hyt-ws-topbar .hyt-account-chip,
+body.hyt-ws-body .hyt-ws-topbar #hyt-account-btn {
+  height: 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  padding: 2px 12px 2px 3px;
+  gap: 9px;
+}
+
+body.hyt-ws-body .hyt-ws-topbar .hyt-role-chip,
+body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--sf-accent);
+  background: var(--sf-accent-soft);
+  border: 1px solid var(--sf-accent-line);
+  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+}
+
+/* ------------------------------------------------------------------- the dock */
+/* The shell owns this element's position and its fold: it pins the rail, and the arrow folds it
+   with a transform. So the frame sets the shape only - never `position` or `transform`, which is
+   how the rail's own spec broke (folded to 0, and static below 960 where it must stay a bar).
+   The vertical centring is done with `translate`, which composes with the shell's transform
+   instead of replacing it. */
+body.hyt-ws-body #hyt-dock.hyt-dock,
+body.hyt-ws-body .hyt-dock {
+  /* geometry is the shell's: it pins the rail, sizes it, folds it and gives the page the room
+     back. The frame paints the surface only - a width or a transform here fought the fold
+     (the page stopped moving by the width the dock gave up) and held the rail at 56px below
+     960 where the shell wants a bar along the bottom. */
+  border-radius: var(--radius-3xl);
+  background: color-mix(in srgb, var(--sf-card) 92%, transparent);
+  border: 1px solid var(--sf-line);
+  box-shadow: var(--sf-shadow);
+  backdrop-filter: blur(18px);
+  z-index: 55;
+}
+
+@media (min-width: 961px) {
+  body.hyt-ws-body .hyt-dock { padding: 8px 6px; }
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-row { flex-direction: column; gap: 4px; }
+
+body.hyt-ws-body .hyt-dock .hyt-dock-track { flex-direction: column; gap: 4px; align-items: center; }
+
+body.hyt-ws-body .hyt-dock .hyt-dock-tile {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: var(--radius-xl);
+  display: grid;
+  place-items: center;
+  color: var(--sf-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  position: relative;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-tile .hyt-dock-ico svg {
+  width: 19px;
+  height: 19px;
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-tile:hover {
+  color: var(--sf-ink);
+  background: color-mix(in srgb, var(--sf-ink) 7%, transparent);
+}
+
+/* the premium pill: the destination you are on is the only filled thing in the rail */
+body.hyt-ws-body .hyt-dock .hyt-dock-tile.is-active {
+  color: var(--sf-accent-ink);
+  background: var(--sf-accent);
+  border-color: transparent;
+  box-shadow: var(--shadow-action);
+}
+
+/* the name is read on hover and by a screen reader, never printed in the rail */
+body.hyt-ws-body .hyt-dock .hyt-dock-name {
+  position: absolute;
+  left: 52px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sf-ink);
+  background: var(--sf-card-raised);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-md);
+  padding: 5px 9px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease, transform .14s ease;
+  box-shadow: var(--sf-shadow);
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-tile:hover .hyt-dock-name,
+body.hyt-ws-body .hyt-dock .hyt-dock-tile:focus-visible .hyt-dock-name {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-all {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  margin: 6px auto 0;
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  color: var(--sf-muted);
+  display: grid;
+  place-items: center;
+}
+
+body.hyt-ws-body .hyt-dock .hyt-dock-all:hover { color: var(--sf-ink); border-color: var(--sf-line-strong); }
+
+/* the dock's sheet: the same three groups the frames print */
+body.hyt-ws-body .hyt-dock-sheet {
+  border-radius: var(--sf-radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+}
+
+body.hyt-ws-body .hyt-dock-sheet h3 {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sf-faint);
+}
+
+/* ------------------------------------------------------------ the page head */
+body.hyt-ws-body .hyt-ws-section { padding-top: 4px; }
+
+body.hyt-ws-body .hyt-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 6px 0 18px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.hyt-ws-body .hyt-section-head h1,
+body.hyt-ws-body .hyt-ws-section > h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sf-ink);
+  margin: 0;
+}
+
+/* the kicker that said PROGRESS / DISCOVER / ACCOUNT above every title: the section
+   bar under the title says the same thing in the place a reader looks for it */
+body.hyt-ws-body .hyt-section-head .hyt-kicker,
+body.hyt-ws-body .hyt-section-head [class*="kicker"],
+body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
+
+/* --------------------------------------------------------- the section bar */
+.sf-secbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  margin: 0 0 18px;
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius-lg);
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+  flex-wrap: wrap;
+}
+
+.sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+.sf-secbar-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sf-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+.sf-secbar-tab:hover { color: var(--sf-ink); background: color-mix(in srgb, var(--sf-ink) 6%, transparent); }
+
+.sf-secbar-tab[aria-selected="true"],
+.sf-secbar-tab.is-active {
+  color: var(--sf-accent-ink);
+  background: var(--sf-accent);
+  border-color: transparent;
+  box-shadow: var(--shadow-action);
+}
+
+.sf-secbar-tab .sf-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--sf-ink) 10%, transparent);
+  color: inherit;
+}
+
+.sf-secbar-tab[aria-selected="true"] .sf-count,
+.sf-secbar-tab.is-active .sf-count { background: var(--chip-on-active); }
+
+.sf-secbar-spacer { flex: 1 1 auto; }
+
+.sf-secbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  min-width: 230px;
+  padding: 0 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  color: var(--sf-muted);
+}
+
+.sf-secbar-search input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--sf-ink);
+  font-size: 13px;
+  width: 100%;
+}
+
+.sf-secbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  color: var(--sf-ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sf-secbar-btn:hover { border-color: var(--sf-line-strong); color: var(--sf-ink); }
+
+/* ------------------------------------------------------------ the figure card */
+body.hyt-ws-body .hyt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+}
+
+body.hyt-ws-body .hyt-kpi-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "icon label"
+    "value value"
+    "caption caption";
+  align-items: center;
+  gap: 2px 10px;
+  padding: 16px 18px 14px;
+  border-radius: var(--sf-radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+  min-height: 108px;
+}
+
+/* the id keeps this ahead of css/dashboard-surfaces.css:369
+   ([data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge), which painted the glyph --neutral-950
+   on a near-black card - present in the DOM and invisible on screen */
+body.hyt-ws-body #sf-figures .hyt-kpi-icon-badge {
+  grid-area: icon;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--sf-muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+body.hyt-ws-body .hyt-kpi-label {
+  grid-area: label;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--sf-ink-soft);
+  text-transform: none;
+  margin: 0;
+}
+
+body.hyt-ws-body .hyt-kpi-value {
+  grid-area: value;
+  font-size: 30px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-ink);
+  margin: 6px 0 0;
+}
+
+body.hyt-ws-body .hyt-kpi-caption {
+  grid-area: caption;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sf-muted);
+  margin: 2px 0 0;
+}
+
+body.hyt-ws-body .hyt-kpi-caption[hidden] { display: block; }
+body.hyt-ws-body .hyt-kpi-caption:empty { display: none; }
+
+body.hyt-ws-body .hyt-kpi-note { display: none; }
+
+/* ------------------------------------------------------------------- panels */
+body.hyt-ws-body .hyt-panel-card,
+body.hyt-ws-body .hyt-role-rail .hyt-panel-card {
+  border-radius: var(--sf-radius-lg);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+  padding: 0;
+  overflow: hidden;
+}
+
+body.hyt-ws-body .hyt-panel-card > h2,
+body.hyt-ws-body .hyt-panel-card > .hyt-section-head {
+  margin: 0;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sf-line);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--sf-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.hyt-ws-body .hyt-panel-card > h2 + *,
+body.hyt-ws-body .hyt-panel-card > .hyt-section-head + * { margin-top: 0; }
+
+body.hyt-ws-body .hyt-panel-card > *:not(h2):not(.hyt-section-head) { padding-left: 18px; padding-right: 18px; }
+body.hyt-ws-body .hyt-panel-card > *:not(h2):not(.hyt-section-head):last-child { padding-bottom: 16px; }
+
+/* a panel that holds a grid keeps its own padding */
+body.hyt-ws-body .hyt-panel-card > .hyt-cards-grid,
+body.hyt-ws-body .hyt-panel-card > .sf-grid { padding: 16px 18px 18px; }
+
+/* --------------------------------------------------------------- the controls */
+body.hyt-ws-body .btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  white-space: nowrap;
+}
+
+body.hyt-ws-body .btn-primary {
+  background: var(--sf-accent);
+  color: var(--sf-accent-ink);
+  border-color: transparent;
+  box-shadow: var(--shadow-action);
+}
+
+body.hyt-ws-body .btn-primary:hover { background: color-mix(in srgb, var(--sf-accent) 88%, white); }
+
+body.hyt-ws-body .btn-outline,
+body.hyt-ws-body .btn-secondary {
+  background: var(--sf-card-inset);
+  border-color: var(--sf-line);
+  color: var(--sf-ink-soft);
+}
+
+body.hyt-ws-body .btn-outline:hover,
+body.hyt-ws-body .btn-secondary:hover { border-color: var(--sf-line-strong); color: var(--sf-ink); }
+
+body.hyt-ws-body .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: var(--radius-md); }
+
+/* Saving your own profile is not a destructive act; it wore the danger colour. */
+body.hyt-ws-body .btn-danger[data-safe="primary"],
+body.hyt-ws-body #profile-save,
+body.hyt-ws-body #save-profile-btn {
+  background: var(--sf-accent);
+  color: var(--sf-accent-ink);
+  border-color: transparent;
+}
+
+body.hyt-ws-body :focus-visible {
+  outline: none;
+  box-shadow: var(--sf-ring);
+  border-radius: var(--radius-md);
+}
+
+body.hyt-ws-body input[type="text"],
+body.hyt-ws-body input[type="email"],
+body.hyt-ws-body input[type="password"],
+body.hyt-ws-body input[type="url"],
+body.hyt-ws-body input[type="number"],
+body.hyt-ws-body input[type="date"],
+body.hyt-ws-body select,
+body.hyt-ws-body textarea {
+  background: var(--sf-card-inset);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-lg);
+  color: var(--sf-ink);
+  font-size: 13.5px;
+  min-height: 40px;
+  padding: 0 12px;
+}
+
+body.hyt-ws-body textarea { padding: 10px 12px; }
+
+body.hyt-ws-body input::placeholder,
+body.hyt-ws-body textarea::placeholder { color: var(--sf-faint); }
+
+body.hyt-ws-body input:focus,
+body.hyt-ws-body select:focus,
+body.hyt-ws-body textarea:focus {
+  border-color: var(--sf-accent-line);
+  box-shadow: 0 0 0 3px var(--sf-accent-soft);
+  outline: none;
+}
+
+/* ------------------------------------------------------------------- pills */
+.sf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: color-mix(in srgb, var(--sf-ink) 7%, transparent);
+  color: var(--sf-ink-soft);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sf-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  opacity: .85;
+}
+
+.sf-pill--good { background: var(--sf-good-soft); color: var(--sf-good); }
+.sf-pill--accent { background: var(--sf-accent-soft); color: var(--sf-accent); }
+.sf-pill--warn { background: var(--sf-warn-soft); color: var(--sf-warn); }
+.sf-pill--bad { background: var(--sf-bad-soft); color: var(--sf-bad); }
+.sf-pill--muted { background: color-mix(in srgb, var(--sf-ink) 7%, transparent); color: var(--sf-muted); }
+.sf-pill--plain::before { display: none; }
+
+/* ------------------------------------------------------------- CV progress */
+.sf-cvpanel { padding: 0; }
+
+.sf-cv-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 26px 22px 6px;
+  position: relative;
+}
+
+.sf-cv-stage { text-align: center; position: relative; }
+
+.sf-cv-stage::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: var(--sf-line);
+}
+
+.sf-cv-stage:first-child::before { display: none; }
+.sf-cv-stage.is-done::before,
+.sf-cv-stage.is-current::before { background: var(--sf-accent); }
+
+.sf-cv-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--sf-line-strong);
+  background: var(--sf-page);
+  margin: 0 auto 10px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  font-size: 11px;
+}
+
+.sf-cv-stage.is-done .sf-cv-dot {
+  border-color: var(--sf-accent);
+  background: var(--sf-accent);
+  color: var(--action-on-fill);
+}
+
+.sf-cv-stage.is-current .sf-cv-dot {
+  border-color: var(--sf-accent);
+  background: var(--sf-accent);
+  box-shadow: 0 0 0 5px var(--sf-accent-soft);
+}
+
+.sf-cv-stage-name { font-size: 12.5px; font-weight: 650; color: var(--sf-ink); }
+.sf-cv-stage-note { font-size: 11.5px; color: var(--sf-muted); margin-top: 2px; }
+
+.sf-cv-reached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 18px 18px;
+  padding: 12px 14px;
+  border-radius: var(--sf-radius);
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card-inset);
+  flex-wrap: wrap;
+}
+
+.sf-cv-reached-text { font-size: 12.5px; line-height: 1.55; color: var(--sf-muted); max-width: 78ch; }
+.sf-cv-reached-text b { color: var(--sf-ink); font-weight: 650; }
+
+/* ---------------------------------------------------------------- roadmap rows */
+.sf-rm-row {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sf-line);
+  display: grid;
+  gap: 8px;
+}
+
+.sf-rm-row:last-child { border-bottom: 0; }
+
+.sf-rm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sf-rm-name { font-size: 13.5px; font-weight: 650; color: var(--sf-ink); }
+
+.sf-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--sf-ink) 9%, transparent);
+  overflow: hidden;
+}
+
+.sf-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--sf-accent);
+}
+
+.sf-rm-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--sf-muted); }
+
+/* ------------------------------------------------------------------- plaques */
+.sf-plaques {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 14px 18px 18px;
+}
+
+.sf-plaque {
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius);
+  background: var(--sf-card-inset);
+  padding: 14px 10px 12px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.sf-plaque-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-xl);
+  display: grid;
+  place-items: center;
+  color: var(--sf-accent);
+  background: var(--sf-accent-soft);
+  border: 1px solid var(--sf-accent-line);
+}
+
+.sf-plaque-name { font-size: 12.5px; font-weight: 650; color: var(--sf-ink); }
+.sf-plaque-note { font-size: 11px; color: var(--sf-muted); line-height: 1.4; }
+
+.sf-plaque.is-locked { opacity: .55; }
+.sf-plaque.is-locked .sf-plaque-ico { color: var(--sf-muted); background: color-mix(in srgb, var(--sf-ink) 6%, transparent); border-color: var(--sf-line); }
+
+/* --------------------------------------------------------------- saved groups */
+.sf-group { margin-bottom: 18px; }
+
+.sf-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.sf-group-title { font-size: 15px; font-weight: 650; color: var(--sf-ink); display: inline-flex; align-items: center; gap: 9px; }
+
+.sf-empty {
+  border: 1px dashed var(--sf-line-strong);
+  border-radius: var(--sf-radius);
+  padding: 22px;
+  text-align: center;
+  color: var(--sf-muted);
+  font-size: 13px;
+  background: var(--sf-card-inset);
+}
+
+/* --------------------------------------------------------- the from-your-CV rail */
+.sf-cvrail {
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius-lg);
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+  padding: 14px 16px;
+  align-self: start;
+}
+
+.sf-cvrail h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; color: var(--sf-ink); }
+.sf-cvrail-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sf-faint);
+  margin: 12px 0 6px;
+}
+.sf-cvrail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sf-cvrail li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sf-ink-soft); }
+.sf-cvrail li .sf-tick { color: var(--sf-good); display: inline-flex; }
+.sf-cvrail li .sf-plus { color: var(--sf-accent); display: inline-flex; }
+
+.sf-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 1180px) {
+  body.hyt-ws-body .hyt-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  body.hyt-ws-body .hyt-workspace-main { padding: 18px 16px 108px; }
+  body.hyt-ws-body .hyt-section-head h1 { font-size: 24px; }
+  body.hyt-ws-body .hyt-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body.hyt-ws-body .hyt-kpi-card { padding: 13px 14px; min-height: 96px; }
+  body.hyt-ws-body .hyt-kpi-value { font-size: 25px; }
+  .sf-cv-stages { grid-template-columns: repeat(5, minmax(64px, 1fr)); overflow-x: auto; padding: 20px 14px 4px; }
+  .sf-secbar { padding: 8px; gap: 8px; }
+  .sf-secbar-search { min-width: 0; flex: 1 1 100%; }
+  .sf-plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.hyt-ws-body * { transition: none !important; animation: none !important; }
+}
+
+/* the two panels under the CV panel: your roadmaps, and the milestones you have earned */
+.sf-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+  align-items: start;
+}
+
+@media (max-width: 1020px) { .sf-overview-row { grid-template-columns: 1fr; } }
+
+/* a saved card carries its own type so the section bar can filter without re-reading the row */
+.sf-saved-item { display: contents; }
+body.hyt-ws-body #student-saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+body.hyt-ws-body #student-saved-grid > .sf-saved-item > * { min-width: 0; }
+
+/* the page head is a title on the page, not a card: the site's own sec-bar rule drew a
+   bordered panel around it on every section */
+body.hyt-ws-body .hyt-section-head.hyt-sec-bar,
+body.hyt-ws-body .hyt-sec-bar {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+}
+
+body.hyt-ws-body .hyt-sec-bar .hyt-sec-kicker,
+body.hyt-ws-body .hyt-sec-bar .hyt-sec-tag {
+  display: none;
+}
+
+/* the dashboard's own figure row stays in the document as the source of the CV overlap
+   the new row reads; it is not drawn twice */
+body.hyt-ws-body .sf-legacy-figures { display: none !important; }
+
+/* a follow control is an action, not a warning */
+body.hyt-ws-body .course-card .follow-btn,
+body.hyt-ws-body .opp-card .follow-btn,
+body.hyt-ws-body [data-follow] {
+  background: var(--sf-accent-soft);
+  color: var(--sf-accent);
+  border: 1px solid var(--sf-accent-line);
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+
+/* --------------------------------------------------- where the new blocks sit
+   The overview is a grid whose rows the role board numbers for its own blocks. Renumbering
+   those rows held only on an account that has every block: on an empty account the numbered
+   rows collapsed onto each other and the CV panel was drawn inside the panel below it. So the
+   section is one column and its children stack in the order the page puts them, which is the
+   order the approved set draws: figures, CV, roadmaps beside badges, then the rest. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* role-boards.css numbers the dashboard's own blocks with selectors of the same weight and is
+   loaded after this file, so a plain override loses the tie and two panels land in one row -
+   the CV panel drawn inside the panel below it. Hence !important on the two placements. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > * {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+}
+
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+/* --------------------------------------------------------- the rail at 375
+   Below the dock's breakpoint the page draws its own phone bar, so the rail is not
+   pinned to the side; and the four figures fold to two so a number is never cut. */
+@media (max-width: 860px) {
+  /* the dock is the shell's at this width - a bar along the bottom - so nothing here moves it */
+  body.hyt-ws-body .hyt-dock .hyt-dock-name { display: none; }
+
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures .hyt-kpi-value { font-size: 24px; }
+  .sf-cv-stages { gap: 2px; }
+  .sf-cv-stage-name { font-size: 11.5px; }
+  .sf-cv-stage-note { font-size: 10.5px; }
+  .sf-cv-reached { flex-direction: column; align-items: stretch; }
+  .sf-cv-reached .btn { width: 100%; }
+}
+
+/* saved, drawn as the three groups the design set prints */
+.sf-saved-groups { display: grid; gap: 18px; }
+.sf-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+.sf-group-grid > .sf-saved-item { display: block; }
+@media (max-width: 860px) {
+  .sf-group-grid { grid-template-columns: 1fr; padding: 14px; }
+}
+
+/* the shortcut hint sits inside the search field, as the design set draws it */
+body.hyt-ws-body #hyt-ws-search-form,
+body.hyt-ws-body .hyt-ws-search-form { position: relative; }
+
+body.hyt-ws-body .sf-kbd {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sf-faint);
+  background: color-mix(in srgb, var(--sf-ink) 6%, transparent);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+body.hyt-ws-body #hyt-ws-search-input { padding-right: 58px; }
+
+/* the product's name stays in its own top bar at every width */
+@media (max-width: 860px) {
+  /* Below 860 the bar is the mark alone: the name, the search field's shortcut hint and the
+     bar's controls do not fit on one row at 375, and forcing the name in wraps it out of the bar
+     onto the page (measured: the title lands at y=61, over the first section). The design set
+     draws this bar at 1440 only, so the compact state is the shell's own mobile treatment. */
+  body.hyt-ws-body .sf-kbd { display: none; }
+}
+
+/* the CV panel's header carries the way into the page it summarises, as the design set draws it */
+body.hyt-ws-body .sf-cvpanel h2 { display: flex; align-items: center; gap: 10px; }
+body.hyt-ws-body .sf-panel-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sf-ink-soft);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  padding: 2px 4px;
+}
+body.hyt-ws-body .sf-panel-link:hover { color: var(--sf-ink); }
+body.hyt-ws-body .sf-panel-link:focus-visible { outline: none; box-shadow: var(--sf-ring); }
+
+/* The section bar is the Saved page's own count row now, so the sentence the dashboard used to
+   print above it is not drawn twice. It stays in the page for anything else that reads it. */
+body.hyt-ws-body [data-ws-section="saved"] > #student-strip-saved { display: none; }
+
+/* the jobs block carries its own heading and the Jobs panel has one of its own: the copy inside
+   the panel does not print it twice */
+body.hyt-ws-body .sf-group .sf-group-rows > h1,
+body.hyt-ws-body .sf-group .sf-group-rows > h2,
+body.hyt-ws-body .sf-group .sf-group-rows > h3 { display: none; }
