@@ -877,10 +877,6 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
     body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card {
         border-left: 0;
     }
-    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card,
-    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card {
-        border-top: 1px solid var(--color-border);
-    }
 }
 
 @media (max-width: 700px) {
