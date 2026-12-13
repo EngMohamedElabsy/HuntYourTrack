@@ -76,23 +76,30 @@ accepts.
 [PlantUML source](erd.puml) | [SVG](erd.svg) | [generator](tools/make-erd.py)
 
 **MySQL** holds the relational side, and it comes from two generations of schema that both still answer.
+The migrations live in one folder per role, and `database/sql/manifest.json` is the order they run in:
 
-- `database/sql/001..005` create the first eight tables (`roles`, `users`, `student_profiles`, `sessions`,
-  `opportunity_applications`, `courses_catalog`, `student_course_enrollments`,
-  `completion_verifications`). The first-generation routers behind `legacy.bridge.js` still query these.
-- `database/sql/core/001..029`, thirty-one files with two numbers used twice (`015` and `025`), create the
-  current schema: accounts and sessions, providers, courses, skills, internships, jobs, applications,
-  follows, saves, message threads, reports and the moderation queue, notifications, roadmaps, employer
-  postings, the connector registry, record verifications, service actions and the skill index.
-- `016_accounts.sql` reconciles the two: it renames the old `users` table aside, creates `accounts` as the
-  one account table, and exposes `app_users` and `users` as views over it, so both generations keep reading
-  the names they know.
-- `schema_migrations` is written by `backend/db/migrate.js` itself, one row per applied file.
+- `database/sql/core/` — what no role owns: `accounts` and the two views over it, sessions, password
+  resets, conversations and messages, notifications, the run log. `core/001_schema.sql` is the shared
+  spine that creates the base table for every role.
+- `database/sql/provider/` — the catalogue and the people who publish it: providers, the connector
+  registry, courses and everything hanging off a course, the Arabic mirror, the skill index.
+- `database/sql/employer/` — `jobs`, `internships`, the skills on both, and `employer_postings`.
+- `database/sql/student/` — profile, applications, saves, follows, roadmaps, achievements, the public
+  profile link, enrolments and completion verifications.
+- `database/sql/admin/` — admin scopes and hierarchy, moderation queue, reports, verification runs and
+  their records, service actions.
 
-Replaying the `CREATE TABLE`, `DROP TABLE` and `RENAME TABLE` statements across the 36 migration files (5 in
-`database/sql`, 31 under `core/`) leaves 41 tables, and the migrator adds `schema_migrations` itself, so a
-live database holds 42 tables and the two views above. The count is reproducible with the files; a
-hand-written total in a document is not, which is why this paragraph says how it was counted.
+`database/sql/tables.json` says which folder owns each table, including the ones born in
+`core/001_schema.sql`. `016_accounts.sql` reconciles the two generations: it renames the old `users` table
+aside, creates `accounts` as the one account table, and exposes `app_users` and `users` as views over it,
+so both generations keep reading the names they know. `schema_migrations` is written by
+`backend/db/migrate.js` itself, one row per applied file, keyed on the file name — which is why a
+migration may move between folders but is never renamed.
+
+Replaying the `CREATE TABLE`, `DROP TABLE` and `RENAME TABLE` statements across the 47 migration files
+leaves 44 tables, and the two views above are drawn over them, so a live database holds 46 objects and
+`npm run migrate` reports that number. The count is reproducible with the files; a hand-written total in
+a document is not, which is why this paragraph says how it was counted.
 
 **MongoDB** holds what is not relational: course details, course localizations, message threads, the event
 log, saved searches, taxonomies, and the collector's own `courses`, `opportunities`, `sync_log` and
