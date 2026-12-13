@@ -28,7 +28,9 @@ data:
   # auth
   TOKEN_TTL_SECONDS: "604800"
   BCRYPT_ROUNDS: "10"
-  ALLOWED_ORIGINS: "http://localhost:3000"
+  # blank means the site may only be called from the host it is served on, which is what this
+  # Deployment does; name origins here only for a site hosted somewhere else
+  ALLOWED_ORIGINS: ""
   # DEMO_PASSWORD is a password and lives in the Secret (02-secrets.yaml)
 
   # first boot behaviour. 08-migrate-job.yaml runs migrations and the seed once;
