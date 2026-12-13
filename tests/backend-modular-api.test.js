@@ -156,9 +156,15 @@ async function runTestSuite() {
             '004_applications.sql',
             '005_courses_catalog.sql'
         ];
+        // The files live in one folder per role now, so each one is found through
+        // database/sql/manifest.json rather than by a path written here: the manifest is the list
+        // of what runs, and a test that hard-codes the old flat path only proves the old layout.
+        const sqlManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'sql', 'manifest.json'), 'utf-8'));
         for (const file of sqlFiles) {
-            const p = path.join(__dirname, '..', 'database', 'sql', file);
-            assert(fs.existsSync(p), `Missing SQL schema file: ${file}`);
+            const entry = sqlManifest.migrations.find((m) => m.file === file);
+            assert(entry, `Missing SQL schema file in the manifest: ${file}`);
+            const p = path.join(__dirname, '..', 'database', 'sql', entry.folder, file);
+            assert(fs.existsSync(p), `Missing SQL schema file: ${entry.folder}/${file}`);
             const content = fs.readFileSync(p, 'utf-8');
             assert(content.includes('CREATE TABLE'), `${file} must contain CREATE TABLE statement`);
         }
