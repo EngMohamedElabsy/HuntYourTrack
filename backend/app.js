@@ -99,7 +99,12 @@ function errorHandler(err, req, res, next) {
 function createApp(options = {}) {
   const mode = options.mode === 'lite' ? 'lite' : 'full';
   const app = express();
-  app.set('trust proxy', true);
+  /* Whether a proxy sits in front of this process, and therefore whether the headers such a proxy
+   * writes may be believed. Off unless the operator says otherwise: with it on, anything that can
+   * reach the port directly can set them too, which is why it is a deployment decision and not a
+   * default. TRUST_PROXY=true in a compose file behind a reverse proxy or an ingress. */
+  const trustProxy = String(process.env.TRUST_PROXY || '').trim().toLowerCase() === 'true';
+  app.set('trust proxy', trustProxy);
   app.disable('x-powered-by');
 
   /* Nothing this site serves is meant to be framed by another site.
@@ -137,12 +142,26 @@ function createApp(options = {}) {
   // naming that domain in the environment first. The deploy path used to pin
   // ALLOWED_ORIGINS=http://localhost:3000, which is correct for exactly one machine and wrong for
   // every real one. ALLOWED_ORIGINS stays for a caller that really is somewhere else.
+  /* Is the caller the origin that served this request? Compared against the Host the request
+   * carries and nothing else.
+   *
+   * It used to prefer X-Forwarded-Host, which the caller writes. With ALLOWED_ORIGINS naming its
+   * origins - the documented way to lock this down - a request from https://attacker.example that
+   * also sent `X-Forwarded-Host: attacker.example` got its origin reflected back with
+   * Access-Control-Allow-Credentials: true. Nothing was gained by that today, because the API
+   * authenticates from the Authorization header and never from the cookie; it becomes a real hole
+   * the day an endpoint reads the session cookie, which now exists in the browser.
+   *
+   * A deployment behind a reverse proxy that rewrites Host is the one case this cannot answer for
+   * itself. It says so the documented way: TRUST_PROXY=true, and the proxy's header is believed
+   * because the operator declared the proxy, not because the caller sent a header. */
   const sameHostAsRequest = (origin, req) => {
     try {
       const fromOrigin = new URL(origin).host.toLowerCase();
-      // behind a proxy the request's own Host is the upstream name, so the public one is the header
-      const forwarded = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
-      const host = (forwarded || String(req.headers.host || '')).toLowerCase();
+      /* The public name is the one a proxy wrote, and only a deployment that says a proxy is there
+         gets to have it believed. */
+      const forwarded = trustProxy ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase() : '';
+      const host = forwarded || String(req.headers.host || '').toLowerCase();
       return Boolean(fromOrigin) && fromOrigin === host;
     } catch (error) {
       return false;
