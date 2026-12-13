@@ -3106,10 +3106,20 @@
        pulls the row out of shape. The account is the only copy - search carries no photo of its
        own, so changing the photo changes the next result with it. A value that is not a picture is
        not put in an <img src>; the dock keeps the same rule for the same reason. */
-    const PERSON_PHOTO = /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i;
+    /* A value is a picture when it is a link, or a data URL whose base64 payload is whole. The
+       length check is the one that catches the shape a damaged avatar actually takes: a payload cut
+       short decodes to nothing, and an <img> pointed at it draws a broken image in the row where a
+       face should be. Four characters per base64 group, so a payload that does not divide by four
+       was truncated on the way in. */
+    const PERSON_PHOTO_DATA = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/i;
+    function isPersonPhoto(value) {
+        const data = PERSON_PHOTO_DATA.exec(value);
+        if (data) return data[2].length % 4 === 0;
+        return /^https:\/\/[^\s]+$/i.test(value);
+    }
     function personAvatar(p, compact) {
         const raw = String((p && p.avatar) || '');
-        const photo = PERSON_PHOTO.test(raw) ? raw : '';
+        const photo = isPersonPhoto(raw) ? raw : '';
         const name = String((p && p.name) || '').trim();
         const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
             .map((word) => word.charAt(0)).join('').toUpperCase() || '?';

@@ -259,6 +259,21 @@ test('a person row draws the account photo, and initials when the account has no
   const hostile = window.HYT_PEOPLE.cards([{ id: 'c', name: 'Nadia Fahmy', role: 'employer', avatar: 'javascript:alert(1)' }]);
   assert.ok(!hostile.includes('<img'), 'a value that is not a picture is not drawn as one: ' + hostile);
   assert.ok(hostile.includes('>NF<'), hostile);
+
+  /* The shape a corrupted avatar actually takes: a data URL cut off mid-payload. It still looks
+     like a data URL, so a rule that only checks the prefix would put it in an <img> and leave a
+     broken image where the face should be. A base64 payload that does not divide into whole
+     four-character groups was truncated, and the row falls back to initials. */
+  const truncated = 'data:image/png;base64,' + photo.split(',')[1].slice(0, -1);
+  assert.notEqual(truncated.split(',')[1].length % 4, 0, 'the fixture has to be a payload cut mid-group to prove anything');
+  const cut = window.HYT_PEOPLE.cards([{ id: 'd', name: 'Mariam Adel', role: 'student', avatar: truncated }]);
+  assert.ok(!cut.includes('<img'), 'a truncated data URL is not drawn as a picture: ' + cut);
+  assert.ok(cut.includes('>MA<'), 'a truncated data URL falls back to initials: ' + cut);
+
+  /* A whole payload still draws, so the length rule refuses damage rather than all data URLs. */
+  const whole = window.HYT_PEOPLE.cards([{ id: 'e', name: 'Mariam Adel', role: 'student', avatar: photo }]);
+  assert.equal(photo.split(',')[1].length % 4, 0);
+  assert.ok(whole.includes('src="' + photo + '"'), whole);
 });
 
 test('the dropdown People row draws the same photo as the card', async () => {
