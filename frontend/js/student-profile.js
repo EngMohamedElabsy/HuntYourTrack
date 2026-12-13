@@ -449,8 +449,14 @@
         signIn.href = own ? own.href : 'auth.html';
         var browse = h('a', 'sys-btn sys-btn--secondary', 'Browse courses');
         browse.href = 'courses.html';
+        /* Every other account page that says "this is not your page" carries the quiet way back to
+           the site beside its one real press. This card had only the way onward, so a reader who
+           wanted neither the console nor the catalogue had to use the browser's back button. */
+        var back = h('a', 'sys-btn sys-btn--ghost', 'Back to the site');
+        back.href = '../index.html';
         actions.appendChild(signIn);
         actions.appendChild(browse);
+        actions.appendChild(back);
         card.appendChild(actions);
         return card;
     }
