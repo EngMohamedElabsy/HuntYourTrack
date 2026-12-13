@@ -27,10 +27,11 @@
 # Pinned to the versions this application was proven against: MySQL 8.0.36,
 # MongoDB 7.0.14, Node 20 (LTS) in the app image.
 #
-# The earlier five-service file (mysql, mongodb, backend, ingestion-worker and an
-# nginx frontend) is kept unchanged in docker-compose.legacy.yml. It is not used
-# by this stack: one app process serves both the API and the site on port 3000, so
-# there is no second web server and no proxy to configure.
+# There is one compose file and one image. The earlier five-service stack (a second nginx
+# frontend, an ingestion worker, MySQL and MongoDB) is gone rather than kept beside this one: it
+# mounted database/sql into MySQL's initdb, which does not recurse into the role folders, and its
+# backend image had no migrate step - so it came up with an empty schema and could not work. One
+# file that works beats two where one of them silently does not.
 #
 # Every variable below is the name the code already reads (backend/config/env.js).
 
@@ -84,7 +85,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: Dockerfile
     image: ${APP_IMAGE:-huntyourtrack/app:2.0.0}
     restart: unless-stopped
     depends_on:
@@ -114,7 +115,7 @@ services:
     ports:
       - "${APP_PORT_PUBLISHED:-3000}:3000"
     healthcheck:
-      # the same route Dockerfile.app checks; PORT is read from the container's own
+      # the same route the Dockerfile HEALTHCHECK uses; PORT is read from the container own
       # environment, so changing the port above does not need a change here
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s

@@ -70,7 +70,7 @@ cp .env.example .env      # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, MONGO_INITD
 docker compose up -d --build
 ```
 
-Three services: `app` (`Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both
+Three services: `app` (`Dockerfile`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both
 health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
 <http://localhost:3000>. A second `docker compose up` duplicates nothing: migrations are recorded in
 `schema_migrations` and the seed only runs when the catalog is empty.
@@ -79,8 +79,15 @@ The published host ports, the two data volumes and the variables that move them 
 `MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED`, `COMPOSE_PROJECT_NAME`, `APP_IMAGE`) are listed in the
 README's [Run it locally](../README.md#run-it) section, together with the up and down commands.
 
-`docker-compose.legacy.yml` keeps the earlier five-service stack (nginx frontend, backend, ingestion
-worker, MySQL, MongoDB) unchanged. It is not used by the current stack.
+There is one image and one compose file: `Dockerfile` at the root builds the app that serves the
+site and the API, and `docker-compose.yml` is the only stack. The earlier five-service file is gone -
+it mounted `database/sql` into MySQL's initdb (which does not recurse into the role folders) and its
+backend image had no migrate step, so it could not come up with a working schema.
+
+The container refuses to start on anything but `DATABASE_MODE=full`. The code's default is `auto`,
+which serves the shipped dataset when MySQL does not answer, and a container doing that looks
+healthy while keeping every write in a file inside itself. `scripts/docker-entrypoint.sh` names the
+two ways out instead of starting.
 
 ### C. Kubernetes (`k8s/`)
 

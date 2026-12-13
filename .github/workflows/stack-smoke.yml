@@ -22,7 +22,7 @@ on:
       - 'database/**'
       - 'frontend/**'
       - 'scripts/**'
-      - 'Dockerfile.app'
+      - 'Dockerfile'
       - 'docker-compose.yml'
       - 'package.json'
       - 'package-lock.json'
