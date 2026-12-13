@@ -288,7 +288,8 @@ endpoint and dataset file.
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | a demo student, created on first run |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | a demo employer, created on first run |
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | a demo provider seat, created on first run |
-| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a demo administrator, created on first run in lite mode only |
+| `youssef.kamal@example.com` | `HuntYourTrack2026!` | the demo administrator and the primary administrator every other admin seat answers to |
+| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a student seat, so the console is never opened as an administrator that the server will refuse |
 
 The demo accounts exist in every mode. On a server the seed creates the student and employer; on the
 GitHub Pages site, which has no server, they are created in that browser the first time someone signs in as
