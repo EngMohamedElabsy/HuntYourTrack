@@ -181,6 +181,21 @@ const PREFERRED_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
 test('a card in another language never outranks an equal-fit card the reader can read', async ({ page }) => {
   await signUp(page);
 
+  /* The precondition is the row this test needs, not "some courses arrived": signUp already waits
+     for catalogueLoaded(), but what that catalogue holds is a fact about the data, and a test whose
+     seed depends on it should say so where it waits rather than assert it afterwards. This waits for
+     a course in another language the same way the rest of the page waits for the catalogue. */
+  await page.waitForFunction((preferred: string[]) => {
+    const words = (c: any) => String(c.language || '').trim().toLowerCase()
+      .split(/[;,/|]+/).map((w: string) => w.trim()).filter(Boolean);
+    return (window.HYT_CATALOG.getAllCourses() || [])
+      .filter((c: any) => c && !c.compact)
+      .some((c: any) => {
+        const w = words(c);
+        return w.length > 0 && !w.some((x: string) => preferred.indexOf(x) >= 0);
+      });
+  }, PREFERRED_LANGS, { timeout: 60000 });
+
   const seeded = await page.evaluate((preferred: string[]) => {
     const words = (c: any) => String(c.language || '').trim().toLowerCase()
       .split(/[;,/|]+/).map((w: string) => w.trim()).filter(Boolean);
@@ -226,6 +241,11 @@ test('a card in another language never outranks an equal-fit card the reader can
     };
   }, PREFERRED_LANGS);
 
+  /* The rule needs a subject: a card in another language that the matcher would recommend for this
+     profile, and a card the reader can read that scored at least as well. Without both, the loop
+     below checks nothing and a green run says only that the catalogue did not exercise the rule. */
+  expect(out.bestOtherFit, 'no recommended card in another language to test the rule with').not.toBeNull();
+  expect(out.readableAtLeast, 'no readable card scored as well as the one in another language, so the rule had nothing to decide').toBeGreaterThan(0);
   expect(out.row.length).toBeGreaterThan(0);
   out.row.forEach((card, i) => {
     if (!card.other) return;
