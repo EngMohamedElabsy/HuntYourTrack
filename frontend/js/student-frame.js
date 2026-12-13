@@ -210,10 +210,15 @@
         + '<div style="padding:14px 18px 18px;"><a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
     }
     var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
-    var boxes = (rm.roadmap && Array.isArray(rm.roadmap.boxes)) ? rm.roadmap.boxes.length : 0;
-    var done = (rm.roadmap && Array.isArray(rm.roadmap.boxes))
-      ? rm.roadmap.boxes.filter(function (b) { return b && (b.done || b.status === 'done'); }).length : 0;
-    var pct = boxes ? Math.round((done / boxes) * 100) : 0;
+    /* The count is the endpoint's own progress, the same number the figure above this panel reads:
+       GET /roadmap answers progress { boxes, done, percent } computed from the stored payload by the
+       rule the canvas uses. This used to look for rm.roadmap.boxes, which the payload does not
+       have - a plan is { ids, done, cards } - so every plan read "0 of 0 boxes done, 0%" while the
+       figure above it read the real percentage. */
+    var prog = (rm && rm.progress) || null;
+    var boxes = prog && prog.boxes != null ? Number(prog.boxes) : 0;
+    var done = prog && prog.done != null ? Number(prog.done) : 0;
+    var pct = prog && prog.percent != null ? Number(prog.percent) : (boxes ? Math.round((done / boxes) * 100) : 0);
     return '<div class="sf-rm-row"><div class="sf-rm-top"><span class="sf-rm-name">' + esc(name) + '</span>'
       + '<span class="sf-pill ' + (pct === 100 ? 'sf-pill--good' : 'sf-pill--accent') + '">'
       + (pct === 100 ? 'Finished' : 'In planning') + '</span></div>'
