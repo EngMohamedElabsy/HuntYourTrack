@@ -600,8 +600,8 @@
         <div class="hyt-panel-card" id="verify-completion-card">
           <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Record a Course Completion</h2>
           <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">
-            Neither link is opened, so this records the evidence you submitted; it does not confirm the provider issued it to you.
-            The assessment shows what you know about a course; it is not a certificate and not a record of finishing it.
+            Pick what you have: the issuer's verification link for a certificate, the address of a public GitHub repository you built, or a short assessment on a course from this catalogue.
+            No link is opened. A link records the address you submitted and nothing more; the assessment shows what you know about a course and is not a certificate.
           </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
             <label for="verify-method-select">Evidence</label>
@@ -614,6 +614,7 @@
           <div class="hyt-field" style="margin-bottom:0.85rem;" id="verify-evidence-field">
             <label for="verify-evidence-input">Certificate or Repository URL</label>
             <input type="url" id="verify-evidence-input" placeholder="https://coursera.org/verify/..." />
+            <p class="text-muted" id="verify-evidence-read" style="margin:.4rem 0 0;font-size:.8rem;line-height:1.45;"></p>
           </div>
           <div class="hyt-field" style="margin-bottom:0.85rem;display:none;" id="verify-course-field">
             <label for="verify-course-input">Course to assess</label>
@@ -651,26 +652,28 @@
               <label for="ach-title">What you finished</label>
               <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" />
             </div>
+            <p class="hyt-ach-hint">The name of the course, certificate or competition, written the way the certificate writes it.</p>
             <div class="hyt-ach-pair">
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
                 <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" placeholder="Coursera" />
               </div>
               <div class="hyt-ach-field">
-                <label for="ach-finished">Finished</label>
+                <label for="ach-finished">Month you finished</label>
                 <input type="month" id="ach-finished" />
               </div>
             </div>
+            <p class="hyt-ach-hint">The organisation named on the certificate, and the month you completed it.</p>
             <div class="hyt-ach-field">
-              <label for="ach-file">Certificate file</label>
+              <label for="ach-file">Certificate file (optional)</label>
               <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" />
             </div>
-            <p class="hyt-ach-hint">PDF, PNG, JPG, TXT or DOCX. The file is copied into this browser, never uploaded, and it does not follow you to another device.</p>
+            <p class="hyt-ach-hint">Attach the certificate itself - a PDF or a photo of it (PNG, JPG, WebP, TXT or DOCX). It is what turns the line from "not proven" into "certificate on file".</p>
             <div class="hyt-ach-field">
-              <label for="ach-link">Or a link to the issuer's page</label>
+              <label for="ach-link">Or the issuer's verification link</label>
               <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
             </div>
-            <p class="hyt-ach-hint">A link is checked against the issuer's own certificate address. That checks the address, not that you finished.</p>
+            <p class="hyt-ach-hint">The link the issuer gave you that shows this certificate. We check that the address matches the issuer's own format; we do not open it, so it proves the address, not that you finished.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
@@ -1792,6 +1795,38 @@
         verifyState.questions = [];
         const box = document.getElementById('verify-quiz-questions');
         if (box) box.innerHTML = '';
+        updateEvidenceRead();
+      }
+
+      /* What the page understood from the address in the box, said before and after saving.
+         The product never opens the link: it checks the address against a format and records it,
+         so the honest thing to show is which address it read and what that check does and does
+         not prove. Without this line a student pasted a repository and had no way to tell what
+         happened to it. */
+      function updateEvidenceRead() {
+        const el = document.getElementById('verify-evidence-read');
+        if (!el) return;
+        const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
+        const raw = (document.getElementById('verify-evidence-input')?.value || '').trim();
+        if (!raw) {
+          el.textContent = method === 'github_project'
+            ? 'Paste the address of a public repository, like https://github.com/your-name/your-project. Nothing is opened; the address is checked against the public repository format.'
+            : 'Paste the verification link the issuer gave you, like https://coursera.org/verify/abc123. Nothing is opened; the address is checked, not the certificate.';
+          return;
+        }
+        let url;
+        try { url = new URL(raw); } catch (err) { el.textContent = 'That is not a web address yet, so nothing can be read from it.'; return; }
+        const host = url.hostname.replace(/^www\./i, '');
+        if (method === 'github_project') {
+          const parts = (host + url.pathname).split('/').filter(Boolean);
+          if (host.toLowerCase() === 'github.com' && parts.length === 3) {
+            el.textContent = 'Read as the repository ' + parts[1] + '/' + parts[2] + ' on GitHub. Nothing is opened: the address is checked against the public repository format, and that is all this records.';
+          } else {
+            el.textContent = 'Not a public repository address. It should look like https://github.com/owner/repository, with nothing after the repository name.';
+          }
+          return;
+        }
+        el.textContent = 'Read as a link to ' + host + '. Nothing is opened: the address is checked, not who the certificate was issued to.';
       }
 
       async function searchVerifyCourses() {
@@ -2476,6 +2511,7 @@
 
         document.getElementById('submit-verify-btn').addEventListener('click', submitCourseVerification);
         document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
+        document.getElementById('verify-evidence-input')?.addEventListener('input', updateEvidenceRead);
         document.getElementById('verify-course-search')?.addEventListener('click', searchVerifyCourses);
 
         /* Changing a password is its own small form on the same card, attached here for the
