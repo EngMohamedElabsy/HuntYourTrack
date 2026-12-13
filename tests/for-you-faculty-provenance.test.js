@@ -135,3 +135,35 @@ test('a saved course puts its own track and faculty in the context, and the card
   assert.match(saved.reasons.join(' '), /the track of courses you saved/);
   assert.strictEqual(F.scoreRecord(byId('e1'), 'course', ctx).trackSignal, 0);
 });
+
+/* The gate every surface asks before it scores anything.
+ *
+ * `ctx.empty` was answered by the profile alone, so a student with a faculty on the account and
+ * nothing written in the profile was told by all three For you tabs that nothing could fit yet,
+ * while the dashboard panel above them listed that faculty as something the card knew. The
+ * account's own records are evidence, so the question is asked after they are read: a profile with
+ * nothing in it is empty only when the account holds nothing either. */
+async function untilEvidence(F) {
+  for (let i = 0; i < 100; i++) {
+    const ctx = F.contextFor({});
+    if (Object.keys(ctx.targetFaculties).length || Object.keys(ctx.targetTracks).length) return ctx;
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  throw new Error('the matcher never loaded its catalogue');
+}
+
+test('a faculty on the account is enough to score against, and a blank account is still empty', async () => {
+  const withFaculty = mount({ targetRole: '', skills: [] }, { courses: [], opportunities: [] }, 'design');
+  const ctx = await untilEvidence(withFaculty);
+  assert.strictEqual(ctx.silent, true, 'no role and no skill is the silent profile the faculty path is for');
+  assert.strictEqual(ctx.empty, false, 'the faculty is something to pick from, so the tabs may list it');
+  const own = withFaculty.scoreRecord(byId('d5'), 'course', ctx);
+  assert.strictEqual(own.recommended, true, 'a course in the account faculty is worth listing');
+  assert.strictEqual(own.label, 'in your faculty', 'the chip names the evidence, not a percentage against no skills');
+
+  const nothing = mount({ targetRole: '', skills: [] }, { courses: [], opportunities: [] }, '');
+  await new Promise((r) => setTimeout(r, 100));
+  const blank = nothing.contextFor({});
+  assert.strictEqual(blank.empty, true, 'an account with no faculty and no saved course still says nothing can fit');
+  assert.strictEqual(blank.silent, true);
+});
