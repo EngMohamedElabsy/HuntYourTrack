@@ -199,7 +199,7 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
 
 test('pinning makes room on purpose, and survives a reload', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
-  await signIn(page, 'admin@huntyourtrack.local');
+  await signIn(page, 'youssef.kamal@example.com');
   await openWorkspace(page, 'admin');
 
   const closedX = await contentX(page);
