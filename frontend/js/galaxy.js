@@ -125,8 +125,7 @@
 
      So the join is written down, one row per slug, in the same shape as FACULTY_FIELD above. Every
      catalogue slug is either here or deliberately absent: "general" and "" name no discipline and
-     stay where they are. A slug with no row here still falls back to the word rule, so a new slug
-     in a future harvest is placed by the old guess rather than dropped. */
+     stay on their field core. Unknown slugs also stay on the core until the join is authored. */
   var TRACK_SUBTRACK = {
     'ai-deeplearning': 'artificial-intelligence-ml',
     'data-science': 'data-science-bi-databases',
@@ -215,8 +214,6 @@
     return null;
   }
 
-  var STOP = { and: 1, of: 1, the: 1, for: 1, in: 1, to: 1, a: 1, an: 1 };
-
   function rng(seed) {
     var s = seed >>> 0;
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
@@ -233,9 +230,6 @@
   }
 
   function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
-  function words(s) {
-    return String(s == null ? '' : s).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w && !STOP[w]; });
-  }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
 
   /* "1 track groups" was printed by this panel, and it is not a rounding error: a count with the
@@ -337,8 +331,12 @@
     disciplines.forEach(function (d) {
       (d.subTracks || []).forEach(function (st) { subToDisc[st.id] = d.id; });
     });
+    function subTrackOf(slug) {
+      var normalized = String(slug || '').trim().toLowerCase();
+      return Object.prototype.hasOwnProperty.call(TRACK_SUBTRACK, normalized) ? TRACK_SUBTRACK[normalized] : null;
+    }
     function fieldOfTrack(slug) {
-      var st = TRACK_SUBTRACK[slug];
+      var st = subTrackOf(slug);
       return st ? (subToDisc[st] || null) : null;
     }
 
@@ -388,28 +386,13 @@
       locs.push({ row: a, parent: parent || null });
     });
 
-    // sub-track assignment: a family joins the hierarchy sub-track of its field that shares
-    // the most words with the slug; sharing nothing leaves it directly on the field
+    // Join only within the field the course already names. An unknown slug or a target in
+    // another field stays directly on its field core instead of guessing from display labels.
     fields.forEach(function (f) {
       if (f.subTracks.length < 2) { f.subTracks = []; return; }
       f.families.forEach(function (fam) {
-        var named = TRACK_SUBTRACK[String(fam.slug).trim().toLowerCase()];
-        if (named) {
-          var hit = null;
-          f.subTracks.forEach(function (st) { if (st.id === named) hit = st; });
-          if (hit) { fam.subTrack = hit; return; }
-        }
-        var fw = words(fam.slug), best = null, bestScore = 0;
-        f.subTracks.forEach(function (st) {
-          var sw = words(st.name), score = 0;
-          fw.forEach(function (w) {
-            for (var i = 0; i < sw.length; i++) {
-              if (sw[i] === w || (w.length > 3 && (sw[i].indexOf(w) === 0 || w.indexOf(sw[i]) === 0))) { score++; break; }
-            }
-          });
-          if (score > bestScore) { bestScore = score; best = st; }
-        });
-        fam.subTrack = bestScore > 0 ? best : null;
+        var target = subTrackOf(fam.slug);
+        fam.subTrack = f.subTracks.find(function (st) { return st.id === target; }) || null;
       });
     });
 
