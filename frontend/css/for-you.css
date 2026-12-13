@@ -256,6 +256,47 @@
   overflow: hidden;
 }
 
+/* Every card in a My tab is the same size. The parts that vary inside a card are given a fixed
+   slot - a title holds two lines, a tag row one, a description ends on a whole line at three -
+   and the job card draws its why line, its chip row and its four facts on every card, empty or
+   saying "Not stated" where a record has nothing to say, so a card is never a block taller than
+   the one beside it. Content stays at the top: the actions row is not pushed down, so the slack
+   collects under the last line of the body rather than opening a hole above the footer.
+   Measured on the shipped build the same tab read 494 and 501, 651 and 666, 566, 585 and 622. */
+[data-fy-panel] .hyt-unified-card .hyt-card-title,
+[data-fy-panel] .hyt-job-card .hyt-job-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
+}
+
+[data-fy-panel] .hyt-unified-card .hyt-card-tags {
+  min-height: 2.1rem;
+  max-height: 2.1rem;
+  overflow: hidden;
+}
+
+[data-fy-panel] .hyt-unified-card .hyt-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+[data-fy-panel] .hyt-job-card .hyt-job-sum {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3.9em;
+}
+
+[data-fy-panel] .hyt-job-card .hyt-job-actions {
+  margin-top: 0;
+}
+
 .hyt-fy-tabs {
   display: flex;
   gap: 0.35rem;
