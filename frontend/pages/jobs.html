@@ -243,10 +243,21 @@
           /* A jobs board leads with jobs in its own search box. */
           primary: 'jobs',
           onInput: apply,
-          /* Enter on this board's header box filters the jobs in place, which is what it has always
-             done and what tests/jobs-header-search.spec.ts holds on both widths. */
-          onSubmit: apply
+          /* Enter asks the whole site, and names this board's own tab so the answer starts where
+             the question did. Typing still filters the jobs in place. */
+          onSubmit: (val) => {
+            if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(val, 'jobs');
+          }
         });
+        /* This board's own box follows the same rule: typing filters the jobs here, Enter takes the
+           words to the results page with the query in the address and the jobs tab on. */
+        if (pageQuery) {
+          pageQuery.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQuery.value, 'jobs');
+          });
+        }
       });
     </script>
     <script src="../js/filter-rail.js"></script>
