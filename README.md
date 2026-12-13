@@ -1,11 +1,9 @@
 # HuntYourTrack
 
 [![Frontend CI](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml)
-[![GitHub Pages Deployment](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml/badge.svg)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml)
 [![E2E Audits](https://img.shields.io/badge/Playwright%20E2E-suite-10B981?style=flat&logo=playwright)](tests/)
 [![Node Runtime](https://img.shields.io/badge/Node.js-20-339933?style=flat&logo=node.js)](package.json)
 
-[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?style=flat&logo=githubpages)](https://engmohamedelabsy.github.io/HuntYourTrack/)
 [![Full stack smoke](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/stack-smoke.yml/badge.svg?branch=main)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/stack-smoke.yml)
 [![Express 4](https://img.shields.io/badge/Express-4-000000?style=flat&logo=express)](https://expressjs.com/)
 [![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat&logo=mysql)](https://dev.mysql.com/doc/)
@@ -14,12 +12,17 @@
 
 A catalog of real courses, internships and job postings for students in Egypt and the wider region.
 
-**Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>. It is `frontend/` served by GitHub
-Pages with no API behind it. Signing in, saving, applying and building a roadmap work on the demo;
-accounts and saves live in this browser and persist across reloads on this device. Clearing this site's
-data or opening the site on another device removes them. An application is recorded and shown to you
-but never sent to the employer, and posting a job needs a server. [Run it locally](#run-it) to use it
-rather than look at it. The other limits are in [What is not built yet](#what-is-not-built-yet).
+**One deploy.** The app serves the site and the API from one origin: `backend/server.js` answers
+`/api/v1/*` and serves `frontend/` on the same port, so there is one address to run, one place accounts
+live, and nothing that has to be published separately. `docker compose up -d --build` is that deploy
+(see [Run it](#run-it)): it builds the image, waits for MySQL and MongoDB, applies the migrations,
+seeds on first boot, creates the administrator and serves the product.
+
+There is no static-only deployment any more. There used to be one - `frontend/` published to GitHub
+Pages with no API behind it - and it could not do the thing the site is for: signing in there created a
+session in that browser, and an application was recorded and shown to the person who made it but never
+sent to the employer. A deployment that cannot sign anybody in is a demo of the site rather than the
+site, so it is gone. `npm run start:lite` is the way to show the dataset with no database at all.
 
 ## What it looks like
 
@@ -62,7 +65,7 @@ disagrees with it. The table above is a copy of that file, not a second source: 
 table to be read carefully.
 
 The Arabic-language catalogue is its own list on its own page -
-<https://engmohamedelabsy.github.io/HuntYourTrack/pages/courses.html?catalog=ar> - and none of its rows
+`/pages/courses.html?catalog=ar` on whatever address serves the app - and none of its rows
 are in the total below: 1,731 of the 1,757 come from providers the English catalogue does not carry at
 all, so the two lists are added together nowhere.
 
@@ -170,7 +173,7 @@ Twenty units, each with one job.
 | 16 | Admin console | accounts, catalog, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
 | 17 | The static site | 18 application pages, 58 application modules, 17 application stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
 | 18 | Tests | the Node suites and the Playwright specs | `tests/` |
-| 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `k8s/` |
+| 19 | Delivery | CI, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `k8s/` |
 | 20 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
 
 The units divide the work in four bands.
@@ -321,7 +324,6 @@ flowchart LR
   mysql[("MySQL 8.0")]
   mongo[("MongoDB 7.0")]
   data["Shipped dataset<br/>frontend/data"]
-  pages["GitHub Pages<br/>frontend only, no API"]
   compose["docker compose<br/>app + MySQL + MongoDB"]
   browser --> api
   api --> mysql
