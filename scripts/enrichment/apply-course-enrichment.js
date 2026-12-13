@@ -60,11 +60,12 @@ function shardNameOf(id) {
 }
 
 /** the shipped form of a row the enrichment has touched */
-function projectShipped(row, entry) {
+function projectShipped(row, entry, fix) {
     const out = Object.assign({}, row);
     const excerpt = excerptOf(row.description);
     out.description = excerpt;
-    const source = descriptionSourceFor(entry, excerpt);
+    // the corrections document outranks the enrichment for provenance, exactly as the seed has it
+    const source = (fix && fix.descriptionSource) || descriptionSourceFor(entry, excerpt);
     if (source) out.descriptionSource = source;
     return out;
 }
@@ -110,6 +111,8 @@ function main() {
     }
 
     const entries = new Map((doc.coursesWithFacts || []).map((entry) => [String(entry.id), entry]));
+    const correctionsDoc = JSON.parse(fs.readFileSync(path.join(REGISTRY, 'course-corrections.json'), 'utf8'));
+    const fixes = new Map((correctionsDoc.corrections || []).map((c) => [String(c.id), c]));
     const before = new Map(JSON.parse(fs.readFileSync(COPIES[0], 'utf8')).map((row) => [String(row.id), row]));
     const appliedCounts = { description: 0, skills: 0, level: 0, duration: 0, certificate: 0 };
     const shardWrites = new Map();
@@ -124,7 +127,7 @@ function main() {
             if (!applied.length) { if (copy.file === SHIPPED_COPY) untouched.push(row.id); return row; }
             if (copy.file === SHIPPED_COPY) {
                 for (const field of applied) appliedCounts[field] += 1;
-                const projected = projectShipped(enriched, entry);
+                const projected = projectShipped(enriched, entry, fixes.get(String(row.id)));
                 if (projected.description && projected.description.endsWith('\u2026')) {
                     shardWrites.set(row.id, String(enriched.description));
                 }
@@ -141,7 +144,7 @@ function main() {
         const entry = entries.get(String(row.id));
         if (!entry) return row;
         const { row: enriched, applied } = applyEnrichment(row, entry);
-        return applied.length ? projectShipped(enriched, entry) : row;
+        return applied.length ? projectShipped(enriched, entry, fixes.get(String(row.id))) : row;
     });
     const homeChanged = JSON.stringify(home.courses) !== homeBefore;
 

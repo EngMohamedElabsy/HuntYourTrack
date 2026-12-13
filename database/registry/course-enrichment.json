@@ -5,8 +5,8 @@
  "pagesRead": 1244,
  "courses": 781,
  "counts": {
-  "description": 669,
-  "skills": 1,
+  "description": 668,
+  "skills": 0,
   "level": 134,
   "duration": 171,
   "certificate": 61
@@ -6759,6 +6759,21 @@
    }
   },
   {
+   "id": "course-matej-bel-university-920bb9",
+   "title": "Masterclasses pre stredoškolákov",
+   "provider": "Matej Bel University",
+   "enrollmentUrl": "https://www.umb.sk/univerzita/verejnost-a-media/umb-v-mediach/archiv/rok-2016/februar-2016/masterclasses-pre-stredoskolakov.html",
+   "fields": {
+    "description": {
+     "value": "Masterclasses podujatie pre stredokolákov, ktorí sa stanú fyzikmi. Univerzita Mateja Bela v Banskej Bystrici je verejnou vysokou kolou. Je členom Európskej asociácie univerzít. Realizuje celoživotné vzdelávanie.",
+     "source": "meta description",
+     "url": "https://www.umb.sk/univerzita/verejnost-a-media/umb-v-mediach/archiv/rok-2016/februar-2016/masterclasses-pre-stredoskolakov.html",
+     "fetchedAt": "2026-12-13T22:43:18.318Z",
+     "quote": "Masterclasses podujatie pre stredokolákov, ktorí sa stanú fyzikmi. Univerzita Mateja Bela v Banskej Bystrici je verejnou vysokou kolou. Je členom Európskej asociácie univerzít. Reali"
+    }
+   }
+  },
+  {
    "id": "course-maximilian-schwarzmuller-1571ca",
    "title": "Bun - The Practical Guide",
    "provider": "Maximilian Schwarzmüller",
@@ -6849,33 +6864,11 @@
    }
   },
   {
-   "id": "course-microsoft-learn-45db87",
-   "title": "Principes de base de l’IA générative",
-   "provider": "Microsoft Learn",
-   "enrollmentUrl": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/",
-   "fields": {
-    "description": {
-     "value": "Ever wondered how AI can create content, answer questions, and assist with tasks? This module introduces you to the world of generative AI and agents.",
-     "source": "og:description",
-     "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/",
-     "fetchedAt": "2026-12-13T22:45:37.510Z",
-     "quote": "Ever wondered how AI can create content, answer questions, and assist with tasks? This module introduces you to the world of generative AI and agents."
-    }
-   }
-  },
-  {
    "id": "course-microsoft-learn-61c045",
    "title": "Principes fondamentaux de Microsoft Azure : décrire les concepts du cloud",
    "provider": "Microsoft Learn",
    "enrollmentUrl": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
    "fields": {
-    "description": {
-     "value": "Introductory learning path that is part of the Azure Infrastructure fundamentals content.",
-     "source": "og:description",
-     "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
-     "fetchedAt": "2026-12-13T22:45:38.518Z",
-     "quote": "Introductory learning path that is part of the Azure Infrastructure fundamentals content."
-    },
     "level": {
      "value": "Beginner",
      "source": "page label",
@@ -8957,19 +8950,6 @@
      "url": "https://www.sololearn.com/en/learn/courses/python-introduction",
      "fetchedAt": "2026-12-13T22:44:21.282Z",
      "quote": "Learn Python the easy way! Simple bite-sized daily lessons, fun practice exercises, and a supportive global community. Great for beginners!"
-    },
-    "skills": {
-     "value": [
-      "Coding Foundations",
-      "Python Developer",
-      "Web Development",
-      "Coding for Data",
-      "Front-end for Beginners"
-     ],
-     "source": "page skill list",
-     "url": "https://www.sololearn.com/en/learn/courses/python-introduction",
-     "fetchedAt": "2026-12-13T22:44:21.282Z",
-     "quote": "What you’ll learn: Coding Foundations; Python Developer; Web Development; Coding for Data; Front-end for Beginners"
     }
    }
   },
