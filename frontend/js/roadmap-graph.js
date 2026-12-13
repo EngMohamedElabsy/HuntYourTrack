@@ -31,6 +31,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var state = blank();
   var el = {};
   var nodeEls = {};
+  /* the notes on the canvas, by id: a note is not a box and is not in nodeEls */
+  var noteNodes = {};
   var nodeHtmlCache = {};
   var edgeEls = {};
   var markerIds = {};
@@ -58,6 +60,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function blank() {
     return {
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
+      /* notes are boxes the person wrote on the canvas: text, where it sits, how big it is.
+         They are not plan boxes - no course, no number, no layer - so they live apart from ids. */
+      cards: [],
       /* done is the student's own record that a box is finished, with the day they said so.
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
@@ -233,6 +238,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       s.view = { x: Number(raw.view.x) || 0, y: Number(raw.view.y) || 0, k: clampK(Number(raw.view.k) || 1) };
       if (Number(raw.view.w) > 0) s.view.w = Math.round(Number(raw.view.w));
     }
+    s.cards = (Array.isArray(raw.cards) ? raw.cards : []).filter(function (n) {
+      return n && typeof n.id === 'string' && n.id && isFinite(n.x) && isFinite(n.y);
+    }).slice(0, 60).map(function (n) {
+      return {
+        id: n.id,
+        x: Math.round(Number(n.x) || 0), y: Math.round(Number(n.y) || 0),
+        w: Math.max(180, Math.min(900, Math.round(Number(n.w) || 260))),
+        h: Math.max(100, Math.min(700, Math.round(Number(n.h) || 150))),
+        text: String(n.text || '').slice(0, 2000)
+      };
+    });
     var seen = {};
     s.edges = (Array.isArray(raw.edges) ? raw.edges : []).filter(function (e) {
       if (!e || typeof e.from !== 'string' || typeof e.to !== 'string') return false;
@@ -265,7 +281,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k]]);
   }
 
@@ -927,7 +943,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function snapshot() {
     return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
-      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers });
+      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards });
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -940,7 +956,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { snap = JSON.parse(raw); } catch (e) { return; }
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
-    state.done = snap.done || {}; state.placed = snap.placed || {};
+    state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || [];
     save(); render();
     announce('Undone.');
   }
@@ -1284,9 +1300,236 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     el.bandCta = cv.querySelector('.hyt-cv-band-cta');
     el.world = cv.querySelector('.hyt-cv-world');
     el.nodes = cv.querySelector('.hyt-cv-nodes');
-    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {};
+    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {}; noteNodes = {};
     wireViewport(cv);
     applyView();
+  }
+
+  /* ── notes on the canvas ──────────────────────────────────────────────────
+     A note is a box the person drew and wrote in - the thing he asked for so he can paste a
+     YouTube link beside the step he is on while he watches it. It is on the free canvas only:
+     the ordered views are the plan's own shape and a note has no place in that order.
+     It is drawn deliberately unlike a card - dashed edge, paper tint, no lane colour, no step
+     number - so it can never be read as part of the plan's progress. */
+  function noteUrl(text) {
+    var m = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/i.exec(String(text || ''));
+    if (!m) return '';
+    var url = m[1].replace(/[.,;:)\]]+$/, '');
+    return /^www\./i.test(url) ? 'https://' + url : url;
+  }
+
+  /* The note's text is rendered, not just dumped in a textarea, because a link has to be a link:
+     the URL the person pasted becomes an anchor where it was typed, so it appears once and inside
+     the note. Pressing the text swaps it for a textarea to edit in; leaving it renders it again. */
+  function noteViewHtml(text) {
+    var raw = String(text || '');
+    if (!raw) return '<span class="hyt-note-empty">Write a note, or paste a link</span>';
+    var m = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/i.exec(raw);
+    if (!m) return esc(raw);
+    var token = m[1].replace(/[.,;:)\]]+$/, '');
+    var i = raw.indexOf(token);
+    if (i < 0) return esc(raw);
+    var href = noteUrl(token);
+    return esc(raw.slice(0, i)) + '<a class="hyt-note-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
+      esc(token) + '</a>' + esc(raw.slice(i + token.length));
+  }
+
+  function paintNote(node, c) {
+    node.style.width = c.w + 'px';
+    node.style.transform = 'translate(' + Math.round(c.x) + 'px,' + Math.round(c.y) + 'px)';
+    var view = node.querySelector('.hyt-note-view');
+    var text = node.querySelector('.hyt-note-text');
+    if (view && !view.hidden) view.innerHTML = noteViewHtml(c.text);
+    if (text && text.value !== c.text) text.value = c.text || '';
+    /* the height follows the words: a URL that wraps to three lines used to hang over the bottom
+       edge of the note, so the box grows to hold what is written in it */
+    var need = 0;
+    if (view && !view.hidden) need = view.scrollHeight + 30;
+    else if (text && !text.hidden) need = text.scrollHeight + 30;
+    if (need > c.h) c.h = Math.min(700, Math.round(need));
+    node.style.height = c.h + 'px';
+  }
+
+  function noteCard(id) {
+    var list = state.cards || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function removeNote(id) {
+    var c = noteCard(id);
+    if (!c) return;
+    pushUndo();
+    state.cards = (state.cards || []).filter(function (n) { return n.id !== id; });
+    save(); render();
+    announce('Note removed.', 'Undo', undo);
+  }
+
+  function wireNote(node, id) {
+    var bar = node.querySelector('.hyt-note-bar');
+    var grip = node.querySelector('.hyt-note-resize');
+    var del = node.querySelector('[data-note-del]');
+    var text = node.querySelector('.hyt-note-text');
+    function drag(e, mode) {
+      var c = noteCard(id);
+      if (!c) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var sx = e.clientX, sy = e.clientY, ox = c.x, oy = c.y, ow = c.w, oh = c.h;
+      var k = state.view.k || 1;
+      try { node.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+      function move(ev) {
+        var dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+        if (mode === 'move') { c.x = Math.round(ox + dx); c.y = Math.round(oy + dy); }
+        else {
+          c.w = Math.max(180, Math.min(900, Math.round(ow + dx)));
+          c.h = Math.max(100, Math.min(700, Math.round(oh + dy)));
+        }
+        paintNote(node, c);
+      }
+      function up() {
+        node.removeEventListener('pointermove', move);
+        node.removeEventListener('pointerup', up);
+        node.removeEventListener('pointercancel', up);
+        try { node.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
+        save();
+      }
+      node.addEventListener('pointermove', move);
+      node.addEventListener('pointerup', up);
+      node.addEventListener('pointercancel', up);
+    }
+    if (bar) bar.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('[data-note-del]')) return;
+      drag(e, 'move');
+    });
+    if (grip) grip.addEventListener('pointerdown', function (e) { drag(e, 'resize'); });
+    if (del) {
+      /* the remove button sits inside the bar that drags the note, so it stops the press before
+         the bar ever sees it: otherwise a press on the button starts a drag and the note moves
+         instead of being removed */
+      del.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      del.addEventListener('click', function (e) { e.stopPropagation(); removeNote(id); });
+    }
+    var view = node.querySelector('.hyt-note-view');
+    function enterEdit() {
+      if (!text || !view || !text.hidden) return;
+      view.hidden = true;
+      text.hidden = false;
+      node.classList.add('is-editing');
+      try { text.focus(); text.setSelectionRange(text.value.length, text.value.length); } catch (err) { text.focus(); }
+    }
+    function leaveEdit() {
+      if (!text || text.hidden) return;
+      text.hidden = true;
+      view.hidden = false;
+      node.classList.remove('is-editing');
+      var c = noteCard(id);
+      if (!c) return;
+      c.text = String(text.value || '').slice(0, 2000);
+      paintNote(node, c);
+      save();
+    }
+    if (view) {
+      view.addEventListener('pointerdown', function (e) {
+        /* a press on the link opens it; a press anywhere else starts editing */
+        if (e.target && e.target.closest && e.target.closest('a')) return;
+        e.stopPropagation();
+      });
+      view.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('a')) return;
+        enterEdit();
+      });
+      view.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterEdit(); }
+      });
+    }
+    if (text) {
+      var timer = null;
+      text.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      text.addEventListener('input', function () {
+        var c = noteCard(id);
+        if (!c) return;
+        c.text = String(text.value || '').slice(0, 2000);
+        /* typing is a change, and a save per keystroke is a write per keystroke: the note is
+           written once the typing stops. The height follows the words while typing. */
+        var need = text.scrollHeight + 30;
+        if (need > c.h) { c.h = Math.min(700, Math.round(need)); node.style.height = c.h + 'px'; }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { save(); }, 500);
+      });
+      text.addEventListener('blur', leaveEdit);
+      text.addEventListener('keydown', function (e) {
+        /* Escape leaves the note, and stops there: the page's own Escape closes full screen, and
+           a person finishing a note must not be thrown out of the plan for it */
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leaveEdit(); }
+      });
+    }
+  }
+
+  function createNote(c) {
+    var node = document.createElement('div');
+    node.className = 'hyt-note';
+    node.setAttribute('data-note', c.id);
+    node.innerHTML =
+      '<div class="hyt-note-bar"><span class="hyt-note-grip" aria-hidden="true"></span>' +
+        '<button type="button" class="hyt-note-x" data-note-del="' + esc(c.id) + '" title="Remove this note" aria-label="Remove this note">&times;</button>' +
+      '</div>' +
+      '<div class="hyt-note-view" tabindex="0" role="textbox" aria-label="Note text"></div>' +
+      '<textarea class="hyt-note-text" maxlength="2000" placeholder="Write a note, or paste a link" aria-label="Note text" hidden></textarea>' +
+      '<span class="hyt-note-resize" title="Drag to resize" aria-hidden="true"></span>';
+    wireNote(node, c.id);
+    return node;
+  }
+
+  function syncNotes() {
+    if (!el.nodes) return;
+    var cards = state.cards || [];
+    var seen = {};
+    cards.forEach(function (c) {
+      seen[c.id] = 1;
+      var node = noteNodes[c.id];
+      if (!node) {
+        node = createNote(c);
+        el.nodes.appendChild(node);
+        noteNodes[c.id] = node;
+      }
+      paintNote(node, c);
+    });
+    Object.keys(noteNodes).forEach(function (id) {
+      if (!seen[id]) { noteNodes[id].remove(); delete noteNodes[id]; }
+    });
+  }
+
+  /* One press adds a note where the person is looking. It is placed at the middle of the visible
+     canvas, in world units, so it lands in front of them at any scale. */
+  function addNote() {
+    if (!el.cv) return;
+    pushUndo();
+    var rect = el.cv.getBoundingClientRect();
+    var k = state.view.k || 1;
+    var w = 280, h = 160;
+    var c = {
+      id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      x: Math.round((rect.width / 2 - state.view.x) / k - w / 2),
+      y: Math.round((rect.height / 2 - state.view.y) / k - h / 2),
+      w: w, h: h, text: ''
+    };
+    state.cards = (state.cards || []).concat([c]);
+    save(); render();
+    /* a new note opens ready to type in: the rendered view is what a note shows once it has
+       words, and a blank one would otherwise need a second press before anything could be typed */
+    var node = noteNodes[c.id];
+    if (node) {
+      var view = node.querySelector('.hyt-note-view');
+      var field = node.querySelector('.hyt-note-text');
+      if (view && field) {
+        view.hidden = true;
+        field.hidden = false;
+        node.classList.add('is-editing');
+        try { field.focus(); } catch (e) { /* no focus */ }
+      }
+    }
+    announce('Note added. Drag it by its bar, resize it from its corner.');
   }
 
   function syncNodes() {
@@ -2941,6 +3184,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     ensureCanvas(host);
     sizeCanvas();
     syncNodes();
+    syncNotes();
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
@@ -3559,6 +3803,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (zfit) zfit.addEventListener('click', function () { fitView(); announce('Zoomed to fit every box.'); });
     var tidy = document.getElementById('hyt-tidy');
     if (tidy) tidy.addEventListener('click', tidyLayout);
+    var addNoteBtn = document.getElementById('hyt-add-note');
+    if (addNoteBtn) addNoteBtn.addEventListener('click', addNote);
     var reset = document.getElementById('hyt-reset-layout');
     if (reset) reset.addEventListener('click', resetLayout);
 
