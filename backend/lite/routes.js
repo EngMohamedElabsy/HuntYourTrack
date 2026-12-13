@@ -45,6 +45,8 @@ const pipelineConnections = require('../lib/pipeline-connections');
 const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRounds);
 
 const ApiError = http.ApiError;
+/* The two achievement addresses, from the module the MySQL route uses too. */
+const { cleanRepoUrl, cleanLinkedInUrl } = require('../lib/achievement-links');
 const asyncHandler = http.asyncHandler || ((fn) => fn);
 const paged = http.paged;
 const pagination = http.pagination;
@@ -4026,35 +4028,6 @@ function liteCleanHours(value) {
   return Math.round(n * 10) / 10;
 }
 
-/* The repository and the post, held to the same rule as the MySQL route so the two backends refuse
-   the same addresses with the same words. */
-function liteCleanRepoUrl(value) {
-  if (value === undefined) return undefined;
-  const raw = String(value || '').trim().slice(0, 300);
-  if (!raw) return null;
-  let url;
-  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A repository address has to be a full https://github.com/... address.'); }
-  const parts = url.pathname.split('/').filter(Boolean);
-  if (url.protocol !== 'https:' || !/^(www\.)?github\.com$/i.test(url.hostname) || parts.length < 2) {
-    throw new ApiError(400, 'A repository address has to be a full https://github.com/owner/repository address.');
-  }
-  return 'https://github.com/' + parts[0] + '/' + parts[1].replace(/\.git$/i, '');
-}
-
-function liteCleanLinkedInUrl(value) {
-  if (value === undefined) return undefined;
-  const raw = String(value || '').trim().slice(0, 300);
-  if (!raw) return null;
-  let url;
-  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A post address has to be a full https://www.linkedin.com/... address.'); }
-  const path = url.pathname.replace(/\/+$/, '');
-  const isPost = /^\/(posts|pulse|feed\/update)\//i.test(path);
-  if (url.protocol !== 'https:' || !/^(www\.)?linkedin\.com$/i.test(url.hostname) || !isPost) {
-    throw new ApiError(400, 'A LinkedIn address has to be a post, like https://www.linkedin.com/posts/... .');
-  }
-  return 'https://www.linkedin.com' + path;
-}
-
 function achievementOut(row) {
   return {
     id: row.id,
@@ -4151,8 +4124,8 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     startedOn = liteCleanDate(body.started_on, 'The start date');
     endedOn = liteCleanDate(body.ended_on, 'The end date');
     hours = liteCleanHours(body.hours);
-    repoUrl = liteCleanRepoUrl(body.repo_url);
-    linkedinUrl = liteCleanLinkedInUrl(body.linkedin_url);
+    repoUrl = cleanRepoUrl(body.repo_url);
+    linkedinUrl = cleanLinkedInUrl(body.linkedin_url);
   } catch (err) { return next(err); }
   const state = loadState();
   if (!Array.isArray(state.achievements)) state.achievements = [];
@@ -4223,8 +4196,8 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
       row[field] = liteCleanDate(body[field], label) || '';
     }
     if (body.hours !== undefined) row.hours = liteCleanHours(body.hours);
-    if (body.repo_url !== undefined) row.repo_url = liteCleanRepoUrl(body.repo_url) || '';
-    if (body.linkedin_url !== undefined) row.linkedin_url = liteCleanLinkedInUrl(body.linkedin_url) || '';
+    if (body.repo_url !== undefined) row.repo_url = cleanRepoUrl(body.repo_url) || '';
+    if (body.linkedin_url !== undefined) row.linkedin_url = cleanLinkedInUrl(body.linkedin_url) || '';
   } catch (err) { return next(err); }
   state.achievements = rows;
   saveState();

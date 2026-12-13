@@ -16,6 +16,9 @@ const crypto = require('crypto');
 const express = require('express');
 const { queryAll, one, query } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
+/* One implementation of the two addresses, shared with the lite route: a student cannot be
+   told two different things about the same field depending on which backend answered. */
+const { cleanRepoUrl, cleanLinkedInUrl } = require('../lib/achievement-links');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const { evidenceOf } = require('../lib/evidence');
@@ -85,38 +88,6 @@ function cleanDate(value, label) {
     throw new ApiError(400, label + ' has to be a real date, written as YYYY-MM-DD.');
   }
   return raw;
-}
-
-/* A GitHub repository address, and nothing that merely looks like one. The host and the two path
-   segments are what make it a repository; a profile page, a gist or a random github.com link is not
-   one, and storing it as "the repo" would tell a reader something the row cannot back. */
-function cleanRepoUrl(value) {
-  if (value === undefined) return undefined;
-  const raw = String(value || '').trim().slice(0, 300);
-  if (!raw) return null;
-  let url;
-  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A repository address has to be a full https://github.com/... address.'); }
-  const parts = url.pathname.split('/').filter(Boolean);
-  if (url.protocol !== 'https:' || !/^(www\.)?github\.com$/i.test(url.hostname) || parts.length < 2) {
-    throw new ApiError(400, 'A repository address has to be a full https://github.com/owner/repository address.');
-  }
-  return 'https://github.com/' + parts[0] + '/' + parts[1].replace(/\.git$/i, '');
-}
-
-/* A LinkedIn post. Profiles, feeds and share links are not posts, so they are refused rather than
-   stored as though the student had written something. */
-function cleanLinkedInUrl(value) {
-  if (value === undefined) return undefined;
-  const raw = String(value || '').trim().slice(0, 300);
-  if (!raw) return null;
-  let url;
-  try { url = new URL(raw); } catch (err) { throw new ApiError(400, 'A post address has to be a full https://www.linkedin.com/... address.'); }
-  const path = url.pathname.replace(/\/+$/, '');
-  const isPost = /^\/(posts|pulse|feed\/update)\//i.test(path);
-  if (url.protocol !== 'https:' || !/^(www\.)?linkedin\.com$/i.test(url.hostname) || !isPost) {
-    throw new ApiError(400, 'A LinkedIn address has to be a post, like https://www.linkedin.com/posts/... .');
-  }
-  return 'https://www.linkedin.com' + path;
 }
 
 /* Hours are what the student says they spent, not what the catalogue says the course takes. */
