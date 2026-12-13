@@ -481,6 +481,27 @@
         return card;
     }
 
+    /* The read did not come back. That is not an answer about the profile, so this card must not
+       borrow the dead-link sentence: a company holding a good link was being told the student had
+       switched it off. A 404 is final and lands on goneCard; a timeout, a dropped connection or a
+       5xx lands here, after one retry, and says only what is true - the page could not check. */
+    function unreadCard() {
+        var card = h('section', 'sys-empty pf-empty-page');
+        card.appendChild(h('h2', 'sys-empty__title', 'This link could not be checked'));
+        card.appendChild(h('p', 'sys-empty__body',
+            'The profile did not load, so this page cannot say whether the link still works. '
+            + 'That is different from a link the student switched off.'));
+        var actions = h('div', 'pf-empty-actions');
+        var again = h('button', 'sys-btn sys-btn--primary', 'Try again');
+        again.type = 'button';
+        again.addEventListener('click', function () {
+            if (state.lastLink) openShortLink(state.lastLink);
+        });
+        actions.appendChild(again);
+        card.appendChild(actions);
+        return card;
+    }
+
     function snapshotStamp(model) {
         var stamp = h('p', 'sys-stamp');
         stamp.appendChild(h('strong', null, 'Snapshot taken ' + agoText(model.at) + '. '));
@@ -537,8 +558,14 @@
             lede.textContent = 'Nothing was changed and nothing was lost: this page could not read what the link carried.';
             return;
         }
+        if (state.mode === 'unread') {
+            eyebrow.textContent = 'Student profile';
+            title.textContent = 'A link that could not be checked';
+            lede.textContent = 'The profile did not load. Nothing here says the link is off.';
+            return;
+        }
         eyebrow.textContent = 'Student profile';
-        title.textContent = state.model.name || 'A student';
+        title.textContent = (state.model && state.model.name) || 'A student';
         lede.textContent = 'Shared with you from HuntYourTrack.';
     }
 
@@ -565,6 +592,7 @@
         if (state.mode === 'broken') { host.appendChild(brokenCard()); return; }
         if (state.mode === 'loading') { host.appendChild(loadingCard()); return; }
         if (state.mode === 'gone') { host.appendChild(goneCard()); return; }
+        if (state.mode === 'unread') { host.appendChild(unreadCard()); return; }
         if (state.mode === 'self') host.appendChild(selfBar());
         if (state.mode === 'visitor' || state.mode === 'self') host.appendChild(snapshotStamp(state.model));
         host.appendChild(profileCard(state.model));
@@ -1212,24 +1240,42 @@
     /* The page a stranger gets: read the payload from the server, decode it with the same codec the
        fragment link uses, and draw it in the same visitor view. A 404 is one mode with one sentence,
        whatever the reason the server gave. */
+    /* One read. The result says which kind of answer it is, because they are not the same fact:
+       'gone' means the server answered and the link does not open; 'unread' means there was no
+       answer at all. Only the first may be shown as a dead link, and the second is retried once
+       before the page says even that. */
+    function readShortLink(id) {
+        return window.fetch(apiBase() + '/profiles/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
+            .then(function (res) {
+                if (res.status === 404 || res.status === 410) return { kind: 'gone' };
+                if (!res.ok) return { kind: 'unread', status: res.status };
+                return res.json().then(function (json) {
+                    var decoded = json && json.payload ? SHARE.decode(json.payload) : null;
+                    if (!decoded || !decoded.ok) return { kind: 'gone' };
+                    return { kind: 'ok', profile: decoded.profile };
+                }, function () { return { kind: 'unread', status: res.status }; });
+            })
+            .catch(function () { return { kind: 'unread', status: 0 }; });
+    }
+
     function openShortLink(id) {
         state.mode = 'loading';
+        state.lastLink = id;
         render();
-        window.fetch(apiBase() + '/profiles/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
-            .then(function (res) {
-                return res.json().catch(function () { return {}; }).then(function (json) {
-                    return { ok: res.ok, json: json };
-                });
-            })
-            .then(function (out) {
-                var decoded = out.ok && out.json && out.json.payload ? SHARE.decode(out.json.payload) : null;
-                if (!decoded || !decoded.ok) { state.mode = 'gone'; render(); return; }
-                state.model = decoded.profile;
-                var mine = state.user && String(state.user.id || state.user.email || '') === String(decoded.profile.id || '');
+        readShortLink(id).then(function (first) {
+            if (first.kind === 'ok' || first.kind === 'gone') return first;
+            return readShortLink(id);
+        }).then(function (out) {
+            if (out.kind === 'ok') {
+                state.model = out.profile;
+                var mine = state.user && String(state.user.id || state.user.email || '') === String(out.profile.id || '');
                 state.mode = mine ? 'self' : 'visitor';
                 render();
-            })
-            .catch(function () { state.mode = 'gone'; render(); });
+                return;
+            }
+            state.mode = out.kind === 'gone' ? 'gone' : 'unread';
+            render();
+        });
     }
 
     function boot() {
