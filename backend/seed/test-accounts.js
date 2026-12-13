@@ -212,26 +212,117 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
 /**
  * Empty a student account of everything it holds, and keep the account.
  *
- * "Empty" means the activity: saved items, follows, applications, enrolments, completions,
- * verifications, notifications and saved roadmaps. The profile row is left alone - the name,
- * faculty and onboarding answers are the account, not something it collected - and the caller is
- * told the counts so the difference between "emptied" and "emptied the things I meant" is visible.
+ * "Empty" means the activity the account collected: saved items, follows, applications, course
+ * completions and their verifications, enrolments, notifications, saved roadmaps, the achievements
+ * and certificates it recorded, the profile link it published, and any application left in the
+ * legacy opportunity_applications table.
+ *
+ * Each row names the table AND the column its own writer keys the account by, because they are not
+ * the same column: achievements and publications hang off account_id, everything the student saved
+ * or applied to hangs off user_id, and two tables in the list carry the numeric id in one column
+ * and the uuid string in another depending on which writer made the row
+ * (backend/routes/auth.api.routes.js carries the note). A list of bare table names read
+ * `WHERE user_id = ?` against all of them, which is how student_achievements was never emptied:
+ * it was added to the account after this list was written, and the list had no way to say so.
+ *
+ * What is left behind is named, not forgotten. KEPT_ON_PURPOSE is the other half of the list: the
+ * seat itself, the profile row (name, faculty and onboarding answers are the account, not something
+ * it collected), sign-in rows, password resets, permission grants, and the conversations and
+ * reports other people are part of. The function returns their counts, and it also scans the schema
+ * for every table that carries an account column and is in NEITHER list, answering those as
+ * `unlisted`. That is the guard against the same hole reopening: the next table somebody adds shows
+ * up in the output with its row count instead of quietly surviving the reset.
  */
+const STUDENT_ACTIVITY = [
+  { table: 'saved_items', where: 'user_id = ?', params: (a) => [a.id] },
+  { table: 'follows', where: 'user_id = ?', params: (a) => [a.id] },
+  { table: 'applications', where: 'user_id = ?', params: (a) => [a.id] },
+  { table: 'course_completions', where: 'user_id = ?', params: (a) => [a.id] },
+  /* these two are written with the uuid string by one path and the numeric id by another, so both
+     are matched rather than one being guessed at */
+  { table: 'student_course_enrollments', where: 'user_id = ? OR user_id = ?', params: (a) => [a.uuid, String(a.id)] },
+  { table: 'opportunity_applications', where: 'user_id = ? OR user_id = ?', params: (a) => [a.uuid, String(a.id)] },
+  /* completion_verifications carries both keys (016_accounts.sql); either one names the same row */
+  { table: 'completion_verifications', where: 'account_id = ? OR user_id = ?', params: (a) => [a.id, a.id] },
+  { table: 'notifications', where: 'user_id = ?', params: (a) => [a.id] },
+  { table: 'user_roadmaps', where: 'user_id = ?', params: (a) => [a.id] },
+  { table: 'student_achievements', where: 'account_id = ?', params: (a) => [a.id] },
+  { table: 'profile_publications', where: 'account_id = ?', params: (a) => [a.id] },
+];
+
+/* The account-scoped tables this function does not empty, each with the reason. A table here is a
+   decision somebody made; a table in neither list is reported as `unlisted`. */
+const KEPT_ON_PURPOSE = {
+  student_profiles: 'the profile row: the name, faculty and onboarding answers are the account, not something it collected',
+  sessions: 'sign-in rows, so emptying a seat does not sign the person out of it',
+  app_sessions: 'sign-in rows, same reason',
+  app_password_resets: 'password reset tokens',
+  admin_scopes: 'permission grants, which belong to the seat and not to its activity',
+  message_threads: 'conversations the account is part of; other people are in them',
+  messages: 'messages in those conversations',
+  message_reactions: 'reactions in those conversations',
+  reports: 'reports the account filed, which are a record the admin queue reads',
+};
+
+/* Every column in this schema that names an account, most specific first. Used to find the tables
+   that are in neither list: a table carrying one of these names is one that hangs off an account. */
+const ACCOUNT_COLUMNS = [
+  'account_id', 'user_id', 'reporter_id', 'sender_id', 'created_by',
+  'participant_a', 'participant_b', 'reactor_id', 'employer_user_id',
+];
+
+/** How many rows this account still has in one table, by the first account column the table has. */
+async function countForAccount(table, columns, account) {
+  const column = ACCOUNT_COLUMNS.find((name) => columns.includes(name));
+  if (!column) return null;
+  /* user_id is a varchar in the tables that predate 016_accounts.sql and a bigint in the ones that
+     came after, so both spellings are bound and the driver casts: a uuid string never equals a
+     number, and the numeric string always does. */
+  const sql = column === 'user_id'
+    ? `SELECT COUNT(*) AS n FROM ${table} WHERE user_id IN (?, ?)`
+    : `SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`;
+  const params = column === 'user_id' ? [account.uuid, String(account.id)] : [account.id];
+  const row = await one(sql, params);
+  return Number((row && row.n) || 0);
+}
+
 async function emptyStudentActivityMysql(email = STUDENT) {
-  const account = await one('SELECT id, email FROM app_users WHERE email = ?', [String(email).toLowerCase()]);
+  const account = await one('SELECT id, uuid, email FROM app_users WHERE email = ?', [String(email).toLowerCase()]);
   if (!account) throw new Error(`[test-accounts] there is no account for ${email}.`);
-  const tables = [
-    'saved_items', 'follows', 'applications', 'course_completions',
-    'student_course_enrollments', 'completion_verifications', 'notifications', 'user_roadmaps',
-  ];
   const removed = {};
   await transaction(async (conn) => {
-    for (const table of tables) {
-      const [res] = await conn.execute(`DELETE FROM ${table} WHERE user_id = ?`, [account.id]);
-      removed[table] = Number((res && res.affectedRows) || 0);
+    for (const entry of STUDENT_ACTIVITY) {
+      const [res] = await conn.execute(`DELETE FROM ${entry.table} WHERE ${entry.where}`, entry.params(account));
+      removed[entry.table] = Number((res && res.affectedRows) || 0);
     }
   });
-  return { email: account.email, removed };
+
+  /* What is left, table by table, so "emptied" is a claim the caller can check rather than one it
+     has to trust. Only tables that still hold something are named: a table with no rows for this
+     account is not news. */
+  const emptied = new Set(STUDENT_ACTIVITY.map((entry) => entry.table));
+  const columnsByTable = new Map();
+  const schemaRows = await queryAll(
+    `SELECT table_name AS tableName, column_name AS columnName
+       FROM information_schema.columns
+      WHERE table_schema = DATABASE() AND column_name IN (${ACCOUNT_COLUMNS.map(() => '?').join(',')})
+      ORDER BY table_name`,
+    ACCOUNT_COLUMNS
+  );
+  for (const row of schemaRows) {
+    if (!columnsByTable.has(row.tableName)) columnsByTable.set(row.tableName, []);
+    columnsByTable.get(row.tableName).push(row.columnName);
+  }
+  const kept = {};
+  const unlisted = {};
+  for (const [table, columns] of columnsByTable) {
+    if (emptied.has(table)) continue;
+    const count = await countForAccount(table, columns, account);
+    if (!count) continue;
+    if (KEPT_ON_PURPOSE[table]) kept[table] = { count, why: KEPT_ON_PURPOSE[table] };
+    else unlisted[table] = count;
+  }
+  return { email: account.email, removed, kept, unlisted };
 }
 
 /** The credentials as a person needs to read them: what to type, and what it signs in as. */
