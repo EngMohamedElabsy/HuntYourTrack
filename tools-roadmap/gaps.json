@@ -21,6 +21,13 @@
   "why": "the catalogue holds no course for this step"
  },
  {
+  "family": "mobile",
+  "layer": 5,
+  "layerName": "Release",
+  "node": "Analytics and crash reports",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
   "family": "design",
   "layer": 3,
   "layerName": "Research",
@@ -39,6 +46,13 @@
   "layer": 5,
   "layerName": "Show the work",
   "node": "Handoff to engineers",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 5,
+  "layerName": "Show the work",
+  "node": "Case studies",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -154,6 +168,13 @@
   "why": "the catalogue holds no course for this step"
  },
  {
+  "family": "public-health",
+  "layer": 2,
+  "layerName": "Measure it",
+  "node": "Surveillance",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
   "family": "electrical-engineering",
   "layer": 3,
   "layerName": "Power and energy",
@@ -165,6 +186,13 @@
   "layer": 4,
   "layerName": "Embedded hardware",
   "node": "Hardware description",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 5,
+  "layerName": "Build and measure",
+  "node": "Standards and safety",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -183,6 +211,13 @@
  },
  {
   "family": "agriculture",
+  "layer": 1,
+  "layerName": "Soil, plants and climate",
+  "node": "Climate and water",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
   "layer": 2,
   "layerName": "Farming practice",
   "node": "Livestock",
@@ -190,9 +225,44 @@
  },
  {
   "family": "agriculture",
+  "layer": 2,
+  "layerName": "Farming practice",
+  "node": "Pest and disease",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 4,
+  "layerName": "Economics and policy",
+  "node": "Markets and trade",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 4,
+  "layerName": "Economics and policy",
+  "node": "Policy and extension",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
   "layer": 5,
   "layerName": "Work in the field",
   "node": "Research and trials",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 5,
+  "layerName": "Work in the field",
+  "node": "Extension and community",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 5,
+  "layerName": "Work in the field",
+  "node": "Enterprise and careers",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -235,6 +305,13 @@
   "layer": 2,
   "layerName": "Structures",
   "node": "Earthquake and wind",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 5,
+  "layerName": "Practise civil engineering",
+  "node": "Safety and standards",
   "why": "the catalogue holds no course for this step"
  },
  {
