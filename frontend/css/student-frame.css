@@ -806,6 +806,25 @@ body.hyt-ws-body textarea:focus {
   background: var(--sf-card-inset);
 }
 
+/* The three parts of an empty state: what is missing, what to do about it, and the one
+   control that starts it. Drawn by js/page-frame.js on the pages outside the dashboard; the
+   dashboard's own empty blocks carry a sentence only, and these rules leave them as they are. */
+.sf-empty b {
+  display: block;
+  color: var(--sf-ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.sf-empty-text {
+  display: block;
+  max-width: 64ch;
+  margin: 6px auto 0;
+  line-height: 1.55;
+}
+
+.sf-empty-action { margin-top: 14px; }
+
 /* --------------------------------------------------------- the from-your-CV rail */
 .sf-cvrail {
   border: 1px solid var(--sf-line);
