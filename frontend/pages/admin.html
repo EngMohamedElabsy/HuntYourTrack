@@ -376,8 +376,13 @@
                 </div>
             </div>
 
-            <div class="panel-card" style="max-width: 560px;">
-                <form id="provision-admin-form" onsubmit="handleProvisionAdminSubmit(event)" novalidate style="display:flex;flex-direction:column;gap:1rem;">
+            <!-- The form used to be a 560px card alone in a 1,304px row: 744px of empty page
+                 beside it, which is the same defect as a card stretched to a neighbour's height,
+                 only sideways. It takes the row now and lays its fields in two columns, so the
+                 card's width is used by the card's content. The permission scopes keep the full
+                 width because seven checkboxes in a half-column wrap into a ragged block. -->
+            <div class="panel-card hyt-provision-card">
+                <form id="provision-admin-form" onsubmit="handleProvisionAdminSubmit(event)" novalidate class="hyt-provision-form">
                     <div class="form-group">
                         <label for="prov-admin-name">Full Name</label>
                         <input id="prov-admin-name" type="text" class="form-control" placeholder="Platform Administrator" required>
@@ -390,7 +395,7 @@
                         <label for="prov-admin-password">Temporary Password (8+ characters)</label>
                         <input id="prov-admin-password" type="password" class="form-control" minlength="8" placeholder="••••••••" required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group hyt-provision-wide">
                         <label>Permission scopes</label>
                         <div id="prov-admin-perms" class="hyt-perm-picker">
                             <label class="hyt-perm-option"><input type="checkbox" value="approve_posts"><span>Approve posts</span></label>
@@ -403,8 +408,8 @@
                         </div>
                         <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">A section opens only for an account holding its permission. Message routing follows the same set: support threads need Answer support, reported items need Moderate reports, employer approvals need Approve posts.</p>
                     </div>
-                    <button type="submit" id="prov-admin-submit" class="btn btn-primary">Provision Admin Account →</button>
-                    <div id="prov-admin-status" style="font-size:0.88rem;font-weight:600;"></div>
+                    <button type="submit" id="prov-admin-submit" class="btn btn-primary hyt-provision-wide">Provision Admin Account →</button>
+                    <div id="prov-admin-status" class="hyt-provision-wide" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
             </div>
             </div>
