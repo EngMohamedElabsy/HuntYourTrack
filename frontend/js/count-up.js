@@ -236,6 +236,15 @@
     /* Nothing counted here yet: a placeholder is not a figure, and marking it settled would let a
        reader take the placeholder for the answer. */
     if (!hasNumber(text) && !(el.getAttribute && el.getAttribute('data-count-to'))) return false;
+    /* A figure that is an answer, not a quantity to arrive at, says so. A count read from a list
+       is final the moment it is written; a tween from zero would print numbers that were never
+       true about anything - the admin console's registered-accounts tile read 0, 9, 13 on its way
+       to 18, and every one of those was a claim about accounts. Marked [data-count-static], the
+       figure is written once and stands. */
+    if (el.getAttribute && el.getAttribute('data-count-static') != null) {
+      mark(el);
+      return false;
+    }
     /* A tween of our own leaves its frame in the text. Any other text there is the page's: it just
        wrote a newer value, so this tween stops and the new value is counted to from where the
        number had reached, instead of the tween writing its old ending over the new figure. */
