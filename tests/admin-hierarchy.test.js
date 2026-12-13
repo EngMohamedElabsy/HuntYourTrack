@@ -199,7 +199,7 @@ test('the team, the refusals, and the two ways out', async () => {
       assert.strictEqual(res.status, 200, `${email} can be deleted: it heads nobody`);
     }
     /* the demo administrator this run seeded heads nobody, so it can go too */
-    const demoAdminId = (await call('GET', '/admin/users?q=admin@huntyourtrack.local', asSub1)).json.users[0].id;
+    const demoAdminId = (await call('GET', '/admin/users?q=youssef.kamal@example.com', asSub1)).json.users[0].id;
     const demoGone = await call('DELETE', '/admin/users/' + demoAdminId, asSub1);
     assert.strictEqual(demoGone.status, 200, 'the other root administrator can be deleted');
     const lastTeam = await call('GET', '/admin/team', asSub1);

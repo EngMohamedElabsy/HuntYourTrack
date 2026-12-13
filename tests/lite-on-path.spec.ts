@@ -97,7 +97,7 @@ test('a student session is still sent away from the admin console', async ({ pag
 });
 
 test('an admin session opens the console', async ({ page }) => {
-  await signIn(page, 'admin@huntyourtrack.local');
+  await signIn(page, 'youssef.kamal@example.com');
   await page.waitForURL(/admin\.html/);
 
   await expect(page).not.toHaveURL(/auth\.html/);

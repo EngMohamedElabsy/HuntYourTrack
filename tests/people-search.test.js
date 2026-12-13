@@ -66,7 +66,7 @@ test('people search finds students by name and never returns an admin', async ()
     assert.equal((adminHunt.json.people || []).length, 0, 'an admin is absent from people search: ' + adminHunt.text);
 
     // and an admin signed in searching their own name gets nothing either
-    const admin = await call('POST', '/auth/login', null, { email: 'admin@huntyourtrack.local', password: 'AdminLocal2026!' });
+    const admin = await call('POST', '/auth/login', null, { email: 'youssef.kamal@example.com', password: 'AdminLocal2026!' });
     assert.equal(admin.status, 200, 'the demo admin signs in: ' + admin.text);
     const adminSelf = await call('GET', '/people?q=omar', admin.json.token);
     assert.equal((adminSelf.json.people || []).length, 0, 'an admin searching their own name gets nothing: ' + adminSelf.text);

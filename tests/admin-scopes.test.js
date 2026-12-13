@@ -92,7 +92,7 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
   };
 
   try {
-    const admin = await login('admin@huntyourtrack.local', 'AdminLocal2026!');
+    const admin = await login('youssef.kamal@example.com', 'AdminLocal2026!');
     assert.ok(admin.token, 'the seeded administrator can sign in');
 
     const made = await call('POST', '/auth/admin/provision', admin.token, {
@@ -126,7 +126,11 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
     for (const [method, route, body] of refused) {
       const res = await call(method, route, scoped.token, body);
       assert.strictEqual(res.status, 403, `${method} ${route} answers 403 to a View numbers administrator, got ${res.status}`);
-      assert.match(String(res.json && res.json.error), /manage_users|moderate_reports|approve_posts|manage_catalogue|answer_support|view_numbers|manage_settings/, `${method} ${route} names the scope it needs`);
+      /* The refusal names what the seat cannot do in words a person can act on, and points at the
+       administrator who can grant it. The internal scope names are no longer published in the
+       message: they told the reader nothing they could do next. */
+      assert.match(String(res.json && res.json.error), /administrator seat does not include/, `${method} ${route} says what the seat cannot do`);
+      assert.match(String(res.json && res.json.error), /primary administrator can add it/, `${method} ${route} says who can grant it`);
     }
 
     const allowed = await call('GET', '/admin/users', admin.token);
@@ -201,7 +205,7 @@ test('an administrator holding no scopes is refused everywhere', async () => {
     return { status: res.status, json };
   };
   try {
-    const admin = await call('POST', '/auth/login', null, { email: 'admin@huntyourtrack.local', password: 'AdminLocal2026!' });
+    const admin = await call('POST', '/auth/login', null, { email: 'youssef.kamal@example.com', password: 'AdminLocal2026!' });
     const token = admin.json && admin.json.token;
     assert.ok(token, 'the seeded administrator can sign in');
     const made = await call('POST', '/auth/admin/provision', token, {
