@@ -367,6 +367,9 @@
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, { once: true });
       else paint();
+      /* a run on this page writes the account's record; the figures are that record, so they are
+         read again when it changes */
+      document.addEventListener('hyt:cv-stored', function () { try { paint(); } catch (e) {} });
     })();
   </script>
 </body>

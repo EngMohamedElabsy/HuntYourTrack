@@ -249,7 +249,15 @@
            a figure about a plan that does not exist. Only a plan that was read (or this browser's
            own copy of one) gets figures. */
         var source = (typeof R.source === 'function') ? R.source() : '';
-        var noPlan = source === 'empty' || (!boxes && !track);
+        /* a plan this browser holds is a plan even when the account read answered "nothing":
+           the page says where it is kept, and it does not tell a student with two boxes marked
+           done that there is nothing here to count */
+        var ownWork = Object.keys(st.done || {}).length
+          || Object.keys(st.custom || {}).length
+          || Object.keys(st.notes || {}).length
+          || (st.edges || []).length
+          || (st.cards || []).length;
+        var noPlan = (!boxes && !track) || (source === 'empty' && !ownWork);
 
         if (noPlan) {
           /* the frame gives this row display:grid by id, which out-ranks [hidden]: the row is
