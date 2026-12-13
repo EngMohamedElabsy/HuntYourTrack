@@ -492,7 +492,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>My Roadmap</h1>
-          <p class="text-muted">The courses you saved, in the order you will take them, and what connects to what.</p>
         </div>
       </div>
       <div id="student-strip-roadmap"></div>
@@ -538,7 +537,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>CV, ATS Scoring & Certificates</h1>
-          <p class="text-muted">Read a CV against the live catalogue, then verify course completion.</p>
         </div>
 
       </div>
@@ -586,8 +584,8 @@
         <div class="hyt-panel-card" id="verify-completion-card">
           <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Record a Course Completion</h2>
           <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">
-            What this checks: a certificate URL is matched against its provider's certificate format, and a GitHub link against the public repository format. Neither link is opened, so this records the evidence you submitted; it does not confirm the provider issued it to you.
-            The short assessment asks three questions about a course in the catalogue (its provider, a skill it teaches, its level) and is graded on the server. It shows what you know about that course; it is not a certificate and not a record of finishing it.
+            Neither link is opened, so this records the evidence you submitted; it does not confirm the provider issued it to you.
+            The assessment shows what you know about a course; it is not a certificate and not a record of finishing it.
           </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
             <label for="verify-method-select">Evidence</label>
@@ -626,7 +624,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Achievements &amp; Certificates</h1>
-          <p class="text-muted">What you finished, what you can show for it, and which of those two things each line is.</p>
         </div>
       </div>
       <div id="student-strip-achievements"></div>
@@ -675,7 +672,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Saved Items & Applications</h1>
-          <p class="text-muted">Manage your bookmarked courses, internships, and submitted applications.</p>
         </div>
       </div>
       <div id="student-strip-saved"></div>
@@ -701,7 +697,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Support Messages</h1>
-          <p class="text-muted">View your reported course issues and chat directly with Platform Admin.</p>
         </div>
       </div>
       <div id="student-strip-support"></div>
@@ -713,7 +708,6 @@
       <div class="hyt-section-head">
         <div>
           <h2>Profile &amp; Account Settings</h2>
-          <p class="text-muted">Changes persist across sign-out and sign-in sessions.</p>
         </div>
       </div>
       <!-- Grouped by what a person came here to change: the account they are, the look of the
@@ -779,14 +773,12 @@
       <div class="hyt-panel-card" id="student-public-profile-card" style="margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
         <div>
           <h3 style="margin:0 0 .25rem;font-size:1.02rem;">Your public profile</h3>
-          <p class="text-muted" style="margin:0;font-size:.88rem;">Your achievements, certificates, courses and track on one page, with a link you can send to a friend or a company.</p>
         </div>
         <a href="profile.html" class="btn btn-primary" id="open-public-profile-btn">Open my profile &rarr;</a>
       </div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
-        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
         <div id="settings-onboarding-answers"></div>
       </div>
 
@@ -955,7 +947,7 @@
         const grid = document.getElementById('student-recommended-grid');
         const basisEl = document.getElementById('student-recommended-basis');
         if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
-        const say = (text) => { if (basisEl) basisEl.textContent = text; };
+        const say = (text) => { if (basisEl) { basisEl.textContent = text; basisEl.hidden = !text; } };
         const escRec = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const matcher = window.HYT_FOR_YOU;
         if (!matcher || typeof matcher.contextFor !== 'function' || typeof matcher.scoreRecord !== 'function') {
@@ -994,9 +986,9 @@
            internships under My Internships, postings under My Jobs. The dashboard used to draw a
            second, mixed list of its own here - four courses and two postings in one grid, with no
            way to tell which was which - and that duplication is what the owner asked to remove.
-           This panel now says where the lists are and on what basis they were picked, and it
-           draws no cards, reads no catalogue and loads no postings of its own. */
-        const basisText = known.length === 1 ? known[0] : known.slice(0, -1).join(', ') + ' and ' + known[known.length - 1];
+           This panel draws no cards, reads no catalogue and loads no postings of its own, and it
+           carries no standing sentence explaining itself: the one sentence it keeps is the reason
+           it is empty, written above and hidden again as soon as there is something to show. */
         const LINK_ROWS = [
           { tab: 'courses', label: 'My Courses', note: 'the courses that fit you' },
           { tab: 'internships', label: 'My Internships', note: 'the internships that fit you' },
@@ -1008,7 +1000,7 @@
             '<span>' + escRec(row.note) + ' →</span>' +
           '</a>'
         ).join('');
-        say('Picked for you from ' + basisText + ', one list per kind. Each list is on its own tab, and every card there says why it is there.');
+        say('');
       }
 
       /* Server mode: saves and applications live on the account, not on this device.
@@ -1191,8 +1183,7 @@
           const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
           const segs = Object.keys(kinds).map((k) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length })).filter((x) => x.value > 0);
           cards.push(C.card({ title: 'What you saved', sub: saves.length + ' saved item' + (saves.length === 1 ? '' : 's'),
-            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs),
-            source: 'what you saved, split by kind: courses, internships, jobs and providers. Counted from your own saved list.' }));
+            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs) }));
           // last 14 calendar days, local time; a day with no saves is a real zero
           const days = [];
           const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1210,7 +1201,7 @@
             const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
               tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + (per[key(dt)] || 0) + ' saved' }));
             cards.push(C.card({ title: 'Saved per day', sub: 'Last 14 days, ' + dated + ' of your saves carry a date',
-              body: C.columns(rows), source: 'when you saved them, counted per calendar day across the last two weeks. A day with no saves is a real zero.' }));
+              body: C.columns(rows) }));
           }
         }
         const apps = serverLists.applications;
@@ -1229,8 +1220,7 @@
                   + '<div class="text-muted" style="font-size:.82rem;">' + C.esc(String(a.status || 'Status not recorded')) + '</div></div></div>';
               }).join('');
               return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : '')
-                + (named ? '<div style="height:.9rem"></div>' + named : ''); })(),
-            source: 'every application on your account, by status, and by the kind of thing you applied to. Each one opens the posting it names.' }));
+                + (named ? '<div style="height:.9rem"></div>' + named : ''); })() }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
@@ -1239,8 +1229,7 @@
               '<div style="flex:1 1 12rem;min-width:0;">' +
               '<p class="text-muted" style="margin:0 0 .7rem;font-size:.84rem;">' + C.esc(ats.basis || '') + '</p>' +
               C.legend([{ label: 'skills recognized in the CV', value: ats.skills || 0 }, { label: 'postings scored against them', value: ats.postings || 0 }].filter((r) => r.value > 0)) +
-              '</div></div>',
-            source: 'the skills recognized in your CV and the postings scored against them, from your last CV check. The score is the average fit of those postings.' }));
+              '</div></div>' }));
         }
         host.style.display = cards.length ? '' : 'none';
         host.innerHTML = cards.join('');
