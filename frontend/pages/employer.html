@@ -583,6 +583,9 @@
         </div>
       </div>
       <div id="emp-strip-applicants"></div>
+      <!-- What the table is showing and what the figures above it count, in one line: a filtered
+           table under unfiltered tiles is two answers to one question unless the page says so. -->
+      <p class="text-muted" id="emp-applicants-filter-note" role="status" style="font-size:.86rem;margin:.1rem 0 .8rem;" hidden></p>
       <div class="hyt-panel-card">
         <p class="hyt-swipe-hint">Swipe the table sideways for Shortlist, Accept, Reject and Message.</p>
         <div class="hyt-table-wrap">
@@ -1387,6 +1390,9 @@
       const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all', postingFilterTitle: '' };
+      /* Set while the page itself moves the posting filter, so the change event it dispatches for
+         the menu component does not come back round as a user choice and redraw the board again. */
+      let applicantFilterEcho = false;
       /* True once this visit has read the employer's postings from the server. The applicants
          table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
       let postingsSynced = false;
@@ -1539,6 +1545,7 @@
       function fillApplicantPostingFilter() {
         const sel = document.getElementById('applicant-filter-posting');
         if (!sel) return;
+        const before = sel.value;
         const wanted = applicantState.postingFilter || 'all';
         const groups = new Map();
         applicantState.rows.forEach((a) => {
@@ -1574,6 +1581,19 @@
           applicantState.postingFilterTitle = '';
         }
         sel.value = applicantState.postingFilter;
+        /* The visible control is not this select. popover-menu.js draws a button that prints the
+           chosen option's words and keeps its own copy of the rows, so a value set from code moved
+           the filter and left the button saying "All postings" over a table showing one posting's
+           candidates - the half of this a reader sees first. Tell the component the options and the
+           choice both moved. */
+        if (sel.__hytMenu && typeof sel.__hytMenu.refresh === 'function') {
+          try { sel.__hytMenu.refresh(); sel.__hytMenu.sync(); } catch (e) { /* a menu that cannot repaint must not stop the board */ }
+        }
+        if (sel.value !== before) {
+          applicantFilterEcho = true;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          applicantFilterEcho = false;
+        }
       }
 
       function renderApplicants() {
@@ -1583,6 +1603,10 @@
         fillApplicantPostingFilter();
         const filter = (document.getElementById('applicant-filter-status') || {}).value || 'all';
         const postingFilter = applicantState.postingFilter || 'all';
+        const filterTitle = postingFilter === 'all' ? ''
+          : (applicantState.postingFilterTitle
+            || ((readPostings().find((p) => String(p.id) === postingFilter) || {}).title)
+            || 'this posting');
         const rows = applicantState.rows.filter((a) => (filter === 'all' || APPLICANT_STATUS_LABEL[a.status] === filter)
           && (postingFilter === 'all' || String(a.postingId) === postingFilter));
         if (!applicantState.loaded) {
@@ -1650,6 +1674,21 @@
                   + '</div></td>')
               + '</tr>';
           }).join('');
+        }
+        /* The line under the figures: which applications the table is showing, and that the figures
+           above it are the whole queue. Without it a filtered board under unfiltered tiles reads as
+           two numbers that disagree. */
+        const filterNote = document.getElementById('emp-applicants-filter-note');
+        if (filterNote) {
+          const total = applicantState.rows.length;
+          if (postingFilter === 'all' || !applicantState.loaded) {
+            filterNote.hidden = true;
+            filterNote.textContent = '';
+          } else {
+            filterNote.hidden = false;
+            filterNote.textContent = 'Showing ' + rows.length + ' of ' + total + ' application' + (total === 1 ? '' : 's')
+              + ' for ' + filterTitle + '. The figures above count every application to your postings.';
+          }
         }
         renderEmployerExecutiveOverview();
         renderEmployerApprovals();
@@ -2597,6 +2636,7 @@
         const applicantPostingFilter = document.getElementById('applicant-filter-posting');
         if (applicantPostingFilter) {
           applicantPostingFilter.addEventListener('change', () => {
+            if (applicantFilterEcho) return;
             applicantState.postingFilter = applicantPostingFilter.value || 'all';
             const picked = applicantPostingFilter.selectedOptions && applicantPostingFilter.selectedOptions[0];
             applicantState.postingFilterTitle = applicantState.postingFilter === 'all' ? ''
