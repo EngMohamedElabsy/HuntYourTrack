@@ -793,12 +793,11 @@ async function seedMongo(courseIdMap, payloadMeta) {
 // hash forever, so the documented password stopped working and the failure read as a bad login with
 // no explanation. In production the opposite holds: an existing password is never overwritten, and
 // with DEMO_PASSWORD unset a generated password is printed once instead of the repository's literal.
-const IS_PRODUCTION = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
-const DOCUMENTED_DEMO_PASSWORD = 'HuntYourTrack2026!';
-const DEMO_PASSWORD_SET = String(process.env.DEMO_PASSWORD || '').length > 0;
-const DEMO_PASSWORD = DEMO_PASSWORD_SET
-  ? String(process.env.DEMO_PASSWORD)
-  : (IS_PRODUCTION ? require('node:crypto').randomBytes(12).toString('base64url') : DOCUMENTED_DEMO_PASSWORD);
+const { demoPasswordPlan } = require('../lib/seed-password');
+const DEMO_PLAN = demoPasswordPlan();
+const DEMO_PASSWORD = DEMO_PLAN.value;
+const IS_PRODUCTION = DEMO_PLAN.isProduction;
+const DEMO_PASSWORD_SET = DEMO_PLAN.set;
 // an admin is never seeded with a password that lives in this repository: it is off
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
@@ -838,13 +837,13 @@ async function seedDemoAccounts() {
          demo seat is put back on it. The admin seat is left alone: its password is ADMIN_PASSWORD,
          which the operator supplied, and rewriting it to the demo literal would be worse than
          useless. In production nothing is overwritten, ever. */
-      if (account.role !== 'admin' && !IS_PRODUCTION) {
+      if (account.role !== 'admin' && DEMO_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
         out.push({ email: account.email, role: account.role, status: 'password reset to the documented demo password' });
         continue;
       }
-      out.push({ email: account.email, role: account.role, status: IS_PRODUCTION ? 'already present (password unchanged)' : 'already present' });
+      out.push({ email: account.email, role: account.role, status: 'already present (password unchanged)' });
       continue;
     }
     const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
@@ -978,11 +977,12 @@ async function main() {
      re-seed that changed nothing prints nothing, because there is no new password to announce. */
   const created = demo.some((d) => d.status === 'created');
   const reset = demo.some((d) => String(d.status).startsWith('password reset'));
-  if (created || reset || !IS_PRODUCTION || DEMO_PASSWORD_SET) {
-    const why = DEMO_PASSWORD_SET ? 'from DEMO_PASSWORD' : (IS_PRODUCTION ? 'generated for this run: DEMO_PASSWORD was not set' : 'the documented demo password');
-    console.log(`[seed] demo password: ${DEMO_PASSWORD} (${why})`);
+  if (created || reset || DEMO_PASSWORD_SET) {
+    console.log(`[seed] demo password: ${DEMO_PASSWORD} (${DEMO_PLAN.why})`);
   } else {
-    console.log('[seed] the demo accounts already existed, so their passwords are unchanged and no password is printed');
+    console.log(DEMO_PLAN.allowReset
+      ? '[seed] the demo accounts already existed, so their passwords are unchanged and no password is printed'
+      : '[seed] the demo accounts already existed and their passwords are unchanged: resetting them to the documented password needs an explicit NODE_ENV=development, test or local, and an unset NODE_ENV is not that signal');
   }
   const hiring = await seedDemoHiring();
   console.log(hiring.skipped
