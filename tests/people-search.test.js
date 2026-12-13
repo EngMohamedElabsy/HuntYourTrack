@@ -145,3 +145,76 @@ test('people search returns employers and providers too, each with its role', as
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+/* The owner's question about a name search: does the row show the account's photo, and does it
+ * follow the account when the photo changes? The answer this locks in is that search keeps no copy
+ * at all - the row carries whatever the account holds at the moment of the query, so a photo set,
+ * changed or removed is the photo the next search draws. An account that never set one carries an
+ * empty string, which the page draws as initials rather than an empty slot.
+ */
+test('a people row carries the account photo, read live rather than copied', async () => {
+  const stateFile = path.join(os.tmpdir(), `hyt-people-avatar-${process.pid}-${Date.now()}.json`);
+  process.env.DATABASE_MODE = 'lite';
+  process.env.LITE_STATE_FILE = stateFile;
+  process.env.SEED_DEMO_ADMIN = 'true';
+  process.env.LITE_ADMIN_PASSWORD = 'AdminLocal2026!';
+
+  const { createApp } = require('../backend/app');
+  const server = createApp({ mode: 'lite' }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+
+  const call = async (method, route, token, body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(base + route, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { status: res.status, json, text };
+  };
+
+  const red = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const blue = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const found = async () => {
+    /* Every write in the lite stack rewrites its state file from its own copy, so the session is
+       made fresh after the write it has to see. */
+    const student = await call('POST', '/auth/login', null, { email: 'student@huntyourtrack.local', password: 'HuntYourTrack2026!' });
+    assert.equal(student.status, 200, student.text);
+    const res = await call('GET', '/people?q=rami', student.json.token);
+    assert.equal(res.status, 200, res.text);
+    return (res.json.people || []).find((p) => p.name === 'Rami Sobhy');
+  };
+  const setPhoto = async (dataUrl) => {
+    const y = await call('POST', '/auth/login', null, { email: 'rami.sobhy@example.test', password: 'StudentLocal2026!' });
+    assert.equal(y.status, 200, y.text);
+    const saved = await call('PATCH', '/auth/profile', y.json.token, { avatarUrl: dataUrl });
+    assert.equal(saved.status, 200, saved.text);
+  };
+
+  try {
+    const second = await call('POST', '/auth/register', null, {
+      name: 'Rami Sobhy', email: 'rami.sobhy@example.test', password: 'StudentLocal2026!',
+      faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt',
+    });
+    assert.ok(second.status === 200 || second.status === 201, 'a second student registers: ' + second.text);
+
+    /* Never set a photo: the row says so, and the page can draw initials from it. */
+    const without = await found();
+    assert.ok(without, 'the account is found before it has a photo');
+    assert.equal(without.avatar, '', 'an account with no photo carries an empty avatar, not a placeholder copy');
+
+    await setPhoto(red);
+    const withRed = await found();
+    assert.equal(withRed.avatar, red, 'the row carries the photo the account holds: ' + withRed.avatar);
+
+    /* The point of the check: change the account's photo and the next search shows the new one.
+       A stored copy in search would still say red here. */
+    await setPhoto(blue);
+    const withBlue = await found();
+    assert.equal(withBlue.avatar, blue, 'the row follows the account, so it is not a stale copy');
+    assert.notEqual(withBlue.avatar, red, 'the previous photo is not what search still reports');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

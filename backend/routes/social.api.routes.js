@@ -100,7 +100,7 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
   if (term.length < 2) return res.json({ success: true, people: [] });
   const like = '%' + term.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const rows = await queryAll(
-    `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug,
+    `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug, u.avatar_url,
             p.name AS provider_name
        FROM app_users u
        LEFT JOIN providers p ON p.slug = u.provider_slug
@@ -122,6 +122,11 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
       department: r.department || '',
       /* Only a provider seat has one; the column is null on every other account. */
       provider: r.provider_name || '',
+      /* The photo the account set for itself, read from the account on every search. Search keeps
+         no copy of it, so there is nothing here that can go stale: change the photo and the next
+         search draws the new one. Empty when the account never set one, which is a row the page
+         draws with initials instead of a hole. */
+      avatar: r.avatar_url || '',
     })),
   });
 }));
