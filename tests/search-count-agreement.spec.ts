@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { waitForSearchDropdown, waitForSearchResults } from './search-results-ready';
+import { waitForFigureSettled } from './count-settled';
 
 /* One query prints its count on two surfaces, and they are computed by two pieces of code: the
    header dropdown counts what the catalogue page can page through, and the results page counts
@@ -39,6 +40,9 @@ async function dropdownCourseCount(page) {
 async function tabCount(page, tab: string) {
   const cell = page.locator(`#tab-count-${tab}`);
   await expect(cell).toBeAttached({ timeout: 30000 });
+  /* The tab's number counts up from zero when the page opens (js/count-up.js), so the read waits
+     for the figure to settle rather than taking whatever frame the assertion landed on. */
+  await waitForFigureSettled(page, `#tab-count-${tab}`);
   return num(await cell.textContent());
 }
 

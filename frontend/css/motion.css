@@ -170,3 +170,13 @@
     }
   }
 }
+
+/* A figure that counts (js/count-up.js) keeps one width per digit, so the line around it does not
+ * shuffle while the number climbs. Most figure hosts already ask for this where they are drawn;
+ * these are the ones that did not: the landing page's catalogue slots, which sit inside a sentence,
+ * the result counts on search, and the strip of figures at the top of a panel. */
+[data-count],
+.hyt-count-figure,
+.hyt-strip-item > b {
+  font-variant-numeric: tabular-nums;
+}
