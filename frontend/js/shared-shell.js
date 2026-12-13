@@ -2039,6 +2039,21 @@
        as a broken image; a person reads as "you, when you sign in". */
     var GUEST_GLYPH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
+    function paintAccountAvatar(box, avatarUrl, initial) {
+        if (!box) return;
+        var fallback = String(initial || 'U').trim().charAt(0).toUpperCase() || 'U';
+        box.textContent = fallback;
+        if (typeof avatarUrl !== 'string' || avatarUrl.length > 200000 ||
+            !/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(avatarUrl)) return;
+        var image = document.createElement('img');
+        image.alt = '';
+        image.addEventListener('error', function () {
+            if (image.parentNode === box) box.textContent = fallback;
+        }, { once: true });
+        box.replaceChildren(image);
+        image.src = avatarUrl;
+    }
+
     function updateAccount(o) {
         o = o || {};
         var chip = document.getElementById('hyt-ws-profile-chip');
@@ -2047,7 +2062,7 @@
         var label = document.getElementById('hyt-ws-user-name');
         if (box) {
             if (o.signedOut) box.innerHTML = GUEST_GLYPH;
-            else box.textContent = o.initial || '?';
+            else paintAccountAvatar(box, o.user && o.user.avatarUrl, o.initial);
         }
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
         chip.setAttribute('data-guest', o.signedOut ? '1' : '0');
@@ -2187,7 +2202,7 @@
         if (e.persisted && accountBarIsStale()) window.location.reload();
     });
 
-    window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount };
+    window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount, paintAvatar: paintAccountAvatar };
 
     window.HYT_SHARED_SHELL = {
         mount: mountSharedShell,
