@@ -252,7 +252,9 @@
         var noPlan = source === 'empty' || (!boxes && !track);
 
         if (noPlan) {
-          host.hidden = true;
+          /* the frame gives this row display:grid by id, which out-ranks [hidden]: the row is
+             taken out of the flow inline, so an empty plan really has no figure row */
+          host.style.display = 'none';
           if (emptyBox) {
             if (!track) {
               /* nothing chosen: the page says what a roadmap is and offers the one control that
@@ -279,11 +281,11 @@
           }
         } else {
           if (emptyBox) F.clear(emptyBox);
-          host.hidden = false;
+          host.style.display = '';
         }
 
         if (!painted) { F.figures(host, CARDS); painted = true; }
-        if (host.hidden) return;
+        if (host.style.display === 'none') return;
 
         /* what is done, by the canvas's own rule: it leaves out a box that cannot be marked and a
            done record whose box has left the plan */
