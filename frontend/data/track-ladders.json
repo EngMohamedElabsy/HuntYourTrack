@@ -250,19 +250,26 @@
      "blurb": "What a business is, how value moves through it, and the vocabulary the rest of the path uses.",
      "match": {
       "any": [
-       "introduction to business",
-       "business fundament",
-       "business essentials",
-       "principles of business",
-       "what is business",
-       "introduction to management",
+       "business model",
        "business strategy",
-       "introduction to entrepreneurship",
-       "business model"
+       "introduction to management",
+       "fundamentals of management",
+       "introduction to business",
+       "business essentials",
+       "what is business",
+       "organisation",
+       "organization",
+       "modern business"
       ]
      },
      "fork": false,
      "steps": [
+      {
+       "course": "futurelearn-university-of-strathclyde-understanding-modern-business-and-organisations",
+       "title": "Understanding Modern Business and Organisations",
+       "provider": "University of Strathclyde",
+       "free": false
+      },
       {
        "course": "course-coursera-79db9f",
        "title": "Business Strategy: Value Proposition Essentials",
@@ -270,15 +277,9 @@
        "free": false
       },
       {
-       "course": "course-copenhagen-business-scho-d87338",
-       "title": "Business Models For Sustainability",
-       "provider": "Copenhagen Business School",
-       "free": false
-      },
-      {
-       "course": "course-educba-96fe3d",
-       "title": "Business Strategy: Analyze, Apply & Transform",
-       "provider": "EDUCBA",
+       "course": "coursera-3791_tdbEeS2-SIAC4-TTw",
+       "title": "Fundamentals of Management",
+       "provider": "University of California, Irvine",
        "free": false
       }
      ]
@@ -338,6 +339,12 @@
      "fork": true,
      "steps": [
       {
+       "course": "futurelearn-deakin-university-what-is-leadership",
+       "title": "What is Leadership?",
+       "provider": "Deakin University",
+       "free": false
+      },
+      {
        "course": "course-massachusetts-institute--fa7982",
        "title": "Cross-Cultural Leadership",
        "provider": "Massachusetts Institute of Technology",
@@ -347,12 +354,6 @@
        "course": "coursera-24i5cYH0EfG2tg4MP6ioTQ",
        "title": "Foundations and Perspectives of Leadership",
        "provider": "Sage Publications",
-       "free": false
-      },
-      {
-       "course": "coursera-nbThrsFlEfC_WA6vdvdWGw",
-       "title": "Foundations of Leadership and Management",
-       "provider": "Minnesota State University, Mankato",
        "free": false
       }
      ]
@@ -387,9 +388,9 @@
        "free": false
       },
       {
-       "course": "course-the-chinese-university-o-8d82a7",
-       "title": "China Strategy",
-       "provider": "The Chinese University of Hong Kong",
+       "course": "course-educba-96fe3d",
+       "title": "Business Strategy: Analyze, Apply & Transform",
+       "provider": "EDUCBA",
        "free": false
       }
      ]
@@ -1054,6 +1055,12 @@
      "fork": true,
      "steps": [
       {
+       "course": "course-ai-04",
+       "title": "CS50's Introduction to Programming with Python",
+       "provider": "Harvard University",
+       "free": true
+      },
+      {
        "course": "coursera-F5VHan3vEfCzbgr_1h6UfQ",
        "title": "Hello, Python!",
        "provider": "Google",
@@ -1063,12 +1070,6 @@
        "course": "course-educba-0a9b7a",
        "title": "AI Foundations with Python: Build & Visualize",
        "provider": "EDUCBA",
-       "free": false
-      },
-      {
-       "course": "coursera-0DlvTZMQEfCghgr__zRXCw",
-       "title": "Python Foundations for Data Handling",
-       "provider": "Packt",
        "free": false
       }
      ]
@@ -1250,6 +1251,12 @@
      "fork": false,
      "steps": [
       {
+       "course": "course-ai-04",
+       "title": "CS50's Introduction to Programming with Python",
+       "provider": "Harvard University",
+       "free": true
+      },
+      {
        "course": "course-educba-0a9b7a",
        "title": "AI Foundations with Python: Build & Visualize",
        "provider": "EDUCBA",
@@ -1259,12 +1266,6 @@
        "course": "course-edx-f44f7d",
        "title": "CS50's Introduction to Artificial Intelligence with Python",
        "provider": "edX",
-       "free": false
-      },
-      {
-       "course": "coursera-Uq2jl0YaEe--LxKeIkG8pQ",
-       "title": "Foundations of Data Science and Machine Learning with Python",
-       "provider": "Packt",
        "free": false
       }
      ]
@@ -1774,6 +1775,12 @@
      "fork": false,
      "steps": [
       {
+       "course": "course-sec-02",
+       "title": "Introduction to Cybersecurity",
+       "provider": "Cisco Networking Academy",
+       "free": true
+      },
+      {
        "course": "course-amazon-web-services-a730a9",
        "title": "AWS Security Encryption Fundamentals",
        "provider": "Amazon Web Services",
@@ -1783,12 +1790,6 @@
        "course": "course-university-of-minnesota-7f6e68",
        "title": "Cloud Security Basics",
        "provider": "University of Minnesota",
-       "free": false
-      },
-      {
-       "course": "edx-universidad-carlos-iii-de-madrid-cyber-security-basics-a-hands-on-approach",
-       "title": "Cyber Security Basics: A Hands-on Approach",
-       "provider": "Universidad Carlos III de Madrid",
        "free": false
       }
      ]
@@ -2846,9 +2847,9 @@
        "free": false
       },
       {
-       "course": "course-educba-96029e",
-       "title": "Analyze & Apply Generative AI in FinTech with ChatGPT",
-       "provider": "EDUCBA",
+       "course": "futurelearn-nottingham-trent-university-fundamentals-of-fintech-and-financial-innovation",
+       "title": "Fundamentals of FinTech and Financial Innovation",
+       "provider": "Nottingham Trent University",
        "free": false
       }
      ]
@@ -3605,16 +3606,16 @@
        "free": true
       },
       {
+       "course": "futurelearn-university-of-bristol-comparative-literatures-and-cultures-an-interdisciplinary-introduction",
+       "title": "Comparative Literatures and Cultures: An Interdisciplinary Introduction",
+       "provider": "University of Bristol",
+       "free": false
+      },
+      {
        "course": "edx-brown-university-fantastic-places-unhuman-humans-exploring-humanity-through-literature",
        "title": "Fantastic Places, Unhuman Humans: Exploring Humanity Through Literature",
        "provider": "Brown University",
        "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--0c68f0",
-       "title": "Introduction to Asian American Studies: Literature, Culture, and Historical Experience",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
       }
      ]
     },
@@ -4311,15 +4312,15 @@
      "fork": false,
      "steps": [
       {
-       "course": "course-erasmus-university-rotte-62f1cf",
-       "title": "Assessment in Higher Education: Professional Development for Teachers",
-       "provider": "Erasmus University Rotterdam",
+       "course": "futurelearn-university-of-reading-antiracist-teaching-in-schools",
+       "title": "Anti-racist Teaching in Schools",
+       "provider": "University of Reading",
        "free": false
       },
       {
-       "course": "course-universitat-autonoma-de--603ed9",
-       "title": "Co-creation and challenge-based learning in Higher Education",
-       "provider": "Universitat Autònoma de Barcelona",
+       "course": "course-erasmus-university-rotte-62f1cf",
+       "title": "Assessment in Higher Education: Professional Development for Teachers",
+       "provider": "Erasmus University Rotterdam",
        "free": false
       }
      ]
