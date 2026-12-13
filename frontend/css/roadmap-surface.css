@@ -116,6 +116,10 @@
         .hyt-node .hyt-node-courses a:hover { color: var(--color-primary); }
         .hyt-node .hyt-node-courses a span { display: block; color: var(--color-muted-foreground); font-size: .68rem; }
         .hyt-node .hyt-node-more { margin: .3rem 0 0; font-size: .68rem; color: var(--color-muted-foreground); }
+        /* the panel's own note control: the same words the card's pencil opens, in the place a
+           person who has just opened the box is already looking */
+        .hyt-node .hyt-node-note-btn { margin-top: .45rem; padding: .2rem .5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
+        .hyt-node .hyt-node-note-btn:hover { border-color: var(--color-primary); }
         /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
            open, and says the sentence the arrow will make before the arrow exists. */
         .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
