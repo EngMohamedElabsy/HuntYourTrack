@@ -582,6 +582,69 @@
     });
   }
 
+  /* ------------------------------------------------- settings: what you are editing
+     The public-profile card is named for the page it opens, so it shows that page small, and it
+     reads the same fields the form above edits: what is previewed is what will be saved. The
+     appearance preview beside the controls does the same job for the theme, the palette and the
+     text size, so a change is visible where it is made. */
+  function settingsPreviews() {
+    var section = document.querySelector('[data-ws-section="settings"]');
+    if (!section) return;
+
+    var host = document.getElementById('sf-profile-preview');
+    if (host && !host.dataset.sfWired) {
+      var paint = function () {
+        var name = (document.getElementById('settings-name') || {}).value || '';
+        var dept = (document.getElementById('settings-department') || {}).value || '';
+        var bio = (document.getElementById('settings-bio') || {}).value || '';
+        var facSel = document.getElementById('settings-faculty');
+        var fac = facSel && facSel.selectedOptions && facSel.selectedOptions[0] ? facSel.selectedOptions[0].textContent : '';
+        if (!name) {
+          try {
+            var u = JSON.parse(window.localStorage.getItem('hyt_session_user') || 'null');
+            name = (u && u.name) || '';
+          } catch (e) {}
+        }
+        var initial = String(name).trim().charAt(0).toUpperCase() || 'U';
+        host.innerHTML = '<div class="sf-pv-top">'
+          + '<span class="sf-pv-avatar">' + esc(initial) + '</span>'
+          + '<div><div class="sf-pv-name">' + esc(name || 'Your name') + '</div>'
+          + '<div class="sf-pv-sub">' + esc([dept, fac && fac !== 'Not set' ? fac : ''].filter(Boolean).join(' \u00b7 ') || 'Add your faculty and major') + '</div></div>'
+          + '</div>'
+          + '<p class="sf-pv-bio">' + esc(bio || 'One line about the track you are pursuing shows here.') + '</p>'
+          + '<div class="sf-pv-foot"><span class="sf-pill sf-pill--muted">Preview of profile.html</span></div>';
+      };
+      paint();
+      ['settings-name', 'settings-department', 'settings-bio', 'settings-faculty'].forEach(function (id) {
+        var n = document.getElementById(id);
+        if (n) { n.addEventListener('input', paint); n.addEventListener('change', paint); }
+      });
+      host.dataset.sfWired = '1';
+    }
+
+    var ap = document.getElementById('sf-appearance-preview');
+    if (ap && !ap.dataset.sfWired) {
+      var paintAppearance = function () {
+        var size = getComputedStyle(document.documentElement).fontSize;
+        var theme = document.documentElement.getAttribute('data-theme') || 'system';
+        var palette = document.documentElement.getAttribute('data-palette') || 'north';
+        ap.innerHTML = '<div class="sf-ap-card">'
+          + '<div class="sf-ap-title">A card in the current theme</div>'
+          + '<p class="sf-ap-body">Body text at ' + esc(size) + ', on the ' + esc(theme) + ' theme. Change the theme, the palette or the text size and this follows.</p>'
+          + '<div class="sf-ap-actions"><span class="sf-ap-btn">Primary</span><span class="sf-ap-ghost">Secondary</span></div>'
+          + '<div class="sf-ap-field"><span class="sf-ap-field-label">A field</span>'
+          + '<div class="sf-ap-input">Text you type looks like this</div></div>'
+          + '<div class="sf-ap-readout">Theme ' + esc(theme) + ' \u00b7 Palette ' + esc(palette) + ' \u00b7 Text ' + esc(size) + '</div>'
+          + '</div>';
+      };
+      paintAppearance();
+      if (window.MutationObserver) {
+        new MutationObserver(paintAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette', 'data-text-size', 'style', 'class'] });
+      }
+      ap.dataset.sfWired = '1';
+    }
+  }
+
   /* ------------------------------------------------------------------- start */
   function run() {
     try { figureRow(); } catch (e) {}
@@ -605,6 +668,7 @@
          rows also have to become cards. */
       try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
       try { searchHint(); } catch (e) {}
+      try { settingsPreviews(); } catch (e) {}
       /* the dashboard paints its chart cards after its own reads, so this is asked again as they
          land rather than once, before they exist */
       try { hideEmptyCharts(); } catch (e) {}
