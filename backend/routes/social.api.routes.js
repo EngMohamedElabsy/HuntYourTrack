@@ -7,10 +7,10 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
-const { slugify } = require('../lib/shapes');
-const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
+const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType, companyFollowIdentity } = require('../lib/follows');
 const mongo = require('../db/mongo');
 const { providerIdFrom: providerIdIn } = require('../lib/provider-lookup');
+const { slugify } = require('../lib/shapes');
 const { LIVE: LIVE_POSTING_STATUSES } = require('../lib/postings');
 const livePostingParams = LIVE_POSTING_STATUSES.map(() => '?').join(', ');
 
@@ -29,6 +29,22 @@ function providerIdFrom(body) {
   return providerIdIn(body, findProvider);
 }
 
+/* The provider a follow names by its name, on the follow path only.
+ *
+ * providerLookup (lib/provider-lookup.js) is shared with /saves, and a save that resolved to a
+ * different provider because this route widened the helper would be a worse bug than a misleading
+ * sentence. So the name read lives here: the slug the name makes, then the name as the catalogue
+ * spells it. This is what makes the refusal below honest - it names id, slug and name, so all three
+ * have to be read. */
+async function providerIdFromName(name) {
+  const named = String(name || '').trim();
+  if (!named) return null;
+  const bySlug = await findProvider({ column: 'slug', value: slugify(named) });
+  if (bySlug && bySlug.id != null) return bySlug.id;
+  const byName = await one('SELECT id FROM providers WHERE name = ? LIMIT 1', [named]);
+  return byName && byName.id != null ? byName.id : null;
+}
+
 router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   /* The same vocabulary lite mode accepts (backend/lib/follows.js): targetType or entityType, and
@@ -45,18 +61,28 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   let label = null;
   if (entityType === 'provider') {
     providerId = await providerIdFrom(body);
-    if (!providerId) throw new ApiError(404, 'Provider not found for the supplied id/slug/name.');
+    if (!providerId) providerId = await providerIdFromName(body.name);
+    if (!providerId) {
+      /* The sentence names the three things this branch reads, and now it reads all three. */
+      throw new ApiError(404, 'Provider not found: send providerId, providerSlug or name of a provider in the catalogue.');
+    }
   } else if (entityType === 'company') {
     /* A company is not always a provider row: the Hiring Hub follows an employer by name. When no
-       provider matches, the follow is still real and is kept under its slug, which is what
-       GET /follows joins back to the page (provider_name is null, track_slug carries the name). */
+       provider matches, the follow is kept under the name it was given, which is what GET /follows
+       joins back to the page (provider_name is null, track_slug carries the slug, label the name).
+     *
+     * A body that names no company is refused here rather than stored. It used to be stored: the
+       slug came from slugify(''), which answers 'provider', so `if (!slug)` never fired and the
+       row read as a nameless provider while the answer said 201. */
     providerId = await providerIdFrom(body);
     if (!providerId) {
-      const named = String(followTargetId(body)).trim();
-      const slug = slugify(named).slice(0, 80);
-      if (!slug) throw new ApiError(400, 'A company follow needs a name, id or slug.');
-      trackSlug = slug;
-      label = named.slice(0, 160) || slug;
+      const identity = companyFollowIdentity(body);
+      if (!identity) {
+        throw new ApiError(400, 'A company follow needs the company it follows: send name with the '
+          + 'company, or targetId, id, providerId or providerSlug. Nothing was stored.');
+      }
+      trackSlug = identity.slug;
+      label = identity.name;
     }
   } else {
     trackSlug = String(body.trackSlug || body.track || followTargetId(body) || '').trim();
