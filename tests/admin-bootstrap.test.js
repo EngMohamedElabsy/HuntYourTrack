@@ -85,4 +85,10 @@ test('the deploy path runs it: the entrypoint and the k8s Job both call ensure-a
   const compose = fs.readFileSync(path.join(root, 'docker-compose.yml'), 'utf8');
   assert.match(compose, /ADMIN_EMAIL: \$\{ADMIN_EMAIL:\?/, 'compose refuses to start without an admin email');
   assert.match(compose, /ADMIN_PASSWORD: \$\{ADMIN_PASSWORD:\?/, 'and without a password');
+  /* Compose refuses to start without the two values, so the CI stack has to supply them - and the
+     smoke job signs in as that account, which is the one place the whole path runs for real. */
+  const smoke = fs.readFileSync(path.join(root, '.github', 'workflows', 'stack-smoke.yml'), 'utf8');
+  assert.match(smoke, /ADMIN_EMAIL=/, 'the smoke job hands the stack an admin email');
+  assert.match(smoke, /ADMIN_PASSWORD=/, 'and a password');
+  assert.match(smoke, /auth\/login/, 'and signs in as that admin, so CI proves the stack is administrable');
 });
