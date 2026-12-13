@@ -57,8 +57,26 @@ test('a demo account created from the card reaches the dashboard it was going to
   await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
 });
 
-test('a session for the wrong kind of account is refused, and says which', async ({ page }) => {
+/* The first-run flow is where a brand-new student now lands, and it is the reason the sign-ups in
+   this suite ask for the dashboard with ?redirect=student: they are testing guards, not the flow.
+   This test covers the new landing itself, so the behaviour is asserted rather than tolerated. */
+test('a brand-new student lands on the first-run flow, not an empty dashboard', async ({ page }) => {
   await page.goto('/pages/auth.html');
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('First Run Student');
+  await page.locator('#signup-email').fill('first.run.student@example.com');
+  await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-role').selectOption('student');
+  await page.locator('#signup-submit-btn').click();
+
+  await page.waitForURL(/\/pages\/onboarding\.html/, { timeout: 15000 });
+  // And the flow draws its first question from the shipped catalogue rather than an empty card.
+  await expect(page.locator('.ob-q')).toHaveText('The top of your CV', { timeout: 30000 });
+  await expect(page.locator('.ob-count')).toContainText('Question 1 of');
+});
+
+test('a session for the wrong kind of account is refused, and says which', async ({ page }) => {
+  await page.goto('/pages/auth.html?redirect=student');
   await page.locator('#btn-signup').click();
   await page.locator('#signup-name').fill('Student Not Employer');
   await page.locator('#signup-email').fill('student.not.employer@example.com');
