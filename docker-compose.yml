@@ -44,7 +44,12 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      # One clock for every row: the session time zone is UTC, so NOW() in the application and the
+      # timestamps the seed writes as JavaScript dates land on the same clock. Without this the
+      # server takes the host's zone and a posting can read 20:07 created and 22:07 decided.
+      - --default-time-zone=+00:00
     environment:
+      TZ: UTC
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${MYSQL_DB:-huntyourtrack}
       MYSQL_USER: ${MYSQL_USER:-hyt_app}
@@ -66,6 +71,7 @@ services:
     image: mongo:7.0.14
     restart: unless-stopped
     environment:
+      TZ: UTC
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-hyt}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-huntyourtrack_catalog}
@@ -94,6 +100,7 @@ services:
       mongodb:
         condition: service_healthy
     environment:
+      TZ: UTC
       NODE_ENV: production
       PORT: 3000
       HOST: 0.0.0.0
