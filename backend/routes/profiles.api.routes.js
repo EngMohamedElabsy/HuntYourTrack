@@ -89,24 +89,10 @@ router.delete('/profile/publish', requireAuth, asyncHandler(async (req, res) => 
 router.get('/profiles/:id', asyncHandler(async (req, res) => {
   const id = String(req.params.id || '');
   const row = /^[A-Za-z0-9_-]{22}$/.test(id)
-    ? await one('SELECT payload, published_at, account_id FROM profile_publications WHERE id = ? AND revoked_at IS NULL LIMIT 1', [id])
+    ? await one('SELECT payload, published_at FROM profile_publications WHERE id = ? AND revoked_at IS NULL LIMIT 1', [id])
     : null;
   if (!row) throw new ApiError(404, NOTHING_OPENS);
-  /* Same rule as the lite path: the rows come from the account, and only the four public fields
-     leave the server. The file and the evidence URL stay behind. */
-  const rows = await queryAll(
-    `SELECT title, issuer, finished, evidence_type FROM student_achievements
-     WHERE user_id = ? ORDER BY created_at DESC LIMIT 40`,
-    [row.account_id]
-  ).catch(() => []);
-  const achievements = (rows || []).map((r) => ({
-    title: r.title,
-    issuer: r.issuer || '',
-    finished: r.finished || '',
-    proven: r.evidence_type === 'file' || r.evidence_type === 'link',
-    evidence: r.evidence_type === 'file' ? 'certificate on file' : (r.evidence_type === 'link' ? 'issuer address checked' : 'your word only'),
-  }));
-  res.json({ success: true, payload: row.payload, publishedAt: row.published_at, achievements });
+  res.json({ success: true, payload: row.payload, publishedAt: row.published_at });
 }));
 
 /* The directory: the profiles students chose to publish, and how many there are. The count is a
