@@ -2444,7 +2444,17 @@
           var head = document.getElementById('cv-ats-head');
           if (head) head.style.display = 'block';
           var big = document.getElementById('cv-ats-score-big');
-          if (big) big.textContent = scoreText;
+          /* The score is a figure, so it counts up like the rest (js/count-up.js): the number sits
+             in its own element and the words around it do not, which is what lets the module tell
+             "64%" from a code or a ratio. A score out of a scale that is not 100 is written as
+             "64 / 100", which is a ratio and is left as it is. */
+          if (big) {
+            big.textContent = '';
+            var bigScore = document.createElement('span');
+            bigScore.className = 'hyt-count-figure';
+            bigScore.textContent = scoreText;
+            big.appendChild(bigScore);
+          }
           var basisEl = document.getElementById('cv-ats-basis');
           if (basisEl) basisEl.textContent = window.HYT_LAST_ATS.basis;
           var label = document.getElementById('ats-score-label');
@@ -2605,9 +2615,17 @@
               var big = document.getElementById('cv-ats-score-big');
               var basisEl = document.getElementById('cv-ats-basis');
               if (head) head.style.display = 'block';
-              if (big) big.textContent = ats !== null
-                ? String(ats) + (data.atsScoreMax ? '% overlap' : '')
-                : '';
+              if (big) {
+                big.textContent = '';
+                if (ats !== null) {
+                  /* The figure counts up; the word beside it does not (js/count-up.js). */
+                  var bigFigure = document.createElement('span');
+                  bigFigure.className = 'hyt-count-figure';
+                  bigFigure.textContent = String(ats) + (data.atsScoreMax ? '%' : '');
+                  big.appendChild(bigFigure);
+                  if (data.atsScoreMax) big.appendChild(document.createTextNode(' overlap'));
+                }
+              }
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
                 : 'Average overlap of the postings this check ranked highest.');
@@ -3016,5 +3034,6 @@
   field.addEventListener('blur', function () { setTimeout(hide, 150); });
 })();
 </script>
+<script src="../js/count-up.js"></script>
 </body>
 </html>
