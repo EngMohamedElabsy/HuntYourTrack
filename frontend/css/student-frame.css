@@ -1012,3 +1012,9 @@ body.hyt-ws-body .sf-panel-link:focus-visible { outline: none; box-shadow: var(-
 /* The section bar is the Saved page's own count row now, so the sentence the dashboard used to
    print above it is not drawn twice. It stays in the page for anything else that reads it. */
 body.hyt-ws-body [data-ws-section="saved"] > #student-strip-saved { display: none; }
+
+/* the jobs block carries its own heading and the Jobs panel has one of its own: the copy inside
+   the panel does not print it twice */
+body.hyt-ws-body .sf-group .sf-group-rows > h1,
+body.hyt-ws-body .sf-group .sf-group-rows > h2,
+body.hyt-ws-body .sf-group .sf-group-rows > h3 { display: none; }
