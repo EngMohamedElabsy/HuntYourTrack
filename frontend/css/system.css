@@ -2209,3 +2209,14 @@ html[data-theme] .hyt-meter > span {
     color-mix(in srgb, var(--role-link) 70%, var(--color-card)),
     var(--role-link));
 }
+
+/* ── A control that needs a session, before there is one ─────────────────────────────────────
+   The Saved bookmark in the bar goes to student.html#saved, and without a session the guard sends
+   it to the sign-in form: an icon that cannot do its job, in the one place a reader looks first.
+   It is marked data-signed-in-only in the markup, and js/appearance-boot.js puts hyt-has-session on
+   <html> from the stored token before the first paint, so a signed-in reader never sees it arrive
+   and a signed-out reader never sees it at all. !important because these are bar buttons whose own
+   class sets display. */
+html:not(.hyt-has-session) [data-signed-in-only] {
+  display: none !important;
+}
