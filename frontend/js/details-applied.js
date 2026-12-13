@@ -23,6 +23,22 @@
     try { return new URLSearchParams(window.location.search).get('id'); } catch (e) { return null; }
   }
 
+  /* An application row names the thing it is for in more than one column depending on where it was
+     written: target_id is the server's own, internship_external is the catalogue id the page's URL
+     carries, and older rows use the camel case pair. Reading only the first one that happens to be
+     set missed the row on shapes it did not expect, which is a page that looks like it forgot the
+     application. Every candidate is compared instead. */
+  var ID_KEYS = ['target_id', 'targetId', 'internship_external', 'internshipId', 'target_external', 'externalId'];
+
+  function isFor(row, id) {
+    if (!row) return false;
+    for (var i = 0; i < ID_KEYS.length; i++) {
+      var value = row[ID_KEYS[i]];
+      if (value !== undefined && value !== null && String(value) === String(id)) return true;
+    }
+    return false;
+  }
+
   function mark(button, row) {
     /* The control is replaced rather than disabled. A greyed button still reads as a button and
        invites a press that will do nothing; the state a student is in here is "done", so the
@@ -47,8 +63,17 @@
     var tail = document.createElement('span');
     tail.style.cssText = 'display:block;font-size:.78rem;color:var(--color-muted-foreground);margin-top:.2rem;';
     tail.textContent = 'In your workspace' + day + '. Pressing again does not file a second one.';
+    /* The line says the application is in the workspace; this is the way there. The partner link
+       above it stays where it is, because on a catalogue listing that is still the only control
+       that reaches the employer. */
+    var link = document.createElement('a');
+    link.href = 'student.html#student-applications-list';
+    link.textContent = 'View your application';
+    link.style.cssText = 'display:inline-block;margin-top:.45rem;font-size:.8rem;font-weight:600;'
+      + 'color:var(--color-accent);text-decoration:none;';
     done.appendChild(head);
     done.appendChild(tail);
+    done.appendChild(link);
     button.replaceWith(done);
   }
 
@@ -61,9 +86,7 @@
     if (!window.HYT_SERVER || !window.HYT_SERVER.applications || typeof window.HYT_SERVER.applications.list !== 'function') return;
     CHECKED = true;
     window.HYT_SERVER.applications.list().then(function (rows) {
-      var hit = (rows || []).find(function (r) {
-        return String(r.target_id || r.targetId || r.internship_external || '') === String(id);
-      });
+      var hit = (rows || []).find(function (r) { return isFor(r, id); });
       /* The page may have redrawn while the list was in flight, so the button is read again
          rather than used from the closure. */
       var live = document.getElementById('details-apply-in-app');
@@ -87,6 +110,16 @@
     observer.observe(document.body, { childList: true, subtree: true });
     setTimeout(function () { observer.disconnect(); }, 15000);
   }
+
+  /* Called by the apply dialog the moment the server says the record exists. Without this the
+     panel kept offering "Mark as applied" until the next reload, so the student who had just
+     applied was looking at a control that invited them to do it again. */
+  function refresh() {
+    CHECKED = false;
+    check();
+  }
+
+  window.HYT_DETAILS_APPLIED = { refresh: refresh, check: check };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
   else watch();
