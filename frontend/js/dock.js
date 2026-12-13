@@ -548,6 +548,9 @@
     p.row.classList.toggle('has-more-right', hasMore && t.scrollLeft < more - 1);
   }
 
+  /* how much of the next tile shows at the row's right edge when the row runs out of room */
+  var PEEK_PX = 18;
+
   function fitRow() {
     var p = rowParts();
     if (!p || !p.row || !p.track || !p.all) return;
@@ -583,6 +586,16 @@
           else break;
         }
         if (!target) target = avail;         /* not even one tile fits: the row is the width it has */
+        else {
+          /* The row used to end on a tile boundary, which is tidy and hides the fact that
+             there is more: a student who pins a destination saw five tiles and an All
+             control, with the sixth scrolled out of sight and nothing on screen saying so.
+             Ending 18px into the next tile leaves a sliver of it showing, which is the
+             affordance - a tile that is visibly cut off reads as continuing, where a fade
+             over a dark card reads as nothing. The sliver is bounded by the space the row
+             actually has, so a row that only just fits does not gain a scrollbar for it. */
+          target = Math.min(avail, target + PEEK_PX);
+        }
       }
       var current = track.style.width;
       if (target === null) {
