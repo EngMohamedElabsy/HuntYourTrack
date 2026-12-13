@@ -127,10 +127,10 @@
                      then the slot holds a dash, the same mark index.html uses for a figure it has
                      not earned. A real zero (a query that matches nothing) is still printed as 0,
                      because by then something was counted. -->
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">…</span>)</span></button>
-                <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span id="tab-count-orgs">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span class="hyt-count-figure" id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span class="hyt-count-figure" id="tab-count-internships">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span>)</span></button>
+                <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span>)</span></button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -610,5 +610,6 @@
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>
   <script src="../js/brand-lockup.js"></script>
+<script src="../js/count-up.js"></script>
 </body>
 </html>
