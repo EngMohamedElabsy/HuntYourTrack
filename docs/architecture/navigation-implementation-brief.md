@@ -244,6 +244,9 @@ control still scrolls clear of the dock.
 4. If the site is also served from GitHub Pages, the redirects have to exist there too (a static host
    has no server). If that is not wanted, keep the two files as redirect stubs instead and say so;
    either answer is acceptable, but the same answer has to hold in both places.
+5. `ci.yml:30-50` lists `frontend/pages/explore.html` and `frontend/pages/splash.html` as required
+   files, and the "Architecture & Asset Standards" job fails if one is missing. Deleting them fails
+   that job unless the list is updated in the same PR. Update it there, not in a follow-up.
 
 **Must not break**
 

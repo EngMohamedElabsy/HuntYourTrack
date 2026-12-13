@@ -23,6 +23,7 @@ measurements rather than intentions:
 - [navigation-audit.md](navigation-audit.md): every destination, which surface offers it, and which ones no menu offers.
 - [target-navigation.md](target-navigation.md): the navigation the site should have, per audience, with the surface and the name of every destination.
 - [navigation-implementation-brief.md](navigation-implementation-brief.md): the shell lane's brief for building it - files, line ranges, what each step must not break, and what to measure in a browser.
+- [server-page-gating-spec.md](server-page-gating-spec.md): the spec for closing client-side page gating at the server - which pages, what the server knows, three shapes of the fix and their trade-offs, and what to measure.
 - [structural-problems.md](structural-problems.md) and [what-to-build-next.md](what-to-build-next.md): what the shape costs the person using it, and the six things worth building in order.
 
 ## Component view
