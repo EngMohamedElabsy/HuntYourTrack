@@ -3146,8 +3146,16 @@
         const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
             .map((word) => word.charAt(0)).join('').toUpperCase() || '?';
         const cls = 'hyt-person-avatar' + (compact ? ' is-compact' : '');
+        /* The chip's size is on the picture itself, not only in the stylesheet: a surface that
+           loads the search without the sheet that styles it (a cached sheet, a page that has not
+           picked it up) drew the photo at its natural size and it spilled out of the dropdown.
+           width and height are presentational hints the page cannot lose, and the sheet still
+           decides the rest. */
+        const size = compact ? 26 : 36;
         return '<span class="' + cls + '">'
-            + (photo ? '<img src="' + escapeHtml(photo) + '" alt="">' : escapeHtml(initials))
+            + (photo
+                ? '<img src="' + escapeHtml(photo) + '" alt="" width="' + size + '" height="' + size + '">'
+                : escapeHtml(initials))
             + '</span>';
     }
 
