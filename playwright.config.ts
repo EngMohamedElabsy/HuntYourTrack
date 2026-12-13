@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
+import os from 'node:os';
 
 /* The browser the gate runs is part of the surface under test, not a detail behind it.
  *
@@ -84,7 +85,21 @@ export default defineConfig({
         // deployment default
         SEED_DEMO_ADMIN: 'true',
         LITE_ADMIN_PASSWORD: 'HuntYourTrack2026!',
-        LITE_STATE_FILE,
+        /* Every run gets its own lite state file, so a run cannot inherit the last one.
+         *
+         * The default is .data/lite-state.json in the checkout, and it survives: the applications,
+         * saves and follows one spec writes are still there for the next run, which made this suite
+         * order-dependent and cost two evenings. Measured on 2026-12-13: the seeded account had
+         * accumulated 6 applications, the internships page's first wave of opportunities held the 5
+         * demo rows it had already applied to, and tests/lite-on-path.spec.ts opened an application
+         * the account already had. The server answered alreadyApplied, the page correctly said
+         * nothing new was recorded, and the success title kept the markup it was rendered with - so
+         * a copy assertion failed on a page that was right. A bisect over that looks random, because
+         * each run added or did not add a row.
+         *
+         * A fresh file per run also means the seats, the catalogue and the applications start where
+         * the seed puts them, which is what the specs assume. */
+        LITE_STATE_FILE: path.join(os.tmpdir(), `hyt-playwright-lite-${process.pid}.json`),
       },
     },
   ],
