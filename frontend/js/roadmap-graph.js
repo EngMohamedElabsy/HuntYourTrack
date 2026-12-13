@@ -450,10 +450,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function queueApiPush() {
     if (!apiBase() || !hasToken()) return;
     if (apiTimer) clearTimeout(apiTimer);
-    /* the plan is on its way to the account: the badge says that instead of claiming a place
-       it has not reached yet */
-    setSaveState('pending');
-    apiTimer = setTimeout(apiPush, 900);
+    /* An edit is pushed as it happens. The 900ms debounce existed to coalesce edits, and the
+       cost was a plan stranded in one browser: a reload inside the window cancelled the timer,
+       and a load never writes. A seed has nothing to send and says nothing.
+       The badge follows: on its way, or on the account, never left on "Saving". */
+    if (!isUntouchedSeed()) setSaveState('pending');
+    apiTimer = setTimeout(apiPush, 0);
   }
 
   /* What the page drew for a track, taken after the layout has run, so a reconcile can tell a
@@ -505,8 +507,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
-    /* nothing of the student's to send: the ladder this page drew is not a plan, and the badge must not sit on "Saving" for a push that never happens */
-    if (isUntouchedSeed()) { paintSaveState(); return; }
+    if (isUntouchedSeed()) return;
     var body = JSON.stringify({ track: state.track || '', roadmap: state });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
@@ -4006,13 +4007,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a close is not an edit: anything the person changed saved when they changed it, and this
        handler only has to keep the derived positions of the last draw. It pushed a plan on every
        page leave, which is the same "a load is a change" mistake in the other direction. */
-    window.addEventListener('beforeunload', function () {
-      save({ localOnly: true });
-      /* an edit made in the last second is still an edit: the push is debounced by 900ms, so a
-         reload inside that window used to cancel it and leave the plan in this browser for good
-         (a load never writes). apiPush uses keepalive, so it can finish on the way out. */
-      if (apiTimer) { clearTimeout(apiTimer); apiTimer = 0; apiPush(); }
-    });
+    window.addEventListener('beforeunload', function () { save({ localOnly: true }); });
 
     /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
        It used to re-fit here, which is the same defect as the one on load: the number changed
