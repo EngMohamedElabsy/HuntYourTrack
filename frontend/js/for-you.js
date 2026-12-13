@@ -275,9 +275,23 @@
 
   /* ── the skill vocabulary, built from the catalog itself ────────────── */
   var VOCAB = null;
+  var VOCAB_FOR = '';
+
+  /* Built once per catalogue, not once per page.
+   *
+   * It used to be built once, full stop: the first caller won, and a caller that ran before the
+   * catalogue arrived - anything that scored a record early, or read a skill frequency - froze an
+   * empty vocabulary for the rest of the page's life. Then every skill was compared by its raw
+   * spelling and every frequency was zero, which is invisible on a page that happens to load the
+   * catalogue first and wrong on one that does not. The stamp is what the vocabulary was built
+   * from, so it is rebuilt when the catalogue it describes changes. */
+  function vocabStamp() {
+    return [DATA.loaded ? 1 : 0, DATA.courses.length, DATA.opps.length, DATA.jobs.length].join(':');
+  }
 
   function buildVocab() {
-    if (VOCAB) return VOCAB;
+    var stamp = vocabStamp();
+    if (VOCAB && VOCAB_FOR === stamp) return VOCAB;
     var freq = {};
     var canonical = {};
 
@@ -315,6 +329,7 @@
     });
 
     VOCAB = { freq: freq, canonical: canonical, aliases: aliasMap, size: Object.keys(freq).length };
+    VOCAB_FOR = stamp;
     return VOCAB;
   }
 
@@ -460,15 +475,36 @@
         if (!c || !c.track || !Array.isArray(c.skills)) return;
         var hit = 0;
         c.skills.forEach(function (s) {
-          if (ctx.skills[String(s || '').trim().toLowerCase()]) hit++;
+          var key = String(s || '').trim().toLowerCase();
+          if (!ctx.skills[key]) return;
+          hit++;
+          var t = skillTracks[c.track] || (skillTracks[c.track] = { hits: 0, skills: {} });
+          t.skills[key] = true;
         });
-        if (hit > 0) skillTracks[c.track] = (skillTracks[c.track] || 0) + hit;
+        if (hit > 0) skillTracks[c.track].hits += hit;
       });
-      var ranked = Object.keys(skillTracks).sort(function (a, b) { return skillTracks[b] - skillTracks[a]; });
-      var top = ranked.length ? skillTracks[ranked[0]] : 0;
+      /* A track qualifies on the number of the student's skills it actually teaches, not on how
+         many rows happen to mention one of them.
+       *
+       * The old rule counted rows, so one common skill carried a whole track in: a profile of
+       * Excel, Accounting and QuickBooks put Excel into nine tracks - software-engineering and
+       * cloud-devops among them, on 10 and 9 rows - and the accountant's page 1 became Selenium
+       * WebDriver and "Preprocessing Unstructured Data for LLM Applications". Measured over the
+       * shipped catalogue, no track carries more than one of those three skills; an ML profile of
+       * Python, Machine Learning and Docker has three of three in each of its real tracks. Two
+       * shared skills are a pattern, one is a coincidence.
+       *
+       * A profile with a single skill can only offer one, so it is judged by share instead: the
+       * track has to hold half of the hits the best track holds, which keeps Excel pointing at
+       * business and data and drops the nine tracks it merely appears in. */
+      var ranked = Object.keys(skillTracks).sort(function (a, b) { return skillTracks[b].hits - skillTracks[a].hits; });
+      var top = ranked.length ? skillTracks[ranked[0]].hits : 0;
+      var need = Math.min(2, ctx.skillCount);
+      var share = need >= 2 ? 0.25 : 0.5;
       ranked.forEach(function (t) {
-        // a track qualifies when it carries a real share of what the profile lists
-        if (skillTracks[t] >= Math.max(3, top * 0.25)) ctx.targetTracks[t] = ctx.targetTracks[t] || 'skills';
+        var st = skillTracks[t];
+        var distinct = Object.keys(st.skills).length;
+        if (distinct >= need && st.hits >= Math.max(3, top * share)) ctx.targetTracks[t] = ctx.targetTracks[t] || 'skills';
       });
     }
 
@@ -657,6 +693,22 @@
     var skillHit = out.hasSkillData && out.matched.length > 0;
     var roleHit = out.roleSignal !== null && out.roleSignal > 0;
     var trackHit = out.trackSignal !== null && out.trackSignal > 0;
+    /* One shared skill is not a fit on its own.
+     *
+     * A course that lists exactly one skill, and lists one this student has, scores 100% on the
+     * skills signal and reached page 1 on it: an accountant with Excel was shown "Selenium WebDriver
+     * Advanced - Complete Framework" and "Preprocessing Unstructured Data for LLM Applications",
+     * both filed under Programming, AI & Cybersecurity, both 78% fit. Twelve unrelated courses sat
+     * at exactly 78% and the tie was settled alphabetically, so the page read as random as well as
+     * wrong.
+     *
+     * The bar now depends on whether the record is somewhere the student already is. In a track they
+     * point at, or in the faculty on their account or in a course they saved, one shared skill is
+     * worth listing. Anywhere else it takes two: a single word in common between a profile and a
+     * course two faculties away is a coincidence, not a match. */
+    if (kind === 'course' && out.hasSkillData && out.matched.length === 1 && !(out.trackSignal > 0)) {
+      skillHit = false;
+    }
     out.fits = skillHit || roleHit || trackHit;
     // recommended means "this one is worth opening": a real skill overlap, or the role and
     // the track both pointing at it when the record carries no skills to compare. On a profile
@@ -701,6 +753,23 @@
     // records with skills sort above records without, so a percentage never sits under a
     // card that could not be scored
     out.sortKey = out.hasSkillData ? (1 + out.fit) : (0.9 * (((out.roleSignal || 0) + (out.trackSignal || 0)) / 2));
+    /* Two cards at the same fit are not equally worth opening, and the tie used to be settled by
+       the title - which is not evidence of anything, so page 1 of a profile with 7,000 equal fits
+       came out alphabetical. The tie is now settled by the two things that are evidence: whether
+       the record is in a track the student points at or in their faculty (1 for the track, 0.5 for
+       the faculty), and then how rare the rarest skill it matched is. A course whose only match is
+       Excel (103 catalogue rows) loses to one whose match is a skill 3 rows carry. The title stays
+       as the last resort, only so two identical rows come out in a stable order. */
+    out.coherence = out.trackSignal === 1 ? 1 : (out.trackSignal === 0.5 ? 0.5 : 0);
+    out.rarity = 0;
+    if (out.matched.length) {
+      var rarest = Infinity;
+      out.matched.forEach(function (name) {
+        var f = skillFrequency(name);
+        if (f < rarest) rarest = f;
+      });
+      out.rarity = 1 / (1 + (rarest === Infinity ? 0 : rarest));
+    }
     return out;
   }
 
@@ -712,6 +781,8 @@
     });
     out.sort(function (a, b) {
       if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
+      if (b.coherence !== a.coherence) return b.coherence - a.coherence;
+      if (b.rarity !== a.rarity) return b.rarity - a.rarity;
       return String(a.record.title || a.record.titleEn || '').localeCompare(String(b.record.title || b.record.titleEn || ''));
     });
     return out;
@@ -2453,6 +2524,8 @@
        of two matched skills is the rarer one instead of printing the same sentence on every card. */
     skillFrequency: skillFrequency,
     scoreRecord: function (record, kind, ctx) { return scoreRecord(record, kind, ctx || context()); },
+    /* The list and the order a tab draws, so a test can hold the ranking without a browser. */
+    scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     decorateAll: decorateAll,
     refresh: repaintMarks
   };
