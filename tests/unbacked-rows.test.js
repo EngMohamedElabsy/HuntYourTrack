@@ -56,6 +56,12 @@ test('the unbacked-rows guard is in the npm test chain, so deleting it fails by 
         'scripts/ci/verify-unbacked-rows.js is gone: the catalogue can grow rows nothing in the repository can re-read and nothing fails');
     assert.ok(script.includes('node scripts/ci/verify-unbacked-rows.js'),
         'the guard exists but npm test does not run it');
-    assert.ok(script.includes('tests/unbacked-rows.test.js'),
-        'this test file is not in the npm test list, so it never runs in CI');
+    /* The list the runner actually executes, not the script as a string: a filename mentioned in a
+       comment, in a standalone node call or in another step of the chain satisfies a substring test
+       while the file never runs. */
+    const listed = (script.split(' && ').find((p) => p.startsWith('node --test')) || '')
+        .trim().split(/\s+/).filter((p) => p && !p.startsWith('-'))
+        .map((p) => p.replace(/^tests\//, ''));
+    assert.ok(listed.includes('unbacked-rows.test.js'),
+        'this test file is not inside the node --test list npm test runs, so it never runs in CI');
 });
