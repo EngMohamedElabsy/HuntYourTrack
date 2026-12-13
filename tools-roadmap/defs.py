@@ -240,11 +240,7 @@ LAYERS = {
   L('Quality', 'Testing and performance on a device you do not control.', [
     N('Testing', 'testing|test'),
     N('Performance', 'performance|memory|battery'),
-    N('Accessibility', 'accessib|inclusive')]),
-  L('Release', 'The store submission nobody warns you about.', [
-    N('Publishing', 'publish|release|store'),
-    N('Analytics and crash reports', 'analytics|crash|monitor'),
-    N('A shipped app', 'capstone|project|app')]),
+    N('Accessibility', 'accessib|inclusive')])
  ],
  'design': [
   L('Design foundations', 'What makes an interface usable, and the words to say why.', [
@@ -662,11 +658,7 @@ LAYERS.update({
   L('Economics and policy', 'Costs, prices and the rules.', [
     N('Farm economics', 'economic|farm management|cost'),
     N('Markets and trade', 'market|trade|price'),
-    N('Policy and extension', 'policy|extension|rural')]),
-  L('Work in the field', 'Research, extension and the job.', [
-    N('Research and trials', 'research method|field trial|experiment design|data collection|research design'),
-    N('Extension and community', 'extension|community|training'),
-    N('Enterprise and careers', 'business|enterprise|career')]),
+    N('Policy and extension', 'policy|extension|rural')])
  ],
  'english-communication': [
   L('Everyday English', 'The English of ordinary situations.', [
@@ -706,11 +698,7 @@ LAYERS.update({
   L('Measure and improve', 'Prove the practice works.', [
     N('Monitoring and data', 'monitor|data|measurement'),
     N('Life-cycle and footprint', 'life cycle|footprint|emission'),
-    N('Farm planning', 'plan|management|business')]),
-  L('Work in the field', 'Research, extension and the job.', [
-    N('Research and trials', 'research method|field trial|experiment design|data collection|research design'),
-    N('Extension and training', 'extension|training|community'),
-    N('Enterprise', 'enterprise|business|career')]),
+    N('Farm planning', 'plan|management|business')])
  ],
  'civil-engineering': [
   L('Mechanics and materials', 'What a structure has to survive.', [
