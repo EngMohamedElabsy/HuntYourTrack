@@ -110,24 +110,47 @@ function createApp(options = {}) {
   // wildcard case reflects the origin and advertises no credentials; a deployment that names
   // its origins (ALLOWED_ORIGINS=https://site.example) still gets the credentialed answer.
   const wildcardOrigin = env.allowedOrigins.includes('*');
-  const corsOptions = {
+
+  // The site is served by this process, so the ordinary request carries an Origin equal to the host
+  // it arrived on. Comparing the two is what lets a fresh deployment work at whatever domain it is
+  // served from - localhost, a host behind a reverse proxy, a cluster ingress - without an operator
+  // naming that domain in the environment first. The deploy path used to pin
+  // ALLOWED_ORIGINS=http://localhost:3000, which is correct for exactly one machine and wrong for
+  // every real one. ALLOWED_ORIGINS stays for a caller that really is somewhere else.
+  const sameHostAsRequest = (origin, req) => {
+    try {
+      const fromOrigin = new URL(origin).host.toLowerCase();
+      // behind a proxy the request's own Host is the upstream name, so the public one is the header
+      const forwarded = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
+      const host = (forwarded || String(req.headers.host || '')).toLowerCase();
+      return Boolean(fromOrigin) && fromOrigin === host;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const corsOptionsFor = (req) => ({
     origin(origin, callback) {
-      // curl, same-origin and server-to-server requests carry no Origin: answer
-      // with a bare *, which is what the original modular server did.
+      // curl and server-to-server requests carry no Origin: answer with a bare *, which is what the
+      // original modular server did.
       if (!origin) return callback(null, '*');
       const allowed = env.allowedOrigins;
-      const ok = allowed.includes('*') || allowed.some((o) => o.toLowerCase() === String(origin).toLowerCase());
+      const ok = allowed.includes('*')
+        || allowed.some((o) => o.toLowerCase() === String(origin).toLowerCase())
+        || sameHostAsRequest(origin, req);
       return ok ? callback(null, origin) : callback(null, false);
     },
-    credentials: !wildcardOrigin,
+    // Only ever next to a reflected origin: a bare '*' beside Access-Control-Allow-Credentials
+    // would tell every site on the internet that it may send this browser's cookies to the API.
+    credentials: !wildcardOrigin && Boolean(req.headers.origin),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'Origin', 'X-Requested-With'],
     exposedHeaders: ['Content-Length', 'X-Total-Count'],
     maxAge: 600,
     optionsSuccessStatus: 204,
-  };
-  app.use(cors(corsOptions));
-  app.options('*', cors(corsOptions));
+  });
+  app.use((req, res, next) => cors(corsOptionsFor(req))(req, res, next));
+  app.options('*', (req, res, next) => cors(corsOptionsFor(req))(req, res, next));
   app.use(compression());
   // The original modular routers (routes/*.routes.js) take the body as a raw
   // JSON string, so keep a copy while parsing.

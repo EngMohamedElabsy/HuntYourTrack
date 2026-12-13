@@ -88,6 +88,7 @@ working default or only matters in a mode the cluster does not run. Add them to
 | `GLOBAL_SKILLS_PATH` | the repository's own folder | where the skills markdown is read from |
 | `SYNC_API_BASE`, `SYNC_PAGES`, `SYNC_MAX_NEW`, `SYNC_TIMEOUT_MS` | Coursera API, 12 pages, 300 new rows, 120s | ingestion tuning; the CronJob sets `--max-pages` from `INGEST_MAX_PAGES` instead |
 | `CORS_ORIGIN` | unset, so `ALLOWED_ORIGINS` is used | a single-origin shortcut |
+| `ALLOWED_ORIGINS` | blank, so only the host the request arrived on is allowed | name the ingress origin only for a site hosted elsewhere |
 
 ## What it does not cover
 
