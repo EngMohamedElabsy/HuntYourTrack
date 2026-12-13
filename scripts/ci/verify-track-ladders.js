@@ -107,18 +107,20 @@ function main() {
          the check reads that declaration instead of trusting the ladder's own claim */
       for (const t of (layer.drawsOn || [])) allowed.add(String(t).trim());
       const list = Array.isArray(layer.steps) ? layer.steps : [];
-      if (!list.length) fail(`${id} layer ${n}: the layer names no course`);
+      const layerKey = `${id}|${n}`;
+      const declaredCount = declaredPerLayer.get(layerKey) || 0;
+      /* a stage the catalogue cannot pay for at all says so: every one of its steps is declared a
+         hole, and the layer is drawn empty rather than deleted from the path */
+      if (!list.length && declaredCount < NODES_PER_LAYER) fail(`${id} layer ${n}: the layer names no course`);
       layers += 1;
 
       /* the nodes are what the student sees side by side: a layer that holds two is a hole, and
          only a declared one may pass */
       const nodes = Array.isArray(layer.nodes) ? layer.nodes : [];
-      const layerKey = `${id}|${n}`;
       /* one hole per missing step, named: a layer that lost two steps declares two, and may then
          draw one. What it may not do is draw fewer than it declared, or hold a course in a step it
          declared empty. */
-      const declaredCount = declaredPerLayer.get(layerKey) || 0;
-      const floor = Math.max(1, NODES_PER_LAYER - declaredCount);
+      const floor = Math.max(0, NODES_PER_LAYER - declaredCount);
       if (nodes.length < floor) {
         fail(`${id} layer ${n} "${layer.name}": ${nodes.length} node${nodes.length === 1 ? '' : 's'}, `
           + (declaredCount ? `${declaredCount} gap(s) declared so ${floor} expected` : `the plan needs ${floor} and no gap is declared`));

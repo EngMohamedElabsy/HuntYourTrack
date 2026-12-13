@@ -12,7 +12,7 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 155 layers · 430 steps · 686 courses
+31 families · 155 layers · 419 steps · 673 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
@@ -25,8 +25,8 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 7 | DevOps and Cloud | 5 | 14 | 27 | 1 named below |
 | 8 | Cybersecurity | 5 | 15 | 29 | — |
 | 9 | Web Development | 5 | 15 | 27 | — |
-| 10 | Mobile Development | 5 | 14 | 14 | 1 named below |
-| 11 | UI/UX and Product Design | 5 | 12 | 21 | 3 named below |
+| 10 | Mobile Development | 5 | 13 | 13 | 2 named below |
+| 11 | UI/UX and Product Design | 5 | 11 | 19 | 4 named below |
 | 12 | Design, Art and Creative Practice | 5 | 13 | 24 | 2 named below |
 | 13 | Fintech and Finance | 5 | 12 | 20 | 3 named below |
 | 14 | Science | 5 | 14 | 26 | 1 named below |
@@ -34,19 +34,19 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 16 | Languages and Culture | 5 | 13 | 20 | 2 named below |
 | 17 | Humanities | 5 | 15 | 28 | — |
 | 18 | Digital Marketing | 5 | 13 | 25 | 2 named below |
-| 19 | Web Development | 5 | 15 | 28 | — |
+| 19 | Web Development | 5 | 15 | 27 | — |
 | 20 | Education and Teaching | 5 | 13 | 13 | 2 named below |
 | 21 | Law and Regulation | 5 | 15 | 15 | — |
 | 22 | Networking | 5 | 14 | 26 | 1 named below |
 | 23 | Mechanical Engineering | 5 | 14 | 14 | 1 named below |
-| 24 | Public Health | 5 | 14 | 25 | 1 named below |
-| 25 | Electrical Engineering | 5 | 13 | 13 | 2 named below |
+| 24 | Public Health | 5 | 13 | 24 | 2 named below |
+| 25 | Electrical Engineering | 5 | 12 | 12 | 3 named below |
 | 26 | Medicine and Clinical Care | 5 | 15 | 25 | — |
 | 27 | Entrepreneurship | 5 | 13 | 13 | 2 named below |
-| 28 | Agriculture and Food Systems | 5 | 13 | 13 | 2 named below |
+| 28 | Agriculture and Food Systems | 5 | 7 | 7 | 8 named below |
 | 29 | English and Communication | 5 | 13 | 25 | 2 named below |
 | 30 | Sustainable Agriculture | 5 | 12 | 12 | 3 named below |
-| 31 | Civil Engineering | 5 | 13 | 13 | 2 named below |
+| 31 | Civil Engineering | 5 | 12 | 12 | 3 named below |
 
 ## 1. General Studies
 
@@ -584,9 +584,9 @@ The store submission nobody warns you about.
 
 | Step | Courses |
 |---|---|
-| **Publishing** | Design, Build, & Publish your Portfolio with Figma & Framer — Skillshare `coursera-e7Q_luaOEfCd-xKyx35L5Q` |
-| **Analytics and crash reports** | Poker Theory and Analytics — Massachusetts Institute of Technology `course-massachusetts-institute--aa8ded` |
+| **Publishing** | Mobile App Notifications, Databases, & Publishing — SkillUp `coursera-k3Uqd1CAEe-SdxJ_Axw1wQ` |
 | **A shipped app** | Capstone (React App) — Meta `course-meta-75c907` |
+| **Analytics and crash reports** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 11. UI/UX and Product Design
 
@@ -639,8 +639,8 @@ Present it and hand it over without losing the intent.
 | Step | Courses |
 |---|---|
 | **Portfolio** | Design, Build, & Publish your Portfolio with Figma & Framer — Skillshare `coursera-e7Q_luaOEfCd-xKyx35L5Q` |
-| **Case studies** | SEO Case Study: Analyze, Optimize & Grow — EDUCBA `coursera-afsyuZ0rEfC1CRIgVUe25w`<br>Content Marketing Strategy with Real Case Studies — EDUCBA `coursera-okMWnBF0EfG7rRI14nVFAw` |
 | **Handoff to engineers** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Case studies** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 12. Design, Art and Creative Practice
 
@@ -923,7 +923,7 @@ How to say something about a text that holds.
 | Step | Courses |
 |---|---|
 | **Literary reading** | Introduction to Asian American Studies: Literature, Culture, and Historical Experience — Massachusetts Institute of Technology `course-massachusetts-institute--0c68f0`<br>Literature Case Studies in Drug Discovery — Davidson College `edx-davidson-college-literature-case-studies-in-drug-discovery` |
-| **Literary theory** | Introduction to Literary Theory — Massachusetts Institute of Technology `course-massachusetts-institute--a86589`<br>Criticism & Curatorial Practice — OCAD University `course-ocad-university-e4dc5c` |
+| **Literary theory** | Introduction to Literary Theory — Massachusetts Institute of Technology `course-massachusetts-institute--a86589`<br>Music Theory: Essentials of Music Theory for Modern Music — Skillshare `coursera-R8yLy-aNEfC9UQr_76fJSQ` |
 | **Comparative literature** | Comparative Literatures and Cultures: An Interdisciplinary Introduction — University of Bristol `futurelearn-university-of-bristol-comparative-literatures-and-cultures-an-interdisciplinary-introduction`<br>Arctic Peoples and Cultures — University of Alberta `course-university-of-alberta-5d2a17` |
 
 ### Layer 2 — History
@@ -1071,7 +1071,7 @@ Where the web goes next.
 | Step | Courses |
 |---|---|
 | **Performance and accessibility** | Node.js Backend Security, Performance and Optimization — LearnKartS `coursera-npRD5iRLEfGtfQr_9HnB9w` |
-| **Security** | Security Essentials for Modern Developers — Coursera `coursera-txDPlYnFEfCtHRIwkM9_qw`<br>AWS Foundations: Core Services, Compute, and Security — John Wiley & Sons `coursera-Q4itYrkNEfGabAr_0nhcow` |
+| **Security** | Security Essentials for Modern Developers — Coursera `coursera-txDPlYnFEfCtHRIwkM9_qw` |
 | **E-commerce and CMS** | React Native - Complete Guide + E-Commerce + Interview Q&A — Packt `coursera-KzHeEyKxEfGNHxIVhECE1Q`<br>Build a Construction Website Using WordPress — EDUCBA `course-educba-434ec7` |
 
 ## 20. Education and Teaching
@@ -1106,7 +1106,7 @@ Design and run a course at a distance.
 |---|---|
 | **Online course design** | ART of the MOOC: Arte Público y Pedagogía — Duke University `course-duke-university-72601f` |
 | **Learning technology** | Education Technology Studio — Massachusetts Institute of Technology `course-massachusetts-institute--1fec9d` |
-| **Blended learning** | English for Global Teams: Remote and Hybrid Teams — Voxy `coursera-GHB_ULA_EfGUCQ73RgdyRw` |
+| **Blended learning** | Accelerate Your Learning with ChatGPT — Deep Teaching Solutions `coursera-cmXt0E0REe-mvw5B1R6xfQ` |
 
 ### Layer 4 — Research and evidence
 
@@ -1222,7 +1222,7 @@ The attacks that target the network itself.
 
 | Step | Courses |
 |---|---|
-| **Secure protocols** | AI Foundations and Secure AI Fundamentals — Packt `coursera-jy_Gd0-KEfGWtRJ02S6Hnw`<br>Linux Fundamentals: Configure, Secure & Manage — EDUCBA `coursera-mcIDqIlgEfCdwg4OrVEg2Q` |
+| **Secure protocols** | 5G Network Architecture and Protocols — LearnQuest `course-learnquest-83ae91`<br>IoT Networks and Protocols — Curtin University `edx-curtin-university-iot-networks-and-protocols` |
 | **Monitoring the network** | Lab - Implementing and Controlling Network Traffic on AWS — Amazon Web Services `coursera-YJwcKotkEfGW0g7KKHcCpQ`<br>Advanced Malware and Network Anomaly Detection — Johns Hopkins University `course-johns-hopkins-university-517448` |
 | **Firewalls and segmentation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
@@ -1232,7 +1232,7 @@ Keep it up without heroics.
 
 | Step | Courses |
 |---|---|
-| **Troubleshooting** | Cloud Support Essentials: A Technical Approach — Amazon Web Services `course-amazon-web-services-aae4ba`<br>Dell Technologies Technical Support for Software — Dell `coursera-_3wimVTUEe-WGgr_wsulbw` |
+| **Troubleshooting** | Azure Network Troubleshooting and Governance — EDUCBA `course-educba-10d7ee`<br>Core 1: Hardware and Network Troubleshooting — IBM `course-ibm-1809d3` |
 | **Automation** | Ansible for Network Automation — Cisco Learning and Certifications `course-cisco-learning-and-certi-cd80a2`<br>Introduction to ONAP: Complete Network Automation — Linux Foundation `edx-the-linux-foundation-introduction-to-onap-complete-network-automation` |
 | **Cloud networking** | Networking in Google Cloud: Network Security — Google Cloud `coursera-SCCkqlPwEe-mywr_6bZvLw`<br>Securing Cloud and Hybrid Networks — LearnQuest `course-learnquest-2e8fc1` |
 
@@ -1286,7 +1286,7 @@ Take a brief to a part you could have made.
 
 | Step | Courses |
 |---|---|
-| **Design project** | FPGA Capstone: Building FPGA Projects — University of Colorado Boulder `course-university-of-colorado-b-c3005e` |
+| **Design project** | Design of Electromechanical Robotic Systems — Massachusetts Institute of Technology `course-massachusetts-institute--0165a1` |
 | **Testing and measurement** | Introduction to Electronics, Signals, and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--31a493` |
 | **Engineering management** | Construction Project Management — Columbia University `course-columbia-university-094c8c` |
 
@@ -1311,8 +1311,8 @@ How much disease there is, and what causes it.
 | Step | Courses |
 |---|---|
 | **Epidemiology** | Genetic Epidemiology Foundations — University of Colorado System `coursera--vwROeU9EemxcA6MYUxOhg`<br>Clinical Epidemiology — Utrecht University `course-utrecht-university-bc6e79` |
-| **Surveillance** | Clinical Trials Analysis, Monitoring, and Presentation — Johns Hopkins University `course-johns-hopkins-university-a5e40d` |
 | **Biostatistics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Surveillance** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Intervene
 
@@ -1396,7 +1396,7 @@ A prototype, and what it actually did.
 |---|---|
 | **Prototype project** | Analysis and Design of Digital Integrated Circuits — Massachusetts Institute of Technology `course-massachusetts-institute--6b9d1b` |
 | **Measurement and lab** | Introduction to Electronics, Signals, and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--31a493` |
-| **Standards and safety** | Construction Equipment Maintenance & Safety — L&T EduTech `course-l-t-edutech-a6e58d` |
+| **Standards and safety** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 26. Medicine and Clinical Care
 
@@ -1518,17 +1518,17 @@ What a crop needs and what the soil supplies.
 |---|---|
 | **Soil science** | Soil Behavior — Massachusetts Institute of Technology `course-massachusetts-institute--8fb1d5` |
 | **Plant and crop science** | Plant Design & Economics — Coursera `coursera-bKMhQGQxEe-e0g4kKcdYJQ` |
-| **Climate and water** | Introduction to the Arctic: Climate — University of Alberta `course-university-of-alberta-23592c` |
+| **Climate and water** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
-### Layer 2 — Farming practice (pick one)
+### Layer 2 — Farming practice
 
 Practices that make a farm productive.
 
 | Step | Courses |
 |---|---|
 | **Crop production** | Agricultural Extension and Rural Development — Gazipur Agricultural University `course-gazipur-agricultural-uni-d42b44` |
-| **Pest and disease** | Environmental Protection and Sustainability — Khalifa University `coursera-IIMpcjZHEfC3HAr_0KfBDw` |
 | **Livestock** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Pest and disease** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Sustainability
 
@@ -1546,9 +1546,9 @@ Costs, prices and the rules.
 
 | Step | Courses |
 |---|---|
-| **Farm economics** | Economic Analysis for Business Decisions — Massachusetts Institute of Technology `course-massachusetts-institute--04a0ac` |
-| **Markets and trade** | Entrepreneurship 101 - Getting To Market 1 — RWTH Aachen University `edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-1` |
-| **Policy and extension** | Central Banks and Monetary Policy — University of Illinois Urbana-Champaign `coursera-w6WbWj15Eey2HhKRvGWgpQ` |
+| **Farm economics** | Agriculture, Economics and Nature — University of Western Australia `course-university-of-western-au-753b63` |
+| **Markets and trade** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Policy and extension** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Work in the field
 
@@ -1556,9 +1556,9 @@ Research, extension and the job.
 
 | Step | Courses |
 |---|---|
-| **Extension and community** | CSU Learn Training Management — California State University, Chico `course-california-state-univers-12dfbe` |
-| **Enterprise and careers** | Business Analysis Using Financial Statements — Massachusetts Institute of Technology `course-massachusetts-institute--a95b7d` |
 | **Research and trials** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Extension and community** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Enterprise and careers** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 29. English and Communication
 
@@ -1719,12 +1719,12 @@ A project with safety, cost and the environment around it.
 | Step | Courses |
 |---|---|
 | **Design project** | Construction Project Management — Columbia University `course-columbia-university-094c8c` |
-| **Safety and standards** | Chemical Process Safety — L&T EduTech `coursera-1uk7gGDBEfG3bg6ZDi685w` |
+| **Safety and standards** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Sustainability** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## Where the catalogue has nothing
 
-35 steps across 20 families have no honest course in the catalogue.
+46 steps across 20 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
@@ -1732,9 +1732,11 @@ The ladder says so instead of filling the step with a course that is not about i
 | data-ai | 1. Python and the maths | Probability |
 | cloud-devops | 1. Systems and networks | Scripting |
 | mobile | 3. Data on the phone | Sync and offline |
+| mobile | 5. Release | Analytics and crash reports |
 | design | 3. Research | Personas and journeys |
 | design | 4. Interface | Layout and typography |
 | design | 5. Show the work | Handoff to engineers |
+| design | 5. Show the work | Case studies |
 | design-practice | 2. Visual craft | Drawing and composition |
 | design-practice | 2. Visual craft | Typography and colour |
 | fintech | 1. Finance foundations | Economics |
@@ -1751,18 +1753,27 @@ The ladder says so instead of filling the step with a course that is not about i
 | networking | 4. Network security | Firewalls and segmentation |
 | mechanical-engineering | 4. Model it | Simulation and FEA |
 | public-health | 2. Measure it | Biostatistics |
+| public-health | 2. Measure it | Surveillance |
 | electrical-engineering | 3. Power and energy | Batteries and EVs |
 | electrical-engineering | 4. Embedded hardware | Hardware description |
+| electrical-engineering | 5. Build and measure | Standards and safety |
 | entrepreneurship | 2. Find and test an idea | Validation |
 | entrepreneurship | 5. Scale and lead | Negotiation |
+| agriculture | 1. Soil, plants and climate | Climate and water |
 | agriculture | 2. Farming practice | Livestock |
+| agriculture | 2. Farming practice | Pest and disease |
+| agriculture | 4. Economics and policy | Markets and trade |
+| agriculture | 4. Economics and policy | Policy and extension |
 | agriculture | 5. Work in the field | Research and trials |
+| agriculture | 5. Work in the field | Extension and community |
+| agriculture | 5. Work in the field | Enterprise and careers |
 | english-communication | 4. Speaking and listening | Listening |
 | english-communication | 5. Prove the level | IELTS |
 | sustainable-agriculture | 3. Climate and policy | Certification and standards |
 | sustainable-agriculture | 4. Measure and improve | Life-cycle and footprint |
 | sustainable-agriculture | 5. Work in the field | Research and trials |
 | civil-engineering | 2. Structures | Earthquake and wind |
+| civil-engineering | 5. Practise civil engineering | Safety and standards |
 | civil-engineering | 5. Practise civil engineering | Sustainability |
 
 ## Regenerating
