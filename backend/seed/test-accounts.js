@@ -52,11 +52,12 @@ const STUDENT = 'student@huntyourtrack.local';
  * layers). */
 const TEST_ACCOUNTS = [
   { email: ROOT, full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
-  /* The address the demo fixtures and the README already use for the administrator seat. It
-     existed only on the lite path, so a full-mode stack answered 401 for it: the same login got
-     two different answers depending on the mode. It is a sub-admin under the head, not a second
-     head, and the hierarchy rule keeps it from provisioning administrators. */
-  { email: 'admin@huntyourtrack.local', full_name: 'Platform Admin', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: ROOT },
+  /* The address the demo fixtures publish used to be seeded here as a second administrator holding
+     every scope while answering to the head, which is exactly the state the hierarchy exists to
+     prevent: it passed the scope check and was then refused by the head check, so the console offered
+     a control the server would not honour. It is a student seat now; the head above is the one
+     administrator the demo signs in as. */
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
   { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
   { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
   { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },

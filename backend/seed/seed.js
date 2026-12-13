@@ -801,7 +801,8 @@ const DEMO_ACCOUNTS = [
   /* A provider seat, provisioned here exactly as an administrator would provision one: bound to a
      provider in the directory by slug, read-only, and never reachable from a registration form. */
   { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt', provider_slug: 'coursera' },
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  { email: 'youssef.kamal@example.com', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
 ];
 
 async function seedDemoAccounts() {
@@ -872,7 +873,7 @@ async function seedDemoHiring() {
   const employer = await one('SELECT id, full_name FROM app_users WHERE email = ?', ['employer@huntyourtrack.local']);
   const student = await one('SELECT id FROM app_users WHERE email = ?', ['student@huntyourtrack.local']);
   if (!employer || !student) return { skipped: 'the demo accounts are not in this database' };
-  const admin = await one('SELECT id FROM app_users WHERE email = ?', ['admin@huntyourtrack.local']);
+  const admin = await one('SELECT id FROM app_users WHERE email = ?', ['youssef.kamal@example.com']);
   await insertIgnoreMany('employer_postings',
     ['posting_id', 'employer_user_id', 'employer_name', 'title', 'org', 'kind', 'faculty', 'location', 'description', 'status', 'decided_by', 'decided_at'],
     [[DEMO_POSTING_ID, employer.id, employer.full_name, DEMO_POSTING.title, DEMO_POSTING.org, 'internship',
