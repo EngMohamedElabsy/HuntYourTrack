@@ -173,8 +173,11 @@ function promoteRefusal({ target, actorId, rows }) {
   if (actorId !== undefined && actorId !== null && Number(target.id) === Number(actorId)) {
     return refusal(400, 'self_promotion', 'An administrator cannot make itself the head over the other administrators.');
   }
-  if (actorId !== undefined && actorId !== null && Array.isArray(rows) && !isRootAdmin(rows, actorId)) {
-    return refusal(403, 'not_head', 'Only the head administrator can make one administrator the head over the others.');
+  if (actorId !== undefined && actorId !== null && Array.isArray(rows)) {
+    const actor = rows.find((r) => Number(r.id) === Number(actorId));
+    if (!isRootAdmin(rows, actorId) || !isActive(actor)) {
+      return refusal(403, 'not_head', 'Only the head administrator can make one administrator the head over the others.');
+    }
   }
   if (!isAdmin(target)) {
     return refusal(400, 'not_an_administrator', 'Only an administrator account can be made a head over other administrators.');
@@ -184,6 +187,12 @@ function promoteRefusal({ target, actorId, rows }) {
   }
   if (headIdOf(target) === null) {
     return refusal(400, 'already_head', `${nameOf(target)} already heads itself: there is no administrator above it to take over from.`);
+  }
+  if (String(target.status) !== ACTIVE) {
+    return refusal(409, 'inactive_target', 'Only an active administrator can take over as head.');
+  }
+  if (actorId !== undefined && actorId !== null && headIdOf(target) !== Number(actorId)) {
+    return refusal(403, 'different_head', 'You can only hand over to an administrator who reports to you.');
   }
   return null;
 }

@@ -292,6 +292,7 @@
             + ' and takes over the sub-admins ' + escapeHtml(head) + ' heads today'
             + (others.length ? ' (' + others.map(escapeHtml).join(', ') + ')' : '') + '.'
         ];
+        lines.push('The new head receives all seven administrator permissions and can hand the role back.');
         lines.push(escapeHtml(head) + ' then answers to ' + escapeHtml(row.name || row.email)
             + ' and heads nobody, so its account can be deleted.');
         return ask({
