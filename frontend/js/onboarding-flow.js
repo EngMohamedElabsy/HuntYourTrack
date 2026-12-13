@@ -2250,8 +2250,15 @@
   function measureTop() {
     try {
       var host = state.host;
-      var bar = host && host.previousElementSibling;
-      while (bar && bar.tagName !== 'HEADER') bar = bar.previousElementSibling;
+      /* The bar is the site's own, drawn into a host element rather than written into this page,
+         so it is found by what it is - the top bar - and not by being the element just above the
+         flow. The walk up the previous siblings stays as the fallback for a page that still
+         writes its header inline. */
+      var bar = document.querySelector('.hyt-ws-topbar, header');
+      if (!bar) {
+        bar = host && host.previousElementSibling;
+        while (bar && bar.tagName !== 'HEADER') bar = bar.previousElementSibling;
+      }
       var top = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
       if (top > 0) document.documentElement.style.setProperty('--ob-shell-top', top + 'px');
     } catch (e) { /* no bar, no offset */ }
