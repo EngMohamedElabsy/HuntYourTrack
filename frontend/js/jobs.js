@@ -655,8 +655,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '</div>'
       + '<div class="hyt-job-grid">' + s.rows.slice(0, shown).map(card).join('') + '</div>'
       + (left > 0
-        ? '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show ' + Math.min(SHOW_STEP, left)
-          + ' more in ' + esc(s.label) + ' \u00b7 ' + left.toLocaleString() + ' left</button>'
+        ? '<div class="hyt-job-more-row">'
+          + '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show ' + Math.min(SHOW_STEP, left)
+          + ' more in ' + esc(s.label) + '</button>'
+          + '<span class="hyt-job-more-left">' + left.toLocaleString() + ' left</span>'
+          + '</div>'
         : '')
       + '</section>';
   }
