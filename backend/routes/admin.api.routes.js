@@ -241,18 +241,30 @@ async function adminTeam() {
 router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const role = String((req.body || {}).role || '');
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
-  const row = await one('SELECT id, role, status, admin_head_id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
-  if (!row) throw new ApiError(404, 'User not found.');
-  if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
-  /* Taking the administrator role away from a head leaves its sub-admins answering to an account
-     that is no longer an administrator - the same orphan the delete rule refuses, reached through
-     a different control. */
-  if (row.role === 'admin' && role !== 'admin') {
-    const { rows: team } = await adminTeam();
-    const refused = hierarchy.demoteRefusal({ target: row, rows: team });
-    if (refused) throw new ApiError(refused.status, refused.message);
-  }
-  await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [role, row.id]);
+  const row = await transaction(async (conn) => {
+    const [rows] = await conn.execute(
+      'SELECT id, uuid, role, status, admin_head_id FROM accounts WHERE id = ? OR uuid = ? OR id = ? ORDER BY id FOR UPDATE',
+      [req.user.id, String(req.params.id), Number(req.params.id) || 0]
+    );
+    const target = rows.find((r) => r.uuid === String(req.params.id) || Number(r.id) === Number(req.params.id));
+    const actor = rows.find((r) => Number(r.id) === Number(req.user.id));
+    if (!target) throw new ApiError(404, 'User not found.');
+    if (hierarchy.isRemoved(target)) throw new ApiError(409, 'That account has been removed. Reload the list.');
+    if (role === 'admin' && target.role !== 'admin') {
+      if (!hierarchy.isRootAdmin(rows, req.user.id) || !hierarchy.isActive(actor)) {
+        throw new ApiError(403, 'Only the head administrator can promote another account to administrator.');
+      }
+      await conn.execute('UPDATE accounts SET role = ?, admin_head_id = ? WHERE id = ?', [role, actor.id, target.id]);
+    } else {
+      if (target.role === 'admin' && role !== 'admin') {
+        const [team] = await conn.execute('SELECT id, uuid, full_name, email, role, status, admin_head_id FROM accounts WHERE admin_head_id = ?', [target.id]);
+        const refused = hierarchy.demoteRefusal({ target, rows: team });
+        if (refused) throw new ApiError(refused.status, refused.message);
+      }
+      await conn.execute('UPDATE accounts SET role = ? WHERE id = ?', [role, target.id]);
+    }
+    return target;
+  });
   await mongo.logEvent('admin.user.role', { actorId: req.user.id, targetId: row.id, role });
   res.json({ success: true, id: req.params.id, role });
 }));
@@ -491,14 +503,22 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
    After it, the old head heads nobody and can be deleted. Nobody is left without a head, which is
    the only state this whole file refuses to reach. */
 router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
-  const row = await one('SELECT id, uuid, email, full_name, role, status, admin_head_id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
-  if (!row) throw new ApiError(404, 'User not found.');
-  const { rows: teamRows } = await adminTeam();
-  const refused = hierarchy.promoteRefusal({ target: row, actorId: req.user.id, rows: teamRows });
-  if (refused) throw new ApiError(refused.status, refused.message);
-
-  const fromHead = hierarchy.headIdOf(row);
-  const moved = await transaction(async (conn) => {
+  const { row, fromHead, moved } = await transaction(async (conn) => {
+    const [rows] = await conn.execute(
+      'SELECT id, uuid, email, full_name, role, status, admin_head_id FROM accounts WHERE id = ? OR uuid = ? OR id = ? ORDER BY id FOR UPDATE',
+      [req.user.id, String(req.params.id), Number(req.params.id) || 0]
+    );
+    const row = rows.find((r) => r.uuid === String(req.params.id) || Number(r.id) === Number(req.params.id));
+    if (!row) throw new ApiError(404, 'User not found.');
+    const refused = hierarchy.promoteRefusal({ target: row, actorId: req.user.id, rows });
+    if (refused) throw new ApiError(refused.status, refused.message);
+    const fromHead = hierarchy.headIdOf(row);
+    for (const scope of ADMIN_SCOPES) {
+      await conn.execute(
+        'INSERT INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE scope = ?',
+        [row.id, scope, req.user.id, scope]
+      );
+    }
     await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [row.id]);
     const [others] = await conn.execute(
       'UPDATE accounts SET admin_head_id = ? WHERE admin_head_id = ? AND id <> ? AND role = \'admin\'',
@@ -512,12 +532,12 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
     if (fromHead && Number(fromHead) !== Number(row.id)) {
       await conn.execute('UPDATE accounts SET admin_head_id = ? WHERE id = ? AND admin_head_id IS NULL AND role = \'admin\'', [row.id, fromHead]);
     }
-    return Number((others && others.affectedRows) || 0);
+    return { row, fromHead, moved: Number((others && others.affectedRows) || 0) };
   });
 
   await mongo.logEvent('admin.user.promote_head', { actorId: req.user.id, targetId: row.id, fromHead, moved });
   const updated = await one('SELECT * FROM app_users WHERE id = ?', [row.id]);
-  res.json({ success: true, user: userOut(updated), movedSubAdmins: moved });
+  res.json({ success: true, user: userOut(updated, ADMIN_SCOPES), movedSubAdmins: moved });
 }));
 
 router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
