@@ -153,6 +153,7 @@
       city: '',
       remoteOk: true,
       level: '',
+      languages: null,
       cv: null,
       updatedAt: ''
     };
@@ -171,6 +172,14 @@
       city: String(p.city || ''),
       remoteOk: p.remoteOk !== false,
       level: String(p.level || ''),
+      /* The languages this reader can read. The product's reader reads Arabic and English, so
+         those are the default; an empty list means "no language constraint", which is what
+         unchecking every box means and is different from never having chosen. */
+      /* null is "the reader has not declared anything", which is different from an empty list: an
+         empty list is a reader who chose every language, and it means no constraint. */
+      languages: Array.isArray(p.languages)
+        ? p.languages.map(function (x) { return String(x || '').trim(); }).filter(Boolean)
+        : null,
       cv: p.cv && typeof p.cv === 'object' ? p.cv : null,
       updatedAt: String(p.updatedAt || '')
     };
@@ -358,6 +367,83 @@
     if (v.canonical[low]) return v.canonical[low];
     if (v.aliases[low]) return v.aliases[low];
     return raw;
+  }
+
+  /* ── what the reader can use ─────────────────────────────────────────────────────────
+   *
+   * Language and level are constraints on the set, not nudges on the score. A card in a language
+   * the reader cannot use is not a worse match, it is not a card for them; a 2% tie-break settled
+   * ties between two cards that already fit and left a Spanish or Japanese row in the list.
+   *
+   * Measured over the shipped catalogue: language is 20 values with English 8,242, no language
+   * 1,319, then Spanish 216, Chinese 47, Arabic 45 and a long tail; level is 13 values with 6,485
+   * rows holding none, and it mixes two vocabularies (Undergraduate/Graduate/High School/Non-Credit
+   * beside Beginner/Intermediate/Advanced). So language is a list the reader picks from, and level
+   * is a choice with an honest "level not stated" option, because 64% of the catalogue has none and
+   * a default level filter would either empty the list or quietly mean nothing.
+   *
+   * A row that records no language is kept: dropping 1,319 rows on a field nobody filled would be
+   * the product inventing a fact about them. The card says so instead. */
+  function languageOf(record) {
+    return String((record && record.language) || '').trim();
+  }
+
+  function levelOf(record) {
+    var raw = String((record && (record.level || record.experience_level)) || '').trim();
+    // "Not Applicable" is the postings' way of saying the field was not filled, not a level
+    if (!raw || /^not applicable$/i.test(raw)) return '';
+    return raw;
+  }
+
+  /* The product's own reader reads Arabic and English, so those are the fallback when the reader has
+     declared nothing - and only then. A declaration wins, including a declaration of one language,
+     and the panel says on screen which of the two it is using, so a default is never mistaken for a
+     fact about the reader. */
+  var FALLBACK_LANGUAGES = ['English', 'Arabic'];
+
+  function languagesDeclared() {
+    return Array.isArray(readProfile().languages);
+  }
+
+  function readerLanguages() {
+    var p = readProfile();
+    return Array.isArray(p.languages) ? p.languages : FALLBACK_LANGUAGES.slice();
+  }
+
+  function languageAllowed(record) {
+    var chosen = readerLanguages();
+    if (!chosen.length) return true;                 // no constraint chosen
+    var lang = languageOf(record);
+    if (!lang) return true;                          // nothing claimed: kept, and the card says so
+    for (var i = 0; i < chosen.length; i++) {
+      if (String(chosen[i]).toLowerCase() === lang.toLowerCase()) return true;
+    }
+    return false;
+  }
+
+  function levelAllowed(record) {
+    var want = String(readProfile().level || '').trim();
+    if (!want) return true;
+    var have = levelOf(record);
+    if (!have) return want.toLowerCase() === 'not stated';
+    return have.toLowerCase() === want.toLowerCase();
+  }
+
+  function readerConstrains() {
+    var p = readProfile();
+    return (Array.isArray(p.languages) ? p.languages.length : 2) > 0 || String(p.level || '').trim() !== '';
+  }
+
+  /* The values that exist in the set in hand, with how many rows each one leaves, so a reader is
+     never offered a filter that empties the panel. */
+  function valueCounts(list, of) {
+    var t = {};
+    list.forEach(function (m) {
+      var v = of(m.record);
+      var key = v || 'not stated';
+      t[key] = (t[key] || 0) + 1;
+    });
+    return t;
   }
 
   function skillFrequency(name) {
@@ -1172,6 +1258,16 @@
       var hit = cardRecord(el);
       if (!hit) return;
       decorateUnified(el, scoreFor(hit.record, hit.kind));
+      /* A row that records no language is kept when the reader has chosen languages, because
+         dropping it would be the product inventing a fact. The card says which side of the line it
+         is on instead of letting the reader assume the filter proved something about it. */
+      if (!languageOf(hit.record) && readerLanguages().length && !el.querySelector('[data-fy-lang-note]')) {
+        var note = document.createElement('span');
+        note.className = 'hyt-fy-lang-note';
+        note.setAttribute('data-fy-lang-note', '1');
+        note.textContent = 'language not stated';
+        el.appendChild(note);
+      }
     });
     scope.querySelectorAll('.hyt-compact-card').forEach(function (el) {
       var hit = cardRecord(el);
@@ -1298,6 +1394,7 @@
         return '<section id="hyt-fy-panel-' + t.id + '" role="tabpanel" aria-labelledby="hyt-fy-tab-' + t.id + '" ' +
           'data-fy-panel="' + t.id + '"' + (i === 0 ? '' : ' hidden') + '>' +
           '<div class="hyt-fy-toolbar" id="hyt-fy-toolbar-' + t.id + '"></div>' +
+          '<div class="hyt-fy-reader" id="hyt-fy-reader-' + t.id + '"></div>' +
           '<p class="hyt-fy-count" id="hyt-fy-count-' + t.id + '"></p>' +
           '<div class="' + gridClass + '" id="hyt-fy-grid-' + t.id + '"></div>' +
           '<div class="hyt-fy-pager" id="hyt-fy-pager-' + t.id + '"></div>' +
@@ -1614,7 +1711,7 @@
       .join(' ').toLowerCase();
   }
 
-  function applyFilters(tab, list) {
+  function applyFilters(tab, list, skip) {
     var q = String(S.q[tab] || '').trim();
     var out = list;
     if (q) {
@@ -1664,6 +1761,11 @@
         return true;
       });
     }
+
+    /* The reader's own language and level, last, so every count printed beside them is counted
+       after the tab's own filters and before the constraint it is describing. */
+    if (skip !== 'language') out = out.filter(function (m) { return languageAllowed(m.record); });
+    if (skip !== 'level') out = out.filter(function (m) { return levelAllowed(m.record); });
     return out;
   }
 
@@ -1729,6 +1831,76 @@
       + fmtN(counts.jobs) + ' jobs fit you' + (filtered ? ' with these filters' : '');
   }
 
+  /* ── the panel that says what the reader can use ──────────────────────────────────────
+   *
+   * He asked for this in his own words: a panel on the side with the region and the type beats a
+   * paragraph, and it beats noticing the wrong cards and wondering why. Language and level are the
+   * two that decide which cards he sees at all, so they are here, each with the count it leaves.
+   *
+   * Every count is counted against the set in hand - the tab's own filters applied, and the other
+   * constraint applied, but not the one the count belongs to - so a number beside a box is what
+   * pressing it leaves, not what the whole catalogue holds. */
+  function renderReader(tab, pool) {
+    var host = document.getElementById('hyt-fy-reader-' + tab);
+    if (!host) return;
+    var p = readProfile();
+    var chosen = readerLanguages();
+    var hasLanguage = tab !== 'jobs';                 // postings carry no language at all
+
+    var langCounts = hasLanguage ? valueCounts(applyFilters(tab, pool, 'language'), languageOf) : {};
+    var levelCounts = valueCounts(applyFilters(tab, pool, 'level'), levelOf);
+
+    var parts = [];
+    parts.push('<div class="hyt-fy-reader-row"><strong>What you can read</strong>' +
+      '<span class="hyt-fy-reader-note">' + (languagesDeclared()
+        ? 'Cards in a language you have not picked are left out of this list.'
+        : 'You have not said which languages you can read, so English and Arabic are assumed. ' +
+          '<button type="button" class="hyt-fy-reader-set" data-fy-lang-focus>Set my languages</button>') +
+      '</span></div>');
+
+    if (hasLanguage) {
+      var langs = Object.keys(langCounts).filter(function (k) { return k !== 'not stated'; })
+        .sort(function (a, b) { return langCounts[b] - langCounts[a] || a.localeCompare(b); });
+      parts.push('<div class="hyt-fy-reader-langs">' + langs.map(function (lang) {
+        var on = chosen.some(function (c) { return c.toLowerCase() === lang.toLowerCase(); });
+        return '<label class="hyt-fy-reader-box"><input type="checkbox" data-fy-lang="' + esc(lang) + '"' +
+          (on ? ' checked' : '') + '> <span>' + esc(lang) + '</span> <b>' + fmtN(langCounts[lang]) + '</b></label>';
+      }).join('') +
+        (langCounts['not stated']
+          ? '<span class="hyt-fy-reader-note">' + fmtN(langCounts['not stated']) +
+            ' record no language and are kept, and their cards say so</span>'
+          : '') +
+        '</div>' +
+        '<div class="hyt-fy-reader-row"><button type="button" class="btn btn-outline btn-sm" data-fy-lang-any' +
+        (chosen.length ? '' : ' aria-pressed="true"') + '>Any language</button>' +
+        '<span class="hyt-fy-reader-note">' + (chosen.length
+          ? 'Reading ' + chosen.join(', ')
+          : 'No language filter: every language is listed') + '</span></div>');
+    } else {
+      parts.push('<div class="hyt-fy-reader-row"><span class="hyt-fy-reader-note">' +
+        'Postings do not record a language, so there is nothing to filter here.</span></div>');
+    }
+
+    var levels = Object.keys(levelCounts).filter(function (k) { return k !== 'not stated'; })
+      .sort(function (a, b) { return levelCounts[b] - levelCounts[a] || a.localeCompare(b); });
+    var want = String(p.level || '').trim();
+    parts.push('<div class="hyt-fy-reader-row"><label class="hyt-fy-reader-level">Level ' +
+      '<select data-fy-level>' +
+      '<option value="">Any level (' + fmtN(Object.keys(levelCounts).reduce(function (t, k) { return t + levelCounts[k]; }, 0)) + ')</option>' +
+      levels.map(function (lv) {
+        return '<option value="' + esc(lv) + '"' + (want.toLowerCase() === lv.toLowerCase() ? ' selected' : '') + '>' +
+          esc(lv) + ' (' + fmtN(levelCounts[lv]) + ')</option>';
+      }).join('') +
+      (levelCounts['not stated']
+        ? '<option value="not stated"' + (want.toLowerCase() === 'not stated' ? ' selected' : '') + '>Level not stated (' +
+          fmtN(levelCounts['not stated']) + ')</option>'
+        : '') +
+      '</select></label>' +
+      '<span class="hyt-fy-reader-note">Most of the catalogue records no level, so the default is every level.</span></div>');
+
+    host.innerHTML = parts.join('');
+  }
+
   function renderTab(tab) {
     var grid = document.getElementById('hyt-fy-grid-' + tab);
     var countEl = document.getElementById('hyt-fy-count-' + tab);
@@ -1747,6 +1919,7 @@
     var src = tabSource(tab);
     var ctx = context();
     var pool = scoredPool(tab);
+    renderReader(tab, pool);
 
     var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
     if (chip) chip.textContent = fmtN(applyFilters(tab, pool).length);
@@ -1837,11 +2010,55 @@
   }
 
   /* ── mounting the section ─────────────────────────────────────────────── */
+  /* The panel writes the profile and repaints: the constraint is the reader's own, it outlives the
+     tab, and every other surface that reads the profile sees the same choice. */
+  function wireReader(host) {
+    if (!host || host.getAttribute('data-fy-reader-wired') === '1') return;
+    host.setAttribute('data-fy-reader-wired', '1');
+    host.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.getAttribute && t.getAttribute('data-fy-lang')) {
+        var lang = t.getAttribute('data-fy-lang');
+        var chosen = readerLanguages().slice();
+        var at = -1;
+        chosen.forEach(function (c, i) { if (c.toLowerCase() === lang.toLowerCase()) at = i; });
+        if (t.checked && at < 0) chosen.push(lang);
+        if (!t.checked && at >= 0) chosen.splice(at, 1);
+        writeProfile({ languages: chosen });
+        afterProfileChange();
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-fy-level') !== null) {
+        writeProfile({ level: String(t.value || '') });
+        afterProfileChange();
+      }
+    });
+    host.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var any = e.target.closest('[data-fy-lang-any]');
+      if (any) {
+        writeProfile({ languages: [] });
+        afterProfileChange();
+        return;
+      }
+      /* "Set my languages" goes to the field itself: the checkboxes are the next row of the same
+         panel, so the sentence about the fallback is also the way out of it. */
+      var set = e.target.closest('[data-fy-lang-focus]');
+      if (set) {
+        var first = host.querySelector('[data-fy-lang]');
+        if (first) first.focus();
+        return;
+      }
+    });
+  }
+
   function mountStudent() {
     var host = document.querySelector('[data-ws-section="for-you"]');
     if (!host || S.mounted) return;
     S.mounted = true;
     host.innerHTML = studentMarkup();
+    wireReader(host);
     fillCountrySelect();
     fillSkillDatalist();
 
@@ -2513,8 +2730,13 @@
         note: String(g.note || '')
       };
     });
+    /* A CV that states the reader's languages declares them, and that declaration is what the
+       constraint reads. A CV with no languages section declares nothing and leaves whatever the
+       reader set by hand. */
+    var declared = (data.profile && Array.isArray(data.profile.languages)) ? data.profile.languages : [];
     writeProfile({
       skills: merged,
+      languages: declared.length ? declared : readProfile().languages,
       cv: {
         fileName: String(fileName || ''),
         fromCheck: true,
