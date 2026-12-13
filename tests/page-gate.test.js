@@ -118,6 +118,31 @@ test('the page gate serves four documents to one account type each', async (t) =
         assert.equal(owner.status, 200, 'and it serves the document to the right role');
     });
 
+    await t.test('every spelling the static handler serves is gated, and every spelling it refuses is left alone', async () => {
+        /* Measured against express.static mounted the way backend/app.js mounts it - extensions
+           ['html'], case-sensitive, decoding once - rather than reasoned about. Two spellings that
+           returned the console anonymously are the reason this test exists: /pages/%61dmin.html and
+           /pages/./admin.html, 363,409 bytes each, to a request carrying no session at all.
+
+           The second list matters as much as the first. A gate that also catches what the static
+           handler 404s turns a missing file into a sign-in redirect, which is a behaviour change
+           nobody asked for; each of those is asserted to stay a 404. */
+        const SERVED = ['/pages/%61dmin.html', '/pages/%61dmin', '/pages/./admin.html', '/pages/%2e/admin.html', '//pages/admin.html'];
+        const REFUSED = ['/pages/admin.html/', '/pages/%2561dmin.html', '/pages/admin.html.', '/pages/admin.html%20', '/pages/admin.html;x', '/pages/ADMIN.HTML', '/pages/admin.htm'];
+
+        for (const path of SERVED) {
+            assert.equal(gatedPathFor(path), '/pages/admin.html', `${path} resolves to the console`);
+            const res = await fetch(origin + path, { redirect: 'manual' });
+            assert.equal(res.status, 302, `${path} is answered with sign-in, not the file`);
+            assert.match(String(res.headers.get('location')), /\/pages\/auth\.html\?redirect=/, `${path} names the page to come back to`);
+        }
+        for (const path of REFUSED) {
+            assert.equal(gatedPathFor(path), '', `${path} is not one of the four`);
+            const res = await fetch(origin + path, { redirect: 'manual' });
+            assert.equal(res.status, 404, `${path} still answers 404`);
+        }
+    });
+
     await t.test('HEAD is gated like GET', async () => {
         const res = await fetch(origin + '/pages/admin.html', { method: 'HEAD', redirect: 'manual' });
         assert.equal(res.status, 302);
