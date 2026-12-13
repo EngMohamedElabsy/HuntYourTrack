@@ -116,6 +116,7 @@ tests/pipeline-steps.test.js
 tests/pipeline-verifier-agree.test.js
 tests/playwright-summary.test.js
 tests/postings-normalize.test.js
+tests/profile-public-achievements.test.js
 tests/profile-publish.test.js
 tests/profile-share.test.js
 tests/provider-account.test.js
