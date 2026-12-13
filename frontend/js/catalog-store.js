@@ -1993,7 +1993,6 @@
                     </div>
                 </div>
                 <div class="hyt-3d-face hyt-3d-back">
-                    ${mediaBand}
                     <div class="hyt-gold-celebration-panel" aria-hidden="true">
                         <div class="hyt-gold-emblem">
                             <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" stroke="var(--warn-100)" stroke-width="1.4"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
