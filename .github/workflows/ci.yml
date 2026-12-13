@@ -283,6 +283,11 @@ jobs:
       # suite's lite store must not be another's. The step carries its own deadline so a hung
       # browser fails this step and the summary below still runs.
       - name: Run the browser suites that need no Playwright runner
+        # always(): the same lesson this workflow already carries twice - a red step above must not
+        # hide whether these suites work. On the first run of this branch the Playwright step went
+        # red on four opportunity-card assertions that belong to another lane, and this step was
+        # skipped, so the run said nothing at all about the two suites it was added for.
+        if: always()
         timeout-minutes: 10
         run: |
           set -eo pipefail
