@@ -44,7 +44,7 @@ async function issueSession(userId, req) {
 async function userWithScopes(userId) {
   const row = await one('SELECT * FROM app_users WHERE id = ?', [userId]);
   if (!row) return null;
-  const scopes = (await query('SELECT scope FROM admin_scopes WHERE user_id = ?', [userId])).map((r) => r.scope);
+  const scopes = (await query('SELECT scope FROM admin_scopes WHERE account_id = ?', [userId])).map((r) => r.scope);
   const profile = await one(
     'SELECT onboarding_path, career_track, detected_skills_json FROM student_profiles WHERE account_id = ? LIMIT 1',
     [userId]
@@ -662,7 +662,7 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
    * mint a brand new full administrator and go around every scope the console offers.
    * manage_users is the permission, the same rule the permissions editor applies below, and an
    * admin holding no scopes does not hold it. */
-  const callerScopes = await query('SELECT scope FROM admin_scopes WHERE user_id = ?', [req.user.id]);
+  const callerScopes = await query('SELECT scope FROM admin_scopes WHERE account_id = ?', [req.user.id]);
   if (!callerScopes.some((r) => r.scope === 'manage_users')) {
     throw new ApiError(403, 'Provisioning an administrator requires the manage_users scope.');
   }
@@ -727,7 +727,7 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
     await transaction(async (conn) => {
       for (const scope of scopes) {
         await conn.execute(
-          'INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)',
+          'INSERT IGNORE INTO admin_scopes (account_id, scope, granted_by) VALUES (?, ?, ?)',
           [result.insertId, scope, req.user.id]
         );
       }
