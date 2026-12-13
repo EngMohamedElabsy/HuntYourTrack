@@ -362,7 +362,9 @@
           <h1 id="student-welcome-heading">Where you are, and what is next</h1>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline" id="overview-cv-btn">Upload your CV</button>
+          <!-- One upload control on this page: the CV card in the CV section owns the file
+               chooser. This header used to carry a second one that only scrolled to that card,
+               so a reader met "Upload your CV" twice before reaching either. -->
           <a href="courses.html" class="btn btn-primary" id="browse-all-courses-btn">Browse All Courses →</a>
         </div>
       </div>
@@ -2314,10 +2316,9 @@
         }
         renderStudentSupportChats();
 
-        /* The banner that carried a second "Upload CV" press is gone: the dashboard's own
-           "Upload your CV" button at the top of Overview is the one control, and it already
-           selects the CV section and becomes "Check my CV" once a file has been chosen. These
-           two lookups stay null-guarded so an older cached page cannot break the wiring. */
+        /* One upload control on this page: the CV card in the CV section owns the file chooser,
+           and the header shortcut that only scrolled to it is gone too. These two lookups stay
+           null-guarded so an older cached page cannot break the wiring. */
         const openCvTabBtn = document.getElementById('open-cv-tab-btn');
         if (openCvTabBtn) openCvTabBtn.addEventListener('click', () => {
           window.HYT_WORKSPACE.select('cv');
@@ -2343,24 +2344,6 @@
           if (b === undefined || b === null || b === '') b = '/api/v1';
           return String(b).replace(/\/+$/, '');
         }
-        function setOverviewCvState() {
-          var btn = document.getElementById('overview-cv-btn');
-          if (!btn) return;
-          var stored = null;
-          try { stored = localStorage.getItem('hyt_cv_file_name'); } catch (e) {}
-          btn.textContent = stored ? 'Check my CV' : 'Upload your CV';
-          btn.onclick = function () {
-            if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('cv');
-            var card = document.getElementById('cv-upload-card');
-            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (stored) {
-              var input = document.getElementById('cv-file-input');
-              if (input) input.focus();
-            }
-          };
-        }
-        setOverviewCvState();
-
         /* A row in the recommendation panel names the tab its list lives on; pressing it opens
            that tab. Delegated, because the rows are drawn again after every save. */
         document.addEventListener('click', (e) => {
@@ -2644,7 +2627,6 @@
           const list = document.getElementById('ats-keywords-list');
           if (list) list.textContent = 'Reading this file and scoring it against the catalogue…';
           try { localStorage.setItem('hyt_cv_file_name', file.name); } catch (err) {}
-          setOverviewCvState();
           // choosing the file is the request: read and score it now, no second press
           checkChosenCv(file);
         });
