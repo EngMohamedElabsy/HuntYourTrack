@@ -151,3 +151,4 @@ tests/track-chips.test.js
 tests/transaction-retry.test.js
 tests/typed-counts.test.js
 tests/unbacked-rows.test.js
+tests/inline-404-canonical.test.js
