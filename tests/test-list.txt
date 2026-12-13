@@ -138,6 +138,7 @@ tests/roadmap-layers.test.js
 tests/roadmap-read-wins.test.js
 tests/roadmap.test.js
 tests/schema-preflight.test.js
+tests/seed-password.test.js
 tests/server-ping.test.js
 tests/sign-out-copy.test.js
 tests/skill-courses-honest.test.js
