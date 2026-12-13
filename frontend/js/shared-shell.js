@@ -627,22 +627,26 @@
     // and no default: a section that is not in this map lights nothing, because a CV tool or a
     // saved list is not the Courses page and lighting it would say the user is somewhere they
     // are not. Adding a destination is one line here.
-    var SECTION_NAV = {
-        'for-you': 'courses.html',
-        roadmap: 'roadmap.html'
-    };
-    /* `overview: 'index.html'` was here and it was wrong.
+    var SECTION_NAV = {};
+    /* Empty, and it stays empty until a workspace section genuinely is one of the six
+     * destinations. Three entries have been taken out of it, each for the same reason and each
+     * measured in a signed-in frame rather than argued from the markup:
      *
-     * The dashboard opens on its overview section, so every visit to the workspace marked the Home
-     * item active, revealed its label through
-     * `.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span` and told the reader - and a screen
-     * reader, through aria-current - that they were on the landing page while they were on their own
-     * dashboard. Measured on ccd610c7 in a signed-in frame: the Home item carried is-active and its
-     * label painted, while the other five stayed icon-only.
-     * The workspace's overview is not index.html and there is no nav item that means "your
-     * dashboard", so by this map's own rule - a section that is not in it lights nothing - it lights
-     * nothing. The catalogue and the roadmap entries are left alone; whether the dashboard's
-     * for-you section is the Courses page is a separate question for its owner. */
+     * `overview: 'index.html'` lit Home on every visit, because the dashboard opens on its
+     * overview. Measured on ccd610c7: the Home item carried is-active, its label painted through
+     * `.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span`, and aria-current said "page",
+     * on the user's own dashboard rather than the landing page.
+     * `'for-you': 'courses.html'` lit Courses when the reader picked the for-you section, and
+     * `roadmap: 'roadmap.html'` lit Roadmap when they picked the roadmap section. Measured on
+     * 134fcc0e: Courses is-active with aria-current="page" and a 55px painted label, then Roadmap
+     * at 63px, while the reader was in the workspace and on neither page.
+     *
+     * The catalogue pages do not read this map. Their current-page mark is in the page's own
+     * markup (`class="nav-link active" aria-current="page"`), so emptying the map leaves it as it
+     * was - measured after this change on courses, roadmap and providers.
+     * By the rule above a section that is not in this map lights nothing, which is now every
+     * section, and that is the honest state: the workspace has no nav item that means "your
+     * dashboard". */
     function markActiveNav(sectionId) {
         var nav = document.querySelector('.hyt-ws-nav-links');
         if (!nav) return;
