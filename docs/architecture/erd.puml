@@ -125,6 +125,7 @@ package "Identity and access" {
       file_size : int
       file_data : mediumtext
       created_at : timestamp
+      profile_kind : enum
   }
   entity "sessions" as sessions {
       id : varchar(64)

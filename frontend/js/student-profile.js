@@ -12,7 +12,8 @@
        reads, so the photo a student set in Settings is the photo here;
      - the onboarding answers (track) and the plan for that track (steps) — the account's own work;
      - a profile record of its own, `hyt_profile_v1::<user>`, for the four lists a student types by
-       hand: achievements, certificates, courses and links.
+       hand. In server mode new achievements and certificates live on the account;
+       older browser entries and hand-entered courses and links stay in the browser.
 
    What it never does: write to the account, the plan or the saved list, or put anything about the
    reader into the page. A shared link is untrusted input — every string in it is set as text and
@@ -53,7 +54,8 @@
         record: null,      // the hand-entered lists
         model: null,       // what the page draws
         reason: '',        // why a link did not open
-        lastLink: ''
+        lastLink: '',
+        accountItems: { achievements: [], certificates: [] }
     };
 
     /* ── storage ────────────────────────────────────────────────────────────── */
@@ -195,8 +197,8 @@
             track: accountTrack(user, plan),
             steps: plan.total,
             done: plan.done,
-            achievements: record.achievements,
-            certificates: record.certificates,
+            achievements: record.achievements.concat(state.accountItems.achievements),
+            certificates: record.certificates.concat(state.accountItems.certificates),
             courses: record.courses,
             links: record.links,
             /* Checked the same way a link's photo is checked: the demo account store accepts any
@@ -383,7 +385,7 @@
             var remove = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-remove', 'Remove');
             remove.type = 'button';
             remove.setAttribute('aria-label', 'Remove ' + (item.title || 'this row'));
-            remove.addEventListener('click', function () { removeItem(key, index); });
+            remove.addEventListener('click', function () { removeItem(key, index, item, remove); });
             actions.appendChild(remove);
         }
         li.appendChild(actions);
@@ -995,12 +997,37 @@
                 title.focus();
                 return;
             }
-            if (state.record[kind].length >= SHARE.LIMITS.rows && kind !== 'links') {
+            if (state.model[kind].length >= SHARE.LIMITS.rows && kind !== 'links') {
                 setStatus('pf-add-status', 'That is as many as a profile holds (' + SHARE.LIMITS.rows + '). Remove one to add another.');
                 return;
             }
             if (kind === 'links' && state.record.links.length >= SHARE.LIMITS.links) {
                 setStatus('pf-add-status', 'A profile holds up to ' + SHARE.LIMITS.links + ' links. Remove one to add another.');
+                return;
+            }
+            if (serverOn() && (kind === 'achievements' || kind === 'certificates')) {
+                if (entry.url && !/^https:\/\//i.test(entry.url)) {
+                    setStatus('pf-add-status', 'An account evidence link has to start with https://.');
+                    return;
+                }
+                if (entry.year && !/^\d{4}(-\d{2})?$/.test(entry.year)) {
+                    setStatus('pf-add-status', 'Enter a four-digit year or leave the year blank.');
+                    return;
+                }
+                submit.disabled = true;
+                setStatus('pf-add-status', 'Saving to your account…');
+                profileItemsCall('POST', '', {
+                    profile_kind: kind === 'achievements' ? 'achievement' : 'certificate',
+                    title: entry.title, issuer: entry.from, finished: entry.year, link: entry.url
+                }).then(function (body) {
+                    state.accountItems[kind].push(accountItem(body.achievement));
+                    redrawOwnerItems();
+                    form.reset();
+                    syncLabels();
+                    setStatus('pf-add-status', 'Added to your account. No published link was changed.');
+                }).catch(function (err) {
+                    setStatus('pf-add-status', err.message || 'The account did not save this item.');
+                }).finally(function () { submit.disabled = false; });
                 return;
             }
             state.record[kind].push(entry);
@@ -1022,7 +1049,18 @@
         return card;
     }
 
-    function removeItem(key, index) {
+    function removeItem(key, index, item, button) {
+        if (item.accountId) {
+            button.disabled = true;
+            profileItemsCall('DELETE', '/' + encodeURIComponent(item.accountId)).then(function () {
+                state.accountItems[key] = state.accountItems[key].filter(function (row) { return row.accountId !== item.accountId; });
+                redrawOwnerItems();
+            }).catch(function (err) {
+                button.disabled = false;
+                setStatus('pf-add-status', err.message || 'This item was not removed from your account.');
+            });
+            return;
+        }
         var removed = state.record[key].splice(index, 1);
         if (!saveRecord()) {
             state.record[key].splice(index, 0, removed[0]);
@@ -1054,12 +1092,44 @@
         } catch (err) { return ''; }
     }
 
+    function accountItem(row) {
+        if (!row || !row.id) throw new Error('The account did not return a saved item.');
+        return { accountId: row.id, title: row.title, from: row.issuer, year: row.finished,
+            url: SHARE.safeUrl(row.evidence_url) };
+    }
+
+    function redrawOwnerItems() {
+        state.model = modelFromAccount(state.user, state.record);
+        renderMain();
+    }
+
+    function profileItemsCall(method, suffix, body) {
+        return accountCall('/achievements' + suffix, method, body);
+    }
+
+    function loadAccountItems() {
+        return profileItemsCall('GET', '?profile=1').then(function (body) {
+            if (!Array.isArray(body.achievements)) throw new Error('The account did not return a list.');
+            var items = { achievements: [], certificates: [] };
+            body.achievements.forEach(function (row) {
+                if (row.profile_kind === 'achievement') items.achievements.push(accountItem(row));
+                if (row.profile_kind === 'certificate') items.certificates.push(accountItem(row));
+            });
+            state.accountItems = items;
+            redrawOwnerItems();
+        });
+    }
+
     function publishCall(method, body) {
+        return accountCall('/profile/publish', method, body);
+    }
+
+    function accountCall(path, method, body) {
         var headers = { Accept: 'application/json' };
         var token = bearer();
         if (token) headers.Authorization = 'Bearer ' + token;
         if (body) headers['Content-Type'] = 'application/json';
-        return window.fetch(apiBase() + '/profile/publish', {
+        return window.fetch(apiBase() + path, {
             method: method,
             headers: headers,
             body: body ? JSON.stringify(body) : undefined
@@ -1306,6 +1376,14 @@
             state.record = readRecord(state.user);
             state.model = modelFromAccount(state.user, state.record);
             render();
+            if (serverOn()) {
+                var submit = document.querySelector('#pf-add-form button[type=submit]');
+                if (submit) submit.disabled = true;
+                loadAccountItems().catch(function () {
+                    setStatus('pf-add-status', 'Your account items could not be loaded. Refresh before adding another.');
+                    return false;
+                }).then(function (ok) { if (submit && ok !== false) submit.disabled = false; });
+            }
             return;
         }
 
