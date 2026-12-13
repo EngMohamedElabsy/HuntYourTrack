@@ -89,6 +89,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return String(id || 'guest').replace(/[^A-Za-z0-9._@-]/g, '_').slice(0, 80) || 'guest';
   }
 
+  /* The track the student chose in the onboarding wizard, if the session carries one. The wizard's
+     answers are shaped onto the signed-in user as user.onboarding = { path, careerTrack, skills }
+     (backend/lib/shapes.js), and auth.js keeps that user in this browser, so reading it costs no
+     request. '' means "no answer", which the caller must treat as no track rather than as a
+     default: a guessed family is worse than an empty canvas. */
+  function accountOnboardingTrack() {
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+    } catch (e) { return ''; }
+    if (!raw) return '';
+    try {
+      var u = JSON.parse(raw);
+      var o = u && u.onboarding;
+      return o && o.careerTrack ? String(o.careerTrack).trim() : '';
+    } catch (e) { return ''; }
+  }
+
   function storeKey(track) {
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
@@ -3645,7 +3666,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          plain load opened with a track selected that nobody had chosen and drew that family's
          ladder under it. Nothing chosen is a state the page can hold: the control says so and the
          canvas says so, and a track appears when the person picks one. */
-      var track = (askedIsATrack ? asked : '') || state.track || remembered || '';
+      /* The account's own answer is the last thing that may name a track, and it comes after the
+         remembered value on purpose: a student who deliberately switched to another track and
+         reloaded gets the one they were looking at, and a fresh browser has nothing remembered, so
+         the account's answer is what it opens on. A track the catalogue does not carry falls
+         through to the empty state rather than being trusted. */
+      var accountTrack = accountOnboardingTrack();
+      var accountIsATrack = !!accountTrack && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === accountTrack; });
+      var track = (askedIsATrack ? asked : '') || state.track || remembered || (accountIsATrack ? accountTrack : '') || '';
+      /* named in the address, or the account's own onboarding answer: both are the person's
+         choice, and both may seed the ladder the way a pick from the menu does */
+      var trackWasChosen = askedIsATrack || (accountIsATrack && track === accountTrack);
       var record = track ? readJson(storeKey(track)) : null;
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
@@ -3669,11 +3700,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         && !Object.keys(state.custom || {}).length
         && !Object.keys(state.notes || {}).length
         && !Object.keys(state.done || {}).length;
-      if (askedIsATrack && holdsNothing) seedTrack(track);
+      if (trackWasChosen && holdsNothing) seedTrack(track);
       renderRail();
       syncTrackSelect();
       render();
-      if (askedIsATrack && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
+      if (trackWasChosen && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
       else if (!hadRecord) fitView();
       /* A stored view is the person's own: the scale and the offset they left the canvas at, or
          the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
