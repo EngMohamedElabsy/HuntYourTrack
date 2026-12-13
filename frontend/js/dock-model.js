@@ -33,7 +33,12 @@
     var ROLE_PAGE = {
         student: 'pages/student.html',
         employer: 'pages/employer.html',
-        admin: 'pages/admin.html'
+        admin: 'pages/admin.html',
+        /* A provider seat has a page too, and it is the one page that seat owns: pages/provider.html
+           draws that provider's own record and refuses a page that names a different one. Without
+           this line a signed-in provider was given the five public destinations and no route to
+           its own page, which is the report this fixes. */
+        provider: 'pages/provider.html'
     };
 
     var ROLES = {
