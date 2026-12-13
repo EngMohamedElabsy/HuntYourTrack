@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { waitForFiguresSettled } from './count-settled';
+import { waitForFigureSettled, waitForFiguresSettled } from './count-settled';
 
 /* The three dashboards on the static host.
  *
@@ -49,6 +49,12 @@ test('the student dashboard renders the shipped catalogue and disables its write
   await expect(page.locator('#student-recommended-basis')).toContainText(/knows nothing/i);
 
   // The account's own lists are empty here, and the page says why rather than filling them.
+  /* Zero is the answer here, and zero is also where a count starts, so without the settled read
+     this assertion is satisfied by the animation's first frame whatever the tile was counting to.
+     count-up.js marks a figure it will not count - a zero among them - as settled, so the wait
+     works for a zero and for a number alike. */
+  await waitForFigureSettled(page, '#kpi-saved-count');
+  await waitForFigureSettled(page, '#kpi-applied-count');
   await expect(page.locator('#kpi-saved-count')).toHaveText('0');
   await expect(page.locator('#kpi-applied-count')).toHaveText('0');
 
