@@ -203,6 +203,17 @@ function createApp(options = {}) {
 
   const api = express.Router();
 
+  /* Is this process serving the API? A page asks that question on every load, and it used to ask
+   * /health - which answers for the DATABASES. With MongoDB stopped, /health is a 503, so a browser
+   * signed in to a working site decided there was no server and dropped into the shipped-data
+   * preview: a different account name, numbers from a JSON file, and no health block. One dead
+   * dependency is not "no server", and this route is the one that says which question is being
+   * answered. It touches nothing: no database, no disk, no auth. */
+  api.get('/ping', (req, res) => {
+    res.set('Cache-Control', 'no-store, max-age=0');
+    res.json({ success: true, ok: true, service: 'HuntYourTrack API', mode, at: new Date().toISOString() });
+  });
+
   /* ?all=1 means "every row in one page", and only two lists answer it: /courses and /providers,
      where a catalogue load needs the whole set and the page paginates locally after that. The other
      lists ignored the parameter and answered a normal twenty-row page, so a client that asked for
