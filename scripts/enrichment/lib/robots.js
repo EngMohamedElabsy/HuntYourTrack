@@ -81,6 +81,13 @@ function createRobotsCache(options) {
     const token = (options.token || 'huntyourtrack').toLowerCase();
     const cache = new Map();
     return {
+        /** drop a host's cached rules so the next check re-reads them */
+        forget(url) {
+            const host = String(url).includes('//') ? new URL(url).host : String(url);
+            for (const origin of [...cache.keys()]) {
+                if (new URL(origin).host === host) cache.delete(origin);
+            }
+        },
         /** @returns {Promise<{allowed: boolean, reason: string}>} */
         async check(url) {
             const target = new URL(url);
