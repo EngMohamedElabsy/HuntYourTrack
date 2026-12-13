@@ -18,22 +18,23 @@ export async function waitForFigureSettled(page: Page, selector: string, timeout
   await expect(figure).toHaveAttribute('data-count-settled', '', { timeout });
 }
 
-/* Every figure inside one board, settled. For a spec that reads a board as text rather than one
- * element, this is the wait that keeps a mid-count number out of the assertion. It is scoped on
- * purpose: a figure elsewhere on the page that prints a sentence instead of a number ("None yet")
- * has nothing to settle, and waiting on it would wait for ever. */
+/* A whole board of figures, settled. For a spec that reads a board as text rather than one element.
+ *
+ * This one waits on the board standing still rather than on every figure carrying the attribute,
+ * because a board can hold a tile that never gets a number at all: the admin console's accounts
+ * tile is a dash on a static host with no server behind it, and waiting for that tile to settle
+ * would wait for ever. A board whose numbers are counting changes on every frame; two identical
+ * readings with nothing counting in between is the board at rest. */
 export async function waitForFiguresSettled(page: Page, root: string, timeout = 30000) {
   await page.waitForFunction((selector) => {
     const api = (window as any).HYT_COUNT;
-    if (!api) return true;
     const board = document.querySelector(selector);
     if (!board) return false;
-    if (typeof api.pending === 'function' && api.pending() > 0) return false;
-    const figures = board.querySelectorAll(api.selector);
-    if (!figures.length) return false;
-    for (let i = 0; i < figures.length; i++) {
-      if (!figures[i].hasAttribute('data-count-settled')) return false;
-    }
-    return true;
-  }, root, { timeout });
+    if (api && typeof api.pending === 'function' && api.pending() > 0) return false;
+    const key = '__hytSettledProbe:' + selector;
+    const now = board.textContent;
+    const before = (window as any)[key];
+    (window as any)[key] = now;
+    return before === now;
+  }, root, { timeout, polling: 250 });
 }
