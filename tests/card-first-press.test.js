@@ -1,12 +1,18 @@
 'use strict';
 /*
- * The first press on a card opens the details page, not the employer's site.
+ * What the card's controls are, and where the first press goes.
  *
  * The owner's pass of 12 Dec: pressing Apply or View on a card left the site before the reader had
  * seen what they were applying to, and could land them on a dead employer page. So the card's
- * primary control goes to the details page, the off-site address is a deliberate second press, and
- * a posting the collector marked stale - its own page answered 404 or 410 - offers no second press
- * at all.
+ * primary control went to the details page and the off-site address became a deliberate second
+ * press. A posting the collector marked stale - its own page answered 404 or 410 - still offers
+ * nothing off-site.
+ *
+ * The owner's pass of 13 Dec changed the shape of that: he asked for no button that says "View
+ * details" anywhere on the card, and for the primary control to name what it visits - "Visit
+ * course", "Visit internship", "Visit job". So the record's page is now the labelled icon
+ * (`.hyt-details-btn`, the ⓘ beside Save), which is a real control with a name, and the primary
+ * button is the off-site visit. Both routes are still on every face; neither is hidden.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -41,33 +47,38 @@ function anchors(html) {
   return [...String(html).matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>/g)].map((m) => ({ href: m[1], tag: m[0] }));
 }
 
-test('a course card opens the details page first, and the provider second', () => {
+test('a course card offers the record page and the provider, and no View details button', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'course-1', title: 'CCNA: Introduction to Networks', provider: 'Cisco',
     enrollmentUrl: 'https://www.netacad.com/courses/networking/ccna-introduction-networks',
   }, 'course');
   const list = anchors(html);
-  const details = list.find((a) => a.href.includes('details.html?type=course') && /btn-primary/.test(a.tag));
-  assert.ok(details, 'the card has a details button: ' + html.slice(0, 400));
-  assert.ok(/btn-primary/.test(details.tag), 'the details route is the primary control: ' + details.tag);
+  const details = list.find((a) => a.href.includes('details.html?type=course') && /hyt-details-btn/.test(a.tag));
+  assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
+  assert.match(details.tag, /aria-label="Open the course page"/, 'and it says where it goes: ' + details.tag);
   const external = list.find((a) => a.href.startsWith('https://www.netacad.com'));
   assert.ok(external, 'the provider is still one press away: ' + html.slice(0, 400));
-  assert.ok(!/btn-primary/.test(external.tag), 'the off-site route is not the primary control: ' + external.tag);
+  assert.match(external.tag, /btn-primary/, 'the provider visit is the primary control now: ' + external.tag);
+  assert.match(external.tag, /Visit course/, 'and it names the record it visits: ' + external.tag);
   assert.ok(/target="_blank"/.test(external.tag) && /rel="noopener noreferrer"/.test(external.tag), external.tag);
+  assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
 });
 
-test('a job card opens the details page first, and the employer second', () => {
+test('a job card offers the posting and the employer, and no View details button', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-1', title: 'Junior Data Analyst', company: 'Microsoft',
     apply_url: 'https://jobs.example.test/apply/1',
   }, 'job');
   const list = anchors(html);
-  const details = list.find((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
-  assert.ok(details, 'the details button leads: ' + html.slice(0, 400));
+  const details = list.find((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
+  assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
+  assert.match(details.tag, /aria-label="Open the posting"/, 'and it says where it goes: ' + details.tag);
   const external = list.find((a) => a.href === 'https://jobs.example.test/apply/1');
-  assert.ok(external && !/btn-primary/.test(external.tag), 'the employer is the second press: ' + html.slice(0, 400));
+  assert.ok(external, 'the employer is still one press away: ' + html.slice(0, 400));
+  assert.match(external.tag, /Visit job/, 'and the primary names the record it visits: ' + external.tag);
+  assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
 });
 
 /* The dead-link case: a posting whose own page answered 404 or 410 is marked stale by the
@@ -93,7 +104,7 @@ test('a posting with no apply address offers the details page alone', () => {
 /* One details control per card face. The action row carries three things - the details button, the
    employer's page, and Save - and no second details button hiding among them. The picture and the
    title stay links, as they are on every card on the site; they are not a third control. */
-test('each card face offers exactly one details button', () => {
+test('each card face offers exactly one details control', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-4', title: 'Backend Engineer', company: 'Acme',
@@ -102,20 +113,23 @@ test('each card face offers exactly one details button', () => {
   /* The small info icon is a pointer target out of the tab order, not a second primary control:
      it is what tests/opportunity-link-label.spec.ts holds on the card, so only the primary
      buttons are counted here - one per face. */
-  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
-  assert.equal(buttons.length, 2, 'one primary details control on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
-  for (const button of buttons) assert.ok(/style="flex:1/.test(button.tag), 'each is the face own main control: ' + button.tag);
+  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
+  assert.equal(buttons.length, 2, 'one details control on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
+  for (const button of buttons) assert.match(button.tag, /aria-label="Open the posting"/, 'each is labelled: ' + button.tag);
+  const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
+  assert.equal(primaries.length, 0, 'no primary button goes to the record page: ' + primaries.map((a) => a.tag).join(' | '));
 });
 
-/* The turn-over control says what it does, not where it goes. A visible "Details" label under the
-   "View details" button read as a second route to the same page; the words now live in its title
-   and aria-label, and the button is an icon. */
-test('the turn-over control carries no visible Details label', () => {
+/* The turn-over control says what it does, and it says it in a word. It used to be a 26px circle
+   with no text on it, which the owner could not find on the card at all; the label is "Flip" now,
+   and it is still not a route to the record page. */
+test('the turn-over control says Flip, and never Details', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({ id: 'course-2', title: 'Machine Learning', provider: 'IBM' }, 'course');
-  const trigger = /<button[^>]*class="hyt-flip-trigger"[^>]*>([\s\S]*?)<\/button>/.exec(html);
+  const trigger = /<button[^>]*class="hyt-flip-trigger[^"]*"[^>]*>([\s\S]*?)<\/button>/.exec(html);
   assert.ok(trigger, 'the card has a turn-over control: ' + html.slice(0, 300));
-  assert.ok(!/hyt-flip-label/.test(trigger[1]), 'the control carries no visible label: ' + trigger[1]);
-  assert.match(trigger[0], /aria-label="Turn the card over for more facts"/);
-  assert.match(trigger[0], /title="Turn the card over for more facts"/);
+  assert.match(trigger[1], /hyt-flip-label[^>]*>Flip</, 'the control says Flip: ' + trigger[1]);
+  assert.ok(!/Details/i.test(trigger[1]), 'and never says Details: ' + trigger[1]);
+  assert.match(trigger[0], /aria-label="Turn the card over for the rest of its facts"/);
+  assert.match(trigger[0], /title="Turn the card over for the rest of its facts"/);
 });

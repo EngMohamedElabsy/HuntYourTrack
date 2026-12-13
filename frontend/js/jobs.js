@@ -339,27 +339,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var factHtml = facts.map(function (f) {
       return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
     }).join('');
-    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 3);
-    var skills = (j.skills || []).slice(0, 6).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
+    /* Two sentences, not three: with three the action row fell below the face's bottom edge and
+       only the tops of the buttons showed, which is what he saw on the job back. */
+    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 2);
+    var skills = (j.skills || []).slice(0, 4).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
       + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
       + '<span class="hyt-flip-label">Back</span>'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
+      + '<div class="hyt-job-back-body">'
       + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
       + (j.source === 'manual'
           ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
           : (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
+      /* Skills before the prose: the back's middle scrolls, and with the prose first the fold
+         landed on the skills heading with its chips below the edge - a section title with
+         nothing under it was the last thing he saw above the footer. The chips are one short
+         row and belong above the prose anyway, which is the order a reader wants. */
+      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
-      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
+      + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">View details →</a>'
-      + (usable(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site. Nothing applies on your behalf." aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job. Nothing applies on your behalf." aria-label="Visit job">Visit job ↗</a>' : '')
+      + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '</div></div>';
   }
 
@@ -385,11 +393,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a posting that carries its own picture keeps the full band and shows it; the band is only
        a mark plate when there is nothing to show, and that is what is-nocover says */
     var picture = typeof j.image === 'string' ? j.image : (typeof j.poster === 'string' ? j.poster : '');
+    /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
+       its track is what the card shows - never a bare logo tile. The map is built by
+       scripts/build/card-images.js and keyed by the posting id. */
+    /* HYT_CARD_ART is the one resolver: the record's own source image when there is one, and
+       otherwise the plate for its track, drawn in the browser from the posting's own id. Nothing
+       is fetched for a plate, so there is no path to get wrong. The employer's mark is already
+       12px below the cover at the top of the body. */
+    var artSrc = '';
+    if (!picture) {
+      var art = (typeof window.HYT_CARD_ART === 'function')
+        ? window.HYT_CARD_ART('job', String(j.__jid || ''))
+        : (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function'
+            ? window.HYT_CARD_IMAGES.for('job', String(j.__jid || '')) : null);
+      if (art && art.src) artSrc = art.src;
+      else if (art && art.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function') {
+        artSrc = window.HYT_CARD_IMAGES.plate(art.track, art.key || ('job:' + String(j.__jid || '')));
+      }
+    }
+    if (!picture && artSrc) {
+      return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-track-art">'
+        + '<img class="hyt-job-cover-img" src="' + esc(artSrc) + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
+        + '</div>';
+    }
     if (picture) {
       return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
         + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
-        + '<span class="hyt-job-kind">Job</span>'
         + '</div>';
     }
     return '<div class="hyt-job-cover hyt-job-cover--post is-nocover">'
@@ -405,6 +436,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var meta = [j.location ? esc(j.location) : '', esc(typeText(j.employment_type)), esc(workplaceOf(j))]
       .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' \u00b7 ');
     var front = '<div class="hyt-job-face hyt-job-face--front">'
+      + '<span class="hyt-card-kind-badge">Job</span>'
       + coverOf(j)
       + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
@@ -427,14 +459,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">View details →</a>'
-      + (usable(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site" aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job" aria-label="Visit job">Visit job ↗</a>' : '')
+      /* The reader asked for no button that says "View details": the posting's own page is the
+         labelled icon beside Save, and the title above is the same address for the keyboard. */
+      + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
-      + '<span class="hyt-job-save-label">' + (isSaved ? 'Saved' : 'Save') + '</span>'
+      + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
-      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Turn the card over for more facts" aria-label="Turn the card over for more facts" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>'
+      + '<span class="hyt-flip-label">Flip</span>'
       + '</button></div>'
       + '</div></div>';
     return '<article class="hyt-job-card is-live hyt-job-flip" data-jid="' + esc(jid) + '">'
