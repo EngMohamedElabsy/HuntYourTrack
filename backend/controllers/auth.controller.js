@@ -28,7 +28,6 @@ const TOKEN_TTL_SECONDS = Number.isFinite(parsedTokenTtl) && parsedTokenTtl > 0 
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 10;
-const ROLE_TO_ID = { student: 1, employer: 2, admin: 3 };
 const ID_TO_ROLE = { 1: 'student', 2: 'employer', 3: 'admin' };
 
 const usersById = new Map();
@@ -182,12 +181,17 @@ async function dbCreateUser({ email, passwordHash, name, role, faculty, departme
     const pool = await getMysqlPool();
     if (pool) {
         const id = crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        const roleId = ROLE_TO_ID[role] || 1;
-        // `users` is a view over accounts, and accounts.username is NOT NULL with no default:
-        // the row has to name its handle or the insert fails.
+        /* `users` is a view over accounts (016_accounts.sql), not a table: it exposes no username,
+           its role_id is computed, and it carries a WHERE clause, so an insert into it cannot
+           name the handle and would not be updatable anyway. The row goes into accounts, where
+           the handle lives.
+           It also keeps the legacy id. The view shows only rows that carry one, and this
+           controller reads its own accounts back through the view (dbFindUserByEmail), so an
+           insert that left legacy_id null would create an account that cannot sign in here. */
         await pool.execute(
-            'INSERT INTO users (id, username, email, password_hash, full_name, role_id, faculty, department, is_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [id, await uniqueUsername(email), normalizeEmail(email), passwordHash, name, roleId, faculty || 'computers-ai', department || null, Boolean(isVerified)]
+            `INSERT INTO accounts (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified, legacy_id, origin)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'legacy')`,
+            [id, await uniqueUsername(email), normalizeEmail(email), passwordHash, name, role, faculty || 'computers-ai', department || null, Boolean(isVerified), id]
         );
         return {
             id,
