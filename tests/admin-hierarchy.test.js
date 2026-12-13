@@ -269,3 +269,82 @@ test('an employer delete takes its postings and leaves other students applicatio
     try { fs.unlinkSync(STATE_FILE); } catch (e) { /* nothing to clean */ }
   }
 });
+
+test('role promotion attaches a sub-admin; head transfer grants full authority and can be reversed', async () => {
+  const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
+  seedTeam();
+  const server = await startServer();
+  const call = caller('http://127.0.0.1:' + server.address().port + '/api/v1');
+  async function expectStatus(status, ...args) {
+    const result = await call(...args);
+    assert.strictEqual(result.status, status, `${args[0]} ${args[1]}: ${JSON.stringify(result.json)}`);
+    return result.json;
+  }
+  try {
+    const { token: root, user: { id: rootId } } = await expectStatus(200, 'POST', '/auth/login', null,
+      { email: 'root@huntyourtrack.local', password: PASSWORD });
+    const { token: sub, user: candidate } = await expectStatus(201, 'POST', '/auth/register', null,
+      { name: 'Head Transfer Candidate', email: 'head-transfer@example.test', password: PASSWORD, role: 'student' });
+    const { token: otherSub } = await expectStatus(200, 'POST', '/auth/login', null,
+      { email: 'sub2@huntyourtrack.local', password: PASSWORD });
+    const candidatePath = '/admin/users/' + candidate.id;
+    const rootPath = '/admin/users/' + rootId;
+    await expectStatus(403, 'PATCH', candidatePath + '/role', otherSub, { role: 'admin' });
+    await expectStatus(200, 'PATCH', candidatePath + '/role', root, { role: 'admin' });
+    const team = await expectStatus(200, 'GET', '/admin/team', root);
+    assert.equal(team.team.find((m) => m.id === candidate.id).headId, rootId);
+    await expectStatus(403, 'GET', '/approvals', sub);
+    await expectStatus(200, 'PATCH', candidatePath + '/scopes', root, { scopes: ['view_numbers'] });
+    await expectStatus(200, 'GET', '/admin/stats', sub);
+    await expectStatus(403, 'GET', '/approvals', sub);
+    await expectStatus(200, 'PATCH', candidatePath + '/status', root, { status: 'suspended' });
+    await expectStatus(409, 'POST', candidatePath + '/head', root, {});
+    await expectStatus(200, 'PATCH', candidatePath + '/status', root, { status: 'active' });
+    const { token: incoming } = await expectStatus(200, 'POST', '/auth/login', null,
+      { email: candidate.email, password: PASSWORD });
+    await expectStatus(200, 'PATCH', rootPath + '/scopes', root, { scopes: ADMIN_SCOPES });
+
+    const allScopes = async (token) => {
+      const me = await expectStatus(200, 'GET', '/auth/me', token);
+      assert.deepEqual([...me.user.scopes].sort(), [...ADMIN_SCOPES].sort());
+      for (const url of ['/approvals', '/admin/reports', '/admin/team', '/admin/sync/latest', '/admin/stats', '/auth/dev-mailbox']) {
+        await expectStatus(200, 'GET', url, token);
+      }
+      // The support scope is checked before the handler requires a title. No notification is sent.
+      const answerSupport = await expectStatus(400, 'POST', '/admin/notifications', token, {});
+      assert.match(answerSupport.error, /title is required/i);
+    };
+    const provisioned = (who) => ({ name: 'Governance Check ' + who, email: who + '@example.test', password: PASSWORD, scopes: ['view_numbers'] });
+    const cannotGovern = async (token, suffix, selfPath, peerPath) => {
+      for (const [method, url, body] of [
+        ['POST', '/auth/admin/provision', provisioned(suffix)],
+        ['PATCH', selfPath + '/scopes', { scopes: ADMIN_SCOPES }],
+        ['POST', peerPath + '/head', {}],
+      ]) {
+        const refused = await expectStatus(403, method, url, token, body);
+        assert.match(refused.error, /only the head administrator/i);
+      }
+    };
+    await allScopes(root);
+    const first = await expectStatus(200, 'POST', candidatePath + '/head', root, {});
+    assert.equal(first.user.adminHeadId, null);
+    assert.deepEqual([...first.user.scopes].sort(), [...ADMIN_SCOPES].sort());
+    await allScopes(incoming);
+    await expectStatus(201, 'POST', '/auth/admin/provision', incoming, provisioned('incoming-head'));
+    await expectStatus(200, 'PATCH', rootPath + '/scopes', incoming, { scopes: ADMIN_SCOPES });
+    await cannotGovern(root, 'former-head', rootPath, candidatePath);
+
+    const back = await expectStatus(200, 'POST', rootPath + '/head', incoming, {});
+    assert.equal(back.user.adminHeadId, null);
+    await allScopes(root);
+    await expectStatus(201, 'POST', '/auth/admin/provision', root, provisioned('restored-head'));
+    await cannotGovern(incoming, 'former-incoming', candidatePath, rootPath);
+    await expectStatus(200, 'PATCH', candidatePath + '/scopes', root, { scopes: ['view_numbers'] });
+    await expectStatus(403, 'GET', '/approvals', incoming);
+    const after = await expectStatus(200, 'GET', '/admin/team', root);
+    assert.equal(after.team.find((m) => m.id === candidate.id).headId, rootId);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    try { fs.unlinkSync(STATE_FILE); } catch (e) { /* nothing to clean */ }
+  }
+});
