@@ -24,16 +24,16 @@ function withTimeout(promise, ms, label) {
   });
 }
 
-async function resolveMode() {
-  const configured = env.databaseMode;
-  if (configured === 'lite') return { mode: 'lite', reason: 'DATABASE_MODE=lite' };
-  if (configured === 'full') return { mode: 'full', reason: 'DATABASE_MODE=full' };
+async function resolveMode(configured = env.databaseMode) {
+  const wanted = String(configured || '').trim().toLowerCase();
+  if (wanted === 'lite') return { mode: 'lite', fallback: false, reason: 'DATABASE_MODE=lite' };
+  if (wanted === 'full') return { mode: 'full', fallback: false, reason: 'DATABASE_MODE=full' };
 
   const probeMs = Number(process.env.MODE_PROBE_MS || 4000);
   try {
     const { one } = require('./db/mysql');
     await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
-    return { mode: 'full', reason: `MySQL answered at ${env.mysql.host}:${env.mysql.port}` };
+    return { mode: 'full', fallback: false, reason: `MySQL answered at ${env.mysql.host}:${env.mysql.port}` };
   } catch (err) {
     /* A person on a fresh clone has no .env, so the probe looks at 3306 while this repository's own
        stack publishes MySQL on 3307, and the only thing they see is "unreachable". The hint names
@@ -41,6 +41,10 @@ async function resolveMode() {
        by the probe, never when somebody asked for lite on purpose. */
     return {
       mode: 'lite',
+      /* Nobody asked for this one: the probe decided it. That difference is the whole point of the
+         flag - a deployment that meant to run on its database and silently served the shipped
+         dataset instead wrote every sign-up into a file inside a container, and health said ok. */
+      fallback: true,
       reason: `MySQL unreachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
       hint: [
         'If you meant to run the full stack: this repository publishes MySQL on 3307, not 3306.',
@@ -51,4 +55,38 @@ async function resolveMode() {
   }
 }
 
-module.exports = { resolveMode };
+/** What this process decided, for the health surface to report. Set once, at start-up. */
+let resolved = null;
+
+function rememberMode(info) {
+  resolved = {
+    mode: info && info.mode ? String(info.mode) : null,
+    fallback: Boolean(info && info.fallback),
+    reason: (info && info.reason) ? String(info.reason) : '',
+  };
+  return resolved;
+}
+
+function modeInfo() {
+  return resolved || { mode: null, fallback: false, reason: '' };
+}
+
+/**
+ * The one case that has to stop instead of starting: production, and nobody asked for the shipped
+ * dataset, and the probe fell back to it anyway. A container that serves lite in production looks
+ * healthy from every angle - 200 on /health, pages render, sign-in works - and keeps every write in
+ * a file that the next restart throws away. Refusing to start is the only answer that cannot be
+ * mistaken for a working deployment; the message names both ways out.
+ */
+function fallbackRefusal(info, nodeEnv = env.nodeEnv) {
+  if (!info || !info.fallback) return null;
+  if (String(nodeEnv).trim().toLowerCase() !== 'production') return null;
+  return [
+    'refusing to start in production on the shipped dataset.',
+    `DATABASE_MODE was not set to "lite", so the ${info.reason} fallback was a guess, not a choice.`,
+    'Set DATABASE_MODE=full and make the database reachable, or set DATABASE_MODE=lite to serve the',
+    'shipped dataset on purpose - it keeps its state in a file inside this container.',
+  ].join(' ');
+}
+
+module.exports = { resolveMode, rememberMode, modeInfo, fallbackRefusal };
