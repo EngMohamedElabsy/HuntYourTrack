@@ -30,9 +30,12 @@ function watchApi(page: import('@playwright/test').Page) {
   const seen: string[] = [];
   page.on('request', (request) => {
     if (!request.url().includes('/api/v1/')) return;
-    /* api-config.js asks its own origin for /health before it decides whether a server is
-       behind the page. On a plain file server that answer is a 404, and that probe is the only
-       thing allowed to leave: it is how the page finds out there is nothing to call. */
+    /* api-config.js asks its own origin for /ping before it decides whether a server is behind
+       the page. On a plain file server that answer is a 404, and that probe is the only thing
+       allowed to leave: it is how the page finds out there is nothing to call. /health stays
+       allowed too, because it is what the probe used to ask and the admin health block still
+       reads it for the per-dependency report. */
+    if (request.url().includes('/api/v1/ping')) return;
     if (request.url().includes('/api/v1/health')) return;
     seen.push(request.method() + ' ' + request.url());
   });
