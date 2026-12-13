@@ -8,6 +8,42 @@ const rootEnv = path.join(__dirname, '..', '..', '.env');
 const serverEnv = path.join(__dirname, '..', '.env');
 require('dotenv').config({ path: fs.existsSync(rootEnv) ? rootEnv : serverEnv });
 
+/* The value a laptop run signs tokens with. It is in the repository, which is fine for a laptop and
+   fatal for a deployment: anyone who can read this file could mint a token for any account. It is
+   therefore reachable only outside production - see resolveTokenSecret below. */
+const DEVELOPMENT_TOKEN_SECRET = 'huntyourtrack-local-development-secret';
+const MIN_TOKEN_SECRET_LENGTH = 16;
+
+/**
+ * The secret the bearer token is signed with.
+ *
+ * In production there is no fallback. A process that is asked to serve real accounts with a secret
+ * published in the repository is worse than one that refuses to start, because it looks healthy and
+ * signs tokens anyone can forge, so this throws instead. The message names the fix.
+ *
+ * Outside production the old behaviour stands: TOKEN_SECRET when it is set, the development
+ * constant when it is not, so `node backend/server.js` on a laptop still needs no configuration.
+ */
+function resolveTokenSecret(environment = process.env) {
+  const fromEnvironment = environment.TOKEN_SECRET;
+  const nodeEnv = String(environment.NODE_ENV || '').trim().toLowerCase();
+  /* A value that is set is used as it is outside production, however short: refusing or quietly
+     replacing it would make a laptop sign tokens with a different secret than the one it was given,
+     which is a far worse surprise than a weak local secret. The length rule is a production rule. */
+  if (typeof fromEnvironment === 'string' && fromEnvironment.length > 0 && nodeEnv !== 'production') {
+    return fromEnvironment;
+  }
+  if (typeof fromEnvironment === 'string' && fromEnvironment.length >= MIN_TOKEN_SECRET_LENGTH) {
+    return fromEnvironment;
+  }
+  if (nodeEnv === 'production') {
+    throw new Error(fromEnvironment
+      ? `TOKEN_SECRET is ${fromEnvironment.length} characters; production needs at least ${MIN_TOKEN_SECRET_LENGTH} characters. Generate one with \`openssl rand -hex 32\`.`
+      : 'TOKEN_SECRET is not set. Production refuses to sign tokens with the development fallback, because that value is in the repository: anyone who reads it could forge a token for any account. Set TOKEN_SECRET (for example `openssl rand -hex 32`).');
+  }
+  return DEVELOPMENT_TOKEN_SECRET;
+}
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 3000),
@@ -27,8 +63,9 @@ const env = {
   auth: {
     ttlSeconds: Number(process.env.TOKEN_TTL_SECONDS || 604800),
     bcryptRounds: Number(process.env.BCRYPT_ROUNDS || 10),
-    // signs the bearer token; the session row is what actually authenticates
-    secret: process.env.TOKEN_SECRET || 'huntyourtrack-local-development-secret',
+    // signs the bearer token; the session row is what actually authenticates. Production has no
+    // fallback: see resolveTokenSecret, which refuses to start rather than sign with a public value.
+    secret: resolveTokenSecret(),
   },
   /* Unset is the permissive default this has always had, for `node backend/server.js` on a laptop.
      An explicitly empty value is different and means no extra origins, which is what the deploy path
@@ -47,3 +84,6 @@ const env = {
 };
 
 module.exports = env;
+module.exports.resolveTokenSecret = resolveTokenSecret;
+module.exports.DEVELOPMENT_TOKEN_SECRET = DEVELOPMENT_TOKEN_SECRET;
+module.exports.MIN_TOKEN_SECRET_LENGTH = MIN_TOKEN_SECRET_LENGTH;
