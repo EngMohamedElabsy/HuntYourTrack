@@ -1,8 +1,8 @@
 /**
  * HuntYourTrack — US35 End-to-End Authentication Flow Tests (Playwright + real backend)
  *
- * Unlike tests/frontend-smoke-test.js and tests/rigorous-e2e-audit.js (which mock
- * /api/v1/auth/me with fake tokens), this suite drives a real Chromium browser
+ * Unlike tests/frontend-smoke-test.js (which mocks /api/v1/auth/me with a fake
+ * token), this suite drives a real Chromium browser
  * against the REAL backend (backend/server.js) and the REAL frontend pages:
  *
  *   1. Login form client-side validation (invalid email, short password)
