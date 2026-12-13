@@ -445,7 +445,10 @@ body.hyt-ws-body .hyt-kpi-card {
   min-height: 108px;
 }
 
-body.hyt-ws-body .hyt-kpi-icon-badge {
+/* the id keeps this ahead of css/dashboard-surfaces.css:369
+   ([data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge), which painted the glyph --neutral-950
+   on a near-black card - present in the DOM and invisible on screen */
+body.hyt-ws-body #sf-figures .hyt-kpi-icon-badge {
   grid-area: icon;
   width: 22px;
   height: 22px;
@@ -964,3 +967,65 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
   .sf-cv-reached { flex-direction: column; align-items: stretch; }
   .sf-cv-reached .btn { width: 100%; }
 }
+
+/* saved, drawn as the three groups the design set prints */
+.sf-saved-groups { display: grid; gap: 18px; }
+.sf-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+.sf-group-grid > .sf-saved-item { display: block; }
+@media (max-width: 860px) {
+  .sf-group-grid { grid-template-columns: 1fr; padding: 14px; }
+}
+
+/* the shortcut hint sits inside the search field, as the design set draws it */
+body.hyt-ws-body #hyt-ws-search-form,
+body.hyt-ws-body .hyt-ws-search-form { position: relative; }
+
+body.hyt-ws-body .sf-kbd {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sf-faint);
+  background: color-mix(in srgb, var(--sf-ink) 6%, transparent);
+  border: 1px solid var(--sf-line);
+  border-radius: 6px;
+  padding: 2px 6px;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+body.hyt-ws-body #hyt-ws-search-input { padding-right: 58px; }
+
+/* the product's name stays in its own top bar at every width */
+@media (max-width: 860px) {
+  /* Below 860 the bar is the mark alone: the name, the search field's shortcut hint and the
+     bar's controls do not fit on one row at 375, and forcing the name in wraps it out of the bar
+     onto the page (measured: the title lands at y=61, over the first section). The design set
+     draws this bar at 1440 only, so the compact state is the shell's own mobile treatment. */
+  body.hyt-ws-body .sf-kbd { display: none; }
+}
+
+/* the CV panel's header carries the way into the page it summarises, as the design set draws it */
+body.hyt-ws-body .sf-cvpanel h2 { display: flex; align-items: center; gap: 10px; }
+body.hyt-ws-body .sf-panel-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sf-ink-soft);
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+body.hyt-ws-body .sf-panel-link:hover { color: var(--sf-ink); }
+body.hyt-ws-body .sf-panel-link:focus-visible { outline: none; box-shadow: var(--sf-ring); }
