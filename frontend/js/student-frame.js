@@ -126,15 +126,23 @@
     var savedCaption = parts.length ? parts.join(', ') : 'Nothing saved yet';
 
     var roadmap = state.roadmap;
-    var roadmapCount = roadmap && !roadmap.empty ? 1 : 0;
-    var roadmapCaption = roadmapCount ? 'Saved on your account' : 'None yet';
+    var plans = state.roadmaps && state.roadmaps.roadmaps ? state.roadmaps.roadmaps : null;
+    var roadmapCount = plans ? num(state.roadmaps.count) : (roadmap && !roadmap.empty ? 1 : 0);
+    var roadmapCaption = roadmapCount
+      ? (plans && state.roadmaps.totals && num(state.roadmaps.totals.percent) !== null
+        ? num(state.roadmaps.totals.percent) + '% of the boxes done'
+        : 'Saved on your account')
+      : 'None yet';
 
     var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
     var cvValue = ats > 0 ? Math.round(ats) + '%' : '0%';
     var cvCaption = ats > 0 ? 'Gaps found against the catalogue' : 'No CV read yet';
 
-    var earned = state.milestones.filter(function (m) { return m.earned; }).length;
-    var total = state.milestones.length;
+    /* the count is the list the API returned, so the label can never disagree with the badges
+       drawn under it */
+    var badgeList = (state.badges && state.badges.badges) || null;
+    var earned = badgeList ? num(state.badges.earned) : state.milestones.filter(function (m) { return m.earned; }).length;
+    var total = badgeList ? num(state.badges.total) : state.milestones.length;
     var milestoneCaption = total ? earned + ' of ' + total + ' earned' : 'Not tracked yet';
 
     var row = figureRow();
@@ -219,6 +227,60 @@
       + '<div class="sf-rm-foot"><span>' + done + ' of ' + boxes + ' boxes done</span><span>' + pct + '%</span></div></div>';
   }
 
+  /* The badges are the API's list: every badge it returns is drawn, and one it says is not earned
+     is drawn as not earned rather than hidden. The count above them is the same list, so the two
+     cannot disagree. */
+  function badgeList(state) {
+    return (state.badges && Array.isArray(state.badges.badges)) ? state.badges.badges : null;
+  }
+
+  function badgeEarned(state) {
+    var list = badgeList(state);
+    return list ? num(state.badges.earned) : state.milestones.filter(function (m) { return m.earned; }).length;
+  }
+
+  function badgeTotal(state) {
+    var list = badgeList(state);
+    return list ? num(state.badges.total) : state.milestones.length;
+  }
+
+  var BADGE_ICON = [
+    [/save|bookmark/i, 'saved'],
+    [/roadmap|plan/i, 'roadmaps'],
+    [/cv|resume/i, 'cv'],
+    [/course|complet|achiev/i, 'badge']
+  ];
+
+  function badgePlaques(state) {
+    var list = badgeList(state);
+    if (!list) return state.milestones.map(plaque).join('');
+    return list.map(function (b) {
+      var icon = 'badge';
+      for (var i = 0; i < BADGE_ICON.length; i++) {
+        if (BADGE_ICON[i][0].test(String(b.key || '') + ' ' + String(b.label || ''))) { icon = BADGE_ICON[i][1]; break; }
+      }
+      /* a badge's own progress, said the way a person would say it: the count while it is short,
+         the unit alone once it is met */
+      var note = String(b.description || '');
+      var cur = num(b.current);
+      var target = num(b.target);
+      if (target !== null && cur !== null) {
+        if (target > 1) note = cur + ' of ' + target + (b.unit ? ' ' + b.unit : '');
+        else note = b.earned ? (b.unit ? '1 ' + b.unit : 'Earned') : (b.unit ? 'No ' + b.unit + ' yet' : 'Not yet');
+      }
+      return plaque({ name: String(b.label || b.key || 'Badge'), note: note, icon: icon, earned: !!b.earned });
+    }).join('');
+  }
+
+  function roadmapHeading(state) {
+    var plans = state.roadmaps && Array.isArray(state.roadmaps.roadmaps) ? state.roadmaps : null;
+    if (plans) {
+      var n = num(plans.count);
+      return n + (n === 1 ? ' roadmap' : ' roadmaps');
+    }
+    return (state.roadmap && !state.roadmap.empty) ? '1 roadmap' : '0 roadmaps';
+  }
+
   function plaque(m) {
     return '<div class="sf-plaque' + (m.earned ? '' : ' is-locked') + '">'
       + '<div class="sf-plaque-ico">' + (ICON[m.icon] || ICON.badge) + '</div>'
@@ -243,11 +305,11 @@
     var row = el('div', 'sf-overview-row');
     row.id = 'sf-overview-extras';
     row.innerHTML =
-      '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + (state.roadmap && !state.roadmap.empty ? '1 roadmap' : '0 roadmaps') + '</span></h2>'
+      '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + roadmapHeading(state) + '</span></h2>'
         + roadmapRows(state) + '</section>'
       + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
-        + state.milestones.filter(function (m) { return m.earned; }).length + ' of ' + state.milestones.length + '</span></h2>'
-        + '<div class="sf-plaques">' + state.milestones.map(plaque).join('') + '</div></section>';
+        + badgeEarned(state) + ' of ' + badgeTotal(state) + '</span></h2>'
+        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>';
     cv.parentNode.insertBefore(row, cv.nextSibling);
   }
 
@@ -367,7 +429,15 @@
 
   /* ------------------------------------------------------------------- state */
   function readState() {
-    return Promise.all([api('/saves'), api('/roadmap'), api('/achievements')]).then(function (res) {
+    return Promise.all([
+      api('/saves'), api('/roadmap'), api('/achievements'),
+      /* The three the account answers itself: the badges it has earned, the plans it holds with
+         their own progress, and the count of what it saved by type. Each is read separately and
+         allowed to fail on its own - a page that cannot read its badges still draws its cards. */
+      api('/badges').catch(function () { return null; }),
+      api('/roadmaps').catch(function () { return null; }),
+      api('/saves/summary').catch(function () { return null; })
+    ]).then(function (res) {
       var saves = (res[0] && Array.isArray(res[0].saved)) ? res[0].saved : [];
       var roadmap = res[1] || null;
       var achievements = (res[2] && Array.isArray(res[2].achievements)) ? res[2].achievements : [];
@@ -380,10 +450,16 @@
         { name: 'First save', note: 'Bookmark a course', icon: 'saved', earned: saves.length > 0 },
         { name: 'First course done', note: 'Record a completion', icon: 'badge', earned: achievements.length > 0 }
       ];
+      var badges = res[3] && Array.isArray(res[3].badges) ? res[3] : null;
+      var roadmaps = res[4] && Array.isArray(res[4].roadmaps) ? res[4] : null;
+      var summary = res[5] && res[5].counts ? res[5] : null;
       return {
         saved: saves,
         roadmap: roadmap,
         achievements: achievements,
+        badges: badges,
+        roadmaps: roadmaps,
+        summary: summary,
         hasCv: ats > 0,
         gapsClosed: ats > 0 && achievements.length > 0,
         hasCourse: hasCourse,
@@ -494,6 +570,18 @@
     form.appendChild(k);
   }
 
+
+  /* An empty chart reads as "this product has nothing", which is worse than no chart. The
+     dashboard draws a chart card with a "Nothing to plot yet" line when it has no dated rows; the
+     card is hidden while it says that, and it comes back by itself when the account has rows the
+     API sends as instants. */
+  function hideEmptyCharts() {
+    [].slice.call(document.querySelectorAll('.hyt-chart-card')).forEach(function (card) {
+      var empty = card.querySelector('.hyt-chart-empty');
+      card.style.display = empty ? 'none' : '';
+    });
+  }
+
   /* ------------------------------------------------------------------- start */
   function run() {
     try { figureRow(); } catch (e) {}
@@ -517,6 +605,12 @@
          rows also have to become cards. */
       try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
       try { searchHint(); } catch (e) {}
+      /* the dashboard paints its chart cards after its own reads, so this is asked again as they
+         land rather than once, before they exist */
+      try { hideEmptyCharts(); } catch (e) {}
+      [600, 1500, 3000, 5000].forEach(function (ms) {
+        setTimeout(function () { try { hideEmptyCharts(); } catch (e) {} }, ms);
+      });
     });
   }
 
