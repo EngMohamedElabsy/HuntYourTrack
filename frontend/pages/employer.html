@@ -283,6 +283,26 @@
       font-size: 1.35rem;
       overflow: hidden;
     }
+    /* On a phone the four figures of this section stacked one per row, so the numbers the section
+       exists for sat three screens apart and the first screen held one of them. Two per row puts
+       all four in the first screen at 375, with the value a step smaller so a figure and its note
+       still fit in half the width. Scoped to this page's overview so no other workspace's strip
+       changes: the shared rule that stacks them stays the rule everywhere else. */
+    @media (max-width: 560px) {
+      body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"] .hyt-kpi8 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2, 0.65rem);
+      }
+      body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"] .hyt-kpi8-card {
+        padding: 0.8rem 0.85rem 0.75rem;
+      }
+      body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"] .hyt-kpi8-value {
+        font-size: 1.5rem;
+      }
+      body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"] .hyt-kpi8-basis {
+        font-size: 0.68rem;
+      }
+    }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
@@ -546,13 +566,21 @@
           <h1>Applicant Screening Matrix</h1>
           <p class="text-muted">Every application to a posting you published, with the decision you recorded on it.</p>
         </div>
-        <select data-hyt-menu id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
-          <option value="all">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Shortlisted">Shortlisted</option>
-          <option value="Accepted">Accepted</option>
-          <option value="Rejected">Rejected</option>
-        </select>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
+          <!-- Which posting an application is for is the first thing an employer narrows on, and the
+               read has carried postingId and postingTitle all along. The options are built from the
+               rows the table draws, so a filter can never offer a posting nobody applied to. -->
+          <select data-hyt-menu id="applicant-filter-posting" aria-label="Filter applications by posting" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);max-width:16rem;">
+            <option value="all">All postings</option>
+          </select>
+          <select data-hyt-menu id="applicant-filter-status" aria-label="Filter applications by status" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Shortlisted">Shortlisted</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
       </div>
       <div id="emp-strip-applicants"></div>
       <div class="hyt-panel-card">
@@ -1283,20 +1311,38 @@
         renderKpiSource();
         renderEmployerCharts();
 
-        const rowHtml = (p) => `
+        /* What each posting has, from the applicant read this page already holds. A row that names
+           only its title cannot answer the question this list is opened for - which of these has
+           people waiting on me - so every row carries its own count and its way into that queue.
+           Nothing is printed until the read has answered: a row never claims a zero it did not
+           read, and in the read-only preview it says nothing at all. */
+        const applicantsKnown = applicantState.loaded && !applicantState.error && !applicantState.preview;
+        const applicantsFor = (id) => applicantState.rows.filter((a) => String(a.postingId) === String(id));
+        const rowHtml = (p) => {
+          const apps = applicantsKnown ? applicantsFor(p.id) : [];
+          const waiting = apps.filter((a) => String(a.status) === 'submitted').length;
+          const applicantsLine = !applicantsKnown ? ''
+            : apps.length
+              ? apps.length + (apps.length === 1 ? ' application' : ' applications')
+                + (waiting ? ' · ' + waiting + ' waiting on you' : ' · none waiting on you')
+              : 'No applications yet';
+          return `
           <div class="hyt-list-row" data-posting-id="${p.id}">
             <div>
               <div style="font-weight:700;font-size:1rem;">${p.title}</div>
               <div class="text-muted" style="font-size:0.84rem;">${[p.faculty, p.location, p.deadline ? 'Deadline: ' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) : 'No deadline set'].filter(Boolean).join(' · ')}</div>
+              ${applicantsLine ? `<div style="font-size:0.84rem;font-weight:600;margin-top:.2rem;${waiting ? 'color:var(--brand-600, var(--brand));' : 'color:var(--color-muted-foreground);'}">${applicantsLine}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
+              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}">Applicants${apps.length ? ' (' + apps.length + ')' : ''}</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
             </div>
           </div>
         `;
+        };
 
         const q = (document.getElementById('emp-postings-search') || {}).value || '';
         const f = (document.getElementById('emp-postings-filter') || {}).value || 'all';
@@ -1340,7 +1386,7 @@
         : 'Applicant tracking is not available in this build.';
       const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
-      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set() };
+      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all' };
       /* True once this visit has read the employer's postings from the server. The applicants
          table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
       let postingsSynced = false;
@@ -1456,21 +1502,74 @@
           c.total, 'to your postings, at any status');
         /* The strip's third cell: applications nobody has decided yet. Counted from the same
            rows the table draws, so the strip and the table cannot disagree. */
+        /* The third cell counts the queue; its note says how long that queue has been waiting, from
+           the appliedAt each row carries. "No decision recorded yet" was true and told an employer
+           nothing about which row to open first. */
+        const waitingRows = applicantState.rows.filter((a) => String(a.status) === 'submitted');
+        const oldestAt = waitingRows.reduce((min, a) => {
+          const t = Date.parse(a.appliedAt);
+          return (!isNaN(t) && (min === null || t < min)) ? t : min;
+        }, null);
+        const waitedDays = oldestAt === null ? null : Math.floor((Date.now() - oldestAt) / 86400000);
         setFigure('emp-kpi-pending', 'emp-kpi-pending-note', 'emp-kpi-pending-label',
-          applicantState.rows.filter((a) => String(a.status) === 'submitted').length,
-          'no decision recorded yet');
+          waitingRows.length,
+          waitedDays === null ? 'no decision recorded yet'
+            : waitedDays <= 0 ? 'all arrived today'
+            : 'oldest waiting ' + waitedDays + ' day' + (waitedDays === 1 ? '' : 's'));
         show(pendingEl, true);
         show(pendingCard, true);
         show(valueEl, true);
         renderKpiSource();
       }
 
+      /* When the application arrived, in the date form the rest of the page prints. The read has
+         carried appliedAt all along and nothing drew it, so five rows that arrived a week apart read
+         as five rows that arrived together, and the newest looked exactly like the one that had been
+         waiting longest. */
+      function appliedLabel(iso) {
+        const day = String(iso || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+        return (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(day) : day;
+      }
+
+      /* The posting filter, filled from the rows this table draws rather than from the employer's
+         whole posting list: an option nobody applied to can only ever empty the table. A posting the
+         employer asked for by name (the Applicants button on a posting row) stays selectable even
+         with no rows, so pressing it never silently falls back to every posting. */
+      function fillApplicantPostingFilter() {
+        const sel = document.getElementById('applicant-filter-posting');
+        if (!sel) return;
+        const wanted = applicantState.postingFilter || 'all';
+        const groups = new Map();
+        applicantState.rows.forEach((a) => {
+          const key = String(a.postingId || '');
+          if (!key) return;
+          const g = groups.get(key) || { title: a.postingTitle || 'Untitled posting', n: 0 };
+          g.n += 1;
+          groups.set(key, g);
+        });
+        const opt = (id, label) => '<option value="' + escHtml(id) + '">' + escHtml(label) + '</option>';
+        const opts = [opt('all', 'All postings' + (applicantState.rows.length ? ' (' + applicantState.rows.length + ')' : ''))];
+        groups.forEach((g, id) => opts.push(opt(id, g.title + ' (' + g.n + ')')));
+        if (wanted !== 'all' && !groups.has(wanted)) {
+          const named = readPostings().find((p) => String(p.id) === wanted);
+          if (named) opts.push(opt(wanted, (named.title || 'Untitled posting') + ' (0)'));
+        }
+        sel.innerHTML = opts.join('');
+        const offered = Array.prototype.some.call(sel.options, (o) => o.value === wanted);
+        if (!offered) applicantState.postingFilter = 'all';
+        sel.value = applicantState.postingFilter;
+      }
+
       function renderApplicants() {
         const tbody = document.getElementById('emp-applicants-tbody');
         if (!tbody) return;
         renderApplicantKpis();
+        fillApplicantPostingFilter();
         const filter = (document.getElementById('applicant-filter-status') || {}).value || 'all';
-        const rows = applicantState.rows.filter((a) => filter === 'all' || APPLICANT_STATUS_LABEL[a.status] === filter);
+        const postingFilter = applicantState.postingFilter || 'all';
+        const rows = applicantState.rows.filter((a) => (filter === 'all' || APPLICANT_STATUS_LABEL[a.status] === filter)
+          && (postingFilter === 'all' || String(a.postingId) === postingFilter));
         if (!applicantState.loaded) {
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">Reading the applications to your postings...</td></tr>';
         } else if (applicantState.error) {
@@ -1488,8 +1587,17 @@
              the same visit, so the page says which one this is instead of one sentence that fits
              neither. */
           const noPostings = postingsSynced && readPostings().length === 0;
+          /* A posting the employer narrowed to that nobody has applied to is not "no candidate
+             matches that filter": nothing was filtered out, and the sentence has to say what is
+             missing and what brings it in. */
+          const forThisPosting = postingFilter === 'all' ? applicantState.rows
+            : applicantState.rows.filter((a) => String(a.postingId) === postingFilter);
+          const narrowedTitle = postingFilter === 'all' ? ''
+            : ((readPostings().find((p) => String(p.id) === postingFilter) || {}).title || 'this posting');
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">' + (applicantState.rows.length
-            ? 'No candidate matches that filter.'
+            ? (postingFilter !== 'all' && !forThisPosting.length
+              ? 'Nobody has applied to ' + escHtml(narrowedTitle) + ' yet. An application to it lands here the moment a student sends one.'
+              : 'No candidate matches that filter.' + (postingFilter !== 'all' ? ' Clear the posting filter to see applications to your other postings.' : ''))
             : (noPostings
               ? 'You have not published a posting yet, so nobody can apply to you. A posting you publish appears on the internships page once an administrator approves it, and every application to it lands here.'
               : 'Nobody has applied to one of your postings yet. A student application lands here with the posting it is for.')) + '</td></tr>';
@@ -1504,7 +1612,8 @@
             return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:color-mix(in srgb, var(--brand-500) 8%, transparent);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
               + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
-              + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
+              + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle)
+                + (appliedLabel(a.appliedAt) ? ' · applied ' + escHtml(appliedLabel(a.appliedAt)) : '') + '</div>' : '')
               /* The applicant wrote this note in the apply dialog and the API has been returning it
                  in coverNote all along; nothing drew it, so the employer decided on a candidate whose
                  own words were on the server and not on the screen. */
@@ -1530,6 +1639,9 @@
         renderEmployerExecutiveOverview();
         renderEmployerApprovals();
         renderApprovalHistory();
+        /* The postings list carries what each posting has, and that is this read: repaint it when
+           the read lands or changes, so a row cannot show the queue it had a minute ago. */
+        renderPostings();
       }
 
       /* A strip of figures at the top of a panel, read from the rows that panel already holds -
@@ -2126,6 +2238,22 @@
         }
 
         document.getElementById('emp-manage-postings-list').addEventListener('click', async (e) => {
+          /* A read, not a write: the row's way into the applications it has. It is handled before
+             the write controls and carries its own attribute, so the read-only watcher that mutes
+             write buttons never disables opening a queue. */
+          const jump = e.target.closest('button[data-jump]');
+          if (jump) {
+            applicantState.postingFilter = jump.getAttribute('data-id') || 'all';
+            if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+              window.HYT_WORKSPACE.select(jump.getAttribute('data-jump'));
+            } else {
+              document.querySelectorAll('.hyt-ws-section').forEach((sec) => {
+                sec.classList.toggle('active', sec.getAttribute('data-ws-section') === jump.getAttribute('data-jump'));
+              });
+            }
+            renderApplicants();
+            return;
+          }
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const id = btn.getAttribute('data-id');
@@ -2435,6 +2563,16 @@
         });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
+        /* The posting filter is held on the state, not read back out of the select: the row button
+           that asks for one posting can name a posting the select has no option for yet, and a
+           select whose value is not among its options reports '' rather than what was asked. */
+        const applicantPostingFilter = document.getElementById('applicant-filter-posting');
+        if (applicantPostingFilter) {
+          applicantPostingFilter.addEventListener('change', () => {
+            applicantState.postingFilter = applicantPostingFilter.value || 'all';
+            renderApplicants();
+          });
+        }
         /* A decision is a write to the application row on the server, and the row is re-read after
            it, so what the table shows is what the server holds. Nothing is changed in this browser
            alone: that was the defect this replaced. */
