@@ -39,6 +39,8 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
+    <link rel="stylesheet" href="../css/filter-rail.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
     <script src="../js/counts-date.js"></script>
@@ -116,7 +118,7 @@
         </header>
 
         <!-- Facebook-Style Unified Search Tabs + View Switcher -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <div class="hyt-cat-tabs" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
             <div id="hyt-search-tabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
                 <button type="button" class="opp-filter-chip active" id="hyt-search-tab-all" role="tab" aria-selected="true" aria-controls="search-results-root" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
                 <!-- A tab that has not counted anything yet says so. These four shipped a typed 0 and
@@ -139,9 +141,20 @@
             </div>
         </div>
 
-        <p data-counts-date style="margin: -1rem 0 1rem; font-size: .82rem; color: var(--color-muted-foreground);"></p>
-
-        <section id="search-results-root" role="tabpanel" aria-labelledby="hyt-search-tab-all" tabindex="0" aria-live="polite"><p class="hyt-sd-empty" id="hyt-search-booting">Searching…</p></section>
+        <button type="button" id="search-facets-toggle" class="hyt-filters-toggle" aria-expanded="false" aria-controls="search-facets">Filters</button>
+        <section id="search-facets" class="hyt-filter-toolbar" aria-label="Search filters">
+            <div class="hyt-filter-rest">
+                <small>Filters apply to catalogue results. People matches stay visible.</small>
+                <div class="hyt-filter-item"><label for="search-facet-discipline">Discipline</label><select id="search-facet-discipline" name="discipline" data-hyt-menu><option value="">All disciplines</option></select></div>
+                <div class="hyt-filter-item"><label for="search-facet-subtrack">Sub-track</label><select id="search-facet-subtrack" name="subtrack" data-hyt-menu><option value="">All sub-tracks</option></select></div>
+                <div class="hyt-filter-item"><label for="search-facet-region">Region</label><select id="search-facet-region" name="region" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All regions</option></select></div>
+                <div class="hyt-filter-item"><label for="search-facet-language">Language</label><select id="search-facet-language" name="language" data-hyt-menu><option value="">All languages</option></select></div>
+                <div class="hyt-filter-item"><label for="search-facet-provider">Provider</label><select id="search-facet-provider" name="provider" data-hyt-menu><option value="">All providers</option></select></div>
+                <div class="hyt-filter-item"><label for="search-facet-sort">Sort by</label><select id="search-facet-sort" name="sort" data-hyt-menu><option value="">Mixed / Default</option><option value="az">Alphabetical A–Z</option><option value="track">Track / Department</option></select></div>
+                <button type="button" class="btn btn-secondary hyt-filter-reset-btn" hidden>Reset filters</button>
+            </div>
+        </section>
+        <section aria-label="Search results"><p id="search-facet-count" class="text-muted" style="margin: 0 0 .5rem; font-size: .9rem" aria-live="polite"></p><div id="search-results-root" role="tabpanel" aria-labelledby="hyt-search-tab-all" tabindex="0" aria-live="polite"><p class="hyt-sd-empty" id="hyt-search-booting">Searching…</p></div></section>
     </main>
 
     <script src="../js/api-data.js"></script>
@@ -334,10 +347,10 @@
             /* searchWithSuggestion substitutes the corrected list into .items, so .items cannot
                answer "did anything match as typed?" - and that question decides whether a
                correction is shown at all. Asked here against the uncorrected match. */
-            const matchedCourses = typoSuggestion
+            let matchedCourses = typoSuggestion
                 ? courseRes.items
                 : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allCourses, cleanQuery) : allCourses);
-            const matchedOpps = typoSuggestion
+            let matchedOpps = typoSuggestion
                 ? oppRes.items
                 : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allOpps, cleanQuery) : allOpps);
             // the 512 live postings the jobs page shows are part of the catalog a visitor is
@@ -347,11 +360,11 @@
             const jobRes = cleanQuery
                 ? window.HYT_SEARCH.searchWithSuggestion(allJobs, cleanQuery)
                 : { items: allJobs, suggestion: null, alternatives: [] };
-            const matchedJobs = typoSuggestion
+            let matchedJobs = typoSuggestion
                 ? jobRes.items
                 : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allJobs, cleanQuery) : allJobs);
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
-            const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput, matchedProviders);
+            let matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput, matchedProviders);
             /* A company query resolves courses through its provider, not through a row match. They
                are counted once, here, so the Courses tab and the grid beneath it cannot disagree:
                zero above a hundred and sixty-two cards reads as a broken page even when both
@@ -359,10 +372,31 @@
             if (matchedProviders.length && matchedCourses.length === 0 && !IDENTITY_VARIANTS) {
                 loadIdentity().then(() => runUnifiedSearch());
             }
-            const companyCourses = (matchedProviders.length && matchedCourses.length === 0 && IDENTITY_VARIANTS)
+            let companyCourses = (matchedProviders.length && matchedCourses.length === 0 && IDENTITY_VARIANTS)
                 ? (store.getAllCourses() || []).filter(c =>
                     canonicalProvider(c.provider) === canonicalProvider(matchedProviders[0].name))
                 : [];
+
+            const facets = window.HYT_SEARCH_FACETS;
+            if (facets) {
+                facets.options([...matchedCourses, ...companyCourses, ...matchedOpps, ...matchedJobs, ...matchedOrgs]);
+                matchedCourses = facets.apply(matchedCourses);
+                companyCourses = facets.apply(companyCourses);
+                matchedOpps = facets.apply(matchedOpps);
+                matchedJobs = facets.apply(matchedJobs, ['language']);
+                matchedOrgs = facets.active()
+                    ? buildOrgDirectory([...matchedCourses, ...companyCourses], matchedOpps, typoSuggestion || rawInput, facets.apply(matchedProviders))
+                    : matchedOrgs;
+                matchedOrgs = facets.sort(matchedOrgs);
+                facets.write();
+                const tabCounts = { courses: matchedCourses.length + companyCourses.length,
+                    internships: matchedOpps.length, jobs: matchedJobs.length, orgs: matchedOrgs.length };
+                const count = currentTab === 'all' ? Object.values(tabCounts).reduce((total, n) => total + n, 0) : tabCounts[currentTab];
+                const countText = `${(count || 0).toLocaleString('en-US')} catalogue ${count === 1 ? 'result' : 'results'}`;
+                document.getElementById('search-facet-count').textContent = countText;
+                document.documentElement.setAttribute('data-catalogue-count', countText);
+                window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: countText } }));
+            }
 
             /* The All tab names no count. It used to print the sum of the four tabs, and the
                providers tab is derived from the course rows, so the same rows were counted twice
@@ -385,7 +419,7 @@
                shown only while the number is that whole pool, because a search narrows it to
                matches and a match count is not the inventory. */
             const courseScope = document.getElementById('tab-scope-courses');
-            if (courseScope) courseScope.hidden = !!cleanQuery;
+            if (courseScope) courseScope.hidden = !!cleanQuery || !!(facets && facets.active());
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
             document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
@@ -414,6 +448,9 @@
                initialization", so the page never drew its results and sat on "Searching…" until
                that read resolved - and stayed there if it never did. Do not move it back down. */
             let html = '';
+            if (facets && facets.selected('language') && (currentTab === 'all' || currentTab === 'jobs') && matchedJobs.length) {
+                html += '<p class="text-muted" style="margin: 0 0 .85rem">Language is not recorded for job postings, so the language filter does not change Jobs results.</p>';
+            }
             /* People: the same section the header box shows, for the same query, from the same
                route. The shared renderer fills this slot with loading, results, or an error.
                It is on EVERY tab, not only All and Courses: the owner's rule is that a search
@@ -489,8 +526,9 @@
                     html += `
                         <div style="margin-bottom: 2.25rem;">
                             <div class="hyt-search-section-head">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')}${cleanQuery ? '' : ', incl. added by admin'})</h2>
-                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<a class="btn btn-secondary btn-sm" href="courses.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</a>` : ''}
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')}${cleanQuery || (facets && facets.active()) ? '' : ', incl. added by admin'})</h2>
+                                ${currentTab === 'all' && matchedCourses.length > 12 && facets && facets.active() ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.getElementById('hyt-search-tab-courses'))">More matching courses →</button>` : ''}
+                                ${currentTab === 'all' && matchedCourses.length > 12 && !(facets && facets.active()) ? `<a class="btn btn-secondary btn-sm" href="courses.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</a>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${courseSlice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('')}
@@ -507,7 +545,8 @@
                         <div style="margin-bottom: 2rem;">
                             <div class="hyt-search-section-head">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length.toLocaleString('en-US')})</h2>
-                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<a class="btn btn-secondary btn-sm" href="internships.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</a>` : ''}
+                                ${currentTab === 'all' && matchedOpps.length > 12 && facets && facets.active() ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.getElementById('hyt-search-tab-internships'))">More matching internships →</button>` : ''}
+                                ${currentTab === 'all' && matchedOpps.length > 12 && !(facets && facets.active()) ? `<a class="btn btn-secondary btn-sm" href="internships.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</a>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${oppSlice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('')}
@@ -603,6 +642,10 @@
             }
         });
     </script>
+    <script src="../js/filter-rail.js"></script>
+    <script src="../js/region-mark.js"></script>
+    <script src="../js/popover-menu.js"></script>
+    <script src="../js/search-facets.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script src="../js/auth-overlay.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
