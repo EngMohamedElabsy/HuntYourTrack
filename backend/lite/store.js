@@ -198,6 +198,7 @@ function build() {
       end_date: o.endDate || null,
       applicants_count: Number(o.applicantsCount || 0),
       image_url: o.imageUrl || o.thumbnail || null,
+      local_fallback_thumbnail: o.file || o.localFallbackThumbnail || null,
       verified: o.verified ? 1 : 0,
       verified_at: o.verifiedAt || null,
       skills: Array.isArray(o.skills) ? o.skills : [],

@@ -14,6 +14,7 @@ const { queryAll, one, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
+const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
@@ -453,6 +454,7 @@ async function seedInternships(providerMap) {
       entry.rowIds.push(externalId);
       typeNotices.set(rawType, entry);
     }
+    const images = opportunityImages(o);
     rows.push([
       externalId,
       String(o.id || '').trim(),
@@ -476,15 +478,15 @@ async function seedInternships(providerMap) {
       dateOnly(o.endDate),
       Number(o.applicantsCount || 0),
       o.applicantsCount === undefined ? null : publishedJson(o.applicantsCount),
-      text(o.thumbnail),
-      text(o.imageUrl === undefined ? o.thumbnail : o.imageUrl),
+      text(images.thumbnail),
+      text(images.imageUrl ?? images.thumbnail),
       o.verified === undefined || o.verified === null ? null : (o.verified ? 1 : 0),
       rows.length,
       dbStamp(o.verifiedAt),
       text(o.verifiedAt),
       '_vcode' in o ? text(o._vcode) : null,
       'track' in o ? text(o.track) : null,
-      'localFallbackThumbnail' in o ? text(o.localFallbackThumbnail) : null,
+      text(images.file),
       Object.keys(o).join(','),
     ]);
   }

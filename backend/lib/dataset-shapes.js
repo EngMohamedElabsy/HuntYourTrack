@@ -1,4 +1,5 @@
 'use strict';
+const { opportunityImages } = require('./opportunity-images');
 /**
  * The shipped dataset's own record shape.
  *
@@ -205,7 +206,7 @@ function datasetProvider(row) {
 const OPPORTUNITY_ORDER = [
   'id', 'title', 'orgName', 'orgLogoText', 'type', 'discipline', 'facultyTrack', 'targetFaculty',
   'desc', 'deadline', 'applyUrl', 'stipend', 'term', 'location', 'skills', 'verified', 'region',
-  'language', 'startDate', 'endDate', 'applicantsCount', 'imageUrl', 'thumbnail', 'verifiedAt',
+  'language', 'startDate', 'endDate', 'applicantsCount', 'imageUrl', 'thumbnail', 'verifiedAt', 'file',
 ];
 
 function datasetOpportunity(row, skills = []) {
@@ -230,8 +231,11 @@ function datasetOpportunity(row, skills = []) {
     startDate: row.start_date ? dateOnly(row.start_date) : '',
     endDate: row.end_date ? dateOnly(row.end_date) : '',
     applicantsCount: publishedNumber(row.applicants_count_json, row.applicants_count),
-    imageUrl: textOrEmpty(row.image_url),
-    thumbnail: textOrEmpty(row.thumbnail === undefined || row.thumbnail === null ? row.image_url : row.thumbnail),
+    ...opportunityImages({
+      imageUrl: textOrEmpty(row.image_url),
+      thumbnail: textOrEmpty(row.thumbnail ?? row.image_url),
+      file: row.local_fallback_thumbnail,
+    }),
     verifiedAt: publishedText(row.verified_at_text, ''),
   };
   // 14 of the 309 rows publish no `verified` at all; 295 publish true
@@ -239,10 +243,10 @@ function datasetOpportunity(row, skills = []) {
   // three optional keys, present on 269 of the 309 rows in three different places
   if (row.vcode !== null && row.vcode !== undefined) values._vcode = row.vcode;
   if (row.harvest_track !== null && row.harvest_track !== undefined) values.track = row.harvest_track;
-  if (row.local_fallback_thumbnail !== null && row.local_fallback_thumbnail !== undefined) {
-    values.localFallbackThumbnail = row.local_fallback_thumbnail;
-  }
-  return ordered(row, values, OPPORTUNITY_ORDER);
+  const result = ordered(row, values, OPPORTUNITY_ORDER);
+  // Old seeds did not include file in field_order; keep their picture until the next seed.
+  if (values.file) result.file = values.file;
+  return result;
 }
 
 const JOB_ORDER = [

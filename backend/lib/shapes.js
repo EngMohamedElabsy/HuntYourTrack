@@ -1,5 +1,7 @@
 'use strict';
 
+const { opportunityImages } = require('./opportunity-images');
+
 function slugify(value) {
   return String(value || '')
     .toLowerCase()
@@ -99,8 +101,8 @@ function internshipOut(row, skills = []) {
     startDate: dateOnly(row.start_date),
     endDate: dateOnly(row.end_date),
     applicantsCount: row.applicants_count,
-    imageUrl: row.image_url,
-    thumbnail: row.image_url,
+    ...opportunityImages({ imageUrl: row.image_url, thumbnail: row.thumbnail ?? row.image_url,
+      file: row.local_fallback_thumbnail }),
     verifiedAt: row.verified_at,
     providerSlug: row.provider_slug || null,
   };
