@@ -1654,16 +1654,25 @@ router.delete('/saves/:targetType/:targetId', requireAuth, (req, res) => {
 });
 
 /* People: the same route as the full stack's, over the lite state file. Same rules, and the same
- * three refusals: no administrator, never the viewer, no email address in the response. The role
- * test is here in the query because this is the only server this demo runs on. */
+ * three refusals: no administrator, never the viewer, no email address in the response. Every other
+ * kind of account is a result - a student, an employer, a provider - each carrying its role, and a
+ * provider also carrying the provider it holds a seat at. A suspended or removed account is not a
+ * result. The role test is here in the query because this is the only server this demo runs on. */
 router.get('/people', requireAuth, (req, res) => {
   const term = String(req.query.q || '').trim();
   if (term.length < 2) return res.json({ success: true, people: [] });
   const needle = term.toLowerCase();
   const me = String(req.user.id);
+  const providers = store().providers || [];
+  const providerName = (slug) => {
+    const key = String(slug || '').toLowerCase();
+    if (!key) return '';
+    const hit = providers.find((p) => String(p.slug || '').toLowerCase() === key);
+    return hit ? hit.name : '';
+  };
   const people = (loadState().users || [])
-    .filter((u) => u.role === 'student')
-    .filter((u) => String(u.status || 'active') !== 'deleted')
+    .filter((u) => String(u.role || 'student').toLowerCase() !== 'admin')
+    .filter((u) => String(u.status || 'active') === 'active')
     .filter((u) => String(u.id) !== me)
     .filter((u) => String(u.full_name || '').toLowerCase().indexOf(needle) !== -1)
     .sort((a, b) => {
@@ -1676,8 +1685,11 @@ router.get('/people', requireAuth, (req, res) => {
     .map((u) => ({
       id: String(u.id),
       name: u.full_name,
+      role: u.role || 'student',
       faculty: u.faculty || '',
       department: u.department || '',
+      /* Only a provider seat has one; the field is absent on every other account. */
+      provider: providerName(u.provider_slug),
     }));
   res.json({ success: true, people });
 });
