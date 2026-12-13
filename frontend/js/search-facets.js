@@ -1,8 +1,18 @@
-/* Search uses the catalogue rail, menus, labels and stored record fields. It owns
-   only the query's filter state, so choices here do not change the Courses board. */
+/* Search uses the catalogue rail, menus, labels and stored record fields. It owns only the
+   query's filter state, so choices here do not change the Courses board.
+
+   Every facet is a list of checkboxes, not one dropdown. The reader asked to be able to specify
+   several things at once - two disciplines, three sub-tracks - and a dropdown can only ever say
+   one thing. Selections inside a facet are OR (any of the ticked disciplines), and the facets are
+   AND with each other and with the query, which is what "narrow the results" means.
+
+   The count beside an option is what the reader would get if they ticked it now: it is computed
+   with every other active facet applied and this one ignored. A count that ignored the other
+   filters would promise rows the page then refuses to show. */
 (function (window, document) {
     'use strict';
     const keys = ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort'];
+    const multiKeys = keys.filter(key => key !== 'sort');
     const storageKey = 'hyt_search_facets_v1';
     const text = value => String(value == null ? '' : value).trim();
     const labels = window.HYT_LABELS || {};
@@ -19,67 +29,140 @@
         ? window.hytFacultyLabel(value) : key === 'subtrack' ? display(value) : value;
     const rail = document.getElementById('search-facets');
     if (!rail) return;
-    const fields = Object.fromEntries(keys.map(key => [key, rail.querySelector(`[name="${key}"]`)]));
+
+    const lists = Object.fromEntries(multiKeys.map(key => [key, rail.querySelector(`[data-facet="${key}"]`)]));
+    const sortField = rail.querySelector('[name="sort"]');
     const params = new URL(window.location.href).searchParams;
     let saved = {};
     try { saved = JSON.parse(window.localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
-    const state = Object.fromEntries(keys.map(key => [key, (keys.some(k => params.has(k)) ? params.get(key) : saved[key]) || '']));
+
+    /* One value or a list, from the address bar first, then the saved state. An older saved record
+       holds a bare string per facet; it is read as a list of one so a reader's stored choice is not
+       thrown away by this change. */
+    const asList = (value) => {
+        if (Array.isArray(value)) return value.filter(Boolean);
+        return text(value) ? String(value).split(',').map(text).filter(Boolean) : [];
+    };
+    const state = Object.fromEntries(keys.map(key => {
+        if (params.has(key)) return [key, key === 'sort' ? text(params.get(key)) : asList(params.getAll(key).join(','))];
+        return [key, key === 'sort' ? text(saved[key] || '') : asList(saved[key])];
+    }));
     if (!['', 'az', 'track'].includes(state.sort)) state.sort = '';
-    fields.sort.value = state.sort;
+    if (sortField) sortField.value = state.sort;
+
     function write(query) {
         const url = new URL(window.location.href);
         if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
         for (const key of keys) {
-            if (state[key]) url.searchParams.set(key, state[key]); else url.searchParams.delete(key);
+            url.searchParams.delete(key);
+            const value = state[key];
+            if (Array.isArray(value)) { if (value.length) url.searchParams.set(key, value.join(',')); }
+            else if (value) url.searchParams.set(key, value);
         }
         try {
             if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
             window.localStorage.setItem(storageKey, JSON.stringify(state));
         } catch (_) {}
     }
+
+    const matches = (row, key, value) => sources[key](row) === value;
+    const passes = (row, skipKey) => multiKeys.every(key => {
+        if (key === skipKey) return true;
+        const chosen = state[key];
+        return !chosen.length || chosen.some(value => matches(row, key, value));
+    });
+
     function options(rows) {
-        for (const [key, valueFor] of Object.entries(sources)) {
-            const select = fields[key];
+        for (const key of multiKeys) {
+            const list = lists[key];
+            if (!list) continue;
             const counts = new Map();
             for (const row of rows) {
-                const value = valueFor(row);
+                if (!passes(row, key)) continue;
+                const value = sources[key](row);
                 if (value) counts.set(value, (counts.get(value) || 0) + 1);
             }
-            if (state[key] && !counts.has(state[key])) counts.set(state[key], 0);
-            const signature = JSON.stringify([...counts]);
-            if (select.dataset.options !== signature) {
-                select.dataset.options = signature;
-                select.replaceChildren(select.options[0], ...[...counts.keys()].sort((a,b) => format(key,a).localeCompare(format(key,b)))
-                    .map(value => new Option(`${format(key,value)} (${counts.get(value).toLocaleString('en-US')})`, value)));
+            /* A ticked value with nothing left under it still gets a row: hiding it would silently
+               drop the reader's choice, and the zero is the honest answer to "what does this do now". */
+            for (const chosen of state[key]) if (!counts.has(chosen)) counts.set(chosen, 0);
+            const signature = JSON.stringify([...counts].sort());
+            if (list.dataset.options !== signature) {
+                list.dataset.options = signature;
+                list.replaceChildren(...[...counts.keys()]
+                    .sort((a, b) => format(key, a).localeCompare(format(key, b)))
+                    .map(value => {
+                        const id = `search-facet-${key}-${String(value).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                        const row = document.createElement('label');
+                        row.className = 'hyt-facet-check';
+                        row.setAttribute('for', id);
+                        const box = document.createElement('input');
+                        box.type = 'checkbox';
+                        box.id = id;
+                        box.name = key;
+                        box.value = value;
+                        box.checked = state[key].includes(value);
+                        const name = document.createElement('span');
+                        name.className = 'hyt-facet-check-name';
+                        name.textContent = format(key, value);
+                        const count = document.createElement('span');
+                        count.className = 'hyt-facet-check-count';
+                        count.textContent = counts.get(value).toLocaleString('en-US');
+                        row.append(box, name, count);
+                        return row;
+                    }));
             }
-            select.value = state[key];
         }
         if (window.hytFilterRail) window.hytFilterRail.sync();
     }
+
     function apply(rows, ignored = []) {
-        return sort(rows.filter(row => Object.entries(sources).every(([key, valueFor]) => ignored.includes(key) || !state[key] || valueFor(row) === state[key])));
+        return sort(rows.filter(row => multiKeys.every(key => {
+            if (ignored.includes(key)) return true;
+            const chosen = state[key];
+            return !chosen.length || chosen.some(value => matches(row, key, value));
+        })));
     }
+
     function sort(rows) {
         const result = rows.slice();
-        if (state.sort === 'az') result.sort((a,b) => text(a.title || a.name).localeCompare(text(b.title || b.name)));
-        if (state.sort === 'track') result.sort((a,b) => text(a.track || a.faculty || a.department).localeCompare(text(b.track || b.faculty || b.department)));
+        if (state.sort === 'az') result.sort((a, b) => text(a.title || a.name).localeCompare(text(b.title || b.name)));
+        if (state.sort === 'track') result.sort((a, b) => text(a.track || a.faculty || a.department).localeCompare(text(b.track || b.faculty || b.department)));
         return result;
     }
-    function active() { return Object.keys(sources).some(key => Boolean(state[key])); }
+
+    function active() { return multiKeys.some(key => state[key].length > 0); }
     const input = document.getElementById('unified-search-input');
+
     rail.addEventListener('change', function (event) {
         const key = event.target.name;
-        if (!Object.prototype.hasOwnProperty.call(fields, key)) return;
-        state[key] = event.target.value;
+        if (key === 'sort') {
+            state.sort = event.target.value;
+            window.runUnifiedSearch();
+            return;
+        }
+        if (!multiKeys.includes(key)) return;
+        const chosen = new Set(state[key]);
+        if (event.target.checked) chosen.add(event.target.value); else chosen.delete(event.target.value);
+        state[key] = [...chosen];
         window.runUnifiedSearch();
     });
-    rail.querySelector('.hyt-filter-reset-btn').addEventListener('click', function () {
-        keys.forEach(key => { state[key] = ''; fields[key].value = ''; });
+
+    const reset = rail.querySelector('.hyt-filter-reset-btn');
+    if (reset) reset.addEventListener('click', function () {
+        multiKeys.forEach(key => { state[key] = []; });
+        state.sort = '';
+        if (sortField) sortField.value = '';
         window.runUnifiedSearch();
     });
+
     const button = document.getElementById('search-facets-toggle');
-    button.addEventListener('click', function () {
+    if (button) button.addEventListener('click', function () {
         button.setAttribute('aria-expanded', String(rail.classList.toggle('is-open')));
     });
-    window.HYT_SEARCH_FACETS = { options, apply, active, sort, selected: key => Boolean(state[key]), write: () => write(text(input.value)) };
+
+    window.HYT_SEARCH_FACETS = {
+        options, apply, active, sort,
+        selected: key => Array.isArray(state[key]) ? state[key].length > 0 : Boolean(state[key]),
+        write: () => write(text(input ? input.value : '')),
+    };
 })(window, document);

@@ -1,14 +1,25 @@
 import { test, expect } from '@playwright/test';
 import { waitForFigureSettled } from './count-settled';
 
+/* This spec used to drive six dropdowns: a trigger, a menu, one option. It now drives checkbox
+   lists, and the change is the reader's, not the test's - he asked to be able to pick several
+   things at once ("multi-select checkboxes ... so you can specify several things at once"), and a
+   dropdown can only ever say one thing. A test of an idiom that no longer exists is not a
+   constraint, so the assertions moved from `#search-facet-<key>-trigger` to the checkbox itself.
+
+   Everything else is unchanged on purpose, including the settled-figure rule: every read of a tab
+   count still goes through waitForFigureSettled, because the counts animate up from zero when the
+   page opens and again whenever a facet changes them. A read taken a frame early is a frame of the
+   animation, not a count.
+
+   The two behaviours this spec exists to hold, beyond "a filter narrows": selections inside one
+   facet are OR (two disciplines show more rows than either alone, never fewer), and the facets are
+   AND with each other. */
+
 for (const width of [1280, 390]) {
   test(`search facets narrow matching catalogue rows and persist at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pages/search.html?q=data');
-    /* Every read of a tab count waits for that figure to settle first. The counts animate up from
-       zero when the page opens and again when a facet changes the number (js/count-up.js), so a
-       read taken a frame early is a frame of the animation, not the count: this spec used to
-       compare a settled 894 against an `originalCourses` of 794 that was still climbing. */
     const count = async (selector: string) => {
       await waitForFigureSettled(page, selector);
       return page.locator(selector).evaluate(el => Number(el.textContent!.replaceAll(',', '')));
@@ -20,30 +31,53 @@ for (const width of [1280, 390]) {
     const originalJobs = await count('#tab-count-jobs');
     const toggle = page.getByRole('button', { name: 'Filters', exact: true });
     if (width === 390) await toggle.click();
-    for (const name of ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort']) {
-      await expect(page.locator(`#search-facet-${name}-trigger`)).toBeVisible();
+
+    /* The rail offers a checkbox list per facet, and the sort stays a select because it orders the
+       results rather than narrowing them. */
+    for (const name of ['discipline', 'subtrack', 'region', 'language', 'provider']) {
+      await expect(page.locator(`[data-facet="${name}"]`)).toBeVisible();
+      await expect(page.locator(`[data-facet="${name}"] input[type="checkbox"]`).first()).toBeVisible();
     }
-    const choose = async (field: string, option: RegExp) => {
-      const trigger = page.locator(`#search-facet-${field}-trigger`);
-      await trigger.click();
-      await page.locator(`#${await trigger.getAttribute('aria-controls')}`).getByRole('option', { name: option }).click();
-    };
-    await choose('language', /^English \(/);
+    await expect(page.locator('#search-facet-sort')).toBeVisible();
+
+    /* The checkbox carries an id built from the facet and the value, so the assertion names the
+       thing it means instead of matching a label whose text runs the name and the count together
+       ("English941"). */
+    const english = () => page.locator('#search-facet-language-English');
+    const disciplineBoxes = () => page.locator('[data-facet="discipline"] input[type="checkbox"]');
+
+    await english().check();
     await expect.poll(() => count('#tab-count-courses')).toBeLessThan(originalCourses);
     await expect.poll(() => count('#tab-count-internships')).toBeGreaterThan(0);
     await expect.poll(() => count('#tab-count-jobs')).toBe(originalJobs);
+
+    /* One facet, two values: OR, so the second tick cannot take rows away. */
+    const oneLanguage = await count('#tab-count-courses');
+    await english().uncheck();
+    await disciplineBoxes().first().check();
+    const oneDiscipline = await count('#tab-count-courses');
+    await disciplineBoxes().nth(1).check();
+    await expect.poll(() => count('#tab-count-courses')).toBeGreaterThanOrEqual(oneDiscipline);
+    await disciplineBoxes().nth(1).uncheck();
+    await disciplineBoxes().first().uncheck();
+    await expect.poll(() => count('#tab-count-courses')).toBe(originalCourses);
+    expect(oneLanguage).toBeLessThan(originalCourses);
+
+    await english().check();
     await page.getByRole('tab', { name: /^Jobs/ }).click();
     await expect(page.getByText(/language is not recorded for job postings/i)).toBeVisible();
     await page.getByRole('tab', { name: 'All', exact: true }).click();
     await expect(page.locator('#search-facet-count')).toHaveText(/^[0-9]{1,3},[0-9]{3} catalogue results$/);
     await expect(page.locator('.hyt-filter-head-count')).toHaveText(await page.locator('#search-facet-count').innerText());
-    await choose('sort', /Alphabetical/);
+
+    await page.locator('#search-facet-sort').selectOption('az');
     const kept = await count('#tab-count-courses');
     await page.reload();
     if (width === 390) await toggle.click();
-    await expect(page.locator('#search-facet-language')).toHaveValue('English');
+    await expect(english()).toBeChecked();
     await expect(page.locator('#search-facet-sort')).toHaveValue('az');
     await expect.poll(() => count('#tab-count-courses')).toBe(kept);
+
     await page.getByRole('button', { name: 'Reset filters' }).click();
     expect(new URL(page.url()).searchParams.get('q')).toBe('data');
     expect(new URL(page.url()).searchParams.get('language')).toBeNull();
