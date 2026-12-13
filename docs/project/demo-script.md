@@ -68,14 +68,15 @@ cleared site-data folder starts with none of it, so run this on the machine you 
 
 If he presents from the local stack instead, the pre-flight is the same three steps against a plain
 `npm start` (<http://127.0.0.1:3000/>): no environment variable, no generated password. A lite boot
-creates four seats and prints them with what each one can do:
+creates five seats and prints them with what each one can do:
 
 | Seat | Password | What it does in the demo |
 | --- | --- | --- |
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | browse, save a track, apply to a posting |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publish a posting, which then waits for approval |
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | read one provider page and its courses |
-| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | approve, revoke and take down postings |
+| `youssef.kamal@example.com` | `HuntYourTrack2026!` | approve, revoke and take down postings; the primary administrator, the only seat that can make another account an administrator |
+| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a student seat |
 
 The admin password is fixed by the **first** boot that creates the seats: if `.data/lite-state.json`
 already carries an administrator seeded under an older command, it keeps that password. Delete
