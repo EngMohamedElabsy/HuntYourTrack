@@ -786,19 +786,30 @@
 .hyt-fy-radar-key {
   display: flex;
   flex-wrap: wrap;
-  gap: .4rem 1rem;
+  gap: .4rem 1.1rem;
   font-size: .78rem;
-  color: var(--color-muted, #9aa6bf);
+  /* Not --color-muted: in this theme it resolves to 6% white, which made the first word of the
+     legend look as though it had been clipped. */
+  color: var(--color-text, #c9d3e6);
+  opacity: .85;
   margin: .5rem 0 0;
+}
+
+/* The swatch and its words are one item with a gap between them, not a swatch with a margin and
+   text running after it: the margin let the first letter sit under the swatch on a narrow card. */
+.hyt-fy-radar-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
 }
 
 .hyt-fy-radar-dot {
   display: inline-block;
+  flex: 0 0 auto;
   width: .6rem;
   height: .6rem;
   border-radius: 2px;
-  margin-right: .35rem;
-  vertical-align: middle;
 }
 
 .hyt-fy-radar-dot--track { background: var(--brand-500, #4f8ef7); }

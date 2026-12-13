@@ -81,3 +81,36 @@ test('a profile with nothing yet says what to do instead of drawing an empty cha
   await expect(host).toContainText(/Name the role you are aiming at and the skills you have/);
   await expect(host.locator('.hyt-fy-radar-box')).toHaveCount(0);
 });
+
+test('the radar counts the same saved courses the dashboard counts', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await signUp(page);
+  const savedSkills = await page.evaluate(() => {
+    const w = window as any;
+    w.HYT_FOR_YOU.saveProfile({ targetRole: 'Data Analyst', skills: ['SQL'] });
+    const courses = w.HYT_CATALOG.getAllCourses()
+      .filter((c: any) => c.track === 'data-science' && Array.isArray(c.skills) && c.skills.length)
+      .slice(0, 3);
+    courses.forEach((c: any) => w.HYT_CATALOG.toggleFavorite('course', c.id));
+    return courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), []);
+  });
+  await page.goto('/pages/student.html#for-you');
+  await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
+    null, { timeout: 60000 });
+  const host = page.locator('#hyt-fy-reader-courses');
+  await host.waitFor({ state: 'visible', timeout: 20000 });
+  /* the panel draws before the catalogue arrives on a cold load, so wait for the chart itself */
+  await host.locator('.hyt-fy-radar-box').waitFor({ state: 'attached', timeout: 30000 });
+
+  /* The dashboard's own figure for the same three courses, from the same saved ids. */
+  await expect.poll(async () => (await page.locator('#kpi-saved-caption').innerText()).replace(/\s+/g, ' ').trim(),
+    { timeout: 20000 }).toMatch(/3\s+courses?/i);
+
+  /* Every axis the reader has evidence for is marked, and no other: the evidence is the profile's
+   * own skills plus the skills on the courses the dashboard is counting. */
+  const axes = (await host.locator('.hyt-fy-radar-labels span').allInnerTexts()).map((a) => a.trim().toLowerCase());
+  const marked = await host.locator('.hyt-fy-radar-mark').count();
+  const expected = axes.filter((a) => a === 'sql' || savedSkills.indexOf(a) >= 0).length;
+  expect(marked, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
+  await expect(host).toContainText(new RegExp('You have evidence of ' + expected + ' of these ' + axes.length));
+});

@@ -2066,9 +2066,11 @@
       .filter(function (i) { return i >= 0; });
 
     parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500, #4f8ef7)' }], marks));
-    parts.push('<div class="hyt-fy-radar-key"><span><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
-      'how much ' + esc(name) + ' leans on each skill</span><span><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
-      'a skill you have evidence for</span></div>');
+    parts.push('<div class="hyt-fy-radar-key">' +
+      '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
+      '<span>how much ' + esc(name) + ' leans on each skill</span></span>' +
+      '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
+      '<span>a skill you have evidence for</span></span></div>');
     parts.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(row.courses) + ' ' + esc(name) +
       ' courses that record a skill which teach that skill, out of ' + fmtN(total) + ' courses in the track. ' +
       'The track is the one ' +
@@ -2995,6 +2997,14 @@
     afterProfileChange();
     return { added: added, skills: merged.length, gaps: gaps.length };
   }
+
+  /* The catalogue arrives after the first paint on a cold load, and the panel and the radar are
+     drawn from it: without this the panel kept the frame it was first drawn with - "Any level (0)"
+     beside a profile the page had not read yet - and only a press on a filter redrew it. */
+  document.addEventListener('hyt:catalogUpdated', function () {
+    if (!DATA.loaded) return;
+    try { renderTab(S.tab || 'courses'); } catch (e) { console.error('for-you redraw:', e); }
+  });
 
   window.HYT_FOR_YOU = {
     version: '1.1.0',
