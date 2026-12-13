@@ -192,7 +192,9 @@ delivery; student experience and authentication; employer experience and opportu
 
 ## Run it
 
-Three paths. The first needs nothing but Node.
+Three paths. The first needs nothing but Node. Whichever one you take, `docs/DEPLOYMENT.md` lists
+every environment variable and the four deployment shapes, and it is the page to read before pointing
+this at anything that is not your own machine.
 
 Where a write lands: with MySQL, a saved course and a roadmap are rows against your account, so they
 follow you to another device; in the no-database path they go to `.data/lite-state.json`. The done ticks
@@ -243,9 +245,29 @@ data volumes, `down -v` deletes them.
 
 MySQL 8 and MongoDB 7 installed locally, answering on `127.0.0.1:3306` and `127.0.0.1:27017`.
 
+The two database paths do not share a port, and that is the trap in this section. Docker publishes MySQL
+on 3307 so it never collides with a MySQL already installed on the machine; a local install listens on
+3306. `.env.example` is written for the Docker path, so a native run has to change the port before it
+connects to anything.
+
 ```bash
 npm install
-cp .env.example .env      # the local block at the top of the file
+cp .env.example .env
+```
+
+Then set these two lines in `.env`, because the copied values point at the Docker stack:
+
+```
+MYSQL_PORT=3306
+MONGO_URI=mongodb://127.0.0.1:27017/huntyourtrack_catalog
+```
+
+`MYSQL_PORT=3306` is the one that stops the run. Left at the example's 3307, the first migration fails
+with `ECONNREFUSED 127.0.0.1:3307`, which reads like a broken application rather than a port. The
+`MONGO_URI` line is explained under "MongoDB needs a URI" below, including what to use when the local
+server does require authentication.
+
+```bash
 npm run migrate           # applies database/sql, once each, recorded in schema_migrations
 npm run seed              # loads frontend/data into MySQL and MongoDB
 npm run start:full        # DATABASE_MODE=full: fails loudly if either database is missing
