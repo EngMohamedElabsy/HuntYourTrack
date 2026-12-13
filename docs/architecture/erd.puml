@@ -134,6 +134,10 @@ package "Identity and access" {
       file_data : mediumtext
       created_at : timestamp
       profile_kind : enum
+      completed_on : date
+      started_on : date
+      ended_on : date
+      hours : decimal(6,1)
   }
   entity "sessions" as sessions {
       id : varchar(64)

@@ -141,3 +141,39 @@ test('a saved row can be corrected in place, by its owner only', async () => {
 
   await call('DELETE', `/api/v1/achievements/${id}`, student);
 });
+
+test('the dates and the hours a student chose are kept, and nothing is invented', async () => {
+  const made = await call('POST', '/api/v1/achievements', student, {
+    title: 'Data Structures', issuer: 'Coursera', finished: '2026-05',
+    completed_on: '2026-05-14', started_on: '2026-03-02', ended_on: '2026-05-14', hours: 42.5,
+  });
+  assert.strictEqual(made.status, 201);
+  assert.strictEqual(made.body.achievement.completed_on, '2026-05-14');
+  assert.strictEqual(made.body.achievement.started_on, '2026-03-02');
+  assert.strictEqual(made.body.achievement.ended_on, '2026-05-14');
+  assert.strictEqual(made.body.achievement.hours, 42.5);
+
+  const plain = await call('POST', '/api/v1/achievements', student, { title: 'No dates' });
+  assert.strictEqual(plain.status, 201);
+  assert.strictEqual(plain.body.achievement.completed_on, '');
+  assert.strictEqual(plain.body.achievement.hours, null);
+
+  const changed = await call('PATCH', `/api/v1/achievements/${made.body.achievement.id}`, student, {
+    completed_on: '2026-05-20', hours: 40,
+  });
+  assert.strictEqual(changed.status, 200);
+  assert.strictEqual(changed.body.achievement.completed_on, '2026-05-20');
+  assert.strictEqual(changed.body.achievement.hours, 40);
+  assert.strictEqual(changed.body.achievement.started_on, '2026-03-02', 'a field that was not sent is left alone');
+
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', completed_on: '14/05/2026' })).status, 400);
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', hours: 'many' })).status, 400);
+  assert.strictEqual((await call('PATCH', `/api/v1/achievements/${made.body.achievement.id}`, student, { started_on: '2026-13-40' })).status, 400);
+
+  const stored = await call('GET', '/api/v1/achievements', student);
+  const row = stored.body.achievements.find((r) => r.id === made.body.achievement.id);
+  assert.strictEqual(row.completed_on, '2026-05-20', 'the change is stored, not just echoed');
+
+  await call('DELETE', `/api/v1/achievements/${made.body.achievement.id}`, student);
+  await call('DELETE', `/api/v1/achievements/${plain.body.achievement.id}`, student);
+});
