@@ -672,6 +672,17 @@
     }
 
 
+    /* One row of the Arabic catalogue by id, and nothing else changed. A details page that swapped
+       the whole pool to answer one question would change what every other reader on that page sees,
+       and this list is a second catalogue rather than a set of translations of the first. */
+    function getArabicCourseById(id) {
+        const want = String(id || '');
+        if (!want) return Promise.resolve(null);
+        return loadArabicCompactCourses().then(function (list) {
+            return list.find(function (c) { return String(c && c.id) === want; }) || null;
+        });
+    }
+
     async function hydrateCatalogFromApiOrJson() {
         if (_syncPromise) return _syncPromise;
         _syncPromise = (async () => {
@@ -815,6 +826,7 @@
             return !!_catalogueComplete;
         },
 
+        getArabicCourseById,
         getCourseById(id) {
             return _coursesCache.find(c => c.id === id) || null;
         },
@@ -1510,6 +1522,13 @@
         const langLabel = item.language || '';
         const url = item.enrollmentUrl || '#';
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
+        /* The compact card is the Arabic catalogue's row shape, and until this it had no in-site
+           route at all: the title and its one button both left for the provider, so a reader whose
+           language is Arabic could not see a row's details before being sent off the site (US987,
+           US975). The details page asks this catalogue for the row by name, because these rows are
+           in neither the catalogue nor its shards. */
+        const compactDetailsUrl = `${prefix}details.html?type=course&id=${encodeURIComponent(item.id)}&catalog=ar`;
+
         const isFav = CatalogStore.isFavorite('course', item.id);
         // A compact record carries the picture its own provider publishes for the course, and the
         // tile paints it from that URL: the reader's browser fetches the image from the provider's
@@ -1544,13 +1563,14 @@
                 ${renderLogoBox(provider, provider, 14)}
                 <span class="hyt-compact-org-name">${escapeHtml((() => { const c = courseCredit({ ...item, provider }); return (c.author ? `${c.author}${c.rest}` : c.where) || provider; })())}</span>
             </div>
-            <h2 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h2>
+            <h2 class="hyt-compact-title"><a href="${compactDetailsUrl}">${escapeHtml(title)}</a></h2>
             <div class="hyt-compact-meta">
                 <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View course</a>
+                <a href="${compactDetailsUrl}" class="btn btn-primary btn-sm">View details</a>
+                ${/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hyt-compact-provider" title="Visit the provider" aria-label="Visit the provider">Visit provider ↗</a>` : ''}
                 <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
