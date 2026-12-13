@@ -11,9 +11,12 @@ import { test, expect } from '@playwright/test';
  *   - each row carries an Unfollow control, and pressing it goes through window.HYT_FOLLOWS.toggle,
  *     the one follow control the rest of the site uses, with that row's name and type.
  *
- * The network call is not what is under test here: toggle is spied on, so the spec says the page
- * is wired to the right control with the right arguments whatever the server answers. The route
- * itself is covered by the social API tests.
+ * The network call is not what is under test here. Two things are stubbed and nothing else:
+ * toggle is spied on in the second test, so it says the page is wired to the right control with
+ * the right arguments whatever the server answers; and the follow store's own read is answered
+ * from the list a test seeds, because a signed-in page asks GET /follows on load and rewrites the
+ * browser copy with whatever comes back - seeding localStorage alone is wiped by that read before
+ * the card is drawn. The routes themselves are covered by the social API tests.
  */
 
 const SIGNUP = {
@@ -23,6 +26,27 @@ const SIGNUP = {
 };
 
 async function signUp(page: import('@playwright/test').Page) {
+  /* Answer the follow store's read from the seeded list for every load in this test, so the page's
+   * own GET /follows cannot rewrite the browser copy out from under the card. */
+  await page.addInitScript((key: string) => {
+    const rows = () => {
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
+    };
+    let tries = 0;
+    const timer = setInterval(() => {
+      const store = window as any;
+      if (store.HYT_FOLLOWS) {
+        if (!store.HYT_FOLLOWS.__seededForTest) {
+          store.HYT_FOLLOWS.getAll = () => rows();
+          store.HYT_FOLLOWS.sync = () => Promise.resolve(false);
+          store.HYT_FOLLOWS.__seededForTest = true;
+        }
+        clearInterval(timer);
+      } else if (++tries > 900) {
+        clearInterval(timer);
+      }
+    }, 10);
+  }, SEED_KEY);
   await page.goto('/pages/auth.html?redirect=student');
   await page.locator('#btn-signup').click();
   await page.locator('#signup-name').fill(SIGNUP.name);
@@ -37,25 +61,22 @@ async function signUp(page: import('@playwright/test').Page) {
   null, { timeout: 60000 });
 }
 
-/* Seed the browser copy of this account's follows, then load the page again so it is read the way
- * a returning student's is. */
+/* The list a test seeds, kept where an init script can answer the store's read from it. The page
+ * asks the account for its follows on every load and rewrites the browser copy with the answer,
+ * so a seed written straight into localStorage is gone before the card is drawn. */
+const SEED_KEY = '__hyt_test_follows';
+
 async function seedFollows(page: import('@playwright/test').Page, rows: { target: string; type: string }[]) {
-  await page.evaluate((list) => {
-    const store = window as any;
-    const user = (store.HYT_CATALOG && store.HYT_CATALOG.getCurrentUser && store.HYT_CATALOG.getCurrentUser()) || {};
-    const email = String(user.email || '').toLowerCase();
-    const seed = list.map((r: any) => ({
+  await page.evaluate(({ key, email, list }) => {
+    localStorage.setItem(key, JSON.stringify(list.map((r: any) => ({
       userEmail: email,
       userName: 'Follow Count Student',
       target: r.target,
       targetType: r.type,
       serverId: null,
       at: new Date().toISOString()
-    }));
-    /* hyt_follows_v1 is the one key window.HYT_FOLLOWS keeps every account's follows under; a row
-     * carries the userEmail it belongs to, which is the filter the page reads it with. */
-    localStorage.setItem('hyt_follows_v1', JSON.stringify(seed));
-  }, rows);
+    }))));
+  }, { key: SEED_KEY, email: SIGNUP.email, list: rows });
   await page.reload();
   await page.waitForFunction(() => window.HYT_FOLLOWS && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0,
