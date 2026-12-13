@@ -1939,17 +1939,6 @@ a[data-saved-link].has-saves svg,
   gap: 0.65rem;
   margin: 0.5rem 0 auto;
 }
-/* A record that carries nothing but its facts used to leave a blank band between the facts and the
-   actions: the Middlesex card was 150px of nothing. With no prose to print, the facts panel takes
-   the height the card has and spreads its rows over it, so the block itself fills the space. */
-.hyt-back-blocks--facts-only {
-  flex: 1 1 auto;
-  margin-bottom: 0;
-}
-.hyt-back-blocks--facts-only .hyt-back-facts {
-  flex: 1 1 auto;
-  align-content: space-between;
-}
 .hyt-back-block {
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-lg);
@@ -2872,11 +2861,6 @@ body.gd-mesh-bg {
      one and a half and cut through the middle of the second line */
   .hyt-3d-back .hyt-card-title { flex: 0 0 auto; }
   .hyt-3d-back .hyt-back-facts, .hyt-3d-back .hyt-back-block, .hyt-3d-back .hyt-card-org-row { flex: 0 0 auto; }
-  /* except the facts-only back, which has nothing else to print and takes the height the card has
-     at this width too - the rule above was pinning it to its content and leaving the same blank
-     band the desktop card had */
-  .hyt-3d-back .hyt-back-blocks--facts-only,
-  .hyt-3d-back .hyt-back-blocks--facts-only .hyt-back-facts { flex: 1 1 auto; }
   /* if a record carries enough detail to run past the card, the back scrolls rather than
      hiding the last block under the edge */
   .hyt-3d-back .hyt-back-details-panel { overflow-y: auto; scrollbar-width: thin; }

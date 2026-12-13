@@ -2010,7 +2010,7 @@
                             </button>
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
-                        <div class="hyt-back-blocks${(!forLine && !givesLine && !learnBullets.length && !ownSkills.length && backFacts.length) ? ' hyt-back-blocks--facts-only' : ''}">
+                        <div class="hyt-back-blocks">
                             ${backFacts.length ? `<div class="hyt-back-facts">
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
                             </div>` : ''}
