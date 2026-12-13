@@ -137,9 +137,12 @@ function main() {
             const entry = entries.get(String(row.id));
             if (!entry) return row;
             const { row: enriched, applied } = applyEnrichment(row, entry);
-            if (!applied.length) { if (copy.file === SHIPPED_COPY) untouched.push(row.id); return row; }
             if (copy.file === COPIES[0]) enrichedRegistryRows.set(String(row.id), enriched);
             if (copy.file === SHIPPED_COPY) {
+                // the projection runs for every row the document mentions, not only the rows this
+                // run changed: descriptionSource is derived from the document, so a row whose fact
+                // the catalogue already carried still has to be labelled the way the seed labels it
+                if (!applied.length) untouched.push(row.id);
                 for (const field of applied) appliedCounts[field] += 1;
                 const projected = projectShipped(enriched, entry, fixes.get(String(row.id)));
                 if (projected.description && projected.description.endsWith('\u2026')) {
@@ -147,6 +150,7 @@ function main() {
                 }
                 return projected;
             }
+            if (!applied.length) return row;
             return enriched;
         });
     }
@@ -161,6 +165,16 @@ function main() {
         return applied.length ? projectShipped(enriched, entry, fixes.get(String(row.id))) : row;
     });
     const homeChanged = JSON.stringify(home.courses) !== homeBefore;
+
+    // the export writes a shard's keys in the order it walks the rows (dataset_position, id), which
+    // is the order the catalogue file is in; a shard with the same entries in another order is what
+    // data:check reports as "the same keys in a different order"
+    const catalogueOrder = new Map(copies[2].rows.map((row, index) => [String(row.id), index]));
+    const orderShard = (doc) => {
+        const out = {};
+        for (const id of Object.keys(doc).sort((a, b) => (catalogueOrder.get(a) ?? 1e9) - (catalogueOrder.get(b) ?? 1e9))) out[id] = doc[id];
+        return out;
+    };
 
     // the description shards the site fetches, one file per id hash
     const shardDocs = new Map();
@@ -189,7 +203,7 @@ function main() {
         fs.writeFileSync(copy.file, `${JSON.stringify(copy.rows, null, 2)}\n`, 'utf8');
     }
     for (const { file, doc: shardDoc } of shardDocs.values()) {
-        fs.writeFileSync(file, JSON.stringify(shardDoc), 'utf8');
+        fs.writeFileSync(file, JSON.stringify(orderShard(shardDoc)), 'utf8');
     }
     if (homeChanged) fs.writeFileSync(HOME, `${JSON.stringify(home, null, 2)}\n`, 'utf8');
     // the detail page's fast path: one shard per id, regenerated from the catalogue just written
