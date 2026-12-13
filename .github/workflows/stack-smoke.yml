@@ -236,7 +236,7 @@ jobs:
           # frontend/js/guard.js hid the markup only after it had arrived. Now an anonymous ask gets
           # the sign-in page with the page it was trying to reach, in both the spelled-out and the
           # extension-less form.
-          for path in /pages/admin.html /pages/student.html /pages/employer.html /pages/provider.html /pages/admin; do
+          for path in /pages/admin.html /pages/student.html /pages/employer.html /pages/admin; do
             read -r code target <<< "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:3000$path")"
             echo "$path -> $code $target"
             test "$code" -eq 302
@@ -245,6 +245,16 @@ jobs:
               *) echo "anonymous $path did not land on sign-in"; exit 1 ;;
             esac
           done
+
+          # pages/provider.html is the catalogue's provider detail page, not a role document: it
+          # states no data-allowed-roles, provider-account.js hides the account band for everyone
+          # but the owner, and the private surface is /provider/me. It answers anyone.
+          code="$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:3000/pages/provider.html?id=x')"
+          echo "anonymous /pages/provider.html -> $code"
+          test "$code" -eq 200
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/provider/me)"
+          echo "anonymous /api/v1/provider/me -> $code"
+          test "$code" -eq 401
 
           # And the same page is served to the account type it belongs to, so this is a gate and not
           # a wall. The administrator is the account the stack was asked to create above.

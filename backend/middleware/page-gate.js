@@ -7,7 +7,7 @@
  * The data behind it was always gated (the API answers 401 without a token), but the document was
  * not. docs/architecture/server-page-gating-spec.md is the reasoning; this is shape A from it.
  *
- * What it does, for exactly the four paths below and no others:
+ * What it does, for exactly the three paths below and no others:
  *
  *   no session       302 to pages/auth.html?redirect=<page>&error=login_required
  *   a bad session    302 to the same place with error=session_expired
@@ -28,12 +28,21 @@ const { readCookie } = require('../lib/session-cookie');
 
 /* The role (or roles) each gated document belongs to. This table is the server's copy of what each
    page states in its own data-allowed-roles attribute, and tests/page-gate.test.js fails when the
-   two disagree, so a role change cannot land in one place only. */
+   two disagree, so a role change cannot land in one place only.
+ *
+ * pages/provider.html is deliberately not here. It is a public catalogue page - the top bar's
+ * results and providers.html link to it with ?id=<slug>, it shows a provider's identity, website,
+ * courses and related opportunities, and provider-account.js hides the account band for visitors
+ * and for every other role. The first version of this table listed it because its name matches the
+ * provider seat, and that put a public detail page behind the provider role: a student got a 403
+ * and a visitor was bounced to sign-in, which broke provider discovery for everyone except the
+ * provider. The private surface is /provider/me and the write endpoints, and those are gated where
+ * they are defined. A page whose own markup states data-allowed-roles is a role document; one that
+ * does not is not. */
 const GATED = Object.freeze({
   '/pages/admin.html': ['admin'],
   '/pages/student.html': ['student'],
   '/pages/employer.html': ['employer'],
-  '/pages/provider.html': ['provider'],
 });
 
 const GATED_PATHS = Object.keys(GATED);
