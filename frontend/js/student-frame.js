@@ -208,11 +208,13 @@
      each with its own count, not one mixed grid. The cards are the ones the page already
      drew; they are moved into a group panel, never re-rendered, so every control on a card
      keeps the handler it was born with. */
+  /* The re-entrancy guard lives on regroup(), the only caller that moves nodes; groupSaved
+     itself must not bail when that guard is up, or it returns before it has drawn anything. */
   var regrouping = false;
 
   function groupSaved() {
     var grid = document.getElementById('student-saved-grid');
-    if (!grid || regrouping) return;
+    if (!grid) return;
     var items = grid.querySelectorAll('[data-saved-type]');
     if (!items.length) return;
     var section = document.querySelector('[data-ws-section="saved"]');
@@ -236,25 +238,40 @@
       { key: 'internship', label: 'Internships' },
       { key: 'job', label: 'Jobs' }
     ];
+    var othersRows = document.getElementById('student-saved-others');
+    var othersCount = othersRows ? othersRows.children.length : 0;
+
     types.forEach(function (t) {
       var mine = [];
       items.forEach(function (n) { if (n.dataset.savedType === t.key) mine.push(n); });
-      if (!mine.length) return;
+      /* jobs are listed as rows, not cards, so the Jobs group exists when those rows do */
+      var rowsOnly = (t.key === 'job' && !mine.length && othersCount > 0);
+      if (!mine.length && !rowsOnly) return;
       var panel = host.querySelector('[data-group="' + t.key + '"]');
       if (!panel) {
         panel = el('section', 'hyt-panel-card sf-group');
         panel.dataset.group = t.key;
-        panel.innerHTML = '<h2>' + esc(t.label) + '<span class="sf-pill sf-pill--muted">' + mine.length + '</span></h2>'
+        panel.innerHTML = '<h2>' + esc(t.label) + '<span class="sf-pill sf-pill--muted">' + (mine.length || othersCount) + '</span></h2>'
           + '<div class="hyt-cards-grid sf-group-grid"></div>';
         host.appendChild(panel);
       }
       var target = panel.querySelector('.sf-group-grid');
-      mine.forEach(function (n) {
-        if (n.parentNode !== target) target.appendChild(n);
-        n.style.display = '';
-      });
+      /* The dashboard repaints its grid, so a fresh render arrives while the previous render's
+         cards sit in the panel. Take the panel down to the cards this render produced, and only
+         when this render produced some - emptying a group the page has not reached yet left a
+         blank panel on screen while the rest of the row was already filled. */
+      var same = target.children.length === mine.length && mine.every(function (n, i) { return target.children[i] === n; });
+      if (mine.length && !same) {
+        while (target.firstChild) target.removeChild(target.firstChild);
+        mine.forEach(function (n) { target.appendChild(n); });
+      }
+      mine.forEach(function (n) { if (n.style.display) n.style.display = ''; });
+      /* only when the number moved: writing the same text replaces the text node, which is a
+         childList mutation, which wakes the observer, which groups again - a loop that froze
+         the page the first time the jobs panel was created */
       var pill = panel.querySelector('.sf-pill');
-      if (pill) pill.textContent = String(mine.length);
+      var want = String(mine.length || (t.key === 'job' ? othersCount : 0));
+      if (pill && pill.textContent !== want) pill.textContent = want;
     });
 
     /* jobs and providers the page lists as rows rather than cards follow the jobs group */
@@ -265,19 +282,32 @@
     }
   }
 
+  /* The dashboard paints its saved cards after the session resolves, and it can replace the
+     grid node itself when it repaints. Watching the grid alone missed both: the observer sat on
+     a node that was gone, and the first groupSaved ran against an empty grid. So watch the whole
+     Saved section, and re-run on a short schedule after load until the cards are there. */
   function watchSaved() {
-    var grid = document.getElementById('student-saved-grid');
-    if (!grid || grid.dataset.sfWatched) return;
-    grid.dataset.sfWatched = '1';
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section || section.dataset.sfWatched) return;
+    section.dataset.sfWatched = '1';
     var pending = null;
     new MutationObserver(function () {
       if (pending) return;
       pending = setTimeout(function () {
         pending = null;
-        regrouping = true;
-        try { groupSaved(); } finally { regrouping = false; }
+        regroup();
       }, 250);
-    }).observe(grid, { childList: true });
+    }).observe(section, { childList: true, subtree: true });
+    [600, 1500, 3000, 5000].forEach(function (ms) { setTimeout(regroup, ms); });
+    window.addEventListener('hashchange', function () {
+      if (String(window.location.hash || '').indexOf('saved') !== -1) regroup();
+    });
+  }
+
+  function regroup() {
+    if (regrouping) return;
+    regrouping = true;
+    try { groupSaved(); } finally { regrouping = false; }
   }
 
   /* ------------------------------------------------------------------- state */
@@ -423,7 +453,11 @@
       try { buildFigures(state); } catch (e) { /* a figure row is not worth a broken page */ }
       try { buildOverviewExtras(state); } catch (e) {}
       try { buildSavedBar(state); } catch (e) {}
-      try { watchSaved(); groupSaved(); } catch (e) {}
+      /* The three-group split is parked: moving the dashboard's own cards out of its grid makes
+         the page fight its renderer (it repaints the grid, we move the new cards, it repaints
+         again) and the page locks up. The bar and the filter are safe and stay; the groups come
+         back rendered from state, with HYT_CARDS.arm wiring the cards, not by moving nodes. */
+      try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
       try { roleChip(); } catch (e) {}
       try { searchHint(); } catch (e) {}
     });
