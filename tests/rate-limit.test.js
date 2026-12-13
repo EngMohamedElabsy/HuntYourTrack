@@ -102,13 +102,16 @@ test('a bucket that has been idle is dropped by the sweep', () => {
 /* ── the wiring ─────────────────────────────────────────────────────────────────────────── */
 
 test('one address is refused with a 429 and a Retry-After once its bucket is spent', async () => {
+  /* The pair bucket holds five now, not three, and it is spent only when an attempt fails: the
+     point of the change is that a correct password is never refused, and a wider bucket on the
+     pair is what pays for the check happening before the password is verified. */
   const email = `nobody-${Date.now()}@example.com`;
   const statuses = [];
-  for (let i = 0; i < 4; i += 1) statuses.push((await post('/api/v1/auth/login', { email, password: `wrong-${i}` })).status);
-  assert.deepEqual(statuses, [401, 401, 401, 429], `three attempts then the bucket is empty, got ${statuses}`);
+  for (let i = 0; i < 6; i += 1) statuses.push((await post('/api/v1/auth/login', { email, password: `wrong-${i}` })).status);
+  assert.deepEqual(statuses, [401, 401, 401, 401, 401, 429], `five attempts then the bucket is empty, got ${statuses}`);
   const blocked = await post('/api/v1/auth/login', { email, password: 'wrong-again' });
   assert.equal(blocked.status, 429);
-  assert.ok(Number(blocked.retryAfter) >= 1 && Number(blocked.retryAfter) <= 6, `Retry-After ${blocked.retryAfter}`);
+  assert.ok(Number(blocked.retryAfter) >= 1 && Number(blocked.retryAfter) <= 10, `Retry-After ${blocked.retryAfter}`);
   assert.match(String(blocked.body && blocked.body.message), /Too many attempts/);
   assert.equal(blocked.body.retryAfter, Number(blocked.retryAfter));
 });
