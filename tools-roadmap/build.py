@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """Build frontend/data/track-ladders.json: five layers per family, three or four nodes a layer."""
-import json, re, sys
-sys.path.insert(0, '/tmp/hyt-new/tools-roadmap')
+import json, os, re, sys
+# defs.py and ontopic.py sit next to this file, so a plain import finds them: this is run as
+# `python3 tools-roadmap/build.py`, which puts the script's own directory first on sys.path.
 from defs import FAMILIES, LAYERS, ANCHORS
 from ontopic import ONT
 
-ROOT = '/tmp/hyt-new'
+# The repository root, from this file's own location: this script runs from the repo on every
+# machine, and a path written for one of them reads nothing anywhere else.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = json.load(open(f'{ROOT}/frontend/data/courses-catalog.json'))
 CAT_BY_ID = {str(c.get('id')): c for c in CAT}
 
@@ -229,20 +232,121 @@ def build():
     return tracks, gaps, report
 
 
-if __name__ == '__main__':
-    tracks, gaps, report = build()
-    out = {'meta': {
+def payload(tracks, gaps):
+    """The file as it is written: one place that decides its shape."""
+    return {'meta': {
         'authored': True, 'owner': 'HuntYourTrack',
         'note': 'The HuntYourTrack ladder is our own recommended path, authored by HuntYourTrack. It is not a requirement or a stated prerequisite of any provider or university, and it is not drawn from a provider syllabus.',
         'version': 3, 'generated': '2026-12-13',
         'shape': 'Five layers per family. Every layer holds three or four nodes side by side, and a node is a step a student takes with the catalogue courses that satisfy it. A layer marked fork holds alternatives: pick one.',
-        'steps': 'Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.'},
+        'steps': 'Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.',
+        'gaps': [{'family': g['family'], 'layer': g['layer'], 'layerName': g['layerName'],
+                  'node': g['node'], 'why': g['why']} for g in gaps]},
         'tracks': tracks}
-    json.dump(out, open(f'{ROOT}/frontend/data/track-ladders.json', 'w'), indent=1, ensure_ascii=False)
-    json.dump(gaps, open(f'{ROOT}/tools-roadmap/gaps.json', 'w'), indent=1)
-    out['meta']['gaps'] = [{'family': g['family'], 'layer': g['layer'], 'layerName': g['layerName'],
-                            'node': g['node'], 'why': g['why']} for g in gaps]
-    json.dump(out, open(f'{ROOT}/frontend/data/track-ladders.json', 'w'), indent=1, ensure_ascii=False)
+
+
+def serialise(obj):
+    return json.dumps(obj, indent=1, ensure_ascii=False)
+
+
+def drift(committed, fresh):
+    """Where the file on disk and the generator disagree, named the way a person reads the tree.
+
+    A guard that says only "differs" sends the next person to a 12,000-line JSON diff. This names
+    the family, the layer and the step, which is what they need to decide whether the file was
+    hand-edited or the generator moved.
+    """
+    notes = []
+    old_tracks = {str(t.get('id')): t for t in (committed or {}).get('tracks', [])}
+    new_tracks = {str(t.get('id')): t for t in (fresh or {}).get('tracks', [])}
+    for fid in sorted(set(old_tracks) | set(new_tracks)):
+        if fid not in new_tracks:
+            notes.append(f'{fid}: in the file, not in the generator')
+            continue
+        if fid not in old_tracks:
+            notes.append(f'{fid}: in the generator, not in the file')
+            continue
+        old_layers = {int(l.get('n')): l for l in old_tracks[fid].get('layers', [])}
+        new_layers = {int(l.get('n')): l for l in new_tracks[fid].get('layers', [])}
+        for n in sorted(set(old_layers) | set(new_layers)):
+            if n not in new_layers:
+                notes.append(f'{fid} layer {n}: in the file, not in the generator')
+                continue
+            if n not in old_layers:
+                notes.append(f'{fid} layer {n}: in the generator, not in the file')
+                continue
+            a, b = old_layers[n], new_layers[n]
+            if str(a.get('name')) != str(b.get('name')):
+                notes.append(f'{fid} layer {n}: named "{a.get("name")}" in the file, "{b.get("name")}" in the generator')
+            old_nodes = {str(x.get('name')): x for x in a.get('nodes', [])}
+            new_nodes = {str(x.get('name')): x for x in b.get('nodes', [])}
+            for name in sorted(set(old_nodes) | set(new_nodes)):
+                if name not in new_nodes:
+                    notes.append(f'{fid} layer {n}: step "{name}" is in the file and not in the generator')
+                    continue
+                if name not in old_nodes:
+                    notes.append(f'{fid} layer {n}: step "{name}" is in the generator and not in the file')
+                    continue
+                ca = [str(x) for x in old_nodes[name].get('courses', [])]
+                cb = [str(x) for x in new_nodes[name].get('courses', [])]
+                if ca != cb:
+                    notes.append(f'{fid} layer {n} step "{name}": the file holds {ca or "no course"}, '
+                                 f'the generator holds {cb or "no course"}')
+            sa = [str(x.get('course')) for x in a.get('steps', [])]
+            sb = [str(x.get('course')) for x in b.get('steps', [])]
+            if sa != sb:
+                only_file = [x for x in sa if x not in sb]
+                only_gen = [x for x in sb if x not in sa]
+                notes.append(f'{fid} layer {n}: steps differ (only in the file: {only_file or "none"}; '
+                             f'only in the generator: {only_gen or "none"})')
+        if not notes:
+            continue
+        if len(notes) >= 12:
+            notes.append('... more differences than this list shows')
+            break
+    old_gaps = (committed or {}).get('meta', {}).get('gaps', [])
+    new_gaps = (fresh or {}).get('meta', {}).get('gaps', [])
+    if old_gaps != new_gaps:
+        notes.append(f'declared gaps: the file holds {len(old_gaps)}, the generator holds {len(new_gaps)}')
+    return notes
+
+
+if __name__ == '__main__':
+    import sys
+    check = '--check' in sys.argv[1:]
+    tracks, gaps, report = build()
+    out = payload(tracks, gaps)
+    text = serialise(out)
+    path = f'{ROOT}/frontend/data/track-ladders.json'
+    gap_path = f'{ROOT}/tools-roadmap/gaps.json'
+    gap_text = serialise(gaps)
+
+    if check:
+        current = open(path).read() if os.path.exists(path) else ''
+        current_gaps = open(gap_path).read() if os.path.exists(gap_path) else ''
+        if current == text and current_gaps == gap_text:
+            print(f'ladder source: in sync — {len(tracks)} families, '
+                  f'{sum(r["layers"] for r in report.values())} layers, '
+                  f'{sum(r["nodes"] for r in report.values())} steps, '
+                  f'{sum(r["courses"] for r in report.values())} courses, {len(gaps)} declared gaps')
+            raise SystemExit(0)
+        print('FAIL: frontend/data/track-ladders.json does not match tools-roadmap/, so the file and '
+              'the generator are two sources of truth.\n', file=sys.stderr)
+        try:
+            committed = json.loads(current) if current else {}
+        except ValueError:
+            committed = {}
+        for line in drift(committed, out):
+            print('  - ' + line, file=sys.stderr)
+        if current_gaps != gap_text:
+            print('  - tools-roadmap/gaps.json is out of date too', file=sys.stderr)
+        print('\nEither the file was edited by hand (edit tools-roadmap/defs.py instead) or the '
+              'generator moved and the file needs rewriting:\n  python3 tools-roadmap/build.py',
+              file=sys.stderr)
+        raise SystemExit(1)
+
+    open(path, 'w').write(text)
+    open(gap_path, 'w').write(gap_text)
     print('families', len(tracks), '| layers', sum(r['layers'] for r in report.values()),
           '| nodes', sum(r['nodes'] for r in report.values()),
           '| courses', sum(r['courses'] for r in report.values()), '| gaps', len(gaps))
