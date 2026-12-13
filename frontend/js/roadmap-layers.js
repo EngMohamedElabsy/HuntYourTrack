@@ -87,6 +87,22 @@
     return null;
   }
 
+  /* ── what a plan may recommend ─────────────────────────────────────────────
+     The surface is English, so a course the catalogue records in another language is not a course
+     either surface may put on a plan. One definition, read by the onboarding plan and by this
+     canvas: a step that counted a Hebrew or Portuguese row while the plan refused to print it
+     would show two numbers for one step. Nineteen rows also carry language "English" and a title
+     that names another language ("... em Português Brasileiro"), which is a defect in the
+     catalogue; a row whose own title says otherwise is not recommended here whatever its language
+     field says. */
+  var OTHER_LANGUAGE_IN_TITLE = /portugu[eê]s|espa[nñ]ol|fran[cç]ais|deutsch|italiano|t[uü]rk[cç]e|\u0440\u0443\u0441\u0441\u043a|\u0627\u0644\u0639\u0631\u0628\u064a\u0629|\u05e2\u05d1\u05e8\u05d9\u05ea|\u65e5\u672c\u8a9e|\u4e2d\u6587|\ud55c\uad6d\uc5b4|\u0939\u093f\u0928\u094d\u0926\u0940/i;
+
+  function planEligible(row) {
+    if (!row) return false;
+    if (String(row.language || '').trim().toLowerCase() !== 'english') return false;
+    return !OTHER_LANGUAGE_IN_TITLE.test(String(row.title || ''));
+  }
+
   /* A course row that carried a layer would make the tree a claim about the catalogue. It
      does not, and this is the check that says so out loud rather than by habit. */
   function catalogueCarriesLayers(courses) {
@@ -269,6 +285,7 @@
 
   return {
     GUTTER: GUTTER, PAD: PAD, BAND_GAP: BAND_GAP, NODE_GAP: NODE_GAP, HEAD: HEAD,
+    planEligible: planEligible,
     ladderFor: ladderFor,
     layersFor: layersFor,
     layerOfBox: layerOfBox,
