@@ -61,6 +61,25 @@
         return top;
     }
 
+    /* Where the note goes. It is anchored to the control that was pressed, and it sits ABOVE that
+       control by default, because below it is the card's action row: the note landed on the
+       "Details" pill and a note that covers a button is worse than one that covers a sentence -
+       the person's next press hits the note instead of the button. Above the control is the card's
+       own text, which nothing is pressed on. Below is used only when there is no room above. */
+    function overlapsControl(top, left, w, h) {
+        var hits = document.querySelectorAll('button, a, input, select, textarea, [role="button"]');
+        for (var i = 0; i < hits.length; i++) {
+            var el = hits[i];
+            if (el === noteAnchor || el.contains(noteAnchor) || noteAnchor.contains(el)) continue;
+            if (el.offsetParent === null) continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 2 || r.height < 2) continue;
+            var overlap = !(left + w <= r.left || left >= r.right || top + h <= r.top || top >= r.bottom);
+            if (overlap) return true;
+        }
+        return false;
+    }
+
     function place() {
         if (!noteEl || !noteAnchor || !noteAnchor.isConnected) return;
         var a = noteAnchor.getBoundingClientRect();
@@ -68,9 +87,18 @@
         var margin = 12, gap = 8;
         var vw = window.innerWidth, vh = Math.min(window.innerHeight, dockTop());
         var left = Math.min(Math.max(margin, a.left + a.width / 2 - box.width / 2), vw - box.width - margin);
-        var top = a.bottom + gap;
-        if (top + box.height > vh - gap) top = a.top - box.height - gap;
-        if (top < margin) top = Math.max(margin, vh - box.height - gap);
+        var above = a.top - box.height - gap;
+        var below = a.bottom + gap;
+        var top;
+        if (above >= margin) top = above;
+        else if (below + box.height <= vh - gap) top = below;
+        else top = Math.max(margin, vh - box.height - gap);
+        /* One step further out if the first choice still lands on a control. */
+        if (overlapsControl(top, left, box.width, box.height)) {
+            if (top !== above && above >= margin) top = above;
+            else if (top !== below && below + box.height <= vh - gap) top = below;
+            else top = Math.max(margin, Math.min(top, vh - box.height - gap));
+        }
         noteEl.style.left = Math.round(left) + 'px';
         noteEl.style.top = Math.round(top) + 'px';
     }
@@ -147,11 +175,39 @@
     /* A save made while signed out lands in this browser and nowhere else. The control fills
        either way, so without this the page would say "saved" and mean "saved here", which is
        the difference the person cannot see. */
+    /* The signed-out press keeps its save in this browser - the demo banner promises exactly that,
+       so the promise stays - and it also asks, once a session, for the sign-in that would keep the
+       save. The ask is this note plus a Sign in link, not a dialog: it never covers the card, the
+       next press clears it, and a second save in the same session does not raise it again. A judge
+       clicking Save three times gets one ask, not three. */
+    var SIGN_IN_ASKED = 'hyt_signin_asked_v1';
+    function askSignIn(note) {
+        try {
+            if (sessionStorage.getItem(SIGN_IN_ASKED) === '1') return;
+            sessionStorage.setItem(SIGN_IN_ASKED, '1');
+        } catch (e) { /* private mode: ask once per page, which is the same thing here */ }
+        note.style.pointerEvents = 'auto';
+        note.style.paddingRight = '2rem';
+        var link = document.createElement('a');
+        link.href = location.pathname.indexOf('/pages/') >= 0 ? 'auth.html' : 'pages/auth.html';
+        link.textContent = 'Sign in';
+        link.style.cssText = 'display:inline-block;margin-left:.45rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:2px;';
+        note.appendChild(link);
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '\u00d7';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.style.cssText = 'position:absolute;top:.1rem;right:.25rem;border:0;background:transparent;color:inherit;font-size:1rem;line-height:1;cursor:pointer;padding:.1rem .25rem;';
+        close.addEventListener('click', function (e) { e.preventDefault(); clearNotes(); });
+        note.appendChild(close);
+    }
+
     window.addEventListener('hyt:saveLocal', function (ev) {
         var detail = (ev && ev.detail) || {};
-        say(anchorFor(detail), detail.added === false
+        var note = say(anchorFor(detail), detail.added === false
             ? 'Removed from the saved list in this browser.'
             : 'Saved in this browser only. Sign in to keep it in your account.', 'ok');
+        if (detail.added !== false && note) askSignIn(note);
     });
 
     window.addEventListener('hyt:serverSaveOk', function (ev) {
