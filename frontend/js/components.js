@@ -508,7 +508,18 @@ async function submitApplication(oppId, postingOnPlatform) {
             inlineNote.style.display = 'block';
         }
         showToast('You already applied to this posting.', 'info');
+        /* The record exists, so the page behind this dialog has to say so now, not on the next
+           reload. This is also the branch that fires when a student applies twice. */
+        if (window.HYT_DETAILS_APPLIED && typeof window.HYT_DETAILS_APPLIED.refresh === 'function') {
+            try { window.HYT_DETAILS_APPLIED.refresh(); } catch (e) { /* the panel keeps the control it drew */ }
+        }
         return;
+    }
+
+    /* The record exists from here on. details-applied.js owns the panel's applied state and
+       re-reads the list; a page that cannot check leaves the control exactly as it drew it. */
+    if (!error && window.HYT_DETAILS_APPLIED && typeof window.HYT_DETAILS_APPLIED.refresh === 'function') {
+        try { window.HYT_DETAILS_APPLIED.refresh(); } catch (e) { /* the panel keeps the control it drew */ }
     }
 
     const title = document.getElementById('apply-success-title');
