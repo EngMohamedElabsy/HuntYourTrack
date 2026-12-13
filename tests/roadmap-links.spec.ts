@@ -36,8 +36,13 @@ const STEPS = LADDER.layers.slice(0, 5).map((l: any) => `step:${LADDER.id}:${l.n
  * the cap instead of pretending the page is right - and it fails the day the cap is lifted, which
  * is the day the limit is fixed. */
 const DRAWN_PER_LAYER = 3;
+/* The rule counts the stage's NODES, not its steps: a stage authors steps and draws nodes, and
+   where a stage collapses several steps into fewer nodes the two numbers differ - the cap is not
+   the only thing that withholds a box. Counting nodes is what the canvas can actually draw. */
 const STEP_COUNT = LADDER.layers.reduce((n: number, l: any) => n + ((l.steps || []).length), 0);
-const DRAWN_COUNT = LADDER.layers.reduce((n: number, l: any) => n + Math.min(DRAWN_PER_LAYER, (l.steps || []).length), 0);
+const NODE_COUNT = LADDER.layers.reduce((n: number, l: any) => n + ((l.nodes || []).length), 0);
+const DRAWN_COUNT = LADDER.layers.reduce((n: number, l: any) => n + Math.min(DRAWN_PER_LAYER, (l.nodes || []).length), 0);
+const STAGE_SHAPE = LADDER.layers.map((l: any) => `${(l.steps || []).length}/${(l.nodes || []).length}`).join(', ');
 
 async function seedPlan(page: Page) {
   await page.addInitScript(([key, ids, ladder, track]) => {
@@ -83,7 +88,7 @@ test('a plain load with no track chosen opens the empty plan, and choosing one d
   await track.selectOption(TRACK);
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(DRAWN_COUNT);
   const drawn = await page.locator('#hyt-graph .hyt-node.step').count();
-  expect(drawn, `the ${LADDER.id} ladder authors ${STEP_COUNT} steps across ${LADDER.layers.length} layers; the canvas draws ${DRAWN_COUNT} of them, because the tree caps a band at ${DRAWN_PER_LAYER} boxes and nothing on the page reveals the rest. That gap is a known limit, not the whole path - if this number changes, the cap changed and this limit should be re-measured`).toBe(DRAWN_COUNT);
+  expect(drawn, `the ${LADDER.id} ladder authors ${STEP_COUNT} steps over ${NODE_COUNT} nodes across ${LADDER.layers.length} stages (steps/nodes per stage: ${STAGE_SHAPE}); the canvas draws ${DRAWN_COUNT} boxes, because a band is capped at ${DRAWN_PER_LAYER} nodes and nothing on the page reveals the rest. That gap is a known limit, not the whole path - if this number changes, the cap or the collapse changed and this limit should be re-measured`).toBe(DRAWN_COUNT);
 });
 
 test('a line says what the catalogue backs, and the row says the sentence before it is drawn', async ({ page }) => {
