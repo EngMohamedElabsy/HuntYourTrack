@@ -301,9 +301,17 @@
         bands.push(notice);
         y = notice.h + BAND_GAP;
       }
-      /* the family's tagline wraps under its name, so the root band grows with it */
+      /* the family's tagline wraps under its name, so the root band grows with it. When the plan
+         is empty and the ladder is only an offer, it also has to hold the sentence that says so
+         and the button under it: the draw puts that sentence 12px below the tagline and the button
+         14px below the sentence, and this is the room it needs. */
       var taglineLines = o.familyTagline ? wrapLines(o.familyTagline, width - gutter - pad * 2).length : 1;
-      var root = { kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter, h: 96 + Math.max(0, taglineLines - 1) * 17 };
+      var offerRoom = 0;
+      if (o.rootEmpty) {
+        var offerLines = wrapLines(o.rootEmpty, width - gutter - pad * 2).length;
+        offerRoom = 12 + offerLines * 17 + 14 + ADD_BTN + ADD_GAP;
+      }
+      var root = { kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter, h: 96 + Math.max(0, taglineLines - 1) * 17 + offerRoom };
       bands.push(root);
       /* from the root's own top, not from 0: a notice above it already moved the root down, and
          resetting y to root.h dropped the notice's height from every band below it */
