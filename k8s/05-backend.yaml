@@ -1,6 +1,6 @@
 # One Deployment, one Service, one port.
 #
-# The image built from Dockerfile.app serves the site AND the API from the same
+# The image built from ./Dockerfile serves the site AND the API from the same
 # Node process on port 3000: backend/server.js mounts /api/v1 and serves
 # frontend/ as static files. There is no separate frontend container, and
 # 06-frontend.yaml no longer creates one.
@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          # built from Dockerfile.app at the repository root; push it to a registry
+          # built from ./Dockerfile at the repository root; push it to a registry
           # your cluster can pull from and change this tag to match
           image: huntyourtrack/app:2.0.0
           imagePullPolicy: IfNotPresent
