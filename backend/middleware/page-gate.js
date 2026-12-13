@@ -23,6 +23,7 @@
  * any page but these four, and it does not run on a build with no server (the static host), where
  * there is nothing to run it.
  */
+const path = require('path');
 const { readCookie } = require('../lib/session-cookie');
 
 /* The role (or roles) each gated document belongs to. This table is the server's copy of what each
@@ -41,12 +42,34 @@ const GATED_PATHS = Object.keys(GATED);
  * The gated path a request would be served from, or '' when it is not gated.
  * Handles the extension-less form the static handler also answers.
  */
+/**
+ * The gated path a request resolves to, or '' when it resolves to none of the four.
+ *
+ * This matches on what the static handler will actually open, not on the string as it arrived.
+ * express.static decodes percent-escapes and collapses dot segments before it resolves a file, so
+ * /pages/%61dmin.html and /pages/./admin.html are both the console; a matcher that compares the raw
+ * path hands out both while looking correct in any test that spells the URL properly.
+ *
+ * The decode is single, because the static handler decodes once: /pages/%2561dmin.html reaches it as
+ * the literal text %61dmin.html, which is not a file, and it answers 404. Gating that spelling would
+ * turn a 404 into a sign-in redirect, and this gate is not allowed to change what a missing file
+ * does. Same for a trailing slash or a trailing dot, which the handler also refuses.
+ *
+ * Case is left alone for the same reason: /pages/ADMIN.HTML is a 404 on the deployment target, and a
+ * gate that folded case would be claiming a bypass that does not exist.
+ */
 function gatedPathFor(pathname) {
-  const path = String(pathname || '');
-  if (GATED_PATHS.indexOf(path) >= 0) return path;
-  if (!path || path.endsWith('/')) return '';
-  const withExtension = path + '.html';
-  return GATED_PATHS.indexOf(withExtension) >= 0 ? withExtension : '';
+  const raw = String(pathname || '');
+  if (!raw) return '';
+  let decoded;
+  try { decoded = decodeURIComponent(raw); } catch (err) { return ''; }
+  const normal = path.posix.normalize(decoded.split('\\').join('/'));
+  const candidates = [normal];
+  if (!normal.endsWith('/')) candidates.push(`${normal}.html`);
+  for (const candidate of candidates) {
+    if (GATED_PATHS.indexOf(candidate) >= 0) return candidate;
+  }
+  return '';
 }
 
 const ROLE_NOUNS = {
