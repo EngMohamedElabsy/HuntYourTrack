@@ -549,7 +549,7 @@
     items.forEach(function (r) { counts[stateOf(r)] += 1; });
 
     if (!items.length) {
-      host.innerHTML = '<div class="hyt-ach-empty"><p><strong>Nothing yet.</strong> Add the first thing you finished &mdash; a course, a certificate, a competition &mdash; and it appears here, and on your roadmap as a done box.</p></div>' +
+      host.innerHTML = '<div class="hyt-ach-empty"><p><strong>Nothing yet.</strong> Add the first thing you finished.</p></div>' +
         legendHtml();
     } else {
       host.innerHTML = '<ul class="hyt-ach-list">' + items.map(rowHtml).join('') + '</ul>' +
