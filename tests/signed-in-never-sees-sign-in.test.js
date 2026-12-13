@@ -38,4 +38,16 @@ test('the profile page does not offer a sign-in to a reader who is signed in', (
   const card = PROFILE.slice(PROFILE.indexOf('function noneCard('), PROFILE.indexOf('function brokenCard('));
   assert.ok(/hyt_session_user/.test(card), 'the profile empty state does not read the session before offering a way out');
   assert.ok(/own \? own\.href : 'auth\.html'/.test(card), 'the profile empty state still points at auth.html for everybody');
+  assert.ok(/Back to the site/.test(card), 'the profile empty state has no way back to the site');
+});
+
+test('a refused page asks the server for nothing', () => {
+  /* The page modules fire their reads before the guard has answered, so the guard installs a gate
+     on fetch: an API call waits for the guard's answer, and a refused page answers it with the 403
+     the server would have sent. Without the gate, a student visiting the employer workspace sent
+     three employer-only reads and collected three refusals. */
+  assert.ok(/window\.fetch = function/.test(GUARD), 'the guard installs no fetch gate');
+  assert.ok(/AUTH_PATHS/.test(GUARD) && /auth\\\/\(me\|login/.test(GUARD), 'the gate does not exempt the guard own session read');
+  assert.ok(/status: 403/.test(GUARD), 'a refused page does not answer its own calls with the refusal');
+  assert.ok(/guardAnswer = \{ allows: false \}/.test(GUARD), 'the guard never marks a page as refused');
 });
