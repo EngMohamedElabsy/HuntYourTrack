@@ -60,6 +60,16 @@
       "enrollmentUrl": "https://www.uni-speyer.de/studium/masterstudium/master-efa/profil",
       "title": "Etudes franco-allemandes - Communication et coopération internationales (M.A. EFA-CECI)",
       "evidence": "title read from the body of the page at the enrollmentUrl on 2026-12-12: the programme heading and the breadcrumb both read \"Etudes franco-allemandes - Communication et coopération internationales (M.A. EFA-CECI)\". The shipped row read \"...(M.A. EFA\", cut where the trailing hyphen and code were dropped and the bracket left open."
+    },
+    {
+      "id": "course-web-01",
+      "language": "English",
+      "evidence": "the course's own page at https://cs50.harvard.edu/web/ is written in English - its title and body text both are - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title"
+    },
+    {
+      "id": "course-web-02",
+      "language": "English",
+      "evidence": "the course's own page at https://fullstackopen.com/en/ is written in English - the /en/ edition of the site, title and body text - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title"
     }
   ],
   "removed": [
