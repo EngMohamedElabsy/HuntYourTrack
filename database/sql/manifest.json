@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "comment": [
+    "The order the migrations run in, and the only place that order is written down.",
+    "It is a list, not a sort: backend/db/migrate.js reads this file and runs the entries",
+    "top to bottom. The file names still start with a number, but nothing sorts them.",
+    "",
+    "NEVER reorder an entry and NEVER rename a file. schema_migrations records the file",
+    "name (not its path), so a renamed migration looks new to a database that already ran",
+    "it and would be applied a second time against live data. Moving a file between",
+    "folders is safe for exactly that reason: the name travels with it.",
+    "",
+    "A new migration goes at the end of this list, in the folder that owns it."
+  ],
+  "folders": [
+    "core",
+    "provider",
+    "employer",
+    "student",
+    "admin"
+  ],
+  "migrations": [
+    {
+      "seq": 1,
+      "folder": "core",
+      "file": "001_users_rbac.sql"
+    },
+    {
+      "seq": 2,
+      "folder": "student",
+      "file": "002_student_profiles.sql"
+    },
+    {
+      "seq": 3,
+      "folder": "core",
+      "file": "003_sessions.sql"
+    },
+    {
+      "seq": 4,
+      "folder": "student",
+      "file": "004_applications.sql"
+    },
+    {
+      "seq": 5,
+      "folder": "provider",
+      "file": "005_courses_catalog.sql"
+    },
+    {
+      "seq": 6,
+      "folder": "core",
+      "file": "001_schema.sql"
+    },
+    {
+      "seq": 7,
+      "folder": "provider",
+      "file": "002_course_visibility.sql"
+    },
+    {
+      "seq": 8,
+      "folder": "employer",
+      "file": "003_widen_internship_location.sql"
+    },
+    {
+      "seq": 9,
+      "folder": "core",
+      "file": "004_stale_flags.sql"
+    },
+    {
+      "seq": 10,
+      "folder": "provider",
+      "file": "005_provider_coverage_source.sql"
+    },
+    {
+      "seq": 11,
+      "folder": "provider",
+      "file": "006_widen_url_columns.sql"
+    },
+    {
+      "seq": 12,
+      "folder": "student",
+      "file": "007_user_roadmaps.sql"
+    },
+    {
+      "seq": 13,
+      "folder": "provider",
+      "file": "008_shape_parity.sql"
+    },
+    {
+      "seq": 14,
+      "folder": "provider",
+      "file": "009_widen_course_ids.sql"
+    },
+    {
+      "seq": 15,
+      "folder": "employer",
+      "file": "010_employer_postings.sql"
+    },
+    {
+      "seq": 16,
+      "folder": "provider",
+      "file": "011_provider_connectors.sql"
+    },
+    {
+      "seq": 17,
+      "folder": "provider",
+      "file": "012_connector_sources.sql"
+    },
+    {
+      "seq": 18,
+      "folder": "admin",
+      "file": "013_record_verifications.sql"
+    },
+    {
+      "seq": 19,
+      "folder": "student",
+      "file": "014_verifications_for_app_users.sql"
+    },
+    {
+      "seq": 20,
+      "folder": "admin",
+      "file": "015_service_actions.sql"
+    },
+    {
+      "seq": 21,
+      "folder": "student",
+      "file": "015_skill_index.sql"
+    },
+    {
+      "seq": 22,
+      "folder": "core",
+      "file": "016_accounts.sql"
+    },
+    {
+      "seq": 23,
+      "folder": "provider",
+      "file": "017_catalogue_spine.sql"
+    },
+    {
+      "seq": 24,
+      "folder": "provider",
+      "file": "018_description_provenance.sql"
+    },
+    {
+      "seq": 25,
+      "folder": "employer",
+      "file": "019_widen_job_location.sql"
+    },
+    {
+      "seq": 26,
+      "folder": "provider",
+      "file": "020_connector_board_identity.sql"
+    },
+    {
+      "seq": 27,
+      "folder": "employer",
+      "file": "021_job_description_shard.sql"
+    },
+    {
+      "seq": 28,
+      "folder": "employer",
+      "file": "022_job_labels.sql"
+    },
+    {
+      "seq": 29,
+      "folder": "provider",
+      "file": "023_connector_feed_kind.sql"
+    },
+    {
+      "seq": 30,
+      "folder": "employer",
+      "file": "024_job_last_seen.sql"
+    },
+    {
+      "seq": 31,
+      "folder": "admin",
+      "file": "025_account_status.sql"
+    },
+    {
+      "seq": 32,
+      "folder": "core",
+      "file": "025_password_resets.sql"
+    },
+    {
+      "seq": 33,
+      "folder": "core",
+      "file": "026_avatar_mediumtext.sql"
+    },
+    {
+      "seq": 34,
+      "folder": "student",
+      "file": "027_application_posting_target.sql"
+    },
+    {
+      "seq": 35,
+      "folder": "student",
+      "file": "028_application_target_unique.sql"
+    },
+    {
+      "seq": 36,
+      "folder": "student",
+      "file": "029_legacy_posting_applications.sql"
+    },
+    {
+      "seq": 37,
+      "folder": "provider",
+      "file": "030_provider_accounts.sql"
+    },
+    {
+      "seq": 38,
+      "folder": "core",
+      "file": "031_app_users_view_keeps_status.sql"
+    },
+    {
+      "seq": 39,
+      "folder": "admin",
+      "file": "032_admin_hierarchy.sql"
+    },
+    {
+      "seq": 40,
+      "folder": "core",
+      "file": "033_thread_pair.sql"
+    },
+    {
+      "seq": 41,
+      "folder": "core",
+      "file": "034_platform_thread_key.sql"
+    },
+    {
+      "seq": 42,
+      "folder": "admin",
+      "file": "035_report_thread.sql"
+    },
+    {
+      "seq": 43,
+      "folder": "employer",
+      "file": "036_resubmitted_at.sql"
+    },
+    {
+      "seq": 44,
+      "folder": "core",
+      "file": "037_message_reply_and_reaction.sql"
+    },
+    {
+      "seq": 45,
+      "folder": "student",
+      "file": "038_profile_publications.sql"
+    },
+    {
+      "seq": 46,
+      "folder": "student",
+      "file": "039_student_achievements.sql"
+    },
+    {
+      "seq": 47,
+      "folder": "provider",
+      "file": "040_provider_connector_duplicate_index.sql"
+    }
+  ]
+}

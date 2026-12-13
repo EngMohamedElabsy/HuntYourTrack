@@ -1,15 +1,21 @@
 'use strict';
 /**
- * Applies every .sql file in database/sql in filename order, once each, then the
- * core migrations in database/sql/core. The top-level files are the original
- * schema (users, roles, opportunity_applications, ...): the legacy routers mounted
- * by backend/routes/legacy.bridge.js query those tables, so a full-mode install
- * needs them too. Every statement in them is CREATE TABLE IF NOT EXISTS and none of
- * the names collide with the core tables. Applied filenames are recorded in
- * schema_migrations.
+ * Applies the migrations database/sql/manifest.json lists, in the order it lists them, once each,
+ * and records the file name of each in schema_migrations.
  *
- *   node src/db/migrate.js          -- apply pending migrations
- *   node src/db/migrate.js --drop   -- drop all tables, then apply everything
+ * The files live in one folder per role (core, provider, employer, student, admin) and the folders
+ * are a taxonomy, not a schedule: the schedule is the manifest's list. Nothing here sorts file
+ * names, so a migration's position is a decision written down in that file rather than a side
+ * effect of what the file happens to be called.
+ *
+ * IDENTITY. schema_migrations keys on the file NAME, not its path, and that is deliberate: it is
+ * what let every file move into a role folder without a database that had already run it applying
+ * it a second time. The other half of that bargain is that a file is never renamed - a rename
+ * reads as a new migration, and a migration is not written to survive being applied twice. See
+ * database/sql/README.md.
+ *
+ *   node backend/db/migrate.js          -- apply what the manifest lists and the database has not seen
+ *   node backend/db/migrate.js --drop   -- drop every table and view, then apply all of it
  */
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +23,9 @@ const mysql = require('mysql2/promise');
 const env = require('../config/env');
 const { main: repairRegistry } = require('../../scripts/ci/repair-registry-certificate');
 
-const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'sql');
-const SQL_DIR = path.join(SQL_ROOT, 'core');
+// The order lives in database/sql/manifest.json and the checks on it live in migration-plan.js,
+// which needs no database driver - the suite reads the plan without one.
+const { loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE } = require('./migration-plan');
 
 /**
  * The two kinds of object a reset has to remove, separated, because they are not removed the same
@@ -37,6 +44,7 @@ function splitSchemaObjects(rows) {
 
 async function main() {
   const drop = process.argv.includes('--drop');
+  const plan = loadPlan();
   const conn = await mysql.createConnection({
     host: env.mysql.host,
     port: env.mysql.port,
@@ -77,21 +85,28 @@ async function main() {
   const [appliedRows] = await conn.query('SELECT filename FROM schema_migrations');
   const applied = new Set(appliedRows.map((r) => r.filename));
 
-  const scan = (dir) => fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.sql'))
-    .sort()
-    .map((file) => ({ file, dir }));
-  const files = [...scan(SQL_ROOT), ...scan(SQL_DIR)];
-  for (const { file, dir } of files) {
+  console.log(`[migrate] plan: ${plan.length} migration(s) from database/sql/${MANIFEST_FILE}, folders ${[...new Set(plan.map((p) => p.folder))].join(', ')}`);
+  let appliedNow = 0;
+  for (const { folder, file, path: filePath } of plan) {
     if (applied.has(file)) {
       console.log(`[migrate] skip ${file} (already applied)`);
       continue;
     }
-    const sql = fs.readFileSync(path.join(dir, file), 'utf8');
+    const sql = fs.readFileSync(filePath, 'utf8');
     await conn.query(sql);
     await conn.query('INSERT INTO schema_migrations (filename) VALUES (?)', [file]);
+    appliedNow += 1;
     console.log(`[migrate] applied ${file}`);
   }
+
+  // A row here is a migration this database ran that the folders no longer hold. Nothing re-runs
+  // it, so the run is not stopped, but silence would hide a rename - the one mistake that would
+  // apply a migration twice.
+  const orphans = appliedButMissing(applied, plan);
+  if (orphans.length) {
+    console.log(`[migrate] warning: ${orphans.length} recorded migration(s) have no file in the manifest: ${orphans.join(', ')}`);
+  }
+  console.log(`[migrate] ${appliedNow} applied, ${plan.length - appliedNow} already recorded`);
 
   const [rows] = await conn.query(
     'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name'
@@ -111,4 +126,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { splitSchemaObjects };
+module.exports = { splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE };
