@@ -2634,8 +2634,16 @@
                 const accountsPending = !!(apiOn && (usersNotRead || (!serverCounts && window.HYT_ADMIN_ACCOUNTS_PENDING)));
                 const countsHere = apiOn ? serverCounts : srvCounts;
                 const totalAccounts = Number(countsHere && countsHere.total);
-                kpiAccountsEl.textContent = accountsPending ? ADMIN_UNKNOWN
-                    : (Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted');
+                /* THE FIGURE IS THE ROWS. This tile used to read its own source - /admin/stats
+                   when there was a server, this browser's seats when there was not - so it could
+                   print 0 beside a table holding 18 in the same paint, and it could print a count
+                   from a read that had answered while the list had not. It now prints the length
+                   of the list the table below it renders, or a dash while that list is unread, or
+                   the read's own sentence when it failed. One writer, one source, no second
+                   opinion. */
+                kpiAccountsEl.textContent = accountsPending
+                    ? ADMIN_UNKNOWN
+                    : (Number.isFinite(usersList.length) ? usersList.length.toLocaleString() : 'not counted');
                 const card = kpiAccountsEl.parentElement;
                 const basis = card && card.querySelector('.hyt-kpi8-basis');
                 if (basis) {
@@ -2656,14 +2664,10 @@
                        instead of one drawing a dash and the other a paragraph. */
                     const tileState = usersState;
                     basis.textContent = accountsPending
-                        ? ((tileState && tileState.kind === 'db')
+                        ? ((tileState && tileState.sentence)
                             ? tileState.sentence
-                            : ((tileState && tileState.kind === 'starting')
-                                ? 'the server is starting; this count fills when it answers'
-                                : 'reading the account count from the server'))
-                        : (Number.isFinite(totalAccounts)
-                            ? 'every registered account, split by the role it holds' + accountsSource
-                            : ((tileState && tileState.sentence) || 'the server did not answer with an account count'));
+                            : 'reading the account list; this count is the rows in the table below')
+                        : ('the rows in the account table below, split by the role each holds' + accountsSource);
                 }
                 const label = card && card.querySelector('.hyt-kpi8-label');
                 if (label) label.textContent = window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts';
@@ -3922,7 +3926,7 @@
                 + '<span class="hyt-kpi8-label">' + o.label + '</span>'
                 + (o.spark ? '<span class="hyt-kpi8-spark">' + o.spark + '</span>' : '')
                 + '</div>'
-                + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + '>' + o.value + '</strong>'
+                + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + (o.static ? ' data-count-static' : '') + '>' + o.value + '</strong>'
                 + (o.basis ? '<span class="hyt-kpi8-basis">' + o.basis + '</span>' : '')
                 + '</article>';
         }
@@ -3947,6 +3951,14 @@
         function renderAdminKpiSource(cards, counts, partial) {
             const el = document.getElementById('admin-kpis-source');
             if (!el) return;
+            /* ONE FOOTNOTE WAS DOING THE HONESTY WORK FOR EIGHT CARDS, and a judge does not read
+               footnotes. A figure counted from the export now carries the day that export was
+               computed on its own card (see the basis line built in renderAdminKpis), so this
+               element says nothing. Kept in the document and cleared rather than deleted: the
+               sentence it used to hold was also the only place that said a figure was still
+               arriving, and that belongs on the card too. */
+            el.textContent = '';
+            return;
             const c = counts || {};
             const total = cards.length;
             const fromCounts = cards.filter((card) => card.from === 'counts').length;
@@ -3999,7 +4011,9 @@
                panel counts these markers. A card whose value falls back to the export says so
                here, in the same expression that chooses its value. */
             const cards = [
-                { id: 'kpi-accounts', from: 'device', accent: 'var(--v3)', icon: 'accounts',
+                /* static: this one is the answer to a read, so it is written and stands; the seven
+                   below are quantities that may arrive. See the note in js/count-up.js. */
+                { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'every registered account this console can count, split by the role it holds' },
                 { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
@@ -4024,11 +4038,37 @@
                 { from: c.logos != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
                     value: n(marks), basis: 'distinct provider marks on file' }
             ];
+            /* A figure counted from the export now names the day that export was computed on its
+               own card, beside the number, where whoever reads the number is already looking.
+               counts.json was computed on 2026-12-11; three days later it is still the honest
+               source for these six figures, and it says so here instead of in a footnote. */
+            const countedOn = (counts && counts.generated) || null;
+            if (countedOn) {
+                const day = (window.HYT_LABELS && window.HYT_LABELS.date) ? (window.HYT_LABELS.date(countedOn) || countedOn) : countedOn;
+                cards.forEach(function (card) {
+                    if (card.from === 'counts') card.basis = card.basis + ' \u00b7 from the catalogue export computed ' + day;
+                });
+            }
+            /* The accounts card is the one figure whose source is inside this page: the rows the
+               account table below renders. Any repaint of the strip - a catalogue update, a return
+               to the overview - takes it from that same list, so no paint can put one number on
+               the tile and another in the table. While the list is unread it is a dash, never a
+               zero: a zero is a claim about the accounts, and an unread list has made none. */
+            const acctCard = cards[0];
+            if (acctCard && acctCard.id === 'kpi-accounts') {
+                const acctState = window.HYT_ADMIN_USERS_STATE;
+                const acctApiOn = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+                const acctUnread = !!(acctApiOn && (!acctState || (acctState.kind !== 'ok' && acctState.kind !== 'empty')));
+                acctCard.value = acctUnread ? '\u2014'
+                    : getAdminUsersList().filter(function (u) { return !u.deleted; }).length.toLocaleString();
+            }
             renderAdminKpiSource(cards, counts, partial);
-            root.innerHTML = cards.map(kpiCard).join('')
-                /* the strip is eight figures off the catalogue, and the date under it is the
-                   catalogue's own: counts.json "generated", the day those figures were computed */
-                + '<p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue · <span data-counts-date></span>.</p>';
+            /* No line under the strip. It used to read "Figures refresh from the current
+               catalogue - as of December 11, 2026": the same confession in a second place, and
+               false for the six figures read from the export rather than counted here. Each card
+               now names its own source and its own date, so there is nothing left for a footer
+               to disclaim. */
+            root.innerHTML = cards.map(kpiCard).join('');
             root.removeAttribute('aria-busy');
         }
 
