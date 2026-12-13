@@ -2,6 +2,9 @@
   "generated": "2026-12-08",
   "about": "Every catalogue provider string resolves to exactly one provider record. Variants are spelling differences of one organisation and are merged. Composites are courses offered jointly by several organisations: the row keeps the lead record as its provider and the full string in credit, so the partnership is still credited.",
   "variants": {
+    "South Valley University": "Qena University",
+    "Helwan University": "Capital University",
+    "Kafr El-Sheikh University": "Kafrelsheikh University",
     "The Hong Kong University of Science and Technology": "Hong Kong University of Science and Technology",
     "The World Bank Group": "World Bank Group",
     "École Polytechnique Fédérale de Lausanne": "École polytechnique fédérale de Lausanne",
