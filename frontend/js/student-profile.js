@@ -297,6 +297,21 @@
         return model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done';
     }
 
+    /* The stored track is a slug ("backend"). This page is read by people who do not know the
+       catalogue's field names, so it goes through the one place the product turns a value into
+       words, with the plain reading as the fallback. */
+    function trackWords(value) {
+        var v = String(value || '').trim();
+        if (!v) return '';
+        try {
+            if (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
+                var out = window.HYT_LABELS.trackLabel(v);
+                if (out) return out;
+            }
+        } catch (e) { /* fall through */ }
+        return v.charAt(0).toUpperCase() + v.slice(1);
+    }
+
     function profileCard(model) {
         var card = h('article', 'sys-card pf-card');
 
@@ -327,7 +342,7 @@
             var track = h('div', 'pf-track');
             var trackText = h('div', 'pf-track-text');
             trackText.appendChild(h('p', 'pf-track-label', 'Track'));
-            trackText.appendChild(h('p', 'pf-track-name', model.track || 'No track named yet'));
+            trackText.appendChild(h('p', 'pf-track-name', trackWords(model.track) || 'No track named yet'));
             trackText.appendChild(h('p', 'pf-track-steps', planLine(model)));
             track.appendChild(trackText);
             card.appendChild(track);
@@ -596,7 +611,12 @@
         if (state.mode === 'self') host.appendChild(selfBar());
         if (state.mode === 'visitor' || state.mode === 'self') host.appendChild(snapshotStamp(state.model));
         host.appendChild(profileCard(state.model));
-        LIST_KEYS.forEach(function (key) { host.appendChild(sectionNode(key)); });
+        /* A shared link draws the seven sections and nothing else: the typed lists are the
+           owner's editing surface, and on the page a company opens they would print the same
+           achievements twice, once without evidence. */
+        if (state.mode !== 'visitor') {
+            LIST_KEYS.forEach(function (key) { host.appendChild(sectionNode(key)); });
+        }
         var summary = document.getElementById('pf-share-summary');
         if (summary) summary.textContent = shareSummary();
         if (state.mode === 'owner') {
@@ -1081,9 +1101,28 @@
     /* One place that turns the page into a payload, used by both kinds of link: the fragment one
        that carries the profile and the short one that points at it. Two builders would be two
        shapes, and the second would eventually show something the first would not. */
+    /* The answers the student gave the wizard, read from the account at the moment they publish.
+       They are what makes the shared page show skills, work and languages instead of three empty
+       sections. A read that fails publishes the rest rather than blocking the link. */
+    function answersForShare() {
+        var tk = '';
+        try { tk = window.localStorage.getItem('hyt_token') || window.sessionStorage.getItem('hyt_token') || ''; } catch (e) { tk = ''; }
+        if (!tk || tk === 'undefined') return Promise.resolve(null);
+        return window.fetch(apiBase() + '/auth/me', { headers: { Accept: 'application/json', authorization: 'Bearer ' + tk }, credentials: 'omit' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (out) {
+                var u = out && (out.user || out);
+                var doc = u && u.onboardingAnswers;
+                return (doc && doc.answers) || null;
+            })
+            .catch(function () { return null; });
+    }
+
     function payloadForShare() {
         var model = state.model;
-        return photoForLink(model.photo).then(function (photo) {
+        return Promise.all([photoForLink(model.photo), answersForShare()]).then(function (both) {
+            var photo = both[0];
+            var answers = both[1];
             return SHARE.build({
                 id: model.id,
                 at: Date.now(),
@@ -1099,7 +1138,8 @@
                 certificates: model.certificates,
                 courses: model.courses,
                 links: model.links,
-                photo: photo
+                photo: photo,
+                answers: answers
             });
         });
     }

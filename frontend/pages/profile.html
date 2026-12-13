@@ -128,6 +128,46 @@
     <script src="../js/profile-share.js"></script>
     <script src="../js/profile-plan.js"></script>
     <script src="../js/student-profile.js"></script>
+    <!-- The seven sections a company reads: skills, courses, internships, jobs, achievements and
+         the rest, each drawn from the account or the published snapshot and never from both at
+         once. js/profile-sections.js owns the shape; this only places it on the page. -->
+    <script src="../js/profile-sections.js"></script>
+    <script>
+    (function () {
+      'use strict';
+      function place() {
+        var main = document.getElementById('pf-col-main');
+        if (!main || !window.HYT_PROFILE_SECTIONS) return;
+        var host = document.getElementById('pf-seven-sections');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'pf-seven-sections';
+          host.className = 'pf-seven';
+          main.appendChild(host);
+        }
+        if (host.getAttribute('data-done') === '1') return;
+        window.HYT_PROFILE_SECTIONS.mount(host).then(function (cards) {
+          if (cards && cards.length) host.setAttribute('data-done', '1');
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(place, 900); });
+      else setTimeout(place, 900);
+      document.addEventListener('hyt:session-ready', function () { setTimeout(place, 400); });
+      setTimeout(place, 2200);
+      /* The page redraws its own column when a session or a snapshot arrives, which takes my
+         container with it. Put it back rather than racing the redraw with a longer delay. */
+      var main = document.getElementById('pf-col-main');
+      if (main && window.MutationObserver) {
+        /* The page redraws its own column when a session or a snapshot arrives, which takes this
+           container with it: put it back. The order a phone lays out is the stylesheet's job -
+           .pf-seven sits at the sections' order - not a move done here after the fact. */
+        new MutationObserver(function () {
+          var host = document.getElementById('pf-seven-sections');
+          if (!host || !host.isConnected) place();
+        }).observe(main, { childList: true });
+      }
+    })();
+    </script>
     <!-- One dock on every page: the list, then the renderer. -->
     <script src="../js/dock-model.js"></script>
     <script src="../js/dock.js"></script>

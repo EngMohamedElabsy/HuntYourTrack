@@ -33,6 +33,7 @@
         name: 120, department: 80, faculty: 40, country: 60, bio: 400,
         track: 80, id: 64, steps: 9999,
         rows: 12, title: 120, from: 80, year: 9, url: 400,
+        answers: 900, answerItem: 60, answerItems: 12,
         links: 6, linkTitle: 60,
         photo: 6000
     };
@@ -90,6 +91,28 @@
 
     /* The one shape a profile travels in. Everything the page draws is read from here, so the
        page that packs a link and the page that opens it cannot disagree about what a field is. */
+    /* The answers a student chose to publish, bounded and whitelisted. The shared page builds
+       skills, work and languages from these, so without them a stranger reads a profile that looks
+       like the student did nothing. Only what a stranger may read is kept: no phone, no date of
+       birth, no email. */
+    var ANSWER_TEXT = ['city', 'study', 'university', 'major', 'track', 'work', 'workText', 'workPlace', 'workWhen', 'budget'];
+    var ANSWER_LISTS = ['skills', 'languages'];
+
+    function answerBlock(src) {
+        if (!src || typeof src !== 'object') return undefined;
+        var out = {};
+        ANSWER_TEXT.forEach(function (k) {
+            var v = str(src[k], LIMITS.answerItem * 2);
+            if (v) out[k] = v;
+        });
+        ANSWER_LISTS.forEach(function (k) {
+            if (!Array.isArray(src[k])) return;
+            var list = src[k].map(function (v) { return str(v, LIMITS.answerItem); }).filter(Boolean).slice(0, LIMITS.answerItems);
+            if (list.length) out[k] = list;
+        });
+        return Object.keys(out).length ? out : undefined;
+    }
+
     function snapshot(input) {
         var src = input && typeof input === 'object' ? input : {};
         var out = {
@@ -109,6 +132,8 @@
             links: [],
             photo: safeImage(src.photo)
         };
+        var published = answerBlock(src.answers);
+        if (published) out.answers = published;
         /* done is the student's own count of finished boxes, and it is optional on purpose: a link
            made before the profile read the roadmap's done store carries none, and the page then
            says the plan's size instead of printing a zero it cannot back. */
