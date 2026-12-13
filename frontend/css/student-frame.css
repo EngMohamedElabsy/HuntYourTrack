@@ -14,54 +14,39 @@
    =========================================================================== */
 
 /* ------------------------------------------------------------------ palette */
+/* Every colour below is a token from css/system.css, by role. The frame's own ground,
+   cards, hairlines and action colour live there as --ground-*, --line-*, --ink-* and
+   --action-*, so a theme switch moves this page with the rest of the site and no raw
+   value appears in this file. */
 :root,
-[data-theme="dark"] {
-  --sf-page:        #06070b;
-  --sf-page-glow:   rgba(37, 78, 180, 0.20);
-  --sf-card:        #0b0c12;
-  --sf-card-raised: #101118;
-  --sf-card-inset:  #080910;
-  --sf-line:        rgba(255, 255, 255, 0.075);
-  --sf-line-strong: rgba(255, 255, 255, 0.14);
-  --sf-ink:         #eef1f6;
-  --sf-ink-soft:    #c3c9d6;
-  --sf-muted:       #8b93a3;
-  --sf-faint:       #6b7280;
-  --sf-accent:      #2f6bff;
-  --sf-accent-ink:  #ffffff;
-  --sf-accent-soft: rgba(47, 107, 255, 0.14);
-  --sf-accent-line: rgba(47, 107, 255, 0.38);
-  --sf-good:        #34d399;
-  --sf-good-soft:   rgba(52, 211, 153, 0.13);
-  --sf-warn:        #f5b544;
-  --sf-warn-soft:   rgba(245, 181, 68, 0.13);
-  --sf-bad:         #f87171;
-  --sf-bad-soft:    rgba(248, 113, 113, 0.13);
+[data-theme="dark"],
+[data-theme="light"] {
+  --sf-page:        var(--ground-page);
+  --sf-page-glow:   var(--ground-page-wash);
+  --sf-card:        var(--ground-card);
+  --sf-card-raised: var(--ground-card-raised);
+  --sf-card-inset:  var(--ground-card-inset);
+  --sf-line:        var(--line-hairline);
+  --sf-line-strong: var(--line-hairline-strong);
+  --sf-ink:         var(--ink-title);
+  --sf-ink-soft:    var(--ink-body);
+  --sf-muted:       var(--ink-quiet);
+  --sf-faint:       var(--ink-faint);
+  --sf-accent:      var(--action-fill);
+  --sf-accent-ink:  var(--action-on-fill);
+  --sf-accent-soft: var(--action-wash);
+  --sf-accent-line: var(--action-hairline);
+  --sf-good:        var(--ok-fill);
+  --sf-good-soft:   var(--ok-wash);
+  --sf-warn:        var(--warn-fill);
+  --sf-warn-soft:   var(--warn-wash);
+  --sf-bad:         var(--bad-fill);
+  --sf-bad-soft:    var(--bad-wash);
   --sf-radius-sm:   8px;
   --sf-radius:      12px;
   --sf-radius-lg:   16px;
-  --sf-shadow:      0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px rgba(0, 0, 0, 0.35);
+  --sf-shadow:      var(--shadow-panel);
   --sf-ring:        0 0 0 2px var(--sf-page), 0 0 0 4px var(--sf-accent);
-}
-
-[data-theme="light"] {
-  --sf-page:        #f6f7fb;
-  --sf-page-glow:   rgba(37, 78, 180, 0.10);
-  --sf-card:        #ffffff;
-  --sf-card-raised: #fbfbfe;
-  --sf-card-inset:  #f2f4f9;
-  --sf-line:        rgba(15, 23, 42, 0.10);
-  --sf-line-strong: rgba(15, 23, 42, 0.18);
-  --sf-ink:         #0f172a;
-  --sf-ink-soft:    #334155;
-  --sf-muted:       #5b6577;
-  --sf-faint:       #7c8798;
-  --sf-accent:      #2455e6;
-  --sf-accent-soft: rgba(36, 85, 230, 0.10);
-  --sf-accent-line: rgba(36, 85, 230, 0.30);
-  --sf-good:        #0e9f6e;
-  --sf-good-soft:   rgba(14, 159, 110, 0.12);
-  --sf-shadow:      0 1px 2px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 
 /* ------------------------------------------------------------------ the page */
@@ -69,7 +54,7 @@ body.hyt-ws-body {
   background-color: var(--sf-page);
   background-image:
     radial-gradient(900px 460px at 62% -12%, var(--sf-page-glow), transparent 70%),
-    radial-gradient(700px 380px at 8% 108%, rgba(20, 120, 110, 0.10), transparent 70%);
+    radial-gradient(700px 380px at 8% 108%, var(--action-wash), transparent 70%);
   background-repeat: no-repeat;
   color: var(--sf-ink);
   font-feature-settings: "cv11", "ss01";
@@ -232,7 +217,7 @@ body.hyt-ws-body .hyt-dock .hyt-dock-tile.is-active {
   color: var(--sf-accent-ink);
   background: var(--sf-accent);
   border-color: transparent;
-  box-shadow: 0 8px 20px rgba(47, 107, 255, 0.32);
+  box-shadow: var(--shadow-action);
 }
 
 /* the name is read on hover and by a screen reader, never printed in the rail */
@@ -363,7 +348,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   color: var(--sf-accent-ink);
   background: var(--sf-accent);
   border-color: transparent;
-  box-shadow: 0 8px 18px rgba(47, 107, 255, 0.28);
+  box-shadow: var(--shadow-action);
 }
 
 .sf-secbar-tab .sf-count {
@@ -377,7 +362,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
 }
 
 .sf-secbar-tab[aria-selected="true"] .sf-count,
-.sf-secbar-tab.is-active .sf-count { background: rgba(255, 255, 255, 0.20); }
+.sf-secbar-tab.is-active .sf-count { background: var(--chip-on-active); }
 
 .sf-secbar-spacer { flex: 1 1 auto; }
 
@@ -551,7 +536,7 @@ body.hyt-ws-body .btn-primary {
   background: var(--sf-accent);
   color: var(--sf-accent-ink);
   border-color: transparent;
-  box-shadow: 0 8px 18px rgba(47, 107, 255, 0.24);
+  box-shadow: var(--shadow-action);
 }
 
 body.hyt-ws-body .btn-primary:hover { background: color-mix(in srgb, var(--sf-accent) 88%, white); }
@@ -691,7 +676,7 @@ body.hyt-ws-body textarea:focus {
 .sf-cv-stage.is-done .sf-cv-dot {
   border-color: var(--sf-accent);
   background: var(--sf-accent);
-  color: #fff;
+  color: var(--action-on-fill);
 }
 
 .sf-cv-stage.is-current .sf-cv-dot {
