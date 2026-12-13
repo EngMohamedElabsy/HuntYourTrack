@@ -195,7 +195,7 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
  * backend/lite/routes.js answers, so the page is wired to one shape in both data layers.
  *
  * The rows come from `applications` and only from it: `applications.posting_id`
- * (database/sql/core/027_application_posting_target.sql) is where a posting application lives, and
+ * (database/sql/student/027_application_posting_target.sql) is where a posting application lives, and
  * POST /applications is the only thing that writes one. The legacy opportunity_applications table is
  * not unioned in: nothing in this project reads it, the shipped pages never write it, and the legacy
  * endpoint that does now refuses a posting id (backend/controllers/opportunities.controller.js).
