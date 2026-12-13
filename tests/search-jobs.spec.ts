@@ -30,9 +30,14 @@ test('a query only a job posting matches returns that posting, and its link open
   expect(jobs, `the results page counted ${jobs} job postings for "Cost Control Engineer"`).toBeGreaterThan(0);
   await expect(page.locator('h2', { hasText: /^Jobs \(/ })).toBeVisible();
 
-  const firstLink = page.locator('a[href^="details.html?type=job"]').first();
-  const cardTitle = (await firstLink.locator('div').first().textContent() || '').trim();
+  /* The search page draws a posting with the board's card, so the title is the card's own heading
+     rather than the first div inside the link. The assertion has not moved: the link must open the
+     posting it came from. */
+  const firstCard = page.locator('#search-results-root .hyt-job-card').first();
+  await expect(firstCard).toBeVisible({ timeout: 25000 });
+  const cardTitle = ((await firstCard.locator('h3').first().textContent()) || '').trim();
   expect(cardTitle.length).toBeGreaterThan(3);
+  const firstLink = firstCard.locator('a[href^="details.html?type=job"]').first();
 
   await firstLink.click();
   /* the id is the posting's stored id (its apply url, encoded), not a display slug: this used to
