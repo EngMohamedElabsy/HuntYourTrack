@@ -525,9 +525,9 @@
 
   function legendHtml() {
     return '<ul class="hyt-ach-legend" aria-label="What the three states mean">' +
-        '<li data-state="checked"><b>Checked at the issuer</b> the link is on the issuer\'s own verification page. We checked the address, not your completion.</li>' +
-        '<li data-state="attached"><b>Certificate on file</b> a file is kept ' + whereKept() + '. Nobody has checked it.</li>' +
-        '<li data-state="claimed"><b>Not proven</b> your word only, with nothing behind it.</li>' +
+        '<li data-state="checked"><b>Checked at the issuer</b> \u2014 the link is on the issuer\'s own verification page. We checked the address, not your completion.</li>' +
+        '<li data-state="attached"><b>Certificate on file</b> \u2014 a file is kept ' + whereKept() + '. Nobody has checked it.</li>' +
+        '<li data-state="claimed"><b>Not proven</b> \u2014 your word only, with nothing behind it.</li>' +
       '</ul>';
   }
 
