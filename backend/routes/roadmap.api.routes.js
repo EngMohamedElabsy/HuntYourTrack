@@ -5,6 +5,11 @@
  *   GET  /roadmap?track=<track>   -> { success, roadmap }   roadmap is null when nothing is stored
  *   GET  /roadmap                 -> the same for the track saved most recently, named in the body
  *   PUT  /roadmap  { track, roadmap }  -> { success }
+ *   GET  /roadmaps                -> every saved plan, with how much of each is done
+ *
+ * The single read and the list both answer `progress: { boxes, done, percent }`, from the stored
+ * payload by the rule the canvas uses (lib/roadmap-progress.js), so the dashboard tile and the
+ * roadmap page print the same fraction of the same plan.
  *
  * The roadmap page draws from the browser's own copy first and saves here as well,
  * so the plan follows the student to another device. Both calls are scoped to the
@@ -17,6 +22,8 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
 const { refuseUnknown } = require('../lib/body-keys');
+const { roadmapProgress } = require('../lib/roadmap-progress');
+const { isoAt } = require('../lib/timestamps');
 
 const router = express.Router();
 
@@ -40,8 +47,12 @@ function trackOf(value) {
  * to guess at a date format.
  */
 function stampOf(value) {
-  if (!value) return null;
-  const ms = value instanceof Date ? value.getTime() : Date.parse(String(value).replace(' ', 'T'));
+  /* Read through the same normaliser the ISO answer uses (lib/timestamps.js): the row is UTC, and
+     Date.parse of a naked 'YYYY-MM-DD HH:MM:SS' reads LOCAL time, which put this number two hours
+     away from the instant the page was told in Cairo. */
+  const iso = isoAt(value);
+  if (!iso) return null;
+  const ms = Date.parse(iso);
   return Number.isFinite(ms) ? ms : null;
 }
 
@@ -75,14 +86,21 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
        the SAME track - the row is updated in place, so id keeps its first write - and within one
        second only updated_at could, and cannot. Recorded here rather than fixed: a migration to
        DATETIME(3) is not worth it for this filter. */
-    if (!latest) return res.json({ success: true, track: null, roadmap: null, updatedAt: null, updatedAtMs: null, empty: true });
+    if (!latest) {
+      return res.json({
+        success: true, track: null, roadmap: null, updatedAt: null, updatedAtMs: null, empty: true,
+        progress: roadmapProgress(null),
+      });
+    }
+    const roadmap = payloadOf(latest.payload);
     return res.json({
       success: true,
       track: latest.track,
-      roadmap: payloadOf(latest.payload),
-      updatedAt: latest.updated_at,
+      roadmap,
+      updatedAt: isoAt(latest.updated_at),
       updatedAtMs: stampOf(latest.updated_at),
       empty: false,
+      progress: roadmapProgress(roadmap),
     });
   }
   const track = trackOf(req.query.track);
@@ -91,12 +109,61 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     [req.user.id, track]
   );
   res.set('Cache-Control', 'no-store');
+  const roadmap = row ? payloadOf(row.payload) : null;
   res.json({
     success: true,
     track,
-    roadmap: row ? payloadOf(row.payload) : null,
-    updatedAt: row ? row.updated_at : null,
+    roadmap,
+    updatedAt: row ? isoAt(row.updated_at) : null,
     updatedAtMs: row ? stampOf(row.updated_at) : null,
+    progress: roadmapProgress(roadmap),
+  });
+}));
+
+/* Every plan this account has saved, newest first, each with how much of it is done.
+ *
+ * The roadmap page and the dashboard both need the list: the page to draw its track switcher, the
+ * dashboard to draw one row per plan. Without this the only read was one track at a time, so a
+ * dashboard that wanted to show "3 of 8 done" had to ask once per track it guessed at - and the
+ * browser, which cannot see the other rows, answered its own question from local storage.
+ *
+ * `progress` is the same object the single read answers. `empty` is true for a saved plan with no
+ * boxes on it, which is a real state (a student who saved before adding anything) and not an
+ * error. The totals block counts what the rows hold; `percent` there is null when no plan has a
+ * box, because an average of nothing is not 0%. */
+router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const rows = await queryAll(
+    'SELECT track, payload, created_at, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+    [req.user.id]
+  );
+  const roadmaps = rows.map((row) => {
+    const payload = payloadOf(row.payload);
+    const progress = roadmapProgress(payload);
+    return {
+      track: row.track,
+      boxes: progress.boxes,
+      done: progress.done,
+      percent: progress.percent,
+      empty: progress.boxes === 0,
+      savedAt: isoAt(row.created_at),
+      updatedAt: isoAt(row.updated_at),
+      updatedAtMs: stampOf(row.updated_at),
+    };
+  });
+  const boxes = roadmaps.reduce((sum, r) => sum + r.boxes, 0);
+  const done = roadmaps.reduce((sum, r) => sum + r.done, 0);
+  res.json({
+    success: true,
+    mode: 'mysql',
+    count: roadmaps.length,
+    roadmaps,
+    totals: {
+      roadmaps: roadmaps.length,
+      boxes,
+      done,
+      percent: boxes ? Math.round((done * 100) / boxes) : null,
+    },
   });
 }));
 
@@ -130,7 +197,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     [req.user.id, track, serialised]
   );
   const row = await one('SELECT updated_at FROM user_roadmaps WHERE user_id = ? AND track = ?', [req.user.id, track]);
-  res.json({ success: true, track, updatedAt: row ? row.updated_at : null });
+  res.json({ success: true, track, updatedAt: row ? isoAt(row.updated_at) : null });
 }));
 
 module.exports = router;

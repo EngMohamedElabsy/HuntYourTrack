@@ -6,6 +6,7 @@ const express = require('express');
 const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const { slugify } = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const mongo = require('../db/mongo');
@@ -282,7 +283,55 @@ router.get('/saves', requireAuth, asyncHandler(async (req, res) => {
       r.arabic = true;
     });
   }
-  res.json({ success: true, count: rows.length, saved: rows });
+  /* One shape for the row's date, on every read that hands one back: the saved grid prints it and
+     the notifications list prints theirs, and a naked DATETIME string parses as local time in a
+     browser (lib/timestamps.js). */
+  const out = rows.map((r) => Object.assign({}, r, { created_at: isoAt(r.created_at) }));
+  res.json({ success: true, count: out.length, saved: out });
+}));
+
+/* Saved items by type, with the count for each type the Saved page draws.
+ *
+ * The page draws three sections - Courses, Internships, Jobs - and it used to build those three
+ * counts by reading every saved row in the browser. A count the browser derived is a count that
+ * is wrong the moment a row exists that the browser has not been told about, and it made the page
+ * wait for the whole list before it could print a single heading. This answers the three counts
+ * (plus providers, which saved_items can hold and the page may draw later) from the rows.
+ *
+ * The set counted here is the same set GET /saves returns. That route's employer-posting join is a
+ * LEFT JOIN, so a save whose posting has since gone still comes back as a row with no title; it is
+ * still counted here, because it is still on the student's list. A save that is deleted leaves both
+ * answers together.
+ *
+ * A type with no rows is answered as 0 rather than left out: the page draws the heading either way,
+ * and "no answer" and "none saved" are different facts. */
+const SAVED_TYPES = ['course', 'internship', 'job', 'provider'];
+
+router.get('/saves/summary', requireAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const rows = await queryAll(
+    `SELECT item_type, COUNT(*) AS n, MAX(created_at) AS last_at
+       FROM saved_items WHERE user_id = ? GROUP BY item_type`,
+    [req.user.id]
+  );
+  const byType = new Map(rows.map((r) => [String(r.item_type), r]));
+  const types = SAVED_TYPES.map((type) => {
+    const row = byType.get(type);
+    return {
+      type,
+      count: row ? Number(row.n) : 0,
+      lastSavedAt: row ? isoAt(row.last_at) : null,
+    };
+  });
+  const counts = {};
+  for (const entry of types) counts[entry.type] = entry.count;
+  res.json({
+    success: true,
+    mode: 'mysql',
+    total: types.reduce((sum, entry) => sum + entry.count, 0),
+    counts,
+    types,
+  });
 }));
 
 router.delete('/saves/:id', requireAuth, asyncHandler(async (req, res) => {
@@ -319,7 +368,8 @@ router.get('/notifications', requireAuth, asyncHandler(async (req, res) => {
     'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',
     [req.user.id]
   );
-  res.json({ success: true, count: rows.length, notifications: rows });
+  const out = rows.map((r) => Object.assign({}, r, { created_at: isoAt(r.created_at), read_at: isoAt(r.read_at) }));
+  res.json({ success: true, count: out.length, notifications: out });
 }));
 
 router.post('/notifications/read-all', requireAuth, asyncHandler(async (req, res) => {
