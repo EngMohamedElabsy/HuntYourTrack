@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForCountsIdle } from './count-settled';
 
 /* A read that never resolves, held against every page that has one.
  *
@@ -68,6 +69,10 @@ test('the search page states no count over a list it never drew when the provide
   await page.route('**/data/providers.json*', () => { /* held open, never fulfilled */ });
   await page.goto('/pages/search.html?q=python', { waitUntil: 'domcontentloaded', timeout: 20000 });
   await page.waitForTimeout(3000);
+  /* The tab counts animate up from zero (js/count-up.js). This waits for the counting to stop
+     so the snapshot below is of numbers at rest, without waiting for a figure that never gets
+     one: the whole point here is a page whose data never lands. */
+  await waitForCountsIdle(page);
 
   const state = await page.evaluate(() => {
     const root = document.getElementById('search-results-root');
