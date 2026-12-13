@@ -10,6 +10,7 @@ from ontopic import ONT
 # machine, and a path written for one of them reads nothing anywhere else.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = json.load(open(f'{ROOT}/frontend/data/courses-catalog.json'))
+NEIGHBOURS = json.load(open(f'{ROOT}/tools-roadmap/neighbours.json')).get('courses', {})
 CAT_BY_ID = {str(c.get('id')): c for c in CAT}
 
 NOT_A_COURSE = re.compile(
@@ -159,7 +160,13 @@ def build():
         def on_anchor(c):
             return bool(anchor.search((c.get('title') or '') + ' ' + (c.get('provider') or '')))
         own = [c for c in CAT if (c.get('track') or '') in fams and usable(c) and ont.search(c.get('title') or '') and on_anchor(c)]
-        drawn = [c for c in CAT if (c.get('track') or '') in fam['draws'] and usable(c)]
+        # A family may take a course from a neighbouring track only when that course is on its own
+        # list in tools-roadmap/neighbours.json - a list a person wrote and defended one entry at a
+        # time. "The track is next door" is not a reason, and it is what put a naval-architecture
+        # course in the design ladder: the draw was a whole track, and a whole track holds courses
+        # about other things.
+        allowed_neighbours = set(NEIGHBOURS.get(fam['id'], []))
+        drawn = [c for c in CAT if c['id'] in allowed_neighbours and usable(c)]
         # There is no third pool. A step used to fall back to the whole catalogue filtered by the
         # family's anchor word, and that is how a naval-architecture course ("Design Principles for
         # Ocean Vehicles") reached the first box of the design roadmap and "Poker Theory and
@@ -204,10 +211,10 @@ def build():
         out_layers = []
         for layer in layers:
             nodes = layer['nodes']
-            if not nodes:
-                gaps.append({'family': fam['id'], 'layer': layer['n'], 'layerName': layer['name'],
-                             'node': '(whole layer)', 'why': 'the catalogue holds no course for any node here'})
-                continue
+            # A layer whose every step found nothing stays in the ladder, empty, with each of its
+            # steps declared a hole. Dropping the layer would shorten the path and quietly turn a
+            # five-stage plan into a four-stage one; a stage that says "nothing in the catalogue
+            # covers this yet" is the truth, and it is the same truth the per-step holes tell.
             for spec_node in layer['spec']['nodes']:
                 if spec_node['name'] not in {n['name'] for n in nodes}:
                     gaps.append({'family': fam['id'], 'layer': layer['n'], 'layerName': layer['name'],

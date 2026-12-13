@@ -30,6 +30,13 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "mobile",
+    "layer": 5,
+    "layerName": "Release",
+    "node": "Analytics and crash reports",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "design",
     "layer": 3,
     "layerName": "Research",
@@ -48,6 +55,13 @@
     "layer": 5,
     "layerName": "Show the work",
     "node": "Handoff to engineers",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design",
+    "layer": 5,
+    "layerName": "Show the work",
+    "node": "Case studies",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -163,6 +177,13 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "public-health",
+    "layer": 2,
+    "layerName": "Measure it",
+    "node": "Surveillance",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "electrical-engineering",
     "layer": 3,
     "layerName": "Power and energy",
@@ -174,6 +195,13 @@
     "layer": 4,
     "layerName": "Embedded hardware",
     "node": "Hardware description",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "electrical-engineering",
+    "layer": 5,
+    "layerName": "Build and measure",
+    "node": "Standards and safety",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -192,6 +220,13 @@
    },
    {
     "family": "agriculture",
+    "layer": 1,
+    "layerName": "Soil, plants and climate",
+    "node": "Climate and water",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
     "layer": 2,
     "layerName": "Farming practice",
     "node": "Livestock",
@@ -199,9 +234,44 @@
    },
    {
     "family": "agriculture",
+    "layer": 2,
+    "layerName": "Farming practice",
+    "node": "Pest and disease",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 4,
+    "layerName": "Economics and policy",
+    "node": "Markets and trade",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 4,
+    "layerName": "Economics and policy",
+    "node": "Policy and extension",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
     "layer": 5,
     "layerName": "Work in the field",
     "node": "Research and trials",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 5,
+    "layerName": "Work in the field",
+    "node": "Extension and community",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 5,
+    "layerName": "Work in the field",
+    "node": "Enterprise and careers",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -244,6 +314,13 @@
     "layer": 2,
     "layerName": "Structures",
     "node": "Earthquake and wind",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
+    "layer": 5,
+    "layerName": "Practise civil engineering",
+    "node": "Safety and standards",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -4864,7 +4941,8 @@
        "monitor",
        "capstone",
        "project",
-       "app"
+       "app",
+       "publishing"
       ]
      },
      "nodes": [
@@ -4872,22 +4950,10 @@
        "name": "Publishing",
        "match": [
         "publish",
-        "release",
-        "store"
+        "publishing"
        ],
        "courses": [
-        "coursera-e7Q_luaOEfCd-xKyx35L5Q"
-       ]
-      },
-      {
-       "name": "Analytics and crash reports",
-       "match": [
-        "analytics",
-        "crash",
-        "monitor"
-       ],
-       "courses": [
-        "course-massachusetts-institute--aa8ded"
+        "coursera-k3Uqd1CAEe-SdxJ_Axw1wQ"
        ]
       },
       {
@@ -4904,16 +4970,10 @@
      ],
      "steps": [
       {
-       "course": "coursera-e7Q_luaOEfCd-xKyx35L5Q",
-       "title": "Design, Build, & Publish your Portfolio with Figma & Framer",
-       "provider": "Skillshare",
+       "course": "coursera-k3Uqd1CAEe-SdxJ_Axw1wQ",
+       "title": "Mobile App Notifications, Databases, & Publishing",
+       "provider": "SkillUp",
        "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--aa8ded",
-       "title": "Poker Theory and Analytics",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
       },
       {
        "course": "course-meta-75c907",
@@ -4923,8 +4983,6 @@
       }
      ],
      "drawsOn": [
-      "data-science",
-      "ui-ux-design",
       "web-development"
      ]
     }
@@ -5304,18 +5362,6 @@
        "courses": [
         "coursera-e7Q_luaOEfCd-xKyx35L5Q"
        ]
-      },
-      {
-       "name": "Case studies",
-       "match": [
-        "case study",
-        "case studies",
-        "portfolio review"
-       ],
-       "courses": [
-        "coursera-afsyuZ0rEfC1CRIgVUe25w",
-        "coursera-okMWnBF0EfG7rRI14nVFAw"
-       ]
       }
      ],
      "steps": [
@@ -5324,22 +5370,7 @@
        "title": "Design, Build, & Publish your Portfolio with Figma & Framer",
        "provider": "Skillshare",
        "free": false
-      },
-      {
-       "course": "coursera-afsyuZ0rEfC1CRIgVUe25w",
-       "title": "SEO Case Study: Analyze, Optimize & Grow",
-       "provider": "EDUCBA",
-       "free": false
-      },
-      {
-       "course": "coursera-okMWnBF0EfG7rRI14nVFAw",
-       "title": "Content Marketing Strategy with Real Case Studies",
-       "provider": "EDUCBA",
-       "free": false
       }
-     ],
-     "drawsOn": [
-      "digital-marketing"
      ]
     }
    ],
@@ -7563,7 +7594,8 @@
        "criticism",
        "comparative literature",
        "cultures",
-       "world literature"
+       "world literature",
+       "theory"
       ]
      },
      "nodes": [
@@ -7583,13 +7615,12 @@
       {
        "name": "Literary theory",
        "match": [
-        "literary theory",
-        "theory of literature",
-        "criticism"
+        "literary",
+        "theory"
        ],
        "courses": [
         "course-massachusetts-institute--a86589",
-        "course-ocad-university-e4dc5c"
+        "coursera-R8yLy-aNEfC9UQr_76fJSQ"
        ]
       },
       {
@@ -7625,9 +7656,9 @@
        "free": true
       },
       {
-       "course": "course-ocad-university-e4dc5c",
-       "title": "Criticism & Curatorial Practice",
-       "provider": "OCAD University",
+       "course": "coursera-R8yLy-aNEfC9UQr_76fJSQ",
+       "title": "Music Theory: Essentials of Music Theory for Modern Music",
+       "provider": "Skillshare",
        "free": false
       },
       {
@@ -8876,8 +8907,7 @@
         "auth"
        ],
        "courses": [
-        "coursera-txDPlYnFEfCtHRIwkM9_qw",
-        "coursera-Q4itYrkNEfGabAr_0nhcow"
+        "coursera-txDPlYnFEfCtHRIwkM9_qw"
        ]
       },
       {
@@ -8905,12 +8935,6 @@
        "course": "coursera-txDPlYnFEfCtHRIwkM9_qw",
        "title": "Security Essentials for Modern Developers",
        "provider": "Coursera",
-       "free": false
-      },
-      {
-       "course": "coursera-Q4itYrkNEfGabAr_0nhcow",
-       "title": "AWS Foundations: Core Services, Compute, and Security",
-       "provider": "John Wiley & Sons",
        "free": false
       },
       {
@@ -9118,7 +9142,9 @@
        "tools",
        "blended",
        "hybrid",
-       "flipped"
+       "flipped",
+       "learn",
+       "learning"
       ]
      },
      "nodes": [
@@ -9150,11 +9176,11 @@
        "name": "Blended learning",
        "match": [
         "blended",
-        "hybrid",
-        "flipped"
+        "learn",
+        "learning"
        ],
        "courses": [
-        "coursera-GHB_ULA_EfGUCQ73RgdyRw"
+        "coursera-cmXt0E0REe-mvw5B1R6xfQ"
        ]
       }
      ],
@@ -9172,16 +9198,13 @@
        "free": true
       },
       {
-       "course": "coursera-GHB_ULA_EfGUCQ73RgdyRw",
-       "title": "English for Global Teams: Remote and Hybrid Teams",
-       "provider": "Voxy",
+       "course": "coursera-cmXt0E0REe-mvw5B1R6xfQ",
+       "title": "Accelerate Your Learning with ChatGPT",
+       "provider": "Deep Teaching Solutions",
        "free": false
       }
      ],
-     "fork": true,
-     "drawsOn": [
-      "english-communication"
-     ]
+     "fork": true
     },
     {
      "n": 4,
@@ -10001,20 +10024,22 @@
        "zero trust",
        "monitor",
        "detection",
-       "traffic"
+       "traffic",
+       "protocol",
+       "protocols"
       ]
      },
      "nodes": [
       {
        "name": "Secure protocols",
        "match": [
-        "secure",
-        "encryption",
-        "zero trust"
+        "protocol",
+        "protocols",
+        "secure"
        ],
        "courses": [
-        "coursera-jy_Gd0-KEfGWtRJ02S6Hnw",
-        "coursera-mcIDqIlgEfCdwg4OrVEg2Q"
+        "course-learnquest-83ae91",
+        "edx-curtin-university-iot-networks-and-protocols"
        ]
       },
       {
@@ -10032,15 +10057,15 @@
      ],
      "steps": [
       {
-       "course": "coursera-jy_Gd0-KEfGWtRJ02S6Hnw",
-       "title": "AI Foundations and Secure AI Fundamentals",
-       "provider": "Packt",
+       "course": "course-learnquest-83ae91",
+       "title": "5G Network Architecture and Protocols",
+       "provider": "LearnQuest",
        "free": false
       },
       {
-       "course": "coursera-mcIDqIlgEfCdwg4OrVEg2Q",
-       "title": "Linux Fundamentals: Configure, Secure & Manage",
-       "provider": "EDUCBA",
+       "course": "edx-curtin-university-iot-networks-and-protocols",
+       "title": "IoT Networks and Protocols",
+       "provider": "Curtin University",
        "free": false
       },
       {
@@ -10058,8 +10083,7 @@
      ],
      "drawsOn": [
       "cloud-devops",
-      "cybersecurity",
-      "software-engineering"
+      "cybersecurity"
      ]
     },
     {
@@ -10078,7 +10102,8 @@
        "cloud",
        "azure",
        "aws",
-       "google cloud"
+       "google cloud",
+       "troubleshooting"
       ]
      },
      "nodes": [
@@ -10086,12 +10111,11 @@
        "name": "Troubleshooting",
        "match": [
         "troubleshoot",
-        "diagnos",
-        "support"
+        "troubleshooting"
        ],
        "courses": [
-        "course-amazon-web-services-aae4ba",
-        "coursera-_3wimVTUEe-WGgr_wsulbw"
+        "course-educba-10d7ee",
+        "course-ibm-1809d3"
        ]
       },
       {
@@ -10123,15 +10147,15 @@
      ],
      "steps": [
       {
-       "course": "course-amazon-web-services-aae4ba",
-       "title": "Cloud Support Essentials: A Technical Approach",
-       "provider": "Amazon Web Services",
+       "course": "course-educba-10d7ee",
+       "title": "Azure Network Troubleshooting and Governance",
+       "provider": "EDUCBA",
        "free": false
       },
       {
-       "course": "coursera-_3wimVTUEe-WGgr_wsulbw",
-       "title": "Dell Technologies Technical Support for Software",
-       "provider": "Dell",
+       "course": "course-ibm-1809d3",
+       "title": "Core 1: Hardware and Network Troubleshooting",
+       "provider": "IBM",
        "free": false
       },
       {
@@ -10498,19 +10522,20 @@
        "management",
        "cost",
        "planning",
-       "safety"
+       "safety",
+       "design",
+       "project"
       ]
      },
      "nodes": [
       {
        "name": "Design project",
        "match": [
-        "capstone",
-        "design project",
-        "design and build"
+        "design",
+        "project"
        ],
        "courses": [
-        "course-university-of-colorado-b-c3005e"
+        "course-massachusetts-institute--0165a1"
        ]
       },
       {
@@ -10540,10 +10565,10 @@
      ],
      "steps": [
       {
-       "course": "course-university-of-colorado-b-c3005e",
-       "title": "FPGA Capstone: Building FPGA Projects",
-       "provider": "University of Colorado Boulder",
-       "free": false
+       "course": "course-massachusetts-institute--0165a1",
+       "title": "Design of Electromechanical Robotic Systems",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       },
       {
        "course": "course-massachusetts-institute--31a493",
@@ -10708,17 +10733,6 @@
         "coursera--vwROeU9EemxcA6MYUxOhg",
         "course-utrecht-university-bc6e79"
        ]
-      },
-      {
-       "name": "Surveillance",
-       "match": [
-        "surveillance",
-        "outbreak",
-        "monitoring"
-       ],
-       "courses": [
-        "course-johns-hopkins-university-a5e40d"
-       ]
       }
      ],
      "steps": [
@@ -10732,12 +10746,6 @@
        "course": "course-utrecht-university-bc6e79",
        "title": "Clinical Epidemiology",
        "provider": "Utrecht University",
-       "free": false
-      },
-      {
-       "course": "course-johns-hopkins-university-a5e40d",
-       "title": "Clinical Trials Analysis, Monitoring, and Presentation",
-       "provider": "Johns Hopkins University",
        "free": false
       }
      ],
@@ -11367,18 +11375,6 @@
        "courses": [
         "course-massachusetts-institute--31a493"
        ]
-      },
-      {
-       "name": "Standards and safety",
-       "match": [
-        "standard",
-        "safety",
-        "compliance",
-        "ethic"
-       ],
-       "courses": [
-        "course-l-t-edutech-a6e58d"
-       ]
       }
      ],
      "steps": [
@@ -11393,12 +11389,6 @@
        "title": "Introduction to Electronics, Signals, and Measurement",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-l-t-edutech-a6e58d",
-       "title": "Construction Equipment Maintenance & Safety",
-       "provider": "L&T EduTech",
-       "free": false
       }
      ],
      "drawsOn": [
@@ -12315,17 +12305,6 @@
        "courses": [
         "coursera-bKMhQGQxEe-e0g4kKcdYJQ"
        ]
-      },
-      {
-       "name": "Climate and water",
-       "match": [
-        "climate",
-        "water",
-        "irrigation"
-       ],
-       "courses": [
-        "course-university-of-alberta-23592c"
-       ]
       }
      ],
      "steps": [
@@ -12340,17 +12319,10 @@
        "title": "Plant Design & Economics",
        "provider": "Coursera",
        "free": false
-      },
-      {
-       "course": "course-university-of-alberta-23592c",
-       "title": "Introduction to the Arctic: Climate",
-       "provider": "University of Alberta",
-       "free": false
       }
      ],
      "drawsOn": [
-      "business",
-      "science"
+      "business"
      ]
     },
     {
@@ -12383,18 +12355,6 @@
        "courses": [
         "course-gazipur-agricultural-uni-d42b44"
        ]
-      },
-      {
-       "name": "Pest and disease",
-       "match": [
-        "pest",
-        "disease",
-        "fertil",
-        "protection"
-       ],
-       "courses": [
-        "coursera-IIMpcjZHEfC3HAr_0KfBDw"
-       ]
       }
      ],
      "steps": [
@@ -12403,17 +12363,7 @@
        "title": "Agricultural Extension and Rural Development",
        "provider": "Gazipur Agricultural University",
        "free": false
-      },
-      {
-       "course": "coursera-IIMpcjZHEfC3HAr_0KfBDw",
-       "title": "Environmental Protection and Sustainability",
-       "provider": "Khalifa University",
-       "free": false
       }
-     ],
-     "fork": true,
-     "drawsOn": [
-      "science"
      ]
     },
     {
@@ -12505,7 +12455,8 @@
        "price",
        "policy",
        "extension",
-       "rural"
+       "rural",
+       "economics"
       ]
      },
      "nodes": [
@@ -12513,58 +12464,20 @@
        "name": "Farm economics",
        "match": [
         "economic",
-        "farm management",
-        "cost"
+        "economics"
        ],
        "courses": [
-        "course-massachusetts-institute--04a0ac"
-       ]
-      },
-      {
-       "name": "Markets and trade",
-       "match": [
-        "market",
-        "trade",
-        "price"
-       ],
-       "courses": [
-        "edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-1"
-       ]
-      },
-      {
-       "name": "Policy and extension",
-       "match": [
-        "policy",
-        "extension",
-        "rural"
-       ],
-       "courses": [
-        "coursera-w6WbWj15Eey2HhKRvGWgpQ"
+        "course-university-of-western-au-753b63"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-massachusetts-institute--04a0ac",
-       "title": "Economic Analysis for Business Decisions",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      },
-      {
-       "course": "edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-1",
-       "title": "Entrepreneurship 101 - Getting To Market 1",
-       "provider": "RWTH Aachen University",
-       "free": false
-      },
-      {
-       "course": "coursera-w6WbWj15Eey2HhKRvGWgpQ",
-       "title": "Central Banks and Monetary Policy",
-       "provider": "University of Illinois Urbana-Champaign",
+       "course": "course-university-of-western-au-753b63",
+       "title": "Agriculture, Economics and Nature",
+       "provider": "University of Western Australia",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "business"
      ]
     },
     {
@@ -12586,47 +12499,8 @@
        "career"
       ]
      },
-     "nodes": [
-      {
-       "name": "Extension and community",
-       "match": [
-        "extension",
-        "community",
-        "training"
-       ],
-       "courses": [
-        "course-california-state-univers-12dfbe"
-       ]
-      },
-      {
-       "name": "Enterprise and careers",
-       "match": [
-        "business",
-        "enterprise",
-        "career"
-       ],
-       "courses": [
-        "course-massachusetts-institute--a95b7d"
-       ]
-      }
-     ],
-     "steps": [
-      {
-       "course": "course-california-state-univers-12dfbe",
-       "title": "CSU Learn Training Management",
-       "provider": "California State University, Chico",
-       "free": false
-      },
-      {
-       "course": "course-massachusetts-institute--a95b7d",
-       "title": "Business Analysis Using Financial Statements",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      }
-     ],
-     "drawsOn": [
-      "business"
-     ]
+     "nodes": [],
+     "steps": []
     }
    ],
    "chain": [
@@ -13784,18 +13658,6 @@
        "courses": [
         "course-columbia-university-094c8c"
        ]
-      },
-      {
-       "name": "Safety and standards",
-       "match": [
-        "safety",
-        "standard",
-        "code",
-        "ethic"
-       ],
-       "courses": [
-        "coursera-1uk7gGDBEfG3bg6ZDi685w"
-       ]
       }
      ],
      "steps": [
@@ -13804,17 +13666,10 @@
        "title": "Construction Project Management",
        "provider": "Columbia University",
        "free": false
-      },
-      {
-       "course": "coursera-1uk7gGDBEfG3bg6ZDi685w",
-       "title": "Chemical Process Safety",
-       "provider": "L&T EduTech",
-       "free": false
       }
      ],
      "drawsOn": [
-      "engineering",
-      "mechanical-engineering"
+      "engineering"
      ]
     }
    ],
