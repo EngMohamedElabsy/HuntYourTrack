@@ -20,14 +20,6 @@
             .replace(/"/g, '&quot;');
     }
 
-    function renderAvatarInner(user) {
-        if (user && user.avatarUrl) {
-            return `<img src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(user.name || 'User')}" />`;
-        }
-        const letter = ((user && (user.name || user.email)) || 'U').trim().charAt(0).toUpperCase();
-        return escapeHtml(letter);
-    }
-
     function syncUserCluster(user) {
         if (!user) return;
         /* The account name in the phone capsule is never cut with an ellipsis: it is the whole
@@ -49,7 +41,12 @@
 
         const avatarEl = document.getElementById('hyt-ws-avatar-box');
         const nameEl = document.getElementById('hyt-ws-user-name');
-        if (avatarEl) avatarEl.innerHTML = renderAvatarInner(user);
+        if (avatarEl) {
+            const initial = (user.name || user.email || 'U').trim().charAt(0) || 'U';
+            if (window.HYT_TOPBAR && window.HYT_TOPBAR.paintAvatar) {
+                window.HYT_TOPBAR.paintAvatar(avatarEl, user.avatarUrl, initial);
+            } else avatarEl.textContent = initial.toUpperCase();
+        }
         if (nameEl) nameEl.textContent = user.name || user.email || 'Workspace User';
         /* The workspace chip says so too, by the same rule as the public one: a seeded seat or a
            server-less surface, never a real account. */
