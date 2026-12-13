@@ -141,6 +141,37 @@ for (const tab of ['all', 'courses', 'internships', 'jobs', 'orgs']) {
   });
 }
 
+/* The type is called Students, so it draws students. An employer under that heading is a promise
+   the list does not keep, and it is the kind of thing a reader spots in a second. Employers do not
+   become unreachable: the All tab and the header box still return every account. */
+test('the Students type draws students and leaves every other account out', async () => {
+  const { context, window, results } = harness(() => response(200, {
+    people: [
+      { id: 'a', name: 'Demo Student', role: 'student' },
+      { id: 'b', name: 'Hiring Manager', role: 'employer', provider: 'Coursera' },
+    ],
+  }));
+  await window.HYT_PROVIDER_SEARCH.load();
+  vm.runInContext('setSearchTab("students")', context);
+  await new Promise(setImmediate);
+  const slot = results.people;
+  assert.ok(slot, 'the Students type drew no people slot');
+  assert.ok(slot.innerHTML.includes('Demo Student'), slot.innerHTML);
+  assert.ok(!slot.innerHTML.includes('Hiring Manager'), `an employer was drawn under Students: ${slot.innerHTML}`);
+  assert.ok(slot.innerHTML.includes('People (1)'), `the heading counts the cards it drew: ${slot.innerHTML}`);
+});
+
+test('a query that only matches an employer says so on the Students type instead of showing them', async () => {
+  const { context, window, results } = harness(() => response(200, { people: [{ id: 'b', name: 'Hiring Manager', role: 'employer' }] }));
+  await window.HYT_PROVIDER_SEARCH.load();
+  vm.runInContext('setSearchTab("students")', context);
+  await new Promise(setImmediate);
+  const slot = results.people;
+  assert.ok(slot, 'the Students type drew no people slot');
+  assert.ok(slot.innerHTML.includes('No student by that name'), slot.innerHTML);
+  assert.ok(!slot.innerHTML.includes('Hiring Manager'), slot.innerHTML);
+});
+
 test('a person row says which kind of account it is, and a provider says which provider', async () => {
   const people = [
     { id: 'a', name: 'Mariam Adel', role: 'student', faculty: 'computers-ai', department: 'Computer Science' },
