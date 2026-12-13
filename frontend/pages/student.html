@@ -965,6 +965,7 @@
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
+  <script src="../js/date-format.js"></script>
   <script src="../js/achievements.js"></script>
   <script src="../js/roadmap-layers.js"></script>
   <script src="../js/roadmap-graph.js"></script>
@@ -1378,10 +1379,12 @@
           const per = {};
           let dated = 0;
           saves.forEach((r) => {
-            const t = r.created_at ? new Date(r.created_at) : null;
-            if (!t || isNaN(t)) return;
+            /* the same reader the rest of the student pages use: a value with no zone is the
+               endpoint's bug and is not grouped into a day that might be the wrong one */
+            const k = window.HYT_TIME ? window.HYT_TIME.dayKey(r.created_at, 'saves created_at') : '';
+            if (!k) return;
             dated += 1;
-            per[key(t)] = (per[key(t)] || 0) + 1;
+            per[k] = (per[k] || 0) + 1;
           });
           if (dated) {
             const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
