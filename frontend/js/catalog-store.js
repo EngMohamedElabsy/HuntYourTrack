@@ -3204,10 +3204,19 @@
             slot.innerHTML = title + status('The people search answer could not be read. Try again.');
         } else if (result.state === 'failed') {
             slot.innerHTML = title + status('Could not search for people. Try again.');
-        } else if (!result.people.length) {
-            slot.innerHTML = title + status('No one by that name');
         } else {
-            slot.innerHTML = heading('People (' + result.people.length + ')') + rows(result.people);
+            /* A surface that names one kind of account draws that kind only: the search page's
+               Students type says Students, so an employer under it is a promise the list does not
+               keep. The heading counts what was drawn rather than what came back, so the number
+               and the cards stay one answer. Every other surface passes no role and is unchanged. */
+            const people = options && options.role
+                ? result.people.filter((person) => String((person && person.role) || 'student').toLowerCase() === options.role)
+                : result.people;
+            if (!people.length) {
+                slot.innerHTML = title + status((options && options.emptyText) || 'No one by that name');
+            } else {
+                slot.innerHTML = heading('People (' + people.length + ')') + rows(people);
+            }
         }
         /* A board draws a list of courses, internships or jobs; a query that names one of them
            ("python") must not leave a sentence about people over that list. There the panel is
