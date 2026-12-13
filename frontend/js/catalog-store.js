@@ -1908,7 +1908,7 @@
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    ${(!isCourse && hasVisual) ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
+                    <span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>
                     ${!hasVisual ? '' : isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
@@ -1921,7 +1921,7 @@
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                         </div>
-                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
@@ -4800,6 +4800,11 @@
         // for the jacket: the flat-image check cannot judge an image the browser has not
         // decoded yet, and a curated entry has already been looked at by a person
         const curated = media.dataset && media.dataset.curated === '1';
+        /* A designed track placeholder is drawn to be quiet - a dark gradient with a thin pattern
+           - and the flat-image check read that as a failed photograph and swapped it for the
+           jacket. That check exists to catch a photo that arrived as a white block, so a designed
+           plate is exempt; only a real load failure replaces it. */
+        const designed = img.dataset && img.dataset.designed === '1';
         const fail = () => {
             if (!media || !media.dataset || media.dataset.hardened === '1') return;
             // a curated cover sits below the fold until the row is reached, and a lazy image has
@@ -4812,7 +4817,7 @@
             media.dataset.hardened = '1';
             if (img.naturalWidth > 0) {
                 if (media && media.classList) media.classList.add('is-loaded');
-                if (!curated && isFlatImage(img)) cardCover(media);
+                if (!curated && !designed && isFlatImage(img)) cardCover(media);
             } else cardCover(media);
             return;
         }
@@ -4821,7 +4826,7 @@
             if (img.naturalWidth > 0) {
                 media.dataset.hardened = '1';
                 if (media && media.classList) media.classList.add('is-loaded');
-                if (!curated && isFlatImage(img)) { media.dataset.hardened = '0'; cardCover(media); media.dataset.hardened = '1'; }
+                if (!curated && !designed && isFlatImage(img)) { media.dataset.hardened = '0'; cardCover(media); media.dataset.hardened = '1'; }
             } else fail();
         }, { once: true });
         window.setTimeout(() => { if (!img.complete || img.naturalWidth === 0) fail(); }, 4000);

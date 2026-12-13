@@ -396,23 +396,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
        its track is what the card shows - never a bare logo tile. The map is built by
        scripts/build/card-images.js and keyed by the posting id. */
-    var designedTrack = '';
-    if (!picture && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function') {
-      var art = window.HYT_CARD_IMAGES.for('job', String(j.__jid || ''));
-      if (art && art.track) designedTrack = 'assets/tracks/' + art.track + '.svg';
-      else if (art && art.src) picture = art.src;
+    /* HYT_CARD_ART is the one resolver: it returns the record's own source image when there is
+       one and the designed plate for its track otherwise, already prefixed for /pages/. Asking it
+       here is what keeps a posting's plate off a 404: the map's keys are track names, and the
+       tracks live at the site root, so 'assets/tracks/x.svg' from /pages/jobs.html points at
+       /pages/assets/tracks/x.svg, which does not exist. The plate carries the art alone; the
+       employer's mark is already 12px below it at the top of the body. */
+    var artSrc = '';
+    if (!picture) {
+      var art = (typeof window.HYT_CARD_ART === 'function')
+        ? window.HYT_CARD_ART('job', String(j.__jid || ''))
+        : (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function'
+            ? window.HYT_CARD_IMAGES.for('job', String(j.__jid || '')) : null);
+      if (art && art.src) artSrc = art.src;
+      else if (art && art.track) {
+        artSrc = (window.location.pathname.indexOf('/pages/') !== -1 ? '../' : '') + 'assets/tracks/' + art.track + '.svg';
+      }
     }
-    if (!picture && designedTrack) {
+    if (!picture && artSrc) {
       return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-track-art">'
-        + '<img class="hyt-job-cover-img" src="' + esc(designedTrack) + '" alt="" loading="lazy" decoding="async">'
-        + '<div class="hyt-job-cover-brand">' + mark + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
+        + '<img class="hyt-job-cover-img" src="' + esc(artSrc) + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
     }
     if (picture) {
       return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
         + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
-        + '<span class="hyt-job-kind">Job</span>'
         + '</div>';
     }
     return '<div class="hyt-job-cover hyt-job-cover--post is-nocover">'

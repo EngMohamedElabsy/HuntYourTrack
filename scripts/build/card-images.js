@@ -74,11 +74,21 @@ function trackFor(...values) {
 const out = {};
 const counts = { course: [0, 0, 0, 0], internship: [0, 0, 0, 0], job: [0, 0, 0, 0] };
 const og = read('card-images-og.json', {});
+/* The verdicts from scripts/build/check-card-images.js. A URL that did not answer 200 with an
+   image content type is demoted to the record's track placeholder rather than left on the card. */
+const checked = read('card-images-check.json', {});
+const verified = (url) => {
+  const v = checked[url];
+  if (!v) return true;                       // not checked yet: the run that checks it decides
+  return !!(v.ok && v.image);
+};
+let demoted = 0;
 
 for (const c of read('courses-catalog.json', [])) {
   const id = `course:${c.id}`;
   const own = String(c.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
+  if (isPicture(own) && verified(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.course[0] += 1; continue; }
+  if (isPicture(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(c.track, c.faculty) };
   counts.course[1] += 1;
 }
@@ -86,8 +96,9 @@ for (const c of read('courses-catalog.json', [])) {
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
   const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
-  out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title) };
+  if (isPicture(own) && verified(own)) { out[id] = { tier: 1, kind: 'source', url: own }; counts.internship[0] += 1; continue; }
+  if (isPicture(own)) demoted += 1;
+  out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title, o.desc) };
   counts.internship[1] += 1;
 }
 
@@ -100,6 +111,7 @@ for (const j of read('jobs-live.json', { jobs: [] }).jobs || []) {
 fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
+console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
 for (const kind of ['course', 'internship', 'job']) {
   console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
 }
