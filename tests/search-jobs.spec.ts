@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { waitForSearchResults } from './search-results-ready';
+import { waitForFigureSettled } from './count-settled';
 
 /* The 512 live postings are part of what a visitor is searching. Before this, a query that
    only a posting matched answered "No results found", because the unified search indexed
@@ -14,6 +15,10 @@ import { waitForSearchResults } from './search-results-ready';
 const num = (text: string | null) => Number(String(text || '0').replace(/[^\d]/g, '') || 0);
 
 async function jobCount(page) {
+  /* The tab's number counts up from zero when the page opens (js/count-up.js), so a read taken
+     while it is still counting is a frame of the animation, not the count. Wait for the figure to
+     settle before reading it. */
+  await waitForFigureSettled(page, '#tab-count-jobs');
   return num(await page.locator('#tab-count-jobs').textContent());
 }
 
