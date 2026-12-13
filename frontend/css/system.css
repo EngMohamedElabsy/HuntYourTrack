@@ -1933,8 +1933,11 @@ html[data-theme] .role-tag {
    so a page of cards reads black-and-white with one thin line of colour each. */
 html[data-theme] .hyt-panel-card,
 html[data-theme] .hyt-card {
+  /* The card keeps its edge and loses the hairline of role colour along its top. He asked for no
+     coloured line above a card on any page, twice: it read as a decoration that carried nothing,
+     and on a page of cards it was a stripe on every one of them. The edge and the shadow are what
+     separate a card from the page. */
   border-color: var(--role-card-edge);
-  box-shadow: inset 0 2px 0 0 color-mix(in srgb, var(--role-chip) 55%, transparent);
 }
 /* the tint the owner asked for, on the header band only: the body of the card stays on the base
    surface, so three cards in a row read as three cards rather than as three violet rectangles. */
@@ -2031,7 +2034,9 @@ html[data-theme] .hyt-ws-body .hyt-ws-section table thead th {
 }
 html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
 html[data-theme] .hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
-  background: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  /* No top edge on a header band either. The rule that drew it is gone rather than recoloured:
+     a line across the top of the welcome card was the last coloured edge on the page. */
+  background: none;
 }
 
 /* Three more controls and one more decoration, found by shooting the four surfaces.
