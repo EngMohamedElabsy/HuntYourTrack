@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-11",
-  "note": "One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,347 rows for the 5,346 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
+  "generated": "2026-12-13",
+  "note": "One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,348 rows for the 5,347 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
   "last_catalogue_run": "2026-12-11",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
   "tally": {
-    "unknown": 4128,
+    "unknown": 4129,
     "platform-partner": 302,
     "site-crawl": 860,
     "ats": 57
@@ -10669,6 +10669,22 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Capital University",
+      "provider_slug": "capital-university",
+      "provider_type": "university",
+      "country": "Egypt",
+      "region": "Middle East & North Africa",
+      "website": "https://www.capu.edu.eg/index.php/ar",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Caraga State University",
@@ -25129,6 +25145,7 @@
       "provider_type": "university",
       "country": "Egypt",
       "region": "Middle East & North Africa",
+      "website": "http://hnu.edu.eg/indexeng.php",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -31766,12 +31783,12 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
-      "provider": "Kafr El-Sheikh University",
+      "provider": "Kafrelsheikh University",
       "provider_slug": "kafr-el-sheikh-university",
       "provider_type": "university",
       "country": "Egypt",
       "region": "Middle East & North Africa",
-      "website": "http://www.kfs.edu.eg/",
+      "website": "https://www.kfs.edu.eg/engkfs/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -50875,7 +50892,7 @@
       "provider_type": "university",
       "country": "Egypt",
       "region": "Middle East & North Africa",
-      "website": "http://www.svu.edu.eg",
+      "website": "https://www.svu.edu.eg/ar/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
