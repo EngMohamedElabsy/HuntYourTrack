@@ -232,6 +232,7 @@ function run(options) {
       skillCount: found.size,
       yearsExperience: match.extractYears(text),
       education: match.extractEducation(text),
+      languages: match.extractLanguages(text),
     },
     matches,
     gaps,

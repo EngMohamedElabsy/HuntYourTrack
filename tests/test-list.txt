@@ -35,6 +35,7 @@ tests/course-sort.test.js
 tests/course-verify.test.js
 tests/cv-body-keys.test.js
 tests/cv-index.test.js
+tests/cv-languages.test.js
 tests/cv-persistence.test.js
 tests/cv-text-pdf-fonts.test.js
 tests/dash-charts.test.js

@@ -118,6 +118,51 @@ function languageOffered(course) {
   return COURSE_LANGUAGES.has(String((course && course.language) || '').trim().toLowerCase());
 }
 
+/* The languages the reader declares on their own CV.
+ *
+ * The check refused courses in other languages for its own gap finder but never asked what the
+ * reader can read: COURSE_LANGUAGES above is the product's assumption (English and Arabic), which
+ * is a default, not a fact about anybody. So a reader who states English and Arabic on their CV was
+ * still shown a Spanish course by the recommendations, because nothing had ever read the line that
+ * said what they can use.
+ *
+ * This reads a Languages section - the heading, then the line or lines under it - and the inline
+ * "Languages: English (native), Arabic (fluent)" form. Only names that appear inside such a section
+ * count, so the word "English" in a sentence about a project does not declare anything. A CV with
+ * no languages section returns nothing, and the caller says the default is being assumed rather
+ * than pretending the CV answered. */
+const LANGUAGE_NAMES = ['English', 'Arabic', 'French', 'Spanish', 'German', 'Italian', 'Portuguese',
+  'Chinese', 'Japanese', 'Korean', 'Russian', 'Turkish', 'Hindi', 'Hebrew', 'Greek', 'Polish',
+  'Ukrainian', 'Indonesian', 'Catalan', 'Dutch'];
+
+function extractLanguages(text) {
+  const src = String(text || '');
+  const HEADING = /(?:^|\n)[ \t]*(?:language(?:s)?(?:\s+skills)?|langues|idiomas|sprachen|اللغات)[ \t]*:?[ \t]*\n?/gi;
+  const NEXT_SECTION = /^(?:experience|education|skills|projects|certifications?|work history|employment|summary|profile|awards|interests|references|الخبرات|التعليم|المهارات)\b/i;
+  const scopes = [];
+  let m;
+  while ((m = HEADING.exec(src)) !== null) {
+    const after = src.slice(m.index + m[0].length);
+    const inline = /^[^\n]{0,200}$/.exec(after);
+    if (inline && inline[0].trim()) scopes.push(inline[0]);
+    const rest = after.split(/\n[ \t]*\n/)[0].split('\n').slice(0, 12);
+    const block = [];
+    rest.forEach(function (line) {
+      if (NEXT_SECTION.test(line.trim())) return;
+      block.push(line);
+    });
+    if (block.length) scopes.push(block.join(' '));
+  }
+  const found = [];
+  scopes.forEach(function (scope) {
+    LANGUAGE_NAMES.forEach(function (name) {
+      if (found.indexOf(name) >= 0) return;
+      if (new RegExp('\\b' + name + '\\b', 'i').test(scope)) found.push(name);
+    });
+  });
+  return found;
+}
+
 /** The language a refused course is taught in, for the sentence that refuses it. */
 function languageName(course) {
   const raw = String((course && course.language) || '').trim();
@@ -749,6 +794,7 @@ module.exports = {
   titleNamesSkill,
   phraseIn,
   languageOffered,
+  extractLanguages,
   COURSE_LANGUAGES,
   STOPWORDS,
   PROSE_ALIASES,
@@ -989,6 +1035,7 @@ function run(options) {
       skillCount: found.size,
       yearsExperience: match.extractYears(text),
       education: match.extractEducation(text),
+      languages: match.extractLanguages(text),
     },
     matches,
     gaps,
