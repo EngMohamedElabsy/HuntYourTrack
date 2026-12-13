@@ -242,6 +242,10 @@
                 </div>
             </div>
 
+            <!-- Accounts that match this box's query, drawn by the same module the header box and
+                 the results page use. Above the grid, because a person found by name is what the
+                 reader typed; empty and hidden until somebody matches. -->
+            <div id="opp-people" class="hyt-people-panel" hidden></div>
             <div id="opp-results-grid" class="hyt-unified-grid"></div>
             <div id="opp-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
@@ -548,6 +552,9 @@
                 if (pageQ) {
                     if (topbarInput && topbarInput.value) pageQ.value = topbarInput.value;
                     pageQ.addEventListener('input', () => syncOppQuery(pageQ));
+                    /* A search on this page returns people too, whatever it is searching for.
+                       Bound after the ?q= above, so a link that carries a query paints them. */
+                    if (window.HYT_PEOPLE) window.HYT_PEOPLE.bind('opp-q', 'opp-people');
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.ensureLoaded === 'function') {
                     try {

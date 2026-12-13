@@ -87,3 +87,61 @@ test('people search finds students by name and never returns an admin', async ()
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+/* The owner's rule is that every account except the administrator is a result: an employer who
+ * posts an opportunity and a provider who holds a seat for a catalogue are people too, and a search
+ * that finds a classmate by name has no reason to hide them. Each row says which kind of account it
+ * is, and a provider row also says which provider - "Laila Mansour" alone does not say whose
+ * catalogue she speaks for. The administrator is still absent, in the response and not on a screen.
+ */
+test('people search returns employers and providers too, each with its role', async () => {
+  const stateFile = path.join(os.tmpdir(), `hyt-people-roles-${process.pid}-${Date.now()}.json`);
+  process.env.DATABASE_MODE = 'lite';
+  process.env.LITE_STATE_FILE = stateFile;
+  process.env.SEED_DEMO_ADMIN = 'true';
+  process.env.LITE_ADMIN_PASSWORD = 'AdminLocal2026!';
+
+  const { createApp } = require('../backend/app');
+  const server = createApp({ mode: 'lite' }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+
+  const call = async (method, route, token, body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(base + route, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { status: res.status, json, text };
+  };
+
+  try {
+    const student = await call('POST', '/auth/login', null, { email: 'student@huntyourtrack.local', password: 'HuntYourTrack2026!' });
+    assert.equal(student.status, 200, 'the demo student signs in: ' + student.text);
+
+    const employer = await call('GET', '/people?q=nadia', student.json.token);
+    assert.equal(employer.status, 200, employer.text);
+    const employerRow = (employer.json.people || []).find((p) => p.name === 'Nadia Fahmy');
+    assert.ok(employerRow, 'an employer account is a result: ' + employer.text);
+    assert.equal(employerRow.role, 'employer', 'the row says which kind of account it is: ' + employer.text);
+    assert.equal(employerRow.department, 'Talent Acquisition');
+
+    const provider = await call('GET', '/people?q=laila', student.json.token);
+    assert.equal(provider.status, 200, provider.text);
+    const providerRow = (provider.json.people || []).find((p) => p.name === 'Laila Mansour');
+    assert.ok(providerRow, 'a provider account is a result: ' + provider.text);
+    assert.equal(providerRow.role, 'provider');
+    assert.equal(providerRow.provider, 'Coursera', 'a provider row names the provider it speaks for: ' + provider.text);
+
+    for (const person of (employer.json.people || []).concat(provider.json.people || [])) {
+      assert.ok(!Object.prototype.hasOwnProperty.call(person, 'email'), 'no email address in a people result');
+    }
+
+    /* The administrator is still not a person to find, whatever their role is called on the row. */
+    const adminHunt = await call('GET', '/people?q=omar', student.json.token);
+    assert.equal((adminHunt.json.people || []).length, 0, 'an admin is absent from people search: ' + adminHunt.text);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
