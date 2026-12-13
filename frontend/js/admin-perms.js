@@ -43,7 +43,7 @@
        permissions, Nour one), which was the only thing the extra row demonstrated. A browser that
        already stored the three keeps them until they are pruned here. */
     const base = [
-      { id: 'adm-demo',    name: 'Omar Haddad', email: 'admin@huntyourtrack.local', perms: ALL.slice(), demo: true },
+      { id: 'adm-demo',    name: 'Omar Haddad', email: 'youssef.kamal@example.com', perms: ALL.slice(), demo: true },
       { id: 'adm-support', name: 'Nour Hassan', email: 'nour.hassan@example.com',  perms: ['answer_support'], demo: true }
     ];
     if (Array.isArray(stored) && stored.length) {

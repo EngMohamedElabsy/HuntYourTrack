@@ -163,7 +163,8 @@ function adminScope(scope) {
     if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required.'));
     const held = Array.isArray(user.scopes) ? user.scopes : [];
     if (!held.includes(scope)) {
-      return next(new ApiError(403, `This action needs the ${scope} scope.`));
+      const plain = SCOPE_PLAIN[scope] || 'this action';
+      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`));
     }
     req.user = user;
     next();
@@ -267,7 +268,7 @@ const DEMO_ACCOUNTS = [
      A second provider seat (any other provider) is made by an administrator through
      POST /auth/admin/provision, which is how the real one would be made too. */
   { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt' , bio: 'Partnerships lead at Coursera, looking after what the catalog carries of ours.'},
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
+  { email: 'youssef.kamal@example.com', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
 function ensureDemoAccounts() {
@@ -2482,7 +2483,7 @@ router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (re
   }
   if (role === 'admin' && user.role !== 'admin') {
     if (!hierarchy.isRootAdmin(loadState().users, req.user.id)) {
-      return next(new ApiError(403, 'Only the head administrator can promote another account to administrator.'));
+      return next(new ApiError(403, 'Only the primary administrator can make another account an administrator. Your seat answers to someone else, so ask them to make the change.'));
     }
     user.admin_head_id = req.user.id;
   }
