@@ -1483,18 +1483,29 @@
   table-layout: fixed;
   width: 100%;
 }
+/* Measured at 1440 before this: in a 1,257px table the title got 302px while a Type chip took
+   138px and the actions column took 251px, and the Track / Region column reported 112px of
+   content it could not show. The width now follows what each column holds - the record's name
+   takes the most, a chip takes what a chip needs, the controls take what three buttons need -
+   and the one text column that can run long wraps instead of being cut. */
 .hyt-cat-table th:nth-child(1),
-.hyt-cat-table td:nth-child(1) { width: 24%; }
+.hyt-cat-table td:nth-child(1) { width: 28%; }
 .hyt-cat-table th:nth-child(2),
-.hyt-cat-table td:nth-child(2) { width: 16%; }
+.hyt-cat-table td:nth-child(2) { width: 14%; }
 .hyt-cat-table th:nth-child(3),
-.hyt-cat-table td:nth-child(3) { width: 11%; }
+.hyt-cat-table td:nth-child(3) { width: 10%; }
 .hyt-cat-table th:nth-child(4),
 .hyt-cat-table td:nth-child(4) { width: 18%; }
 .hyt-cat-table th:nth-child(5),
 .hyt-cat-table td:nth-child(5) { width: 11%; }
 .hyt-cat-table th:nth-child(6),
-.hyt-cat-table td:nth-child(6) { width: 20%; }
+.hyt-cat-table td:nth-child(6) { width: 18%; }
+/* A track or region can be a sentence ("Mountain View, California; San Francisco, CA"), so it
+   wraps inside its column rather than pushing the row wider than the table. */
+.hyt-cat-table tbody td:nth-child(4) { white-space: normal; }
+/* An organisation's name can run longer than its column: it wraps like the track does
+   rather than spilling four pixels past its own cell. */
+.hyt-cat-table tbody td:nth-child(2) { white-space: normal; }
 .hyt-cat-table tbody td.hyt-actions-cell {
   overflow: visible;
 }
@@ -1571,3 +1582,41 @@
     padding-top: 0.6rem;
   }
 }
+
+/* ---------- Column widths that follow what each column holds, at 1440 ----------
+   Measured before this pass, every table in the console, in a 1,257px wrapper:
+     accounts      ID 65  User 460  Joined 133  Role 126  Affiliation 260  Status 111  Actions 100
+     catalog items Title 302  Provider 201  Type 138  Track 226 (112px of content it could not
+                   show)  Status 138  Actions 251
+     providers     Provider 264  Type 113  Country 151  Region 151  Courses 113  Status 138
+                   Actions 327
+   The name of the record is the column that needs the room and it was the one being squeezed;
+   the chips and the numbers were taking room they do not use. Widths now, in that order: the
+   record, then what it belongs to, then the small facts, then the controls. */
+.hyt-ws-section .hyt-users-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.hyt-ws-section .hyt-users-table .hyt-col-uid { width: 84px; }
+.hyt-ws-section .hyt-users-table .hyt-col-when { width: 124px; }
+.hyt-ws-section .hyt-users-table .hyt-col-role { width: 118px; }
+.hyt-ws-section .hyt-users-table .hyt-col-affil { width: 248px; }
+.hyt-ws-section .hyt-users-table .hyt-col-status { width: 112px; }
+.hyt-ws-section .hyt-users-table .hyt-col-actions { width: 150px; }
+/* The User column has no width: it takes everything the fixed columns leave, which is where the
+   name, the address and the permission chips live. A long address wraps inside it rather than
+   widening the table. */
+.hyt-ws-section .hyt-users-table tbody td:nth-child(2) { overflow-wrap: anywhere; }
+/* A number and the date beside it are read against their own right edge; the rest of the table
+   reads left to right. */
+.hyt-ws-section .hyt-users-table th:nth-child(1),
+.hyt-ws-section .hyt-users-table td:nth-child(1),
+.hyt-ws-section .hyt-users-table th:nth-child(3),
+.hyt-ws-section .hyt-users-table td:nth-child(3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hyt-ws-section .hyt-users-table th:nth-child(3),
+.hyt-ws-section .hyt-users-table td:nth-child(3) { padding-right: 1.1rem; }
+/* A provider's course count is a figure, not a label. */
+#admin-providers-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
