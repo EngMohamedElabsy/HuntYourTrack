@@ -1560,11 +1560,25 @@ router.get('/profiles', (req, res) => {
    A revoked id and an id that never existed answer with the same 404 and the same sentence. */
 router.get('/profiles/:id', (req, res) => {
   const id = String(req.params.id || '');
-  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (loadState().profiles || {})[id] : null;
+  const state = loadState();
+  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (state.profiles || {})[id] : null;
   if (!row || row.revokedAt) {
     return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
   }
-  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt });
+  /* The achievements a stranger is shown come from the account, not from a list typed into a
+     payload, and they arrive stripped: a title, who issued it, the month, and whether anything
+     backs it. Never the file, never the link - the person who receives this link has no account
+     and no business holding the document or an identifier that opens it. */
+  const achievements = (state.achievements || [])
+    .filter((r) => String(r.user_id) === String(row.userId))
+    .map((r) => ({
+      title: r.title,
+      issuer: r.issuer || '',
+      finished: r.finished || '',
+      proven: r.evidence_type === 'file' || r.evidence_type === 'link',
+      evidence: r.evidence_type === 'file' ? 'certificate on file' : (r.evidence_type === 'link' ? 'issuer address checked' : 'your word only'),
+    }));
+  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt, achievements });
 });
 
 router.get('/notifications', requireAuth, (req, res) => {
