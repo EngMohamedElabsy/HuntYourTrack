@@ -133,6 +133,13 @@ async function start() {
         console.log(`[startup] HuntYourTrack listening on http://${env.host}:${env.port} (${env.nodeEnv}, ${mode} mode)`);
         console.log(`[startup] open http://127.0.0.1:${env.port}/ for the site`);
         console.log(`[startup] health: http://127.0.0.1:${env.port}/api/v1/health`);
+        /* A deployment with no PUBLIC_ORIGIN cannot send a working password-reset link, because
+           the link is built from that value and never from the request. Say it at boot rather
+           than only in the log of the first person who asks for a reset. */
+        const reset = require('./lib/reset');
+        if (!reset.configuredOrigin()) {
+          console.warn('[startup] PUBLIC_ORIGIN is not set. Password-reset links cannot be built, so no reset mail will be sent. Set it to the origin people reach this site on, for example https://your.host');
+        }
         if (mode === 'full') {
             // Warm the document side here, in the background, so the first visitor does
             // not wait for the first connect and the catalogue insert.

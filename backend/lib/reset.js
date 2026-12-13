@@ -31,16 +31,32 @@ function allow(key) {
   return record.count <= MAX_PER_WINDOW;
 }
 
-function origin(req) {
-  const configured = process.env.PUBLIC_ORIGIN || '';
-  if (configured) return String(configured).replace(/\/+$/, '');
-  const host = (req && req.headers && req.headers.host) || 'localhost:3000';
-  const proto = (req && req.protocol) || 'http';
-  return `${proto}://${host}`;
+/* The origin a reset link points at is configuration, never the request.
+ *
+ * It used to fall back to the Host header, which is a value the caller writes: a request with
+ * Host: attacker.example produced a real reset mail whose link pointed at the attacker's domain,
+ * with a live single-use token in it. Anyone who knew an address could take the account over by
+ * asking for a reset and waiting for the person to click.
+ *
+ * So this reads PUBLIC_ORIGIN and nothing else. When it is unset the answer is the empty string
+ * and the caller sends no mail at all: a reset that cannot be delivered to the right origin is
+ * not a reset, and guessing from the request is how the hole existed. */
+function configuredOrigin() {
+  const raw = String(process.env.PUBLIC_ORIGIN || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.origin;
+  } catch (err) {
+    return '';
+  }
 }
 
-function link(req, token) {
-  return `${origin(req)}/pages/reset.html?token=${encodeURIComponent(token)}`;
+function link(token) {
+  const base = configuredOrigin();
+  if (!base) return '';
+  return `${base}/pages/reset.html?token=${encodeURIComponent(token)}`;
 }
 
 function text(linkUrl) {
@@ -54,4 +70,4 @@ function text(linkUrl) {
   ].join('\n');
 }
 
-module.exports = { TTL_MINUTES, mintToken, hashToken, allow, link, text };
+module.exports = { TTL_MINUTES, mintToken, hashToken, allow, configuredOrigin, link, text };
