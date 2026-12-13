@@ -525,13 +525,20 @@
     if (record.issuer) bits.push(esc(record.issuer));
     var when = monthLabel(record.finished);
     if (when) bits.push('finished ' + esc(when));
-    else if (record.createdAt) bits.push('added ' + esc(String(record.createdAt).slice(0, 10)));
+    else if (record.createdAt) {
+      var added = window.HYT_TIME ? window.HYT_TIME.day(record.createdAt, 'achievement created_at') : '';
+      if (added) bits.push('added ' + esc(added));
+    }
     return bits.join(' &middot; ');
   }
 
   /* When it ran and how long it took, in the reader's own answers. An empty field prints
      nothing: the row never invents a date, and never turns the catalogue's sentence into hours. */
+  /* One reader for dates, so a moment cannot read two ways on two pages. A day with no time is
+     a calendar day; an instant is rendered in the reader's own zone; a value with no zone is the
+     source's bug and prints nothing. */
   function shortDate(iso) {
+    if (window.HYT_TIME) return window.HYT_TIME.day(iso, 'achievement date');
     var d = new Date(String(iso) + 'T00:00:00');
     if (isNaN(d.getTime())) return String(iso);
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
