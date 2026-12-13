@@ -32670,7 +32670,7 @@
     "type": "university",
     "country": "Egypt",
     "region": "Middle East & North Africa",
-    "website": "http://www.svu.edu.eg",
+    "website": "https://www.svu.edu.eg/ar/",
     "logo_url": "http://www.svu.edu.eg/ar/media_files/2019/09/cropped-16-12-32x32.jpg",
     "has_courses": false,
     "course_count": 0,
@@ -63889,12 +63889,12 @@
     "site_reachable": true
   },
   {
-    "name": "Kafr El-Sheikh University",
+    "name": "Kafrelsheikh University",
     "slug": "kafr-el-sheikh-university",
     "type": "university",
     "country": "Egypt",
     "region": "Middle East & North Africa",
-    "website": "http://www.kfs.edu.eg/",
+    "website": "https://www.kfs.edu.eg/engkfs/",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
@@ -65375,16 +65375,28 @@
     "site_reachable": false
   },
   {
+    "name": "Capital University",
+    "slug": "capital-university",
+    "type": "university",
+    "country": "Egypt",
+    "region": "Middle East & North Africa",
+    "website": "https://www.capu.edu.eg/index.php/ar",
+    "logo_url": null,
+    "has_courses": false,
+    "course_count": 0,
+    "site_reachable": true
+  },
+  {
     "name": "Helwan National University",
     "slug": "helwan-national-university",
     "type": "university",
     "country": "Egypt",
     "region": "Middle East & North Africa",
-    "website": null,
+    "website": "http://hnu.edu.eg/indexeng.php",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false
+    "site_reachable": true
   },
   {
     "name": "Menoufia National University",
