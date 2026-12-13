@@ -317,6 +317,19 @@
     @media (min-width: 640px) {
       #student-strip-roadmap .hyt-strip-item { flex: 1 1 0; }
     }
+    /* The Saved strip's empty tile holds a sentence where the other strips hold a number
+       ("Nothing saved"), so the shared row layout squeezed its description into a 95px column
+       beside the wrapped label and the two columns interleaved. Below 640px one item per row,
+       label above its description - the shape the roadmap strip already uses at every width. */
+    @media (max-width: 639.98px) {
+      #student-strip-saved .hyt-strip-item {
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .15rem;
+      }
+      #student-strip-saved .hyt-strip-item span { width: 100%; }
+    }
     /* First paint: guard.js keeps the body hidden until /auth/me answers, so on a slow phone the
        column is white for about 1.5s after the CSS has already arrived. These rules paint the
        column's shape instead. The greeting and its buttons are already true, so they stay; the
