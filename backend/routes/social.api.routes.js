@@ -6,6 +6,7 @@ const express = require('express');
 const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const { slugify } = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const mongo = require('../db/mongo');
@@ -282,7 +283,11 @@ router.get('/saves', requireAuth, asyncHandler(async (req, res) => {
       r.arabic = true;
     });
   }
-  res.json({ success: true, count: rows.length, saved: rows });
+  /* One shape for the row's date, on every read that hands one back: the saved grid prints it and
+     the notifications list prints theirs, and a naked DATETIME string parses as local time in a
+     browser (lib/timestamps.js). */
+  const out = rows.map((r) => Object.assign({}, r, { created_at: isoAt(r.created_at) }));
+  res.json({ success: true, count: out.length, saved: out });
 }));
 
 /* Saved items by type, with the count for each type the Saved page draws.
@@ -315,7 +320,7 @@ router.get('/saves/summary', requireAuth, asyncHandler(async (req, res) => {
     return {
       type,
       count: row ? Number(row.n) : 0,
-      lastSavedAt: row ? row.last_at : null,
+      lastSavedAt: row ? isoAt(row.last_at) : null,
     };
   });
   const counts = {};
@@ -363,7 +368,8 @@ router.get('/notifications', requireAuth, asyncHandler(async (req, res) => {
     'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',
     [req.user.id]
   );
-  res.json({ success: true, count: rows.length, notifications: rows });
+  const out = rows.map((r) => Object.assign({}, r, { created_at: isoAt(r.created_at), read_at: isoAt(r.read_at) }));
+  res.json({ success: true, count: out.length, notifications: out });
 }));
 
 router.post('/notifications/read-all', requireAuth, asyncHandler(async (req, res) => {
