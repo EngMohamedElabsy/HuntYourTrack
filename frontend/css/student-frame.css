@@ -1029,3 +1029,7 @@ body.hyt-ws-body .sf-panel-link {
 }
 body.hyt-ws-body .sf-panel-link:hover { color: var(--sf-ink); }
 body.hyt-ws-body .sf-panel-link:focus-visible { outline: none; box-shadow: var(--sf-ring); }
+
+/* The section bar is the Saved page's own count row now, so the sentence the dashboard used to
+   print above it is not drawn twice. It stays in the page for anything else that reads it. */
+body.hyt-ws-body [data-ws-section="saved"] > #student-strip-saved { display: none; }
