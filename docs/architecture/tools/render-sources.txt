@@ -2,5 +2,5 @@
 # written by: bash docs/architecture/tools/render-diagrams.sh --write
 38b59075370e9e318a8ed73841ea5d46a2636d3d4d8f4713bb2c926fc672a39b  component.puml
 4e93b158a430a7dd5a7a81bf5a966c69558a6f5c75cc150db350995c56cb1e1f  deployment.puml
-9b8b022da7f14a8944468efd833b4f44ab2e5e08a767c85827058b736d80713c  erd.puml
+08c64d8b005a9aef79b5756d38c64722afe82d48f94eb8a9f988d3e093e9dab0  erd.puml
 d2d670e3a661e9b032da105c143a75d7643b4afd6d65546631e9ce7e0882d46f  ingestion-sequence.puml
