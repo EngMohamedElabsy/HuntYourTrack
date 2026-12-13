@@ -61,6 +61,7 @@ tests/fallback.test.js
 tests/field-map-placement.test.js
 tests/follows-vocabulary.test.js
 tests/for-you-faculty-provenance.test.js
+tests/for-you-profile-route.test.js
 tests/for-you-relevance.test.js
 tests/free-claims.test.js
 tests/guards.test.js
