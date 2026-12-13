@@ -3441,9 +3441,9 @@ body.hyt-has-session #what-fits-you { display: none; }
    widths. The SVG artwork may use its own viewBox; per-icon dimensions do not size the glyphs.
    The logo and navigation-list opener are separate controls. */
 .landing-nav .nav-menu .nav-link > svg,
-.landing-nav .nav-cta-group a[aria-label="Saved Favorites"] > svg,
+.landing-nav .nav-cta-group a[data-saved-link] > svg,
 .hyt-ws-nav-links > a > svg,
-.hyt-ws-topbar a[aria-label="Saved Favorites"] > svg {
+.hyt-ws-topbar a[data-saved-link] > svg {
     inline-size: 24px !important;
     block-size: 24px !important;
 }
