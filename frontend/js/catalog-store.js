@@ -2159,6 +2159,7 @@
                 if (facts && facts.nextSibling) blocks.insertBefore(block, facts.nextSibling);
                 else if (facts) blocks.appendChild(block);
                 else blocks.insertBefore(block, blocks.firstChild);
+                fitBackPanel(card);
             })
             .catch(() => { /* the card keeps whatever it already shows */ });
     }
@@ -2279,8 +2280,13 @@
            blocks that say what the record is, and dropping them is what left a card with a title
            and nothing under it - the Cisco "Introduction to Cybersecurity" card he sent back. Only
            the extra blocks after them step aside, and the panel scrolls for the rest. */
+        /* The description keeps its clamp and never goes; the extra blocks after it step aside, in
+           the order they were printed, until the blocks box fits. Measured on the blocks box, not the
+           panel: the blocks are the only part that can give way, and the action row is pinned under
+           them. */
+        const holder = panel.querySelector('.hyt-back-blocks') || panel;
         for (let i = blocks.length - 1; i >= 0; i--) {
-            if (panel.scrollHeight <= panel.clientHeight + 1) break;
+            if (holder.scrollHeight <= holder.clientHeight + 1) break;
             const block = blocks[i];
             if (block.classList.contains('hyt-back-block--desc') || block.classList.contains('hyt-back-block--empty')) continue;
             if (block.classList.contains('hyt-back-facts')) continue;

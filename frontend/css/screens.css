@@ -1278,6 +1278,9 @@ a[data-saved-link].has-saves svg,
   flex-wrap: wrap;
   padding-top: 0.45rem;
   border-top: 1px solid var(--color-border);
+  /* pinned under whatever the blocks hold, so a long description never pushes it out of the card */
+  margin-top: auto;
+  flex: 0 0 auto;
 }
 
 /* ── Dec 8, 22:5x: the back face now answers who the record is for, what it gives you and
@@ -1938,6 +1941,26 @@ a[data-saved-link].has-saves svg,
   flex-direction: column;
   gap: 0.65rem;
   margin: 0.5rem 0 auto;
+  /* the blocks are the only part of the back allowed to give way, and they give way by scrolling
+     inside their own box rather than by painting over the action row or off the bottom edge */
+  min-height: 0;
+  overflow: hidden;
+}
+/* A back prints the record's description, and the description is never what disappears: it is
+   clamped to four lines with an ellipsis, so a long one stays inside the card and the action row
+   stays visible under it. The clamp lives here rather than in the markup because the text can also
+   arrive after the card is painted, from the record's description shard. */
+/* the title on the back is two lines and an ellipsis: a three line title left no room for the
+   facts and read as a cut sentence */
+.hyt-3d-back .hyt-card-title {
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.hyt-back-block--desc .hyt-back-outcome {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .hyt-back-block {
   padding: 0.55rem 0.7rem;
@@ -3012,7 +3035,7 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
 .hyt-3d-front { -webkit-transform: rotateY(0deg); transform: rotateY(0deg); }
-.hyt-3d-back { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); }
+.hyt-3d-back { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); overflow: hidden; }
 
 /* ── The flip shell paints nothing of its own ────────────────────────────── */
 /* .hyt-unified-card carries a translucent white gloss as a background-image, and the shared card
