@@ -33,14 +33,17 @@
        second way to reach the same place - invisible on this bar, which draws nothing extra for a
        destination it already carries. Notifications, My dashboard and Settings are the three the bar
        does not carry until the user asks. */
-    var PINNABLE = ['bell', 'dashboard', 'settings'];
+    /* Saved is pinnable here too, and the pin acts: it shows or hides the page's own bookmark, so
+       unpinning on a catalogue page removes the shortcut instead of leaving a bookmark that no pin
+       could take away. */
+    var PINNABLE = ['bell', 'dashboard', 'saved', 'settings'];
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
     var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
 
     function pinButton(key) {
         if (PINNABLE.indexOf(key) < 0) return '';
         return '<button type="button" class="hyt-menu-pin" data-pin="' + key + '" aria-pressed="false" '
-            + 'aria-label="Keep ' + esc(ROW_LABELS[key]) + ' in the bar">'
+            + 'aria-label="Keep ' + esc(ROW_LABELS[key]) + ' in the top bar">'
             + icon(PIN_GLYPH) + '</button>';
     }
 
@@ -196,7 +199,7 @@
            page), so the link is built from it instead of from a filename that is only correct one
            directory down. shared-shell.js builds the same row the same way. */
         var href = base() + (role === 'student' || !role ? 'student.html#saved' : 'courses.html');
-        var links = document.querySelectorAll('a[aria-label="Saved Favorites"], a[title="Saved Favorites"]');
+        var links = document.querySelectorAll('a[data-saved-link], #hyt-ws-bookmarks-btn');
         for (var i = 0; i < links.length; i++) {
             if (links[i].getAttribute('href') !== href) links[i].setAttribute('href', href);
         }
@@ -243,12 +246,12 @@
         }
         function pinnedList() {
             var list = readPrefs().pinnedBar;
-            /* The bell starts in the bar, as it always has; only an explicit list is the user's own
-               decision. Same rule as the workspace bar's copy of this list. 'saved' is dropped
-               because the bar carries the saved list itself now, so a stored pin for it is a leftover
-               from the arrangement that let a pin reproduce a destination. */
-            var base = Array.isArray(list) ? list.slice() : ['bell'];
-            return base.filter(function (k) { return k !== 'saved'; });
+            /* The bell and the saved list start in the bar, as they always have; only an explicit
+               list is the user's own decision. Saved used to be dropped here because the bar carried
+               the saved list itself and a pin for it would have drawn a second one; now the pin is
+               what shows and hides that one control, so it belongs in the list. */
+            var base = Array.isArray(list) ? list.slice() : ['bell', 'saved'];
+            return base.filter(function (k) { return PINNABLE.indexOf(k) >= 0; });
         }
         function isPinned(key) { return pinnedList().indexOf(key) >= 0; }
         function paintRows() {
@@ -276,9 +279,10 @@
                 var key = buttons[i].getAttribute('data-pin');
                 var on = pinned.indexOf(key) >= 0;
                 buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+                /* The row's own printed label, then the sentence, as the workspace bar's menu does. */
                 buttons[i].setAttribute('aria-label', on
-                    ? ROW_LABELS[key] + ' is kept in the bar. Press to take it out.'
-                    : 'Keep ' + ROW_LABELS[key] + ' in the bar');
+                    ? ROW_LABELS[key] + ': this shortcut is in the top bar. Press to take it out.'
+                    : 'Keep ' + ROW_LABELS[key] + ' in the top bar.');
                 buttons[i].title = on ? 'Kept in the bar' : 'Keep in the bar';
             }
             paintRows();
@@ -300,13 +304,15 @@
                destination: a key the bar already carries is not drawn again. Only a control that is
                actually on screen counts, so on a narrow bar that hides the shortcut the pin still
                appears. */
-            var permanentSaved = document.querySelectorAll('a[aria-label="Saved Favorites"], a[title="Saved Favorites"]');
-            var carried = [];
-            for (var pc = 0; pc < permanentSaved.length; pc++) {
-                if (permanentSaved[pc].offsetParent !== null) carried.push('saved');
-            }
+            /* The page's own bookmark IS this bar's Saved control, so the pin shows and hides it
+               rather than drawing a second one beside it. That is the same rule the workspace bar
+               keeps: one destination, one control, and the pin decides whether it is there. */
+            var savedPinned = pinned.indexOf('saved') >= 0;
+            Array.prototype.forEach.call(bar.querySelectorAll('a[data-bar-key="saved"], a[data-saved-link]'), function (el) {
+                el.style.display = savedPinned ? '' : 'none';
+            });
             var shown = BAR_ORDER.filter(function (k) {
-                return pinned.indexOf(k) >= 0 && carried.indexOf(k) === -1;
+                return k !== 'saved' && pinned.indexOf(k) >= 0;
             });
             /* The bell is drawn by its own wrap, never by the pin slot, so it is not a bar pin for
                the purpose of where the slot goes. */
@@ -646,6 +652,44 @@ function ensureBell(bar) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureBarBellNow);
     else ensureBarBellNow();
     window.addEventListener('load', ensureBarBellNow);
+
+    /* The one name and the one count, for the bar these pages draw. shared-shell.js owns the same
+       two functions for the workspace bar; they are defined per bar because a page loads one bar or
+       the other, and a second definition would be the very drift this is here to stop. */
+    if (!window.hytSavedLabel) {
+        window.hytSavedLabel = function (count) {
+            var n = Number(count);
+            return n > 0 ? 'Saved items (' + n + ')' : 'Saved items';
+        };
+    }
+    if (!window.hytSetSavedLabels) {
+        window.hytSetSavedLabels = function (count) {
+            var label = window.hytSavedLabel(count);
+            Array.prototype.forEach.call(document.querySelectorAll('a[data-saved-link], #hyt-ws-bookmarks-btn'), function (el) {
+                el.setAttribute('aria-label', label);
+                el.title = label;
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('[data-saved-label]'), function (el) {
+                el.textContent = label;
+            });
+        };
+    }
+    /* The count is read from the account once this page has a session, so the catalogue's bookmark
+       says "Saved items (6)" like the dashboard's does. Without a session it keeps the name and no
+       number: a page that has not read the account must not claim zero. */
+    function syncSavedCount() {
+        var api = window.HYT_SERVER;
+        if (!api || typeof api.on !== 'function' || !api.on() || !api.saves || typeof api.saves.list !== 'function') return;
+        Promise.resolve(api.saves.list()).then(function (rows) {
+            if (Array.isArray(rows)) window.hytSetSavedLabels(rows.length);
+        }).catch(function () {});
+    }
+    ['hyt:serverSaveOk', 'hyt:serverSaveFailed', 'hyt:favoritesChanged'].forEach(function (name) {
+        window.addEventListener(name, function () { syncSavedCount(); });
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(syncSavedCount, 900); });
+    else setTimeout(syncSavedCount, 900);
+    window.addEventListener('load', function () { setTimeout(syncSavedCount, 600); });
 
     var auto = document.querySelector('[data-hyt-account-auto]');
     if (auto) {
