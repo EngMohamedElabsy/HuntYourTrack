@@ -2245,23 +2245,30 @@
         return false;
     }
 
-    function markDemoChip(on) {
+    function markDemoChip() {
+        /* The chip carries the account's name and the role it signs in as. The label is the
+           account's own role, not a demo flag, and a page drawn before this change is repaired
+           here rather than left with an older mark. */
         var chip = document.getElementById('hyt-ws-profile-chip');
         if (!chip) return false;
+        var seat = '';
+        try {
+            var u = sessionUser();
+            seat = String((u && u.role) || '').toUpperCase();
+        } catch (e) { seat = ''; }
         var mark = chip.querySelector('.hyt-demo-mark');
-        if (!on) {
+        if (!seat) {
             if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
             chip.removeAttribute('data-demo');
             return false;
         }
         if (!mark) {
             mark = document.createElement('span');
-            mark.className = 'hyt-demo-mark';
-            mark.textContent = 'Demo';
-            mark.setAttribute('title', 'A demo account on seeded data, not your own account');
+            mark.className = 'hyt-demo-mark hyt-seat-mark';
             chip.appendChild(mark);
         }
-        chip.setAttribute('data-demo', '1');
+        if (mark.textContent !== seat) mark.textContent = seat;
+        mark.setAttribute('title', 'Signed in as the ' + seat.toLowerCase() + ' seat');
         return true;
     }
 

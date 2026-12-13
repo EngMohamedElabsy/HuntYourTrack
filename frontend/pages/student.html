@@ -358,6 +358,9 @@
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
+    <!-- The approved student design set: palette, top bar, dock, section bar, figure card,
+         panel and control states. Loaded last so it settles the page's own rules. -->
+    <link rel="stylesheet" href="../css/student-frame.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
   <main class="hyt-workspace-main" id="student-workspace-main">
@@ -742,7 +745,7 @@
     <section class="hyt-ws-section" data-ws-section="saved">
       <div class="hyt-section-head">
         <div>
-          <h1>Saved Items & Applications</h1>
+          <h1>Saved</h1>
         </div>
       </div>
       <div id="student-strip-saved"></div>
@@ -962,6 +965,7 @@
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
+  <script src="../js/date-format.js"></script>
   <script src="../js/achievements.js"></script>
   <script src="../js/roadmap-layers.js"></script>
   <script src="../js/roadmap-graph.js"></script>
@@ -1375,10 +1379,12 @@
           const per = {};
           let dated = 0;
           saves.forEach((r) => {
-            const t = r.created_at ? new Date(r.created_at) : null;
-            if (!t || isNaN(t)) return;
+            /* the same reader the rest of the student pages use: a value with no zone is the
+               endpoint's bug and is not grouped into a day that might be the wrong one */
+            const k = window.HYT_TIME ? window.HYT_TIME.dayKey(r.created_at, 'saves created_at') : '';
+            if (!k) return;
             dated += 1;
-            per[key(t)] = (per[key(t)] || 0) + 1;
+            per[k] = (per[k] || 0) + 1;
           });
           if (dated) {
             const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
@@ -1498,8 +1504,16 @@
         const findCourse = (id) => courses.find((c) => String(c.id) === String(resolveCourseId(id)))
           || extraCourses.find((c) => String(c.id) === String(resolveCourseId(id)));
         const missingFromPool = favCourses.filter((id) => !findCourse(id));
-        if (missingFromPool.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
+        /* Each missing id is asked about once. Before this, an id that the Arabic catalogue does
+           not hold either stayed missing, so the next render asked again, which re-rendered, which
+           asked again - an endless loop of catalogue calls and 10,000-row filters that locked the
+           Saved page up on roughly one load in four. */
+        const arabicTried = renderSavedAndApps.__arabicTried
+          || (renderSavedAndApps.__arabicTried = new Set());
+        const untried = missingFromPool.filter((id) => !arabicTried.has(String(id)));
+        if (untried.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
           renderSavedAndApps.__arabicPending = true;
+          untried.forEach((id) => arabicTried.add(String(id)));
           Promise.resolve(window.HYT_CATALOG.includeArabicCatalogue())
             .then(function () {
               const all = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
@@ -1518,12 +1532,12 @@
             if (!item || shown.has(String(item.id))) return '';
             shown.add(String(item.id));
             drawn.add(String(id));
-            return window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true });
+            return '<div class="sf-saved-item" data-saved-type="course">' + window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) + '</div>';
           }),
           ...favOpps.map((id) => {
             const item = opps.find((o) => String(o.id) === String(id));
             if (item) drawn.add(String(id));
-            return item ? window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) : '';
+            return item ? '<div class="sf-saved-item" data-saved-type="' + (String(item.type || item.kind || 'opportunity').toLowerCase().indexOf('job') === 0 ? 'job' : 'internship') + '">' + window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) + '</div>' : '';
           })
         ].filter(Boolean);
 
@@ -3302,5 +3316,8 @@
 })();
 </script>
 <script src="../js/count-up.js"></script>
+<!-- The frame layer: the four figures, the CV panel, the roadmaps and milestones panels,
+     and each section's bar. It reads what the page already read; it invents nothing. -->
+<script src="../js/student-frame.js" defer></script>
 </body>
 </html>
