@@ -2101,6 +2101,28 @@
             requestAnimationFrame(() => resetCardAngles(document));
             setTimeout(() => resetCardAngles(document), 350);
         }, true);
+        /* The click reset covers a render that starts with the press, but a list can also be
+           re-rendered from somewhere else, and a card can be inserted carrying the turn state of
+           the node it replaced. Watching the document for added cards catches that: a card is put
+           back on its front the moment it lands, whichever path put it there. */
+        if (typeof MutationObserver === 'function' && document.body) {
+            const resetScheduled = { pending: false };
+            const observer = new MutationObserver((records) => {
+                let sawCard = false;
+                for (const record of records) {
+                    for (const node of record.addedNodes || []) {
+                        if (!node || node.nodeType !== 1) continue;
+                        if (node.classList && node.classList.contains('hyt-3d-card')) { sawCard = true; break; }
+                        if (node.querySelector && node.querySelector('.hyt-3d-card')) { sawCard = true; break; }
+                    }
+                    if (sawCard) break;
+                }
+                if (!sawCard || resetScheduled.pending) return;
+                resetScheduled.pending = true;
+                requestAnimationFrame(() => { resetScheduled.pending = false; resetCardAngles(document); });
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
     }
 
     /* Both faces are in the markup, so a card carries two Enroll buttons, two View Details,
