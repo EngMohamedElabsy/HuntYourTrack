@@ -3,108 +3,1226 @@
   "authored": true,
   "owner": "HuntYourTrack",
   "note": "The HuntYourTrack ladder is our own recommended path, authored by HuntYourTrack. It is not a requirement or a stated prerequisite of any provider or university, and it is not drawn from a provider syllabus.",
-  "version": 1,
-  "generated": "2026-12-07"
+  "version": 2,
+  "generated": "2026-12-13",
+  "steps": "Each layer lists the catalogue courses it puts at its steps, by the catalogue id the site resolves. Every step is a row in frontend/data/courses-catalog.json: scripts/ci/verify-track-ladders.js fails the build if one does not resolve."
  },
  "tracks": [
   {
-   "id": "web",
-   "name": "Web Development",
-   "tagline": "From your first HTML page to shipping a full product.",
+   "id": "general",
+   "name": "General Studies",
+   "tagline": "A broad path: how to learn, how to write, how to think, and the digital tools every job assumes.",
    "courseTracks": [
-    "fullstack-web"
+    "general"
    ],
    "layers": [
     {
      "n": 1,
-     "name": "Foundation",
-     "blurb": "Markup and styling: the part every page is built on.",
+     "name": "Academic skills",
+     "blurb": "Start with the skill the rest of the path depends on: studying at university level, with no teacher in the room.",
      "match": {
       "any": [
-       "\\bhtml\\b",
-       "\\bcss\\b",
-       "tailwind",
-       "responsive",
-       "web design",
-       "web development",
-       "web programming"
+       "study skills",
+       "academic skills",
+       "university success",
+       "academic discussions",
+       "learning online",
+       "how to learn"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-institute-of-coding-78baf8",
+       "title": "Study skills course with The Open University (for free!)",
+       "provider": "Institute of Coding",
+       "free": false
+      },
+      {
+       "course": "course-university-of-sydney-f6da69",
+       "title": "Critical Thinking Skills for University Success",
+       "provider": "University of Sydney",
+       "free": false
+      },
+      {
+       "course": "course-university-of-sydney-074156",
+       "title": "Academic Skills for University Success: Capstone",
+       "provider": "University of Sydney",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
-     "name": "JavaScript",
-     "blurb": "The language that makes the page do something.",
+     "name": "Communication and writing",
+     "blurb": "Say what you mean in writing and in person. Every field asks for this first.",
      "match": {
       "any": [
-       "javascript",
-       "\\bjs\\b",
-       "es6",
-       "dom manipulation"
+       "communication",
+       "writing",
+       "writing skills",
+       "public speaking",
+       "presentation skills"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-university-of-amsterdam-c9baaa",
+       "title": "Introduction to Communication Science",
+       "provider": "University of Amsterdam",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--7de81e",
+       "title": "Argumentation and Communication",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-RFzin6ZHEe2vIArAL4DD4w",
+       "title": "Building Relationships with Communication",
+       "provider": "Arizona State University",
+       "free": false
+      }
+     ]
     },
     {
      "n": 3,
-     "name": "Front-end frameworks",
-     "blurb": "Components, state and the tools teams hire for.",
+     "name": "Critical thinking",
+     "blurb": "Judge an argument, spot a weak claim, and decide with reasons instead of impressions.",
      "match": {
       "any": [
-       "react",
-       "vue",
-       "angular",
-       "front-end",
-       "frontend",
-       "typescript",
-       "next\\.js"
+       "critical thinking",
+       "logic",
+       "argument",
+       "problem solving",
+       "reasoned"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-deep-teaching-solutions-26f4f9",
+       "title": "Critical Thinking & Logic: Real-World Skills",
+       "provider": "Deep Teaching Solutions",
+       "free": false
+      },
+      {
+       "course": "coursera-H9ijwcbvEfCdRxI8njT0XQ",
+       "title": "Critical Thinking for Decision Making",
+       "provider": "Creo Incubator",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-dbd166",
+       "title": "Critical Thinking Skills for the Professional",
+       "provider": "University of California, Davis",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
-     "name": "Back-end and APIs",
-     "blurb": "Servers, endpoints and the data behind them.",
+     "name": "Digital literacy and office tools",
+     "blurb": "The software a first job hands you on day one: documents, spreadsheets, the internet itself.",
      "match": {
       "any": [
-       "\\bnode\\b",
-       "express",
-       "rest api",
-       "\\bapi\\b",
-       "\\bsql\\b",
-       "database",
-       "django",
-       "flask",
-       "php",
-       "mongodb",
-       "backend"
+       "digital literacy",
+       "using computers",
+       "introduction to computer",
+       "spreadsheet",
+       "excel",
+       "microsoft office",
+       "google workspace"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-coursera-22431f",
+       "title": "Digital Literacy: Introduction to Using Computers",
+       "provider": "Coursera",
+       "free": false
+      },
+      {
+       "course": "course-africa-international-uni-b2a0e2",
+       "title": "International Certification of Digital Literacy (ICDL)",
+       "provider": "Africa International University",
+       "free": false
+      },
+      {
+       "course": "course-sinai-university-64635f",
+       "title": "Introduction to Computer & Internet Technology – Sinai University",
+       "provider": "Sinai University",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
-     "name": "Architecture and delivery",
-     "blurb": "Structure, tests, containers and shipping it.",
+     "name": "Research and evidence",
+     "blurb": "Find sources, read them properly, and know what the evidence can carry.",
      "match": {
       "any": [
-       "architecture",
-       "system design",
-       "design pattern",
-       "testing",
-       "microservice",
-       "docker",
-       "deploy",
-       "ci/cd",
-       "performance"
+       "research",
+       "academic research",
+       "evidence",
+       "information literacy",
+       "data literacy"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--663d89",
+       "title": "Practice of Participatory Action Research (PAR)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-california-ba3195",
+       "title": "Academic Research Types and Methods",
+       "provider": "University of California, Davis",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "A project you can show",
+     "blurb": "Turn the term into one piece of work you can put in front of an employer.",
+     "match": {
+      "any": [
+       "capstone",
+       "project",
+       "portfolio",
+       "career",
+       "professional skills"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-28digital-145fde",
+       "title": "Capstone Value Creation through Innovation",
+       "provider": "28DIGITAL",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-83b232",
+       "title": "Computational Social Science Capstone Project",
+       "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--74cf8c",
+       "title": "Analyzing Projects and Organizations",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
     }
    ],
    "chain": [
-    "HTML and CSS",
-    "JavaScript",
-    "React",
-    "Node and APIs",
-    "Architecture and delivery"
+    "Academic skills",
+    "Communication and writing",
+    "Critical thinking",
+    "Digital literacy and office tools",
+    "Research and evidence",
+    "A project you can show"
+   ]
+  },
+  {
+   "id": "business",
+   "name": "Business and Management",
+   "tagline": "From how a company makes money to running a team, reading the numbers and choosing a strategy.",
+   "courseTracks": [
+    "business"
+   ],
+   "drawsOn": [
+    "entrepreneurship"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "How a business works",
+     "blurb": "What a business is, how value moves through it, and the vocabulary the rest of the path uses.",
+     "match": {
+      "any": [
+       "introduction to business",
+       "business fundament",
+       "business essentials",
+       "principles of business",
+       "what is business",
+       "introduction to management",
+       "business strategy",
+       "introduction to entrepreneurship",
+       "business model"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-coursera-79db9f",
+       "title": "Business Strategy: Value Proposition Essentials",
+       "provider": "Coursera",
+       "free": false
+      },
+      {
+       "course": "course-copenhagen-business-scho-d87338",
+       "title": "Business Models For Sustainability",
+       "provider": "Copenhagen Business School",
+       "free": false
+      },
+      {
+       "course": "course-educba-96fe3d",
+       "title": "Business Strategy: Analyze, Apply & Transform",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Accounting and finance",
+     "blurb": "Read a balance sheet and a cash flow, and know why a profitable company can still run out of money.",
+     "match": {
+      "any": [
+       "accounting",
+       "financial accounting",
+       "finance for",
+       "financial statements",
+       "bookkeeping"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--9c9702",
+       "title": "Financial and Managerial Accounting",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-XvJBLJVHEea0-w59UvC4Ag",
+       "title": "Financial Accounting Fundamentals",
+       "provider": "University of Virginia",
+       "free": false
+      },
+      {
+       "course": "course-ie-business-school-8724ee",
+       "title": "Basics of Accounting for Liabilities",
+       "provider": "IE Business School",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Leading people",
+     "blurb": "Hiring, feedback, teams, and the difference between managing and leading.",
+     "match": {
+      "any": [
+       "leadership",
+       "leading",
+       "team",
+       "people management",
+       "human resource",
+       "negotiat",
+       "coaching",
+       "motivation",
+       "talent"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--fa7982",
+       "title": "Cross-Cultural Leadership",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-24i5cYH0EfG2tg4MP6ioTQ",
+       "title": "Foundations and Perspectives of Leadership",
+       "provider": "Sage Publications",
+       "free": false
+      },
+      {
+       "course": "coursera-nbThrsFlEfC_WA6vdvdWGw",
+       "title": "Foundations of Leadership and Management",
+       "provider": "Minnesota State University, Mankato",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Strategy and operations",
+     "blurb": "Where to compete and how the work actually gets done: processes, supply chains, projects.",
+     "match": {
+      "any": [
+       "strategy",
+       "strategic",
+       "operations",
+       "supply chain",
+       "logistics",
+       "process improvement",
+       "project management"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a8dd0c",
+       "title": "Executing Strategy for Results",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-_Ah_FH-lEe2MDA4NmZ7FXQ",
+       "title": "Agile Leadership and Data-Driven Strategy",
+       "provider": "University of Glasgow",
+       "free": false
+      },
+      {
+       "course": "course-the-chinese-university-o-8d82a7",
+       "title": "China Strategy",
+       "provider": "The Chinese University of Hong Kong",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Marketing and customers",
+     "blurb": "Find the customer, price the offer, and measure whether anyone came back.",
+     "match": {
+      "any": [
+       "marketing",
+       "customer",
+       "sales",
+       "brand",
+       "advertis",
+       "consumer",
+       "pricing"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-VxrMTYS7EfCp-hKD3w1ByQ",
+       "title": "Introduction to AI for marketing professionals",
+       "provider": "AI Business School",
+       "free": false
+      },
+      {
+       "course": "coursera-Gd5v5kHaEfGrpw5VPx756Q",
+       "title": "Digital Marketing Fundamentals",
+       "provider": "Madecraft",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Decisions with numbers",
+     "blurb": "The analytics a manager is expected to read without calling an analyst.",
+     "match": {
+      "any": [
+       "analytics",
+       "business analysis",
+       "data-driven",
+       "decision",
+       "business intelligence",
+       "economics",
+       "statistics"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--6df277",
+       "title": "Analytics of Finance",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-illinois-u-e42bfa",
+       "title": "Business Analytics Executive Overview",
+       "provider": "University of Illinois Urbana-Champaign",
+       "free": false
+      },
+      {
+       "course": "course-university-of-colorado-b-a5bb9d",
+       "title": "Business Analytics for Decision Making",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "How a business works",
+    "Accounting and finance",
+    "Leading people",
+    "Strategy and operations",
+    "Marketing and customers",
+    "Decisions with numbers"
+   ]
+  },
+  {
+   "id": "software-engineering",
+   "name": "Software Engineering",
+   "tagline": "Learn to program, then learn to build software other people can maintain and a team can ship.",
+   "courseTracks": [
+    "software-engineering"
+   ],
+   "drawsOn": [
+    "web-development"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Programming foundations",
+     "blurb": "One language, learned properly: variables, control flow, functions, and the habit of running what you write.",
+     "match": {
+      "any": [
+       "programming for beginners",
+       "introduction to programming",
+       "programming fundamentals",
+       "python",
+       "java",
+       "learn to code",
+       "programming"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d32d57",
+       "title": "Introduction to CS and Programming using Python",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-dartmouth-college-cabde5",
+       "title": "C Programming: Getting Started - 1",
+       "provider": "Dartmouth College",
+       "free": false
+      },
+      {
+       "course": "course-microsoft-c723d0",
+       "title": "C++ Programming Fundamentals",
+       "provider": "Microsoft",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Data structures and algorithms",
+     "blurb": "The part that decides whether your program survives real input.",
+     "match": {
+      "any": [
+       "data structures",
+       "algorithms",
+       "algorithmic"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-yBVYC42DEfGYQQr__EfTsQ",
+       "title": "Apply C# Fundamentals and Data Structures",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-sI_-QEBiEemtDRLx7Ne8jg",
+       "title": "Unordered Data Structures",
+       "provider": "University of Illinois Urbana-Champaign",
+       "free": false
+      },
+      {
+       "course": "coursera-hQzIXzSaEe-f9Q6oSqnk-Q",
+       "title": "Data Structures and Algorithms",
+       "provider": "Amazon",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Software design",
+     "blurb": "Objects, patterns and structure: code that can be read and changed by someone else.",
+     "match": {
+      "any": [
+       "object-oriented",
+       "design pattern",
+       "software design",
+       "software architecture",
+       "clean code",
+       "software engineering"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--9de28c",
+       "title": "Introduction to C Memory Management and C++ Object-Oriented Programming",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-london-1111e4",
+       "title": "Introduction to Object-Oriented Programming in C++",
+       "provider": "University of London",
+       "free": false
+      },
+      {
+       "course": "course-university-of-illinois-u-59db62",
+       "title": "Object-Oriented Data Structures in C++",
+       "provider": "University of Illinois Urbana-Champaign",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Working in a team",
+     "blurb": "Agile, scrum, version control and code review: how software actually gets made.",
+     "match": {
+      "any": [
+       "agile",
+       "scrum",
+       "version control",
+       "git",
+       "code review",
+       "team"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-university-of-colorado-s-3b27d1",
+       "title": "Agile Leadership: Introduction to Change",
+       "provider": "University of Colorado System",
+       "free": false
+      },
+      {
+       "course": "course-ibm-e837c7",
+       "title": "Introduction to Agile Development and Scrum",
+       "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "coursera-7jOOQJkeEfCW1gr_yJpiVQ",
+       "title": "Agile Adoption and Transformation Training",
+       "provider": "Simplilearn",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Testing and quality",
+     "blurb": "Tests, automation and the release discipline that keeps a change from breaking the product.",
+     "match": {
+      "any": [
+       "testing",
+       "test automation",
+       "quality",
+       "debugging",
+       "ci/cd",
+       "devops"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-kDy16R-8Eee1gxLK2jyL4g",
+       "title": "Web and Mobile Testing with Selenium",
+       "provider": "University of Minnesota",
+       "free": false
+      },
+      {
+       "course": "coursera-vTrmvqkpEeyxDg4ukgkVlw",
+       "title": "Distributed Load Testing Using Kubernetes",
+       "provider": "Google Cloud",
+       "free": false
+      },
+      {
+       "course": "course-codio-6dd58a",
+       "title": "Software Testing for Developers",
+       "provider": "Codio",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Build something real",
+     "blurb": "Ship an application end to end, with AI assistance where it helps and review where it does not.",
+     "match": {
+      "any": [
+       "app",
+       "application",
+       "generative ai",
+       "gemini",
+       "copilot",
+       "capstone",
+       "project"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c69766",
+       "title": "Software Engineering for Web Applications",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-learnquest-cdbc6f",
+       "title": "Application Programming Fundamentals",
+       "provider": "LearnQuest",
+       "free": false
+      },
+      {
+       "course": "course-university-of-maryland-c-fc613f",
+       "title": "Applied Scrum for Agile Project Management",
+       "provider": "University of Maryland, College Park",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Programming foundations",
+    "Data structures and algorithms",
+    "Software design",
+    "Working in a team",
+    "Testing and quality",
+    "Build something real"
+   ]
+  },
+  {
+   "id": "health",
+   "name": "Health and Healthcare",
+   "tagline": "The science the body runs on, then public health, clinical work, and the systems that deliver care.",
+   "courseTracks": [
+    "health"
+   ],
+   "drawsOn": [
+    "public-health",
+    "medicine-healthcare"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "The body, from the ground up",
+     "blurb": "Anatomy, physiology and biology: the vocabulary every health course assumes.",
+     "match": {
+      "any": [
+       "anatomy",
+       "physiology",
+       "biology",
+       "human body",
+       "vital signs",
+       "neuroanatomy",
+       "introduction to health"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--4c7cb4",
+       "title": "Introduction to Neuroanatomy",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-immersify-72c352",
+       "title": "Foundations of Human Anatomy and Physiology",
+       "provider": "Immersify",
+       "free": false
+      },
+      {
+       "course": "course-rice-university-eae485",
+       "title": "Anatomy & Physiology: Exchange and Energy",
+       "provider": "Rice University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Public and global health",
+     "blurb": "How health is measured across populations, and why the biggest wins are policy, not prescriptions.",
+     "drawsOn": [
+      "public-health"
+     ],
+     "match": {
+      "any": [
+       "public health",
+       "global health",
+       "population health",
+       "epidemiology",
+       "health policy"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--39f0bf",
+       "title": "Chemicals in the Environment: Toxicology and Public Health (BE.104J)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-michigan-d839ec",
+       "title": "Breastfeeding: Public Health Perspectives",
+       "provider": "University of Michigan",
+       "free": false
+      },
+      {
+       "course": "coursera-FjD-ZB8oEeScWCIACnuVZQ",
+       "title": "Epidemiology: The Basic Science of Public Health",
+       "provider": "The University of North Carolina at Chapel Hill",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Clinical and care practice",
+     "blurb": "What happens in front of a patient: assessment, care, and the conditions you will meet.",
+     "drawsOn": [
+      "medicine-healthcare"
+     ],
+     "match": {
+      "any": [
+       "clinical",
+       "patient",
+       "nursing",
+       "care",
+       "medical",
+       "medicine",
+       "diagnos"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c819bc",
+       "title": "A Clinical Approach to the Human Brain",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-LfQtSTS0EfCxwxJQM9bC_Q",
+       "title": "Telehealth Clinical Essentials",
+       "provider": "Duke University",
+       "free": false
+      },
+      {
+       "course": "course-ge-healthcare-8233db",
+       "title": "Clinical Education",
+       "provider": "GE HealthCare",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Mental health and wellbeing",
+     "blurb": "The other half of health, and the part most workplaces now screen for.",
+     "match": {
+      "any": [
+       "mental health",
+       "psychology",
+       "wellbeing",
+       "well-being",
+       "stress",
+       "mindfulness",
+       "depression",
+       "anxiety",
+       "resilience",
+       "happiness"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-american-council-on-exer-2060ca",
+       "title": "A Holistic Approach to Mental Health",
+       "provider": "American Council on Exercise",
+       "free": false
+      },
+      {
+       "course": "edx-curtin-university-autism-and-mental-health",
+       "title": "Autism and Mental Health",
+       "provider": "Curtin University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Health data and research",
+     "blurb": "Read a study, judge it, and use the data a health system already holds.",
+     "drawsOn": [
+      "medicine-healthcare"
+     ],
+     "match": {
+      "any": [
+       "health data",
+       "healthcare data",
+       "clinical data",
+       "health analytics",
+       "healthcare analytics",
+       "epidemiolog",
+       "biostatistic",
+       "health research",
+       "medical research",
+       "health information",
+       "statistic"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d88f3e",
+       "title": "Macroepidemiology (BE.102)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera--vwROeU9EemxcA6MYUxOhg",
+       "title": "Genetic Epidemiology Foundations",
+       "provider": "University of Colorado System",
+       "free": false
+      },
+      {
+       "course": "coursera-MGIkittQEfCd-xKyx35L5Q",
+       "title": "Analyze Healthcare Data: Boost Patient Outcomes",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Systems, careers and leadership",
+     "blurb": "How care is organised, funded and led, and where you fit in it.",
+     "match": {
+      "any": [
+       "healthcare management",
+       "health systems",
+       "career",
+       "leadership",
+       "management",
+       "innovation"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-johns-hopkins-university-d23b32",
+       "title": "Introduction to Ambulatory Healthcare Management",
+       "provider": "Johns Hopkins University",
+       "free": false
+      },
+      {
+       "course": "course-northeastern-university-f71f8e",
+       "title": "Analytics in Healthcare Management and Administration",
+       "provider": "Northeastern University",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "The body, from the ground up",
+    "Public and global health",
+    "Clinical and care practice",
+    "Mental health and wellbeing",
+    "Health data and research",
+    "Systems, careers and leadership"
+   ]
+  },
+  {
+   "id": "data-science",
+   "name": "Data Science",
+   "tagline": "From a spreadsheet to a model in production: statistics, the tools, and the judgement about what the numbers can say.",
+   "courseTracks": [
+    "data-science"
+   ],
+   "drawsOn": [
+    "ai-deeplearning"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "What data work is",
+     "blurb": "The shape of the job, the vocabulary, and one honest first project.",
+     "match": {
+      "any": [
+       "data science",
+       "data literacy",
+       "foundations of data",
+       "introduction to data",
+       "data analysis",
+       "data analytics"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--95d0bf",
+       "title": "Introduction to Computational Thinking and Data Science",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-isEnBWBZEei8GhK6J8TCMg",
+       "title": "Introduction to Clinical Data Science",
+       "provider": "University of Colorado System",
+       "free": false
+      },
+      {
+       "course": "edx-rwth-aachen-university-basics-of-data-science",
+       "title": "Basics of Data Science",
+       "provider": "RWTH Aachen University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Statistics and probability",
+     "blurb": "The maths that stops a chart from lying: distributions, sampling, inference.",
+     "match": {
+      "any": [
+       "statistic",
+       "probability",
+       "regression",
+       "hypothesis",
+       "statistical"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--404e4f",
+       "title": "Introduction to Probability and Statistics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-amsterdam-a0270a",
+       "title": "Basic Statistics",
+       "provider": "University of Amsterdam",
+       "free": false
+      },
+      {
+       "course": "coursera-Jw7zMnU6EfGrqA4cCsw6fQ",
+       "title": "Foundations of Statistical Analysis with Stata",
+       "provider": "Sage Publications",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Programming for data",
+     "blurb": "Python as a tool for cleaning and analysing, not as a language exam.",
+     "drawsOn": [
+      "ai-deeplearning"
+     ],
+     "match": {
+      "any": [
+       "python",
+       "r programming",
+       "programming for data",
+       "pandas",
+       "matlab"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-F5VHan3vEfCzbgr_1h6UfQ",
+       "title": "Hello, Python!",
+       "provider": "Google",
+       "free": false
+      },
+      {
+       "course": "course-educba-0a9b7a",
+       "title": "AI Foundations with Python: Build & Visualize",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-0DlvTZMQEfCghgr__zRXCw",
+       "title": "Python Foundations for Data Handling",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "SQL and data handling",
+     "blurb": "Get the rows you need out of a database, and know what you did to them.",
+     "match": {
+      "any": [
+       "sql",
+       "database",
+       "wrangl",
+       "data cleaning",
+       "data management",
+       "etl"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-datacamp-18e8da",
+       "title": "Introduction to SQL",
+       "provider": "DataCamp",
+       "free": false
+      },
+      {
+       "course": "coursera-z2hE2VfwEfCekhJDthqyWw",
+       "title": "Introduction to SQL and relational databases",
+       "provider": "Universitat Politècnica de València",
+       "free": false
+      },
+      {
+       "course": "coursera-o1uWOrOGEeuUgRLoWReItw",
+       "title": "Aggregate Data in SQL using MySQL Workbench",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Visualisation and reporting",
+     "blurb": "A chart a manager can read in five seconds, and a dashboard that stays true.",
+     "match": {
+      "any": [
+       "visualization",
+       "visualisation",
+       "tableau",
+       "power bi",
+       "dashboard",
+       "excel",
+       "reporting"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--9e5f09",
+       "title": "Interactive Data Visualization and Society",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-VuRXs3EiEeWrAxJQXw-8PQ",
+       "title": "Fundamentals of Visualization with Tableau",
+       "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "coursera-fRLvCy8FEfCE_gr_3b7Bww",
+       "title": "Power BI: Data Visualization and Analysis",
+       "provider": "Whizlabs",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Machine learning",
+     "blurb": "Models: what they learn, how they are measured, and when not to use one. The catalogue files these under Data Science and AI, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "ai-deeplearning"
+     ],
+     "match": {
+      "any": [
+       "machine learning",
+       "predictive",
+       "modeling",
+       "modelling",
+       "classification",
+       "clustering",
+       "artificial intelligence"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--547de4",
+       "title": "Introduction to Machine Learning",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-rwth-aachen-university-basics-of-machine-learning",
+       "title": "Basics of Machine Learning",
+       "provider": "RWTH Aachen University",
+       "free": false
+      },
+      {
+       "course": "coursera-xU_U8cq1EfCuJw4Eg2fk9Q",
+       "title": "Fundamentals of Machine Learning",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "name": "The capstone",
+     "blurb": "One end-to-end piece of work: question, data, model, and a result you can defend.",
+     "match": {
+      "any": [
+       "capstone",
+       "project",
+       "applied data",
+       "case study"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-ibm-19e295",
+       "title": "Applied Data Science Capstone",
+       "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-563452",
+       "title": "Bayesian Statistics: Capstone Project",
+       "provider": "University of California, Santa Cruz",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "What data work is",
+    "Statistics and probability",
+    "Programming for data",
+    "SQL and data handling",
+    "Visualisation and reporting",
+    "Machine learning",
+    "The capstone"
    ]
   },
   {
@@ -118,178 +1236,240 @@
    "layers": [
     {
      "n": 1,
-     "name": "Python foundation",
-     "blurb": "The language and the maths models sit on.",
+     "name": "Python and the maths under it",
+     "blurb": "The language, plus the linear algebra and probability a model is built from.",
      "match": {
       "any": [
-       "\\bpython\\b",
+       "python",
        "linear algebra",
-       "\\bmath\\b",
-       "statistics fundament"
+       "mathematics for",
+       "math for",
+       "programming"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-educba-0a9b7a",
+       "title": "AI Foundations with Python: Build & Visualize",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "course-edx-f44f7d",
+       "title": "CS50's Introduction to Artificial Intelligence with Python",
+       "provider": "edX",
+       "free": false
+      },
+      {
+       "course": "coursera-Uq2jl0YaEe--LxKeIkG8pQ",
+       "title": "Foundations of Data Science and Machine Learning with Python",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
-     "name": "Data analysis",
-     "blurb": "Querying, cleaning and reading data before modelling.",
+     "name": "Data before models",
+     "blurb": "Cleaning, querying and exploring data: most of the work, and the part that decides the result.",
      "match": {
       "any": [
        "data analysis",
        "pandas",
-       "\\bsql\\b",
+       "sql",
        "data visualization",
-       "data science fundament",
-       "statistic"
+       "data science",
+       "statistics",
+       "exploratory"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-university-of-michigan-cc024b",
+       "title": "AI-Powered Data Analysis: A Practical Introduction",
+       "provider": "University of Michigan",
+       "free": false
+      },
+      {
+       "course": "course-microsoft-6c905a",
+       "title": "Coding and Automation for Data Analysis with Generative AI",
+       "provider": "Microsoft",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--38f753",
+       "title": "Prediction: Machine Learning and Statistics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
     },
     {
      "n": 3,
      "name": "Machine learning",
-     "blurb": "Supervised and unsupervised learning, end to end.",
+     "blurb": "Supervised and unsupervised learning, and how to tell a good model from a lucky one.",
      "match": {
       "any": [
        "machine learning",
        "scikit",
        "regression",
        "classification",
-       "\\bml\\b"
+       "supervised",
+       "unsupervised"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--547de4",
+       "title": "Introduction to Machine Learning",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-rwth-aachen-university-basics-of-machine-learning",
+       "title": "Basics of Machine Learning",
+       "provider": "RWTH Aachen University",
+       "free": false
+      },
+      {
+       "course": "coursera-xU_U8cq1EfCuJw4Eg2fk9Q",
+       "title": "Fundamentals of Machine Learning",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
      "name": "Deep learning",
-     "blurb": "Networks, transformers and the models behind modern AI.",
+     "blurb": "Networks, transformers and the architectures behind modern AI.",
      "match": {
       "any": [
        "deep learning",
        "neural network",
        "transformer",
-       "\\bnlp\\b",
+       "nlp",
        "natural language",
        "computer vision",
        "pytorch",
        "tensorflow"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--ab5591",
+       "title": "Introduction to Deep Learning",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-ibm-ec4992",
+       "title": "Deep Learning with Keras and Tensorflow",
+       "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "course-simplilearn-d153fb",
+       "title": "AI & Deep Learning Concepts and Applications",
+       "provider": "Simplilearn",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
+     "name": "Generative AI and agents",
+     "blurb": "The current tools: prompting, retrieval, agents, and where they fail.",
+     "match": {
+      "any": [
+       "generative ai",
+       "llm",
+       "prompt",
+       "agentic",
+       "chatgpt",
+       "claude",
+       "gemini",
+       "rag",
+       "large language"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a62259",
+       "title": "Foundation Models and Generative AI",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-wnGjt9q_Ee6KOQ57xsF-aw",
+       "title": "Generative AI Foundations",
+       "provider": "Edureka",
+       "free": false
+      },
+      {
+       "course": "course-ibm-380441",
+       "title": "Build Multimodal Generative AI Applications",
+       "provider": "IBM",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
      "name": "Applied and production AI",
-     "blurb": "Getting a model into a product and keeping it honest.",
+     "blurb": "Getting a model into a product and keeping it honest once it is there.",
      "match": {
       "any": [
        "mlops",
        "model deployment",
-       "\\bllm\\b",
-       "generative ai",
-       "prompt engineering",
-       "production ml"
+       "ai ethics",
+       "responsible ai",
+       "production",
+       "ai strategy",
+       "ai for business"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-duke-university-c62cbe",
+       "title": "Cloud Machine Learning Engineering and MLOps",
+       "provider": "Duke University",
+       "free": false
+      },
+      {
+       "course": "coursera-eK29QYwgEfGxewr_5t-ZEw",
+       "title": "Productionization, Experimentation & MLOps",
+       "provider": "Microsoft",
+       "free": false
+      },
+      {
+       "course": "course-coursera-de42fc",
+       "title": "Build and Execute an Organisational AI Strategy",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
     }
    ],
    "chain": [
-    "Python",
-    "Python OOP",
-    "OOP and architecture",
-    "Layer 2: machine learning",
-    "Deep learning"
+    "Python and the maths under it",
+    "Data before models",
+    "Machine learning",
+    "Deep learning",
+    "Generative AI and agents",
+    "Applied and production AI"
    ]
   },
   {
-   "id": "mobile",
-   "name": "Mobile Development",
-   "tagline": "One codebase or two, built to ship to a store.",
-   "courseTracks": [
-    "embedded-systems"
-   ],
-   "layers": [
-    {
-     "n": 1,
-     "name": "Programming foundation",
-     "blurb": "Language and object design before any framework.",
-     "match": {
-      "any": [
-       "\\bpython\\b",
-       "\\bjava\\b",
-       "javascript fundament",
-       "\\boop\\b",
-       "object-oriented"
-      ]
-     }
-    },
-    {
-     "n": 2,
-     "name": "Platform basics",
-     "blurb": "The platform, its UI toolkit and its lifecycle.",
-     "match": {
-      "any": [
-       "android",
-       "kotlin",
-       "swift",
-       "\\bios\\b",
-       "mobile app development"
-      ]
-     }
-    },
-    {
-     "n": 3,
-     "name": "Cross-platform",
-     "blurb": "Flutter and React Native: one codebase, two stores.",
-     "match": {
-      "any": [
-       "flutter",
-       "react native",
-       "\\bdart\\b",
-       "cross-platform"
-      ]
-     }
-    },
-    {
-     "n": 4,
-     "name": "Apps that talk to servers",
-     "blurb": "APIs, local storage, offline and state.",
-     "match": {
-      "any": [
-       "rest api",
-       "\\bapi\\b",
-       "state management",
-       "firebase",
-       "offline",
-       "\\bsql\\b"
-      ]
-     }
-    },
-    {
-     "n": 5,
-     "name": "Release and quality",
-     "blurb": "Testing, performance and the store review.",
-     "match": {
-      "any": [
-       "app store",
-       "publish",
-       "performance",
-       "testing",
-       "release"
-      ]
-     }
-    }
-   ],
-   "chain": [
-    "Programming language",
-    "Platform basics",
-    "Flutter or React Native",
-    "APIs and state",
-    "Store release"
-   ]
-  },
-  {
-   "id": "devops-cloud",
+   "id": "cloud-devops",
    "name": "DevOps and Cloud",
-   "tagline": "The path from a Linux box to a platform a team can trust.",
+   "tagline": "Linux and networks, then a cloud platform, then the automation that ships and runs it.",
    "courseTracks": [
     "cloud-devops"
    ],
@@ -297,356 +1477,4841 @@
     {
      "n": 1,
      "name": "Linux and networking",
-     "blurb": "The ground everything else runs on.",
+     "blurb": "The two things every cloud problem turns out to be.",
      "match": {
       "any": [
        "linux",
        "networking",
-       "\\bbash\\b",
-       "\\bgit\\b",
-       "operating system"
+       "network",
+       "operating system",
+       "command line",
+       "unix"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-2mHi86qhEfC1FA5Nz5DuqQ",
+       "title": "Getting Started with Linux Fundamentals",
+       "provider": "Red Hat",
+       "free": false
+      },
+      {
+       "course": "coursera-mcIDqIlgEfCdwg4OrVEg2Q",
+       "title": "Linux Fundamentals: Configure, Secure & Manage",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera--apBEzvWEfC3HAr_0KfBDw",
+       "title": "The Linux Essentials",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
      "name": "Cloud fundamentals",
-     "blurb": "Compute, storage and identity on a provider.",
+     "blurb": "Pick a platform and learn its core: compute, storage, identity, billing.",
      "match": {
       "any": [
-       "\\baws\\b",
-       "\\bazure\\b",
-       "\\bgcp\\b",
        "cloud computing",
        "cloud fundament",
+       "getting started with",
+       "aws",
+       "azure",
+       "google cloud",
        "cloud practitioner",
-       "google cloud"
+       "cloud essentials"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-learnquest-ee7d70",
+       "title": "Cloud Computing Basics (Cloud 101)",
+       "provider": "LearnQuest",
+       "free": false
+      },
+      {
+       "course": "course-duke-university-929a30",
+       "title": "Cloud Computing Foundations",
+       "provider": "Duke University",
+       "free": false
+      },
+      {
+       "course": "course-alibaba-cloud-academy-ab99c1",
+       "title": "Cloud Computing Fundamentals on Alibaba Cloud",
+       "provider": "Alibaba Cloud Academy",
+       "free": false
+      }
+     ]
     },
     {
      "n": 3,
-     "name": "Containers",
-     "blurb": "Packaging a service so it runs the same everywhere.",
+     "name": "Containers and infrastructure as code",
+     "blurb": "Docker, Kubernetes and the declarative habit that makes environments reproducible.",
      "match": {
       "any": [
        "docker",
        "kubernetes",
        "container",
-       "openshift"
+       "terraform",
+       "infrastructure as code",
+       "ansible"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-kodekloud-175f98",
+       "title": "Docker Basics for DevOps",
+       "provider": "KodeKloud",
+       "free": false
+      },
+      {
+       "course": "coursera-QJZac6NJEe-NWAr_wjSR3w",
+       "title": "Docker training for Beginners",
+       "provider": "Simplilearn",
+       "free": false
+      },
+      {
+       "course": "coursera-fsvfrBGpEe-d6hIj26omoQ",
+       "title": "Kubernetes Fundamentals",
+       "provider": "LearnKartS",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
-     "name": "Automation",
-     "blurb": "Pipelines and infrastructure written as code.",
+     "name": "Automation and CI/CD",
+     "blurb": "Pipelines, scripting and the release that does not need a person at 2am.",
      "match": {
       "any": [
+       "automation",
        "ci/cd",
-       "terraform",
-       "ansible",
        "jenkins",
+       "pipeline",
+       "scripting",
        "devops",
-       "automation"
+       "gitops"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-jx6Ps8CGEe-ADgr_3OZlyQ",
+       "title": "Ansible and Ansible-Playbooks for Automation",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-cisco-learning-and-certi-cd80a2",
+       "title": "Ansible for Network Automation",
+       "provider": "Cisco Learning and Certifications",
+       "free": false
+      },
+      {
+       "course": "course-educba-9b7388",
+       "title": "Automation and Optimization in Azure",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
-     "name": "Reliability",
-     "blurb": "Monitoring, cost and keeping production up.",
+     "name": "Running it in production",
+     "blurb": "Monitoring, reliability, cost and the incident you will have.",
      "match": {
       "any": [
+       "reliability",
        "monitoring",
        "observability",
-       "\\bsre\\b",
        "site reliability",
        "incident",
-       "cost optimi",
-       "cloud security"
+       "performance",
+       "cost",
+       "security"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "edx-the-linux-foundation-introduction-to-devops-and-site-reliability-engineering",
+       "title": "Introduction to DevOps and Site Reliability Engineering",
+       "provider": "Linux Foundation",
+       "free": false
+      },
+      {
+       "course": "coursera-7gYzT7YYEfG8oxL_0sQv8w",
+       "title": "Cloud Networking, Security and Service Reliability",
+       "provider": "Macquarie University",
+       "free": false
+      },
+      {
+       "course": "course-microsoft-7dc4f6",
+       "title": "Azure Monitoring and Analytics Fundamentals",
+       "provider": "Microsoft",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Architecture and scale",
+     "blurb": "Design a system that can grow, and explain the trade-offs out loud.",
+     "match": {
+      "any": [
+       "architecture",
+       "serverless",
+       "scalab",
+       "microservice",
+       "solutions architect",
+       "migration",
+       "well-architected"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-24LXldnhEfG7gxL__EX9LQ",
+       "title": "Network Architecture Fundamentals",
+       "provider": "Google Cloud",
+       "free": false
+      },
+      {
+       "course": "course-amazon-web-services-12a614",
+       "title": "Amazon DynamoDB for Serverless Architectures",
+       "provider": "Amazon Web Services",
+       "free": false
+      },
+      {
+       "course": "coursera-SbjuEVzzEfCgow4vYQRkjQ",
+       "title": "CCSP: Cloud Concepts, Architecture and Design",
+       "provider": "Pearson",
+       "free": false
+      }
+     ]
     }
    ],
    "chain": [
     "Linux and networking",
     "Cloud fundamentals",
-    "Docker and Kubernetes",
-    "CI/CD and IaC",
-    "Observability"
+    "Containers and infrastructure as code",
+    "Automation and CI/CD",
+    "Running it in production",
+    "Architecture and scale"
    ]
   },
   {
    "id": "cybersecurity",
    "name": "Cybersecurity",
-   "tagline": "Defend by understanding exactly how systems break.",
+   "tagline": "How systems are attacked, how they are defended, and the governance that keeps both honest.",
    "courseTracks": [
     "cybersecurity"
+   ],
+   "drawsOn": [
+    "networking",
+    "cloud-devops"
    ],
    "layers": [
     {
      "n": 1,
-     "name": "IT foundation",
-     "blurb": "Systems and networks before attacks make sense.",
+     "name": "IT and network foundations",
+     "blurb": "You cannot secure what you cannot describe: systems, networks, protocols.",
+     "drawsOn": [
+      "cloud-devops"
+     ],
      "match": {
       "any": [
-       "networking",
        "linux",
        "operating system",
-       "\\bcomptia\\b"
+       "network",
+       "computer",
+       "it fundament",
+       "introduction to cyber"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-microsoft-fe9b72",
+       "title": "Azure Identity and Networking Essentials",
+       "provider": "Microsoft",
+       "free": false
+      },
+      {
+       "course": "coursera-l2hqSgZXEfGexwr_-CK22w",
+       "title": "Cybersecurity and Network Defense Fundamentals",
+       "provider": "Edureka",
+       "free": false
+      },
+      {
+       "course": "coursera-jRkDtwN8EfCZBQr_8Qg1_w",
+       "title": "Palo Alto Networks Cybersecurity Fundamentals",
+       "provider": "Packt",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
      "name": "Security essentials",
-     "blurb": "Cryptography, risk and the vocabulary of the field.",
+     "blurb": "Confidentiality, integrity, availability, and the vocabulary of risk.",
      "match": {
       "any": [
-       "security fundament",
-       "cryptography",
-       "information security",
-       "risk management",
+       "security",
        "cybersecurity",
-       "network security"
+       "cyber security",
+       "information security",
+       "threat",
+       "vulnerab"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-amazon-web-services-a730a9",
+       "title": "AWS Security Encryption Fundamentals",
+       "provider": "Amazon Web Services",
+       "free": false
+      },
+      {
+       "course": "course-university-of-minnesota-7f6e68",
+       "title": "Cloud Security Basics",
+       "provider": "University of Minnesota",
+       "free": false
+      },
+      {
+       "course": "edx-universidad-carlos-iii-de-madrid-cyber-security-basics-a-hands-on-approach",
+       "title": "Cyber Security Basics: A Hands-on Approach",
+       "provider": "Universidad Carlos III de Madrid",
+       "free": false
+      }
+     ]
     },
     {
      "n": 3,
      "name": "Offensive security",
-     "blurb": "Finding the way in, with permission.",
+     "blurb": "How an attacker actually gets in, and how to test your own systems for it.",
      "match": {
       "any": [
+       "ethical hacking",
        "penetration",
-       "ethical hack",
+       "pentest",
+       "attack",
+       "offensive",
        "red team",
-       "kali",
-       "exploit",
-       "vulnerability"
+       "exploit"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-hkW53SXaEfC81Ar_zAZhPw",
+       "title": "Security & Ethical Hacking: Attacking Web and AI Systems",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "course-infosec-institute-8d3ab4",
+       "title": "ChatGPT for Offensive Security",
+       "provider": "InfoSec Institute",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
      "name": "Defensive operations",
-     "blurb": "Detecting and answering an intrusion.",
+     "blurb": "Detection, response, forensics: what you do once the alarm goes off.",
      "match": {
       "any": [
        "incident response",
        "forensic",
-       "\\bsoc\\b",
-       "threat",
-       "malware",
+       "detection",
+       "soc",
+       "monitoring",
+       "defen",
        "blue team"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-WHan-XWWEe-Quwr_1ABTmQ",
+       "title": "Incident Response and Risk Management",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-educba-575fe9",
+       "title": "Automated Cyber Security Incident Response",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-UbW0ssatEfCl-A7voY0yxw",
+       "title": "Incident Response Frameworks for Cybersecurity Professionals",
+       "provider": "STARWEAVER",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
-     "name": "Governance and cloud",
-     "blurb": "Policy, compliance and the perimeter that moved.",
+     "name": "Cryptography and identity",
+     "blurb": "Keys, certificates and access: the maths and the plumbing.",
      "match": {
       "any": [
-       "compliance",
-       "iso 27001",
-       "\\bgdpr\\b",
-       "cloud security",
+       "cryptograph",
+       "identity",
+       "access management",
+       "iam",
+       "pki",
        "zero trust",
-       "governance"
+       "authentication"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--88d931",
+       "title": "Cryptography and Cryptanalysis",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-N3EyGZOGEe6RghJ0G7_aCw",
+       "title": "Encryption and Cryptography Essentials",
+       "provider": "IBM",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Governance, risk and cloud",
+     "blurb": "The compliance side, and security in a cloud account you do not own.",
+     "match": {
+      "any": [
+       "governance",
+       "risk",
+       "compliance",
+       "audit",
+       "cissp",
+       "cloud security",
+       "framework",
+       "privacy"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-W_cs58ufEfGQRAr_3Yd14w",
+       "title": "Security Governance, Controls, and Incident Response",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-infosec-institute-d36d07",
+       "title": "CISSP Domain 1: Security and Risk Management",
+       "provider": "InfoSec Institute",
+       "free": false
+      },
+      {
+       "course": "edx-university-system-of-maryland-integrated-cybersecurity-from-physical-safeguards-to-digital-forensics-and-governance",
+       "title": "Integrated Cybersecurity: From Physical Safeguards to Digital Forensics and Governance",
+       "provider": "University of Maryland, Baltimore County",
+       "free": false
+      }
+     ]
     }
    ],
    "chain": [
-    "Networking",
+    "IT and network foundations",
     "Security essentials",
-    "Penetration testing",
-    "Incident response",
-    "Cloud security and governance"
+    "Offensive security",
+    "Defensive operations",
+    "Cryptography and identity",
+    "Governance, risk and cloud"
+   ]
+  },
+  {
+   "id": "web",
+   "name": "Web Development",
+   "tagline": "From your first HTML page to shipping a full product.",
+   "courseTracks": [
+    "fullstack-web"
+   ],
+   "drawsOn": [
+    "web-development",
+    "software-engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Markup and styling",
+     "blurb": "HTML and CSS: the part every page is built on. The catalogue files these under Web Development, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "html",
+       "css",
+       "responsive",
+       "web design",
+       "web development"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-scrimba-45067a",
+       "title": "Build a Responsive Website with HTML and CSS",
+       "provider": "Scrimba",
+       "free": false
+      },
+      {
+       "course": "course-university-of-washington-7113fe",
+       "title": "Building Web Pages with HTML & CSS",
+       "provider": "University of Washington",
+       "free": false
+      },
+      {
+       "course": "coursera-Q45WQQXCEe60fA6KcFIaOQ",
+       "title": "Build a Webpage with HTML and CSS",
+       "provider": "Board Infinity",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "JavaScript",
+     "blurb": "The language that makes the page do something. The catalogue files these under Web Development, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "javascript",
+       "js ",
+       "es6",
+       "dom",
+       "jquery"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-7z15N6BLEfCIRwr_4Lk1ww",
+       "title": "Styling & JavaScript Essentials",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-scrimba-c59844",
+       "title": "API Basics 1: Build a Bot (Fetch, JSON & Async JavaScript)",
+       "provider": "Scrimba",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-5e90b8",
+       "title": "Animation with JavaScript and jQuery",
+       "provider": "University of California, Davis",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "A front-end framework",
+     "blurb": "Components, state and the tools teams hire for. Pick one and go deep. The catalogue files these under Web Development, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "react",
+       "vue",
+       "angular",
+       "svelte",
+       "next.js",
+       "frontend",
+       "front-end",
+       "typescript"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-meta-75c907",
+       "title": "Capstone (React App)",
+       "provider": "Meta",
+       "free": false
+      },
+      {
+       "course": "coursera-lJK0_SK6EfGElg5jGUWygQ",
+       "title": "React Foundations & Core Frontend Development",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "coursera-GDbygM9CEe-ElQr__Rz79Q",
+       "title": "Build a Memory Game in React",
+       "provider": "Scrimba",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Servers and APIs",
+     "blurb": "Routes, data and the back end behind the page. The catalogue files these under Software Engineering and Web Development, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "software-engineering",
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "node",
+       "express",
+       "django",
+       "flask",
+       "php",
+       "rest api",
+       "backend",
+       "back-end",
+       "server",
+       "api"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-niit-2fdd5f",
+       "title": "Building RESTful APIs Using Node.js and Express",
+       "provider": "NIIT",
+       "free": false
+      },
+      {
+       "course": "coursera-jZPeA8oUEfCeRwr_9S6d4Q",
+       "title": "Design Patterns & Fundamentals in Node.js",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "coursera-npRD5iRLEfGtfQr_9HnB9w",
+       "title": "Node.js Backend Security, Performance and Optimization",
+       "provider": "LearnKartS",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Full stack, end to end",
+     "blurb": "A whole product: auth, database, deploy, and a URL you can send someone.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "full stack",
+       "full-stack",
+       "fullstack",
+       "web programming",
+       "capstone",
+       "application"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-web-01",
+       "title": "CS50 Web Programming with Python and JavaScript",
+       "provider": "Harvard University",
+       "free": true
+      },
+      {
+       "course": "course-web-02",
+       "title": "Full Stack Open: Deep Dive into Modern Web Development",
+       "provider": "University of Helsinki",
+       "free": true
+      },
+      {
+       "course": "course-board-infinity-59a3ab",
+       "title": ".Net Full Stack Foundation",
+       "provider": "Board Infinity",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Markup and styling",
+    "JavaScript",
+    "A front-end framework",
+    "Servers and APIs",
+    "Full stack, end to end"
+   ]
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile Development",
+   "tagline": "One platform, then the patterns every phone app needs, then a release.",
+   "courseTracks": [
+    "mobile-development"
+   ],
+   "drawsOn": [
+    "web-development",
+    "software-engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Programming before platforms",
+     "blurb": "The language habits a mobile app needs, whatever the platform. The catalogue files these under Software Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "software-engineering"
+     ],
+     "match": {
+      "any": [
+       "programming",
+       "swift",
+       "kotlin",
+       "java",
+       "python",
+       "javascript"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d32d57",
+       "title": "Introduction to CS and Programming using Python",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-dartmouth-college-cabde5",
+       "title": "C Programming: Getting Started - 1",
+       "provider": "Dartmouth College",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Build a real screen",
+     "blurb": "Layout, navigation and state on a phone, in a platform's own tooling.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "swiftui",
+       "android",
+       "ios",
+       "flutter",
+       "react native",
+       "mobile",
+       "user interface"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-meta-f44500",
+       "title": "Create the User Interface with SwiftUI",
+       "provider": "Meta",
+       "free": false
+      },
+      {
+       "course": "coursera-lkeIq3azEfGNzQ4X-irP_w",
+       "title": "Mastering SwiftUI- iOS 26 App Development Bootcamp",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--4ed4a5",
+       "title": "Mobile Autonomous Systems Laboratory",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Apps that talk to a server",
+     "blurb": "APIs, storage and the data an app keeps when the network is gone. The catalogue files these under Web Development, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "web-development"
+     ],
+     "match": {
+      "any": [
+       "api",
+       "rest",
+       "firebase",
+       "database",
+       "backend",
+       "back-end",
+       "server"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-board-infinity-759e10",
+       "title": "Building Services with ASP.NET Web API",
+       "provider": "Board Infinity",
+       "free": false
+      },
+      {
+       "course": "course-scrimba-c59844",
+       "title": "API Basics 1: Build a Bot (Fetch, JSON & Async JavaScript)",
+       "provider": "Scrimba",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Ship it",
+     "blurb": "Testing, performance and the store submission nobody warns you about. The catalogue files these under Software Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "software-engineering"
+     ],
+     "match": {
+      "any": [
+       "testing",
+       "performance",
+       "release",
+       "publish",
+       "deploy",
+       "capstone",
+       "project"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-codio-6dd58a",
+       "title": "Software Testing for Developers",
+       "provider": "Codio",
+       "free": false
+      },
+      {
+       "course": "coursera-FN1I5QWyEfG7TRKAvZu_6Q",
+       "title": "SQL Performance, Testing, and Data Integrity",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Programming before platforms",
+    "Build a real screen",
+    "Apps that talk to a server",
+    "Ship it"
    ]
   },
   {
    "id": "design",
    "name": "UI/UX and Product Design",
-   "tagline": "Research first, then interfaces people can actually use.",
+   "tagline": "Research, then interface, then a portfolio that shows the thinking.",
    "courseTracks": [
-    "ui-ux-design",
-    "graphic-design",
-    "photoshop-illustration",
-    "video-editing"
+    "ui-ux-design"
+   ],
+   "drawsOn": [
+    "design",
+    "digital-marketing"
    ],
    "layers": [
     {
      "n": 1,
-     "name": "Design foundation",
-     "blurb": "Colour, type, hierarchy and why some pages feel calm.",
+     "name": "Design foundations",
+     "blurb": "What makes an interface usable, and the vocabulary to say why.",
+     "drawsOn": [
+      "design"
+     ],
      "match": {
       "any": [
-       "design principle",
-       "typography",
-       "colour",
-       "color theory",
-       "visual design",
-       "graphic design fundament"
+       "design",
+       "user experience",
+       "ux",
+       "ui",
+       "usability",
+       "human-computer",
+       "interaction"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--7bf1d8",
+       "title": "2nd Summer Introduction to Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-0zE83QZoEfC6EhJcncb--Q",
+       "title": "Introduction to UX/UI Design",
+       "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "coursera-yxHeR0VjEfC6-g6hfV5HWQ",
+       "title": "Canva Design Essentials Pt. 1: Core Tools & Layouts",
+       "provider": "Skillshare",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
-     "name": "Tools",
-     "blurb": "The software the work is made in.",
+     "name": "The tools",
+     "blurb": "Figma, Adobe and the rest: the software the work happens in.",
+     "drawsOn": [
+      "design"
+     ],
      "match": {
       "any": [
        "figma",
+       "adobe",
        "photoshop",
        "illustrator",
-       "adobe",
-       "\\bsketch\\b",
+       "canva",
        "indesign",
-       "canva"
+       "sketch",
+       "tools"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-INoaClOLEfGFig4KZvIMaw",
+       "title": "Design Beyond Limits with Figma",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-coursera-a61129",
+       "title": "Discovery and Low-Fidelity Design with Figma",
+       "provider": "Coursera",
+       "free": false
+      },
+      {
+       "course": "course-educba-e4c69b",
+       "title": "Apply UI/UX Design with Figma for Modern Interfaces",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
     },
     {
      "n": 3,
-     "name": "UX research",
-     "blurb": "Who it is for and what they actually do.",
+     "name": "Research and testing",
+     "blurb": "Talk to users, test a prototype, and let the evidence change the design.",
+     "drawsOn": [
+      "design"
+     ],
      "match": {
       "any": [
-       "\\bux\\b",
        "user research",
        "usability",
-       "wireframe",
-       "user experience"
+       "user testing",
+       "interview",
+       "prototyp",
+       "design research"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-9mJm0e1LEfG_mQ7_37qtxQ",
+       "title": "Adobe XD iOS App Design: UI/UX and Prototyping",
+       "provider": "LearnKartS",
+       "free": false
+      },
+      {
+       "course": "course-design-school-kolding-6d4f39",
+       "title": "Child-Centred Design Research Methods",
+       "provider": "Design School Kolding",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
-     "name": "UI and systems",
-     "blurb": "Screens, components and consistency at scale.",
+     "name": "Interface and systems",
+     "blurb": "Layouts, type, colour and the component system a product is built from. The catalogue files these under Design, Art and Creative Practice and Digital Marketing, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "design",
+      "digital-marketing"
+     ],
      "match": {
       "any": [
-       "\\bui\\b",
+       "layout",
+       "typography",
+       "visual design",
        "design system",
-       "interaction design",
-       "prototyp",
-       "interface design"
+       "components",
+       "branding",
+       "motion"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--af3044",
+       "title": "Motion Based Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-jqT6nrHfEeiG4w7I1UJuRA",
+       "title": "Branding and Customer Experience",
+       "provider": "IE Business School",
+       "free": false
+      },
+      {
+       "course": "course-educba-8fd5bf",
+       "title": "Business Communication & Branding Strategies",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
      "name": "Portfolio and handoff",
-     "blurb": "Presenting the work and getting it built.",
+     "blurb": "Present the work, and hand it to engineers without losing the intent.",
+     "drawsOn": [
+      "design"
+     ],
      "match": {
       "any": [
        "portfolio",
        "handoff",
-       "accessibility",
+       "presentation",
        "case study",
-       "design thinking"
+       "capstone",
+       "project"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-e7Q_luaOEfCd-xKyx35L5Q",
+       "title": "Design, Build, & Publish your Portfolio with Figma & Framer",
+       "provider": "Skillshare",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--932bbc",
+       "title": "Nuclear Systems Design Project",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
     }
    ],
    "chain": [
-    "Design foundation",
-    "Figma",
-    "UX research",
-    "Design systems",
-    "Portfolio"
+    "Design foundations",
+    "The tools",
+    "Research and testing",
+    "Interface and systems",
+    "Portfolio and handoff"
+   ]
+  },
+  {
+   "id": "design-practice",
+   "name": "Design, Art and Creative Practice",
+   "tagline": "Design thinking, visual craft and the studio habits that turn a brief into work.",
+   "courseTracks": [
+    "design"
+   ],
+   "drawsOn": [
+    "ui-ux-design"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Design thinking",
+     "blurb": "Start from the problem and the person, not the software.",
+     "drawsOn": [
+      "ui-ux-design"
+     ],
+     "match": {
+      "any": [
+       "design thinking",
+       "design",
+       "creative",
+       "ideation",
+       "human-centered",
+       "problem"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--7bf1d8",
+       "title": "2nd Summer Introduction to Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-0zE83QZoEfC6EhJcncb--Q",
+       "title": "Introduction to UX/UI Design",
+       "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "coursera-yxHeR0VjEfC6-g6hfV5HWQ",
+       "title": "Canva Design Essentials Pt. 1: Core Tools & Layouts",
+       "provider": "Skillshare",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Visual craft",
+     "blurb": "Colour, type, composition and the tools that make them fast.",
+     "match": {
+      "any": [
+       "color",
+       "colour",
+       "typography",
+       "composition",
+       "blender",
+       "adobe",
+       "canva",
+       "drawing",
+       "illustration"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c286c8",
+       "title": "Drawings & Numbers: Five Centuries of Digital Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-skillshare-a3bed5",
+       "title": "Adobe Illustrator Basics for Beginners",
+       "provider": "Skillshare",
+       "free": false
+      },
+      {
+       "course": "course-adobe-a6132b",
+       "title": "Adobe Photoshop Foundations",
+       "provider": "Adobe",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Making in a medium",
+     "blurb": "Pick a medium and finish something in it: 3D, games, video, print, the web.",
+     "match": {
+      "any": [
+       "3d",
+       "game",
+       "animation",
+       "video",
+       "unity",
+       "unreal",
+       "motion",
+       "graphic",
+       "print"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-educba-30e355",
+       "title": "3D Design in Blender: Learn, Create & Build",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "course-university-of-london-616c5c",
+       "title": "3D Interaction Design in Virtual Reality",
+       "provider": "University of London",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--fc5b32",
+       "title": "Introduction to Game Design Methods",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Space and systems",
+     "blurb": "How design behaves at the scale of a room, a building or a city.",
+     "drawsOn": [
+      "ui-ux-design"
+     ],
+     "match": {
+      "any": [
+       "architect",
+       "urban",
+       "city",
+       "spatial",
+       "studio",
+       "interior",
+       "landscape"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--302ddd",
+       "title": "Architectural Design: Intentions",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-YQdYS6WqEfCpzgr_4yIONQ",
+       "title": "Design, Compare and Analyze LLM Architectures",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "A body of work",
+     "blurb": "One finished project, documented, with the decisions explained.",
+     "drawsOn": [
+      "ui-ux-design"
+     ],
+     "match": {
+      "any": [
+       "portfolio",
+       "project",
+       "capstone",
+       "studio",
+       "exhibition"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--ade67d",
+       "title": "Architecture Design, Level II: Cuba Studio",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-e7Q_luaOEfCd-xKyx35L5Q",
+       "title": "Design, Build, & Publish your Portfolio with Figma & Framer",
+       "provider": "Skillshare",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Design thinking",
+    "Visual craft",
+    "Making in a medium",
+    "Space and systems",
+    "A body of work"
    ]
   },
   {
    "id": "fintech",
    "name": "Fintech and Finance",
-   "tagline": "Markets, money and the software that moves both.",
+   "tagline": "Money, markets and the technology that moves both.",
    "courseTracks": [
-    "fintech",
-    "entrepreneurship"
+    "fintech"
    ],
    "layers": [
     {
      "n": 1,
-     "name": "Finance foundation",
-     "blurb": "How money, markets and statements actually work.",
+     "name": "Finance foundations",
+     "blurb": "Interest, risk, valuation: the vocabulary before the technology.",
      "match": {
       "any": [
-       "financial market",
-       "finance fundament",
+       "finance",
+       "financial",
+       "introduction to finance",
        "accounting",
-       "financial statement",
        "economics",
-       "banking fundament"
+       "banking"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-w84p-1dfEeufpw6SmrNCpQ",
+       "title": "Fundamentals of Finance",
+       "provider": "University of California, Irvine",
+       "free": false
+      },
+      {
+       "course": "coursera-S0fYRP2nEe-ehwr_ziEUiw",
+       "title": "AI Fundamentals in Financial Services",
+       "provider": "Saïd Business School, University of Oxford",
+       "free": false
+      },
+      {
+       "course": "coursera-vo2-2icdEe-_Bw7l9wp8FQ",
+       "title": "Basics of Accounting for Assets",
+       "provider": "IE Business School",
+       "free": false
+      }
+     ]
     },
     {
      "n": 2,
-     "name": "Programming and data",
-     "blurb": "The tools that turn a spreadsheet into a model.",
+     "name": "Markets and instruments",
+     "blurb": "Equities, bonds, derivatives and what actually trades.",
      "match": {
       "any": [
-       "\\bpython\\b",
-       "\\bsql\\b",
-       "data analysis",
-       "\\bexcel\\b",
-       "\\br programming\\b",
-       "financial modeling"
+       "market",
+       "trading",
+       "investment",
+       "portfolio",
+       "derivative",
+       "option",
+       "equity",
+       "bond"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--aa583a",
+       "title": "Consumer Finance: Markets, Product Design, and FinTech",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-cape-town-1bcb01",
+       "title": "Building Fintech Startups in Emerging Markets",
+       "provider": "University of Cape Town",
+       "free": false
+      },
+      {
+       "course": "coursera-PsEoIpBoEfCAowr_1oEn-Q",
+       "title": "Capital Markets: Analyze, Evaluate & Invest",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
     },
     {
      "n": 3,
      "name": "Fintech core",
-     "blurb": "Payments, digital banking and the rails underneath.",
+     "blurb": "Payments, lending, blockchain and the products that rewire them.",
      "match": {
       "any": [
        "fintech",
        "blockchain",
        "payment",
+       "crypto",
        "digital banking",
-       "cryptocurrenc",
-       "smart contract",
-       "open banking"
+       "peer-to-peer",
+       "defi"
       ]
-     }
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--66d8b0",
+       "title": "FinTech: Shaping the Financial World",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-7vsRodoREeetQAqJ6u44Wg",
+       "title": "FinTech Foundations and Overview",
+       "provider": "The Hong Kong University of Science and Technology",
+       "free": false
+      },
+      {
+       "course": "course-educba-96029e",
+       "title": "Analyze & Apply Generative AI in FinTech with ChatGPT",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
     },
     {
      "n": 4,
      "name": "Risk, fraud and regulation",
-     "blurb": "The part that keeps a product legal and solvent.",
+     "blurb": "Credit risk, fraud detection, and the rules the sector lives under.",
      "match": {
       "any": [
-       "risk management",
-       "compliance",
-       "anti-money",
+       "risk",
        "fraud",
-       "regulat",
-       "audit",
+       "regulation",
+       "compliance",
+       "credit",
+       "aml",
        "kyc"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-fMqVVAi1EfGRuRI3dERAEQ",
+       "title": "Analyze & Manage Counterparty Credit Risk",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-3dLm0SniEfGcRA6of2p6hw",
+       "title": "Banking, Credit, and Consumer Debt",
+       "provider": "John Wiley & Sons",
+       "free": false
+      },
+      {
+       "course": "coursera-ZmycemZlEfGWhRLawV08dQ",
+       "title": "Managing Cash and Credit",
+       "provider": "Pearson",
+       "free": false
+      }
+     ]
     },
     {
      "n": 5,
-     "name": "Quant and advanced",
-     "blurb": "Trading, derivatives and models that price risk.",
+     "name": "Quantitative skills",
+     "blurb": "The modelling and data work behind pricing and decisions.",
      "match": {
       "any": [
-       "algorithmic trading",
        "quantitative",
-       "derivative",
-       "portfolio",
-       "machine learning for finance",
-       "credit scoring",
-       "investment"
+       "model",
+       "valuation",
+       "statistic",
+       "data analysis",
+       "excel",
+       "python",
+       "analytics"
       ]
-     }
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-4ble-HjTEfCkgA5eo5L6Uw",
+       "title": "Quantitative Finance with SAS: Apply, Analyze & Evaluate",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-rc5KG0aUEeWG1w6arGoEIQ",
+       "title": "Accounting Analytics",
+       "provider": "University of Pennsylvania",
+       "free": false
+      },
+      {
+       "course": "coursera-l-VzSGYDEeWq4RLQvtY_lQ",
+       "title": "Alternative Approaches to Valuation and Investment",
+       "provider": "The University of Melbourne",
+       "free": false
+      }
+     ]
     }
+   ],
+   "chain": [
+    "Finance foundations",
+    "Markets and instruments",
+    "Fintech core",
+    "Risk, fraud and regulation",
+    "Quantitative skills"
+   ]
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "tagline": "The scientific method, then maths, then a discipline you can actually work in.",
+   "courseTracks": [
+    "science"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Pick a first subject",
+     "blurb": "Start with one science, properly, from a course built for someone new to it.",
+     "match": {
+      "any": [
+       "introduction to",
+       "foundations",
+       "principles",
+       "scientific",
+       "science for",
+       "exploring"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--dd11b9",
+       "title": "Introduction to Astronomy",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-Cga_aXSbEeyF8hLCYR41HQ",
+       "title": "Introduction to Biology: Ecology",
+       "provider": "Rice University",
+       "free": false
+      },
+      {
+       "course": "course-johns-hopkins-university-11a0ab",
+       "title": "Introduction to the Biology of Cancer",
+       "provider": "Johns Hopkins University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Mathematics for science",
+     "blurb": "Calculus, algebra and the modelling that turns a question into an equation.",
+     "match": {
+      "any": [
+       "calculus",
+       "algebra",
+       "mathematics",
+       "math",
+       "geometry",
+       "differential",
+       "linear algebra"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-heHm0p3TEfCKHRIRRnweFQ",
+       "title": "Differential Calculus Fundamentals",
+       "provider": "University of Huddersfield",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--ddf6f2",
+       "title": "Introduction to Arithmetic Geometry",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-johns-hopkins-university-17aa94",
+       "title": "Applied Calculus with Python",
+       "provider": "Johns Hopkins University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Physics and chemistry",
+     "blurb": "Matter and energy: the two subjects every other science borrows from.",
+     "match": {
+      "any": [
+       "physics",
+       "chemistry",
+       "mechanics",
+       "thermodynamic",
+       "quantum",
+       "organic"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d522e8",
+       "title": "Introduction to Applied Nuclear Physics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-bucharest-f4df73",
+       "title": "AP Physics - UniBuc",
+       "provider": "University of Bucharest",
+       "free": false
+      },
+      {
+       "course": "edx-delft-university-of-technology-pre-university-physics",
+       "title": "Pre-University Physics",
+       "provider": "Delft University of Technology",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Life and earth sciences",
+     "blurb": "Biology, ecology, climate and the systems that keep a planet running.",
+     "match": {
+      "any": [
+       "biology",
+       "ecology",
+       "climate",
+       "environment",
+       "geolog",
+       "neuroscience",
+       "genetic",
+       "water"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d51773",
+       "title": "Introduction to Biology",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-colorado-b-fd038f",
+       "title": "Biology Everywhere Foundations",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "course-university-of-geneva-ced98f",
+       "title": "Chemical Biology",
+       "provider": "University of Geneva",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Computing for scientists",
+     "blurb": "Simulation, modelling and the code a modern paper needs.",
+     "match": {
+      "any": [
+       "computational",
+       "modeling",
+       "modelling",
+       "simulation",
+       "data",
+       "python",
+       "statistic"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--246bff",
+       "title": "Introduction to Computational Molecular Biology",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-georgetown-university-mathematical-and-computational-methods",
+       "title": "Mathematical and Computational Methods",
+       "provider": "Georgetown University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Research practice",
+     "blurb": "Read a paper, design an experiment, and report it honestly.",
+     "match": {
+      "any": [
+       "research",
+       "seminar",
+       "methods",
+       "laboratory",
+       "thesis",
+       "project"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--834464",
+       "title": "Research Topics in Neuroscience",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-iCIGe_T6EeS-1yIAC7MN4w",
+       "title": "Experimental Methods in Systems Biology",
+       "provider": "Icahn School of Medicine at Mount Sinai",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Pick a first subject",
+    "Mathematics for science",
+    "Physics and chemistry",
+    "Life and earth sciences",
+    "Computing for scientists",
+    "Research practice"
+   ]
+  },
+  {
+   "id": "engineering",
+   "name": "Engineering",
+   "tagline": "Mechanics and materials, then systems, then the discipline you will practise in.",
+   "courseTracks": [
+    "engineering"
+   ],
+   "drawsOn": [
+    "mechanical-engineering",
+    "electrical-engineering",
+    "civil-engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Engineering foundations",
+     "blurb": "Mechanics, materials and the maths every branch of engineering uses.",
+     "match": {
+      "any": [
+       "introduction to engineering",
+       "engineering mechanics",
+       "statics",
+       "dynamics",
+       "materials",
+       "thermodynamic",
+       "engineering science",
+       "fundamentals"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "edx-brown-university-introduction-to-engineering-and-design",
+       "title": "Introduction to Engineering and Design",
+       "provider": "Brown University",
+       "free": false
+      },
+      {
+       "course": "edx-cornell-university-a-hands-on-introduction-to-engineering-simulations",
+       "title": "A Hands-on Introduction to Engineering Simulations",
+       "provider": "Cornell University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--c39dd9",
+       "title": "Fundamentals of Photovoltaics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Design and drawing",
+     "blurb": "Turn a requirement into a drawing, a model and a manufacturable part.",
+     "match": {
+      "any": [
+       "design",
+       "cad",
+       "drawing",
+       "manufactur",
+       "3d printing",
+       "prototyp",
+       "mechatronic"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a89bd2",
+       "title": "Basic Structural Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-at-buffalo-860746",
+       "title": "Digital Manufacturing & Design",
+       "provider": "University at Buffalo",
+       "free": false
+      },
+      {
+       "course": "course-l-t-edutech-693e64",
+       "title": "Digital Manufacturing: Introduction and Smart Design",
+       "provider": "L&T EduTech",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Systems and control",
+     "blurb": "Systems thinking, control, and the electronics that implement it.",
+     "match": {
+      "any": [
+       "system",
+       "control",
+       "circuit",
+       "electronic",
+       "signal",
+       "instrument",
+       "sensor"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--8b412d",
+       "title": "Fundamentals of Systems Engineering",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-l-t-edutech-3b0135",
+       "title": "Basics of Electrical Protection System",
+       "provider": "L&T EduTech",
+       "free": false
+      },
+      {
+       "course": "course-university-of-colorado-b-fda283",
+       "title": "Introduction to battery-management systems",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Energy and structures",
+     "blurb": "Power, buildings and infrastructure: the physical systems societies run on.",
+     "drawsOn": [
+      "electrical-engineering"
+     ],
+     "match": {
+      "any": [
+       "energy",
+       "solar",
+       "photovoltaic",
+       "power",
+       "structural",
+       "construction",
+       "civil",
+       "batter"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c91ea6",
+       "title": "Photovoltaic Solar Energy Systems",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-delft-university-of-technology-solar-engineering-photovoltaic-pv-energy-conversion-exam",
+       "title": "Exam: Photovoltaic (PV) Energy Conversion",
+       "provider": "Delft University of Technology",
+       "free": false
+      },
+      {
+       "course": "coursera-IjAlbH3IEeWb-BLhFdaGww",
+       "title": "Introduction to Power Electronics",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Projects and practice",
+     "blurb": "A real engineering project, with the safety, cost and ethics around it.",
+     "match": {
+      "any": [
+       "project",
+       "capstone",
+       "case study",
+       "safety",
+       "ethics",
+       "management"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-columbia-university-094c8c",
+       "title": "Construction Project Management",
+       "provider": "Columbia University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--633bf9",
+       "title": "Management in Engineering",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Engineering foundations",
+    "Design and drawing",
+    "Systems and control",
+    "Energy and structures",
+    "Projects and practice"
+   ]
+  },
+  {
+   "id": "global-languages",
+   "name": "Languages and Culture",
+   "tagline": "Learn a language properly: sound, structure, use, and the culture it carries.",
+   "courseTracks": [
+    "global-languages"
+   ],
+   "drawsOn": [
+    "english-communication"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Start speaking",
+     "blurb": "The first hundred words and the confidence to use them out loud.",
+     "drawsOn": [
+      "english-communication"
+     ],
+     "match": {
+      "any": [
+       "beginner",
+       "basic",
+       "introduction to",
+       "getting started",
+       "first steps",
+       "pronunciation",
+       "alphabet"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-voxy-6995d1",
+       "title": "Beginner English: About You",
+       "provider": "Voxy",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--9992ea",
+       "title": "Introduction to French Culture",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-_igbToEHEe-uIwr_5K4XQQ",
+       "title": "Basic English Skills : Visit California",
+       "provider": "University of California, Davis",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Structure and grammar",
+     "blurb": "How the language is built, so you can make sentences you have not memorised.",
+     "drawsOn": [
+      "english-communication"
+     ],
+     "match": {
+      "any": [
+       "grammar",
+       "structure",
+       "syntax",
+       "verb",
+       "tense"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--e23bae",
+       "title": "Grammar of a Less Familiar Language",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-national-university-of-c-b23ea3",
+       "title": "Basic English Speaking and Grammar – Universidad Nacional del Callao",
+       "provider": "National University of Callao",
+       "free": false
+      },
+      {
+       "course": "coursera-3Rm7wSxHEeanqw4SNWFJ8Q",
+       "title": "Teaching Tips for Tricky English Grammar",
+       "provider": "University of California, Irvine",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Everyday use",
+     "blurb": "Real situations: travel, work, city life, the doctor, the shop.",
+     "match": {
+      "any": [
+       "conversation",
+       "everyday",
+       "travel",
+       "daily",
+       "speaking",
+       "listening",
+       "vocabulary"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--883c6c",
+       "title": "Spanish Conversation and Composition",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-tsinghua-university-196a73",
+       "title": "Conversational English Skills",
+       "provider": "Tsinghua University",
+       "free": false
+      },
+      {
+       "course": "course-salesforce-547050",
+       "title": "Conversational Selling Playbook for SDRs",
+       "provider": "Salesforce",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Reading and writing",
+     "blurb": "Longer texts, and writing that a native speaker will not wince at.",
+     "match": {
+      "any": [
+       "reading",
+       "writing",
+       "literature",
+       "composition",
+       "academic writing"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a133c3",
+       "title": "Major English Novels: Reading Romantic Fiction",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-the-chinese-university-o-f1957a",
+       "title": "Classics of Chinese Humanities: Guided Readings",
+       "provider": "The Chinese University of Hong Kong",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Culture and professional use",
+     "blurb": "The culture behind the words, and the language of a workplace.",
+     "drawsOn": [
+      "english-communication"
+     ],
+     "match": {
+      "any": [
+       "culture",
+       "society",
+       "business english",
+       "professional",
+       "communication",
+       "global teams"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--1e1191",
+       "title": "Basic Themes in French Literature and Culture",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-nanjing-university-2a58ee",
+       "title": "Chinese Culture and Contemporary China",
+       "provider": "Nanjing University",
+       "free": false
+      },
+      {
+       "course": "coursera-PSoAaXwbEfGt7Ar_6uGVVQ",
+       "title": "English for Technology, Culture, and Travel",
+       "provider": "Arizona State University",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Start speaking",
+    "Structure and grammar",
+    "Everyday use",
+    "Reading and writing",
+    "Culture and professional use"
+   ]
+  },
+  {
+   "id": "humanities",
+   "name": "Humanities",
+   "tagline": "Read closely, argue clearly, and understand where the present came from.",
+   "courseTracks": [
+    "humanities"
+   ],
+   "drawsOn": [
+    "general"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Reading and interpretation",
+     "blurb": "How to read a text closely and say something about it that holds.",
+     "match": {
+      "any": [
+       "introduction to",
+       "literature",
+       "reading",
+       "poetry",
+       "interpretation",
+       "literary"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a86589",
+       "title": "Introduction to Literary Theory",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-brown-university-fantastic-places-unhuman-humans-exploring-humanity-through-literature",
+       "title": "Fantastic Places, Unhuman Humans: Exploring Humanity Through Literature",
+       "provider": "Brown University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--0c68f0",
+       "title": "Introduction to Asian American Studies: Literature, Culture, and Historical Experience",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "History and context",
+     "blurb": "The past that explains the present, and how historians argue about it.",
+     "match": {
+      "any": [
+       "history",
+       "historical",
+       "medieval",
+       "modern",
+       "empire",
+       "revolution",
+       "heritage"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--7a3e51",
+       "title": "Introduction to Art History",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-OvHTEPZkEemuNwqd0d-0ww",
+       "title": "Applied Public History: Places, People, Stories",
+       "provider": "University of London",
+       "free": false
+      },
+      {
+       "course": "course-yad-vashem-f40b37",
+       "title": "Chosen Issues in Holocaust History",
+       "provider": "Yad Vashem",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Philosophy and ethics",
+     "blurb": "The arguments underneath every other argument.",
+     "match": {
+      "any": [
+       "philosophy",
+       "ethics",
+       "logic",
+       "theory",
+       "religion",
+       "theolog"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--e147fe",
+       "title": "Ancient Philosophy",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-zDub1RTVEeueYA64LqU_IQ",
+       "title": "Introduction to Korean Philosophy and Culture",
+       "provider": "Sungkyunkwan University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-pennsylvan-b4f877",
+       "title": "Ancient Philosophy: Aristotle and His Successors",
+       "provider": "University of Pennsylvania",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Culture and society",
+     "blurb": "How people make meaning: media, art, music, language, cities. The catalogue files these under General Studies, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "general"
+     ],
+     "match": {
+      "any": [
+       "culture",
+       "society",
+       "anthropolog",
+       "sociolog",
+       "media",
+       "music",
+       "film",
+       "art",
+       "gender",
+       "race"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--1f1ce2",
+       "title": "Foundations of Western Culture II",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-morehouse-college-64b181",
+       "title": "Activism in Sports and Culture",
+       "provider": "Morehouse College",
+       "free": false
+      },
+      {
+       "course": "course-university-of-alberta-5d2a17",
+       "title": "Arctic Peoples and Cultures",
+       "provider": "University of Alberta",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Writing it up",
+     "blurb": "The essay, the argument and the citation: the craft the field runs on.",
+     "drawsOn": [
+      "general"
+     ],
+     "match": {
+      "any": [
+       "academic writing",
+       "essay",
+       "writing",
+       "research",
+       "argument"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--7de81e",
+       "title": "Argumentation and Communication",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-oOoBbJmUEeigcQ6ACV18LA",
+       "title": "Writing a Personal Essay",
+       "provider": "Wesleyan University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-ba3195",
+       "title": "Academic Research Types and Methods",
+       "provider": "University of California, Davis",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Reading and interpretation",
+    "History and context",
+    "Philosophy and ethics",
+    "Culture and society",
+    "Writing it up"
+   ]
+  },
+  {
+   "id": "digital-marketing",
+   "name": "Digital Marketing",
+   "tagline": "Find the audience, make the content, buy the ads, and measure what came back.",
+   "courseTracks": [
+    "digital-marketing"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Marketing foundations",
+     "blurb": "Who the customer is and why they would choose you.",
+     "match": {
+      "any": [
+       "marketing",
+       "introduction to marketing",
+       "fundamentals of marketing",
+       "market research",
+       "brand"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-BEjQU3kbEeqayxIVuQI5Hw",
+       "title": "Introduction to Social Media Marketing",
+       "provider": "Meta",
+       "free": false
+      },
+      {
+       "course": "course-educba-712497",
+       "title": "Digital Marketing Foundations & Strategy Basics",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "edx-zhaw-zurich-university-of-applied-sciences-marketing-technology-part-1",
+       "title": "MT1 Marketing Basics",
+       "provider": "ZHAW Zurich University of Applied Sciences",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Content and social",
+     "blurb": "Make the thing people share, on the platform they are already on.",
+     "match": {
+      "any": [
+       "content",
+       "social media",
+       "instagram",
+       "facebook",
+       "video",
+       "storytelling",
+       "copywriting",
+       "influencer"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-dIVpzJGOEfGJ5hLWY1E-Bw",
+       "title": "AI Writing Tools for Content Marketers",
+       "provider": "SkillsBooster Academy",
+       "free": false
+      },
+      {
+       "course": "course-educba-58a1f2",
+       "title": "Content Marketing: Strategy, SEO & Conversion",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-gapI1xrsEfCgrRIWRVUcaw",
+       "title": "Creating Engaging Content for TikTok",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Search and ads",
+     "blurb": "Get found on purpose: SEO, search ads, and paid social that pays back.",
+     "match": {
+      "any": [
+       "seo",
+       "search engine",
+       "google ads",
+       "advertising",
+       "ads",
+       "campaign",
+       "ppc"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-eDu3y3Q7EeWKsgrp3VnvAw",
+       "title": "Google SEO Capstone Project",
+       "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "course-alex-genadinik-076634",
+       "title": "2026 Most Beginner SEO Course For Complete Beginners",
+       "provider": "Alex Genadinik",
+       "free": false
+      },
+      {
+       "course": "coursera-70jsSPtZEfCKjQ6c0MZNuQ",
+       "title": "Career Development: AI SEO & GEO Visibility",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Email and automation",
+     "blurb": "The channel you own, and the automation that keeps it personal.",
+     "match": {
+      "any": [
+       "email",
+       "automation",
+       "crm",
+       "funnel",
+       "newsletter"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-8TQg8BrFEfC5wQ7Ux-t3bw",
+       "title": "E-commerce Marketing and Email Campaigns",
+       "provider": "SkillUp",
+       "free": false
+      },
+      {
+       "course": "coursera-O3GxBfhkEfCNCQr_wlBHWw",
+       "title": "Recover Carts with Email",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Analytics and growth",
+     "blurb": "Measure a campaign, read the numbers honestly, and grow what works.",
+     "match": {
+      "any": [
+       "analytics",
+       "growth",
+       "measurement",
+       "conversion",
+       "optimiz",
+       "data",
+       "reporting"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--9b2714",
+       "title": "Marketing Management: Analytics, Frameworks, and Applications",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-google-b86538",
+       "title": "Assess for Success: Marketing Analytics and Measurement",
+       "provider": "Google",
+       "free": false
+      },
+      {
+       "course": "coursera-jZP7WS6LEeyRZwruZfI_ww",
+       "title": "How to Optimize Your Instagram Account",
+       "provider": "Coursera",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Marketing foundations",
+    "Content and social",
+    "Search and ads",
+    "Email and automation",
+    "Analytics and growth"
+   ]
+  },
+  {
+   "id": "web-development",
+   "name": "Web Development",
+   "tagline": "The web from the first tag to a deployed application.",
+   "courseTracks": [
+    "web-development"
+   ],
+   "drawsOn": [
+    "software-engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "The page itself",
+     "blurb": "HTML, CSS and the browser: what the user actually receives.",
+     "match": {
+      "any": [
+       "html",
+       "css",
+       "web",
+       "website",
+       "responsive",
+       "front-end",
+       "frontend"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-scrimba-45067a",
+       "title": "Build a Responsive Website with HTML and CSS",
+       "provider": "Scrimba",
+       "free": false
+      },
+      {
+       "course": "course-university-of-washington-7113fe",
+       "title": "Building Web Pages with HTML & CSS",
+       "provider": "University of Washington",
+       "free": false
+      },
+      {
+       "course": "coursera-c_iafNYIEfCilA75SlTASQ",
+       "title": "Web Dev: Environment Setup and Basic Page Creation",
+       "provider": "Logical Operations",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Programming the browser",
+     "blurb": "JavaScript and the DOM, then a framework on top of it.",
+     "match": {
+      "any": [
+       "javascript",
+       "react",
+       "angular",
+       "vue",
+       "typescript",
+       "jquery",
+       "redux"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-7z15N6BLEfCIRwr_4Lk1ww",
+       "title": "Styling & JavaScript Essentials",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-5e90b8",
+       "title": "Animation with JavaScript and jQuery",
+       "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "course-scrimba-c59844",
+       "title": "API Basics 1: Build a Bot (Fetch, JSON & Async JavaScript)",
+       "provider": "Scrimba",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "The server side",
+     "blurb": "A back end, an API and a database behind the page.",
+     "drawsOn": [
+      "software-engineering"
+     ],
+     "match": {
+      "any": [
+       "node",
+       "express",
+       "django",
+       "php",
+       "server",
+       "backend",
+       "back-end",
+       "rest",
+       "api",
+       "database"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-niit-2fdd5f",
+       "title": "Building RESTful APIs Using Node.js and Express",
+       "provider": "NIIT",
+       "free": false
+      },
+      {
+       "course": "coursera-jZPeA8oUEfCeRwr_9S6d4Q",
+       "title": "Design Patterns & Fundamentals in Node.js",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "coursera-npRD5iRLEfGtfQr_9HnB9w",
+       "title": "Node.js Backend Security, Performance and Optimization",
+       "provider": "LearnKartS",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Build and ship a product",
+     "blurb": "A full application, deployed, with the URL to prove it.",
+     "drawsOn": [
+      "software-engineering"
+     ],
+     "match": {
+      "any": [
+       "full stack",
+       "fullstack",
+       "e-commerce",
+       "wordpress",
+       "application",
+       "capstone",
+       "project"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-board-infinity-59a3ab",
+       "title": ".Net Full Stack Foundation",
+       "provider": "Board Infinity",
+       "free": false
+      },
+      {
+       "course": "course-geeksforgeeks-def481",
+       "title": "Full Stack Dev",
+       "provider": "GeeksforGeeks",
+       "free": false
+      },
+      {
+       "course": "coursera-sxFUUzSaEe-H2BLw-oHycQ",
+       "title": "Full Stack Web Development",
+       "provider": "Amazon",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "The page itself",
+    "Programming the browser",
+    "The server side",
+    "Build and ship a product"
+   ]
+  },
+  {
+   "id": "education",
+   "name": "Education and Teaching",
+   "tagline": "How people learn, how to teach them, and how to design a course that works.",
+   "courseTracks": [
+    "education"
+   ],
+   "drawsOn": [
+    "english-communication"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "How learning works",
+     "blurb": "The evidence on learning, memory and motivation before any technique.",
+     "match": {
+      "any": [
+       "learning",
+       "how people learn",
+       "educational psychology",
+       "foundations of education",
+       "introduction to education",
+       "theory"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-commonwealth-education-t-db047f",
+       "title": "Foundations of Teaching for Learning: Being a Teacher",
+       "provider": "Commonwealth Education Trust",
+       "free": false
+      },
+      {
+       "course": "coursera-cIU8oaTGEei1igqyy64WCg",
+       "title": "Learning Technologies Foundations and Applications",
+       "provider": "University of Illinois Urbana-Champaign",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--cdfafa",
+       "title": "Introduction to Education: Looking Forward and Looking Back on Education",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Teaching practice",
+     "blurb": "Plan a lesson, teach it, and assess whether it landed.",
+     "match": {
+      "any": [
+       "teaching",
+       "teacher",
+       "classroom",
+       "curriculum",
+       "assessment",
+       "pedagog",
+       "instruction"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--bec879",
+       "title": "Teaching and Learning: Cross-Cultural Perspectives",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-vanderbilt-university-f299c4",
+       "title": "Innovative Teaching with ChatGPT",
+       "provider": "Vanderbilt University",
+       "free": false
+      },
+      {
+       "course": "edx-cornell-university-an-introduction-to-evidence-based-undergraduate-stem-teaching",
+       "title": "An Introduction to Evidence-Based Undergraduate STEM Teaching",
+       "provider": "Cornell University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Learning online",
+     "blurb": "Design and run a course that works at a distance.",
+     "match": {
+      "any": [
+       "online",
+       "digital",
+       "e-learning",
+       "blended",
+       "mooc",
+       "technology"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--1fec9d",
+       "title": "Education Technology Studio",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "futurelearn-universiti-malaya-go-interactive-fun-teaching-using-technology",
+       "title": "Go Interactive: Fun Teaching using Technology",
+       "provider": "Universiti Malaya",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Research and evidence",
+     "blurb": "Read the research, run a small study, and use what it says.",
+     "match": {
+      "any": [
+       "research",
+       "evidence",
+       "data",
+       "evaluation",
+       "methods"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "edx-delft-university-of-technology-sustainability-in-practice-education-research-and-ecocampus-development",
+       "title": "Sustainability in Practice: Education, Research and EcoCampus Development",
+       "provider": "Delft University of Technology",
+       "free": false
+      },
+      {
+       "course": "edx-cornell-university-advancing-learning-through-evidence-based-stem-teaching",
+       "title": "Advancing Learning Through Evidence-Based STEM Teaching",
+       "provider": "Cornell University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Schools, systems and policy",
+     "blurb": "The institutions a teacher works inside, and the debates around them.",
+     "match": {
+      "any": [
+       "policy",
+       "system",
+       "higher education",
+       "school",
+       "equity",
+       "leadership",
+       "administration"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-erasmus-university-rotte-62f1cf",
+       "title": "Assessment in Higher Education: Professional Development for Teachers",
+       "provider": "Erasmus University Rotterdam",
+       "free": false
+      },
+      {
+       "course": "course-universitat-autonoma-de--603ed9",
+       "title": "Co-creation and challenge-based learning in Higher Education",
+       "provider": "Universitat Autònoma de Barcelona",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "How learning works",
+    "Teaching practice",
+    "Learning online",
+    "Research and evidence",
+    "Schools, systems and policy"
+   ]
+  },
+  {
+   "id": "corporate-law",
+   "name": "Law and Regulation",
+   "tagline": "How rules are made, how contracts work, and how a business stays inside the law.",
+   "courseTracks": [
+    "corporate-law"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Law foundations",
+     "blurb": "What law is, where it comes from, and how to read it.",
+     "match": {
+      "any": [
+       "introduction to law",
+       "law",
+       "legal",
+       "foundations",
+       "jurisprudence",
+       "constitutional"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--6da8a8",
+       "title": "Introduction to Copyright Law",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-pennsylvan-137190",
+       "title": "An Introduction to American Law",
+       "provider": "University of Pennsylvania",
+       "free": false
+      },
+      {
+       "course": "coursera-_APuJMtnEe6SjxKHxThXWw",
+       "title": "Generative AI for Legal Services Primer",
+       "provider": "Vanderbilt University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Contracts",
+     "blurb": "Offer, acceptance, breach and remedy: the machinery of every deal.",
+     "match": {
+      "any": [
+       "contract",
+       "agreement",
+       "commercial law",
+       "obligation"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-yale-university-edbde7",
+       "title": "American Contract Law I",
+       "provider": "Yale University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-california-3c76bb",
+       "title": "Business Law: Contracts, Liability, and Regulation",
+       "provider": "University of California, Santa Barbara",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Business and corporate law",
+     "blurb": "Companies, governance and the duties of the people who run them.",
+     "match": {
+      "any": [
+       "corporate",
+       "business law",
+       "governance",
+       "company",
+       "securities",
+       "competition",
+       "antitrust"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--73d668",
+       "title": "The Law of Corporate Finance and Financial Markets",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-coursera-d91ce5",
+       "title": "Corporate Governance",
+       "provider": "Coursera",
+       "free": false
+      },
+      {
+       "course": "course-universitat-autonoma-de--d19a20",
+       "title": "Corporate governance. Mitos y realidades",
+       "provider": "Universitat Autònoma de Barcelona",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Regulation and compliance",
+     "blurb": "The rules a sector lives under, and the function paid to keep up with them.",
+     "match": {
+      "any": [
+       "regulation",
+       "compliance",
+       "regulatory",
+       "aml",
+       "data protection",
+       "privacy",
+       "gdpr"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "edx-delft-university-of-technology-ai-regulation-navigating-the-eu-ai-act",
+       "title": "AI Regulation: Navigating the EU AI Act",
+       "provider": "Delft University of Technology",
+       "free": false
+      },
+      {
+       "course": "course-global-association-of-ri-b3309a",
+       "title": "Financial Risk and Regulation (FRR)",
+       "provider": "Global Association of Risk Professionals",
+       "free": false
+      },
+      {
+       "course": "course-educba-5f2888",
+       "title": "Analyze Investment Banking Operations, Risk & Regulation",
+       "provider": "EDUCBA",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Rights, IP and the international picture",
+     "blurb": "Copyright, human rights and the law across borders.",
+     "match": {
+      "any": [
+       "copyright",
+       "intellectual property",
+       "human rights",
+       "international",
+       "trade",
+       "labour",
+       "labor"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--791d04",
+       "title": "Patents, Copyrights, and the Law of Intellectual Property",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera--FpKiRmcEem6cA6kboa4Lg",
+       "title": "Copyright Law",
+       "provider": "University of Pennsylvania",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Law foundations",
+    "Contracts",
+    "Business and corporate law",
+    "Regulation and compliance",
+    "Rights, IP and the international picture"
+   ]
+  },
+  {
+   "id": "networking",
+   "name": "Networking",
+   "tagline": "How packets move, how networks are built, and how to keep them running.",
+   "courseTracks": [
+    "networking"
+   ],
+   "drawsOn": [
+    "cloud-devops",
+    "cybersecurity"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Network foundations",
+     "blurb": "Addresses, protocols, layers: the model everything else is explained with.",
+     "drawsOn": [
+      "cybersecurity"
+     ],
+     "match": {
+      "any": [
+       "network",
+       "networking",
+       "introduction to network",
+       "protocol",
+       "tcp",
+       "osi",
+       "computer network"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--27c60e",
+       "title": "Introduction to Network Models",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-8-shGkfyEeemlQrrzf9X-A",
+       "title": "Fundamentals of Network Communication",
+       "provider": "University of Colorado System",
+       "free": false
+      },
+      {
+       "course": "course-institut-mines-t-l-com-daec6c",
+       "title": "4G Network Fundamentals",
+       "provider": "Institut Mines-Télécom",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Switching and routing",
+     "blurb": "How a packet gets from here to there, and what breaks on the way.",
+     "match": {
+      "any": [
+       "routing",
+       "switching",
+       "cisco",
+       "ccna",
+       "ccnp",
+       "enarsi",
+       "vlan"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-logical-operations-61042b",
+       "title": "CCNA: Networking Basics, Switching, Addressing, and Routing",
+       "provider": "Logical Operations",
+       "free": false
+      },
+      {
+       "course": "coursera-mQQ1vndVEe-cBRK_mZB3Bw",
+       "title": "Ethernet Switching and Routing",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-learnquest-8039d1",
+       "title": "Basics of Cisco Networking",
+       "provider": "LearnQuest",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Wireless and modern access",
+     "blurb": "Wi-Fi, mobile access and the edge that is no longer wired.",
+     "drawsOn": [
+      "cloud-devops"
+     ],
+     "match": {
+      "any": [
+       "wireless",
+       "wlan",
+       "wi-fi",
+       "5g",
+       "mobile network",
+       "access"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--e7b47c",
+       "title": "Principles of Wireless Communications",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-the-linux-foundation-introduction-to-magma-cloud-native-wireless-networking",
+       "title": "Introduction to Magma: Cloud Native Wireless Networking",
+       "provider": "Linux Foundation",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Network security",
+     "blurb": "Firewalls, segmentation and the attacks that target the network itself.",
+     "drawsOn": [
+      "cybersecurity"
+     ],
+     "match": {
+      "any": [
+       "security",
+       "firewall",
+       "vpn",
+       "secure",
+       "zero trust",
+       "threat"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--030b83",
+       "title": "Network and Computer Security",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-l2hqSgZXEfGexwr_-CK22w",
+       "title": "Cybersecurity and Network Defense Fundamentals",
+       "provider": "Edureka",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Operations and automation",
+     "blurb": "Monitor it, script it, and keep it up without heroics. The catalogue files these under DevOps and Cloud and Cybersecurity, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "cloud-devops",
+      "cybersecurity"
+     ],
+     "match": {
+      "any": [
+       "monitor",
+       "troubleshoot",
+       "automation",
+       "operations",
+       "sdn",
+       "cloud",
+       "management"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-WllyqstmEfGx4w7_66575Q",
+       "title": "Cloud Security: Monitoring, Infrastructure, and IAM",
+       "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "course-microsoft-learn-61c045",
+       "title": "Introduction to Cloud Infrastructure: Describe Cloud Concepts",
+       "provider": "Microsoft Learn",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Network foundations",
+    "Switching and routing",
+    "Wireless and modern access",
+    "Network security",
+    "Operations and automation"
+   ]
+  },
+  {
+   "id": "mechanical-engineering",
+   "name": "Mechanical Engineering",
+   "tagline": "Mechanics and materials, then machines, then a design you can build.",
+   "courseTracks": [
+    "mechanical-engineering"
+   ],
+   "drawsOn": [
+    "engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Mechanics",
+     "blurb": "Statics, dynamics and the forces a part has to survive.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "mechanics",
+       "statics",
+       "dynamics",
+       "thermodynamic",
+       "fluid",
+       "introduction to engineering",
+       "physics"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--189700",
+       "title": "Numerical Fluid Mechanics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-At1XBOAAEeWoTg63tTECEQ",
+       "title": "Fundamentals of Fluid-Solid Interactions",
+       "provider": "École polytechnique",
+       "free": false
+      },
+      {
+       "course": "edx-brown-university-introduction-to-engineering-and-design",
+       "title": "Introduction to Engineering and Design",
+       "provider": "Brown University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Materials and manufacturing",
+     "blurb": "What things are made of and how they are made.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "material",
+       "manufactur",
+       "machining",
+       "welding",
+       "3d printing",
+       "casting"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--5f8b57",
+       "title": "Materials in Nuclear Engineering",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-lo08qFSsEe2HYQ674WURew",
+       "title": "Material Jetting and Stereolithography",
+       "provider": "Arizona State University",
+       "free": false
+      },
+      {
+       "course": "coursera-USF7A9RWEfCOyw4T7tU5XQ",
+       "title": "Materials Used for Additive Manufacturing",
+       "provider": "University of Miami",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Machines and control",
+     "blurb": "Mechanisms, sensors and the control loop that makes them useful.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "machine",
+       "robot",
+       "control",
+       "sensor",
+       "mechatronic",
+       "actuator",
+       "vibration"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--ed68d7",
+       "title": "Electric Machines",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-l-t-edutech-b439fa",
+       "title": "Construction Machinery for Concreting /Roads & Earth Moving",
+       "provider": "L&T EduTech",
+       "free": false
+      },
+      {
+       "course": "coursera-nJ8KLfK8EeWoegoaWLQ55Q",
+       "title": "Statistical Thermodynamics: Molecules to Machines",
+       "provider": "Carnegie Mellon University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Computer-aided design",
+     "blurb": "Model it, simulate it, then make the drawing. The catalogue files these under Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "cad",
+       "solidworks",
+       "autocad",
+       "fea",
+       "simulation",
+       "design"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-national-taiwan-universi-cf7e52",
+       "title": "3D CAD Fundamental",
+       "provider": "National Taiwan University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--a89bd2",
+       "title": "Basic Structural Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Mechanics",
+    "Materials and manufacturing",
+    "Machines and control",
+    "Computer-aided design"
+   ]
+  },
+  {
+   "id": "public-health",
+   "name": "Public Health",
+   "tagline": "Populations, not patients: measure a problem, design an intervention, prove it worked.",
+   "courseTracks": [
+    "public-health"
+   ],
+   "drawsOn": [
+    "health"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Public health foundations",
+     "blurb": "What public health is, and the vocabulary of populations and prevention.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "public health",
+       "population health",
+       "introduction to",
+       "foundations",
+       "global health"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-FjD-ZB8oEeScWCIACnuVZQ",
+       "title": "Epidemiology: The Basic Science of Public Health",
+       "provider": "The University of North Carolina at Chapel Hill",
+       "free": false
+      },
+      {
+       "course": "course-imperial-college-london-0ab150",
+       "title": "Foundations of Public Health Practice: Behaviour & Behaviour Change",
+       "provider": "Imperial College London",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--0bdbf9",
+       "title": "Introduction to Environmental Policy and Planning",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Epidemiology",
+     "blurb": "Measure how much disease there is, and what is causing it. The catalogue files these under Health and Healthcare, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "epidemiolog",
+       "disease",
+       "outbreak",
+       "surveillance",
+       "incidence",
+       "prevalence"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--d88f3e",
+       "title": "Macroepidemiology (BE.102)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera--vwROeU9EemxcA6MYUxOhg",
+       "title": "Genetic Epidemiology Foundations",
+       "provider": "University of Colorado System",
+       "free": false
+      },
+      {
+       "course": "course-utrecht-university-bc6e79",
+       "title": "Clinical Epidemiology",
+       "provider": "Utrecht University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Programmes and interventions",
+     "blurb": "Design a programme, run it, and evaluate whether it worked. The catalogue files these under Health and Healthcare, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "program",
+       "intervention",
+       "implementation",
+       "evaluation",
+       "community",
+       "health promotion"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-johns-hopkins-university-f438f6",
+       "title": "Assessing Health Program Delivery",
+       "provider": "Johns Hopkins University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-michigan-53bb7f",
+       "title": "Assessing and Improving Community Health",
+       "provider": "University of Michigan",
+       "free": false
+      },
+      {
+       "course": "course-st-georges-university-b3f7b0",
+       "title": "MA in Clinical Community Psychology",
+       "provider": "St. George's University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Policy, equity and systems",
+     "blurb": "Who gets care, who pays, and why the difference is structural.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "policy",
+       "equity",
+       "inequit",
+       "system",
+       "access",
+       "social determinant",
+       "racial"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-fSYSDnzBEem9KBLXx7HZ1A",
+       "title": "Foundations of Health Equity Research",
+       "provider": "Johns Hopkins University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-michigan-509361",
+       "title": "Achieving Health Equity in Healthcare",
+       "provider": "University of Michigan",
+       "free": false
+      },
+      {
+       "course": "course-university-of-pennsylvan-3137a2",
+       "title": "Comparative Health Systems",
+       "provider": "University of Pennsylvania",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Data and evidence",
+     "blurb": "The statistics and study design behind a public health claim. The catalogue files these under Health and Healthcare, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "data",
+       "statistic",
+       "research",
+       "evidence",
+       "analysis",
+       "calibration"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-VjzKP0Q1EeiJ2RKoe7qovg",
+       "title": "The Data Science of Health Informatics",
+       "provider": "Johns Hopkins University",
+       "free": false
+      },
+      {
+       "course": "futurelearn-university-of-strathclyde-data-for-health-and-care",
+       "title": "The Power of Data in Health and Social Care",
+       "provider": "University of Strathclyde",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Public health foundations",
+    "Epidemiology",
+    "Programmes and interventions",
+    "Policy, equity and systems",
+    "Data and evidence"
+   ]
+  },
+  {
+   "id": "electrical-engineering",
+   "name": "Electrical Engineering",
+   "tagline": "Circuits and signals, then the systems built from them.",
+   "courseTracks": [
+    "electrical-engineering"
+   ],
+   "drawsOn": [
+    "engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Circuits and electronics",
+     "blurb": "Voltage, current and the components every device is made of.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "circuit",
+       "electronic",
+       "introduction to",
+       "fundamentals",
+       "digital design",
+       "logic"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "edx-the-linux-foundation-introduction-to-quantum-circuits",
+       "title": "Introduction to Quantum Circuits",
+       "provider": "Linux Foundation",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--f4c66a",
+       "title": "Fundamentals of Photonics: Quantum Electronics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-IjAlbH3IEeWb-BLhFdaGww",
+       "title": "Introduction to Power Electronics",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Signals and systems",
+     "blurb": "Signals, filtering and the maths that describes them.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "signal",
+       "filter",
+       "system",
+       "fourier",
+       "kalman",
+       "control"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--1ca17e",
+       "title": "Discrete-Time Signal Processing",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-universitat-pompeu-fabra-f8df52",
+       "title": "Audio Signal Processing for Music Applications",
+       "provider": "Universitat Pompeu Fabra of Barcelona",
+       "free": false
+      },
+      {
+       "course": "coursera-eizWF0iMEei6JRLwwzivrA",
+       "title": "Digital Signal Processing 2: Filtering",
+       "provider": "École polytechnique fédérale de Lausanne",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Power and energy",
+     "blurb": "Generation, conversion and storage: the electrical side of energy.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "power",
+       "energy",
+       "batter",
+       "electric vehicle",
+       "photovoltaic",
+       "electrification",
+       "converter",
+       "diode"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--693c44",
+       "title": "Introduction to Electric Power Systems",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-colorado-b-dcdee9",
+       "title": "Battery Pack Balancing and Power Estimation",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "coursera-mmGvf1SqEe2HYQ674WURew",
+       "title": "Batteries and Electric Vehicles",
+       "provider": "Arizona State University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Embedded and hardware design",
+     "blurb": "Microcontrollers, FPGAs and code that runs on metal.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "embedded",
+       "fpga",
+       "microcontroller",
+       "micropython",
+       "arm",
+       "verilog",
+       "vlsi",
+       "semiconductor",
+       "mems"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-APP6hYtvEeizIxKXmUKATg",
+       "title": "Real-Time Embedded Systems Theory and Analysis",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "course-educba-8dd9d3",
+       "title": "ARM Cortex (STM32) Fundamentals: Building Embedded Systems",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--93b194",
+       "title": "Compound Semiconductor Devices",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "A working prototype",
+     "blurb": "Build and measure something, then write down what it did. The catalogue files these under Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "project",
+       "capstone",
+       "laboratory",
+       "design",
+       "assessment"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-university-of-colorado-b-c3005e",
+       "title": "FPGA Capstone: Building FPGA Projects",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--dbec3a",
+       "title": "Introductory Analog Electronics Laboratory",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Circuits and electronics",
+    "Signals and systems",
+    "Power and energy",
+    "Embedded and hardware design",
+    "A working prototype"
+   ]
+  },
+  {
+   "id": "medicine-healthcare",
+   "name": "Medicine and Clinical Care",
+   "tagline": "The body, the conditions, and the practice of caring for a patient.",
+   "courseTracks": [
+    "medicine-healthcare"
+   ],
+   "drawsOn": [
+    "health",
+    "public-health"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "The body in front of you",
+     "blurb": "Vital signs, anatomy and the first assessment of a patient.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "vital signs",
+       "anatomy",
+       "physiolog",
+       "assessment",
+       "introduction",
+       "clinical"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--4c7cb4",
+       "title": "Introduction to Neuroanatomy",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-michigan-5636fd",
+       "title": "Introduction to Cataract Surgery",
+       "provider": "University of Michigan",
+       "free": false
+      },
+      {
+       "course": "coursera-LfQtSTS0EfCxwxJQM9bC_Q",
+       "title": "Telehealth Clinical Essentials",
+       "provider": "Duke University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Conditions and treatment",
+     "blurb": "The diseases you will meet, and how they are managed.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "disorder",
+       "disease",
+       "cardiovascular",
+       "chronic",
+       "palliative",
+       "ecg",
+       "electrocardiogram",
+       "care"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--0dd45c",
+       "title": "Special Topics: Genetics, Neurobiology, and Pathophysiology of Psychiatric Disorders",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-bAkMZK26EfCp7BJN_E2VIQ",
+       "title": "Cardiovascular Disorders: Medical-Surgical Nursing",
+       "provider": "Lecturio",
+       "free": false
+      },
+      {
+       "course": "coursera-0QWxlxCpEeqhNg4Ht9Efuw",
+       "title": "Essentials of Palliative Care",
+       "provider": "Stanford Online",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Clinical skills and telehealth",
+     "blurb": "Examine, communicate, and do it at a distance when you have to. The catalogue files these under Health and Healthcare, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "clinical",
+       "telehealth",
+       "examination",
+       "communication",
+       "nursing",
+       "patient"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c819bc",
+       "title": "A Clinical Approach to the Human Brain",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-minnesota-bc377e",
+       "title": "Aromatherapy: Clinical Use of Essential Oils",
+       "provider": "University of Minnesota",
+       "free": false
+      },
+      {
+       "course": "course-touro-university-nevada-509d49",
+       "title": "Become a Clinical Site or Preceptor",
+       "provider": "Touro University Nevada",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Ethics, law and evidence",
+     "blurb": "The hard decisions, and the evidence they should rest on.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "ethic",
+       "law",
+       "evidence",
+       "ai in",
+       "decision",
+       "rights",
+       "safety"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-7RYLgMJGEfGn6gr_-y5lYw",
+       "title": "Making Decisions in Medicine: Ethics, Law & AI",
+       "provider": "American Medical Association",
+       "free": false
+      },
+      {
+       "course": "course-wesleyan-university-3a3cf9",
+       "title": "Career Decisions: From Insight to Impact",
+       "provider": "Wesleyan University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Careers and systems",
+     "blurb": "Where a clinical career goes, and the system it happens inside. The catalogue files these under Health and Healthcare, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "health"
+     ],
+     "match": {
+      "any": [
+       "career",
+       "healthcare system",
+       "leadership",
+       "management",
+       "practice",
+       "explorer"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--22d09c",
+       "title": "Career Options for Biomedical Research",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-iese-business-school-cea167",
+       "title": "Career Path Essentials",
+       "provider": "IESE Business School",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "The body in front of you",
+    "Conditions and treatment",
+    "Clinical skills and telehealth",
+    "Ethics, law and evidence",
+    "Careers and systems"
+   ]
+  },
+  {
+   "id": "entrepreneurship",
+   "name": "Entrepreneurship",
+   "tagline": "Find a problem worth solving, test it cheaply, and build the thing that answers it.",
+   "courseTracks": [
+    "entrepreneurship"
+   ],
+   "drawsOn": [
+    "business"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "What entrepreneurship is",
+     "blurb": "Opportunity, risk and the honest shape of a startup. The catalogue files these under Business and Management, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "business"
+     ],
+     "match": {
+      "any": [
+       "entrepreneurship",
+       "startup",
+       "innovation",
+       "opportunity",
+       "introduction"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-essec-business-school-becabc",
+       "title": "Basics of entrepreneurship: thinking and doing",
+       "provider": "ESSEC Business School",
+       "free": false
+      },
+      {
+       "course": "edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-1",
+       "title": "Entrepreneurship 101 - Getting To Market 1",
+       "provider": "RWTH Aachen University",
+       "free": false
+      },
+      {
+       "course": "futurelearn-university-of-strathclyde-beginners-guide-entrepreneurship-innovation",
+       "title": "A Beginner’s Guide to Entrepreneurship and Innovation",
+       "provider": "University of Strathclyde",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Find and test an idea",
+     "blurb": "Talk to customers, size the market, and kill the idea cheaply if it deserves it.",
+     "drawsOn": [
+      "business"
+     ],
+     "match": {
+      "any": [
+       "ideation",
+       "market",
+       "customer",
+       "validation",
+       "competitive",
+       "research"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-IfRWttdNEfCilA75SlTASQ",
+       "title": "Entrepreneurship: Ideation and Exploring Fundamentals",
+       "provider": "Creo Incubator",
+       "free": false
+      },
+      {
+       "course": "coursera-VxrMTYS7EfCp-hKD3w1ByQ",
+       "title": "Introduction to AI for marketing professionals",
+       "provider": "AI Business School",
+       "free": false
+      },
+      {
+       "course": "course-cvs-health-ba689b",
+       "title": "Call Center Customer Service",
+       "provider": "CVS Health",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Money",
+     "blurb": "Pricing, unit economics, fundraising and the numbers an investor will ask for.",
+     "drawsOn": [
+      "business"
+     ],
+     "match": {
+      "any": [
+       "financial",
+       "fundraising",
+       "pricing",
+       "funding",
+       "revenue",
+       "business model",
+       "accounting"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a95b7d",
+       "title": "Business Analysis Using Financial Statements",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-pINVYOCTEfCpuA4lGhMhsQ",
+       "title": "Analyze Financial Markets with Technical Analysis",
+       "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-TXJVPMFIEfC1WQr_xSkxtQ",
+       "title": "Entrepreneurship: Financial Literacy & Fundraising Readiness",
+       "provider": "Creo Incubator",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Build and sell",
+     "blurb": "Get a first version in front of a first paying customer.",
+     "drawsOn": [
+      "business"
+     ],
+     "match": {
+      "any": [
+       "digital business",
+       "marketing",
+       "sales",
+       "growth",
+       "brand",
+       "e-commerce",
+       "strategy"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-UNEaRTncEemOlwqkscvK-A",
+       "title": "Digital business - Grow on digital world",
+       "provider": "École polytechnique",
+       "free": false
+      },
+      {
+       "course": "course-lund-university-e4e6d0",
+       "title": "Digital Business Models",
+       "provider": "Lund University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--7f6302",
+       "title": "Economic Growth",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Scale and lead",
+     "blurb": "Hiring, negotiating and the strategy once it starts working.",
+     "drawsOn": [
+      "business"
+     ],
+     "match": {
+      "any": [
+       "scal",
+       "negotiation",
+       "leadership",
+       "strategy",
+       "team",
+       "growth"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-OvBreddSEfC7SA6E09_QqQ",
+       "title": "Entrepreneurship: Scaling & GTM Growth Strategy",
+       "provider": "Creo Incubator",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--a8dd0c",
+       "title": "Executing Strategy for Results",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "What entrepreneurship is",
+    "Find and test an idea",
+    "Money",
+    "Build and sell",
+    "Scale and lead"
+   ]
+  },
+  {
+   "id": "agriculture",
+   "name": "Agriculture and Food Systems",
+   "tagline": "Soil, crops and livestock, then the economics and sustainability of feeding people.",
+   "courseTracks": [
+    "agriculture"
+   ],
+   "drawsOn": [
+    "sustainable-agriculture",
+    "science"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Soil, plants and climate",
+     "blurb": "What a crop actually needs, and what the soil has to supply.",
+     "drawsOn": [
+      "science"
+     ],
+     "match": {
+      "any": [
+       "soil",
+       "plant",
+       "crop",
+       "agro",
+       "climate",
+       "horticultur",
+       "irrigation"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--8fb1d5",
+       "title": "Soil Behavior",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-florida-ba68b7",
+       "title": "Agroforestry III: Principles of Plant and Soil Management",
+       "provider": "University of Florida",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--fb73c9",
+       "title": "Land, Water, Food, and Climate",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Farming practice",
+     "blurb": "The practices that make a farm productive and keep it that way.",
+     "match": {
+      "any": [
+       "farm",
+       "agricultur",
+       "regenerative",
+       "extension",
+       "livestock",
+       "pest",
+       "fertil"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-gazipur-agricultural-uni-d42b44",
+       "title": "Agricultural Extension and Rural Development",
+       "provider": "Gazipur Agricultural University",
+       "free": false
+      },
+      {
+       "course": "course-university-of-western-au-753b63",
+       "title": "Agriculture, Economics and Nature",
+       "provider": "University of Western Australia",
+       "free": false
+      },
+      {
+       "course": "course-bangladesh-agricultural--08bd0f",
+       "title": "Bangladesh Agricultural University (BAU)",
+       "provider": "Bangladesh Agricultural University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Sustainability and the future",
+     "blurb": "Feeding people without ruining the land that feeds them.",
+     "drawsOn": [
+      "science"
+     ],
+     "match": {
+      "any": [
+       "sustainab",
+       "food",
+       "forest",
+       "biodivers",
+       "conservation",
+       "carbon",
+       "organic"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-free-university-of-bozen-130182",
+       "title": "AGR Sustainable Agriculture and Forestry in Mountain Environments",
+       "provider": "Free University of Bozen-Bolzano",
+       "free": false
+      },
+      {
+       "course": "course-university-of-western-au-36cce1",
+       "title": "Discover Best Practice Farming for a Sustainable 2050",
+       "provider": "University of Western Australia",
+       "free": false
+      },
+      {
+       "course": "course-gazipur-agricultural-uni-c93cf2",
+       "title": "Agroforestry and Environment",
+       "provider": "Gazipur Agricultural University",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Soil, plants and climate",
+    "Farming practice",
+    "Sustainability and the future"
+   ]
+  },
+  {
+   "id": "english-communication",
+   "name": "English and Communication",
+   "tagline": "English for study, for work, and for the room you have to speak in.",
+   "courseTracks": [
+    "english-communication"
+   ],
+   "drawsOn": [
+    "global-languages"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Everyday English",
+     "blurb": "The English of ordinary situations, from introductions to getting around.",
+     "drawsOn": [
+      "global-languages"
+     ],
+     "match": {
+      "any": [
+       "beginner",
+       "basic english",
+       "everyday",
+       "introducing yourself",
+       "foundations",
+       "places"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-voxy-6995d1",
+       "title": "Beginner English: About You",
+       "provider": "Voxy",
+       "free": false
+      },
+      {
+       "course": "coursera-_igbToEHEe-uIwr_5K4XQQ",
+       "title": "Basic English Skills : Visit California",
+       "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "coursera-3-Tce1mLEfG4UhK0To1qcQ",
+       "title": "English Foundations: Everyday Communication",
+       "provider": "Arizona State University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "English for work",
+     "blurb": "The language of a meeting, a team and a message that has to be clear.",
+     "drawsOn": [
+      "global-languages"
+     ],
+     "match": {
+      "any": [
+       "global teams",
+       "business english",
+       "remote",
+       "professional",
+       "workplace",
+       "communication"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "coursera-GHB_ULA_EfGUCQ73RgdyRw",
+       "title": "English for Global Teams: Remote and Hybrid Teams",
+       "provider": "Voxy",
+       "free": false
+      },
+      {
+       "course": "course-hong-kong-university-of--867811",
+       "title": "Business English: Basics",
+       "provider": "Hong Kong University of Science and Technology",
+       "free": false
+      },
+      {
+       "course": "course-university-of-washington-7a5663",
+       "title": "Business English: Capstone Project",
+       "provider": "University of Washington",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "English for study",
+     "blurb": "Academic reading, writing and the register a university expects. The catalogue files these under Languages and Culture, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "global-languages"
+     ],
+     "match": {
+      "any": [
+       "academic",
+       "writing",
+       "essay",
+       "study",
+       "critical thinking",
+       "social analysis"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--b3260e",
+       "title": "Communication Skills for Academics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-california-61f486",
+       "title": "Academic Discussions in English",
+       "provider": "University of California, Irvine",
+       "free": false
+      },
+      {
+       "course": "course-rice-university-1c2f2f",
+       "title": "Academic Success for English Learners",
+       "provider": "Rice University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Speaking and listening",
+     "blurb": "Pronunciation, listening and the confidence to hold the floor. The catalogue files these under Languages and Culture, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "global-languages"
+     ],
+     "match": {
+      "any": [
+       "speaking",
+       "listening",
+       "pronunciation",
+       "conversation",
+       "grammar",
+       "fluency"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-hong-kong-university-of--39f4b2",
+       "title": "English for Effective Business Speaking",
+       "provider": "Hong Kong University of Science and Technology",
+       "free": false
+      },
+      {
+       "course": "course-national-university-of-c-b23ea3",
+       "title": "Basic English Speaking and Grammar – Universidad Nacional del Callao",
+       "provider": "National University of Callao",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Testing and proof",
+     "blurb": "The exams and certificates that make the level official.",
+     "drawsOn": [
+      "global-languages"
+     ],
+     "match": {
+      "any": [
+       "toefl",
+       "ielts",
+       "test-taking",
+       "exam",
+       "certificate",
+       "grammar"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "coursera-ZvZKylHwEeuV3xJQIImqCQ",
+       "title": "TOEFL Test-Taking Strategies",
+       "provider": "University of California, Irvine",
+       "free": false
+      },
+      {
+       "course": "course-university-of-wollongong-98e976",
+       "title": "Private Tutoring (Language) | IELTS, Arabic & TOEFL Training",
+       "provider": "University of Wollongong in Dubai",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Everyday English",
+    "English for work",
+    "English for study",
+    "Speaking and listening",
+    "Testing and proof"
+   ]
+  },
+  {
+   "id": "sustainable-agriculture",
+   "name": "Sustainable Agriculture",
+   "tagline": "Farming that holds: soil, water and a food system that lasts.",
+   "courseTracks": [
+    "sustainable-agriculture"
+   ],
+   "drawsOn": [
+    "agriculture",
+    "science"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Soil and water",
+     "blurb": "The two resources a farm cannot replace. The catalogue files these under Agriculture and Food Systems and Science, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "agriculture",
+      "science"
+     ],
+     "match": {
+      "any": [
+       "soil",
+       "water",
+       "irrigation",
+       "conservation"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--8fb1d5",
+       "title": "Soil Behavior",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-delft-university-of-technology-introduction-to-water-and-climate",
+       "title": "Introduction to Water and Climate",
+       "provider": "Delft University of Technology",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Sustainable practice",
+     "blurb": "Regenerative and agroecological methods, and what the evidence says about them. The catalogue files these under Agriculture and Food Systems and Science, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "agriculture",
+      "science"
+     ],
+     "match": {
+      "any": [
+       "sustainab",
+       "regenerative",
+       "agroecolog",
+       "organic",
+       "agroforestry",
+       "food system"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-free-university-of-bozen-130182",
+       "title": "AGR Sustainable Agriculture and Forestry in Mountain Environments",
+       "provider": "Free University of Bozen-Bolzano",
+       "free": false
+      },
+      {
+       "course": "course-university-of-western-au-36cce1",
+       "title": "Discover Best Practice Farming for a Sustainable 2050",
+       "provider": "University of Western Australia",
+       "free": false
+      },
+      {
+       "course": "course-gazipur-agricultural-uni-c93cf2",
+       "title": "Agroforestry and Environment",
+       "provider": "Gazipur Agricultural University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Climate and policy",
+     "blurb": "The climate a farm now plans around, and the policy that shapes it. The catalogue files these under Science, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "science"
+     ],
+     "match": {
+      "any": [
+       "climate",
+       "carbon",
+       "policy",
+       "environment",
+       "biodivers"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--6b8c3b",
+       "title": "Atmosphere, Ocean and Climate Dynamics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-university-of-cape-town-182b25",
+       "title": "Climate Adaptation in Africa",
+       "provider": "University of Cape Town",
+       "free": false
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Soil and water",
+    "Sustainable practice",
+    "Climate and policy"
+   ]
+  },
+  {
+   "id": "civil-engineering",
+   "name": "Civil Engineering",
+   "tagline": "Structures and materials: the engineering behind what people stand on.",
+   "courseTracks": [
+    "civil-engineering"
+   ],
+   "drawsOn": [
+    "engineering",
+    "mechanical-engineering"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Mechanics and materials",
+     "blurb": "Statics, materials and the mechanics every structure rests on. The catalogue files these under Engineering and Mechanical Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "engineering",
+      "mechanical-engineering"
+     ],
+     "match": {
+      "any": [
+       "mechanics",
+       "statics",
+       "material",
+       "structural",
+       "introduction to engineering"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--a89bd2",
+       "title": "Basic Structural Design",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-Fw4ZgaAIEeSrPCIAC1SWlw",
+       "title": "Applications in Engineering Mechanics",
+       "provider": "Georgia Institute of Technology",
+       "free": false
+      },
+      {
+       "course": "coursera-lo08qFSsEe2HYQ674WURew",
+       "title": "Material Jetting and Stereolithography",
+       "provider": "Arizona State University",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Structures and construction",
+     "blurb": "Design a structure and the process that puts it up. The catalogue files these under Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "structural",
+       "construction",
+       "concrete",
+       "steel",
+       "foundation",
+       "building"
+      ]
+     },
+     "fork": true,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--cec987",
+       "title": "Ship Structural Analysis & Design (13.122)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-isae-supaero-d111dc",
+       "title": "Developments of structural dynamics",
+       "provider": "ISAE-SUPAERO",
+       "free": false
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Infrastructure and the environment",
+     "blurb": "Water, transport, energy and the ground under all of it. The catalogue files these under Engineering, so this stage draws on that family rather than inventing a course here.",
+     "drawsOn": [
+      "engineering"
+     ],
+     "match": {
+      "any": [
+       "infrastructure",
+       "water",
+       "transport",
+       "geotech",
+       "environment",
+       "sustainab"
+      ]
+     },
+     "fork": false,
+     "steps": [
+      {
+       "course": "course-massachusetts-institute--c03a72",
+       "title": "Water and Wastewater Treatment Engineering",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-massachusetts-institute--1c033b",
+       "title": "Advanced Geotechnical Engineering",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      }
+     ]
+    }
+   ],
+   "chain": [
+    "Mechanics and materials",
+    "Structures and construction",
+    "Infrastructure and the environment"
    ]
   }
  ]

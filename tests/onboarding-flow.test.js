@@ -56,9 +56,13 @@ function answers(over) {
   return Object.assign(flow.blankAnswers(), over || {});
 }
 
-/* The match the roadmap's canvas runs on a layer, recomputed here without the module's help, so
-   the assertion is about the data and not about the code agreeing with itself. */
+/* The courses a step holds, recomputed here from the data without the module's help, so the
+   assertion is about the data and not about the code agreeing with itself: an authored ladder
+   names its steps by catalogue id, and a ladder written before the steps existed is decided by
+   its layer's title pattern. */
 function matchesFor(layer) {
+  const named = Array.isArray(layer.steps) ? layer.steps : [];
+  if (named.length) return named.map((step) => BY_ID.get(String(step.course))).filter(Boolean);
   const pats = ((layer.match && layer.match.any) || []).map((p) => new RegExp(p, 'i'));
   return CATALOGUE.filter((row) => pats.some((re) => re.test(String(row.title || ''))));
 }
@@ -319,7 +323,11 @@ test('a question appears only when the answer that opens it was given', () => {
 });
 
 test('a track with no authored path is answered honestly, not with an invented order', () => {
-  const plan = flow.planFor(answers({ start: 'nothing', areas: ['digital-marketing'], budget: 'any' }), CTX);
+  /* every family the catalogue carries now has a ladder, so the case is exercised by taking one
+     ladder away: the fallback still has to answer with real courses and no invented steps. */
+  const without = { tracks: LADDERS.tracks.filter((l) => !(l.courseTracks || []).includes('digital-marketing')) };
+  const plan = flow.planFor(answers({ start: 'nothing', areas: ['digital-marketing'], budget: 'any' }),
+    Object.assign({}, CTX, { ladders: without }));
   assert.strictEqual(plan.authored, false, 'the catalogue has no ladder for this track');
   assert.ok(plan.trackCourses > 0, 'but it does hold courses in it');
   assert.ok(plan.layers.length === 1 && plan.layers[0].picks.length > 0, 'so the plan shows real courses');
@@ -439,7 +447,8 @@ test('the coverage figure is counted from the catalogue, not typed', () => {
   const reached = [...values].filter((t) => !!flow.ladderFor(LADDERS, t)).length;
   assert.equal(cov.reached, reached);
   assert.equal(cov.total, values.size);
-  assert.ok(cov.reached < cov.total, 'the honest position: some families have no written path');
+  assert.strictEqual(cov.reached, cov.total,
+    'every track family in the catalogue answers to a ladder: the empty state has nothing left to count');
 });
 
 test('one track is claimed by one ladder, and a ladder is found by a track value it names', () => {
@@ -451,5 +460,5 @@ test('one track is claimed by one ladder, and a ladder is found by a track value
       assert.equal(flow.ladderFor(LADDERS, value).id, ladder.id, `${value} finds ${ladder.id}`);
     }
   }
-  assert.strictEqual(flow.ladderFor(LADDERS, 'digital-marketing'), null, 'a value nobody claims has no ladder');
+  assert.strictEqual(flow.ladderFor(LADDERS, 'no-such-track'), null, 'a value nobody claims has no ladder');
 });
