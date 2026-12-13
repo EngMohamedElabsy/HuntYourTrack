@@ -195,7 +195,23 @@ function createApp(options = {}) {
    * lock the demo out of the account it is built around. */
   const DEMO_ACCOUNTS = new Set(['student@huntyourtrack.local', 'employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'admin@huntyourtrack.local']);
   const LIMITED = new Set(['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot']);
-  const IDENTITY_BUCKET = { capacity: 3, refillPerMinute: 10 };
+  /* Forgot answers 200 to everyone by design, so there is no failure to detect and it spends
+     whether or not the address exists: the bucket there is about not being an email cannon. */
+  const SPENDS_ON_SUCCESS = new Set(['/api/v1/auth/forgot']);
+
+  /* Two buckets, and they stop different attacks.
+   *
+   * TIGHT is address plus email: one source guessing at one account is stopped after a handful of
+   * tries and then gets one every twelve seconds. LOOSE is the email alone: a distributed guess at
+   * one account, from many addresses, is still slowed, without the tight bucket ever being the
+   * thing an owner meets.
+   *
+   * Neither is spent on a correct password - see below - so the owner is never locked out by
+   * somebody else's guessing. The residual is honest: a distributed attacker can drain the loose
+   * bucket and make the owner wait up to one refill (about five seconds) before their correct
+   * password is answered. That is the trade we took over a lockout that renews for free. */
+  const TIGHT_BUCKET = { capacity: 5, refillPerMinute: 6 };
+  const LOOSE_BUCKET = { capacity: 10, refillPerMinute: 12 };
   const CLIENT_BUCKET = { capacity: 20, refillPerMinute: 60 };
   const PRIVATE_ADDRESS = /^(?:::1|::ffff:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/;
   app.use((req, res, next) => {
@@ -207,11 +223,17 @@ function createApp(options = {}) {
     if (identity && DEMO_ACCOUNTS.has(identity)) return next();
     const client = req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
     const checks = [];
-    if (identity) checks.push([`${req.path}|identity|${identity}`, IDENTITY_BUCKET]);
+    if (identity) {
+      checks.push([`${req.path}|pair|${client}|${identity}`, TIGHT_BUCKET]);
+      checks.push([`${req.path}|identity|${identity}`, LOOSE_BUCKET]);
+    }
     const exemptClient = env.nodeEnv !== 'production' && PRIVATE_ADDRESS.test(client);
     if (!exemptClient) checks.push([`${req.path}|client|${client}`, CLIENT_BUCKET]);
+
+    /* Ask, do not spend. The tokens go only when the attempt turns out to be a failure, which is
+       what makes a correct password immune to someone else's guessing. */
     for (const [key, bucket] of checks) {
-      const verdict = rateLimit.take(key, bucket);
+      const verdict = rateLimit.peek(key, bucket);
       if (!verdict.allowed) {
         res.set('Retry-After', String(verdict.retryAfter));
         return res.status(429).json({
@@ -223,6 +245,22 @@ function createApp(options = {}) {
         });
       }
     }
+
+    if (SPENDS_ON_SUCCESS.has(req.path)) {
+      for (const [key, bucket] of checks) rateLimit.take(key, bucket);
+      return next();
+    }
+    let spent = false;
+    const spend = () => {
+      if (spent) return;
+      spent = true;
+      for (const [key, bucket] of checks) rateLimit.take(key, bucket);
+    };
+    res.on('finish', () => {
+      /* A 4xx from sign-in or register is a failed attempt. A 5xx is our fault, not the caller's,
+         so it costs them nothing. */
+      if (res.statusCode >= 400 && res.statusCode < 500) spend();
+    });
     return next();
   });
 
