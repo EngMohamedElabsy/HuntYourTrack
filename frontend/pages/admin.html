@@ -1943,13 +1943,25 @@
                 /* The count sits beside the word, not in brackets: this group shares one line
                    with the other controls in the bar, and "Students (15)" is four characters
                    wider than "Students 15" for the same fact. */
+                /* A count over a list nobody has read is not a zero. While the account list is
+                   unread these chips say so with a dash, the same way the tiles above them do:
+                   "Students 0" under a table that says the list could not be read is a third story
+                   about one request. */
+                const unreadPills = (function () {
+                    const st = window.HYT_ADMIN_USERS_STATE;
+                    const served = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+                    if (!served) return false;
+                    if (st) return st.kind !== 'ok' && st.kind !== 'empty';
+                    return !!window.HYT_ADMIN_ACCOUNTS_PENDING;
+                })();
+                const n = (v) => (unreadPills ? '\u2014' : v);
                 const pills = [
-                    ['all', `All ${counts.all}`],
-                    ['admin', `Admins ${counts.admin}`],
-                    ['student', `Students ${counts.student}`],
-                    ['employer', `Employers ${counts.employer}`]
+                    ['all', `All ${n(counts.all)}`],
+                    ['admin', `Admins ${n(counts.admin)}`],
+                    ['student', `Students ${n(counts.student)}`],
+                    ['employer', `Employers ${n(counts.employer)}`]
                 ];
-                if (counts.provider) pills.push(['provider', `Providers ${counts.provider}`]);
+                if (counts.provider || unreadPills) pills.push(['provider', `Providers ${n(counts.provider)}`]);
                 rolePillsRoot.innerHTML = pills
                     .map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
             }
@@ -2037,7 +2049,11 @@
                 /* The bar is written from the rows this render produced. Returning before it left
                    the previous render's count on screen: after a delete the table said "No account
                    matches this filter" while the line below still read "Showing 1-1 of 1". */
-                renderPaginationBar('admin-users-pagination', 0, 1, pageSize, 'setUsersPage');
+                /* A failed request is not an empty result: while a sentence is on this table
+                   saying why there are no rows, the paging bar must not also print "No rows",
+                   which reads as the server having answered with none. */
+                const bar = document.getElementById('admin-users-pagination');
+                if (bar) bar.innerHTML = '';
                 return;
             }
             tbody.innerHTML = paged.map(u => {
@@ -5242,7 +5258,27 @@
          Until it has sent one, the strip is empty rather than drawn from this browser - an empty
          strip is an absence a reader can see, a wrong count is a claim they cannot check. */
       var served = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
-      if (served && (!window.HYT_ADMIN_SERVER_USERS || window.HYT_ADMIN_ACCOUNTS_PENDING)) { host.innerHTML = ''; return; }
+      /* While the account list is unread the three tiles stay on the page with a dash in each and
+         the read's own sentence under them. They used to be removed, which left the page missing a
+         row of itself - a reader sees "this page has no summary", which is a third story after
+         "18 accounts" and "the list could not be read". A dash until the read answers is the rule
+         the figures already follow. */
+      var unread = served && (!window.HYT_ADMIN_SERVER_USERS || window.HYT_ADMIN_ACCOUNTS_PENDING);
+      if (unread) {
+        var st = window.HYT_ADMIN_USERS_STATE || null;
+        var srcEl0 = document.getElementById('admin-people-source');
+        if (srcEl0) {
+          srcEl0.textContent = (st && st.sentence)
+            ? st.sentence
+            : 'Reading the account list from the server\u2026';
+        }
+        host.innerHTML = C.strip([
+          { value: '\u2014', label: 'admins', one: 'admin', basis: 'accounts holding the admin role', goto: 'users', zero: false },
+          { value: '\u2014', label: 'employer seats', one: 'employer seat', basis: 'accounts that can publish', goto: 'employees', zero: false },
+          { value: '\u2014', label: 'suspended', one: 'suspended', basis: 'accounts whose access is off', goto: 'users', zero: false }
+        ]);
+        return;
+      }
       if (!list || !list.length) { host.innerHTML = ''; return; }
       var live = list.filter(function (u) { return u && !u.deleted; });
       var srcEl = document.getElementById('admin-people-source');
