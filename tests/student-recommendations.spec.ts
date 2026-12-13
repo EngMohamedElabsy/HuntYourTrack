@@ -33,8 +33,17 @@ async function signUp(page: import('@playwright/test').Page) {
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  /* getAllCourses() is not empty the moment the page runs: the store starts on the shipped
+     VERIFIED_CORE_SEED (five English courses) and replaces it when the 10k-row catalogue lands.
+     Waiting for "more than zero" therefore passed on the placeholder, and a spec that then asked
+     the catalogue for a course in another language found none - the CI failure at 91754951, which
+     is a read that happened early, not a catalogue that lost its non-English rows. The gate waits
+     for the store to say it has the real catalogue (catalogueLoaded(), the same flag every page
+     uses before it prints a count) and for rows to be there. */
   await page.waitForFunction(() => window.HYT_FOR_YOU && window.HYT_CATALOG
-    && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+    && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0
+    && typeof window.HYT_CATALOG.catalogueLoaded === 'function' && window.HYT_CATALOG.catalogueLoaded(),
+  null, { timeout: 60000 });
 }
 
 /* The dashboard panel settles by drawing its three links and, only when it has nothing to show,
@@ -90,7 +99,9 @@ async function setProfile(page: import('@playwright/test').Page, profile: { targ
   await page.evaluate((p) => window.HYT_FOR_YOU.saveProfile(p), profile);
   await page.reload();
   await page.waitForFunction(() => window.HYT_FOR_YOU && window.HYT_CATALOG
-    && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+    && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0
+    && typeof window.HYT_CATALOG.catalogueLoaded === 'function' && window.HYT_CATALOG.catalogueLoaded(),
+  null, { timeout: 60000 });
 }
 
 test('with nothing known the dashboard says so, and the tab says nothing fits', async ({ page }) => {
