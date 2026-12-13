@@ -93,12 +93,24 @@ router.get('/profiles/:id', asyncHandler(async (req, res) => {
     : null;
   if (!row) throw new ApiError(404, NOTHING_OPENS);
   /* Same rule as the lite path: the rows come from the account, and only the four public fields
-     leave the server. The file and the evidence URL stay behind. */
-  const rows = await queryAll(
-    `SELECT title, issuer, finished, evidence_type FROM student_achievements
-     WHERE user_id = ? AND profile_kind IS NULL ORDER BY created_at DESC LIMIT 40`,
-    [row.account_id]
-  ).catch(() => []);
+     leave the server. The file and the evidence URL stay behind.
+
+     The column is `account_id`: `student_achievements` has never had a `user_id`, and this read
+     asked for one anyway. The query therefore threw on every published profile, and the catch
+     that followed turned the throw into an empty list, so every public link answered 200 with
+     "no achievements" and nothing anywhere said why. A failed read is still not worth a 500 on
+     the page a company opens, but it must not be indistinguishable from a student who has none. */
+  let rows = [];
+  try {
+    rows = await queryAll(
+      `SELECT title, issuer, finished, evidence_type FROM student_achievements
+       WHERE account_id = ? AND profile_kind IS NULL ORDER BY created_at DESC LIMIT 40`,
+      [row.account_id]
+    );
+  } catch (err) {
+    console.error('[profiles] the achievements on publication %s could not be read: %s', id, err && err.message);
+    rows = [];
+  }
   const achievements = (rows || []).map((r) => ({
     title: r.title,
     issuer: r.issuer || '',
