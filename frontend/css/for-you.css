@@ -730,3 +730,101 @@
   color: var(--color-text-muted);
   font-size: 0.72rem;
 }
+
+/* ── the track radar ────────────────────────────────────────────────────────────────────
+ *
+ * Two shapes in one 100-unit box, the way the admin console draws a radar: 32 of the box is the
+ * ring and the rest is the room the axis names need. The names are HTML on top of the same box, so
+ * they keep their own size and cannot leave the card. */
+.hyt-fy-radar-head {
+  margin-top: 1rem;
+}
+
+.hyt-fy-radar {
+  margin: .6rem 0 0;
+}
+
+.hyt-fy-radar-box {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.hyt-fy-radar-box svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hyt-fy-radar-ring,
+.hyt-fy-radar-spoke {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: .4;
+}
+
+.hyt-fy-radar-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hyt-fy-radar-labels span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  font-size: .72rem;
+  line-height: 1.15;
+  color: var(--color-foreground);
+  text-align: center;
+  max-width: 7rem;
+}
+
+.hyt-fy-radar-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.1rem;
+  font-size: .78rem;
+  /* Not --color-muted: in this theme it resolves to 6% white, which made the first word of the
+     legend look as though it had been clipped. */
+  color: var(--color-foreground);
+  opacity: .85;
+  margin: .5rem 0 0;
+}
+
+/* The swatch and its words are one item with a gap between them, not a swatch with a margin and
+   text running after it: the margin let the first letter sit under the swatch on a narrow card. */
+.hyt-fy-radar-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.hyt-fy-radar-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: .6rem;
+  height: .6rem;
+  border-radius: var(--radius-2xs);
+}
+
+.hyt-fy-radar-dot--track { background: var(--brand-500); }
+.hyt-fy-radar-dot--you { background: var(--success-500); border-radius: var(--radius-circle); }
+
+.hyt-fy-radar-mark {
+  fill: var(--success-500);
+  stroke: var(--color-background);
+  stroke-width: .5;
+}
+
+.hyt-fy-radar-note {
+  margin: .45rem 0 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--color-foreground);
+  opacity: .85;
+}
