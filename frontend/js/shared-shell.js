@@ -1545,12 +1545,18 @@
                 var customOn0 = String(current) === 'custom';
                 /* A saved custom value wins, and it is always hex. With none saved the row opens on
                    the token it would paint, resolved to the #rrggbb the input can actually hold. */
+                /* A saved custom value wins. Otherwise the swatch opens on what the row paints
+                   right now, and when even that cannot be read it opens on the fallback token from
+                   system.css - never on a colour written here, because a raw value in a script is
+                   the same visual decision as a raw value in a stylesheet, and the guard keeps
+                   those in system.css. If neither resolves, the input carries no value at all
+                   rather than a colour this page invented. */
                 var shown0 = customOn0 && isHex(prefs[row.customKey])
                     ? prefs[row.customKey]
-                    : resolveColorHex(row.key === 'theme' ? 'var(--neutral-50)' : 'var(--brand-600)',
-                        row.key === 'theme' ? '#fafafa' : '#2563eb');
+                    : resolveColorHex(row.key === 'theme' ? 'var(--color-background)' : 'var(--color-primary)',
+                        resolveColorHex(row.key === 'theme' ? 'var(--hyt-swatch-fallback-surface)' : 'var(--hyt-swatch-fallback-accent)', ''));
                 customHtml = '<label class="hyt-color' + (customOn0 ? ' is-on' : '') + '" data-value="custom">'
-                    + '<input type="color" value="' + shown0 + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn0 + '" role="radio" data-custom="' + row.key + '">'
+                    + '<input type="color"' + (isHex(shown0) ? ' value="' + shown0 + '"' : '') + ' aria-label="' + row.customLabel + '" aria-checked="' + customOn0 + '" role="radio" data-custom="' + row.key + '">'
                     + '<span>' + row.customLabel + '</span></label>';
             }
             if (row.specimen) {
