@@ -48,8 +48,11 @@ function steps() {
   const files = readList();
   if (!files.length) throw new Error('tests/test-list.txt names no test files');
   return [
-    // the modular API check runs as its own process before the suite, exactly as it did before
-    ['tests/backend-modular-api.test.js'],
+    // tests/backend-modular-api.test.js used to run here, as its own process before the suite.
+    // It asserts a health check returns 200, which needs a server and a database, so in a node job
+    // with neither it failed the build before a single test file ran. It runs from
+    // tests/run-api-if-databases.js now, next to the other database-backed suites, and the
+    // assertion is unchanged.
     ['--test', '--test-force-exit', '--test-timeout=60000', ...files],
     ...CI_STEPS,
     ['tests/run-api-if-databases.js'],

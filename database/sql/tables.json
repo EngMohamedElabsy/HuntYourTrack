@@ -57,6 +57,7 @@
     ],
     "admin": [
       "admin_scopes",
+      "admin_head_transfers",
       "moderation_queue",
       "record_verifications",
       "reports",

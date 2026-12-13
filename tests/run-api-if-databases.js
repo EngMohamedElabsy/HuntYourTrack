@@ -1,6 +1,7 @@
 'use strict';
 /**
- * tests/opportunities-db.test.js needs MySQL and MongoDB. `npm test` has to stay green on a
+ * The suites below need MySQL and MongoDB - the modular API check included, which asserts a health
+ * check answers 200. `npm test` has to stay green on a
  * machine that has neither, so this runner checks both ports first: when they
  * answer it runs the suite, and when they do not it says so in one line instead of
  * failing a build for a missing service.
@@ -41,7 +42,7 @@ function reachable({ host, port }) {
   }
   // migrate-drop.test.js is here rather than in the Stage 3 list because its end-to-end case
   // needs a real database: it migrates a probe database and resets it twice.
-  const suites = ['opportunities-db.test.js', 'internships-paging-complete.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'schema-preflight-db.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js'].map((file) => path.join(__dirname, file));
+  const suites = ['backend-modular-api.test.js', 'opportunities-db.test.js', 'internships-paging-complete.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'schema-preflight-db.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js'].map((file) => path.join(__dirname, file));
   const result = spawnSync(process.execPath, ['--test', '--test-force-exit', ...suites], { stdio: 'inherit' });
   process.exit(result.status === null ? 1 : result.status);
 })();
