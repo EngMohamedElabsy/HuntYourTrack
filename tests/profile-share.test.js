@@ -25,7 +25,7 @@ function sample(over) {
     return Object.assign({
         id: 'demo-user-abc123',
         at: Date.UTC(2026, 11, 11, 17, 40),
-        name: 'Mohamed Elabsy',
+        name: 'Mariam Adel',
         department: 'Computer Science',
         faculty: 'computers-ai',
         country: 'Egypt',
@@ -44,7 +44,7 @@ test('a profile survives the round trip, and nothing is invented on the way back
     const payload = SHARE.encode(sample());
     const back = SHARE.decode(payload);
     assert.strictEqual(back.ok, true);
-    assert.strictEqual(back.profile.name, 'Mohamed Elabsy');
+    assert.strictEqual(back.profile.name, 'Mariam Adel');
     assert.strictEqual(back.profile.track, 'Frontend Development');
     assert.strictEqual(back.profile.steps, 12);
     assert.strictEqual(back.profile.certificates[0].from, 'Coursera');
