@@ -266,8 +266,10 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
      above the account block. The fix is to anchor head and rows to the top in every role,
      so the first row's offset is the same number whether the role has seven rows or twelve.
    */
+  /* The administrator the lite server seeds is youssef.kamal@example.com; admin@huntyourtrack.local
+     is a student seat since US236 and has no token to give, which timed the whole loop out. */
   const roles: [string, string][] = [
-    ['admin', 'admin@huntyourtrack.local'],
+    ['admin', 'youssef.kamal@example.com'],
     ['employer', 'employer@huntyourtrack.local'],
     ['student', 'student@huntyourtrack.local'],
   ];
