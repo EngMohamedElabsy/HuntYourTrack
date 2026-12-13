@@ -484,6 +484,7 @@ package "Learner activity" {
       track_slug : varchar(80)
       target_key : varchar(160)
       created_at : datetime
+      label : varchar(160)
   }
   entity "saved_items" as saved_items {
     * id : bigint
