@@ -2301,7 +2301,12 @@
         /* An answer given before sign-up is still in this browser. Send it to the account first,
          * then read the account, so the block below draws what the server actually holds. */
         if (window.HYT_CATALOG && window.HYT_CATALOG.getOnboardingPrefs && window.HYT_CATALOG.getOnboardingPrefs()) {
-          try { await window.HYT_CATALOG.pushOnboarding(); } catch (error) {}
+          try { await window.HYT_CATALOG.pushOnboarding(); } catch (error) {
+            /* The answers are still in this browser and the account read below draws what the
+               server holds, so the block does not stop here. But an answer that never reached the
+               account must not disappear without a trace. */
+            console.warn('[hyt] the onboarding answers did not reach the account', error);
+          }
         }
         try {
           currentUser = await window.HYT_API.me();
