@@ -49,7 +49,11 @@ function createServer(options = {}) {
 }
 
 async function start() {
-    const probe = await probeDatabases();
+    /* An explicit DATABASE_MODE=lite is a request, not a fallback: the rule this build enforces is
+       that nothing serves the shipped dataset unless somebody asked for it by name. So the probe
+       runs for full mode and for the default, and never for lite. */
+    const wanted = String(process.env.DATABASE_MODE || '').trim().toLowerCase();
+    const probe = wanted === 'lite' ? { ok: true } : await probeDatabases();
     if (!probe.ok) {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
