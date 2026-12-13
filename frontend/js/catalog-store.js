@@ -1693,6 +1693,24 @@
         // the cover's second line: a course names its track there, and an internship names what
         // it is (Internship or Training) in that same slot, so both card types open on one cover
         const typeChip = isJob ? 'Job' : oppChip(item.type);
+        /* Which of the three this card is, in one word, printed on the card itself. The reader
+           asked for it: the filters name the kinds, and a card on its own did not. */
+        const kindWord = isJob ? 'Job' : (isCourse ? 'Course' : 'Internship');
+        /* One line saying what the record gives the reader, read off a field the record carries:
+           a certificate, a stipend or salary, or the skills it lists. A record with none of those
+           prints no line rather than an invented one. */
+        const givesWhat = (function () {
+            const earned = isCourse ? String(item.certificate || '').trim() : '';
+            const money = isCourse ? '' : String(item.stipend || item.stipendEn || item.salary || item.salary_range || '').trim();
+            if (earned) return { label: 'What you get', text: earned };
+            if (money) return { label: 'What you get', text: money };
+            const listed = (Array.isArray(item.skills) ? item.skills : []).filter(function (v) { return typeof v === 'string' && v.trim(); });
+            if (listed.length) return { label: isCourse ? "What you'll practise" : 'What this gets you', text: listed.slice(0, 3).join(', ') };
+            return null;
+        })();
+        /* He asked for the visual plate only when the record has a visual: an empty designed cover
+           was a large empty box on a card whose own detail was two lines. */
+        const hasVisual = !!thumb;
         const coverLabel = isCourse ? trackLabel : typeChip;
         const region = recordedRegion(item.region);
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
@@ -1730,7 +1748,11 @@
         // and hidden from the accessibility tree on purpose: the title link is the same
         // destination, and two stops for one page is one stop too many. A screen reader meets the
         // card once, as the title, and a pointer meets the picture it aimed at.
-        const coverLink = `<a class="hyt-card-media-link" href="${detailsUrl}" tabindex="-1" aria-hidden="true"></a>`;
+        /* The picture used to be a second anchor to the record. It is part of the card's own face
+           now: the reader asked for the whole face to be the thing that turns the card over, and
+           a plate that navigated while the rest of the face turned would be the same surprise in
+           a new place. The record keeps the title link and the labelled icon beside Save. */
+        const coverLink = '';
         // The same rule covers the View Details icon and the small Details pill that used to sit
         // under the primary: one destination is one Tab stop. The icon stays where the design puts
         // it and answers a pointer, out of the tab order and out of the accessibility tree; the
@@ -1762,6 +1784,7 @@
         /* The card keeps the small info icon beside the primary control: it is a pointer target for
            the details page, out of the tab order, so a keyboard reader still meets that page once.
            The card's own test holds it there (tests/opportunity-link-label.spec.ts). */
+        const detailsTitle = isCourse ? 'Open the course page' : (isJob ? 'Open the posting' : 'Open the internship page');
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         const inAppApply = !isCourse && !isJob && item.type !== 'job';
         const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
@@ -1837,7 +1860,8 @@
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    ${isBannerOrLogoThumb ? `
+                    <span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>
+                    ${!hasVisual ? '' : isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                         <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
@@ -1865,6 +1889,7 @@
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         ${courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map(escapeHtml).join(', ')}</p>` : ''}
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
+                        ${givesWhat ? `<p class="hyt-card-gives"><strong>${escapeHtml(givesWhat.label)}:</strong> ${escapeHtml(givesWhat.text)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
@@ -1874,14 +1899,14 @@
                         </div>` : ''}
                         ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
-                            <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${primaryLabel}</a>
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
+                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            <button type="button" class="hyt-flip-trigger" title="Turn the card over for more facts" aria-label="Turn the card over for more facts" onclick="window.HYT_CARDS.toggleFlip(this)">
+                            <button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
+                                <span class="hyt-flip-label">Flip</span>
                             </button>
                         </div>
                     </div>
@@ -1929,10 +1954,9 @@
                             </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
-                            <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${primaryLabel}</a>
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
+                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
@@ -2714,6 +2738,21 @@
             if (e.detail > 0 && (Math.abs(e.clientX - pressX) > 4 || Math.abs(e.clientY - pressY) > 4)) return;
             const selection = window.getSelection && window.getSelection();
             if (selection && String(selection.toString()).trim() && selection.anchorNode && card.contains(selection.anchorNode)) return;
+            /* The reader's report, 13 December, reverses this: pressing the card opened its record
+               when he meant to turn it over, and the only control that turned it was a 26px circle
+               with no word on it. A press on the card's own face now turns the card over, which is
+               what his hand expects from a card with two sides, and the record keeps two routes
+               that say what they are: the title link (also the keyboard's one stop per face) and
+               the labelled icon button beside Save. A press that started on any control - a link,
+               the flip pill, Save, Follow, the tags - still answers its own click above. */
+            if (card.classList.contains('hyt-job-card')) {
+                if (window.HYT_JOB_FLIP) window.HYT_JOB_FLIP(card.querySelector('.hyt-flip-trigger') || card);
+                return;
+            }
+            if (window.HYT_CARDS && typeof window.HYT_CARDS.toggleFlip === 'function') {
+                window.HYT_CARDS.toggleFlip(card);
+                return;
+            }
             const href = cardRecordHref(card);
             if (!href) return;
             // The one place this codebase moves between its own pages, so the API base survives.

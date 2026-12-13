@@ -4395,3 +4395,104 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     color: var(--color-foreground);
     overflow-wrap: anywhere;
 }
+
+/* ── the card, after the reader's 13 December note ─────────────────────────────
+   Four small things he asked for on the card itself, on all three surfaces (courses,
+   internships and jobs share one renderer):
+   1. a badge that says which of the three it is,
+   2. no button that says "View details" - the record is the labelled icon beside Save,
+   3. no word beside Save - the bookmark alone, with its tooltip and its aria-label,
+   4. one line saying what the record gives the reader, when the record carries it.
+   The flip control also gains its own word, because a 26px circle with no text on it is
+   what he could not find. */
+.hyt-card-kind-badge {
+  position: absolute;
+  /* bottom-right, opposite the flip pill: at the top it landed on the Follow button, and a
+     badge that covers a control is worse than no badge. */
+  bottom: .55rem;
+  right: .6rem;
+  z-index: 3;
+  min-width: 1.9rem;
+  padding: .18rem .5rem;
+  border-radius: 999px;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-card) 88%, transparent);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* The one line that says what the record gives: it reads as a fact, not as a paragraph,
+   so it is one clamped line and it never pushes the card taller than its neighbours. */
+.hyt-card-gives {
+  margin: .35rem 0 0;
+  font-size: .82rem;
+  line-height: 1.45;
+  color: var(--color-muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hyt-card-gives strong {
+  color: var(--color-foreground);
+}
+
+/* Save is the bookmark alone now. The label span stays in the markup for the saved state
+   announcement, hidden, so a screen reader still hears "Saved". */
+.hyt-fav-toggle--icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  padding: 0;
+}
+
+.hyt-fav-toggle--icon:hover,
+.hyt-fav-toggle--icon.active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* The flip pill: the icon with its word, the same height as the buttons beside it, so the
+   control that turns the card over reads as a control instead of as a stray dot. */
+.hyt-flip-trigger--labeled {
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  gap: .35rem;
+  padding: 0 .7rem;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 600;
+}
+
+.hyt-flip-trigger--labeled .hyt-flip-label {
+  line-height: 1;
+}
+
+/* The title's link fills the whole title box. A two-line title left the middle of its own
+   heading between the two lines, so a press aimed at the name landed on the heading instead of
+   on the link - which used to open the record anyway and now turns the card over. The link is
+   the card's one keyboard stop per face; it should also be the thing a finger hits. */
+.hyt-card-title a,
+.hyt-job-title a {
+  display: block;
+}
+
+/* A card with no picture starts at its own name instead of at an empty plate. */
+.hyt-3d-front .hyt-card-body:first-child {
+  padding-top: 1rem;
+}
