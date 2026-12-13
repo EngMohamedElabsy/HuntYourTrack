@@ -15,7 +15,7 @@ node scripts/wait-for.js mongo
 if [ "${HYT_SKIP_MIGRATE:-0}" = "1" ]; then
   echo "[entrypoint] HYT_SKIP_MIGRATE=1: migrations are run by a separate job"
 else
-  echo "[entrypoint] applying migrations from database/sql/core"
+  echo "[entrypoint] applying migrations in the order database/sql/manifest.json lists"
   node backend/db/migrate.js
 fi
 
