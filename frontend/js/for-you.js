@@ -1840,6 +1840,248 @@
    * Every count is counted against the set in hand - the tab's own filters applied, and the other
    * constraint applied, but not the one the count belongs to - so a number beside a box is what
    * pressing it leaves, not what the whole catalogue holds. */
+  /* ── the track, and what you have of it ──────────────────────────────────────────────
+   *
+   * He asked for both dimensions at once: the track the reader is aiming at and the skills they
+   * have actually picked up, on one view rather than a toggle between them.
+   *
+   * Two shapes on one scale, and the scale is the honest part: both are shares of the courses in
+   * that track which record a skill. A share of the whole track would be a pinhead - Python is on
+   * 47 of software-engineering's 522 rows - while a share of the 167 rows that record one reads as
+   * a shape. The card names the denominator in words, because a share of a subset is only honest
+   * when the subset is named.
+   *
+   * Ten of the catalogue's thirty-two tracks record no skills at all, design and engineering among
+   * them, so a reader on one of those gets a sentence that says which thing is missing rather than
+   * a chart that looks like a low score. */
+  var RADAR_MAX_AXES = 8;
+
+  function radarNamedSkills(p) {
+    var out = [];
+    var seen = {};
+    var add = function (raw) {
+      var name = String(raw || '').trim();
+      if (!name) return;
+      var low = name.toLowerCase();
+      if (seen[low]) return;
+      seen[low] = true;
+      out.push(low);
+    };
+    (p && Array.isArray(p.skills) ? p.skills : []).forEach(add);
+    (p && p.cv && Array.isArray(p.cv.found) ? p.cv.found : []).forEach(add);
+    return out;
+  }
+
+  function radarSavedIds() {
+    var store = window.HYT_CATALOG;
+    var favs = (store && typeof store.getFavorites === 'function') ? (store.getFavorites() || {}) : {};
+    var ids = {};
+    (Array.isArray(favs.courses) ? favs.courses : []).forEach(function (raw) {
+      var id = window.hytResolveCourseId ? window.hytResolveCourseId(raw) : raw;
+      if (id != null) ids[String(id)] = true;
+    });
+    return ids;
+  }
+
+  /* One pass over the catalogue, per track: how many of its rows record a skill, how many rows
+     each skill appears on, how many of the reader's own skills it carries, and how many of its
+     rows the reader has saved. */
+  function radarTracks(named, saved) {
+    var byTrack = {};
+    DATA.courses.forEach(function (c) {
+      var track = String((c && c.track) || '');
+      if (!track) return;
+      var row = byTrack[track];
+      if (!row) row = byTrack[track] = { track: track, courses: 0, skills: {}, overlap: 0, saved: 0, savedWithSkill: {} };
+      var isSaved = !!(c && c.id != null && saved[String(c.id)]);
+      if (isSaved) row.saved += 1;
+      var list = (c && Array.isArray(c.skills) ? c.skills : []).filter(Boolean);
+      if (!list.length) return;
+      row.courses += 1;
+      var seen = {};
+      list.forEach(function (raw) {
+        var low = String(raw).trim().toLowerCase();
+        if (!low || seen[low]) return;
+        seen[low] = true;
+        row.skills[low] = (row.skills[low] || 0) + 1;
+        if (isSaved) row.savedWithSkill[low] = (row.savedWithSkill[low] || 0) + 1;
+      });
+    });
+    Object.keys(byTrack).forEach(function (t) {
+      var row = byTrack[t];
+      row.overlap = named.reduce(function (n, skill) { return n + (row.skills[skill] ? 1 : 0); }, 0);
+    });
+    return byTrack;
+  }
+
+  function radarPickTrack(byTrack, named, roleTracks) {
+    var list = Object.keys(byTrack).map(function (t) { return byTrack[t]; })
+      .filter(function (row) { return row.courses > 0; });
+    if (!list.length) return { track: '', reason: 'none' };
+    var better = function (a, b) {
+      if (!b) return true;
+      if (a.overlap !== b.overlap) return a.overlap > b.overlap;
+      return a.courses > b.courses;
+    };
+    /* The track the role reads like comes first: that is the same reading the cards use, so the
+       chart and the list under it point at one track rather than two. Then the track whose courses
+       carry most of the skills named, then the one they have saved the most courses in. The card
+       says which of the three it used. */
+    /* The reader's own track comes first even when it has nothing to draw: drawing another
+       track's shape for them would answer a question they did not ask. */
+    var roleNames = Object.keys(roleTracks || {});
+    for (var r = 0; r < roleNames.length; r++) {
+      var roleRow = byTrack[roleNames[r]];
+      if (roleRow && roleRow.courses === 0) return { track: '', reason: 'role-empty', roleTrack: roleNames[r] };
+    }
+    var best = null;
+    list.forEach(function (row) {
+      if (!roleTracks[row.track]) return;
+      if (better(row, best)) best = row;
+    });
+    if (best) return { track: best.track, reason: 'role' };
+    best = null;
+    if (named.length) {
+      list.forEach(function (row) { if (better(row, best)) best = row; });
+      if (best && best.overlap > 0) return { track: best.track, reason: 'skills' };
+    }
+    best = null;
+    list.forEach(function (row) {
+      if (row.saved <= 0) return;
+      if (!best || row.saved > best.saved || (row.saved === best.saved && row.courses > best.courses)) best = row;
+    });
+    if (best) return { track: best.track, reason: 'saved' };
+    return { track: '', reason: 'none' };
+  }
+
+  function radarTrackName(track) {
+    var words = String(track || '').replace(/[-_]+/g, ' ').trim();
+    return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+  }
+
+  function radarPoints(axes, values) {
+    var n = axes.length;
+    return values.map(function (v, i) {
+      var a = (-90 + (360 * i / n)) * Math.PI / 180;
+      var frac = Math.max(0, Math.min(1, Number(v) || 0));
+      return (50 + Math.cos(a) * 31 * frac).toFixed(2) + ',' + (50 + Math.sin(a) * 31 * frac).toFixed(2);
+    }).join(' ');
+  }
+
+  function radarSvg(axes, series, marks) {
+    var n = axes.length;
+    var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var a = (-90 + (360 * i / n)) * Math.PI / 180;
+        pts.push((50 + Math.cos(a) * 31 * f).toFixed(2) + ',' + (50 + Math.sin(a) * 31 * f).toFixed(2));
+      }
+      return '<polygon points="' + pts.join(' ') + '" class="hyt-fy-radar-ring"/>';
+    }).join('');
+    var spokes = '';
+    for (var i = 0; i < n; i++) {
+      var a = (-90 + (360 * i / n)) * Math.PI / 180;
+      spokes += '<line x1="50" y1="50" x2="' + (50 + Math.cos(a) * 31).toFixed(2) + '" y2="' +
+        (50 + Math.sin(a) * 31).toFixed(2) + '" class="hyt-fy-radar-spoke"/>';
+    }
+    var shapes = series.map(function (s) {
+      return '<polygon points="' + radarPoints(axes, s.values) + '" fill="' + s.color + '" fill-opacity="0.16" stroke="' +
+        s.color + '" stroke-width="2"/>';
+    }).join('');
+    /* Coverage is drawn as a mark on the axis, not as a second polygon. A polygon of 100s against
+       a track's 25s reads as "you are four times the track", which is not what coverage means. */
+    var dots = (marks || []).map(function (i) {
+      var a = (-90 + (360 * i / axes.length)) * Math.PI / 180;
+      return '<circle cx="' + (50 + Math.cos(a) * 31 * 0.92).toFixed(2) + '" cy="' +
+        (50 + Math.sin(a) * 31 * 0.92).toFixed(2) + '" r="2.1" class="hyt-fy-radar-mark"/>';
+    }).join('');
+    var labels = axes.map(function (name, i) {
+      var a = (-90 + (360 * i / n)) * Math.PI / 180;
+      var x = 50 + Math.cos(a) * 31 * 1.46;
+      var y = 50 + Math.sin(a) * 31 * 1.46;
+      return '<span style="--x:' + x.toFixed(1) + '%;--y:' + y.toFixed(1) + '%">' + esc(name) + '</span>';
+    }).join('');
+    return '<div class="hyt-fy-radar"><div class="hyt-fy-radar-box">' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true">' + rings + spokes + shapes + dots + '</svg>' +
+      '<div class="hyt-fy-radar-labels">' + labels + '</div></div></div>';
+  }
+
+  /* The card, or the sentence that says why there is no card. */
+  function radarCard(p) {
+    var named = radarNamedSkills(p);
+    var saved = radarSavedIds();
+    var byTrack = radarTracks(named, saved);
+    var ctx = context() || {};
+    var pick = radarPickTrack(byTrack, named, ctx.targetTracks || {});
+    var parts = [];
+    parts.push('<div class="hyt-fy-radar-head"><strong>Your track, and what you have of it</strong></div>');
+
+    if (!pick.track) {
+      var savedCount = Object.keys(saved).length;
+      /* A reader whose own track is known, and whose track records no skills at all, is told which
+         thing is missing rather than "nothing to show": that is a fact about the catalogue they can
+         act on, and it is the difference between an empty chart and a broken one. */
+      var roleTrack = pick.roleTrack || '';
+      if (!roleTrack) {
+        Object.keys(ctx.targetTracks || {}).forEach(function (t) {
+          if (!roleTrack) roleTrack = t;
+        });
+      }
+      var roleTotal = roleTrack ? DATA.courses.filter(function (c) {
+        return String((c && c.track) || '') === roleTrack;
+      }).length : 0;
+      parts.push('<p class="hyt-fy-radar-note">' + (roleTrack && roleTotal
+        ? 'This track\u2019s courses do not record skills yet: ' + fmtN(roleTotal) + ' ' + esc(radarTrackName(roleTrack)) +
+          ' courses, and none of them lists a skill. That is a gap in the catalogue, not a reading of you, so there is nothing to plot.'
+        : named.length || savedCount
+          ? 'Your skills do not point at a track the catalogue records skills for yet, so there is nothing to plot here.'
+          : 'Name the role you are aiming at and the skills you have, and this shows that track against what you already carry.') +
+        '</p>');
+      return parts.join('');
+    }
+
+    var row = byTrack[pick.track];
+    var name = radarTrackName(pick.track);
+    var total = DATA.courses.filter(function (c) { return String((c && c.track) || '') === pick.track; }).length;
+    if (row.courses < 3 || Object.keys(row.skills).length < 3) {
+      parts.push('<p class="hyt-fy-radar-note">This track’s courses do not record skills yet: ' +
+        fmtN(total) + ' ' + esc(name) + ' courses, and none of them lists a skill. That is a gap in the catalogue, ' +
+        'not a reading of you, so there is nothing to plot.</p>');
+      return parts.join('');
+    }
+
+    var axes = Object.keys(row.skills).sort(function (a, b) {
+      return row.skills[b] - row.skills[a] || a.localeCompare(b);
+    }).slice(0, RADAR_MAX_AXES);
+    var outer = axes.map(function (s) { return row.skills[s] / row.courses * 100; });
+    /* What the reader has evidence of, per axis: a skill they named, a skill the CV check found in
+       the browser, or a skill on a course they saved. A share of the track's saved rows was the
+       first shape here and it is a sliver for anyone with a normal number of saved courses - three
+       saves out of 137 rows draws nothing at all - so the second shape is coverage, and the card
+       says in words that it is coverage rather than a share of the same denominator. */
+    var have = axes.filter(function (s) {
+      return named.indexOf(s) >= 0 || (row.savedWithSkill[s] || 0) > 0;
+    });
+    var marks = axes.map(function (s, i) { return have.indexOf(s) >= 0 ? i : -1; })
+      .filter(function (i) { return i >= 0; });
+
+    parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500, #4f8ef7)' }], marks));
+    parts.push('<div class="hyt-fy-radar-key"><span><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
+      'how much ' + esc(name) + ' leans on each skill</span><span><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
+      'a skill you have evidence for</span></div>');
+    parts.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(row.courses) + ' ' + esc(name) +
+      ' courses that record a skill which teach that skill, out of ' + fmtN(total) + ' courses in the track. ' +
+      'The track is the one ' +
+      (pick.reason === 'role' ? 'your target role reads like.'
+        : pick.reason === 'skills' ? 'whose courses carry most of the skills you named.'
+          : 'you have saved the most courses in, since no skills are named yet.') +
+      '</p>');
+    parts.push('<p class="hyt-fy-radar-note">You have evidence of ' + fmtN(have.length) + ' of these ' + fmtN(axes.length) +
+      ' skills' + (have.length ? ': ' + esc(have.join(', ')) : ', none of them yet') +
+      '. Evidence means you named it, your CV check found it, or a course you saved teaches it.</p>');
+    return parts.join('');
+  }
+
   function renderReader(tab, pool) {
     var host = document.getElementById('hyt-fy-reader-' + tab);
     if (!host) return;
@@ -1898,6 +2140,7 @@
       '</select></label>' +
       '<span class="hyt-fy-reader-note">Most of the catalogue records no level, so the default is every level.</span></div>');
 
+    parts.push(radarCard(p));
     host.innerHTML = parts.join('');
   }
 
