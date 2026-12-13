@@ -89,6 +89,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return String(id || 'guest').replace(/[^A-Za-z0-9._@-]/g, '_').slice(0, 80) || 'guest';
   }
 
+  /* The track the student chose in the onboarding wizard, if the session carries one. The wizard's
+     answers are shaped onto the signed-in user as user.onboarding = { path, careerTrack, skills }
+     (backend/lib/shapes.js), and auth.js keeps that user in this browser, so reading it costs no
+     request. '' means "no answer", which the caller must treat as no track rather than as a
+     default: a guessed family is worse than an empty canvas. */
+  function accountOnboardingTrack() {
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+    } catch (e) { return ''; }
+    if (!raw) return '';
+    try {
+      var u = JSON.parse(raw);
+      var o = u && u.onboarding;
+      return o && o.careerTrack ? String(o.careerTrack).trim() : '';
+    } catch (e) { return ''; }
+  }
+
   function storeKey(track) {
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
@@ -525,6 +546,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return hits;
   }
 
+  /* ── the boxes an authored layer draws ─────────────────────────────────────
+     A layer that holds three steps is three boxes side by side, each one openable: the drawing
+     is the plan, and a plan that hides two of three steps behind one box is not the plan.
+
+     `step:<ladder>:<layer>:<node>` names one node of a layer (node 1 is the first). The shorter
+     `step:<ladder>:<layer>` still names the layer and opens its first node, which is what a plan
+     saved before the nodes existed holds, so an old roadmap keeps its boxes and gains nothing
+     it did not have. */
+  function nodeCourses(ladderId, layer, node) {
+    var ids = (node && Array.isArray(node.courses)) ? node.courses : [];
+    var out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var row = byId(String(ids[i]));
+      if (row) out.push(row);
+    }
+    return out.length ? out : layerMatches(ladderId, layer);
+  }
+
+  function stepBoxes(L) {
+    var out = [];
+    (L && L.layers ? L.layers : []).forEach(function (l) {
+      /* A ladder that carries a nodes list has said which steps it holds, and an empty list is a
+         statement too: this stage has nothing in the catalogue behind it, and drawing a box for it
+         would put a title on the canvas with no course under it. Only a ladder written before the
+         nodes existed gets the layer box, because its layer is all it has. */
+      if (!Array.isArray(l.nodes)) {
+        out.push({ id: 'step:' + L.id + ':' + l.n, layer: Number(l.n), node: null, index: 0 });
+        return;
+      }
+      var nodes = l.nodes.filter(function (n) { return n && String(n.name || '').trim(); });
+      if (!nodes.length) return;
+      nodes.forEach(function (n, i) {
+        out.push({ id: 'step:' + L.id + ':' + l.n + ':' + (i + 1), layer: Number(l.n), node: n, index: i + 1 });
+      });
+    });
+    return out;
+  }
+
   function dominantProvider(courses) {
     var counts = {}, platform = '';
     courses.forEach(function (c) {
@@ -552,13 +611,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var layer = null;
       for (var i = 0; i < L.layers.length; i++) if (Number(L.layers[i].n) === n) layer = L.layers[i];
       if (!layer) return null;
-      var hits = layerMatches(L.id, layer);
+      /* the node this box is, when the id names one: the box then carries the step's own name
+         and the step's own courses, and its title is the step rather than the layer */
+      var nodes = (Array.isArray(layer.nodes) ? layer.nodes : []);
+      var idx = Number(bits[3]) || 0;
+      var node = idx >= 1 && nodes[idx - 1] ? nodes[idx - 1] : null;
+      if (!node && nodes.length) node = nodes[0];
+      var hits = node ? nodeCourses(L.id, layer, node) : layerMatches(L.id, layer);
       var top = dominantProvider(hits);
       return {
         id: id, step: true, ladder: L.id, ladderName: L.name,
         layer: n, layers: L.layers.length,
-        title: layer.name || ('Step ' + n),
-        blurb: layer.blurb || '',
+        node: node ? String(node.name || '') : '',
+        nodeCount: nodes.length,
+        title: node ? String(node.name || ('Step ' + n)) : (layer.name || ('Step ' + n)),
+        layerName: layer.name || ('Step ' + n),
+        /* a node box says which layer it belongs to rather than repeating the layer's blurb
+           three times down the band */
+        blurb: node ? ('Step ' + n + ' \u00b7 ' + (layer.name || '')) : (layer.blurb || ''),
         count: hits.length,
         courses: hits,
         provider: top.provider,
@@ -2797,15 +2867,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return;
     }
     var layers = L.layers.slice(0, SEED_CAP);
-    state.ids = layers.map(function (l) { return 'step:' + L.id + ':' + l.n; });
+    /* one box per node: a layer of three steps seeds three boxes, which the layout puts side by
+       side in that layer's band */
+    var boxes = stepBoxes(L).filter(function (b) { return b.layer <= (layers.length ? layers[layers.length - 1].n : 0); });
+    state.ids = boxes.map(function (b) { return b.id; });
     state.layers = layers.length;
-    for (var i = 1; i < layers.length; i++) {
-      state.edges.push({
-        id: newEdgeId(), chain: true,
-        from: 'step:' + L.id + ':' + layers[i - 1].n,
-        to: 'step:' + L.id + ':' + layers[i].n
-      });
-    }
+    var prev = [];
+    layers.forEach(function (l) {
+      var here = boxes.filter(function (b) { return b.layer === Number(l.n); });
+      if (prev.length && here.length) {
+        /* one arrow per step down the path, column to column: three steps side by side stay
+           three readable lines instead of the nine crossed curves an every-to-every fan draws.
+           A step with no partner below it reaches the nearest one, so no sibling is a dead end */
+        here.forEach(function (b, i) {
+          var a = prev[Math.min(i, prev.length - 1)];
+          state.edges.push({ id: newEdgeId(), chain: true, from: a.id, to: b.id });
+        });
+        for (var j = here.length; j < prev.length; j++) {
+          state.edges.push({ id: newEdgeId(), chain: true, from: prev[j].id, to: here[here.length - 1].id });
+        }
+      }
+      prev = here;
+    });
     save({ localOnly: true });
   }
 
@@ -2832,26 +2915,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (panel) { panel.hidden = true; panel.innerHTML = ''; }
       return;
     }
-    host.innerHTML = L.layers.map(function (l) {
-      var id = 'step:' + L.id + ':' + l.n;
-      var on = state.ids.indexOf(id) >= 0;
-      var hits = layerMatches(L.id, l);
-      var open = openRail === l.n;
+    /* one card per node, not per layer: the rail is how a box gets onto the canvas, and a layer
+       that holds three steps offers three boxes here too */
+    var boxes = stepBoxes(L);
+    host.innerHTML = boxes.map(function (b) {
+      var layer = null;
+      L.layers.forEach(function (l) { if (Number(l.n) === b.layer) layer = l; });
+      var hits = b.node ? nodeCourses(L.id, layer, b.node) : layerMatches(L.id, layer);
+      var label = b.node ? String(b.node.name || '') : String((layer && layer.name) || ('Step ' + b.layer));
+      var on = state.ids.indexOf(b.id) >= 0;
+      var open = openRail === b.id;
       return '<div class="hyt-rail-card' + (on ? ' is-on' : '') + '">' +
-        '<button type="button" class="hyt-rail-pick" draggable="true" data-step="' + esc(id) + '" aria-label="Add step ' + l.n + ', ' + esc(l.name) + ', ' + hits.length + ' matches">' +
-          '<span class="hyt-rail-step">Step ' + l.n + '</span><b>' + esc(l.name) + '</b>' +
+        '<button type="button" class="hyt-rail-pick" draggable="true" data-step="' + esc(b.id) + '" aria-label="Add step ' + b.layer + ', ' + esc(label) + ', ' + hits.length + ' matches">' +
+          '<span class="hyt-rail-step">Step ' + b.layer + (b.node && b.index ? ' \u00b7 ' + b.index + ' of ' + (layer && layer.nodes ? layer.nodes.length : b.index) : '') + '</span><b>' + esc(label) + '</b>' +
           '<span class="hyt-rail-meta">' + hits.length + (hits.length === 1 ? ' match' : ' matches') + (on ? ' \u00b7 on canvas' : '') + '</span>' +
         '</button>' +
-        '<button type="button" class="hyt-rail-expand" data-rail-layer="' + l.n + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Hide courses' : 'Show courses') + '</button>' +
+        '<button type="button" class="hyt-rail-expand" data-rail-layer="' + esc(b.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Hide courses' : 'Show courses') + '</button>' +
       '</div>';
     }).join('');
 
     if (panel) {
+      var pickBox = null;
+      boxes.forEach(function (b) { if (b.id === openRail) pickBox = b; });
       var layer = null;
-      L.layers.forEach(function (l) { if (l.n === openRail) layer = l; });
-      if (!layer) { panel.hidden = true; panel.innerHTML = ''; }
+      if (pickBox) L.layers.forEach(function (l) { if (Number(l.n) === pickBox.layer) layer = l; });
+      if (!pickBox || !layer) { panel.hidden = true; panel.innerHTML = ''; }
       else {
-        var hits = layerMatches(L.id, layer);
+        var hits = pickBox.node ? nodeCourses(L.id, layer, pickBox.node) : layerMatches(L.id, layer);
         panel.hidden = false;
         panel.innerHTML = hits.slice(0, 60).map(function (k) {
           return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Drag onto the canvas, or click to add this box">' + esc(k.title) +
@@ -2869,8 +2959,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     Array.prototype.forEach.call(host.querySelectorAll('[data-rail-layer]'), function (b) {
       b.addEventListener('click', function () {
-        var n = Number(b.getAttribute('data-rail-layer'));
-        openRail = openRail === n ? null : n;
+        var key = String(b.getAttribute('data-rail-layer') || '');
+        openRail = openRail === key ? null : key;
         renderRail();
       });
     });
@@ -3576,7 +3666,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          plain load opened with a track selected that nobody had chosen and drew that family's
          ladder under it. Nothing chosen is a state the page can hold: the control says so and the
          canvas says so, and a track appears when the person picks one. */
-      var track = (askedIsATrack ? asked : '') || state.track || remembered || '';
+      /* The account's own answer is the last thing that may name a track, and it comes after the
+         remembered value on purpose: a student who deliberately switched to another track and
+         reloaded gets the one they were looking at, and a fresh browser has nothing remembered, so
+         the account's answer is what it opens on. A track the catalogue does not carry falls
+         through to the empty state rather than being trusted. */
+      var accountTrack = accountOnboardingTrack();
+      var accountIsATrack = !!accountTrack && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === accountTrack; });
+      var track = (askedIsATrack ? asked : '') || state.track || remembered || (accountIsATrack ? accountTrack : '') || '';
+      /* named in the address, or the account's own onboarding answer: both are the person's
+         choice, and both may seed the ladder the way a pick from the menu does */
+      var trackWasChosen = askedIsATrack || (accountIsATrack && track === accountTrack);
       var record = track ? readJson(storeKey(track)) : null;
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
@@ -3600,11 +3700,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         && !Object.keys(state.custom || {}).length
         && !Object.keys(state.notes || {}).length
         && !Object.keys(state.done || {}).length;
-      if (askedIsATrack && holdsNothing) seedTrack(track);
+      if (trackWasChosen && holdsNothing) seedTrack(track);
       renderRail();
       syncTrackSelect();
       render();
-      if (askedIsATrack && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
+      if (trackWasChosen && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
       else if (!hadRecord) fitView();
       /* A stored view is the person's own: the scale and the offset they left the canvas at, or
          the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
