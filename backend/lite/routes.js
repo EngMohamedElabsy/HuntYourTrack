@@ -287,7 +287,11 @@ function ensureDemoAccounts() {
       .trim()
       .toLowerCase();
     const password = account.role === 'admin' ? (ADMIN_PASSWORD || DEMO_PASSWORD) : DEMO_PASSWORD;
-    if (s.users.some((u) => u.email === email)) continue;
+    /* A seat is identified by the address it was created for, not by the address it holds now.
+       Deleting your own account moves the address to a tombstone and keeps the row, so a boot that
+       only looked at the live address would hand the same demo seat straight back and the deletion
+       would last until the next restart. */
+    if (s.users.some((u) => u.email === email || u.demo_seat === email)) continue;
     s.users.push({
       id: nextId(),
       uuid: crypto.randomUUID(),
@@ -307,6 +311,7 @@ function ensureDemoAccounts() {
       created_at: new Date().toISOString(),
       last_login_at: null,
       demo: true,
+      demo_seat: email,
     });
     added.push(email);
     created.push({ email, role: account.role });
@@ -823,7 +828,7 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
 }));
 
 router.get('/auth/me', requireAuth, (req, res) => {
-  res.json({ success: true, user: publicUser(req.user) });
+  res.json({ success: true, user: publicUser(req.user), cv: publicCv(req.user.cv) });
 });
 
 router.get('/auth/session', requireAuth, (req, res) => {
@@ -959,6 +964,142 @@ router.put('/auth/onboarding', requireAuth, (req, res, next) => {
   if (askedFaculty && !String(user.faculty || '').trim()) user.faculty = askedFaculty;
   saveState();
   res.json({ success: true, onboarding: { path, careerTrack: user.career_track, skills }, user: publicUser(user) });
+});
+
+/* The CV a reader checked, kept on the account instead of in the tab that read it.
+ * The file is still read in the browser (js/cv-text.js) and the page posts the text it got back,
+ * so this stores what the reader was shown rather than a document. Before this route existed a
+ * check lived in exactly one page load: the dashboard's CV readiness card disappeared on a reload
+ * and the card asked for the same file again, which is a promise the product could not keep.
+ * The text is stored because a score with no CV behind it cannot be re-scored, recommended from,
+ * or shown again after the tab is gone. */
+const CV_MAX_TEXT = 200000;
+const CV_MAX_SKILLS = 80;
+
+function cvFromBody(body) {
+  const text = String(body.text === undefined || body.text === null ? '' : body.text);
+  if (!text.trim()) throw new ApiError(400, 'A CV needs its text: read the file first.');
+  if (text.length > CV_MAX_TEXT) throw new ApiError(400, `The CV text must be ${CV_MAX_TEXT} characters or fewer.`);
+  const fileName = String(body.fileName === undefined || body.fileName === null ? '' : body.fileName).trim().slice(0, 160);
+  const score = body.score === undefined || body.score === null || body.score === '' ? null : Number(body.score);
+  if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) {
+    throw new ApiError(400, 'The CV score must be between 0 and 100.');
+  }
+  const max = body.max === undefined || body.max === null || body.max === '' ? null : Number(body.max);
+  if (max !== null && (!Number.isFinite(max) || max <= 0 || max > 100)) {
+    throw new ApiError(400, 'The CV score scale must be between 1 and 100.');
+  }
+  const skills = (Array.isArray(body.skills) ? body.skills : [])
+    .map((s) => String(s === undefined || s === null ? '' : s).trim())
+    .filter(Boolean)
+    .slice(0, CV_MAX_SKILLS);
+  /* How many postings the check scored the CV against. Stored because the card draws it beside the
+     skills: a card that is thinner after a reload than before it is the same small lie as a figure
+     that is not there at all. */
+  const postings = body.postings === undefined || body.postings === null || body.postings === '' ? 0 : Number(body.postings);
+  if (!Number.isInteger(postings) || postings < 0 || postings > 100000) {
+    throw new ApiError(400, 'The postings count must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, checkedAt: new Date().toISOString() };
+}
+
+/* What a page is told about a stored CV. The text stays on the account: no page needs to receive
+ * a whole CV to draw a score, and shipping it to every surface would put it in more places than
+ * the one that shows it. */
+function publicCv(cv) {
+  if (!cv || !cv.text) return null;
+  return {
+    fileName: cv.fileName || '',
+    score: cv.score === undefined ? null : cv.score,
+    max: cv.max === undefined ? null : cv.max,
+    skills: Array.isArray(cv.skills) ? cv.skills : [],
+    postings: cv.postings === undefined ? 0 : cv.postings,
+    checkedAt: cv.checkedAt || null,
+    characters: String(cv.text || '').length,
+  };
+}
+
+router.put('/auth/cv', requireAuth, (req, res, next) => {
+  let cv;
+  try {
+    cv = cvFromBody(req.body || {});
+  } catch (err) {
+    return next(err);
+  }
+  req.user.cv = cv;
+  saveState();
+  res.json({ success: true, cv: publicCv(cv) });
+});
+
+router.get('/auth/cv', requireAuth, (req, res) => {
+  res.json({ success: true, cv: publicCv(req.user.cv) });
+});
+
+/* Deleting your own account, against the JSON store. The same cascade the API router applies, for
+ * the same reasons, written once here so the two layers cannot disagree:
+ *   - the login is soft-deleted: the row survives with status 'deleted', an address nothing can
+ *     sign in with and a password hash nothing can match;
+ *   - personal content goes: the CV, the bio, the photo, the saved items, the follows, the roadmap
+ *     and the notifications;
+ *   - the applications stay, because they are also the employer's applicant list, and the name on
+ *     them now reads "Deleted account" because it is read from this row;
+ *   - every session is revoked, so the browser that asked is signed out and so is every other one.
+ * Messages are left as sent: a message is a record the other side of the conversation holds. */
+router.delete('/auth/account', requireAuth, (req, res, next) => {
+  const body = req.body || {};
+  const user = req.user;
+  if (String(body.confirm || '').trim() !== 'DELETE') {
+    return next(new ApiError(400, 'Type DELETE in the box to confirm: deleting an account cannot be undone.'));
+  }
+  const password = String(body.password || '');
+  if (!password) return next(new ApiError(400, 'Your current password is required to delete the account.'));
+  if (!bcrypt.compareSync(password, user.password_hash || '')) {
+    return next(new ApiError(400, 'That is not your current password, so nothing was deleted.'));
+  }
+  const state = loadState();
+  /* Every count reads the key its own writer writes, and the two map-shaped collections are walked
+     instead of filtered. Lite rows are not uniform: applications are written with user_id (the
+     column they map to) and everything else with userId, while profiles and roadmaps are objects
+     keyed by link id and by `${userId}::${track}`. A counter that guessed reported 0 applications
+     for an account that had one, and a filter over an object removed nothing at all, which left a
+     deleted account's published profile still published. */
+  const mine = (row, keys) => !!row && keys.some((k) => String(row[k]) === String(user.id));
+  const removed = { saves: 0, follows: 0, sessions: 0, notifications: 0, profiles: 0, roadmaps: 0, achievements: 0 };
+  const sweep = (list, counter, field) => (Array.isArray(list) ? list.filter((r) => {
+    if (!mine(r, [field])) return true;
+    removed[counter] += 1;
+    return false;
+  }) : []);
+  state.saves = sweep(state.saves, 'saves', 'userId');
+  state.follows = sweep(state.follows, 'follows', 'userId');
+  state.sessions = sweep(state.sessions, 'sessions', 'userId');
+  state.notifications = sweep(state.notifications, 'notifications', 'userId');
+  /* Achievements are written with user_id, the column they map to, and they are the student's own
+     record of what they did - the same rule that clears the CV and the saved items. */
+  state.achievements = sweep(state.achievements, 'achievements', 'user_id');
+  for (const id of Object.keys(state.profiles || {})) {
+    if (mine(state.profiles[id], ['userId', 'user_id'])) { delete state.profiles[id]; removed.profiles += 1; }
+  }
+  for (const key of Object.keys(state.roadmaps || {})) {
+    if (String(key).startsWith(String(user.id) + '::')) { delete state.roadmaps[key]; removed.roadmaps += 1; }
+  }
+  /* The applications stay: they are the employer's applicant list as much as this person's record.
+     Counted with the key their writer uses, so the answer matches the rows it is describing. */
+  const kept = { applications: (state.applications || []).filter((r) => mine(r, ['user_id', 'userId'])).length };
+  user.status = 'deleted';
+  /* The seat this row was created for, kept so a restart cannot re-create it (ensureDemoAccounts). */
+  user.demo_seat = user.demo_seat || user.email;
+  user.email = 'deleted+' + user.id + '@deleted.invalid';
+  user.password_hash = bcrypt.hashSync(require('crypto').randomUUID(), 10);
+  user.full_name = 'Deleted account';
+  user.avatar_url = null;
+  user.bio = null;
+  user.faculty = null;
+  user.department = null;
+  delete user.cv;
+  delete user.detected_skills_json;
+  saveState();
+  res.json({ success: true, deleted: true, mode: 'lite', removed, kept });
 });
 
 /* Forgot and reset by email, against the JSON store. Same answers, same single use, same
