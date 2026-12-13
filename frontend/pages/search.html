@@ -629,6 +629,13 @@
                     const topInput = document.getElementById('hyt-topbar-search-input');
                     if (topInput) topInput.value = params.get('q');
                 }
+                /* A board that sends its question here names the tab that answers it, so a reader
+                   who asked the jobs board for a role does not land on courses first. An unknown or
+                   absent tab keeps the default, which is the whole list. */
+                const wantedTab = params.get('tab');
+                if (wantedTab && document.getElementById('hyt-search-tab-' + wantedTab)) {
+                    setSearchTab(wantedTab, document.getElementById('hyt-search-tab-' + wantedTab));
+                }
                 if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
