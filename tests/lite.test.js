@@ -132,7 +132,13 @@ test('providers list, filter by has_courses and resolve a detail page', async ()
 test('internships and jobs answer with their own collection keys', async () => {
   const expected = datasetCounts();
   const internships = await json('/api/v1/internships?limit=1');
-  assert.equal(internships.body.total, expected.internships);
+  /* The internships collection is the shipped catalogue plus every employer posting an admin
+     approved. The lite seed writes exactly one of those on a fresh state -
+     post-demo-data-engineering-intern, published by the employer demo seat and approved by the
+     demo administrator - so the total is the dataset count plus that one posting. An employer
+     demo whose Hiring Hub holds nothing to manage is the defect the seed exists to fix; this
+     number moves with the seed, deliberately, and is not a range that would hide a second one. */
+  assert.equal(internships.body.total, expected.internships + 1);
   assert.ok(Array.isArray(internships.body.opportunities));
 
   const jobs = await json('/api/v1/jobs?limit=1');
