@@ -26,7 +26,7 @@ const http = require('http');
 
 const env = require('./config/env');
 const { createApp } = require('./app');
-const { resolveMode } = require('./mode');
+const { resolveMode, rememberMode, fallbackRefusal } = require('./mode');
 // A service this server was told to supervise is started here, before anything tries to reach it,
 // so the connection that follows is to a process this server owns and can therefore restart or
 // stop. With nothing configured this does nothing at all.
@@ -46,7 +46,29 @@ function createServer(options = {}) {
 }
 
 async function start() {
-    const { mode, reason, hint } = await resolveMode();
+    const resolved = await resolveMode();
+    const { mode, reason, hint, fallback } = resolved;
+    rememberMode(resolved);
+
+    /* A fallback nobody asked for is not a detail to log and move past: in production it stops the
+     * process, and anywhere else it says so in the loudest line the log has, because the next thing
+     * a person does is wonder why their writes vanished. */
+    const refusal = fallbackRefusal(resolved);
+    if (refusal) {
+        console.error('');
+        console.error(`[mode] ${refusal}`);
+        console.error('');
+        process.exit(1);
+    }
+    if (fallback) {
+        console.warn('');
+        console.warn('[mode] WARNING: falling back to the shipped dataset (lite mode).');
+        console.warn(`[mode] WARNING: ${reason}`);
+        console.warn('[mode] WARNING: nothing written here reaches a database; the lite state file is on this machine only.');
+        console.warn('[mode] WARNING: /api/v1/health reports mode "lite" and fallback true.');
+        console.warn('');
+    }
+
     const app = createApp({ mode });
 
     if (mode === 'lite') {
