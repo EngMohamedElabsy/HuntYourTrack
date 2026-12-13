@@ -38,6 +38,35 @@
     }
     if (resolved !== 'dark') resolved = 'light';
     root.setAttribute('data-theme', resolved);
+
+    /* System mode has to keep following the operating system after the page has painted.
+       Until now this file resolved "system" once, at load, and nothing listened: on the four pages
+       that load shared-shell.js a flip of the OS theme repainted the page, and on every other page
+       - courses, jobs, internships, providers, roadmap, auth and the rest - it did nothing until a
+       reload. A System choice that only works on four pages is not a System choice.
+       The listener re-reads the stored preference before it acts, so a page left open while the
+       choice changes somewhere else (another tab, the settings panel) stops following as soon as
+       the store stops saying "system", and a palette or a custom surface is never overwritten by
+       it. Only data-theme and its mirror are touched, which is exactly what the load path writes. */
+    function storedTheme() {
+        try { return (JSON.parse(localStorage.getItem('hyt_ui_prefs_v1') || '{}') || {}).theme || ''; }
+        catch (e) { return ''; }
+    }
+    if (window.matchMedia) {
+        try {
+            var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            var onSchemeChange = function (e) {
+                var want = storedTheme();
+                if (want === 'custom') return;                       // a chosen surface, not the system's
+                if (want && want !== 'system') return;               // a plain Light or Dark choice
+                var next = (e && typeof e.matches === 'boolean' ? e.matches : darkQuery.matches) ? 'dark' : 'light';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('hyt_theme', next); } catch (err) {}
+            };
+            if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSchemeChange);
+            else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
+        } catch (e) {}
+    }
     // The palette is the same store the panel writes, read at the same moment as the theme, so a
     // page opens in the chosen palette instead of painting the default and correcting itself.
     /* prefs.palette alone made the default half-way: the three shell pages read APPEARANCE_DEFAULTS
@@ -141,4 +170,16 @@
     // mirror has to carry the resolved theme or it overwrites the attribute set above. Writing it is
     // what shared-shell's applyAppearance already does on every apply; the store itself is never written.
     try { localStorage.setItem('hyt_theme', resolved); } catch (e) {}
+
+    /* Whether this browser holds a session, as one class on <html>, before the first paint.
+       The bar draws a Saved bookmark on every content page, and that shortcut only works for a
+       signed-in reader: without a session it lands on the sign-in form, so the icon was a control
+       that could not do its job. It is marked data-signed-in-only in the markup and hidden by one
+       rule in system.css until this class says otherwise. Set here, in <head>, rather than after
+       the bar is drawn, so a signed-in reader does not watch it appear. */
+    try {
+        if (window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token')) {
+            root.classList.add('hyt-has-session');
+        }
+    } catch (e) {}
 })();
