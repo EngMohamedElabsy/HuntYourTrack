@@ -503,6 +503,7 @@
       if (kept) out.push('<button type="button" class="hyt-ach-link" data-open="' + esc(record.id) + '">Open the certificate</button>');
     }
     if (record.link) {
+      out.push('<span class="hyt-tag-pill hyt-ach-kind">Link</span>');
       out.push('<a class="hyt-ach-link" href="' + esc(record.link) + '" target="_blank" rel="noopener noreferrer">Open the link</a>');
     }
     return out.length ? '<div class="hyt-ach-evidence">' + out.join('') + '</div>' : '';

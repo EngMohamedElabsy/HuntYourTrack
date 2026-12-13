@@ -3533,6 +3533,46 @@ router.post('/achievements', requireAuth, (req, res, next) => {
   res.status(201).json({ success: true, mode: 'lite', achievement: achievementOut(record) });
 });
 
+/* The same edit the MySQL route offers, against the state file: one field or several, validated the
+   same way, and a 404 for an id that is not this account's. */
+router.patch('/achievements/:id', requireAuth, (req, res, next) => {
+  const body = req.body || {};
+  const state = loadState();
+  const rows = Array.isArray(state.achievements) ? state.achievements : [];
+  const row = rows.find((r) => String(r.id) === String(req.params.id) && String(r.user_id) === String(req.user.id));
+  if (!row) return next(new ApiError(404, 'No achievement of yours has that id.'));
+  if (body.title === undefined && body.issuer === undefined && body.finished === undefined
+      && body.link === undefined && body.profile_kind === undefined) {
+    return next(new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.'));
+  }
+  if (body.title !== undefined) {
+    const title = String(body.title || '').trim().slice(0, ACHIEVEMENT_TITLE_MAX);
+    if (!title) return next(new ApiError(400, 'An achievement needs a title.'));
+    row.title = title;
+  }
+  if (body.issuer !== undefined) row.issuer = String(body.issuer || '').trim() || null;
+  if (body.finished !== undefined) {
+    const raw = String(body.finished || '').trim();
+    row.finished = /^\d{4}(-\d{2})?$/.test(raw) ? raw : null;
+  }
+  if (body.link !== undefined) {
+    const link = String(body.link || '').trim().slice(0, 500);
+    if (link && !/^https:\/\/[^\s]+$/i.test(link)) return next(new ApiError(400, 'A verification link has to start with https://.'));
+    row.evidence_url = link || null;
+    row.evidence_type = row.evidence_type === 'file' ? 'file' : (link ? 'link' : 'none');
+  }
+  if (body.profile_kind !== undefined) {
+    const kind = body.profile_kind;
+    if (kind !== null && kind !== '' && kind !== 'achievement' && kind !== 'certificate') {
+      return next(new ApiError(400, 'A profile item must be an achievement or a certificate.'));
+    }
+    row.profile_kind = kind || null;
+  }
+  state.achievements = rows;
+  saveState();
+  res.json({ success: true, mode: 'lite', achievement: achievementOut(row) });
+});
+
 router.delete('/achievements/:id', requireAuth, (req, res, next) => {
   const state = loadState();
   const rows = Array.isArray(state.achievements) ? state.achievements : [];
