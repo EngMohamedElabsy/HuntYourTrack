@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const mongo = require('../db/mongo');
 const { threadBody, replyBody, reactionBody } = require('../lib/message-body');
 
@@ -118,6 +119,10 @@ async function readThreadMessages(threadId, viewerId) {
     : [];
   return rows.map((m) => ({
     ...m,
+    /* instants, like every other timestamp the API answers (lib/timestamps.js): the panel parses
+       these with new Date() and prints them in the reader's own zone */
+    created_at: isoAt(m.created_at),
+    read_at: isoAt(m.read_at),
     reply_to: m.reply_to_id
       ? { id: m.reply_to_id, sender_name: m.reply_sender_name || null, body: m.reply_to_body || null }
       : null,
@@ -218,7 +223,15 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
   }
   await syncThreadDoc(threadId);
   await mongo.logEvent('thread.create', { actorId: req.user.id, threadId, category, routedTo: routeFor(category) });
-  res.status(201).json({ success: true, thread: await one('SELECT * FROM message_threads WHERE id = ?', [threadId]) });
+  const created = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
+  res.status(201).json({
+    success: true,
+    thread: Object.assign({}, created, {
+      created_at: isoAt(created.created_at),
+      updated_at: isoAt(created.updated_at),
+      last_message_at: isoAt(created.last_message_at),
+    }),
+  });
 }));
 
 router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
@@ -242,7 +255,11 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
    * pill: the page stated the opposite of the database, and no notification could correct it while
    * the mark itself was a literal. The lite layer has answered with the report's status since the
    * thread was introduced (threadRow); this is the same rule on the SQL side. */
-  const threads = rows.map((r) => (r.report_id && r.report_status ? Object.assign({}, r, { status: r.report_status }) : r));
+  const threads = rows.map((r) => Object.assign({}, r, {
+    created_at: isoAt(r.created_at),
+    updated_at: isoAt(r.updated_at),
+    last_message_at: isoAt(r.last_message_at),
+  }, r.report_id && r.report_status ? { status: r.report_status } : {}));
   res.json({ success: true, count: threads.length, threads });
 }));
 
@@ -258,7 +275,12 @@ router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   } catch (err) {
     doc = { error: err.message };
   }
-  res.json({ success: true, thread, messages, document: doc });
+  const threadOut = Object.assign({}, thread, {
+    created_at: isoAt(thread.created_at),
+    updated_at: isoAt(thread.updated_at),
+    last_message_at: isoAt(thread.last_message_at),
+  });
+  res.json({ success: true, thread: threadOut, messages, document: doc });
 }));
 
 // POST /messages accepts the shape the existing admin page sends: { threadId, sender, senderName, text }
