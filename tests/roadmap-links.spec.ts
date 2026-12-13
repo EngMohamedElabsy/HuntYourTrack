@@ -26,6 +26,23 @@ const LADDER = (() => {
 
 const STORE = `hyt_roadmap_v2::guest::${TRACK}`;
 const STEPS = LADDER.layers.slice(0, 5).map((l: any) => `step:${LADDER.id}:${l.n}`);
+/* How many boxes the ladder authors, and how many the tree actually draws.
+ *
+ * KNOWN LIMIT, measured on 474baed0: the tree draws at most three boxes per layer and the band
+ * says "3 boxes" as if that were the whole layer. data-ai authors 26 steps across five layers
+ * (4, 5, 5, 6, 6) and the canvas draws 15. Nothing on the page reveals the other 11: the only
+ * control inside a band is "Add a box", which adds the student's own box, and clicking a band or
+ * its title draws nothing. The drawing is not being changed before the demo, so this case records
+ * the cap instead of pretending the page is right - and it fails the day the cap is lifted, which
+ * is the day the limit is fixed. */
+const DRAWN_PER_LAYER = 3;
+/* The rule counts the stage's NODES, not its steps: a stage authors steps and draws nodes, and
+   where a stage collapses several steps into fewer nodes the two numbers differ - the cap is not
+   the only thing that withholds a box. Counting nodes is what the canvas can actually draw. */
+const STEP_COUNT = LADDER.layers.reduce((n: number, l: any) => n + ((l.steps || []).length), 0);
+const NODE_COUNT = LADDER.layers.reduce((n: number, l: any) => n + ((l.nodes || []).length), 0);
+const DRAWN_COUNT = LADDER.layers.reduce((n: number, l: any) => n + Math.min(DRAWN_PER_LAYER, (l.nodes || []).length), 0);
+const STAGE_SHAPE = LADDER.layers.map((l: any) => `${(l.steps || []).length}/${(l.nodes || []).length}`).join(', ');
 
 async function seedPlan(page: Page) {
   await page.addInitScript(([key, ids, ladder, track]) => {
@@ -69,16 +86,40 @@ test('a plain load with no track chosen opens the empty plan, and choosing one d
   /* and the ladder is still drawn for a track the person actually chooses: without this case the
      change above could quietly become "the roadmap never draws anything" */
   await track.selectOption(TRACK);
-  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(LADDER.layers.length);
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(DRAWN_COUNT);
+  const drawn = await page.locator('#hyt-graph .hyt-node.step').count();
+  expect(drawn, `the ${LADDER.id} ladder authors ${STEP_COUNT} steps over ${NODE_COUNT} nodes across ${LADDER.layers.length} stages (steps/nodes per stage: ${STAGE_SHAPE}); the canvas draws ${DRAWN_COUNT} boxes, because a band is capped at ${DRAWN_PER_LAYER} nodes and nothing on the page reveals the rest. That gap is a known limit, not the whole path - if this number changes, the cap or the collapse changed and this limit should be re-measured`).toBe(DRAWN_COUNT);
 });
 
 test('a line says what the catalogue backs, and the row says the sentence before it is drawn', async ({ page }) => {
-  await openPlan(page);
+  /* A box is one or two courses now, not a whole layer carrying the union of a layer's skills, so
+     two boxes share a skill only when two deliberately chosen small sets overlap. The data-ai
+     ladder the rest of this file uses has five boxes whose skills are disjoint, so the pair this
+     case needs has to be chosen from a family that has one: fintech carries ten. The expectation
+     below is unchanged - only the fixture moved, because the premise is now rare rather than
+     automatic. */
+  const SHARED_SKILL_TRACK = 'fintech';
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBeGreaterThan(0);
+  const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
+    .map((n) => n.getAttribute('data-id') || '')
+    .filter((id) => id.indexOf('step:') === 0));
 
   // the pair that carries a shared skill, found from the data rather than hard-coded
-  const pairs = await optionPairs(page);
+  const pairs = await page.evaluate((ids: string[]) => {
+    const api = (window as any).HYT_ROADMAP;
+    /* a pair the ladder already joined cannot show the row drawing a line: the canvas refuses the
+       second arrow, so the pair this case uses has to be one that is not joined yet */
+    const joined = new Set(((api.state && api.state.edges) || []).map((e: any) => [e.from, e.to].sort().join('|')));
+    const out: any[] = [];
+    for (const a of ids) for (const b of ids) {
+      if (a === b || joined.has([a, b].sort().join('|'))) continue;
+      out.push({ a, b, kinds: api.relationsFor(a, b) });
+    }
+    return out;
+  }, boxIds);
   const withSkill = pairs.find((p: any) => p.kinds.some((k: any) => k.rel.indexOf('skill:') === 0));
-  expect(withSkill, 'no two steps of this ladder share a skill, so this case cannot be shown').toBeTruthy();
+  expect(withSkill, 'no two boxes of the fintech ladder share a skill, so this case cannot be shown - a box is one or two courses now, so pick a family with a sharing pair deliberately').toBeTruthy();
   const skillKind = withSkill.kinds.find((k: any) => k.rel.indexOf('skill:') === 0);
 
   await page.locator('#hyt-join-from').selectOption(withSkill.a);
@@ -101,13 +142,18 @@ test('a line says what the catalogue backs, and the row says the sentence before
   }, skillKind.rel);
   expect(edge.length).toBe(1);
 
-  // the arrow itself carries the sentence, not "Arrow from A to B"
-  const hit = page.locator('.hyt-edge-hit').first();
+  /* the arrow itself carries the sentence, not "Line from A to B" - and it has to be THIS arrow:
+     the ladder's own order lines are drawn first, so the first hit on the canvas is one of those
+     and its label is the plain one */
+  const hit = page.locator(`[data-edge="${edge[0].id}"] .hyt-edge-hit`);
   await expect(hit).toHaveAttribute('aria-label', new RegExp(skillKind.sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 
   // and it reads the same after a reload: the meaning is stored with the line
+  const drawnBefore = await page.locator('#hyt-graph .hyt-node.step').count();
   await page.reload();
-  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(STEPS.length);
+  /* the same ladder comes back, so the same number of boxes does: the plan on this track is the
+     fintech ladder, not the five ids this file seeds for its other cases */
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(drawnBefore);
   const kept = await page.evaluate(() => (window as any).HYT_ROADMAP.state.edges.map((e: any) => e.rel));
   expect(kept).toContain(skillKind.rel);
 });

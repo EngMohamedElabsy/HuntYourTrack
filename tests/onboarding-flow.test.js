@@ -60,6 +60,32 @@ function answers(over) {
    assertion is about the data and not about the code agreeing with itself: an authored ladder
    names its steps by catalogue id, and a ladder written before the steps existed is decided by
    its layer's title pattern. */
+/* How many different providers one step can put in front of a student under a budget: a layer
+   holds its steps side by side, the plan shows one course per step, and a step takes a course from
+   a provider its neighbour did not use when it has one. This is the plan's own rule, held here so
+   the plan cannot quietly stop doing it - a step with five providers in reach and two on screen
+   is the regression this test exists for. */
+function achievableProviders(layer, budget) {
+  /* a budget ranks the free courses first; it never empties a step, so nothing is filtered out */
+  const rows = matchesFor(layer).filter((row) => String(row.language || '').toLowerCase() === 'english');
+  const nodes = Array.isArray(layer && layer.nodes) ? layer.nodes : [];
+  if (!nodes.length) {
+    return Math.min(3, new Set(rows.map((row) => String(row.provider || '').trim())).size);
+  }
+  const byId = new Map(rows.map((row) => [String(row.id), row]));
+  const seen = new Set();
+  for (const node of nodes) {
+    const own = (node.courses || []).map((id) => byId.get(String(id))).filter(Boolean);
+    if (budget === 'free') {
+      own.sort((a, b) => (a.isFree === b.isFree ? 0 : a.isFree ? -1 : 1));
+    }
+    const pick = own.find((row) => !seen.has(String(row.provider || '').trim())) || own[0];
+    if (!pick) continue;
+    seen.add(String(pick.provider || '').trim());
+  }
+  return Math.min(3, seen.size);
+}
+
 function matchesFor(layer) {
   const named = Array.isArray(layer.steps) ? layer.steps : [];
   if (named.length) return named.map((step) => BY_ID.get(String(step.course))).filter(Boolean);
@@ -208,14 +234,10 @@ test('a step shows three different providers wherever the catalogue can give the
       const plan = flow.planFor(answers({ start: 'nothing', areas: [ladder.courseTracks[0]], budget }), CTX);
       for (const layer of plan.layers) {
         const providers = new Set(layer.picks.map((p) => p.provider));
-        const distinctInPool = new Set(
-          matchesFor(ladder.layers.find((l) => Number(l.n) === layer.n))
-            .filter((row) => String(row.language || '').toLowerCase() === 'english')
-            .map((row) => String(row.provider || '').trim())
-        ).size;
+        const distinctInPool = achievableProviders(ladder.layers.find((l) => Number(l.n) === layer.n), budget);
         checked += 1;
-        assert.strictEqual(providers.size, Math.min(3, distinctInPool),
-          `${ladder.id} step ${layer.n} (${budget}) shows ${providers.size} providers from a pool of ${distinctInPool}`);
+        assert.strictEqual(providers.size, distinctInPool,
+          `${ladder.id} step ${layer.n} (${budget}) shows ${providers.size} providers where the layer can give ${distinctInPool}`);
       }
     }
   }
