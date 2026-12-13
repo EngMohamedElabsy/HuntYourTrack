@@ -533,7 +533,6 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
         [row.id, scope, req.user.id, scope]
       );
     }
-    await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [row.id]);
     const [others] = await conn.execute(
       'UPDATE accounts SET admin_head_id = ? WHERE admin_head_id = ? AND id <> ? AND role = \'admin\'',
       [row.id, fromHead, row.id]
@@ -546,6 +545,13 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
     if (fromHead && Number(fromHead) !== Number(row.id)) {
       await conn.execute('UPDATE accounts SET admin_head_id = ? WHERE id = ? AND admin_head_id IS NULL AND role = \'admin\'', [row.id, fromHead]);
     }
+    /* AND ONLY NOW does the new head become a root. The order is the whole fix: accounts carries a
+       unique index over "this row is an administrator with no head", so setting the new head to
+       NULL while the old one still holds NULL made two roots for the length of one statement, and
+       MySQL refused the write with "Duplicate entry '1' for key 'accounts.uq_accounts_single_root'"
+       - the 500 a walker saw on "Make head". Clearing the old root first passes through zero roots,
+       which the index permits, and lands on exactly one. */
+    await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [row.id]);
     /* The database keeps the record of the handover, not only the event log: who held it, who
        holds it now, who did it, and how many sub-admins moved with it. Written inside the same
        transaction as the move, so a transfer and its record cannot disagree. */
