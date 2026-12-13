@@ -1,17 +1,27 @@
 import { test, expect, Page, Locator } from '@playwright/test';
 
-/* The owner's report, 11 December: "clicking a course to enter it does not enter the website".
-   Measured on v=1012d466 at 1440 and 375: the picture opened the course (an anchor covers the
+/* This spec used to assert the opposite of what it asserts now, and the history is the point.
+
+   The owner's report, 11 December: "clicking a course to enter it does not enter the website".
+   Measured on v=1012d466 at 1440 and 375: the picture opened the course (an anchor covered the
    plate) and the title opened the course (its own anchor), but the body of the card - the
-   description, the tags, the skills, the space between two lines - did nothing at all. A card is
-   one surface to the person aiming at it, so the rule is: a click anywhere on the card that is
-   not one of the card's own controls opens that card's record, and the card's own controls keep
-   their own clicks.
+   description, the tags, the skills, the space between two lines - did nothing at all. The rule
+   then was: a click anywhere on the card that is not one of its own controls opens that card's
+   record.
+
+   The owner's report, 13 December, reverses it: "the card does not flip... when I pressed, the
+   job opened". A card with two sides is a thing a hand expects to turn, and the only control
+   that turned it was a 26px circle with no word on it, at the bottom, while every other press
+   left the page. So the rule now is: a press on the card's own face turns the card over, and the
+   record keeps two routes that say what they are - the title link, which is also the keyboard's
+   one stop per face, and the labelled icon button beside Save. The picture is part of the face
+   that turns; it is no longer a second anchor.
 
    Every click below is a real pointer click at the middle of a measured box (page.mouse.click),
-   not a click on a selector, because the defect was one of hit-testing: the element was there and
-   the press did not reach anything that went anywhere. The card is measured with the pointer
-   already on it, so the 3px hover lift does not move the target between measuring and clicking. */
+   not a click on a selector, because the original defect was one of hit-testing: the element was
+   there and the press did not reach anything that went anywhere. The card is measured with the
+   pointer already on it, so the 3px hover lift does not move the target between measuring and
+   clicking. */
 
 type ListPage = {
   name: string;
@@ -100,6 +110,17 @@ async function cardRecord(page: Page, card: Locator, list: ListPage) {
   return { id, href };
 }
 
+/* A real pointer click in the middle of the box, without hovering first.
+   The card follows the pointer with a small tilt, so a hover that waits for the element to stop
+   moving waits forever once the pointer is on it. A press does not need the hover: the click is
+   aimed at the box measured a moment before, which is the same thing a finger does. */
+async function clickBox(page: Page, target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  expect(box, 'the target has a box to aim at').not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+}
+
 /* A real pointer click in the middle of the box, after the pointer is already on the card. */
 async function clickCentre(page: Page, target: Locator) {
   await target.scrollIntoViewIfNeeded();
@@ -130,7 +151,7 @@ async function stillOnList(page: Page, list: ListPage) {
   expect(url.searchParams.get('type'), `${list.name}: no details page opened`).toBeNull();
 }
 
-test('a click on the card title, the card body or the card picture opens that card', async ({ page }) => {
+test('a click on the card title or its details button opens that card', async ({ page }) => {
   for (const list of LISTS) {
     // the title: the card's own link, which already worked and has to keep working
     let card = await firstCard(page, list);
@@ -138,15 +159,30 @@ test('a click on the card title, the card body or the card picture opens that ca
     await clickCentre(page, card.locator(list.title).first());
     await onDetails(page, list.kind, id);
 
-    // the body: the description or the tags, which is where a reader who is reading lands
+    // the details control: the labelled icon beside Save, which is the only button that says
+    // where it goes now that the "View details" button is gone
     card = await firstCard(page, list);
-    await clickCentre(page, await firstVisible(card, list.body));
+    await clickCentre(page, card.locator('.hyt-3d-front .hyt-details-btn, .hyt-job-face--front .hyt-details-btn').first());
     await onDetails(page, list.kind, id);
+  }
+});
 
-    // the picture: a photographed cover and a designed one behave the same
-    card = await firstCard(page, list);
-    await clickCentre(page, await firstVisible(card, list.media));
-    await onDetails(page, list.kind, id);
+test('a click on the card body or the card picture turns the card over and stays on the list', async ({ page }) => {
+  for (const list of LISTS) {
+    const flipped = (locator: Locator) => locator.evaluate((el) => el.classList.contains('is-flipped'));
+
+    // the body: the description or the tags, which is where a reader who is reading lands
+    let card = await firstCard(page, list);
+    await clickBox(page, await firstVisible(card, list.body));
+    await stillOnList(page, list);
+    expect(await flipped(card), `${list.name}: a press on the body turns the card over`).toBe(true);
+    await clickBox(page, await firstVisible(card, list.body));
+    await stillOnList(page, list);
+    expect(await flipped(card), `${list.name}: a second press turns it back`).toBe(false);
+
+    /* The picture is part of the same face and follows the same rule: it is no longer an anchor
+       of its own, so a press on it turns the card exactly as a press on the body does. It is not
+       asserted separately because a record with no visual draws no plate at all now. */
   }
 });
 
