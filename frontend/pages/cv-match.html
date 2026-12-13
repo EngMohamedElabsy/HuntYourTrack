@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light" data-role="student">
 <head>
+    <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
     <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/dock.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
@@ -8,6 +10,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
+      /* The theme before first paint: the same script 404.html already carries. It reads the key the
+         toggle writes (hyt_theme) and sets the attribute the stylesheets key off, so a dark-theme
+         reader never sees a light page first. The preference stays owned by i18n.js / admin.js:
+         this only applies what is already stored, and does nothing when nothing is stored. */
       (function () {
         try {
           var t = localStorage.getItem('hyt_theme');
@@ -15,179 +21,352 @@
         } catch (e) {}
       })();
     </script>
-    <title>HuntYourTrack · CV match report</title>
-    <meta name="description" content="Paste or upload a CV and read what it matches: the skills the catalogue recognises, an ATS score, the postings it fits and a course for each gap.">
+    <title>HuntYourTrack · CV match</title>
+    <meta name="description" content="Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HuntYourTrack">
-    <meta property="og:title" content="HuntYourTrack · CV match report">
-    <meta property="og:description" content="Paste or upload a CV and read what it matches: the skills the catalogue recognises, an ATS score, the postings it fits and a course for each gap.">
+    <meta property="og:title" content="HuntYourTrack · CV match">
+    <meta property="og:description" content="Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.">
     <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="HuntYourTrack · CV match report">
-    <meta name="twitter:description" content="Paste or upload a CV and read what it matches: the skills the catalogue recognises, an ATS score, the postings it fits and a course for each gap.">
+    <meta name="twitter:title" content="HuntYourTrack · CV match">
+    <meta name="twitter:description" content="Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.">
     <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
-    <meta name="description" content="Read a CV against the catalogue: the postings it fits, the skills it is missing, and the course that teaches each missing skill.">
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-    <script src="../js/appearance-boot.js"></script>
-    <link rel="stylesheet" href="../css/fonts.css">
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/landing.css">
-    <link rel="stylesheet" href="../css/screens.css">
-    <link rel="stylesheet" href="../css/cv-match.css">
-    <script src="../js/labels.js"></script>
-    <link rel="stylesheet" href="../css/motion.css">
+  <script src="../js/appearance-boot.js"></script>
+  <!-- The self-hosted faces the workspace draws with: the same file the dashboard loads. -->
+  <link rel="stylesheet" href="../css/fonts.css">
+  <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
+  <script src="../js/api-config.js"></script>
+  <script src="../js/local-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/server-mode.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/screens.css">
+  <link rel="stylesheet" href="../css/workspace-dock.css">
+  <link rel="stylesheet" href="../css/sec-bar.css">
+  <link rel="stylesheet" href="../css/mobile-shell.css">
+  <link rel="stylesheet" href="../css/dash-shapes.css">
+  <link rel="stylesheet" href="../css/dashboard-surfaces.css">
+  <link rel="stylesheet" href="../css/role-boards.css">
+  <!-- this page's own shapes: the drop zone, the run log, the match rows and the gap table -->
+  <link rel="stylesheet" href="../css/cv-match.css">
+  <script src="../js/rail-prepaint.js"></script>
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/popover-menu.css">
+  <!-- The approved student design set, loaded last so it settles the page's own rules, exactly as
+       the dashboard loads it. -->
+  <link rel="stylesheet" href="../css/student-frame.css">
 </head>
-<body class="gd-mesh-bg">
-    <nav class="landing-nav" id="main-nav">
-        <div class="nav-container">
-            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
-                <span class="brand-mark">
-                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-                </span>
-                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
-            </a>
-
-            <ul class="nav-menu">
-                <li><a href="../index.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
-                <li><a href="courses.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
-                <li><a href="internships.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 3 2 10l10 7 10-7z"/><path d="M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7"/></svg><span class="nav-txt">Internships</span></a></li>
-                <li><a href="jobs.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
-                <li><a href="roadmap.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
-                <li><a href="providers.html" class="nav-link"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg><span class="nav-txt">Providers</span></a></li>
-            </ul>
-
-            <div class="nav-cta-group">
-                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                </button>
-                <div id="subpage-auth-actions" data-hyt-account-auto style="display: flex; gap: 0.5rem; align-items: center;">
-                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
-                </div>
-            </div>
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
+  <main class="hyt-workspace-main" id="cv-workspace-main">
+    <section class="hyt-ws-section active" data-ws-section="cv">
+      <div class="hyt-section-head">
+        <div>
+          <h1>CV match</h1>
+          <p>Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.</p>
         </div>
-    </nav>
+      </div>
 
-    <main class="cvm-shell">
-        <header class="cvm-head">
-            <span class="tag-pill" style="display: inline-block;">CV match · one CV, the postings it fits, the course for each gap</span>
-            <h1>What your CV actually matches</h1>
-            <p>Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.</p>
-        </header>
+      <!-- Four figures about the CV the account already holds, drawn as dashes and filled by the
+           read that owns them (GET /cv). A browser with no account draws no row at all. -->
+      <div id="sf-figures" class="hyt-kpi-grid" aria-label="The CV on your account" hidden></div>
 
-        <p class="cvm-note" id="cvm-provenance" hidden></p>
+      <p class="cvm-note" id="cvm-provenance" hidden></p>
 
-        <p class="cvm-local-note" id="cvm-local-note" hidden>
-            Running in your browser over the shipped catalogue. The file is read here too: a PDF's text comes out of its own pages, a DOCX out of the document inside it. Nothing is uploaded and nothing is stored.
-        </p>
+      <p class="cvm-local-note" id="cvm-local-note" hidden>
+          Running in your browser over the shipped catalogue. The file is read here too: a PDF's text comes out of its own pages, a DOCX out of the document inside it. Nothing is uploaded and nothing is stored.
+      </p>
 
-        <section class="cvm-needs-server" id="cvm-needs-server" hidden>
-            <h2>The check could not load</h2>
-            <p>
-                This page runs the check in the browser from <code>data/cv-index.json</code> and
-                <code>js/cv-engine.js</code>. Neither loaded, so nothing here can score a CV. On the
-                local stack the server runs the same check: <code>npm start</code>, then
-                <code>localhost:3000/pages/cv-match.html</code>.
-            </p>
-        </section>
+      <section class="cvm-needs-server" id="cvm-needs-server" hidden>
+          <h2>The check could not load</h2>
+          <p>
+              This page runs the check in the browser from <code>data/cv-index.json</code> and
+              <code>js/cv-engine.js</code>. Neither loaded, so nothing here can score a CV. On the
+              local stack the server runs the same check: <code>npm start</code>, then
+              <code>localhost:3000/pages/cv-match.html</code>.
+          </p>
+      </section>
 
-        <section class="cvm-card" id="cvm-form">
-            <label class="cvm-drop" id="cvm-drop" for="cvm-file">
-                <strong>Drop a CV here</strong>
-                <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="cvm-browse-btn" aria-controls="cvm-file">Browse files</button>
-                <input type="file" id="cvm-file" accept=".pdf,.doc,.docx,.txt,.md">
-            </label>
+      <section class="hyt-panel-card cvm-card" id="cvm-form">
+          <h2>Your CV</h2>
+          <label class="cvm-drop" id="cvm-drop" for="cvm-file">
+              <strong>Drop a CV here</strong>
+              <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="cvm-browse-btn" aria-controls="cvm-file">Browse files</button>
+              <input type="file" id="cvm-file" accept=".pdf,.doc,.docx,.txt,.md">
+          </label>
 
-            <div class="cvm-row">
-                <button type="button" class="btn btn-secondary btn-sm" id="cvm-sample-btn">Use the built-in sample CV</button>
-                <span class="cvm-hint">A real CV kept with the project.</span>
-            </div>
+          <div class="cvm-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="cvm-sample-btn">Use the built-in sample CV</button>
+              <span class="cvm-hint">A real CV kept with the project.</span>
+          </div>
 
-            <details class="cvm-paste">
-                <summary>Or paste the text of a CV</summary>
-                <textarea id="cvm-paste-text" placeholder="Paste the text of a CV here, then press the button below."></textarea>
-                <div class="cvm-row">
-                    <button type="button" class="btn btn-primary btn-sm" id="cvm-text-btn">Check the pasted text</button>
-                </div>
-            </details>
+          <details class="cvm-paste">
+              <summary>Or paste the text of a CV</summary>
+              <textarea id="cvm-paste-text" placeholder="Paste the text of a CV here, then press the button below."></textarea>
+              <div class="cvm-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="cvm-text-btn">Check the pasted text</button>
+              </div>
+          </details>
 
-            <p class="cvm-step-detail cvm-error" id="cvm-error" hidden></p>
-        </section>
+          <p class="cvm-step-detail cvm-error" id="cvm-error" hidden></p>
+      </section>
 
-        <section class="cvm-card" id="cvm-log-card">
-            <h2 class="cvm-section-title">What the check did</h2>
-            <p class="cvm-note" id="cvm-log-note">Each line is a stage that ran, with what it found and how long it took.</p>
-            <ol class="cvm-log" id="cvm-log" aria-live="polite"></ol>
-            <p class="cvm-total" id="cvm-total" hidden></p>
-            <!-- The catalogue ids behind the report are the check's own record, not the
-                 reader's: they live here, folded away, instead of in a column of the gap
-                 table where they pushed the course off a phone screen. -->
-            <details class="cvm-run-ids" id="cvm-run-ids" hidden>
-                <summary>Record ids for this run</summary>
-                <ul class="cvm-ids" id="cvm-run-ids-list"></ul>
-            </details>
-        </section>
+      <section class="hyt-panel-card cvm-card" id="cvm-log-card">
+          <h2 id="cvm-log-head">What the check did</h2>
+          <!-- Before the first run there is nothing to log, and an empty list under a heading is a
+               page that looks broken. The block says what is missing and what starts it; the note
+               and the list appear with the first stage. -->
+          <div id="cvm-log-empty"></div>
+          <p class="cvm-note" id="cvm-log-note" hidden>Each line is a stage that ran, with what it found and how long it took.</p>
+          <ol class="cvm-log" id="cvm-log" aria-live="polite"></ol>
+          <p class="cvm-total" id="cvm-total" hidden></p>
+          <!-- The catalogue ids behind the report are the check's own record, not the
+               reader's: they live here, folded away, instead of in a column of the gap
+               table where they pushed the course off a phone screen. -->
+          <details class="cvm-run-ids" id="cvm-run-ids" hidden>
+              <summary>Record ids for this run</summary>
+              <ul class="cvm-ids" id="cvm-run-ids-list"></ul>
+          </details>
+      </section>
 
-        <section id="cvm-results" hidden>
-            <div class="cvm-card">
-                <h2 class="cvm-section-title">This run</h2>
-                <p class="cvm-note" id="cvm-file-line"></p>
-                <ul class="cvm-summary" id="cvm-summary"></ul>
-            </div>
+      <section id="cvm-results" hidden>
+          <div class="hyt-panel-card cvm-card">
+              <h2>This run</h2>
+              <p class="cvm-note" id="cvm-file-line"></p>
+              <ul class="cvm-summary" id="cvm-summary"></ul>
+          </div>
 
-            <div class="cvm-card">
-                <h2 class="cvm-section-title">Skills found in the CV</h2>
-                <p class="cvm-note">Taken from the catalogue's own skill vocabulary: a skill outside it cannot be found here.</p>
-                <div class="cvm-chips" id="cvm-skills" style="margin-left:0;"></div>
-            </div>
+          <div class="hyt-panel-card cvm-card">
+              <h2>Skills found in the CV</h2>
+              <p class="cvm-note">Taken from the catalogue's own skill vocabulary: a skill outside it cannot be found here.</p>
+              <div class="cvm-chips" id="cvm-skills" style="margin-left:0;"></div>
+          </div>
 
-            <div class="cvm-card">
-                <h2 class="cvm-section-title">Postings this CV fits</h2>
-                <p class="cvm-note">The percentage is the share of that posting's skills the CV shows, so it always equals the skills printed under it. Green is asked for and shown, red is asked for and missing.</p>
-                <ol class="cvm-matches" id="cvm-matches"></ol>
-            </div>
+          <div class="hyt-panel-card cvm-card">
+              <h2>Postings this CV fits</h2>
+              <p class="cvm-note">The percentage is the share of that posting's skills the CV shows, so it always equals the skills printed under it. Green is asked for and shown, red is asked for and missing.</p>
+              <ol class="cvm-matches" id="cvm-matches"></ol>
+          </div>
 
-            <div class="cvm-card">
-                <h2 class="cvm-section-title">What is missing, and the course that closes it</h2>
-                <p class="cvm-note" id="cvm-gap-note"></p>
-                <table class="cvm-gaps">
-                    <thead>
-                        <tr>
-                            <th scope="col">Missing skill</th>
-                            <th scope="col">Asked for by</th>
-                            <th scope="col">Course that teaches it</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cvm-gaps"></tbody>
-                </table>
-            </div>
+          <div class="hyt-panel-card cvm-card">
+              <h2>What is missing, and the course that closes it</h2>
+              <p class="cvm-note" id="cvm-gap-note"></p>
+              <table class="cvm-gaps">
+                  <thead>
+                      <tr>
+                          <th scope="col">Missing skill</th>
+                          <th scope="col">Asked for by</th>
+                          <th scope="col">Course that teaches it</th>
+                      </tr>
+                  </thead>
+                  <tbody id="cvm-gaps"></tbody>
+              </table>
+          </div>
 
-            <p class="cvm-footnote" id="cvm-footnote">
-                Deterministic: no model calls, so the same CV always gives this order and these reasons. A posting with no skills data is counted, never ranked on its title. Nothing is stored.
-            </p>
-        </section>
-    </main>
+          <p class="cvm-footnote" id="cvm-footnote">
+              Deterministic: no model calls, so the same CV always gives this order and these reasons. A posting with no skills data is counted, never ranked on its title. Nothing is stored.
+          </p>
+      </section>
+    </section>
+  </main>
 
-    <script src="../js/api-config.js"></script>
-    <script src="../js/cv-text.js"></script>
-    <script src="../js/cv-engine.js"></script>
-    <script src="../js/cv-match.js"></script>
-    <script src="../js/i18n.js"></script>
-    <script src="../js/topbar-account.js"></script>
-    <script src="../js/theme-reveal.js"></script>
+  <script src="../js/cv-text.js"></script>
+  <script src="../js/cv-engine.js"></script>
+  <script src="../js/cv-match.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/theme-reveal.js"></script>
+  <script src="../js/workspace-dock.js"></script>
+  <script src="../js/mobile-shell.js"></script>
+  <script src="../js/shared-shell.js"></script>
+  <script src="../js/mobile-nav.js"></script>
+  <script src="../js/dock-model.js"></script>
+  <script src="../js/dock.js"></script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
-<script src="../js/count-up.js"></script>
+  <script src="../js/count-up.js"></script>
+  <script src="../js/date-format.js"></script>
+  <script src="../js/page-frame.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* The dock lists the dashboard's sections plus this page. This page is one section, so the
+         rail links every other destination to the dashboard, at that section, instead of to a hash
+         this document does not carry. */
+      function dockItems() {
+        var model = window.HYT_DOCK_MODEL;
+        if (!model) return [];
+        return model.items('student').map(function (item) {
+          if (item.id === 'cv') return item;
+          return Object.assign({}, item, { href: 'pages/student.html#' + item.id });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.HYT_SHARED_SHELL && typeof window.HYT_SHARED_SHELL.mount === 'function') {
+          window.HYT_SHARED_SHELL.mount({
+            role: 'student',
+            roleLabel: 'Student',
+            defaultSection: 'cv',
+            items: dockItems()
+          });
+        }
+
+        /* the shell's saved shortcut and account menu ask the controller for a section; the
+           sections are on the dashboard, and this page's own section is already on screen */
+        window.HYT_WORKSPACE = {
+          select: function (id) {
+            var wanted = String(id || 'overview');
+            if (wanted === 'cv') return;
+            window.location.href = 'student.html#' + wanted;
+          }
+        };
+
+        /* the bar's search field is on every workspace page; this is the binding for it */
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-ws-search-input', dropdownId: 'hyt-ws-search-dropdown' });
+        }
+      });
+    })();
+  </script>
+  <script>
+    /* What the check has done so far, and what starts it.
+     *
+     * The log is empty until a stage runs, and an empty list under a heading reads as a broken
+     * page. This draws one block that says so and offers the two ways to start, then takes itself
+     * away the moment the log has its first line. It watches the log rather than the buttons,
+     * because the sample, a dropped file and a pasted text all reach the same list. */
+    (function () {
+      'use strict';
+      var F = window.HYT_PAGE_FRAME;
+
+      function start() {
+        var log = document.getElementById('cvm-log');
+        var emptyBox = document.getElementById('cvm-log-empty');
+        var note = document.getElementById('cvm-log-note');
+        /* the count is added to the panel's heading with the first stage, so the heading carries
+           no empty pill while there is nothing to count */
+        var head = document.getElementById('cvm-log-head');
+        var count = null;
+        if (head) {
+          count = document.createElement('span');
+          count.className = 'sf-pill sf-pill--muted';
+          count.id = 'cvm-log-count';
+          head.appendChild(count);
+          count.style.display = 'none';
+        }
+        if (!log || !emptyBox || !F) return;
+
+        F.empty(emptyBox, {
+          title: 'Nothing checked yet',
+          text: 'Drop a CV above, use the built-in sample, or paste the text of one. Each stage of the check appears here as it runs, with what it found and how long it took.',
+          action: {
+            label: 'Use the built-in sample CV',
+            onClick: function () {
+              var sample = document.getElementById('cvm-sample-btn');
+              if (sample) sample.click();
+            }
+          }
+        });
+
+        /* the count follows the run: a stage is added when it starts, so the heading is updated
+           on every change rather than once */
+        function firstLine() {
+          var n = log.children.length;
+          if (!n) return;
+          F.clear(emptyBox);
+          if (note) note.hidden = false;
+          if (count) {
+            count.style.display = '';
+            count.textContent = n + (n === 1 ? ' stage' : ' stages');
+          }
+        }
+
+        var observer = new MutationObserver(firstLine);
+        observer.observe(log, { childList: true });
+        firstLine();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+      else start();
+    })();
+  </script>
+  <script>
+    /* The four figures about the CV the account already holds.
+     *
+     * One read owns all four: GET /auth/cv, the account's stored CV record (name, score, the skills the
+     * check found, how many postings were ranked, and when). Every card is drawn as a dash and
+     * keeps it until that read answers; a browser with no account, or an account with no CV, draws
+     * no row at all rather than four dashes that describe nothing.
+     *
+     * The numbers on this page's own run are the run's, and they are printed by cv-match.js in the
+     * "This run" panel. These cards are the account's record, and the panel says what they are. */
+    (function () {
+      'use strict';
+      var F = window.HYT_PAGE_FRAME;
+      var HOST = 'sf-figures';
+
+      var CARDS = [
+        { key: 'score', icon: 'check', label: 'ATS score' },
+        { key: 'skills', icon: 'cv', label: 'Skills found' },
+        { key: 'postings', icon: 'roadmaps', label: 'Postings ranked' },
+        { key: 'read', icon: 'kept', label: 'Last read' }
+      ];
+
+      function token() {
+        try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+      }
+
+      function base() {
+        var b = window.HYT_API_BASE;
+        if (b === undefined || b === null || b === '') b = '/api/v1';
+        return String(b).replace(/\/+$/, '');
+      }
+
+      /* One reader for every date the student pages print: js/date-format.js decides what a
+         stored instant means and how the reader's locale writes it. */
+      function day(iso) {
+        if (!iso) return null;
+        if (window.HYT_TIME && typeof window.HYT_TIME.day === 'function') {
+          return window.HYT_TIME.day(iso, 'cv checkedAt') || null;
+        }
+        return null;
+      }
+
+      function paint() {
+        if (!F) return;
+        var host = document.getElementById(HOST);
+        if (!host) return;
+        var t = token();
+        if (!t) return;                       /* no account: no row, and nothing to say about one */
+        F.figures(host, CARDS);
+        host.hidden = false;
+
+        fetch(base() + '/auth/cv', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (body) {
+            var cv = body && body.cv ? body.cv : null;
+            /* an account with no CV has no figures to draw: the row goes away rather than sitting
+               at four dashes that will never fill */
+            if (!cv || !cv.fileName) { host.hidden = true; host.innerHTML = ''; return; }
+            F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
+              cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
+            F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');
+            F.set(host, 'postings', String(Number(cv.postings) || 0), 'ranked against it');
+            F.set(host, 'read', day(cv.checkedAt) || null, cv.fileName);
+          })
+          .catch(function () {
+            /* the read did not answer: the cards stay at their dashes, which is what "not read"
+               looks like, and nothing is claimed about the account */
+          });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, { once: true });
+      else paint();
+    })();
+  </script>
 </body>
 </html>
