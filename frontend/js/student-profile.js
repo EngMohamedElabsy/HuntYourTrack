@@ -430,8 +430,23 @@
         });
         card.appendChild(carries);
         var actions = h('div', 'pf-empty-actions');
-        var signIn = h('a', 'sys-btn sys-btn--primary', 'Sign in to see your own');
-        signIn.href = 'auth.html';
+        /* The way out of this page depends on who is reading it. "Sign in to see your own" was
+           shown to everybody, including an account that is already signed in - the same sign-in
+           prompt a role mismatch used to produce, and the same misreading: a signed-in person
+           looking at a form that asks them to sign in. A signed-in reader gets the door to their
+           own workspace instead, and only a browser with no session is offered a sign-in. */
+        var mine = null;
+        try {
+            mine = JSON.parse(localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user') || 'null');
+        } catch (err) { mine = null; }
+        var role = mine && mine.role ? String(mine.role).toLowerCase() : '';
+        var own = role === 'admin'
+            ? { href: 'admin.html', label: 'Open the admin console' }
+            : (role === 'employer'
+                ? { href: 'employer.html', label: 'Open the employer workspace' }
+                : (role ? { href: 'student.html', label: 'Open your dashboard' } : null));
+        var signIn = h('a', 'sys-btn sys-btn--primary', own ? own.label : 'Sign in to see your own');
+        signIn.href = own ? own.href : 'auth.html';
         var browse = h('a', 'sys-btn sys-btn--secondary', 'Browse courses');
         browse.href = 'courses.html';
         actions.appendChild(signIn);
