@@ -1052,3 +1052,12 @@ body.hyt-ws-body .sf-saved-group-head .sf-count {
 }
 
 body.hyt-ws-body .sf-saved-group-grid { margin: 0; }
+
+/* the second number on a for-you tab: what the catalogue holds, beside what fits the profile */
+body.hyt-ws-body .hyt-fy-tab .hyt-fy-tab-total {
+  margin-inline-start: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sf-muted);
+  opacity: 0.85;
+}
