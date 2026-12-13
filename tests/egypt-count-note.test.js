@@ -10,7 +10,7 @@
           country is Egypt
       18  country-courses.json "Egypt" - what a collector actually fetched
      457  manual-postings.json rows whose country is Egypt - added by hand
-     158  providers.json / earth-pins.json rows whose country is Egypt
+     159  providers.json / earth-pins.json rows whose country is Egypt
 
    So this test loads that module against the shipped files and fails when a file moves and the
    sentence does not. It also fails if a page starts carrying the sentence - or any number of it -
@@ -65,7 +65,7 @@ test('the sentence carries the counts the shipped files hold', async () => {
   assert.ok(c, 'egypt-note.js returned no counts for the shipped files');
 
   const files = fileCounts();
-  assert.strictEqual(files.providers, 158, 'providers.json holds ' + files.providers + ' Egyptian providers');
+  assert.strictEqual(files.providers, 159, 'providers.json holds ' + files.providers + ' Egyptian providers');
   assert.strictEqual(files.collected, 18, 'country-courses.json Egypt is ' + files.collected);
   assert.strictEqual(files.manual, 457, 'manual-postings.json holds ' + files.manual + ' Egyptian rows');
 
@@ -80,7 +80,7 @@ test('the sentence carries the counts the shipped files hold', async () => {
     'Egypt \u00b7 475 courses:',
     '18 fetched by the collector from Egyptian providers\u2019 own pages',
     '457 added by hand',
-    'The 158 providers based in Egypt are not 158 courses',
+    'The 159 providers based in Egypt are not 159 courses',
     'publish programmes, not individual courses with a page of their own',
     'A programme is not a course, so it adds no row here.',
   ]) {
