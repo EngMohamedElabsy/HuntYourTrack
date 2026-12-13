@@ -1759,7 +1759,15 @@
             || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
         // only what the record itself carries: its own skills and its own description.
         // nothing is invented to fill the block, and an empty block is not printed at all.
-        const ownSkills = (Array.isArray(item.skills) ? item.skills : []).map(x => String(x || '').trim()).filter(Boolean);
+        const ownSkills = (Array.isArray(item.skills) ? item.skills : [])
+            .filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean);
+        const topicLabels = new Set();
+        const courseTopics = isCourse ? ownSkills.filter(value => {
+            const key = value.toLowerCase();
+            if (topicLabels.has(key)) return false;
+            topicLabels.add(key);
+            return true;
+        }).slice(0, 4) : [];
         const learnBullets = [];
         if (backDesc.length > 15) learnBullets.push(backDesc);
         // ── who it is for, what it gives you, where it leads ───────────────────
@@ -1829,7 +1837,8 @@
                             ${isCourse && item.license ? `<span class="hyt-tag-pill hyt-attr-pill">${item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)}</span>` : ''}
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
+                        ${courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map(escapeHtml).join(', ')}</p>` : ''}
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
@@ -1837,7 +1846,7 @@
                                     : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</span>` : ''}`}
                             </div>
                         </div>` : ''}
-                        <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
+                        ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${primaryLabel}</a>
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}

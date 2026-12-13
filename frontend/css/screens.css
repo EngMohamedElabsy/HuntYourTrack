@@ -4378,3 +4378,10 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     margin-bottom: .85rem;
 }
 .hyt-search-section-head > .btn { flex-shrink: 0; max-width: 100%; }
+.hyt-card-learning {
+    margin: 0;
+    font-size: .8rem;
+    line-height: 1.45;
+    color: var(--color-foreground);
+    overflow-wrap: anywhere;
+}
