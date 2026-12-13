@@ -69,91 +69,225 @@ body.auth-page {
     overflow: hidden;
     position: relative;
     min-height: 620px;
+    /* The sweep's clock lives here, once. The script reads --auth-sweep-cover and the duration
+       off this element, so the form swaps sides at the moment the panel is over it rather than
+       at a second number typed into the script. */
+    --auth-sweep-duration: 660ms;
+    --auth-sweep-cover: 46%;
+    --auth-sweep-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    /* How far the panel's curved edge reaches into the card. One elliptical corner, the shape
+       the reel draws: it is geometry of this one panel, so it is set here and not in the token
+       table, and it is a percentage so it follows the card at either width. */
+    --auth-curve: 34%;
 }
 
 [dir="rtl"] .auth-split-card {
     direction: rtl;
 }
 
-/* Visual Left Panel */
+/* The blue panel.
+ *
+ * One element, one shape, two resting positions. At sign-in it is the left half with a curved
+ * inner edge; at create-account it is the right half with the curve on its other side. The card
+ * itself is the white form side, so where the panel is not, the form is: there is no second
+ * screen, and nothing cross-fades. Switching face runs the keyframes below, which take the panel
+ * over the whole card and leave it on the far side, with the curve travelling through.
+ *
+ * clip-path rather than a moving box: the panel has to cover the card in the middle of the
+ * sweep, and a shape change is what the reel shows. It is one property on one element, so the
+ * whole transition is a single interpolated shape rather than two panels sliding past each other. */
 .auth-visual-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
     background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 52%, var(--brand-400) 100%);
     color: var(--neutral-0);
-    padding: 3.5rem 2.5rem;
+    clip-path: inset(0 50% 0 0 round 0 var(--auth-curve) var(--auth-curve) 0);
+}
+
+.auth-split-card[data-face="signup"] .auth-visual-hero {
+    clip-path: inset(0 0 0 50% round var(--auth-curve) 0 0 var(--auth-curve));
+}
+
+/* Everything the panel carries sits in one box that is as wide as half the card, so it travels
+   with the panel instead of being laid out against the card's edges. */
+.auth-sweep-inner {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    padding: 3rem 2.75rem;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 1.5rem;
+    box-sizing: border-box;
+}
+
+.auth-split-card[data-face="signup"] .auth-sweep-inner {
+    transform: translateX(100%);
+}
+
+.auth-sweep-copy {
     position: relative;
+    z-index: 1;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.auth-sweep-brand {
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: color-mix(in srgb, var(--neutral-0) 76%, transparent);
+    margin: 0 0 1rem 0;
+}
+
+.auth-sweep-greeting {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--neutral-0);
+    margin: 0 0 0.85rem 0;
+}
+
+/* Both greetings hold the same box, so the sentence under them does not move when the face
+   changes, and the one that is not the current face is out of the accessibility tree as well. */
+.auth-greeting {
+    display: block;
+}
+
+.auth-split-card[data-face="signin"] .auth-greeting[data-greeting="signup"],
+.auth-split-card[data-face="signup"] .auth-greeting[data-greeting="signin"] {
+    visibility: hidden;
+}
+
+.auth-sweep-sentence {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--neutral-0) 88%, transparent);
+    margin: 0;
+    max-width: 26ch;
+}
+
+/* The spheres. Three soft glass balls behind the copy, drawn from the palette so they hold on
+   every theme and every accent. No image, no video, no canvas. */
+.auth-orbs {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
     overflow: hidden;
 }
 
-.auth-visual-hero::before {
-    content: "";
+.auth-orb {
     position: absolute;
-    width: 250px;
-    height: 250px;
-    background: color-mix(in srgb, var(--neutral-0) 8.0%, transparent);
     border-radius: var(--radius-circle);
-    top: -50px;
-    right: -50px;
-    filter: blur(40px);
+    background:
+        radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--neutral-0) 62%, transparent) 0%, color-mix(in srgb, var(--neutral-0) 12%, transparent) 42%, transparent 62%),
+        radial-gradient(circle at 68% 78%, color-mix(in srgb, var(--brand-400) 72%, transparent) 0%, color-mix(in srgb, var(--brand-700) 58%, transparent) 70%, transparent 100%);
+    border: 1px solid color-mix(in srgb, var(--neutral-0) 16%, transparent);
 }
 
-.hero-pill-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: color-mix(in srgb, var(--neutral-0) 15.0%, transparent);
-    border: 1px solid color-mix(in srgb, var(--neutral-0) 25.0%, transparent);
-    color: var(--neutral-0);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.35rem 0.85rem;
-    border-radius: var(--radius-pill);
-    backdrop-filter: blur(8px);
-    width: fit-content;
+.auth-orb-lg {
+    width: 15rem;
+    height: 15rem;
+    right: -4.5rem;
+    bottom: -3.5rem;
 }
 
-.auth-visual-hero h1 {
-    font-family: var(--font-heading);
-    font-size: 2.25rem;
-    font-weight: 800;
-    line-height: 1.2;
-    margin: 1.5rem 0 1rem 0;
+.auth-orb-md {
+    width: 8.5rem;
+    height: 8.5rem;
+    right: 8.5rem;
+    bottom: -3rem;
 }
 
-.auth-visual-hero p {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--neutral-200);
+.auth-orb-sm {
+    width: 4.5rem;
+    height: 4.5rem;
+    right: 3.5rem;
+    bottom: 10.5rem;
 }
 
-.hero-features-list {
-    list-style: none;
-    margin: 1.5rem 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+/* The sweep itself.
+ *
+ * Two animations on two elements, both driven by the class the script puts on the card for the
+ * length of the change. The panel's shape goes over the card and settles on the far side; the
+ * copy it carries fades out before it is over the form and fades back in once it has arrived.
+ * Both are the same clock, so they read as one movement. */
+.auth-split-card.is-sweeping.sweep-to-signup .auth-visual-hero {
+    animation: auth-sweep-to-signup var(--auth-sweep-duration) var(--auth-sweep-ease) both;
 }
 
-.hero-features-list li {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.88rem;
-    color: var(--neutral-100);
+.auth-split-card.is-sweeping.sweep-to-signin .auth-visual-hero {
+    animation: auth-sweep-to-signin var(--auth-sweep-duration) var(--auth-sweep-ease) both;
 }
 
-.hero-academic-footer {
-    border-top: 1px solid color-mix(in srgb, var(--neutral-0) 18.0%, transparent);
-    padding-top: 1rem;
-    font-size: 0.75rem;
-    color: var(--neutral-300);
-    line-height: 1.5;
+.auth-split-card.is-sweeping.sweep-to-signup .auth-sweep-inner {
+    animation: auth-sweep-copy-to-signup var(--auth-sweep-duration) var(--auth-sweep-ease) both;
+}
+
+.auth-split-card.is-sweeping.sweep-to-signin .auth-sweep-inner {
+    animation: auth-sweep-copy-to-signin var(--auth-sweep-duration) var(--auth-sweep-ease) both;
+}
+
+/* The form arrives from behind the panel instead of being switched on: it is uncovered by the
+   receding curve and settles the last few pixels into place. The animation starts at the cover
+   moment (the delay), so its first frame is under the panel, and it holds nothing before that:
+   the form sits still on its old side until the card is blue edge to edge. */
+.auth-split-card.is-sweeping.sweep-to-signup .auth-form-panel {
+    animation: auth-form-settle 260ms var(--auth-sweep-ease) calc(var(--auth-sweep-duration) * 0.46) forwards;
+}
+
+.auth-split-card.is-sweeping.sweep-to-signin .auth-form-panel {
+    animation: auth-form-settle 260ms var(--auth-sweep-ease) calc(var(--auth-sweep-duration) * 0.46) forwards;
+}
+
+@keyframes auth-form-settle {
+    from { transform: translateX(0.9rem); }
+    to   { transform: translateX(0); }
+}
+
+@keyframes auth-sweep-to-signup {
+    0%   { clip-path: inset(0 50% 0 0 round 0 var(--auth-curve) var(--auth-curve) 0); }
+    /* Over the whole card, past both edges, so no seam of the form shows through the middle. */
+    46%  { clip-path: inset(0 -10% 0 -10% round 0 var(--auth-curve) var(--auth-curve) 0); }
+    100% { clip-path: inset(0 0 0 50% round var(--auth-curve) 0 0 var(--auth-curve)); }
+}
+
+@keyframes auth-sweep-to-signin {
+    0%   { clip-path: inset(0 0 0 50% round var(--auth-curve) 0 0 var(--auth-curve)); }
+    46%  { clip-path: inset(0 -10% 0 -10% round var(--auth-curve) 0 0 var(--auth-curve)); }
+    100% { clip-path: inset(0 50% 0 0 round 0 var(--auth-curve) var(--auth-curve) 0); }
+}
+
+@keyframes auth-sweep-copy-to-signup {
+    0%   { transform: translateX(0); opacity: 1; }
+    18%  { opacity: 0; }
+    46%  { transform: translateX(100%); opacity: 0; }
+    72%  { opacity: 0; }
+    100% { transform: translateX(100%); opacity: 1; }
+}
+
+@keyframes auth-sweep-copy-to-signin {
+    0%   { transform: translateX(100%); opacity: 1; }
+    18%  { opacity: 0; }
+    46%  { transform: translateX(0); opacity: 0; }
+    72%  { opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
 }
 
 /* Form Right Panel */
 .auth-form-panel {
+    /* The form takes the half the panel is not on: the right at sign-in, the left at
+       create-account. The panel is drawn over the card rather than beside it, so this is the
+       only thing that decides which half is the form's. */
+    grid-row: 1;
+    grid-column: 2;
     padding: 2.5rem 2.5rem;
     display: flex;
     flex-direction: column;
@@ -162,7 +296,12 @@ body.auth-page {
     justify-content: flex-start;
     background: var(--color-card);
     position: relative;
+    z-index: 1;
     overflow-y: auto;
+}
+
+.auth-split-card[data-face="signup"] .auth-form-panel {
+    grid-column: 1;
 }
 
 .auth-form-header {
@@ -469,7 +608,15 @@ body.auth-page {
        880.7px the card needed on a 1440x900 window, so the card could not fit the screen. The note
        takes its own surface here, because the bottom of the hero gradient is the lightest end and
        white text on it would not hold. */
-    .auth-visual-hero:has(.auth-demo) { justify-content: space-between; }
+    .auth-sweep-inner:has(.auth-demo) { justify-content: space-between; }
+    /* The spheres are drawn on a positioned layer of their own, so they paint over static
+       siblings. The note is content, not decoration: it goes above them, and the spheres step
+       back while it is in the panel because a 235px paragraph over them is a smudge, not a shape. */
+    .auth-sweep-inner:has(.auth-demo) .auth-orbs { opacity: 0.45; }
+    .auth-sweep-inner > .auth-demo {
+        position: relative;
+        z-index: 1;
+    }
     .auth-visual-hero .auth-demo {
         margin-top: auto;
         padding: .9rem 1rem;
@@ -491,25 +638,70 @@ body.auth-page {
     .auth-demo > .auth-demo-summary { display: none; }
 }
 
+/* Reduced motion: no sweep at all. The script does not start one either (it checks the same
+   media query before it touches the card), and this is the belt to that braces - if the
+   preference is switched on in the middle of a sweep, the shape stops where the face has
+   already been changed rather than finishing the movement. */
+@media (prefers-reduced-motion: reduce) {
+    .auth-split-card.is-sweeping .auth-visual-hero,
+    .auth-split-card.is-sweeping .auth-sweep-inner,
+    .auth-split-card.is-sweeping .auth-form-panel {
+        animation: none;
+    }
+}
+
 /* Responsive Mobile & Tablet Rules */
 @media (max-width: 850px) {
     .auth-split-card {
         grid-template-columns: 1fr;
         max-width: 480px;
         min-height: auto;
+        /* At phone width there is no second column to sweep into, so the panel is a band at the
+           top of the card and the sweep runs vertically: it covers the card and settles back,
+           with the greeting changed underneath it. The band is kept short because the card has
+           to fit a phone: 6.5rem is the greeting and its padding and nothing else. */
+        --auth-band: 6.5rem;
+        --auth-curve: 44%;
     }
 
-    .auth-visual-hero {
-        /* At phone width the hero is decoration: it carries the page title and one sentence, and
-           the form header below it already says "Sign In" and the same promise. It is 170.3px of
-           the card at 375x812, and it sits above the thing the page exists for. Hidden, the card is
-           722.5 tall instead of 892.8, the submit moves from 655.0 to 484.8, and the demo note that
-           names the accounts ends at 664.7 instead of 889.9 - above the dock instead of behind it.
-           Measured in the browser at 375x812, 390x844 and 360x800. */
-        /* Hidden from sight, not from the accessibility tree. `display: none` also took the page's
-           only h1 out of that tree at this width, so the document began at the form's h2 "Sign In"
-           and a screen reader met a page with no top-level heading. Clipped to a pixel, the h1 and
-           the sentence under it still describe the page and nothing is drawn. */
+    .auth-form-panel,
+    .auth-split-card[data-face="signup"] .auth-form-panel {
+        grid-column: 1;
+    }
+
+    .auth-visual-hero,
+    .auth-split-card[data-face="signup"] .auth-visual-hero {
+        clip-path: inset(0 0 calc(100% - var(--auth-band)) 0 round 0 0 var(--auth-curve) var(--auth-curve));
+    }
+
+    .auth-sweep-inner,
+    .auth-split-card[data-face="signup"] .auth-sweep-inner {
+        inset: 0 0 auto 0;
+        height: var(--auth-band);
+        width: 100%;
+        transform: none;
+        padding: 0 1.5rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* The band is drawn over the card, so the form has to start under it. Margin on the form, not
+       padding on the card: the panel is positioned against the card's padding box, so card padding
+       would push the band down with it. */
+    .auth-form-panel,
+    .auth-split-card[data-face="signup"] .auth-form-panel {
+        margin-top: var(--auth-band);
+    }
+
+    .auth-sweep-copy {
+        margin: 0;
+    }
+
+    /* The band carries the greeting. The product name and the sentence are still in the
+       document and still read out - the page keeps its h1 - but a phone card has no room for
+       them above a form that has to fit under the dock. */
+    .auth-sweep-brand,
+    .auth-sweep-sentence {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -521,20 +713,48 @@ body.auth-page {
         border: 0;
     }
 
-    .auth-visual-hero h1 {
-        font-size: 1.65rem;
-        margin: 0.75rem 0 0.5rem 0;
+    .auth-sweep-greeting {
+        font-size: 1.05rem;
+        letter-spacing: 0.06em;
+        margin: 0;
     }
 
-    .hero-features-list {
+    /* The spheres are a desktop flourish: inside a 6.5rem band they would be a smudge behind
+       the greeting, and the sweep is what carries the change here. */
+    .auth-orbs {
         display: none;
+    }
+
+    /* The vertical sweep. The panel covers the card and settles back into the band; the copy
+       fades out before the cover and back in after it. */
+    .auth-split-card.is-sweeping.sweep-to-signup .auth-visual-hero,
+    .auth-split-card.is-sweeping.sweep-to-signin .auth-visual-hero {
+        animation-name: auth-band-sweep;
+    }
+
+    .auth-split-card.is-sweeping.sweep-to-signup .auth-sweep-inner,
+    .auth-split-card.is-sweeping.sweep-to-signin .auth-sweep-inner {
+        animation-name: auth-band-copy;
+    }
+
+    @keyframes auth-band-sweep {
+        0%   { clip-path: inset(0 0 calc(100% - var(--auth-band)) 0 round 0 0 var(--auth-curve) var(--auth-curve)); }
+        46%  { clip-path: inset(0 0 -10% 0 round 0 0 var(--auth-curve) var(--auth-curve)); }
+        100% { clip-path: inset(0 0 calc(100% - var(--auth-band)) 0 round 0 0 var(--auth-curve) var(--auth-curve)); }
+    }
+
+    @keyframes auth-band-copy {
+        0%   { opacity: 1; }
+        18%  { opacity: 0; }
+        72%  { opacity: 0; }
+        100% { opacity: 1; }
     }
 
     .auth-form-panel {
         /* The phone dock floats over the bottom of the page, and the status line is the last thing
            in this panel: without the dock's own reserve under it the last line of a long message
            (the API-off sentence) sits behind the dock. */
-        padding: 1.75rem 1.5rem calc(1.75rem + var(--hyt-dock-h, 60px) + var(--hyt-dock-inset, 12px) + 12px);
+        padding: 1.5rem 1.5rem calc(1.75rem + var(--hyt-dock-h, 60px) + var(--hyt-dock-inset, 12px) + 12px);
     }
 }
 
