@@ -33,8 +33,19 @@ const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/
 // a value that carries markup, a template's own missing value, or the ISO-8601 machine form of a
 // duration ("P4Y") is not text a page states to a reader. The reader rejects these too; this is the
 // second gate, because a record written by an older reader is still in the state file.
-const NOT_A_VALUE = /&(?:#\d+|#x[0-9a-f]+|[a-z]+);|<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
+const NOT_A_VALUE = /\uFFFD|&(?:#\d+|#x[0-9a-f]+|[a-z]+);|<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
 const LIMITS = { description: [60, 4000], level: [2, 90], duration: [2, 90], certificate: [2, 90] };
+/**
+ * Skills are read but not written.
+ *
+ * Every list this reader found under a skills or outcomes heading was the provider naming its own
+ * tracks or its marketing bullets ("Python Developer", "Web Development", "Over 37 lectures and
+ * 55.5 hours of content!"), and the one catalogue source that publishes real skill lists, Coursera's
+ * "Skills you'll gain", is a host its terms forbid reading. A wrong skill on a card is worse than no
+ * skill, so the field stays empty and the coverage number says so. The extraction stays here, and
+ * this is the one line to remove when a source that states skills is allowed.
+ */
+const SKILLS_ARE_WRITTEN = false;
 
 let courseTitles = new Set();
 
@@ -44,6 +55,7 @@ const bare = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '
 function accept(field, fact, row) {
     if (!fact || isEmpty(fact.value)) return null;
     if (field === 'skills') {
+        if (!SKILLS_ARE_WRITTEN) return null;
         // a skill is a short name, not a sentence: the first run took "Over 37 lectures and 55.5
         // hours of content!" and "Practical assignments at the end of every session." off a
         // training provider's "What you'll learn" bullets, which are marketing, not skills
