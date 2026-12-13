@@ -50,11 +50,13 @@ function fakePage(options) {
 }
 
 function figure(text, attrs) {
-  const own = attrs || {};
+  const own = Object.assign({}, attrs || {});
   return {
     nodeType: 1,
     textContent: text,
     getAttribute(name) { return Object.prototype.hasOwnProperty.call(own, name) ? own[name] : null; },
+    setAttribute(name, value) { own[name] = value; },
+    removeAttribute(name) { delete own[name]; },
     hasAttribute(name) { return Object.prototype.hasOwnProperty.call(own, name); },
     matches() { return true; },
   };
@@ -196,6 +198,38 @@ test('a board redrawn with the same figures does not count them again', () => {
   assert.strictEqual(page.count.animate(second.kids[0]), false, 'the second build does not');
   assert.strictEqual(second.kids[0].textContent, '10,063');
   assert.strictEqual(page.frames.length, 0, 'and asks for no frame');
+});
+
+test('a figure is settled only once it holds a number, and never while it counts', () => {
+  const page = fakePage();
+  const el = figure('1,234');
+  assert.strictEqual(el.hasAttribute('data-count-settled'), false, 'nothing yet');
+  page.count.animate(el);
+  assert.strictEqual(el.hasAttribute('data-count-settled'), false, 'counting, so not settled');
+  assert.strictEqual(page.count.pending(), 1);
+  page.pump();
+  assert.strictEqual(el.hasAttribute('data-count-settled'), true, 'settled at the end');
+  assert.strictEqual(page.count.pending(), 0);
+});
+
+test('a placeholder is not settled, and a zero is', () => {
+  const page = fakePage();
+  const placeholder = figure('\u2026');
+  assert.strictEqual(page.count.animate(placeholder), false);
+  assert.strictEqual(placeholder.hasAttribute('data-count-settled'), false, 'a placeholder has not counted');
+
+  const zero = figure('0');
+  assert.strictEqual(page.count.animate(zero), false, 'a zero has nothing to count up to');
+  assert.strictEqual(zero.hasAttribute('data-count-settled'), true, 'but it is the final figure');
+  assert.strictEqual(zero.textContent, '0');
+});
+
+test('reduced motion settles at once', () => {
+  const page = fakePage({ motion: true, reduced: true });
+  const el = figure('4,510');
+  page.count.animate(el);
+  assert.strictEqual(el.hasAttribute('data-count-settled'), true);
+  assert.strictEqual(page.count.pending(), 0);
 });
 
 test('the chart module hands its count-up to this one', () => {

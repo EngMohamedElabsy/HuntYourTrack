@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { waitForFiguresSettled } from './count-settled';
 
 /* The three dashboards on the static host.
  *
@@ -72,7 +73,10 @@ test('the admin console counts the export and labels the seats it lists', async 
   await page.goto('/pages/admin.html');
   await expect(page.locator('#hyt-readonly-bar')).toHaveText(ADMIN_PREVIEW_LINE);
 
-  // The numbers on the overview are the export's own counts.
+  // The numbers on the overview are the export's own counts, read once every figure has counted
+  // up to its value: js/count-up.js animates them from zero when the board opens, so the read
+  // waits for the board to settle rather than catching a number part way.
+  await waitForFiguresSettled(page, '#admin-kpis');
   const body = await page.evaluate(() => document.body.innerText);
   expect(body).toContain(n(counts.courses));
   expect(body).toContain(n(counts.providers));

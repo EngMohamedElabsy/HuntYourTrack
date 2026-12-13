@@ -82,6 +82,23 @@
     return window.setTimeout(function () { fn(Date.now()); }, 16);
   }
 
+  /* Where the number in a figure has reached its final value, so a reader that has to be sure of a
+     figure before it acts on it (a spec asserting a count, a script comparing two surfaces) can
+     wait for the figure instead of racing the animation. A figure that holds no number yet, such
+     as the "..." or the dash a page ships before its read answers, carries nothing: it has not
+     counted, so there is nothing to wait for. */
+  var SETTLED = 'data-count-settled';
+
+  function hasNumber(text) { return /\d/.test(String(text == null ? '' : text)); }
+
+  function mark(el) {
+    if (el.setAttribute && !el.hasAttribute(SETTLED)) el.setAttribute(SETTLED, '');
+  }
+
+  function unmark(el) {
+    if (el.removeAttribute && el.hasAttribute(SETTLED)) el.removeAttribute(SETTLED);
+  }
+
   /* A figure is one number and the marks around it. The prefix and the suffix may not hold a digit:
      that is what refuses "3 of 8", "3/4", "12/2026" and "CS 101", which are not one quantity.
      A word in the prefix or the suffix makes the string a name with a number in it, not a figure.
@@ -174,6 +191,7 @@
            newer value, that value stands and the next pass counts to it. */
         if (tw.el.textContent === tw.written) tw.el.textContent = tw.text;
         tw.done = true;
+        mark(tw.el);
         var st = state && state.get(tw.el);
         if (st) st.tween = null;
         continue;
@@ -199,6 +217,7 @@
     var tw = { el: el, f: f, text: text, from: from, to: f.value, shown: from, written: null, t0: 0, done: false };
     var st = state && state.get(el);
     if (st) st.tween = tw;
+    unmark(el);
     /* The first frame is written now rather than on the next animation frame: the page has just
        put the final figure in the markup, and a reader must not see the answer for one frame
        before it starts counting from zero. */
@@ -214,6 +233,9 @@
     var st = state && state.get(el);
     var key = keyOf(el);
     var text = el.textContent;
+    /* Nothing counted here yet: a placeholder is not a figure, and marking it settled would let a
+       reader take the placeholder for the answer. */
+    if (!hasNumber(text) && !(el.getAttribute && el.getAttribute('data-count-to'))) return false;
     /* A tween of our own leaves its frame in the text. Any other text there is the page's: it just
        wrote a newer value, so this tween stops and the new value is counted to from where the
        number had reached, instead of the tween writing its old ending over the new figure. */
@@ -228,12 +250,18 @@
 
     var attr = el.getAttribute ? el.getAttribute('data-count-to') : null;
     var f = parse(text) || (attr != null ? parse(attr) : null);
-    if (!f) return false;
+    if (!f) {
+      /* A number this module will not count (a zero, a phone number, a year): it is still the
+         figure the page means, and it is final, so it is settled. */
+      mark(el);
+      return false;
+    }
     /* A bare four-digit year is a year, not a quantity on its way up from zero. The chart modules
        mark the figures they mean with data-count-to; without that marker a 1900-2100 number is
        left as it is, and a real count that happens to land in that range simply appears. */
     if (attr == null && f.value >= 1900 && f.value <= 2100 && /^\s*\d{4}\s*$/.test(text)) {
       settled.set(key, { text: text, value: f.value });
+      mark(el);
       return false;
     }
 
@@ -243,10 +271,12 @@
     var before = settled.get(key);
     if (before && !live && !(el.hasAttribute && el.hasAttribute('data-count-replay'))) {
       settled.set(key, { text: text, value: f.value });
+      mark(el);
       return false;
     }
     if (reduced()) {
       settled.set(key, { text: text, value: f.value });
+      mark(el);
       return false;
     }
     var from = live ? live.shown : (before && before.value != null ? before.value : 0);
@@ -263,7 +293,15 @@
       st.tween.done = true;
       st.tween = null;
     }
+    if (hasNumber(el.textContent)) mark(el);
     return false;
+  }
+
+  /* How many figures on this page are still counting. Zero means every figure is settled. */
+  function pending() {
+    var live = 0;
+    for (var i = 0; i < tweens.length; i++) if (!tweens[i].done) live++;
+    return live;
   }
 
   function scan(root) {
@@ -313,6 +351,7 @@
       tw.el.textContent = tw.text;
       tw.written = tw.text;
       tw.done = true;
+      mark(tw.el);
       var st = state && state.get(tw.el);
       if (st) st.tween = null;
     }
@@ -328,11 +367,13 @@
 
   window.HYT_COUNT = {
     selector: FIGURE,
+    settledAttribute: SETTLED,
     parse: parse,
     animate: animate,
     scan: scan,
     settle: settle,
-    settleAll: settleAll
+    settleAll: settleAll,
+    pending: pending
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
