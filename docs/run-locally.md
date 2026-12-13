@@ -78,7 +78,9 @@ Two things that will bite:
      Vary: Origin
   ```
 
-  `ALLOWED_ORIGINS` takes a comma-separated list when you want to lock it down to your own Pages origin.
+  An origin whose host is the host the request arrived on is always allowed, so the site this
+  process serves needs no configuration. `ALLOWED_ORIGINS` takes a comma-separated list for a site
+  hosted somewhere else.
 
 ## No address is baked into `frontend/js/api-config.js`
 
