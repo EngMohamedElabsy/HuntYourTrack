@@ -202,6 +202,13 @@ async function main() {
                 record.pageTitle = plain(extracted.pageTitle);
                 record.fields = plain(extracted.fields);
                 record.candidates = plain(extracted.candidates);
+                // a page served in an encoding we could not read leaves U+FFFD where a letter was.
+                // A fact whose text could not be decoded is not a fact, so it is dropped here
+                for (const [field, fact] of Object.entries(record.fields || {})) {
+                    const text = JSON.stringify(fact.value);
+                    if (text.includes('\uFFFD')) delete record.fields[field];
+                }
+                if (String(record.pageTitle || '').includes('\uFFFD')) record.pageTitle = '';
                 record.bytes = res.body.length;
             }
             state.records[row.id] = record;
