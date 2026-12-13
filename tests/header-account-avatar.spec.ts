@@ -36,3 +36,45 @@ test('home and workspace chips show the saved account photo with an initials fal
   await expect(chip).toHaveText('A');
   await expect(chip.locator('img')).toHaveCount(0);
 });
+
+/* The photo has to be the chip's FIRST face, not a swap the account read performs a moment later.
+ *
+ * The assertion above retries the attribute, so it passes on the old behaviour: the chip drew the
+ * letter, the read answered, and the photo replaced it. On a slow connection that swap is a
+ * visible flicker on every load of every workspace page.
+ *
+ * Here every answer from the API is held for three seconds, and the photo must be on the chip
+ * before any account answer has arrived. The only place it can have come from then is the session
+ * the browser already holds. /api/v1/ping is excluded: it carries no account and the shell waits
+ * on it before drawing. */
+test('the workspace chip carries the photo before the account read answers', async ({ page }) => {
+  const email = `header-first-paint-${randomUUID()}@example.com`;
+  const password = 'LocalBrowserFixture1!';
+  const result = await page.request.post(api + '/auth/register', { data: { name: 'First Paint Fixture', email, password } });
+  expect(result.status()).toBe(201);
+  const { token } = await result.json();
+  expect((await page.request.patch(api + '/auth/profile', { headers: { Authorization: `Bearer ${token}` }, data: { avatarUrl: image } })).status()).toBe(200);
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+
+  /* A page of its own, so the counts below belong to this load and not to the one that signed in. */
+  const cold = await page.context().newPage();
+  let accountAnswers = 0;
+  cold.on('response', (response) => {
+    const url = response.url();
+    if (url.includes('/api/v1/') && !url.includes('/api/v1/ping')) accountAnswers += 1;
+  });
+  await cold.route('**/api/v1/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => {});
+  });
+
+  await cold.goto(`${origin}/pages/student.html?api=${origin}`, { waitUntil: 'domcontentloaded' });
+  const chip = cold.locator('#hyt-ws-avatar-box');
+  await expect(chip.locator('img')).toHaveAttribute('src', image, { timeout: 1500 });
+  expect(accountAnswers, 'the photo cannot have come from the account read').toBe(0);
+});
