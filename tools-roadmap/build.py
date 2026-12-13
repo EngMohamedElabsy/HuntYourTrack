@@ -1,0 +1,254 @@
+# -*- coding: utf-8 -*-
+"""Build frontend/data/track-ladders.json: five layers per family, three or four nodes a layer."""
+import json, re, sys
+sys.path.insert(0, '/tmp/hyt-new/tools-roadmap')
+from defs import FAMILIES, LAYERS, ANCHORS
+from ontopic import ONT
+
+ROOT = '/tmp/hyt-new'
+CAT = json.load(open(f'{ROOT}/frontend/data/courses-catalog.json'))
+CAT_BY_ID = {str(c.get('id')): c for c in CAT}
+
+NOT_A_COURSE = re.compile(
+    r"\b(bachelor|master of|master in|master'?s|masters|m[aá]ster|mestrado|phd|doctor of|doctora|"
+    r"diplomado|diploma in|m\. ?ed|associate degree|graduate certificate|b\.?sc|m\.?sc|mba|pgdm|hons|"
+    r"oferta|estudios de|admisi[oó]n|admission|tuition|open day|exam prep|test prep|esame|"
+    r"learning cent(er|re)|professional services|career explorer|explore the)\b", re.I)
+BAD_PROVIDER = re.compile(r"veterin|nzerekore|madura state|djillali|tifariti|q1784748", re.I)
+GENERIC = {"online learning", "professional services", "explore the learning center", "learning centre",
+           "distance learning +", "learning center", "courses"}
+FUNC = set('the to for of and with in on how what why your you using from at by or is are as into about that this it its'.split())
+FOUND = re.compile(r"\b(introduction|intro|fundamentals?|basics?|foundations?|getting started|essentials?|101|first|beginner|hello|primer)\b", re.I)
+ADV = re.compile(r"\b(advanced|expert|mastery|masterclass|beyond basics)\b", re.I)
+NONLATIN = re.compile(r'[\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u0900-\u097f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]')
+
+FORKS = {
+ ('web', 'A framework'), ('cloud-devops', 'Cloud fundamentals'),
+ ('global-languages', 'Start speaking'), ('design-practice', 'Make in a medium'),
+ ('data-ai', 'Ship it'), ('cybersecurity', 'Security in the cloud'),
+ ('engineering', 'Energy and structures'), ('design', 'The tools'),
+ ('humanities', 'Culture and society'), ('science', 'Life and earth'),
+ ('general', 'Use a computer well'), ('business', 'Lead people'),
+ ('web-development', 'The server'), ('networking', 'Switching and routing'),
+ ('agriculture', 'Farming practice'), ('mechanical-engineering', 'Model it'),
+ ('electrical-engineering', 'Embedded hardware'), ('civil-engineering', 'Infrastructure'),
+ ('mobile', 'Build a screen'), ('education', 'Teach online'),
+}
+
+
+def english(c):
+    return (c.get('language') or '').strip().lower() == 'english'
+
+
+def usable(c):
+    t = (c.get('title') or '').strip()
+    if not english(c) or not (c.get('provider') or '').strip(): return False
+    if not ((c.get('enrollmentUrl') or '').strip() or (c.get('source_url') or '').strip()): return False
+    if t.lower() in GENERIC or len(re.findall(r'[A-Za-z]{2,}', t)) == 0: return False
+    if len(t) < 6: return False
+    if NONLATIN.search(t): return False
+    if any(ord(ch) > 127 for ch in t):
+        words = re.findall(r"[A-Za-z']+", t.lower())
+        if len(words) >= 3 and not (set(words[:6]) & FUNC): return False
+    if BAD_PROVIDER.search(c.get('provider') or ''): return False
+    return not NOT_A_COURSE.search(t)
+
+
+def term_rx(t):
+    # every term matches as a word, so "persona" never picks up "personal" and
+    # "foundation" never picks up "Foundations of World Culture"
+    body = re.escape(t) if re.fullmatch(r"[A-Za-z0-9+#. ]+", t) else t
+    tail = r'\b' if re.search(r'[A-Za-z0-9]$', body) else ''
+    return re.compile(r'\b(?:' + body + r')' + tail, re.I)
+
+
+def score(c, node, first_layer):
+    t = c.get('title') or ''
+    s = 0
+    if c.get('isFree') is True: s += 3
+    if first_layer and FOUND.search(t): s += 5
+    if ADV.search(t): s -= 6
+    if len(t) > 80: s -= 2
+    elif len(t) < 48: s += 1
+    if FOUND.search(t): s += 1
+    try:
+        if re.search(node['terms'].split('|')[0], t, re.I): s += 4
+    except Exception:
+        pass
+    try:
+        if float(c.get('rating') or 0) > 0: s += 1
+    except Exception:
+        pass
+    return s
+
+
+NAME_STOP = set('the and for with your you how what why into from that this step work using make build learn first next'.split())
+
+
+def name_words(node):
+    words = set()
+    for w in re.findall(r"[A-Za-z]{5,}", node['name']):
+        lw = w.lower()
+        if lw in NAME_STOP or lw in FUNC: continue
+        words.add(lw)
+        for suf in ('ies', 'ing', 'ment', 's'):
+            if lw.endswith(suf) and len(lw) - len(suf) >= 4:
+                words.add(lw[:-len(suf)])
+    return words
+
+
+def pick(node, used, blocked, rows_all, on_anchor, first_layer, want, avoid_providers=None):
+    rxs = [term_rx(t) for t in node['terms'].split('|') if t.strip()]
+    def matches(rows):
+        return [c for c in rows if c['id'] not in used and c['id'] not in blocked
+                and any(rx.search(c.get('title') or '') for rx in rxs)]
+    pats = [t for t in node['terms'].split('|') if t.strip()]
+    cands = matches(rows_all[0]) or matches(rows_all[1]) or matches(rows_all[2])
+    if not cands:   # the step's own name is a second, stricter signal: a word of it in the title
+        words = name_words(node)
+        pats = sorted(words)
+        if words:
+            def name_match(rows):
+                out = []
+                for c in rows:
+                    if c['id'] in used or c['id'] in blocked: continue
+                    title = (c.get('title') or '').lower()
+                    if any(re.search(r'\b' + re.escape(w) + r'\b', title) for w in words): out.append(c)
+                return out
+            cands = name_match(rows_all[0])   # only the family's own rows: a neighbour's broad pool invites a wrong course
+    avoid = avoid_providers or set()
+    # a layer's steps are read side by side, so a step prefers a provider its neighbour did not
+    # take: three steps from three providers read as three options, three from one read as one
+    cands.sort(key=lambda c: ((c.get('provider') or '').strip().lower() in avoid,
+                              -score(c, node, first_layer), (c.get('title') or '').lower()))
+    picked, seen_prov = [], set()
+    for c in cands:   # two courses at one node means two providers where the pool allows it
+        if len(picked) >= want: break
+        prov = (c.get('provider') or '').strip().lower()
+        if prov and prov in seen_prov: continue
+        seen_prov.add(prov)
+        picked.append(c)
+    for c in cands:
+        if len(picked) >= want: break
+        if c in picked: continue
+        picked.append(c)
+    return picked, pats
+
+
+
+# Courses a person chose for a step by hand, because the terms cannot tell two courses apart.
+# The step keeps them ahead of anything a pattern would pick, and the gate still resolves each one.
+PINS = {
+ ('business', 'What leadership is'): 'futurelearn-deakin-university-what-is-leadership',
+ ('cybersecurity', 'Security basics'): 'course-sec-02',
+ ('humanities', 'Literary theory'): 'course-massachusetts-institute--a86589',
+}
+
+seen_titles_global = set()
+
+
+def build():
+    tracks, gaps, report = [], [], {}
+    for fam in FAMILIES:
+        fams = fam['tracks'] + fam['draws']
+        ont = re.compile(ONT.get(fam['tracks'][0], '.'), re.I)
+        anchor = re.compile(ANCHORS[fam['id']], re.I)
+        def on_anchor(c):
+            return bool(anchor.search((c.get('title') or '') + ' ' + (c.get('provider') or '')))
+        own = [c for c in CAT if (c.get('track') or '') in fams and usable(c) and ont.search(c.get('title') or '') and on_anchor(c)]
+        drawn = [c for c in CAT if (c.get('track') or '') in fam['draws'] and usable(c)]
+        wide = [c for c in CAT if usable(c) and on_anchor(c)]
+        rows_all = (own, drawn, wide)
+        base = 2 if len(own) >= 80 else 1     # a rich family can offer a choice at every step
+        used, layers = set(), []
+        for spec in LAYERS[fam['id']]:
+            nodes, layer_prov = [], set()
+            for node in spec['nodes']:
+                picked, pats = pick(node, used, set(), rows_all, on_anchor, len(layers) == 0, max(node.get('pick', 1), base), layer_prov)
+                pinned = PINS.get((fam['id'], node['name']))
+                if pinned and pinned not in used:
+                    row = CAT_BY_ID.get(pinned)
+                    if row and usable(row):
+                        picked = [row] + [c for c in picked if c['id'] != pinned]
+                        picked = picked[:max(node.get('pick', 1), base)]
+                for c in picked: layer_prov.add((c.get('provider') or '').strip().lower())
+                if not picked: continue
+                for c in picked:
+                    used.add(c['id'])
+                nodes.append({'name': node['name'], 'match': pats, 'courses': [c['id'] for c in picked], '_rows': picked})
+            layers.append({'n': len(layers) + 1, 'name': spec['name'], 'blurb': spec['blurb'],
+                           'match': {'any': [t for n in spec['nodes'] for t in n['terms'].split('|') if t.strip()]},
+                           'nodes': nodes, 'spec': spec})
+        # second pass: a layer short of three nodes may reuse a course another layer already took,
+        # because a step that shares one course with a neighbouring layer is honest where a hole is not.
+        for layer in layers:
+            if len(layer['nodes']) >= 3: continue
+            have = {n['name'] for n in layer['nodes']}
+            blocked = set(used)
+            for i, node in enumerate(layer['spec']['nodes']):
+                if node['name'] in have: continue
+                picked, pats = pick(node, set(), blocked, rows_all, on_anchor, layer['n'] == 1, 1)
+                if not picked: continue
+                for c in picked: blocked.add(c['id'])
+                layer['nodes'].insert(min(i, len(layer['nodes'])),
+                                      {'name': node['name'], 'match': pats, 'courses': [c['id'] for c in picked], '_rows': picked})
+        out_layers = []
+        for layer in layers:
+            nodes = layer['nodes']
+            if not nodes:
+                gaps.append({'family': fam['id'], 'layer': layer['n'], 'layerName': layer['name'],
+                             'node': '(whole layer)', 'why': 'the catalogue holds no course for any node here'})
+                continue
+            for spec_node in layer['spec']['nodes']:
+                if spec_node['name'] not in {n['name'] for n in nodes}:
+                    gaps.append({'family': fam['id'], 'layer': layer['n'], 'layerName': layer['name'],
+                                 'node': spec_node['name'], 'why': 'the catalogue holds no course for this step'})
+            pats = list(layer['match']['any'])
+            for n in nodes:
+                for pat in n['match']:
+                    if pat not in pats: pats.append(pat)
+            out = {'n': len(out_layers) + 1, 'name': layer['name'], 'blurb': layer['blurb'],
+                   'match': {'any': pats},
+                   'nodes': [{'name': n['name'], 'match': n['match'], 'courses': n['courses']} for n in nodes],
+                   'steps': [{'course': c['id'], 'title': c['title'], 'provider': c['provider'],
+                              'free': c.get('isFree') is True} for n in nodes for c in n['_rows']]}
+            if (fam['id'], layer['name']) in FORKS and len(nodes) > 1:
+                out['fork'] = True
+            drawn_tracks = sorted({(c.get('track') or '') for n in nodes for c in n['_rows']} - set(fam['tracks']))
+            if drawn_tracks:
+                out['drawsOn'] = drawn_tracks
+            out_layers.append(out)
+        ladder = {'id': fam['id'], 'name': fam['name'], 'tagline': fam['tagline'], 'courseTracks': fam['tracks']}
+        if fam['draws']: ladder['drawsOn'] = fam['draws']
+        ladder['layers'] = out_layers
+        ladder['chain'] = [l['name'] for l in out_layers]
+        tracks.append(ladder)
+        report[fam['id']] = {'layers': len(out_layers), 'nodes': sum(len(l['nodes']) for l in out_layers),
+                             'courses': sum(len(l['steps']) for l in out_layers),
+                             'per_layer': [len(l['nodes']) for l in out_layers]}
+    return tracks, gaps, report
+
+
+if __name__ == '__main__':
+    tracks, gaps, report = build()
+    out = {'meta': {
+        'authored': True, 'owner': 'HuntYourTrack',
+        'note': 'The HuntYourTrack ladder is our own recommended path, authored by HuntYourTrack. It is not a requirement or a stated prerequisite of any provider or university, and it is not drawn from a provider syllabus.',
+        'version': 3, 'generated': '2026-12-13',
+        'shape': 'Five layers per family. Every layer holds three or four nodes side by side, and a node is a step a student takes with the catalogue courses that satisfy it. A layer marked fork holds alternatives: pick one.',
+        'steps': 'Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.'},
+        'tracks': tracks}
+    json.dump(out, open(f'{ROOT}/frontend/data/track-ladders.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump(gaps, open(f'{ROOT}/tools-roadmap/gaps.json', 'w'), indent=1)
+    out['meta']['gaps'] = [{'family': g['family'], 'layer': g['layer'], 'layerName': g['layerName'],
+                            'node': g['node'], 'why': g['why']} for g in gaps]
+    json.dump(out, open(f'{ROOT}/frontend/data/track-ladders.json', 'w'), indent=1, ensure_ascii=False)
+    print('families', len(tracks), '| layers', sum(r['layers'] for r in report.values()),
+          '| nodes', sum(r['nodes'] for r in report.values()),
+          '| courses', sum(r['courses'] for r in report.values()), '| gaps', len(gaps))
+    for k, v in report.items():
+        flag = '' if v['layers'] == 5 and min(v['per_layer']) >= 3 else '  <-- '
+        print(f"  {k:22} {v['layers']} layers  nodes/layer {v['per_layer']}  courses {v['courses']}{flag}")
+    if gaps:
+        print('\ngaps:')
+        for g in gaps: print('  ', g['family'], g['layer'], g['layerName'], '->', g['node'], '|', g['why'])
