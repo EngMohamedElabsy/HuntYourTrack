@@ -300,3 +300,22 @@ test('the see-all line carries the words the reader typed, not the correction', 
   assert.ok(!html.includes('See all results for "martial"'), 'the correction is offered on its chip, not as the question: ' + html);
   assert.ok(html.includes('data-sd-apply="martial"'), 'the correction is still offered: ' + html);
 });
+
+/* The chip's size has to survive a surface that did not get the stylesheet: the picture carries
+   width and height of its own, so a photo can never draw at its natural size inside a row. */
+test('the person photo cannot draw larger than its chip', () => {
+  const { window } = harness(() => response(200, { people: [] }));
+  const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const dropdown = window.HYT_PEOPLE.avatar({ name: 'Mariam Adel', avatar: photo }, true);
+  assert.match(dropdown, /<img[^>]*width="26"[^>]*height="26"/, 'the dropdown chip pins the picture to 26: ' + dropdown);
+  const card = window.HYT_PEOPLE.avatar({ name: 'Mariam Adel', avatar: photo }, false);
+  assert.match(card, /<img[^>]*width="36"[^>]*height="36"/, 'the card chip pins the picture to 36: ' + card);
+
+  /* And the sheet clips whatever is inside the chip, so an oversized picture cannot spill. */
+  const sheet = read('css/screens.css');
+  const block = /\.hyt-person-avatar \{([\s\S]*?)\}/.exec(sheet);
+  assert.ok(block, 'the chip has a rule in screens.css');
+  assert.match(block[1], /overflow: hidden/, 'the chip clips its contents');
+  assert.match(block[1], /flex: 0 0 auto/, 'the chip never grows to fit the picture');
+  assert.match(sheet, /\.hyt-sd-item \.hyt-person-avatar \{ flex: 0 0 26px; \}/, 'the dropdown row pins the chip width');
+});
