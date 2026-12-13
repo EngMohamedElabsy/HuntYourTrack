@@ -1,13 +1,59 @@
-# HuntYourTrack - Frontend Production Nginx Image
-FROM nginx:alpine
+# HuntYourTrack — the application image (site + API on port 3000)
+#
+# This is THE image. There used to be two: `Dockerfile` at the root, an nginx image serving
+# frontend/ alone on port 80, and `Dockerfile.app`, the real stack. Every platform that
+# auto-detects ./Dockerfile therefore built the one with no API in it: the catalogue rendered from
+# the shipped JSON, every account flow 404ed, and the pages made that look deliberate (they fall
+# back to a static preview rather than showing an error). The name a build system finds by default
+# is now the right artefact, and there is nothing left to pick wrongly.
+#
+#   docker build -t huntyourtrack/app:2.0.0 .
+#   docker compose up -d --build
+#
+# One process serves both the site and the API: backend/server.js mounts /api/v1 and serves
+# frontend/ itself, so there is no second web server and no proxy to configure.
+#
+# The container runs the full stack and says so: scripts/docker-entrypoint.sh refuses to start
+# unless DATABASE_MODE=full, because this image exists to serve the database, not the shipped
+# dataset. `npm run start:lite` on a checkout is the way to run the dataset-only demo.
 
-# Remove default nginx html
-RUN rm -rf /usr/share/nginx/html/*
+# ---- stage 1: production dependencies only ----------------------------------
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+# npm ci installs exactly what package-lock.json pins; devDependencies (playwright)
+# are left out of the runtime image
+RUN npm ci --omit=dev --no-audit --no-fund
 
-# Copy frontend assets
-COPY frontend/ /usr/share/nginx/html/
+# ---- stage 2: runtime --------------------------------------------------------
+FROM node:20-alpine AS runtime
 
-# Expose port 80
-EXPOSE 80
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOST=0.0.0.0
 
-CMD ["nginx", "-g", "daemon off;"]
+# run as an unprivileged user, never as root
+RUN addgroup -S hyt && adduser -S -G hyt -h /app hyt
+
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json ./
+COPY backend ./backend
+COPY database ./database
+COPY scripts ./scripts
+COPY frontend ./frontend
+
+# the lite data layer writes its state file here; the folder must be writable by hyt
+RUN mkdir -p /app/.data && chown -R hyt:hyt /app/.data /app
+
+USER hyt
+
+EXPOSE 3000
+
+# the same health route the app exposes; a container that cannot answer is not up
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
+CMD ["node", "backend/server.js"]
