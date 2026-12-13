@@ -42,7 +42,7 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, `MONGO_PORT_PUBLISHED` | The root user the container creates, and its host port (default `27018`). |
 | `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | Bearer-token signing secret and session lifetime (default 7 days). The session row in MySQL is what actually authenticates. |
 | `DEMO_PASSWORD` | Password given to the two seeded demo accounts, student and employer. In a database deployment the administrator is seeded only when `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD` are set; lite mode, which is the local demo and not a deployment, creates its own admin seat with the demo password. |
-| `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API. `*` reflects any origin. |
+| `ALLOWED_ORIGINS` | Origins allowed to call the API from somewhere other than the host serving it. Blank, the default, allows the host the request arrived on and nothing else, which is what the single-image stack needs. `*` reflects any origin. |
 | `HYT_SEED_ON_BOOT` | `first` seeds only when the database is empty, `always` reseeds every boot. |
 | `LITE_STATE_FILE`, `DATA_DIR` | Optional overrides for the lite state file and the dataset directory. |
 | `GEMINI_API_KEY` | Optional. Used by `POST /api/v1/cv/generate` for a generated CV summary; without it the endpoint falls back to the deterministic template. Nothing in the nightly pipeline uses it. |
