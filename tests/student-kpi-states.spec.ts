@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForFigureSettled } from './count-settled';
 
 /* A count has three honest states, and the dashboard's tiles are where getting it wrong is
  * invisible.
@@ -44,7 +45,11 @@ test('a known empty list is 0, not a dash', async ({ page }) => {
   await page.goto('/pages/student.html');
   // while the read is in flight the tile is a dash: a zero here would be a number nobody measured
   await expect(page.locator('#kpi-applied-count')).toHaveText('—');
-  // and when the empty list arrives, the page knows the answer
+  // and when the empty list arrives, the page knows the answer. The dash above is a placeholder
+  // and carries no settled marker; the zero does, so these reads wait for the figure the page
+  // means instead of matching the animation's first frame.
+  await waitForFigureSettled(page, '#kpi-applied-count');
+  await waitForFigureSettled(page, '#kpi-saved-count');
   await expect(page.locator('#kpi-applied-count')).toHaveText('0', { timeout: 15000 });
   await expect(page.locator('#kpi-saved-count')).toHaveText('0', { timeout: 15000 });
   await expect(page.locator('#student-applications-list')).toContainText(/no applications yet/i);
