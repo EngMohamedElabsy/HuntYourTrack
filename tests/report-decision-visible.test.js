@@ -30,6 +30,12 @@ process.env.DATABASE_MODE = 'lite';
 process.env.LITE_STATE_FILE = STATE_FILE;
 process.env.SEED_DEMO_ADMIN = 'true';
 process.env.LITE_ADMIN_PASSWORD = 'AdminLocal2026!';
+/* The lite demo administrator's own address is youssef.kamal@example.com, and the seat answers to
+   LITE_ADMIN_EMAIL when a run names one. This test signs in as the administrator to reply and to
+   resolve, so it names the address it uses instead of relying on whichever address the seat happens
+   to carry: the seat's address changed once already and took this test red with it, which was the
+   test reading a value it did not own. */
+process.env.LITE_ADMIN_EMAIL = 'admin@huntyourtrack.local';
 
 const PASSWORD = 'ReportDecision2026!';
 
