@@ -58,6 +58,19 @@
         .hyt-chain-hop { display: flex; justify-content: flex-start; padding-left: 2.4rem; color: var(--color-muted-foreground); }
         @media (max-width: 720px) { .hyt-chain-track > .hyt-node { flex: 0 0 258px; width: 258px; min-width: 258px; max-width: 258px; } }
         .hyt-tbus { transition: width .15s, margin-left .15s; }
+        /* A note: a box the person wrote, drawn so it can never be mistaken for a course card -
+           dashed edge, paper tint, no lane colour, no step number. */
+        .hyt-note { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; border: 1px dashed color-mix(in srgb, var(--warn-700) 55%, transparent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--warn-500) 12%, var(--color-card)); box-shadow: var(--shadow-xs); touch-action: none; }
+        .hyt-note-bar { display: flex; align-items: center; gap: .3rem; padding: .25rem .3rem .25rem .5rem; cursor: grab; border-bottom: 1px dashed color-mix(in srgb, var(--warn-700) 30%, transparent); }
+        .hyt-note-grip { flex: 1 1 auto; height: 3px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn-700) 35%, transparent); }
+        .hyt-note-x { width: 22px; height: 22px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-muted-foreground); font-size: .9rem; line-height: 1; cursor: pointer; }
+        .hyt-note-x:hover { color: var(--danger-600); }
+        .hyt-note-text { flex: 1 1 auto; min-height: 0; width: 100%; resize: none; border: 0; background: transparent; color: var(--color-foreground); font: inherit; font-size: .82rem; line-height: 1.4; padding: .4rem .5rem; outline: none; }
+        .hyt-note-view { flex: 1 1 auto; min-height: 0; padding: .4rem .5rem; font-size: .82rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; overflow: hidden; }
+        .hyt-note-view[hidden], .hyt-note-text[hidden] { display: none; }
+        .hyt-note-empty { color: var(--color-muted-foreground); }
+        .hyt-note-view .hyt-note-link { color: var(--color-primary); font-weight: 600; text-decoration: underline; word-break: break-all; }
+        .hyt-note-resize { position: absolute; right: 1px; bottom: 1px; width: 18px; height: 18px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 40%, color-mix(in srgb, var(--warn-700) 60%, transparent) 40% 52%, transparent 52% 66%, color-mix(in srgb, var(--warn-700) 60%, transparent) 66% 78%, transparent 78%); }
         .hyt-cnode { position: absolute; top: 0; left: 0; width: var(--hyt-node-w, 232px); touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
         @media (min-width: 721px) { .hyt-cnode { width: var(--hyt-node-w, 360px); } }
         @media (max-width: 720px) { .hyt-cnode { width: var(--hyt-node-w, 288px); } }
