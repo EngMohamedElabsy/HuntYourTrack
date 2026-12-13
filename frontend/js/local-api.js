@@ -854,59 +854,6 @@
     return reply(200, { success: true, count: rows.length, saved: rows });
   }
 
-  /* ------------------------------------------------------------- achievements
-     The same row the server returns, kept on the demo account document. */
-  function achievementsOf(doc, token) {
-    var user = userFor(doc, token);
-    if (!user) return null;
-    return doc.achievements.filter(function (a) { return a && a.user_id === user.id; });
-  }
-
-  function achievementsList(token) {
-    var doc = read();
-    var mine = achievementsOf(doc, token);
-    if (!mine) return fail(401, 'Authentication required.');
-    return reply(200, { success: true, achievements: mine });
-  }
-
-  function achievementsAdd(body, token) {
-    var doc = read();
-    var user = userFor(doc, token);
-    if (!user) return fail(401, 'Authentication required.');
-    var title = String((body && body.title) || '').trim();
-    if (!title) return fail(400, 'A title is required.');
-    doc.seq.achievement = (doc.seq.achievement || 0) + 1;
-    var row = {
-      id: 'ach-local-' + doc.seq.achievement,
-      user_id: user.id,
-      title: title,
-      issuer: String(body.issuer || ''),
-      finished: String(body.finished || ''),
-      completed_on: body.completed_on || null,
-      started_on: body.started_on || null,
-      ended_on: body.ended_on || null,
-      hours: body.hours === undefined || body.hours === null || body.hours === '' ? null : Number(body.hours),
-      evidence_url: String(body.evidence_url || body.link || ''),
-      profile_kind: String(body.profile_kind || 'achievement'),
-      file: body.file || null,
-      created_at: new Date().toISOString()
-    };
-    doc.achievements.push(row);
-    write(doc);
-    return reply(201, { success: true, achievement: row });
-  }
-
-  function achievementsRemove(id, token) {
-    var doc = read();
-    var user = userFor(doc, token);
-    if (!user) return fail(401, 'Authentication required.');
-    var before = doc.achievements.length;
-    doc.achievements = doc.achievements.filter(function (a) { return !(a && a.id === id && a.user_id === user.id); });
-    if (doc.achievements.length === before) return fail(404, 'Achievement not found.');
-    write(doc);
-    return reply(200, { success: true, removed: id });
-  }
-
   function savesAdd(body, token) {
     var doc = read();
     var user = userFor(doc, token);
@@ -1678,16 +1625,6 @@
     if (target.path === '/saves') {
       if (m === 'GET') return Promise.resolve(savesList(target.query, token));
       if (m === 'POST') return Promise.resolve(savesAdd(body || {}, token));
-    }
-    /* Achievements are the one account surface the pages read and write that the demo store did
-       not answer, so on the static build the card posted to the host and got a 404. It answers
-       here now, with the same row shape the server returns. */
-    if (target.path === '/achievements') {
-      if (m === 'GET') return Promise.resolve(achievementsList(token));
-      if (m === 'POST') return Promise.resolve(achievementsAdd(body || {}, token));
-    }
-    if (/^\/achievements\/[^/]+$/.test(target.path) && m === 'DELETE') {
-      return Promise.resolve(achievementsRemove(decodeURIComponent(target.path.split('/')[2]), token));
     }
     if (/^\/saves\/[^/]+$/.test(target.path) && m === 'DELETE') {
       return Promise.resolve(savesRemove(decodeURIComponent(target.path.split('/')[2]), token));
