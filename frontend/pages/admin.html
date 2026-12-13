@@ -434,22 +434,56 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminCatalogue()">Export this filtered view (CSV)</button>
                     </span>
                 </div>
-                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
-                    <input type="search" id="admin-catalog-search" class="form-control" style="min-width:260px;max-width:340px;" placeholder="Search course or internship title..." oninput="_catalogPage=1;renderAdminCatalogTable()">
-                    <select data-hyt-menu id="admin-catalog-kind" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
-                        <option value="all">Courses &amp; Internships</option>
-                        <option value="course">Free Courses</option>
-                        <option value="internship">Internships</option>
-                    </select>
+                <div class="hyt-cat-filters" role="search" aria-label="Filter the catalog rows">
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Title</span>
+                        <input type="search" id="admin-catalog-search" class="form-control" placeholder="Search course or internship title..." oninput="renderAdminCatalogTable()">
+                    </label>
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Provider / Org</span>
+                        <input type="search" id="admin-catalog-org" class="form-control" placeholder="Filter by provider..." oninput="renderAdminCatalogTable()">
+                    </label>
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Type</span>
+                        <select data-hyt-menu id="admin-catalog-kind" class="form-control" onchange="renderAdminCatalogTable()">
+                            <option value="all">Courses &amp; Internships</option>
+                            <option value="course">Free Courses</option>
+                            <option value="internship">Internships</option>
+                        </select>
+                    </label>
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Track / Region</span>
+                        <input type="search" id="admin-catalog-track" class="form-control" placeholder="Filter by track or region..." oninput="renderAdminCatalogTable()">
+                    </label>
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Status</span>
+                        <select data-hyt-menu id="admin-catalog-status" class="form-control" onchange="renderAdminCatalogTable()">
+                            <option value="all">Any status</option>
+                            <option value="unreviewed">Unreviewed</option>
+                            <option value="approved">Approved</option>
+                            <option value="flagged">Flagged</option>
+                            <option value="removed">Removed</option>
+                        </select>
+                    </label>
+                    <label class="hyt-cat-field">
+                        <span class="hyt-cat-field-label">Order</span>
+                        <select data-hyt-menu id="admin-catalog-sort" class="form-control" onchange="renderAdminCatalogTable()">
+                            <option value="newest">Newest / Default</option>
+                            <option value="az">Alphabetical A–Z</option>
+                            <option value="track">Track / Department</option>
+                        </select>
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm hyt-cat-clear" id="admin-catalog-clear" onclick="clearCatalogFilters()">Clear filters</button>
+                    <div class="hyt-cat-density" role="group" aria-label="Row height and text size">
+                        <span class="hyt-cat-field-label">Rows</span>
+                        <button type="button" class="hyt-density-btn" data-density="compact" aria-pressed="false" onclick="setCatalogDensity('compact')">Compact</button>
+                        <button type="button" class="hyt-density-btn" data-density="comfortable" aria-pressed="true" onclick="setCatalogDensity('comfortable')">Comfortable</button>
+                        <button type="button" class="hyt-density-btn" data-density="large" aria-pressed="false" onclick="setCatalogDensity('large')">Large</button>
+                    </div>
                     <span class="hyt-flag-local">Flag is kept in this browser only; another admin will not see it.</span>
-                    <select data-hyt-menu id="admin-catalog-sort" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
-                        <option value="newest">Sort: Newest / Default</option>
-                        <option value="az">Sort: Alphabetical A–Z</option>
-                        <option value="track">Sort: Track / Department</option>
-                    </select>
                 </div>
-                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
-                    <table class="data-table">
+                <div class="table-responsive hyt-cat-table-wrap" id="admin-catalog-scroll" data-density="comfortable" style="overflow:auto;max-height:62vh;">
+                    <table class="data-table hyt-cat-table">
                         <thead>
                             <tr>
                                 <th>Title</th>
@@ -1015,8 +1049,136 @@
         }
 
         function setUsersPage(p) { _usersPage = p; renderAdminUsersTable(); }
-        function setCatalogPage(p) { _catalogPage = p; renderAdminCatalogTable(); }
         function setProvidersPage(p) { _providersPage = p; renderAdminProviderDirectory(); }
+
+        /* ---- the catalog table's scrolling window -----------------------------------------
+           The table holds 12,573 rows on this build. Rendering them all at once puts twelve
+           thousand rows of links and buttons in the DOM, and paging them fifteen at a time was 839
+           pages of Previous/Next, so a record on page 300 was 299 presses away. Instead the scroll
+           box carries a spacer row as tall as the rows above the window and another as tall as the
+           rows below it, and only the rows in view (plus a few either side) are real. The scroll
+           position is the state, so there is no page number to get out of step with the list. */
+        const CAT_DENSITY = { compact: 34, comfortable: 44, large: 58 };
+        const CAT_DENSITY_KEY = 'hyt_admin_catalog_density_v1';
+        let _catRows = [];
+        let _catRowHtml = null;
+        let _catHidden = [];
+        let _catDensity = 'comfortable';
+        let _catRowH = 0;
+        let _catWindowStart = -1;
+        let _catWindowCount = 0;
+
+        /* The nominal height is the density's, but the row is measured after the first paint: a
+           row that renders taller than the spacer says would make the scrollbar lie about where
+           the end of the list is, so the measurement wins. */
+        function catRowHeight() { return _catRowH || CAT_DENSITY[_catDensity] || CAT_DENSITY.comfortable; }
+
+        function paintCatalogWindow(reset) {
+            const tbody = document.getElementById('admin-catalog-tbody');
+            const scroll = document.getElementById('admin-catalog-scroll');
+            if (!tbody || !scroll || !_catRowHtml) return;
+            const rowH = catRowHeight();
+            const total = _catRows.length;
+            if (reset) { scroll.scrollTop = 0; _catWindowStart = -1; _catWindowCount = 0; }
+            if (!total) {
+                tbody.innerHTML = '<tr><td colspan="6" class="hyt-cat-empty">No row matches these filters. Clear one to widen the list.</td></tr>';
+                _catWindowStart = 0;
+                _catWindowCount = 0;
+                updateCatalogBar();
+                return;
+            }
+            const viewH = scroll.clientHeight || 558;
+            const first = Math.max(0, Math.floor(scroll.scrollTop / rowH) - 6);
+            const last = Math.min(total, first + Math.ceil(viewH / rowH) + 13);
+            if (!reset && first === _catWindowStart && last - first === _catWindowCount) { updateCatalogBar(); return; }
+            const topPx = first * rowH;
+            const bottomPx = Math.max(0, (total - last) * rowH);
+            const rows = _catRows.slice(first, last).map((item) => _catRowHtml(item)).join('');
+            tbody.innerHTML =
+                '<tr class="hyt-cat-spacer" aria-hidden="true" style="height:' + topPx + 'px"><td colspan="6"></td></tr>'
+                + rows
+                + '<tr class="hyt-cat-spacer" aria-hidden="true" style="height:' + bottomPx + 'px"><td colspan="6"></td></tr>';
+            _catWindowStart = first;
+            _catWindowCount = last - first;
+            const firstRow = tbody.querySelector('tr:not(.hyt-cat-spacer)');
+            if (firstRow) {
+                const measured = Math.round(firstRow.getBoundingClientRect().height);
+                if (measured > 0 && Math.abs(measured - rowH) > 1) {
+                    _catRowH = measured;
+                    paintCatalogWindow(false);
+                    return;
+                }
+            }
+            updateCatalogBar();
+        }
+
+        function updateCatalogBar() {
+            const root = document.getElementById('admin-catalog-pagination');
+            if (!root) return;
+            const total = _catRows.length;
+            const rowH = catRowHeight();
+            const scroll = document.getElementById('admin-catalog-scroll');
+            const top = scroll ? scroll.scrollTop : 0;
+            const viewH = scroll ? (scroll.clientHeight || 558) : 558;
+            const firstRow = total ? Math.min(total, Math.floor(top / rowH) + 1) : 0;
+            const lastRow = total ? Math.min(total, Math.floor((top + viewH) / rowH)) : 0;
+            const range = total
+                ? 'Rows ' + firstRow.toLocaleString() + '–' + lastRow.toLocaleString() + ' of ' + total.toLocaleString() + ' · scroll for the rest'
+                : 'No rows match these filters';
+            root.innerHTML = '<span class="hyt-page-info" id="admin-catalog-range">' + range + '</span>'
+                + '<span class="hyt-cat-jump">'
+                + '<label for="admin-catalog-jump" class="hyt-cat-field-label">Go to row</label>'
+                + '<input id="admin-catalog-jump" class="form-control hyt-cat-jump-input" type="number" min="1" max="' + Math.max(1, total) + '" inputmode="numeric" aria-label="Go to row number">'
+                + '<button type="button" class="hyt-page-btn" onclick="jumpCatalogRow()">Go</button>'
+                + '</span>';
+        }
+
+        function jumpCatalogRow() {
+            const input = document.getElementById('admin-catalog-jump');
+            const scroll = document.getElementById('admin-catalog-scroll');
+            if (!input || !scroll) return;
+            const n = parseInt(String(input.value || ''), 10);
+            if (!Number.isFinite(n) || n < 1) { input.focus(); return; }
+            const index = Math.min(_catRows.length, n) - 1;
+            scroll.scrollTop = Math.max(0, index * catRowHeight());
+            paintCatalogWindow(false);
+        }
+
+        function setCatalogDensity(d) {
+            if (!CAT_DENSITY[d]) return;
+            _catDensity = d;
+            _catRowH = 0;
+            try { localStorage.setItem(CAT_DENSITY_KEY, d); } catch (e) { /* storage blocked */ }
+            applyCatalogDensity();
+            paintCatalogWindow(true);
+        }
+
+        function applyCatalogDensity() {
+            const scroll = document.getElementById('admin-catalog-scroll');
+            if (scroll) scroll.setAttribute('data-density', _catDensity);
+            document.querySelectorAll('.hyt-density-btn').forEach((b) => {
+                b.setAttribute('aria-pressed', b.getAttribute('data-density') === _catDensity ? 'true' : 'false');
+            });
+        }
+
+        function clearCatalogFilters() {
+            ['admin-catalog-search', 'admin-catalog-org', 'admin-catalog-track'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const kind = document.getElementById('admin-catalog-kind');
+            if (kind) kind.value = 'all';
+            const status = document.getElementById('admin-catalog-status');
+            if (status) status.value = 'all';
+            const sort = document.getElementById('admin-catalog-sort');
+            if (sort) sort.value = 'newest';
+            renderAdminCatalogTable();
+        }
+
+        try {
+            const savedDensity = localStorage.getItem(CAT_DENSITY_KEY);
+            if (savedDensity && CAT_DENSITY[savedDensity]) _catDensity = savedDensity;
+        } catch (e) { /* storage blocked */ }
 
         /* Which of this page's two tables is on screen.
            One page, two sections: the bar at the top switches between them in place, so neither
@@ -1791,9 +1953,16 @@
         async function renderAdminCatalogTable() {
             const tbody = document.getElementById('admin-catalog-tbody');
             if (!tbody || !window.HYT_CATALOG) return;
-            const q = (document.getElementById('admin-catalog-search').value || '').trim().toLowerCase();
-            const kindF = document.getElementById('admin-catalog-kind').value;
-            const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
+            const field = (id) => {
+                const el = document.getElementById(id);
+                return el ? String(el.value || '') : '';
+            };
+            const q = field('admin-catalog-search').trim().toLowerCase();
+            const qOrg = field('admin-catalog-org').trim().toLowerCase();
+            const qTrack = field('admin-catalog-track').trim().toLowerCase();
+            const kindF = field('admin-catalog-kind') || 'all';
+            const statusF = field('admin-catalog-status') || 'all';
+            const sortF = field('admin-catalog-sort') || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
             /* The Arabic rows belong in this table, and they are in the pool it reads: the console
@@ -1828,13 +1997,41 @@
             if (sortF === 'az') items.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortF === 'track') items.sort((a, b) => String(a.trackRegion || '').localeCompare(String(b.trackRegion || '')));
 
-            const pageSize = 15;
-            const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-            if (_catalogPage > totalPages) _catalogPage = totalPages;
-            const paged = items.slice((_catalogPage - 1) * pageSize, _catalogPage * pageSize);
-
             const hiddenItems = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
-            tbody.innerHTML = paged.map(item => {
+            /* Every column the table prints has a filter above it, and all of them narrow the same
+               list in place. The status filter reads the two things the Status column is drawn from:
+               the flag this browser recorded (modMap) and the rows this browser set aside
+               (hiddenItems), which is why it is applied here and not in the search string. */
+            if (statusF !== 'all') {
+                items = items.filter((i) => {
+                    const removed = hiddenItems.indexOf(i.id) >= 0;
+                    const flagged = (modMap[i.id] || 'unreviewed') === 'flagged';
+                    if (statusF === 'removed') return removed;
+                    if (removed) return false;
+                    if (statusF === 'flagged') return flagged;
+                    if (statusF === 'approved') return !flagged && modMap[i.id] === 'approved';
+                    return !flagged && !modMap[i.id];
+                });
+            }
+            if (qOrg) items = items.filter((i) => String(i.org || '').toLowerCase().includes(qOrg));
+            if (qTrack) items = items.filter((i) => String(i.trackRegion || '').toLowerCase().includes(qTrack));
+
+            /* The table no longer pages. There are 12,573 rows on this build and paging them
+               fifteen at a time meant 839 pages of Previous/Next, so a record on page 300 was 299
+               presses away. The whole filtered list is now one scrolling table: the scroll box is
+               given a spacer row as tall as the rows that are off screen, and only the rows in view
+               (plus a few either side) are in the DOM, so scrolling reaches any of the 12,573 at
+               the cost of a drag. */
+            _catRows = items;
+            _catHidden = hiddenItems;
+            const scrollBox = document.getElementById('admin-catalog-scroll');
+            if (scrollBox && !scrollBox.__hytCatalogScrollBound) {
+                scrollBox.__hytCatalogScrollBound = true;
+                scrollBox.addEventListener('scroll', () => paintCatalogWindow(false), { passive: true });
+            }
+            applyCatalogDensity();
+
+            const catalogRowHtml = (item) => {
                 /* modMap is this browser's record of what an admin flagged (ADMIN_MOD_KEY, written
                    only by the Flag control). An item with no entry has not been reviewed by a human,
                    so it is not APPROVED: the badge says UNREVIEWED. */
@@ -1870,7 +2067,9 @@
                         </td>
                     </tr>
                 `;
-            }).join('');
+            };
+            _catRowHtml = catalogRowHtml;
+            window.__hytCatalogRowHtml = catalogRowHtml;
             window.__lastCatalogItems = items;
             adminLocalOnlyNote('admin-catalog-tbody', 'Restore on this table is kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
             const blockCount = document.getElementById('admin-catalog-block-count');
@@ -1927,7 +2126,7 @@
                     }
                 }
             }
-            renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
+            paintCatalogWindow(true);
         }
 
         /* The row's own kind travels with the id: a report is filed against a record, and filing
