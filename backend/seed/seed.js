@@ -801,7 +801,7 @@ const DEMO_ACCOUNTS = [
   /* A provider seat, provisioned here exactly as an administrator would provision one: bound to a
      provider in the directory by slug, read-only, and never reachable from a registration form. */
   { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt', provider_slug: 'coursera' },
-  { email: 'youssef.kamal@example.com', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  { email: 'youssef.kamal@example.com', full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
   { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
 ];
 
