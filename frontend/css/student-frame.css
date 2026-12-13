@@ -863,6 +863,16 @@ body.hyt-ws-body textarea:focus {
   align-items: start;
 }
 
+/* both columns carry cards: the plan, the saves and the applications down the left, the badge set
+   down the right. Neither column is left as empty page under a short card. */
+.sf-overview-left,
+.sf-overview-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
 @media (max-width: 1020px) { .sf-overview-row { grid-template-columns: 1fr; } }
 
 /* a saved card carries its own type so the section bar can filter without re-reading the row */
