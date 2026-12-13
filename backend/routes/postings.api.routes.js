@@ -20,6 +20,7 @@ const { query, queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const {requireAuth, requireRole, requireScope } = require('../middleware/auth');
 const postings = require('../lib/postings');
+const { isoAt } = require('../lib/timestamps');
 const applicantsLib = require('../lib/applicants');
 const mongo = require('../db/mongo');
 
@@ -205,13 +206,6 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
  * page prints "Not scored". counts.scored says how many rows actually have one, so a caller can tell
  * "none are high-match" from "nothing is scored".
  */
-function isoAt(value) {
-  if (!value) return null;
-  if (value instanceof Date) return value.toISOString();
-  /* mysql2 is configured with dateStrings, so a DATETIME arrives as 'YYYY-MM-DD HH:MM:SS' in UTC. */
-  return new Date(`${String(value).replace(' ', 'T')}Z`).toISOString();
-}
-
 async function employerApplicantRows(user) {
   const rows = await queryAll(
     `SELECT a.id, a.status, a.submitted_at, a.cover_note, a.posting_id,
