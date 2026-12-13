@@ -470,7 +470,13 @@
          the page fight its renderer (it repaints the grid, we move the new cards, it repaints
          again) and the page locks up. The bar and the filter are safe and stay; the groups come
          back rendered from state, with HYT_CARDS.arm wiring the cards, not by moving nodes. */
-      try { watchSaved(); groupSaved(); } catch (e) {}
+      /* Parked again, and this time on evidence: with the groups live the Saved page locks up
+         intermittently, and the opportunity cards come out of the copy with no height at all.
+         The card itself is fine - in the catalogue the same component measures 569px and paints -
+         so the fault is in grouping cards the dashboard owns, not in the card. The groups come
+         back when the page's own renderer draws them into their hosts, which is where the job
+         rows also have to become cards. */
+      try { if (window.HYT_STUDENT_FRAME_GROUPS === true) { watchSaved(); groupSaved(); } } catch (e) {}
       try { searchHint(); } catch (e) {}
     });
   }
