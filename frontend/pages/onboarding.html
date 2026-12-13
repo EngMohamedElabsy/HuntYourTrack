@@ -37,50 +37,23 @@
     <link rel="stylesheet" href="../css/fonts.css">
     
     <link rel="stylesheet" href="../css/style.css">
-    <!-- The bar's layout rules: the catalogue pages load this for the same reason. Without it the
-         account area drew as a bordered box hard against the edge, because the padding, gaps and
-         the pill's own surface all live here. -->
-    <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <!-- The bar's own rules: the same two stylesheets the workspace pages draw their bar with, so
+         this page's bar is the same object rather than a second copy of it. -->
+    <link rel="stylesheet" href="../css/workspace-dock.css">
+    <link rel="stylesheet" href="../css/mobile-shell.css">
     <!-- The flow's own shape: one card, one question at a time, the plan at the end. Tokens only. -->
     <link rel="stylesheet" href="../css/onboarding-flow.css">
     <link rel="stylesheet" href="../css/motion.css">
+    <!-- The approved student design set, last, exactly as the workspace pages load it: the bar, the
+         ground and the control states this page shares with every other student surface. -->
+    <link rel="stylesheet" href="../css/student-frame.css">
 </head>
-<body class="gd-mesh-bg">
-    <header class="landing-nav" style="position: sticky; top: 0; z-index: 90;">
-        <div class="nav-container" style="display: flex; align-items: center; justify-content: space-between;">
-            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
-                <span class="brand-mark" style="width: 34px; height: 34px; border-radius: var(--radius-md);">
-                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-                </span>
-                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
-            </a>
-            <div style="display: flex; align-items: center; gap: 0.65rem;">
-                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                </button>
-                <!-- The account area every content page carries. Without this host the bar kept the
-                     static Sign In link: a student who opened the flow from their own Settings read a
-                     signed-out header on a page they were signed in on. The link stays as the
-                     no-JavaScript fallback, and renderHeaderAuth replaces it when there is a session. -->
-                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
-                    <a href="auth.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
-                </div>
-            </div>
-        </div>
-    </header>
+<body class="hyt-ws-body" data-hyt-role="student">
+    <!-- The site's one top bar, drawn by the same builder the workspace pages use: the same icons,
+         the same geometry, the same account chip. A visitor gets the chip pointing at the sign-in
+         page; a signed-in student gets the account menu. The flow below it is the page. -->
+    <div id="hyt-onboarding-topbar"></div>
 
     <!-- The flow draws itself into this host. The page holds no question of its own: every question,
          every option and every figure on the plan is read from the catalogue by js/onboarding-flow.js,
@@ -108,6 +81,34 @@
     <!-- a CV he already has: read in this tab, matched by the engine the CV page uses -->
     <script src="../js/cv-text.js"></script>
     <script src="../js/cv-engine.js"></script>
+    <script src="../js/shared-shell.js"></script>
+    <script>
+        /* The bar first, so the top of the page is the bar rather than a gap where it will be.
+           `public` asks for the bar alone: this page has no workspace sections behind a dock. */
+        (function () {
+            var host = document.getElementById('hyt-onboarding-topbar');
+            if (!host || !window.HYT_TOPBAR) return;
+            var signedIn = false;
+            var name = '';
+            try {
+                signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));
+                var raw = sessionStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_session_user')
+                    || sessionStorage.getItem('hyt_user') || localStorage.getItem('hyt_user');
+                var who = raw ? JSON.parse(raw) : null;
+                if (who && who.name) name = String(who.name);
+            } catch (e) { /* no session to read */ }
+            window.HYT_TOPBAR.mount(host, 'student', 'Student', {
+                public: true,
+                homeHref: '../index.html',
+                navPrefix: '',
+                assetPrefix: '../',
+                accountHref: 'auth.html',
+                accountName: signedIn ? (name || 'Account') : 'Sign in',
+                accountInitial: name ? name.charAt(0).toUpperCase() : 'A',
+                guest: !signedIn
+            });
+        })();
+    </script>
     <script src="../js/onboarding-flow.js"></script>
     <script>
         /* The flow starts when the catalogue is in hand. A failure is the module's own sentence on
