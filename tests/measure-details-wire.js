@@ -57,7 +57,7 @@ async function run(label, url, options = {}) {
 (async () => {
     const results = [];
     if (process.env.LIVE) {
-        results.push(await run('live (deployed)', `https://engmohamedelabsy.github.io/HuntYourTrack/pages/details.html?id=${encodeURIComponent(ID)}`));
+        results.push(await run('live (local app)', `${process.env.HYT_BASE || 'http://127.0.0.1:3000'}/pages/details.html?id=${encodeURIComponent(ID)}`));
     }
     results.push(await run('local static, Pages-shaped (fast path)', `http://127.0.0.1:8081/pages/details.html?id=${encodeURIComponent(ID)}`));
     results.push(await run('local static (shard aborted -> fallback)', `http://127.0.0.1:8081/pages/details.html?id=${encodeURIComponent(ID)}`, { blockShard: true }));

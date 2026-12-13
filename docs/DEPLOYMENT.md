@@ -2,8 +2,9 @@
 
 ## 1. What the deployment consists of
 
-- **Site (`frontend/`).** Static HTML5, CSS3 and ES6 modules. No build step. GitHub Pages serves it
-  today; any static host works, and the pages take `?api=<origin>` to talk to a backend elsewhere.
+- **Site (`frontend/`).** Static HTML5, CSS3 and ES6 modules, no build step, served by the API
+  process itself on the same origin. There is no separate static deployment: a copy of `frontend/`
+  with no API behind it can render the catalogue and nothing else.
 - **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
   It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
   limiting, the catalog endpoints, the CV endpoints and the social, messaging and trust endpoints.
@@ -58,10 +59,12 @@ account.
 
 ## 3. Deployment shapes
 
-### A. GitHub Pages (the site)
+### A. One deploy (the app)
 
-`.github/workflows/deploy.yml` runs on a push to `main` that touches `frontend/**` or `database/**`,
-verifies the data counts, stamps asset versions, uploads `frontend/` as the Pages artifact and deploys.
+`docker compose up -d --build` (section B) is the deployment. It is the only one: the site and the API
+are one process on one origin, so there is nothing to publish separately and no second address whose
+accounts would be separate from the first.
+
 
 ### B. docker compose (site, API and both databases)
 
@@ -110,7 +113,7 @@ npm run self-test                 # verifies databases, migrations, counts, sign
 - `GET /api/v1/health` reports the mode, MySQL connectivity and row counts, and MongoDB connectivity with
   per-collection counts. Both compose and the k8s app Deployment use it as the health check.
 - `npm run self-test` prints one line per check and ends with the commands that start the stack.
-- `node scripts/ci/verify-data-counts.js` must pass before a deploy; `deploy.yml` runs it.
+- `node scripts/ci/verify-data-counts.js` must pass before a deploy; `npm test` runs it, so CI runs it on every push.
 
 ## 5. Scheduled ingestion
 

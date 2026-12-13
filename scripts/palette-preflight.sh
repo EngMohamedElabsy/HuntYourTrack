@@ -11,7 +11,9 @@
 #
 # Exit 0: every file matches. Exit 1: something differs, with the file named.
 set -u
-HOST=${HOST:-https://engmohamedelabsy.github.io/HuntYourTrack}
+# the app serves the site, so this measures whatever address you give it; there is no
+# published static copy to default to any more
+HOST=${HOST:-http://127.0.0.1:3000}
 LOCAL=${LOCAL:-$(cd "$(dirname "$0")/../frontend" 2>/dev/null && pwd)}
 PINFILE=${PINFILE:-/tmp/pal-pin.txt}
 # Assets are served byte-for-byte as they sit in the repo, so host and worktree can be compared
