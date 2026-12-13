@@ -134,7 +134,12 @@ test('a ladder is recognised by its shape, not only by a marker a new row happen
 });
 
 test('the read path never writes', () => {
-  const start = GRAPH.indexOf('apiGet().then(function (read) {');
+  /* The read path used to open with apiGet().then(...). A signed-in student on a device with no
+     remembered track cannot ask the API about a track nobody chose, so the call is now made only
+     when there is one and the promise is named planRead - the same path, in a shape the old
+     literal could not find. The guard still reads the whole path and still fails if any branch of
+     it pushes or queues a plan. */
+  const start = GRAPH.indexOf('var planRead = state.track ? apiGet()');
   const end = GRAPH.indexOf('.then(function () {', start);
   assert.ok(start > 0 && end > start, 'the read path is findable');
   const readPath = GRAPH.slice(start, end);

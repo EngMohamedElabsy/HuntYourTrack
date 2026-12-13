@@ -4309,7 +4309,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
-      apiGet().then(function (read) {
+      /* A browser that has never opened this account has no track to ask about, and apiGet()
+         answers about a named track only - it skips when there is none, because asking the API
+         about "" is a 400. The block below could not tell that skip from a read that failed, so a
+         signed-in student on a device with no remembered track got "unread": no request on the
+         wire, no error, and an empty canvas over a plan the account was holding. A skipped read
+         for a track nobody chose is not a failure - there is no plan here to read - so it answers
+         ok with nothing, and the step further down, written for exactly this case, asks the
+         account which track holds its newest plan and opens it. */
+      var planRead = state.track ? apiGet() : Promise.resolve({ ok: true, doc: null, skipped: true });
+      planRead.then(function (read) {
         var remoteDoc = read && read.doc ? read.doc : null;
         if (!remoteDoc) {
           if (read && read.ok) {
