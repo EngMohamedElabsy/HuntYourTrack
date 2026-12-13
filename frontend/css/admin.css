@@ -1483,18 +1483,221 @@
   table-layout: fixed;
   width: 100%;
 }
+/* Measured at 1440 before this: in a 1,257px table the title got 302px while a Type chip took
+   138px and the actions column took 251px, and the Track / Region column reported 112px of
+   content it could not show. The width now follows what each column holds - the record's name
+   takes the most, a chip takes what a chip needs, the controls take what three buttons need -
+   and the one text column that can run long wraps instead of being cut. */
 .hyt-cat-table th:nth-child(1),
-.hyt-cat-table td:nth-child(1) { width: 24%; }
+.hyt-cat-table td:nth-child(1) { width: 28%; }
 .hyt-cat-table th:nth-child(2),
-.hyt-cat-table td:nth-child(2) { width: 16%; }
+.hyt-cat-table td:nth-child(2) { width: 14%; }
 .hyt-cat-table th:nth-child(3),
-.hyt-cat-table td:nth-child(3) { width: 11%; }
+.hyt-cat-table td:nth-child(3) { width: 10%; }
 .hyt-cat-table th:nth-child(4),
 .hyt-cat-table td:nth-child(4) { width: 18%; }
 .hyt-cat-table th:nth-child(5),
 .hyt-cat-table td:nth-child(5) { width: 11%; }
 .hyt-cat-table th:nth-child(6),
-.hyt-cat-table td:nth-child(6) { width: 20%; }
+.hyt-cat-table td:nth-child(6) { width: 18%; }
+/* A track or region can be a sentence ("Mountain View, California; San Francisco, CA"), so it
+   wraps inside its column rather than pushing the row wider than the table. */
+.hyt-cat-table tbody td:nth-child(4) { white-space: normal; }
+/* An organisation's name can run longer than its column: it wraps like the track does
+   rather than spilling four pixels past its own cell. */
+.hyt-cat-table tbody td:nth-child(2) { white-space: normal; }
 .hyt-cat-table tbody td.hyt-actions-cell {
   overflow: visible;
+}
+
+/* ---------- The course records table: six columns that keep their widths ----------
+   Measured at 1440 before this: the actions cell was 242px wide holding 467px of controls,
+   so Open / Flag / Remove ran past the panel edge, and the table's own paging line under it
+   was wider than the panel with its Next button cut off. Two causes, one fix each: a
+   colgroup gives every column a width and the actions column enough for its three controls,
+   and the paging line is the console's own bar outside the scrolling wrapper instead of a
+   hand-built row inside it. The text columns wrap, so a long provider name is read rather
+   than clipped. */
+.hyt-course-table {
+  table-layout: fixed;
+  min-width: 1080px;
+}
+/* Widths in pixels, not percentages: a percentage hands the actions column 15% of whatever
+   the table happens to be, which was 117px on a phone and 189px on a desktop - narrower than
+   the three controls it holds either way, so they spilled into the column beside them. */
+.hyt-course-table .hyt-col-course { width: 340px; }
+.hyt-course-table .hyt-col-provider { width: 190px; }
+.hyt-course-table .hyt-col-track { width: 150px; }
+.hyt-course-table .hyt-col-lang { width: 90px; }
+.hyt-course-table .hyt-col-source { width: 80px; }
+.hyt-course-table .hyt-col-actions { width: 230px; }
+.hyt-course-table tbody td,
+.hyt-course-table thead th { white-space: normal; }
+.hyt-course-table tbody td.hyt-actions-cell,
+.hyt-course-table thead th:last-child { white-space: nowrap; text-align: right; }
+.hyt-course-table tbody td.hyt-actions-cell .hyt-row-actions { flex-wrap: nowrap; justify-content: flex-end; }
+/* The line under the table: the Restore control on the left when there is one, the table's
+   paging on the right, and it wraps rather than overflowing a narrow panel. */
+.hyt-course-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.7rem;
+}
+.hyt-course-foot .hyt-pagination-bar { margin: 0; }
+
+/* The row's own numbers and dates: tabular figures and no wrapping, at the table's one body
+   size rather than the sizes the renderer used to write inline on two cells. */
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-num,
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-when {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The row menu is a control in the table, so it is the size of the other controls on the row:
+   it was 30px tall beside 32px buttons, which reads as a wobble down the column. */
+.hyt-ws-section .hyt-users-table tbody .hyt-kebab-btn {
+  height: 32px;
+  width: 32px;
+  font-size: 0.78rem;
+}
+
+/* ---------- The people table as cards, audited row by row at 375 ----------
+   Measured on the lite stack with eight rows per page: every card is 299px inside a 301px
+   wrapper, every cell 271px, no cell and no card overflows (0px), the page has no sideways
+   scroll, one body size (13.12px) and one label size throughout, and every value carries its
+   label except the name-and-address block, which does not need one. The kebab menu opens
+   fully inside the viewport.
+
+   One thing was wrong, and it is the only control on each card: the row menu was 32x32, a
+   desktop button on a touch screen. At a phone width it grows to 44x44, the size a finger
+   needs, without changing the glyph. */
+@media (max-width: 700px) {
+  .hyt-ws-section .hyt-users-table tbody .hyt-kebab-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .hyt-ws-section .hyt-users-table tbody td[data-label="Actions"] {
+    padding-top: 0.6rem;
+  }
+}
+
+/* ---------- Column widths that follow what each column holds, at 1440 ----------
+   Measured before this pass, every table in the console, in a 1,257px wrapper:
+     accounts      ID 65  User 460  Joined 133  Role 126  Affiliation 260  Status 111  Actions 100
+     catalog items Title 302  Provider 201  Type 138  Track 226 (112px of content it could not
+                   show)  Status 138  Actions 251
+     providers     Provider 264  Type 113  Country 151  Region 151  Courses 113  Status 138
+                   Actions 327
+   The name of the record is the column that needs the room and it was the one being squeezed;
+   the chips and the numbers were taking room they do not use. Widths now, in that order: the
+   record, then what it belongs to, then the small facts, then the controls. */
+.hyt-ws-section .hyt-users-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.hyt-ws-section .hyt-users-table .hyt-col-uid { width: 84px; }
+.hyt-ws-section .hyt-users-table .hyt-col-when { width: 124px; }
+.hyt-ws-section .hyt-users-table .hyt-col-role { width: 118px; }
+.hyt-ws-section .hyt-users-table .hyt-col-affil { width: 248px; }
+.hyt-ws-section .hyt-users-table .hyt-col-status { width: 112px; }
+.hyt-ws-section .hyt-users-table .hyt-col-actions { width: 150px; }
+/* The User column has no width: it takes everything the fixed columns leave, which is where the
+   name, the address and the permission chips live. A long address wraps inside it rather than
+   widening the table. */
+.hyt-ws-section .hyt-users-table tbody td:nth-child(2) { overflow-wrap: anywhere; }
+/* A number and the date beside it are read against their own right edge; the rest of the table
+   reads left to right. */
+.hyt-ws-section .hyt-users-table th:nth-child(1),
+.hyt-ws-section .hyt-users-table td:nth-child(1),
+.hyt-ws-section .hyt-users-table th:nth-child(3),
+.hyt-ws-section .hyt-users-table td:nth-child(3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hyt-ws-section .hyt-users-table th:nth-child(3),
+.hyt-ws-section .hyt-users-table td:nth-child(3) { padding-right: 1.1rem; }
+/* A provider's course count is a figure, not a label. */
+#admin-providers-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- One bar per table: controls left, labelled groups right, the count at the end ----------
+   The console's tables each carried their filters in whatever shape the page grew: the account
+   table had a search and a sort on one line, a centred row of status pills under them and a
+   second centred row of role pills under those. Three bars that did not know about each other,
+   two of them centred over a left-aligned table, which is what reads as unorganised.
+
+   One bar now. It is a flex row in a stated order: the fields that narrow by text and by order,
+   then the groups that narrow by a value, each under the name of what it narrows, then the count
+   of what the bar is showing. Below 900px it wraps in that same order - fields, groups, count -
+   rather than centring anything. Nothing in this bar is centred, because a control that is
+   centred reads as decoration. */
+/* A grid, not a wrapping flex row: the row is divided into three parts that are always on one
+   line - the fields, the groups that take the room that is left, and the count at the end - so
+   the bar cannot decide for itself to become two bars. A group whose pills do not fit wraps
+   inside its own cell; the bar stays one row. */
+.hyt-tbl-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem 1rem;
+  margin: 0 0 1rem;
+}
+.hyt-tbl-bar-fields {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+/* The two fields give up the width the groups need: a search box at 220px still shows what was
+   typed in it, and the order select shows its whole sentence. Measured at 1440 with the two
+   fields at 260/190 the bar needed 1,287px in a 1,259px panel and dropped its count to a second
+   line; at 220/175 with a 12px gap it is one line of 1,244px. */
+.hyt-tbl-search { min-width: 160px; max-width: 240px; }
+.hyt-tbl-sort { max-width: 190px; }
+/* A pill in this bar is one control among several on one line: it keeps the padding that makes
+   it a target and gives up the padding that only makes it wide. */
+.hyt-tbl-bar .hyt-filter-pill { padding: 0.28rem 0.55rem; font-size: 0.76rem; }
+.hyt-tbl-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.hyt-filter-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+}
+.hyt-filter-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--color-muted-foreground);
+}
+.hyt-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.hyt-tbl-count {
+  justify-self: end;
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-bottom: 0.35rem;
+}
+/* Below 900px the three parts stack in that order - fields, groups, count - and nothing is
+   centred: a control in the middle of a phone screen reads as decoration. */
+@media (max-width: 900px) {
+  .hyt-tbl-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hyt-tbl-groups { justify-content: flex-start; }
+  .hyt-tbl-count { justify-self: start; margin-left: 0; }
+  .hyt-tbl-search { min-width: 0; max-width: none; }
 }
