@@ -62,37 +62,68 @@ function harness(reply) {
 }
 
 const response = (status, body) => ({ status, ok: status < 300, json: async () => body });
-const empty = 'No one by that name';
-const full = 'People search needs the full version of the site.';
-const error = 'Could not search for people. Try again.';
 
-for (const [name, reply, expected] of [
-  ['HTTP 501', () => response(501, { people: [] }), full],
-  ['HTTP 503', () => response(503, { people: [] }), error],
-  ['network rejection', () => Promise.reject(new Error('offline')), error],
-  ['malformed success', () => response(200, {}), error],
-  ['invalid JSON', () => ({ ok: true, json: () => Promise.reject(new SyntaxError('bad JSON')) }), error],
-  ['HTTP 200 empty', () => response(200, { people: [] }), empty],
-  ['HTTP 200 match', () => response(200, { people: [{ id: 'student', name: 'Demo Student' }] }), 'Demo Student'],
-]) {
-  test(`both People surfaces render the right state for ${name}`, async () => {
-    const { context, window, input, dropdown, results } = harness(reply);
-    await window.HYT_PROVIDER_SEARCH.load();
-    window.HYT_TOPBAR_SEARCH.mount({ hydrateOnFocus: false, hytMobileMirror: true });
-    input.input();
-    vm.runInContext('runUnifiedSearch()', context);
-    await new Promise(setImmediate);
+/* Five different facts, and a reader has to be able to tell them apart: a build without the
+   feature, a server that is down for now, a request that never reached a server, an answer that
+   arrived but could not be read, and a directory with nobody in it. The two unreadable answers
+   below are the same fact, so they are the one pair allowed to print the same sentence. */
+const STATES = [
+  { name: 'HTTP 501', fact: 'not available on this build', reply: () => response(501, { people: [] }), says: 'needs the full version of the site' },
+  { name: 'HTTP 503', fact: 'temporarily unavailable', reply: () => response(503, { people: [] }), says: 'temporarily unavailable' },
+  { name: 'network rejection', fact: 'the read did not come back', reply: () => Promise.reject(new Error('offline')), says: 'could not reach the server' },
+  { name: 'malformed success', fact: 'the answer was malformed', reply: () => response(200, {}), says: 'answer could not be read' },
+  { name: 'invalid JSON', fact: 'the answer was malformed', reply: () => ({ ok: true, json: () => Promise.reject(new SyntaxError('bad JSON')) }), says: 'answer could not be read' },
+  { name: 'HTTP 200 empty', fact: 'nothing published yet', reply: () => response(200, { people: [] }), says: 'No one by that name' },
+];
 
-    for (const container of [dropdown, results]) {
-      const html = container.people.innerHTML;
-      assert.ok(html.includes(expected), html);
-      assert.equal(html.includes(empty), expected === empty, html);
-      assert.equal(html.includes(full), expected === full, html);
+async function rendered(reply) {
+  const { context, window, input, dropdown, results } = harness(reply);
+  await window.HYT_PROVIDER_SEARCH.load();
+  window.HYT_TOPBAR_SEARCH.mount({ hydrateOnFocus: false, hytMobileMirror: true });
+  input.input();
+  vm.runInContext('runUnifiedSearch()', context);
+  await new Promise(setImmediate);
+  return [dropdown.people.innerHTML, results.people.innerHTML];
+}
+
+for (const state of STATES) {
+  test(`both People surfaces say ${state.fact} for ${state.name}`, async () => {
+    const surfaces = await rendered(state.reply);
+    for (const html of surfaces) {
+      assert.ok(html.includes(state.says), html);
+      /* Every other fact stays out of this answer: a page that says two things at once is a page
+         that has not decided which one is true. */
+      for (const other of STATES) {
+        if (other.fact === state.fact) continue;
+        assert.ok(!html.includes(other.says), `${state.name} also read as ${other.fact}: ${html}`);
+      }
       assert.ok(!html.includes('Searching for people'), html);
       assert.doesNotMatch(html, /data-message-id|role="button"|>Message</);
     }
   });
 }
+
+test('the five people-search facts read as five different sentences', () => {
+  const facts = [...new Set(STATES.map((state) => state.fact))];
+  assert.equal(facts.length, 5, 'the states above have to describe five facts');
+  const sentences = new Map();
+  for (const state of STATES) {
+    if (!sentences.has(state.fact)) sentences.set(state.fact, new Set());
+    sentences.get(state.fact).add(state.says);
+  }
+  for (const [fact, set] of sentences) assert.equal(set.size, 1, `${fact} is described two ways`);
+  const oneEach = [...sentences.values()].map((set) => [...set][0]);
+  assert.equal(new Set(oneEach).size, 5, 'two facts share a sentence, so a reader cannot tell them apart');
+});
+
+test('a match prints the person and none of the five sentences', async () => {
+  const surfaces = await rendered(() => response(200, { people: [{ id: 'student', name: 'Demo Student' }] }));
+  for (const html of surfaces) {
+    assert.ok(html.includes('Demo Student'), html);
+    for (const state of STATES) assert.ok(!html.includes(state.says), `${state.fact} leaked into a match: ${html}`);
+    assert.ok(!html.includes('Searching for people'), html);
+  }
+});
 
 // Search uses the shared card: an unknown-region bucket belongs in the filter, not on a card.
 test('cards and internship details omit unrecorded regions without hiding real places or levels', () => {

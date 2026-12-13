@@ -141,4 +141,16 @@
     // mirror has to carry the resolved theme or it overwrites the attribute set above. Writing it is
     // what shared-shell's applyAppearance already does on every apply; the store itself is never written.
     try { localStorage.setItem('hyt_theme', resolved); } catch (e) {}
+
+    /* Whether this browser holds a session, as one class on <html>, before the first paint.
+       The bar draws a Saved bookmark on every content page, and that shortcut only works for a
+       signed-in reader: without a session it lands on the sign-in form, so the icon was a control
+       that could not do its job. It is marked data-signed-in-only in the markup and hidden by one
+       rule in system.css until this class says otherwise. Set here, in <head>, rather than after
+       the bar is drawn, so a signed-in reader does not watch it appear. */
+    try {
+        if (window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token')) {
+            root.classList.add('hyt-has-session');
+        }
+    } catch (e) {}
 })();
