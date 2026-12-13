@@ -346,7 +346,16 @@
         return user;
     }
 
-    const ready = enforceGuard().catch(() => null);
+    /* A throw inside the guard used to end as "no session" with nothing anywhere to say why: a card
+       that failed to render looked exactly like a page that had decided the reader was signed out.
+       One line, naming the guard, so the next person to break this reads the reason in the console
+       instead of watching a page stay blank. No stack: the message is what matters here. */
+    const ready = enforceGuard().catch(function (err) {
+        if (window.console && typeof window.console.warn === 'function') {
+            window.console.warn('[hyt-guard] the page guard failed, and the page was treated as having no session:', err && err.message ? err.message : err);
+        }
+        return null;
+    });
     guardRead = ready;
     window.HYT_AUTH_READY = ready;
     window.HYTGuard = {
