@@ -383,8 +383,7 @@
       </div>
 
       <p class="hyt-student-empty" id="hyt-student-empty" hidden>
-        Nothing saved yet. Open a course that matches your track and save it, and your saved items,
-        applications and CV score will appear here.
+        Nothing saved yet. Save a course and it lands here.
       </p>
 
       <!-- Stands in for the blocks below while the session is still being resolved. -->
@@ -665,7 +664,7 @@
               <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
               <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
             </div>
-            <p class="hyt-ach-hint">The name of the course, certificate or competition, written the way the certificate writes it. Two letters suggest courses the catalogue already holds; picking one fills the name and the provider, and shows the course's own address.</p>
+            <p class="hyt-ach-hint">As the certificate writes it. Two letters pick a course the catalogue holds.</p>
             <p class="hyt-ach-hint" id="ach-course" hidden></p>
             <div class="hyt-ach-pair">
               <div class="hyt-ach-field">
@@ -683,7 +682,7 @@
                 <input type="month" id="ach-finished" />
               </div>
             </div>
-            <p class="hyt-ach-hint">The organisation named on the certificate, and the month you completed it.</p>
+            <p class="hyt-ach-hint">Who signed it, and the month.</p>
             <div class="hyt-ach-field">
               <label for="ach-file">Certificate file (optional)</label>
               <!-- One styled button instead of the browser's own "Choose File / No file chosen"
@@ -696,7 +695,7 @@
               </div>
               <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
             </div>
-            <p class="hyt-ach-hint">Attach the certificate itself - a PDF or a photo of it (PNG, JPG, WebP, TXT or DOCX). It is what turns the line from "not proven" into "certificate on file".</p>
+            <p class="hyt-ach-hint">PDF or photo. Turns "not proven" into "certificate on file".</p>
             <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
                  leaving an empty control to be read as "your file is gone". -->
             <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
@@ -704,7 +703,7 @@
               <label for="ach-link">Or the issuer's verification link</label>
               <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
             </div>
-            <p class="hyt-ach-hint">The link the issuer gave you that shows this certificate. We check that the address matches the issuer's own format; we do not open it, so it proves the address, not that you finished.</p>
+            <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
