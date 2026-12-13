@@ -1498,3 +1498,53 @@
 .hyt-cat-table tbody td.hyt-actions-cell {
   overflow: visible;
 }
+
+/* ---------- The course records table: six columns that keep their widths ----------
+   Measured at 1440 before this: the actions cell was 242px wide holding 467px of controls,
+   so Open / Flag / Remove ran past the panel edge, and the table's own paging line under it
+   was wider than the panel with its Next button cut off. Two causes, one fix each: a
+   colgroup gives every column a width and the actions column enough for its three controls,
+   and the paging line is the console's own bar outside the scrolling wrapper instead of a
+   hand-built row inside it. The text columns wrap, so a long provider name is read rather
+   than clipped. */
+.hyt-course-table {
+  table-layout: fixed;
+  min-width: 1080px;
+}
+.hyt-course-table .hyt-col-course { width: 34%; }
+.hyt-course-table .hyt-col-provider { width: 19%; }
+.hyt-course-table .hyt-col-track { width: 15%; }
+.hyt-course-table .hyt-col-lang { width: 9%; }
+.hyt-course-table .hyt-col-source { width: 8%; }
+.hyt-course-table .hyt-col-actions { width: 15%; }
+.hyt-course-table tbody td,
+.hyt-course-table thead th { white-space: normal; }
+.hyt-course-table tbody td.hyt-actions-cell,
+.hyt-course-table thead th:last-child { white-space: nowrap; text-align: right; }
+.hyt-course-table tbody td.hyt-actions-cell .hyt-row-actions { flex-wrap: nowrap; justify-content: flex-end; }
+/* The line under the table: the Restore control on the left when there is one, the table's
+   paging on the right, and it wraps rather than overflowing a narrow panel. */
+.hyt-course-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.7rem;
+}
+.hyt-course-foot .hyt-pagination-bar { margin: 0; }
+
+/* The row's own numbers and dates: tabular figures and no wrapping, at the table's one body
+   size rather than the sizes the renderer used to write inline on two cells. */
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-num,
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-when {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The row menu is a control in the table, so it is the size of the other controls on the row:
+   it was 30px tall beside 32px buttons, which reads as a wobble down the column. */
+.hyt-ws-section .hyt-users-table tbody .hyt-kebab-btn {
+  height: 32px;
+  width: 32px;
+  font-size: 0.78rem;
+}
