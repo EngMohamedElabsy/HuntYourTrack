@@ -283,6 +283,71 @@
       font-size: 1.35rem;
       overflow: hidden;
     }
+    /* ── the applicant board ───────────────────────────────────────────────────────────────
+       A table with auto columns moves when a row's words are long: a cover note two lines deep
+       pushed that row's decision buttons somewhere else, so the four columns stopped lining up
+       with their headers and the same button sat at a different x on every row. Fixed columns
+       and a candidate cell that wraps put every row on one grid. */
+    #emp-applicants-table { table-layout: fixed; width: 100%; }
+    #emp-applicants-table .hyt-col-track { width: 16%; }
+    #emp-applicants-table .hyt-col-status { width: 12%; }
+    #emp-applicants-table .hyt-col-decision { width: 31%; }
+    #emp-applicants-table th, #emp-applicants-table td { white-space: normal; vertical-align: top; }
+    #emp-applicants-table td.hyt-applicant-actions { white-space: nowrap; }
+    /* The shared table rule right-aligns every column from the third on (style.css), which is right
+       for a number and wrong for the single word this column holds: the status column is text, so
+       it lines up on the left with the two before it and its own header. The decision column keeps
+       the right edge, which is where a row's actions belong. */
+    #emp-applicants-table th:nth-child(3), #emp-applicants-table td:nth-child(3) { text-align: left; }
+    /* One pill width for every status, so the column reads as a column rather than five words of
+       different lengths sitting at different distances from their header. */
+    .hyt-applicant-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 7rem;
+      justify-content: flex-start;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.5;
+      background: var(--color-background);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
+    }
+    .hyt-applicant-status.is-in-review { background: var(--brand-50); color: var(--brand-700); border-color: transparent; }
+    .hyt-applicant-status.is-accepted { background: var(--success-50); color: var(--success-700); border-color: transparent; }
+    .hyt-applicant-status.is-rejected { background: var(--danger-50); color: var(--danger-700); border-color: transparent; }
+    .hyt-applicant-status.is-withdrawn { background: transparent; color: var(--color-muted-foreground); border-style: dashed; }
+    [data-theme="dark"] .hyt-applicant-status.is-in-review { background: color-mix(in srgb, var(--brand-500) 20%, transparent); color: var(--brand-300); }
+    [data-theme="dark"] .hyt-applicant-status.is-accepted { background: color-mix(in srgb, var(--success-500) 20%, transparent); color: var(--brand-300); }
+    [data-theme="dark"] .hyt-applicant-status.is-rejected { background: color-mix(in srgb, var(--danger-500) 20%, transparent); color: var(--danger-200); }
+    /* The queue under the activity feed. This card shares a row with the applications panel, so a
+       two-line feed inside that height is a bordered box of empty space; what fills it honestly is
+       the work the feed left behind - who is waiting, for which posting, and for how long. */
+    .hyt-waiting-block { margin-top: .9rem; border-top: 1px solid var(--color-border); padding-top: .7rem; }
+    .hyt-waiting-head { margin: 0 0 .4rem; font-size: .78rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--color-muted-foreground); }
+    .hyt-waiting-head span { color: var(--brand-500); }
+    .hyt-waiting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: .6rem; align-items: baseline; padding: .38rem 0; font-size: .86rem; border-bottom: 1px solid var(--color-border); }
+    .hyt-waiting-row:last-of-type { border-bottom: 0; }
+    .hyt-waiting-row span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* The figures row above the board: the strip is a flex row of content-sized boxes, so three
+       figures sat in the left two thirds of a full-width section and the rest of the row was
+       empty. Each cell now takes an equal share of the width it is given, whatever the count. */
+    body[data-hyt-role="employer"] #emp-strip-applicants .hyt-strip,
+    body[data-hyt-role="employer"] #emp-strip-postings .hyt-strip {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    @media (max-width: 700px) {
+      body[data-hyt-role="employer"] #emp-strip-applicants .hyt-strip,
+      body[data-hyt-role="employer"] #emp-strip-postings .hyt-strip {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
     /* On a phone the four figures of this section stacked one per row, so the numbers the section
        exists for sat three screens apart and the first screen held one of them. Two per row puts
        all four in the first screen at 375, with the value a step smaller so a figure and its note
@@ -302,6 +367,19 @@
       body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"] .hyt-kpi8-basis {
         font-size: 0.68rem;
       }
+    }
+
+    /* The five application statuses take the height of the card they sit in. Two cards share a
+       row, so both stretch to the taller one, and a card whose content ends early leaves a band
+       of nothing under its last row. Spacing the rows through the card fills that band with the
+       reading the card already carries: every row keeps its own baseline and its own track width,
+       and no figure is padded or invented. Stacked at 375 the card is as tall as its content, so
+       there is nothing to distribute and the rows keep their compact spacing. */
+    .hyt-panel-card.is-status-bars { display: flex; flex-direction: column; }
+    .hyt-panel-card.is-status-bars #emp-pending-applicants-summary { flex: 1 1 auto; }
+    .hyt-panel-card.is-status-bars .hyt-hbars { flex: 1 1 auto; justify-content: space-between; }
+    @media (max-width: 700px) {
+      .hyt-panel-card.is-status-bars .hyt-hbars { flex: 0 0 auto; justify-content: flex-start; }
     }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
@@ -408,7 +486,7 @@
       </div>
 
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
-        <div class="hyt-panel-card" style="margin-bottom:0;">
+        <div class="hyt-panel-card is-status-bars" style="margin-bottom:0;">
           <div class="hyt-card-head">
             <div>
               <h2>Applications to your postings</h2>
@@ -590,6 +668,12 @@
         <p class="hyt-swipe-hint">Swipe the table sideways for Shortlist, Accept, Reject and Message.</p>
         <div class="hyt-table-wrap">
           <table class="hyt-table" id="emp-applicants-table">
+            <colgroup>
+              <col class="hyt-col-candidate" />
+              <col class="hyt-col-track" />
+              <col class="hyt-col-status" />
+              <col class="hyt-col-decision" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Candidate</th>
@@ -1270,6 +1354,13 @@
         /* The figure names the one day the shape is about - the day the most of this seat's
            deadlines fall on - so R2 gives that column the accent and every other column the
            field. The total is in the sentence above the shape, not in a second figure. */
+        /* The same fortnight as rows: the postings whose deadline falls in it, soonest first. */
+        const soonRows = list.filter((p) => {
+          const d = String(p.deadline || '').slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+          const days = Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / 86400000);
+          return days >= 0 && days <= 14;
+        }).sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
         const peak = buckets.reduce((a, b) => (b.value > a.value ? b : a), buckets[0]);
         const peakDay = peak.value > 0
           ? (window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(peak.label) : peak.label)
@@ -1281,9 +1372,31 @@
           figure: peak.value > 0
             ? { value: String(peak.value), label: (peak.value === 1 ? 'deadline on ' : 'deadlines on ') + peakDay }
             : { value: '0', label: 'deadlines in the next fourteen days' },
-          body: closingSoon > 0
-            ? C.columns(buckets)
-            : C.empty('No posting of yours has a deadline in the next 14 days.'),
+          /* Fourteen columns is a shape when the work falls on many days and an almost empty box
+             when it falls on one: with a single deadline thirteen columns were zero and the card
+             was mostly white space inside a border. Below three dated deadlines the same rows are
+             printed as rows, which fills the width the card was given with the thing it counts. */
+          body: closingSoon === 0
+            ? C.empty('No posting of yours has a deadline in the next 14 days.')
+            : (soonRows.length < 3
+              ? '<div class="hyt-deadline-list">' + soonRows.map((p) => {
+                const days = Math.ceil((new Date(String(p.deadline).slice(0, 10) + 'T23:59:59').getTime() - Date.now()) / 86400000);
+                const tone = days <= 3 ? 'is-soon' : '';
+                const when = days <= 0 ? 'closes today' : days + ' day' + (days === 1 ? '' : 's') + ' left';
+                return '<div class="hyt-deadline-row ' + tone + '"><span>' + escHtml(p.title || 'Untitled post')
+                  + (p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + escHtml(window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty) + '</span>' : '')
+                  + '</span><span class="hyt-deadline-date">' + escHtml(window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(String(p.deadline).slice(0, 10)) : String(p.deadline).slice(0, 10)) + ' · ' + when + '</span></div>';
+              }).join('') + '</div>'
+              : C.columns(buckets))
+            + (closingSoon > 0 && soonRows.length < 3
+              ? '<dl class="hyt-mini-row" style="margin-top:.9rem;">'
+                + '<div><dt>Inside a week</dt><dd>' + soonRows.filter((p) => {
+                  const d = Math.ceil((new Date(String(p.deadline).slice(0, 10) + 'T23:59:59').getTime() - Date.now()) / 86400000);
+                  return d >= 0 && d <= 7;
+                }).length + '</dd></div>'
+                + '<div><dt>Inside a fortnight</dt><dd>' + soonRows.length + '</dd></div>'
+                + '</dl>'
+              : ''),
           source: 'the deadline each of your postings carries' + when + '. A posting with no deadline set is not drawn.'
         });
 
@@ -1659,7 +1772,7 @@
               + (a.coverNote ? '<div class="hyt-applicant-note" style="font-size:.8rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:46ch;">' + escHtml(a.coverNote) + '</div>' : '')
               + '</td>'
               + '<td data-label="Track">' + escHtml(a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set') + '</td>'
-              + '<td data-label="Status">' + escHtml(label) + '</td>'
+              + '<td data-label="Status"><span class="hyt-applicant-status is-' + escHtml(String(a.status || 'submitted').replace(/_/g, '-')) + '">' + escHtml(label) + '</span></td>'
               /* A withdrawn application is a record, not a queue item: the student took it back, so
                  the row stays (the employer did receive it) and the decision controls come off. The
                  route refuses a decision on one too, so a control left here would be a promise the
@@ -1726,10 +1839,16 @@
            and it kept reading that after a decision. */
         const waiting = rows.filter((r) => String(r.status || '') === 'submitted').length;
         const decided = rows.filter((r) => ['in_review', 'accepted', 'rejected'].indexOf(String(r.status || '')) !== -1).length;
+        /* A fourth cell, and it is a reading rather than padding: a student who took an
+           application back is in the total and in neither of the other two, so without it the
+           strip's cells add up to less than the number they sit under. The same rule the postings
+           strip follows. */
+        const withdrawn = rows.filter((r) => String(r.status || '') === 'withdrawn').length;
         fill('emp-strip-applicants', [
           { value: rows.length, label: 'applications', one: 'application', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
           { value: waiting, label: 'waiting on you', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
-          { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' }
+          { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' },
+          { value: withdrawn, label: 'withdrawn', basis: 'taken back by the student', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
         ]);
 
         /* Decisions are counted from the record the history is drawn from, not from the nodes
@@ -1865,11 +1984,12 @@
           if (!c) {
             pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(applicantReason()) + '</p>';
           } else {
-            /* All five statuses, and a ring whose centre is the same figure as the Applications
-               card. It used to plot three of them under the word "applicants", so a rejected
-               application was invisible and the panel's total disagreed with the card above it
-               without saying why. A status with no rows is a true zero from the same response and
-               is printed as one. */
+            /* All five statuses, and only those five. The card used to plot three of them under the
+               word "applicants", so a rejected application was invisible. It then carried a ring
+               whose centre repeated the Applications card and whose segments repeated the bars
+               below it, so the same five numbers were printed twice in one card and the eye learnt
+               to skip it. The bars say the share and the count once. A status with no rows is a
+               true zero from the same response and is printed as one. */
             const byStatus = [
               ['Pending review', Number(c.submitted) || 0],
               ['Shortlisted', Number(c.in_review) || 0],
@@ -1877,15 +1997,15 @@
               ['Rejected', Number(c.rejected) || 0],
               ['Withdrawn', Number(c.withdrawn) || 0]
             ];
-            const total = Number(c.total) || 0;
-            const statusChart = window.HYT_CHARTS && total > 0
-              ? '<div class="is-arming" style="margin-bottom:.75rem;">' +
-                window.HYT_CHARTS.donut(byStatus.map(([label, value]) => ({ label, value })), { big: String(total), small: 'applications' }) +
-                '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each application to your postings.</p></div>'
-              : '';
-            pendingEl.innerHTML = statusChart + byStatus.map(([label, value]) =>
-              '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
-            ).join('');
+            /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
+               a row that puts its figure at the far right of a full-width card leaves the middle of
+               the card empty, which is the thing he is looking at. The bar length is the share of
+               the queue that status holds, so the width carries the reading. */
+            pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
+              ? window.HYT_CHARTS.bars(byStatus.map(([label, value]) => ({ label, value })), { subject: -1 })
+              : byStatus.map(([label, value]) =>
+                '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
+              ).join(''));
             if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
           }
         }
@@ -1971,6 +2091,23 @@
               <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${f.time}</span>
             </div>
           `).join('');
+          /* What the feed left to do, from the same applicant rows the board draws. A card in a
+             two-card row has the height of the taller one, and a two-line feed in that height is a
+             bordered empty box; this is the honest thing to put in it. */
+          const waitingNow = (applicantState.rows || []).filter((a) => String(a.status) === 'submitted');
+          if (waitingNow.length) {
+            actEl.innerHTML += '<div class="hyt-waiting-block">'
+              + '<p class="hyt-waiting-head">Waiting on you <span>' + waitingNow.length + '</span></p>'
+              + waitingNow.slice(0, 4).map((a) => {
+                const t = Date.parse(a.appliedAt);
+                const days = isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 86400000));
+                return '<div class="hyt-waiting-row"><span>' + escHtml(a.name) + '</span>'
+                  + '<span class="text-muted">' + escHtml(a.postingTitle || 'Posting') + '</span>'
+                  + '<span class="text-muted">' + (days === null ? '' : days <= 0 ? 'today' : days + 'd') + '</span></div>';
+              }).join('')
+              + '<button type="button" class="btn btn-outline btn-sm" data-goto-applicants="1" style="margin-top:.6rem;">Review all →</button>'
+              + '</div>';
+          }
         }
       }
 
@@ -2630,6 +2767,14 @@
         });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
+        /* The one control in the activity card: it opens the board the queue under it came from. */
+        const activityHost = document.getElementById('emp-recent-activity');
+        if (activityHost) {
+          activityHost.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-goto-applicants]')) return;
+            if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') window.HYT_WORKSPACE.select('applicants');
+          });
+        }
         /* The posting filter is held on the state, not read back out of the select: the row button
            that asks for one posting can name a posting the select has no option for yet, and a
            select whose value is not among its options reports '' rather than what was asked. */
