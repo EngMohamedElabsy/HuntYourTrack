@@ -110,6 +110,12 @@ services:
       TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-604800}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${APP_PORT_PUBLISHED:-3000}}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
+      # The account that can administer the stack. Required, not defaulted: a deployment nobody can
+      # sign in to as an admin is not deployable, and a default password would be worse than none.
+      # scripts/docker-entrypoint.sh creates it on first boot and leaves an existing one alone.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env (at least 12 characters)}
+      ADMIN_NAME: ${ADMIN_NAME:-Platform Admin}
       # first = seed only when the database is empty; always = re-seed on every boot
       HYT_SEED_ON_BOOT: ${HYT_SEED_ON_BOOT:-first}
     ports:
