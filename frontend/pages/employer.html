@@ -1336,7 +1336,7 @@
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
-              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}">Applicants${apps.length ? ' (' + apps.length + ')' : ''}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}" data-title="${escHtml(p.title || 'This posting')}">Applicants${apps.length ? ' (' + apps.length + ')' : ''}</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
             </div>
@@ -1386,7 +1386,7 @@
         : 'Applicant tracking is not available in this build.';
       const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
-      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all' };
+      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all', postingFilterTitle: '' };
       /* True once this visit has read the employer's postings from the server. The applicants
          table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
       let postingsSynced = false;
@@ -1551,13 +1551,28 @@
         const opt = (id, label) => '<option value="' + escHtml(id) + '">' + escHtml(label) + '</option>';
         const opts = [opt('all', 'All postings' + (applicantState.rows.length ? ' (' + applicantState.rows.length + ')' : ''))];
         groups.forEach((g, id) => opts.push(opt(id, g.title + ' (' + g.n + ')')));
+        /* A posting the employer asked for by name keeps its option whatever the reads have
+           answered so far. This used to fall back to "all" whenever the wanted id was not among
+           the options yet, which is exactly the state a click lands in while the applicant read is
+           still in flight or has answered with no rows for it - so the button set the filter and
+           the next redraw put it back, and a control labelled Applicants (1) opened two. The name
+           now travels on the button, so the option can be drawn before any read names it. */
         if (wanted !== 'all' && !groups.has(wanted)) {
           const named = readPostings().find((p) => String(p.id) === wanted);
-          if (named) opts.push(opt(wanted, (named.title || 'Untitled posting') + ' (0)'));
+          const title = (named && named.title) || applicantState.postingFilterTitle || 'This posting';
+          const known = applicantState.loaded && !applicantState.error && !applicantState.preview;
+          opts.push(opt(wanted, title + (known ? ' (0)' : '')));
         }
         sel.innerHTML = opts.join('');
         const offered = Array.prototype.some.call(sel.options, (o) => o.value === wanted);
-        if (!offered) applicantState.postingFilter = 'all';
+        /* The filter is only dropped when the posting is provably gone: the postings read has
+           answered, it lists postings, this is not one of them, and no applicant row names it. A
+           read that has not answered yet proves nothing and must not clear a choice. */
+        if (!offered && wanted !== 'all' && postingsRead.done && readPostings().length
+          && !readPostings().some((p) => String(p.id) === wanted)) {
+          applicantState.postingFilter = 'all';
+          applicantState.postingFilterTitle = '';
+        }
         sel.value = applicantState.postingFilter;
       }
 
@@ -2243,7 +2258,20 @@
              write buttons never disables opening a queue. */
           const jump = e.target.closest('button[data-jump]');
           if (jump) {
-            applicantState.postingFilter = jump.getAttribute('data-id') || 'all';
+            /* The id on the button is only as fresh as the last paint of this list. A row drawn
+               before a sync rewrote the mirror carries the id the browser held then, and filtering
+               by an id no read knows is how this button opened every posting instead of one: the
+               select could not name the posting and fell back to "all". So the click is resolved
+               against the list as it stands now, by id and then by the title the row is showing. */
+            const clickedId = jump.getAttribute('data-id') || '';
+            const clickedTitle = jump.getAttribute('data-title') || '';
+            const current = readPostings().find((p) => String(p.id) === clickedId)
+              || readPostings().find((p) => p.title === clickedTitle)
+              || null;
+            applicantState.postingFilter = current ? String(current.id) : (clickedId || 'all');
+            /* The name comes with the id, so the select can name the posting before any read
+               answers - and cannot fall back to "all" while a read is still in flight. */
+            applicantState.postingFilterTitle = clickedTitle || (current && current.title) || '';
             if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
               window.HYT_WORKSPACE.select(jump.getAttribute('data-jump'));
             } else {
@@ -2570,6 +2598,9 @@
         if (applicantPostingFilter) {
           applicantPostingFilter.addEventListener('change', () => {
             applicantState.postingFilter = applicantPostingFilter.value || 'all';
+            const picked = applicantPostingFilter.selectedOptions && applicantPostingFilter.selectedOptions[0];
+            applicantState.postingFilterTitle = applicantState.postingFilter === 'all' ? ''
+              : String((picked && picked.textContent) || '').replace(/\s*\(\d+\)\s*$/, '');
             renderApplicants();
           });
         }
