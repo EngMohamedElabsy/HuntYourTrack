@@ -230,7 +230,8 @@ docker compose ps
 
 Three services: the app (`Dockerfile`, Node 20), MySQL 8.0.36 and MongoDB 7.0.14, all health checked,
 and the app starts only once both databases answer. It migrates, seeds on first boot and serves on
-<http://localhost:3000>. MySQL publishes on 3307 and MongoDB on 27018. `docker compose down` keeps the two
+<http://localhost:3000>. On the first boot the app may restart once or twice while the two databases
+finish initialising. MySQL publishes on 3307 and MongoDB on 27018. `docker compose down` keeps the two
 data volumes, `down -v` deletes them.
 
 `.env.example` works as shipped for a local stack. The four values compose refuses to start without
@@ -259,6 +260,19 @@ CREATE DATABASE huntyourtrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'hyt_app'@'localhost' IDENTIFIED BY '<the MYSQL_PASSWORD from .env>';
 GRANT ALL PRIVILEGES ON huntyourtrack.* TO 'hyt_app'@'localhost';
 ```
+
+MongoDB needs a URI that matches the server you have. `.env.example` points at a MongoDB with a user
+`hyt` and the password in `MONGO_INITDB_ROOT_PASSWORD`, which is what the Docker path creates. A local
+MongoDB installed without authentication has no such user, so set
+
+```
+MONGO_URI=mongodb://127.0.0.1:27017/huntyourtrack_catalog
+```
+
+in `.env` and leave `MONGO_DB_NAME` as it is. If your MongoDB does require authentication, put its own
+credentials in `MONGO_URI` instead. Either way, `/api/v1/health` answers `"status":"degraded"` with
+`"mongo":false` when the URI is wrong, and `npm run seed` fails on authentication while the site still
+serves the catalogue from the shipped data.
 
 `npm start` with no `DATABASE_MODE` is `auto`: MySQL when it answers, the shipped dataset when it does
 not. `npm run reset` drops the tables, replays every migration and seeds again.
