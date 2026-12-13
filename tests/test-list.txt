@@ -101,6 +101,7 @@ tests/mongo-health-probe.test.js
 tests/navigation-api-base.test.js
 tests/needs-seed.test.js
 tests/no-certificate-key.test.js
+tests/no-insert-into-users-view.test.js
 tests/onboarding-flow.test.js
 tests/onboarding.test.js
 tests/one-deploy.test.js
