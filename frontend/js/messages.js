@@ -772,7 +772,7 @@
           <div>
             <h3>No conversations yet</h3>
             <p>${viewer === 'admin'
-              ? 'A conversation appears here when one of them writes.'
+              ? 'A conversation appears here when one of them writes. Your reply goes back into the thread.'
               : 'Write below to start a conversation.'}</p>
           </div>
           ${viewer === 'admin' ? `<div class="hyt-empty-actions">
