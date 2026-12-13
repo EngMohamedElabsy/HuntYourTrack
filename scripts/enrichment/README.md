@@ -18,6 +18,20 @@ On a machine with the database the third step is not needed: the seed reads the 
 writes the same rows. The applier exists so the projection can be produced and checked without one,
 and it replays the seed's own rule over the whole tree before it writes anything.
 
+## Where to pick up
+
+```bash
+node scripts/enrichment/read-course-pages.js --limit=2000   # continue from where the last run stopped
+node scripts/enrichment/coverage.js                         # how many rows carry each field now
+node scripts/enrichment/coverage.js --refused               # every host the reader does not read, and why
+```
+
+The first command is the whole resume: a page already in
+`database/registry/page-reads/courses.json` is not fetched again, so `--limit` counts new pages, not
+work already done. After reading, the second and third steps at the top of this file turn the reads
+into the catalogue; `coverage.js` then says what the cards hold. Nothing needs to be cleaned up
+between runs.
+
 ## What a field may be filled from
 
 | field | where the value comes from | refused when |
