@@ -33,6 +33,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var nodeEls = {};
   /* the notes on the canvas, by id: a note is not a box and is not in nodeEls */
   var noteNodes = {};
+  var drawNoteArmed = false, noteDraw = null;
   var nodeHtmlCache = {};
   var edgeEls = {};
   var markerIds = {};
@@ -59,7 +60,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function blank() {
     return {
-      ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
+      ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {}, cardText: {},
       /* notes are boxes the person wrote on the canvas: text, where it sits, how big it is.
          They are not plan boxes - no course, no number, no layer - so they live apart from ids. */
       cards: [],
@@ -171,6 +172,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.ids = Array.isArray(raw.ids) ? raw.ids.filter(function (x) { return typeof x === 'string' && x; }) : [];
     s.pos = (raw.pos && typeof raw.pos === 'object') ? raw.pos : {};
     s.notes = (raw.notes && typeof raw.notes === 'object') ? raw.notes : {};
+    s.cardText = {};
+    if (raw.cardText && typeof raw.cardText === 'object') s.ids.forEach(function (id) {
+      var value = Object.prototype.hasOwnProperty.call(raw.cardText, id) && raw.cardText[id];
+      if (!value || typeof value !== 'object' || typeof value.title !== 'string' || !value.title.trim()) return;
+      s.cardText[id] = { title: value.title.trim().slice(0, 90), blurb: String(value.blurb || '').slice(0, 600) };
+    });
     s.custom = (raw.custom && typeof raw.custom === 'object') ? raw.custom : {};
     /* an own box is a title and the words the student typed, and both are theirs: they are
        kept as written, trimmed of nothing but length. */
@@ -281,7 +288,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.cardText,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k]]);
   }
 
@@ -311,8 +318,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
    * work a second time. */
   function adoptGuestRoadmap(track) {
     var guest = readJson(guestKey(track));
-    if (!guest || !Array.isArray(guest.ids) || !guest.ids.length) return false;
+    if (!guest) return false;
     var incoming = adopt(guest, blank());
+    if (!incoming.ids.length && !incoming.cards.length) return false;
     incoming.track = track || incoming.track || '';
     incoming.layout = state.layout;
     state = incoming;
@@ -442,6 +450,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function isUntouchedSeed() {
+    if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
         && state.edges.length === state.seeded.edges
@@ -616,9 +625,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { provider: pick, platform: platform };
   }
 
+  function cardItem(c, id) {
+    var edit = Object.prototype.hasOwnProperty.call(state.cardText, id) && state.cardText[id];
+    return edit ? Object.assign({}, c, { id: id, title: edit.title, blurb: edit.blurb, customBlurb: true }) : c;
+  }
+
   function itemFor(id) {
     var c = byId(id);
-    if (c) return c;
+    if (c) return cardItem(c, id);
     if (id.indexOf('step:') === 0) {
       var bits = id.split(':');
       var L = ladderById(bits[1]);
@@ -635,7 +649,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!node && nodes.length) node = nodes[0];
       var hits = node ? nodeCourses(L.id, layer, node) : layerMatches(L.id, layer);
       var top = dominantProvider(hits);
-      return {
+      return cardItem({
         id: id, step: true, ladder: L.id, ladderName: L.name,
         layer: n, layers: L.layers.length,
         node: node ? String(node.name || '') : '',
@@ -650,7 +664,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         provider: top.provider,
         platform: top.platform,
         track: 'step-' + L.id
-      };
+      }, id);
     }
     if (id.indexOf('ach:') === 0) {
       var hit = null;
@@ -943,7 +957,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function snapshot() {
     return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
-      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards });
+      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText });
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -956,7 +970,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { snap = JSON.parse(raw); } catch (e) { return; }
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
-    state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || [];
+    state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
     save(); render();
     announce('Undone.');
   }
@@ -1064,7 +1078,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           '<span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>') +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
-      (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
+      (c.blurb ? '<p class="hyt-node-blurb' + (c.customBlurb ? ' is-custom' : '') + '">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
@@ -1073,12 +1087,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return '<li><a href="details.html?id=' + encodeURIComponent(k.id) + '">' + esc(k.title) + '<span>' + esc(k.provider || '') + '</span></a></li>';
       }).join('') + '</ul>' +
         (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') +
-        '<button type="button" class="hyt-node-note-btn" data-edit="' + esc(c.id) + '">' +
-          (note ? 'Edit the note on this box' : 'Write a note on this box') + '</button>' +
+        '<button type="button" class="hyt-node-note-btn" data-card-settings="' + esc(c.id) + '">' +
+          'Edit this roadmap card</button>' +
         '</div>' : '') +
       '<div class="hyt-node-actions">' +
         doneButton(c) +
-        '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="' + (note ? 'Edit the note on this box' : 'Add a note to this box') + '" aria-label="' + (note ? 'Edit the note on ' : 'Add a note to ') + esc(c.title) + '">&#9998;</button>' +
+        '<button type="button" class="hyt-node-btn" data-card-settings="' + esc(c.id) + '" title="Edit this roadmap card" aria-label="Edit roadmap card: ' + esc(c.title) + '">&#9998;</button>' +
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove this block" aria-label="Remove ' + esc(c.title) + '">&times;</button>' +
       '</div>' +
@@ -1124,14 +1138,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            both its tooltip and its aria-label. A screen reader heard a promise nothing on this page
            keeps: the roadmap cannot enrol anybody, and the label now says where the press goes. */
         '<a class="hyt-node-btn" href="' + esc(c.enrollmentUrl || '#') + '" target="_blank" rel="noopener noreferrer" title="Open on the provider\'s site" aria-label="Open ' + esc(c.title) + ' on the provider\'s site">&#8599;</a>' +
-        '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Add a note to this step" aria-label="Add a note to ' + esc(c.title) + '">&#9998;</button>' +
+        '<button type="button" class="hyt-node-btn" data-card-settings="' + esc(c.id) + '" title="Edit this roadmap card" aria-label="Edit roadmap card: ' + esc(c.title) + '">&#9998;</button>' +
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>';
     return '<span class="hyt-node-track">' + esc(trackLabel) + '</span>' +
       '<h2 class="hyt-node-title">' + titleHtml + '</h2>' +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
-      (c.text ? '<p class="hyt-node-text">' + esc(c.text) + '</p>' : '') +
+      ((c.own ? c.text : c.blurb) ? '<p class="hyt-node-text">' + esc(c.own ? c.text : c.blurb) + '</p>' : '') +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       layerSelect(c) +
@@ -1191,20 +1205,66 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
+  function editCardSettings(id, trigger) {
+    var c = itemFor(id);
+    if (!c || c.ach || c.own) return;
+    var plan = state;
+    var dialog = document.createElement('dialog');
+    dialog.className = 'hyt-card-settings';
+    dialog.setAttribute('aria-label', 'Edit roadmap card');
+    dialog.innerHTML = '<form class="hyt-node-edit">' +
+      '<h2>Edit roadmap card</h2><p>Changes apply to your roadmap only, not the course catalogue.</p>' +
+      '<label><span>Card title</span><input name="title" maxlength="90" required autofocus></label>' +
+      '<label><span>Card description</span><textarea name="blurb" maxlength="600" rows="2"></textarea></label>' +
+      '<label><span>Note</span><textarea name="note" maxlength="2000" rows="3"></textarea></label>' +
+      '<div class="hyt-node-edit-actions"><button class="btn btn-primary btn-sm" type="submit">Save</button>' +
+      '<button type="button" class="hyt-node-edit-cancel">Cancel</button></div></form>';
+    var form = dialog.querySelector('form');
+    var title = form.elements.namedItem('title');
+    var blurb = form.elements.namedItem('blurb');
+    var note = form.elements.namedItem('note');
+    title.value = c.title || '';
+    blurb.value = c.blurb || '';
+    note.value = state.notes[id] || '';
+    title.addEventListener('input', function () { title.setCustomValidity(''); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!title.value.trim()) { title.setCustomValidity('Enter a card title.'); title.reportValidity(); return; }
+      if (plan !== state || state.ids.indexOf(id) < 0) { dialog.close(); return; }
+      var nextTitle = title.value.trim(), nextBlurb = blurb.value.trim(), nextNote = note.value.trim();
+      if (nextTitle !== c.title || nextBlurb !== (c.blurb || '') || nextNote !== (state.notes[id] || '')) {
+        pushUndo();
+        if (nextTitle !== c.title || nextBlurb !== (c.blurb || '')) state.cardText[id] = { title: nextTitle, blurb: nextBlurb };
+        if (nextNote) state.notes[id] = nextNote; else delete state.notes[id];
+        save(); render();
+        announce('Roadmap card saved.', 'Undo', undo);
+      }
+      dialog.close();
+    });
+    dialog.querySelector('.hyt-node-edit-cancel').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });
+    dialog.addEventListener('close', function () {
+      dialog.remove();
+      var next = trigger.isConnected ? trigger : Array.prototype.find.call(document.querySelectorAll('[data-card-settings]'), function (b) {
+        return b.getAttribute('data-card-settings') === id;
+      });
+      if (next) next.focus({ preventScroll: true });
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
   function wireNodeActions(node) {
+    Array.prototype.forEach.call(node.querySelectorAll('[data-card-settings]'), function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); editCardSettings(b.getAttribute('data-card-settings'), b); });
+    });
     Array.prototype.forEach.call(node.querySelectorAll('[data-remove]'), function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); removeNode(b.getAttribute('data-remove')); });
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-edit]'), function (b) {
       b.addEventListener('click', function (e) {
         e.stopPropagation();
-        var target = b.getAttribute('data-edit');
-        if (state.custom[target]) { startEdit(target); return; }
-        var next = window.prompt('A note on this step (kept in your roadmap, not on the course):', state.notes[target] || '');
-        if (next === null) return;
-        pushUndo();
-        if (String(next).trim()) state.notes[target] = String(next).trim(); else delete state.notes[target];
-        save(); render();
+        startEdit(b.getAttribute('data-edit'));
       });
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-done]'), function (b) {
@@ -1514,17 +1574,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* One press adds a note where the person is looking. It is placed at the middle of the visible
      canvas, in world units, so it lands in front of them at any scale. */
-  function addNote() {
+  function addNote(box) {
     if (!el.cv) return;
+    if (state.cards.length >= 60) { announce('This plan already has 60 canvas notes.'); return; }
     pushUndo();
     var rect = el.cv.getBoundingClientRect();
     var k = state.view.k || 1;
     var w = 280, h = 160;
     var c = {
       id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
-      x: Math.round((rect.width / 2 - state.view.x) / k - w / 2),
-      y: Math.round((rect.height / 2 - state.view.y) / k - h / 2),
-      w: w, h: h, text: ''
+      x: box ? box.x : Math.round((rect.width / 2 - state.view.x) / k - w / 2),
+      y: box ? box.y : Math.round((rect.height / 2 - state.view.y) / k - h / 2),
+      w: box ? box.w : w, h: box ? box.h : h, text: ''
     };
     state.cards = (state.cards || []).concat([c]);
     save(); render();
@@ -2055,7 +2116,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var item = itemFor(id);
     pushUndo();
     state.ids = state.ids.filter(function (x) { return x !== id; });
-    delete state.pos[id]; delete state.notes[id]; delete state.custom[id];
+    delete state.pos[id]; delete state.notes[id]; delete state.custom[id]; delete state.cardText[id];
     state.edges = state.edges.filter(function (e) { return e.from !== id && e.to !== id; });
     if (connectFrom === id) cancelConnect(true);
     save(); render();
@@ -2300,12 +2361,51 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
   }
 
+  function setDrawNote(on) {
+    drawNoteArmed = !!on;
+    if (noteDraw) {
+      var drawing = noteDraw;
+      noteDraw = null;
+      drawing.ghost.remove();
+      if (drawing.cv.hasPointerCapture(drawing.id)) drawing.cv.releasePointerCapture(drawing.id);
+    }
+    syncDrawNote();
+  }
+
+  function syncDrawNote() {
+    var b = document.getElementById('hyt-draw-note');
+    if (b) b.setAttribute('aria-pressed', drawNoteArmed ? 'true' : 'false');
+    if (el.cv) el.cv.classList.toggle('drawing-note', drawNoteArmed);
+  }
+
+  function drawNoteBounds(cv, e) {
+    var r = cv.getBoundingClientRect();
+    var end = worldPoint(Math.max(r.left, Math.min(r.right, e.clientX)), Math.max(r.top, Math.min(r.bottom, e.clientY)));
+    var start = noteDraw.start;
+    var w = Math.max(180, Math.min(900, Math.round(Math.abs(end.x - start.x))));
+    var h = Math.max(100, Math.min(700, Math.round(Math.abs(end.y - start.y))));
+    return { x: Math.round(end.x < start.x ? start.x - w : start.x),
+      y: Math.round(end.y < start.y ? start.y - h : start.y), w: w, h: h };
+  }
+
   function wireViewport(cv) {
     cv.addEventListener('pointerdown', function (e) {
       if (state.layout === 'layers') return;
-      if (e.target.closest('.hyt-cnode')) return;
+      if (e.target.closest('.hyt-cnode, .hyt-note')) return;
       if (e.target.closest('.hyt-edge-hit')) return;
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+      if (drawNoteArmed) {
+        if (e.button !== 0 || noteDraw) return;
+        var ghost = document.createElement('div');
+        ghost.className = 'hyt-note-outline';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.hidden = true;
+        el.world.appendChild(ghost);
+        noteDraw = { id: e.pointerId, cv: cv, ghost: ghost, start: worldPoint(e.clientX, e.clientY), x: e.clientX, y: e.clientY };
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        e.preventDefault();
+        return;
+      }
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (Object.keys(pointers).length >= 2) { beginPinch(); return; }
       pan = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y, moved: false };
@@ -2315,6 +2415,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     cv.addEventListener('pointermove', function (e) {
+      if (noteDraw && noteDraw.id === e.pointerId) {
+        if (Math.hypot(e.clientX - noteDraw.x, e.clientY - noteDraw.y) < 5 && noteDraw.ghost.hidden) return;
+        var box = drawNoteBounds(cv, e);
+        var ghost = noteDraw.ghost;
+        ghost.style.transform = 'translate(' + box.x + 'px,' + box.y + 'px)';
+        ghost.style.width = box.w + 'px'; ghost.style.height = box.h + 'px';
+        ghost.hidden = false;
+        return;
+      }
       if (pointers[e.pointerId]) { pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
       if (pinch && Object.keys(pointers).length >= 2) { movePinch(); e.preventDefault(); return; }
       if (!pan || pan.id !== e.pointerId) return;
@@ -2326,6 +2435,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     function endPointer(e) {
+      if (noteDraw && noteDraw.id === e.pointerId) {
+        var box = null;
+        if (e.type === 'pointerup') {
+          box = Math.hypot(e.clientX - noteDraw.x, e.clientY - noteDraw.y) >= 5
+            ? drawNoteBounds(cv, e) : { x: Math.round(noteDraw.start.x), y: Math.round(noteDraw.start.y), w: 280, h: 160 };
+        }
+        setDrawNote(false);
+        if (box) addNote(box);
+        return;
+      }
       delete pointers[e.pointerId];
       if (pinch && Object.keys(pointers).length < 2) { pinch = null; save(); }
       if (pan && pan.id === e.pointerId) {
@@ -2336,13 +2455,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     cv.addEventListener('pointerup', endPointer);
     cv.addEventListener('pointercancel', endPointer);
+    cv.addEventListener('lostpointercapture', endPointer);
     cv.addEventListener('wheel', function (e) {
       if (state.layout === 'layers') return;
       e.preventDefault();
-      zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
+      if (!noteDraw) zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
     }, { passive: false });
     cv.addEventListener('dblclick', function (e) {
-      if (e.target.closest('.hyt-cnode') || e.target.closest('.hyt-edge-hit')) return;
+      if (drawNoteArmed || e.target.closest('.hyt-cnode, .hyt-note, .hyt-edge-hit')) return;
       zoomAt(1.25, e.clientX, e.clientY);
     });
   }
@@ -3187,14 +3307,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     clearBands();
     if (state.layout !== 'canvas') { renderFlow(host, list); syncControls(); return; }
     host.style.minHeight = '';
-    if (!list.length) {
+    if (!list.length && !state.cards.length && !drawNoteArmed) {
       host.innerHTML = emptyHtml();
       el.cv = null;
       syncControls();
       return;
     }
     ensureCanvas(host);
-    sizeCanvas();
+    if (full) { el.cv.classList.add('is-full'); sizeFullCanvas(); } else sizeCanvas();
     syncNodes();
     syncNotes();
     ensurePositions();
@@ -3217,6 +3337,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       n.hidden = state.layout !== 'canvas';
     });
     syncLayoutButtons();
+    syncDrawNote();
   }
 
   /* ── add, remove, templates, own boxes, search, drop ─────────────────────── */
@@ -3259,6 +3380,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var L = ladderForTrack(track);
     state.track = track;
     state.notes = {};
+    state.cardText = {};
     state.custom = {};
     state.pos = {};
     state.edges = [];
@@ -3415,6 +3537,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function changeTrack(next) {
     if (!next || next === state.track) return;
+    setDrawNote(false);
     save();
     var had = !!readJson(storeKey(next));
     load(next);
@@ -3588,6 +3711,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function setFull(on) {
+    if (drawNoteArmed) setDrawNote(false);
     var panel = fullPanel();
     var cv = el.cv;
     if (on && !full) {
@@ -3721,7 +3845,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        store an achievement id in the plan's edges, and the plan would then reference a record it
        does not own. So the join row offers plan boxes only. */
     var list = items().filter(function (c) { return !c.ach; });
-    var key = list.map(function (c) { return c.id; }).join('|');
+    var key = JSON.stringify(list.map(function (c) { return [c.id, boxOptionLabel(c)]; }));
     if (el2.from.getAttribute('data-boxes') !== key) {
       var keepFrom = el2.from.value, keepTo = el2.to.value;
       el2.from.innerHTML = '';
@@ -3800,6 +3924,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       b.addEventListener('click', function () {
         var next = b.getAttribute('data-layout');
         if (next === state.layout) return;
+        setDrawNote(false);
         state.layout = next;
         withMove(function () { save(); render(); });
         if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
@@ -3816,7 +3941,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var tidy = document.getElementById('hyt-tidy');
     if (tidy) tidy.addEventListener('click', tidyLayout);
     var addNoteBtn = document.getElementById('hyt-add-note');
-    if (addNoteBtn) addNoteBtn.addEventListener('click', addNote);
+    if (addNoteBtn) addNoteBtn.addEventListener('click', function () {
+      setDrawNote(false);
+      if (!el.cv) { ensureCanvas(document.getElementById('hyt-graph')); if (full) sizeFullCanvas(); else sizeCanvas(); }
+      addNote();
+    });
+    var drawNoteBtn = document.getElementById('hyt-draw-note');
+    if (drawNoteBtn) drawNoteBtn.addEventListener('click', function () {
+      setDrawNote(!drawNoteArmed);
+      render();
+      announce(drawNoteArmed ? 'Drag on empty canvas to draw a note, or click to drop a standard note.' : 'Draw note canceled.');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !drawNoteArmed) return;
+      setDrawNote(false);
+      render();
+      announce('Draw note canceled.');
+      e.preventDefault(); e.stopPropagation();
+    }, true);
     var reset = document.getElementById('hyt-reset-layout');
     if (reset) reset.addEventListener('click', resetLayout);
 
@@ -4111,6 +4253,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var holdsNothing = !state.ids.length
         && !Object.keys(state.custom || {}).length
         && !Object.keys(state.notes || {}).length
+        && !state.cards.length
         && !Object.keys(state.done || {}).length;
       if (trackWasChosen && holdsNothing) seedTrack(track);
       renderRail();
@@ -4161,7 +4304,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var clear = document.getElementById('hyt-rm-clear');
       if (clear) clear.addEventListener('click', function () {
         pushUndo();
-        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.edges = []; state.layers = 1;
+        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.edges = []; state.layers = 1;
         state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
@@ -4182,7 +4325,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           }
           setSaveState('local'); return;
         }
-        var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length);
+        var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length) && !(Array.isArray(remoteDoc.cards) && remoteDoc.cards.length);
         if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
         /* Work this browser made while the account could not be reached: it is on this device and
            nowhere else, and without this it would live and die there. A load still writes nothing
@@ -4191,7 +4334,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            overwritten by it. If another device has written since, its copy is newer and wins. */
         /* Positions are derived - the layout writes them on every draw - so the comparison is the
            content a person authored: which boxes, what they say, what is done, what is joined. */
-        var contentOf = function (v) { return JSON.stringify([v.ids, v.notes, v.custom, v.done, v.edges]); };
+        var contentOf = function (v) { return JSON.stringify([v.ids, v.notes, v.custom, v.done, v.edges, v.cardText, v.cards]); };
         var incomingDoc = adopt(remoteDoc, blank());
         /* A ladder this page drew is not a plan, and it never wins over one. It used to: the row's
            updated_at is a DATETIME string, Number() read it as NaN, so the account's copy always
@@ -4249,7 +4392,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
           if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
-          if (latest.track === state.track && state.ids.length) return;
+          if (latest.track === state.track && (state.ids.length || state.cards.length)) return;
           /* the named track has to be one this page can open: a stored row can outlive its track in
              the catalogue, and opening that id would draw a plan under a track nobody can select */
           var known = CATALOG.some(function (c) { return c && c.track === latest.track; });
