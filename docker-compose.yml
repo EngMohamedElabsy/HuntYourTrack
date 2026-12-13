@@ -111,6 +111,9 @@ services:
       # blank means the site may only be called from the host it is served on, which is what this
       # stack does; name origins here only for a site hosted somewhere else
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      # The origin password-reset links point at. Built from this and never from the request's
+      # Host header, which the caller writes.
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
       # The account that can administer the stack. Required, not defaulted: a deployment nobody can
       # sign in to as an admin is not deployable, and a default password would be worse than none.
