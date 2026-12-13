@@ -450,9 +450,20 @@
                 facets.write();
                 const tabCounts = { courses: matchedCourses.length + companyCourses.length,
                     internships: matchedOpps.length, jobs: matchedJobs.length, orgs: matchedOrgs.length };
-                const count = currentTab === 'all' ? Object.values(tabCounts).reduce((total, n) => total + n, 0) : tabCounts[currentTab];
-                const countText = `${(count || 0).toLocaleString('en-US')} catalogue ${count === 1 ? 'result' : 'results'}`;
-                document.getElementById('search-facet-count').textContent = countText;
+                /* The Students tab draws the people slot and no catalogue section at all, so it
+                   has no catalogue number to name. It used to fall through the tabCounts lookup as
+                   undefined, print "0 catalogue results", and publish that zero to the rail's own
+                   head - a line saying nothing matched, sitting directly above the people cards
+                   that did. No section, no count: the line and the rail head go empty instead of
+                   telling a reader the catalogue answered with nothing. */
+                const drawsCatalogue = currentTab !== 'students';
+                const count = drawsCatalogue
+                    ? (currentTab === 'all' ? Object.values(tabCounts).reduce((total, n) => total + n, 0) : tabCounts[currentTab])
+                    : 0;
+                const countText = drawsCatalogue ? `${(count || 0).toLocaleString('en-US')} catalogue ${count === 1 ? 'result' : 'results'}` : '';
+                const countLine = document.getElementById('search-facet-count');
+                countLine.textContent = countText;
+                countLine.hidden = !countText;
                 document.documentElement.setAttribute('data-catalogue-count', countText);
                 window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: countText } }));
             }
