@@ -26,14 +26,17 @@ const http = require('http');
 
 const env = require('./config/env');
 const { createApp } = require('./app');
-const { resolveMode, rememberMode, fallbackRefusal } = require('./mode');
+const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
 // A service this server was told to supervise is started here, before anything tries to reach it,
 // so the connection that follows is to a process this server owns and can therefore restart or
 // stop. With nothing configured this does nothing at all.
 require('./services/managed').startSupervised();
 
 function defaultMode() {
-    return String(process.env.DATABASE_MODE || '').trim().toLowerCase() === 'full' ? 'full' : 'lite';
+    /* Full is the only mode the product runs in now: a missing database is a refusal, not a reason
+       to serve the shipped dataset. DATABASE_MODE=lite still exists for the test harness, and it is
+       the only way to reach that path. */
+    return String(process.env.DATABASE_MODE || '').trim().toLowerCase() === 'lite' ? 'lite' : 'full';
 }
 
 /**
@@ -46,6 +49,15 @@ function createServer(options = {}) {
 }
 
 async function start() {
+    const probe = await probeDatabases();
+    if (!probe.ok) {
+        console.error('');
+        console.error(`[mode] ${probe.reason}`);
+        console.error(`[mode] ${probe.hint}`);
+        console.error('[mode] full mode is the only mode: the app will not serve the shipped dataset instead.');
+        console.error('');
+        process.exit(1);
+    }
     const resolved = await resolveMode();
     const { mode, reason, hint, fallback } = resolved;
     rememberMode(resolved);

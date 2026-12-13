@@ -78,9 +78,8 @@ function modeInfo() {
  * a file that the next restart throws away. Refusing to start is the only answer that cannot be
  * mistaken for a working deployment; the message names both ways out.
  */
-function fallbackRefusal(info, nodeEnv = env.nodeEnv) {
+function fallbackRefusal(info) {
   if (!info || !info.fallback) return null;
-  if (String(nodeEnv).trim().toLowerCase() !== 'production') return null;
   return [
     'refusing to start in production on the shipped dataset.',
     `DATABASE_MODE was not set to "lite", so the ${info.reason} fallback was a guess, not a choice.`,
@@ -89,4 +88,38 @@ function fallbackRefusal(info, nodeEnv = env.nodeEnv) {
   ].join(' ');
 }
 
-module.exports = { resolveMode, rememberMode, modeInfo, fallbackRefusal };
+/**
+ * Is the stack this build needs actually there? Full mode is the only mode the product runs in, so
+ * a missing database is a reason to stop and name the one that is missing, not a reason to serve the
+ * shipped dataset: the old behaviour answered 200 on every page while writing to a file inside the
+ * container, which is the worst way to be broken. The message names the host and the port so the
+ * reader knows which process to start.
+ */
+async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000)) {
+  try {
+    const { one } = require('./db/mysql');
+    await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
+  } catch (err) {
+    return {
+      ok: false,
+      database: 'mysql',
+      reason: `MySQL is not reachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
+      hint: 'Start MySQL and set MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD and MYSQL_DB; .env.example carries the values this repository publishes.',
+    };
+  }
+  try {
+    const mongo = require('./db').mongo;
+    if (mongo && typeof mongo.ping === 'function') await withTimeout(mongo.ping(), probeMs, 'MongoDB');
+    else if (mongo && typeof mongo.connect === 'function') await withTimeout(mongo.connect(), probeMs, 'MongoDB');
+  } catch (err) {
+    return {
+      ok: false,
+      database: 'mongodb',
+      reason: `MongoDB is not reachable at ${env.mongo && env.mongo.uri ? env.mongo.uri : 'MONGO_URI'} (${err.code || err.message})`,
+      hint: 'Start MongoDB and set MONGO_URI; .env.example carries the value this repository publishes.',
+    };
+  }
+  return { ok: true };
+}
+
+module.exports = { resolveMode, rememberMode, modeInfo, fallbackRefusal, probeDatabases };
