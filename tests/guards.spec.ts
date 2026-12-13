@@ -104,7 +104,17 @@ test('a session for the wrong kind of account is refused, and says which', async
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
 
   await page.goto('/pages/admin.html');
-  await page.waitForURL(/auth\.html/, { timeout: 10000 });
-  expect(new URL(page.url()).searchParams.get('error')).toBe('unauthorized');
-  await expect(page.locator('#auth-status')).toContainText('that page belongs to a different kind of account');
+  /* Signed in, on another account type's page. This used to bounce to auth.html?error=unauthorized,
+     which paints a sign-in form in front of somebody who is already signed in - a head administrator
+     reported the console as unreachable because of it. The contract now: the page stays where it is,
+     the card names the account type it needs and the one this is, the session survives, and the one
+     button reaches the workspace this account actually has. */
+  await expect(page.locator('#hyt-wrong-workspace')).toBeVisible({ timeout: 10000 });
+  await expect(page).toHaveURL(/\/pages\/admin\.html/);
+  await expect(page.locator('#hyt-wrong-workspace h1')).toContainText('signed in as a student');
+  await expect(page.locator('#hyt-wrong-workspace a.hyt-so-in')).toHaveAttribute('href', 'student.html');
+  await page.locator('#hyt-wrong-workspace a.hyt-so-in').click();
+  await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
+  /* The session was never cleared, so the workspace opens instead of asking for a sign-in again. */
+  await expect(page).not.toHaveURL(/auth\.html/);
 });
