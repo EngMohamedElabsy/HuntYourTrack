@@ -1714,6 +1714,12 @@
         /* He asked for the visual plate only when the record has a visual: an empty designed cover
            was a large empty box on a card whose own detail was two lines. */
         const hasVisual = !!thumb;
+        /* The cover band prints the provider's name, so the row under it does not print it again:
+           an internship card read "MICROSOFT" in the band and "Microsoft" immediately below it,
+           which is one name too many. Any other credit line - the instructor, the platform -
+           still prints, because the cover does not carry it. */
+        const rowCredit = (hasVisual && credit.author
+            && String(credit.author).trim().toLowerCase() === String(provider).trim().toLowerCase()) ? '' : credit.author;
         const coverLabel = isCourse ? trackLabel : typeChip;
         const region = recordedRegion(item.region);
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
@@ -1867,7 +1873,7 @@
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    <span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>
+                    ${(!isCourse && hasVisual) ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${!hasVisual ? '' : isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
@@ -1884,7 +1890,7 @@
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${credit.author}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${isCourse ? '' : `<span class="hyt-kind-chip">${typeChip}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
