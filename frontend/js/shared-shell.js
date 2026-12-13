@@ -125,6 +125,10 @@
             try { return String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { return ''; }
         })();
         const savedRole = sessionRoleForSaved || String(role || '').toLowerCase();
+        /* The account this browser is signed in to, read before anything is drawn: its photo is
+           the chip's first face, not something the account read swaps in a moment later. */
+        const cachedAccount = sessionUser();
+        const cachedAvatar = cachedAccount && cachedAccount.avatarUrl;
         /* The bookmark goes to the saved list for a student and for a visitor with no session at
            all, and to the catalogue only for a seat that has no saved section to open (employer,
            admin, provider). It used to depend on the page as well as on the reader: the landing
@@ -151,11 +155,11 @@
            below is what tells bindAccountMenu which of the two it is at click time. */
         const accountChip = publicMode
             ? `<a class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" data-guest="${opts.guest ? '1' : '0'}" href="${opts.accountHref || navPrefix + 'auth.html'}">
-                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : escapeHtml(opts.accountInitial || '?')}</span>
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : firstPaintFace(cachedAvatar, escapeHtml(opts.accountInitial || '?'))}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(opts.accountName || 'Sign in')}</span>
                         </a>`
             : `<button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account menu" aria-haspopup="menu">
-                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${firstPaintFace(cachedAvatar, escapeHtml((roleLabel || 'U').charAt(0).toUpperCase()))}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>`;
         const header = `
@@ -2090,12 +2094,35 @@
        as a broken image; a person reads as "you, when you sign in". */
     var GUEST_GLYPH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
+    /* One definition of what an avatar address may be, because two places now paint it: the first
+       paint, straight into the bar's markup, and the account read that follows. An <img src> is
+       not the place to discover that a string was not an address. */
+    function isAccountAvatarUrl(value) {
+        return typeof value === 'string' && value.length <= 200000 &&
+            /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(value);
+    }
+
+    /* The chip's face at the moment the bar is drawn. The account read has not answered yet, and
+       an initial that swaps to the photo once it does is a flicker on every load of every page.
+       The browser already holds the account it signed in, so the photo can be the first thing
+       drawn; the read still repaints it afterwards, in case the account changed elsewhere. */
+    function firstPaintFace(cachedAvatar, fallbackHtml) {
+        return isAccountAvatarUrl(cachedAvatar)
+            ? '<img src="' + escapeHtml(cachedAvatar) + '" alt="">'
+            : fallbackHtml;
+    }
+
     function paintAccountAvatar(box, avatarUrl, initial) {
         if (!box) return;
         var fallback = String(initial || 'U').trim().charAt(0).toUpperCase() || 'U';
+        /* The first paint may already have drawn this exact photo. Redrawing it would take the
+           letter back for an instant and decode the image again. Only when that image actually
+           decoded: an address that is shaped like an image but is not one has no error handler on
+           it yet, and skipping it would leave a blank circle where the letter belongs. */
+        var shown = box.querySelector('img');
+        if (shown && shown.getAttribute('src') === avatarUrl && shown.complete && shown.naturalWidth > 0) return;
         box.textContent = fallback;
-        if (typeof avatarUrl !== 'string' || avatarUrl.length > 200000 ||
-            !/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(avatarUrl)) return;
+        if (!isAccountAvatarUrl(avatarUrl)) return;
         var image = document.createElement('img');
         image.alt = '';
         image.addEventListener('error', function () {
