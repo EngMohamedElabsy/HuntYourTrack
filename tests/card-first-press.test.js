@@ -89,3 +89,17 @@ test('a posting with no apply address offers the details page alone', () => {
   assert.equal(external.length, 0, 'nothing off-site to press: ' + html.slice(0, 400));
   assert.ok(anchors(html).some((a) => a.href.includes('details.html?type=job')));
 });
+
+/* One details control per card face. The action row carries three things - the details button, the
+   employer's page, and Save - and no second details button hiding among them. The picture and the
+   title stay links, as they are on every card on the site; they are not a third control. */
+test('each card face offers exactly one details button', () => {
+  const window = harness();
+  const html = window.HYT_CARDS.renderUnifiedCard({
+    id: 'job-4', title: 'Backend Engineer', company: 'Acme',
+    apply_url: 'https://jobs.example.test/apply/4',
+  }, 'job');
+  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /\bbtn\b/.test(a.tag));
+  assert.equal(buttons.length, 2, 'one details button on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
+  for (const button of buttons) assert.ok(/btn-primary/.test(button.tag), 'each is the primary control of its face: ' + button.tag);
+});
