@@ -57,7 +57,7 @@ function declares(css, selector, order) {
 
 const SLOTS = [
   ['#hyt-bar-pins', 1, 'the pinned marks sit first'],
-  ['a\\[aria-label="Saved Favorites"\\]', 1, "the public bar's Saved link shares the pinned slot"],
+  ['a\\[data-saved-link\\]', 1, "the bar's Saved link shares the pinned slot"],
   ['#hyt-theme-btn', 2, 'the theme switch comes second'],
   ['.hyt-notif-wrap', 3, 'the bell comes third'],
   ['.hyt-ws-avatar-chip', 4, 'the account chip comes last']
@@ -76,7 +76,7 @@ test('every page that draws the bar declares the same order, in a stylesheet it 
     for (const [selector, order, why] of SLOTS) {
       /* The Saved-link slot only exists on a bar that draws that link. admin.html has no Saved
          destination, so the rule is not required there. */
-      if (selector.indexOf('Saved Favorites') >= 0 && !/aria-label="Saved Favorites"/.test(html)) continue;
+      if (selector.indexOf('data-saved-link') >= 0 && !/data-saved-link/.test(html)) continue;
       if (!declares(css, selector, order)) {
         failures.push(path.relative(ROOT, page) + ': ' + selector + ' is not order ' + order + ' in any stylesheet it loads (' + why + ')');
       }
