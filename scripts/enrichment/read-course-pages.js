@@ -60,7 +60,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** decode entities once, all the way down a value */
 function plain(value) {
-    if (typeof value === 'string') return decodeEntitiesOnce(value);
+    // decodeEntitiesOnce covers the common set; a named entity it does not know (the pages carry a
+    // few Eastern-European ones) is dropped rather than shipped as "&scaron;" in a file a person reads
+    if (typeof value === 'string') return decodeEntitiesOnce(value).replace(/&[a-zA-Z]+;/g, '');
     if (Array.isArray(value)) return value.map(plain);
     if (value && typeof value === 'object') {
         const out = {};
@@ -139,9 +141,24 @@ async function main() {
     async function readHost([host, hostRows]) {
         let lastAt = 0;
         let failures = 0;
+        let sinceRobots = 0;
         for (const row of hostRows) {
             if (read >= limit) return;
             const url = String(row.enrollmentUrl);
+            // the terms document is re-read for every host, so a host added to it while a run is in
+            // flight is refused from that page on rather than at the next run
+            const freshTerms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
+            const deniedNow = (freshTerms.hosts || []).find((entry) => entry.decision === 'do-not-read' && String(entry.host).replace(/^www\./, '') === host);
+            if (deniedNow) {
+                state.skippedHosts[host] = { status: 'terms', at: deniedNow.checked, note: deniedNow.reason.slice(0, 240), source: deniedNow.source };
+                saveState(state);
+                console.log(`[read] stop host ${host}: recorded do-not-read`);
+                return;
+            }
+            // robots.txt is re-read every 25 pages of a host, and a host that changes its mind
+            // stops there instead of being pushed through the rest of its list
+            if (sinceRobots % 25 === 0) robots.forget(host);
+            sinceRobots += 1;
             const allowed = await robots.check(url);
             if (!allowed.allowed) {
                 state.skippedHosts[host] = { status: 'robots', at: new Date().toISOString(), note: allowed.reason };

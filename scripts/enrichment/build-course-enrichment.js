@@ -32,7 +32,7 @@ const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/
 // a value that carries markup, a template's own missing value, or the ISO-8601 machine form of a
 // duration ("P4Y") is not text a page states to a reader. The reader rejects these too; this is the
 // second gate, because a record written by an older reader is still in the state file.
-const NOT_A_VALUE = /<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
+const NOT_A_VALUE = /&(?:#\d+|#x[0-9a-f]+|[a-z]+);|<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
 const LIMITS = { description: [60, 4000], level: [2, 90], duration: [2, 90], certificate: [2, 90] };
 
 const bare = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -75,7 +75,8 @@ function main() {
     for (const row of rows.values()) {
         const text = bare(row.description);
         if (!text) continue;
-        takenDescriptions.set(text, (takenDescriptions.get(text) || 0) + 1);
+        if (!takenDescriptions.has(text)) takenDescriptions.set(text, new Set());
+        takenDescriptions.get(text).add(String(row.id));
     }
     const claimedDescriptions = new Set();
 
@@ -90,14 +91,22 @@ function main() {
         if (record.status !== 'ok' || !record.fields) { refused.notOk += 1; continue; }
         const fields = {};
         for (const [field, fact] of Object.entries(record.fields)) {
-            if (!isEmpty(row[field])) continue; // the row already says something: leave it
+            if (!isEmpty(row[field])) {
+                // the row already says something. Keep the fact only when it is this same fact,
+                // already applied by an earlier run, so the document stays the whole record of
+                // what was read rather than only the last run's additions
+                const current = Array.isArray(row[field]) ? row[field] : String(row[field]);
+                if (JSON.stringify(current) !== JSON.stringify(fact.value)) continue;
+            }
             const value = accept(field, fact, row);
             if (value === null) continue;
             if (field === 'description' || field === 'skills') {
                 const key = bare(Array.isArray(value) ? value.join(' ') : value);
                 // a sentence that already sits on another row, or on a row this run would also
                 // fill, is a site-wide blurb: it describes the institution, not this course
-                if (takenDescriptions.get(key) || claimedDescriptions.has(key)) { refused.sharedDescription += 1; continue; }
+                const holders = takenDescriptions.get(key);
+                const heldByAnother = holders && [...holders].some((id) => id !== String(row.id));
+                if (heldByAnother || claimedDescriptions.has(key)) { refused.sharedDescription += 1; continue; }
                 claimedDescriptions.add(key);
             }
             fields[field] = {
