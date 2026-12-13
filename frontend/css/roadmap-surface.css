@@ -36,11 +36,25 @@
         .hyt-edge-temp { stroke-dasharray: 6 5; opacity: .9; }
         .hyt-edge-hit:hover + .hyt-edge-line { stroke-width: 3; }
         .hyt-edge-hit:focus-visible + .hyt-edge-line { stroke-width: 3.4; stroke-dasharray: 9 5; }
-        /* flow layouts: the chain stays one row, the tree bus is measured to the branch span */
-        .hyt-chain { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding: 2px 2px .5rem; scrollbar-width: thin; }
-        .hyt-chain > .hyt-node { flex: 1 1 0; width: auto; max-width: 232px; min-width: 0; }
-        .hyt-chain > .hyt-link { flex: 0 0 auto; display: inline-flex; align-items: center; }
-        @media (max-width: 720px) { .hyt-chain > .hyt-node { flex: 0 0 258px; max-width: 258px; } }
+        /* Flow layouts. The chain is a row per layer: a card keeps the width its own words need
+           and a row that does not fit scrolls, because a squeezed card loses its title (46px wide
+           cards on a 14-step ladder, measured) and a row that is merely clipped is unreachable. */
+        .hyt-chain { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
+        /* min-width: 0 on the row and the track is what lets the track be the scroll container:
+           a flex item's automatic minimum is its content's width, so without it the row grew to
+           the width of its cards (870px inside a 298px chain on a 375px phone) and the cards past
+           the edge were clipped by the page instead of reachable by the row's own scrollbar. */
+        .hyt-chain-row { display: block; min-width: 0; width: 100%; }
+        .hyt-chain-label { display: flex; align-items: baseline; gap: .5rem; margin: 0 0 .3rem; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); }
+        .hyt-chain-num { font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-foreground); }
+        .hyt-chain-track { min-width: 0; max-width: 100%; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: .5rem; overflow-x: auto; overflow-y: hidden; padding: 2px 2px .55rem; scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+        .hyt-chain-track > .hyt-node { flex: 0 0 232px; width: 232px; min-width: 232px; max-width: 232px; }
+        .hyt-chain-track > .hyt-link { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; }
+        .hyt-chain-track::-webkit-scrollbar { height: 10px; }
+        .hyt-chain-track::-webkit-scrollbar-track { background: transparent; }
+        .hyt-chain-track::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-muted-foreground) 35%, transparent); border-radius: var(--radius-pill); }
+        .hyt-chain-hop { display: flex; justify-content: flex-start; padding-left: 2.4rem; color: var(--color-muted-foreground); }
+        @media (max-width: 720px) { .hyt-chain-track > .hyt-node { flex: 0 0 258px; width: 258px; min-width: 258px; max-width: 258px; } }
         .hyt-tbus { transition: width .15s, margin-left .15s; }
         .hyt-cnode { position: absolute; top: 0; left: 0; width: var(--hyt-node-w, 232px); touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
         @media (min-width: 721px) { .hyt-cnode { width: var(--hyt-node-w, 360px); } }
