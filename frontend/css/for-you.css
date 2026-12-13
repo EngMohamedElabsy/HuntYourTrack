@@ -229,6 +229,33 @@
 }
 
 /* ── tabs ───────────────────────────────────────────────────────────────── */
+/* Every card in a My tab is the same size. Two rules do it together. The parts that vary inside a
+   card are given a fixed slot - a title holds two lines whether it needs them or not, a tag row
+   holds one, a description ends on a whole line at three - and the rows of the grid are all as
+   tall as the tallest card, so a card in the second row is not shorter than one in the first.
+   Measured on the shipped build the same tab read 494 and 501, 651 and 666, 566, 585 and 622. */
+[data-fy-panel] .hyt-card-title,
+[data-fy-panel] .hyt-job-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
+}
+
+[data-fy-panel] .hyt-card-tags {
+  min-height: 2.1rem;
+  max-height: 2.1rem;
+  overflow: hidden;
+}
+
+[data-fy-panel] .hyt-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .hyt-fy-tabs {
   display: flex;
   gap: 0.35rem;
