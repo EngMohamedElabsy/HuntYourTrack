@@ -2458,6 +2458,12 @@ router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (re
     const refused = hierarchy.demoteRefusal({ target: user, rows });
     if (refused) return next(new ApiError(refused.status, refused.message));
   }
+  if (role === 'admin' && user.role !== 'admin') {
+    if (!hierarchy.isRootAdmin(loadState().users, req.user.id)) {
+      return next(new ApiError(403, 'Only the head administrator can promote another account to administrator.'));
+    }
+    user.admin_head_id = req.user.id;
+  }
   user.role = role;
   saveState();
   res.json({ success: true, user: publicUser(user) });
@@ -2623,6 +2629,7 @@ router.post('/admin/users/:id/head', adminOnly, adminScope('manage_users'), (req
   const refused = hierarchy.promoteRefusal({ target: user, actorId: req.user.id, rows: loadState().users });
   if (refused) return next(new ApiError(refused.status, refused.message));
   const fromHead = hierarchy.headIdOf(user);
+  user.scopes = [...ADMIN_SCOPES];
   user.admin_head_id = null;
   let moved = 0;
   for (const row of s.users) {
