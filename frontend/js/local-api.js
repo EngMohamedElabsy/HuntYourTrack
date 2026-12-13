@@ -635,6 +635,131 @@
     return reply(200, { success: true, user: publicUser(user) });
   }
 
+  /* The CV a reader checked, kept on the demo account in this browser.
+   *
+   * The same route the lite and API builds answer, with the same rules and the same sentences, so
+   * the demo cannot say "saved" where a server would refuse. A check used to live in one page
+   * load: the dashboard's CV readiness card vanished on a reload and the card asked for the same
+   * file again. The text is kept because a score with no CV behind it cannot be re-scored or shown
+   * again; no page is sent the text, only the figure it draws. */
+  var CV_MAX_TEXT = 200000;
+  var CV_MAX_SKILLS = 80;
+
+  function publicCv(user) {
+    var cv = user && user.cv;
+    if (!cv || !cv.text) return null;
+    return {
+      fileName: cv.fileName || '',
+      score: cv.score === undefined ? null : cv.score,
+      max: cv.max === undefined ? null : cv.max,
+      skills: Array.isArray(cv.skills) ? cv.skills : [],
+      postings: cv.postings === undefined ? 0 : cv.postings,
+      checkedAt: cv.checkedAt || null,
+      characters: String(cv.text || '').length,
+    };
+  }
+
+  function cvPut(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var text = String(body && body.text !== undefined && body.text !== null ? body.text : '');
+    if (!text.trim()) return fail(400, 'A CV needs its text: read the file first.');
+    if (text.length > CV_MAX_TEXT) return fail(400, 'The CV text must be ' + CV_MAX_TEXT + ' characters or fewer.');
+    var score = body.score === undefined || body.score === null || body.score === '' ? null : Number(body.score);
+    if (score !== null && (!isFinite(score) || score < 0 || score > 100)) {
+      return fail(400, 'The CV score must be between 0 and 100.');
+    }
+    var max = body.max === undefined || body.max === null || body.max === '' ? null : Number(body.max);
+    if (max !== null && (!isFinite(max) || max <= 0 || max > 100)) {
+      return fail(400, 'The CV score scale must be between 1 and 100.');
+    }
+    var postings = body.postings === undefined || body.postings === null || body.postings === '' ? 0 : Number(body.postings);
+    if (!isFinite(postings) || postings < 0 || Math.floor(postings) !== postings || postings > 100000) {
+      return fail(400, 'The postings count must be a whole number, 0 or more.');
+    }
+    user.cv = {
+      text: text,
+      fileName: String(body.fileName === undefined || body.fileName === null ? '' : body.fileName).trim().slice(0, 160),
+      score: score,
+      max: max,
+      skills: (Array.isArray(body.skills) ? body.skills : [])
+        .map(function (s) { return String(s === undefined || s === null ? '' : s).trim(); })
+        .filter(Boolean)
+        .slice(0, CV_MAX_SKILLS),
+      postings: postings,
+      checkedAt: new Date().toISOString(),
+    };
+    write(doc);
+    return reply(200, { success: true, cv: publicCv(user) });
+  }
+
+  function cvGet(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    return reply(200, { success: true, cv: publicCv(user) });
+  }
+
+  /* Deleting your own account, in the demo store. The same cascade the two servers apply, so this
+   * build cannot behave differently from them:
+   *   - the login is soft-deleted: the row stays with status 'deleted', an address nothing can sign
+   *     in with and a hash nothing can match;
+   *   - personal content goes: the CV, the bio, the photo, the saved items and the follows;
+   *   - the applications stay, because they are also the employer's applicant list, and the name on
+   *     them reads "Deleted account" because it comes from this row;
+   *   - every session is revoked, so this browser is signed out with the rest.
+   * Messages are left as sent: a message is a record the other side of the conversation holds. */
+  function accountDelete(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return Promise.resolve(fail(401, 'Authentication required.'));
+    if (String(body.confirm || '').trim() !== 'DELETE') {
+      return Promise.resolve(fail(400, 'Type DELETE in the box to confirm: deleting an account cannot be undone.'));
+    }
+    var password = String(body.password || '');
+    if (!password) return Promise.resolve(fail(400, 'Your current password is required to delete the account.'));
+    return hashPassword(password, user.salt).then(function (hash) {
+      if (hash !== user.hash) {
+        return fail(400, 'That is not your current password, so nothing was deleted.');
+      }
+      var fresh = read();
+      var mine = null;
+      for (var i = 0; i < fresh.users.length; i++) {
+        if (fresh.users[i].id === user.id) { mine = fresh.users[i]; break; }
+      }
+      if (!mine) return fail(404, 'Account not found.');
+      var removed = {
+        saves: (fresh.saves || []).filter(function (r) { return r.userId === mine.id; }).length,
+        follows: (fresh.follows || []).filter(function (r) { return r.userId === mine.id; }).length,
+        sessions: (fresh.sessions || []).filter(function (r) { return r.userId === mine.id; }).length,
+      };
+      /* The applications stay, counted with the key their writer uses, so the answer describes the
+         rows rather than a number that merely looks plausible. */
+      var kept = {
+        applications: (fresh.applications || []).filter(function (r) {
+          return String(r.user_id === undefined ? r.userId : r.user_id) === String(mine.id);
+        }).length,
+      };
+      fresh.saves = (fresh.saves || []).filter(function (r) { return r.userId !== mine.id; });
+      fresh.follows = (fresh.follows || []).filter(function (r) { return r.userId !== mine.id; });
+      fresh.sessions = (fresh.sessions || []).filter(function (r) { return r.userId !== mine.id; });
+      mine.status = 'deleted';
+      mine.email = 'deleted+' + mine.id + '@deleted.invalid';
+      mine.salt = 'deleted';
+      mine.hash = 'deleted-' + Math.random().toString(36).slice(2);
+      mine.name = 'Deleted account';
+      mine.fullName = 'Deleted account';
+      mine.avatarUrl = null;
+      mine.bio = null;
+      mine.faculty = null;
+      mine.department = null;
+      delete mine.cv;
+      write(fresh);
+      return reply(200, { success: true, deleted: true, mode: 'demo', removed: removed, kept: kept });
+    });
+  }
+
   /* The onboarding answers, with the server's own rules: a path the real API refuses is
      refused here too, so the demo can never store an answer the site would not accept. */
   function onboardingPut(body, token) {
@@ -1482,6 +1607,9 @@
     if (target.path === '/auth/onboarding' && m === 'PUT') {
       return Promise.resolve(onboardingPut(body || {}, token));
     }
+    if (target.path === '/auth/cv' && m === 'PUT') return Promise.resolve(cvPut(body || {}, token));
+    if (target.path === '/auth/cv' && m === 'GET') return Promise.resolve(cvGet(token));
+    if (target.path === '/auth/account' && m === 'DELETE') return accountDelete(body || {}, token);
     if (target.path === '/auth/sessions' && m === 'GET') return Promise.resolve(sessionsList(token));
     if (target.path === '/auth/sessions/revoke' && m === 'POST') return Promise.resolve(sessionRevoke(body || {}, token));
     if (target.path === '/auth/password' && m === 'POST') return changePassword(body || {}, token);

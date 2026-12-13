@@ -329,6 +329,190 @@ router.put('/onboarding', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, onboarding: answers, user: await userWithScopes(req.user.id) });
 }));
 
+/* The CV a reader checked, kept on the account.
+ *
+ * The file is still read in the browser (frontend/js/cv-text.js) and only the text, the score and
+ * the skills come here, so this stores what the reader was shown rather than a document. It lives
+ * in student_profiles, which already carried ats_score, cv_filename, detected_skills_json and
+ * cv_data_json for exactly this, and it is written with an upsert because the row is created by
+ * the onboarding wizard and may not exist yet.
+ *
+ * Why it is stored at all: a check used to live in the tab that ran it. The dashboard's CV
+ * readiness card vanished on the next reload and the card asked for the same file again, so
+ * "checked" was true for one page load and the product quietly took it back. */
+const CV_MAX_TEXT = 200000;
+const CV_MAX_SKILLS = 80;
+
+function cvFromBody(body) {
+  const text = String(body.text === undefined || body.text === null ? '' : body.text);
+  if (!text.trim()) throw new ApiError(400, 'A CV needs its text: read the file first.');
+  if (text.length > CV_MAX_TEXT) throw new ApiError(400, `The CV text must be ${CV_MAX_TEXT} characters or fewer.`);
+  const fileName = String(body.fileName === undefined || body.fileName === null ? '' : body.fileName).trim().slice(0, 160);
+  const score = body.score === undefined || body.score === null || body.score === '' ? null : Number(body.score);
+  if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) {
+    throw new ApiError(400, 'The CV score must be between 0 and 100.');
+  }
+  const max = body.max === undefined || body.max === null || body.max === '' ? null : Number(body.max);
+  if (max !== null && (!Number.isFinite(max) || max <= 0 || max > 100)) {
+    throw new ApiError(400, 'The CV score scale must be between 1 and 100.');
+  }
+  const skills = (Array.isArray(body.skills) ? body.skills : [])
+    .map((s) => String(s === undefined || s === null ? '' : s).trim())
+    .filter(Boolean)
+    .slice(0, CV_MAX_SKILLS);
+  /* How many postings the check scored the CV against. The card draws it beside the skills, so a
+     reload that lost it would show a thinner card than the check did. */
+  const postings = body.postings === undefined || body.postings === null || body.postings === '' ? 0 : Number(body.postings);
+  if (!Number.isInteger(postings) || postings < 0 || postings > 100000) {
+    throw new ApiError(400, 'The postings count must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, checkedAt: new Date().toISOString() };
+}
+
+/* The text stays on the account. No page needs a whole CV to draw a score, and sending it to
+ * every surface would put it in more places than the one that shows it. */
+function publicCv(row) {
+  if (!row || !row.cv_filename) return null;
+  const data = row.cv_data_json ? (typeof row.cv_data_json === 'string' ? JSON.parse(row.cv_data_json) : row.cv_data_json) : {};
+  const skills = row.detected_skills_json
+    ? (typeof row.detected_skills_json === 'string' ? JSON.parse(row.detected_skills_json) : row.detected_skills_json)
+    : [];
+  return {
+    fileName: row.cv_filename || '',
+    score: row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score),
+    max: data.max === undefined ? null : data.max,
+    skills: Array.isArray(skills) ? skills : [],
+    postings: data.postings === undefined ? 0 : data.postings,
+    checkedAt: data.checkedAt || null,
+    characters: String(data.text || '').length,
+  };
+}
+
+router.put('/cv', requireAuth, asyncHandler(async (req, res) => {
+  const cv = cvFromBody(req.body || {});
+  await queryAll(
+    `INSERT INTO student_profiles (user_id, account_id, full_name, ats_score, cv_filename, detected_skills_json, cv_data_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE ats_score = VALUES(ats_score), cv_filename = VALUES(cv_filename),
+       detected_skills_json = VALUES(detected_skills_json), cv_data_json = VALUES(cv_data_json)`,
+    [
+      req.user.uuid, req.user.id, req.user.full_name,
+      cv.score === null ? 0 : cv.score, cv.fileName,
+      JSON.stringify(cv.skills),
+      JSON.stringify({ text: cv.text, max: cv.max, postings: cv.postings, checkedAt: cv.checkedAt }),
+    ]
+  );
+  await mongo.logEvent('auth.cv.save', { actorId: req.user.id, characters: cv.text.length, score: cv.score });
+  res.json({ success: true, cv: { fileName: cv.fileName, score: cv.score, max: cv.max, skills: cv.skills, postings: cv.postings, checkedAt: cv.checkedAt, characters: cv.text.length } });
+}));
+
+router.get('/cv', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one(
+    'SELECT ats_score, cv_filename, detected_skills_json, cv_data_json FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1',
+    [req.user.id, req.user.uuid]
+  );
+  res.json({ success: true, cv: publicCv(row) });
+}));
+
+/* Deleting your own account.
+ *
+ * The cascade, and why it is this shape (the owner's call, 2026-12-13):
+ *   - the login is soft-deleted. The row survives with status 'deleted', an address nothing can
+ *     sign in with and a password hash nothing can match, so the door is shut and the applications
+ *     that point at this account still have a row to point at;
+ *   - personal content is deleted: the CV and the profile row behind it, the bio, the photo, the
+ *     saved items and the follows;
+ *   - the applications stay. They are also the employer's applicant list, and deleting your
+ *     account must not empty somebody else's list. The name on them now reads "Deleted account"
+ *     because it is read from this row;
+ *   - every session is revoked, so the browser that asked is signed out and so is every other one.
+ * Messages are left as sent: a message is a record the other side of the conversation holds.
+ *
+ * The confirmation is a typed word and the current password, because this is the one action in the
+ * product that cannot be undone and a button is pressed by accident. */
+router.delete('/account', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  if (String(body.confirm || '').trim() !== 'DELETE') {
+    throw new ApiError(400, 'Type DELETE in the box to confirm: deleting an account cannot be undone.');
+  }
+  const password = String(body.password || '');
+  if (!password) throw new ApiError(400, 'Your current password is required to delete the account.');
+  const row = await one('SELECT id, uuid, email, password_hash FROM app_users WHERE id = ?', [req.user.id]);
+  if (!row) throw new ApiError(404, 'Account not found.');
+  if (!bcrypt.compareSync(password, row.password_hash)) {
+    throw new ApiError(400, 'That is not your current password, so nothing was deleted.');
+  }
+  const tombstone = `deleted+${row.uuid}@deleted.invalid`;
+  const unuseable = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRounds);
+  /* Counted before the transaction, with the same column the writer uses, so the answer describes
+     the rows it is talking about instead of a number that merely looks plausible. */
+  const keptApplications = await one('SELECT COUNT(*) AS c FROM applications WHERE user_id = ?', [row.id]);
+  const removed = await transaction(async (conn) => {
+    const [profiles] = await conn.execute('DELETE FROM student_profiles WHERE user_id = ? OR account_id = ?', [row.uuid, row.id]);
+    const [saved] = await conn.execute('DELETE FROM saved_items WHERE user_id = ?', [row.id]);
+    const [follows] = await conn.execute('DELETE FROM follows WHERE user_id = ?', [row.id]);
+    const [sessions] = await conn.execute('DELETE FROM app_sessions WHERE user_id = ?', [row.id]);
+    /* A saved roadmap and the notifications sent to this account are personal content too; they go
+       with the rest. Both tables ship in the migrations, so a migrated database has them. */
+    const [roadmaps] = await conn.execute('DELETE FROM user_roadmaps WHERE user_id = ?', [row.id]);
+    const [notifications] = await conn.execute('DELETE FROM notifications WHERE user_id = ?', [row.id]);
+    /* The published profile is the most visible thing an account ever put in public, and it is
+       keyed to the account rather than to the login row: leaving it behind means a deleted person
+       is still listed in the directory and their share link still answers 200 with their name in
+       it. Cleared here, and the lite router clears the same thing from its own store. */
+    const [publications] = await conn.execute('DELETE FROM profile_publications WHERE account_id = ?', [row.id]);
+    /* The student's own record of what they did. Every one of these tables cascades on accounts(id),
+       and this cascade deliberately does not delete the accounts row - the applications that point
+       at it have to survive - so no cascade can fire for them. They are deleted explicitly, each
+       with the key its own writer uses: some rows carry the numeric account id and some the uuid
+       string, so both are matched rather than guessed at. */
+    const [achievements] = await conn.execute('DELETE FROM student_achievements WHERE account_id = ?', [row.id]);
+    const [completions] = await conn.execute('DELETE FROM course_completions WHERE user_id = ?', [row.id]);
+    /* completion_verifications.user_id is BIGINT UNSIGNED (014_verifications_for_app_users.sql) and
+       the table also carries account_id (016_accounts.sql). Binding the uuid here raised
+       ER_TRUNCATED_WRONG_VALUE 1292 under STRICT_TRANS_TABLES and answered 500, so the delete
+       worked on an account with no verification rows and failed on one that had them - the exact
+       shape of account a person deletes. Both keys are numeric here, and no uuid is ever bound. */
+    const [verifications] = await conn.execute(
+      'DELETE FROM completion_verifications WHERE account_id = ? OR user_id = ?', [row.id, row.id]
+    );
+    const [enrollments] = await conn.execute(
+      'DELETE FROM student_course_enrollments WHERE user_id = ? OR user_id = ?', [String(row.uuid), String(row.id)]
+    );
+    /* opportunity_applications is the legacy table, and the employer's Hiring Hub does not read it:
+       postings.api.routes.js reads `applications` and only that, which is why the kept list lives
+       there. This one is the student's own record, so it goes. */
+    const [legacyApplications] = await conn.execute(
+      'DELETE FROM opportunity_applications WHERE user_id = ? OR user_id = ?', [String(row.uuid), String(row.id)]
+    );
+    await conn.execute(
+      `UPDATE app_users SET email = ?, password_hash = ?, full_name = 'Deleted account', avatar_url = NULL,
+         bio = NULL, faculty = NULL, department = NULL, status = 'deleted' WHERE id = ?`,
+      [tombstone, unuseable, row.id]
+    );
+    /* The console reads its own table for the same accounts; a row left 'active' there would list
+       an account that cannot sign in. */
+    await conn.execute("UPDATE accounts SET status = 'deleted', email = ? WHERE id = ?", [tombstone, row.id]);
+    return {
+      profiles: Number((profiles && profiles.affectedRows) || 0),
+      saved: Number((saved && saved.affectedRows) || 0),
+      follows: Number((follows && follows.affectedRows) || 0),
+      sessions: Number((sessions && sessions.affectedRows) || 0),
+      roadmaps: Number((roadmaps && roadmaps.affectedRows) || 0),
+      notifications: Number((notifications && notifications.affectedRows) || 0),
+      publications: Number((publications && publications.affectedRows) || 0),
+      achievements: Number((achievements && achievements.affectedRows) || 0),
+      completions: Number((completions && completions.affectedRows) || 0),
+      verifications: Number((verifications && verifications.affectedRows) || 0),
+      enrollments: Number((enrollments && enrollments.affectedRows) || 0),
+      legacyApplications: Number((legacyApplications && legacyApplications.affectedRows) || 0),
+    };
+  });
+  const kept = { applications: Number((keptApplications && keptApplications.c) || 0) };
+  await mongo.logEvent('auth.account.delete', { actorId: row.id, ...removed, keptApplications: kept.applications });
+  res.json({ success: true, deleted: true, mode: 'soft-login', removed, kept });
+}));
+
 /* The seven scopes the console offers, the same list lite mode enforces (lib/admin-scopes). */
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 
