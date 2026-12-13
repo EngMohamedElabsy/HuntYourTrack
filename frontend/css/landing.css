@@ -2932,3 +2932,16 @@
      3:1 a graphical object needs and the lowest of the six. */
   --gx-l6: #C2263C;   /* job         */
 }
+
+/* A phone is narrower than these two labels. .btn sets nowrap, so on the home page at 390
+   "See all 311 internships (310 from the catalogue + 1 posted by an employer)" ran 89px past
+   the left edge and 89px past the right, and "Post an Opportunity (Employers & Organizations)"
+   ran 24px past the right. The label wraps inside the button instead of leaving the screen. */
+@media (max-width: 639.98px) {
+  #home-opps-view-all .btn,
+  .btn[data-i18n="postOpportunityBtn"] {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+}
