@@ -359,7 +359,7 @@
    the pinned marks (and the public bar's Saved link, which is the same destination), then the
    theme switch, then the bell, then the account. */
 .hyt-ws-user-cluster > #hyt-bar-pins { order: 1; }
-.hyt-ws-user-cluster > a[aria-label="Saved Favorites"] { order: 1; }
+.hyt-ws-user-cluster > a[data-saved-link] { order: 1; }
 .hyt-ws-user-cluster > #hyt-theme-btn { order: 2; }
 .hyt-ws-user-cluster > .hyt-notif-wrap { order: 3; }
 .hyt-ws-user-cluster > .hyt-ws-avatar-chip { order: 4; }

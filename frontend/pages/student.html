@@ -2810,11 +2810,21 @@
             if (favs) n = (favs.courses ? favs.courses.length : 0) + (favs.internships ? favs.internships.length : 0) + (favs.opportunities ? favs.opportunities.length : 0);
         } catch (e) {}
         btn.classList.toggle('has-saves', n > 0);
-        btn.setAttribute('aria-label', n > 0 ? ('Saved items (' + n + ')') : 'Saved items');
-        btn.title = n > 0 ? (n + ' saved item' + (n === 1 ? '' : 's')) : 'Saved items';
+        /* The string lives in shared-shell.js so the bar, the account menu and the public pages'
+           bookmark cannot drift apart again; this page is the one that knows the account's count. */
+        if (window.hytSetSavedLabels) {
+            window.hytSetSavedLabels(n);
+        } else {
+            btn.setAttribute('aria-label', n > 0 ? ('Saved items (' + n + ')') : 'Saved items');
+            btn.title = btn.getAttribute('aria-label');
+        }
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(syncHeaderBookmark, 900); });
     window.addEventListener('hyt:favoritesChanged', syncHeaderBookmark);
+    /* The bar link is drawn again whenever a pin changes, so the count has to be written onto the
+       new link: without this, pinning Saved back into the bar left it saying "Saved items" with no
+       number until the next save. */
+    window.addEventListener('hyt:barPinsChanged', syncHeaderBookmark);
     </script>
     <script src="../js/mobile-nav.js"></script>
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
