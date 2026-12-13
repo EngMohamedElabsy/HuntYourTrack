@@ -104,24 +104,31 @@
     /* The signed-out state: one card, the way back in, and no workspace behind it. The body
        stays hidden (the guard's own pending rule already hides it), so nothing of the page is
        painted before or behind this. */
+    /* One card, one place its rules are written. The signed-out state and the wrong-workspace
+       state are the same card with different words, so the rulesheet is built per id instead of
+       copied per state. */
+    function cardStyle(id) {
+        const root = '#' + id;
+        return 'html.hyt-auth-pending body{visibility:hidden !important;}'
+            + root + '{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;'
+            + 'padding:1.5rem;background:var(--color-background);color:var(--color-foreground);visibility:visible;}'
+            + root + ' .hyt-so-card{max-width:34rem;width:100%;padding:1.6rem;border:1px solid var(--color-border);'
+            + 'border-radius:var(--radius-xl);background:var(--color-card);}'
+            + root + ' .hyt-so-tag{margin:0 0 .5rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;'
+            + 'text-transform:uppercase;color:var(--color-primary);}'
+            + root + ' h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3;}'
+            + root + ' p{margin:0 0 .9rem;font-size:.9rem;line-height:1.55;color:var(--color-muted-foreground);}'
+            + root + ' .hyt-so-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem;}'
+            + root + ' a{display:inline-block;padding:.6rem 1rem;border-radius:var(--radius-md);'
+            + 'font-weight:700;font-size:.88rem;text-decoration:none;}'
+            + root + ' a.hyt-so-in{background:var(--color-primary);color:var(--color-background);}'
+            + root + ' a.hyt-so-out{border:1px solid var(--color-border);color:var(--color-foreground);}';
+    }
+
     function showSignedOut(surface) {
         const style = document.createElement('style');
         style.id = 'hyt-signed-out-style';
-        style.textContent =
-            'html.hyt-auth-pending body{visibility:hidden !important;}'
-            + '#hyt-signed-out{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;'
-            + 'padding:1.5rem;background:var(--color-background);color:var(--color-foreground);visibility:visible;}'
-            + '#hyt-signed-out .hyt-so-card{max-width:34rem;width:100%;padding:1.6rem;border:1px solid var(--color-border);'
-            + 'border-radius:var(--radius-xl);background:var(--color-card);}'
-            + '#hyt-signed-out .hyt-so-tag{margin:0 0 .5rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;'
-            + 'text-transform:uppercase;color:var(--color-primary);}'
-            + '#hyt-signed-out h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3;}'
-            + '#hyt-signed-out p{margin:0 0 .9rem;font-size:.9rem;line-height:1.55;color:var(--color-muted-foreground);}'
-            + '#hyt-signed-out .hyt-so-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem;}'
-            + '#hyt-signed-out a{display:inline-block;padding:.6rem 1rem;border-radius:var(--radius-md);'
-            + 'font-weight:700;font-size:.88rem;text-decoration:none;}'
-            + '#hyt-signed-out a.hyt-so-in{background:var(--color-primary);color:var(--color-background);}'
-            + '#hyt-signed-out a.hyt-so-out{border:1px solid var(--color-border);color:var(--color-foreground);}';
+        style.textContent = cardStyle('hyt-signed-out');
         (document.head || html).appendChild(style);
 
         const inPages = /\/pages\//.test(window.location.pathname);
@@ -152,6 +159,58 @@
             + '<div class="hyt-so-actions">'
             + '<a class="hyt-so-in" href="' + prefix + 'auth.html' + apiQuery + '">Sign in</a>'
             + '<a class="hyt-so-out" href="' + back + '">Browse the catalog</a>'
+            + '</div></div>';
+        document.body.appendChild(panel);
+    }
+
+    /* A signed-in account on another account type's page.
+     *
+     * This used to be a bounce to auth.html with error=unauthorized, which paints a sign-in form
+     * in front of somebody who is already signed in. Every such person reads that as being logged
+     * out, and a head administrator reported the console as unreachable because of it. The session
+     * is not the problem, so nothing here clears it: the page says which workspace it is, which
+     * account they hold, and offers the one press that reaches their own. */
+    function showWrongWorkspace(user) {
+        const style = document.createElement('style');
+        style.id = 'hyt-wrong-workspace-style';
+        style.textContent = cardStyle('hyt-wrong-workspace');
+        (document.head || html).appendChild(style);
+
+        const inPages = /\/pages\//.test(window.location.pathname);
+        const prefix = inPages ? '' : 'pages/';
+        const apiQuery = (function () {
+            try {
+                const q = new URLSearchParams(window.location.search).get('api');
+                return q ? '?api=' + encodeURIComponent(q) : '';
+            } catch (err) { return ''; }
+        })();
+
+        const role = String((user && user.role) || '').toLowerCase();
+        const home = role === 'admin'
+            ? { href: prefix + 'admin.html', label: 'Open the admin console' }
+            : (role === 'employer'
+                ? { href: prefix + 'employer.html', label: 'Open the employer workspace' }
+                : { href: prefix + 'student.html', label: 'Open your dashboard' });
+        const held = role === 'admin' ? 'an administrator' : (role === 'employer' ? 'an employer' : 'a student');
+        const needs = allowedRoles.length
+            ? allowedRoles.map((r) => (r === 'admin' ? 'an administrator' : (r === 'employer' ? 'an employer' : 'a student'))).join(' or ')
+            : 'another account type';
+
+        if (!document.body) {
+            document.addEventListener('DOMContentLoaded', function () { showWrongWorkspace(user); }, { once: true });
+            return;
+        }
+        if (document.getElementById('hyt-wrong-workspace')) return;
+
+        const panel = document.createElement('main');
+        panel.id = 'hyt-wrong-workspace';
+        panel.innerHTML =
+            '<div class="hyt-so-card">'
+            + '<p class="hyt-so-tag">Signed in, wrong page</p>'
+            + '<h1>You are signed in as ' + held + '</h1>'
+            + '<p>This page is for ' + needs + '. Your session is still open and nothing has been signed out: the console, your saved items and your account are where you left them.</p>'
+            + '<div class="hyt-so-actions">'
+            + '<a class="hyt-so-in" href="' + home.href + apiQuery + '">' + home.label + '</a>'
             + '</div></div>';
         document.body.appendChild(panel);
     }
@@ -225,8 +284,13 @@
         }
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';
-        if (!user || !allowedRoles.includes(role)) {
-            redirectToAuth('unauthorized', false);
+        if (!user) {
+            redirectToAuth('login_required', true);
+            return null;
+        }
+        if (!allowedRoles.includes(role)) {
+            /* Signed in, on a page for another account type: no bounce, no sign-in form. */
+            showWrongWorkspace(user);
             return null;
         }
 
