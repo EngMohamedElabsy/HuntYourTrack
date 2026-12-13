@@ -3019,12 +3019,14 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    the front and every card rested showing "Who it's for". Each face now states its own
    rotation, and the inner is the only thing that turns. */
 .hyt-3d-card { -webkit-perspective: 1200px; }
-.hyt-3d-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(0deg); will-change: auto;
-  /* A catalogue page paints hundreds of these. Skipping the layout and paint of the ones
-     outside the viewport measured 22.1 -> 25.3 fps of scroll on the courses page at 1440,
-     with the grid unchanged. The intrinsic size is the card's own box, so the scrollbar
-     and the grid do not move while a card is skipped. */
-  content-visibility: auto; contain-intrinsic-size: 420px 360px; }
+.hyt-3d-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(0deg); will-change: auto; }
+/* content-visibility was added here on 13 December (f43684f2) for 3 fps of scroll, and it is gone
+   again. Containment on the element that carries preserve-3d is what flattens a 3D subtree: the
+   browser stops honouring preserve-3d, backface-visibility hides both faces, and the card is a hole.
+   He reports exactly that - the card disappearing when he turns it - and the last build whose turn
+   worked for him is the one before this line. Three frames of scroll are not worth a card that
+   vanishes. */
+.hyt-3d-inner { content-visibility: visible; contain: none; }
 .hyt-3d-card.is-flipped .hyt-3d-inner { transform: rotateY(180deg); }
 /* A will-change hint on a layer that also carries a 3D perspective changes the box the browser
    reports and paints: measured on an internship card at 390, 300x466 at rest and 304.1x468.8 once
@@ -3043,9 +3045,6 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    - a face with no layer of its own: each face now carries translateZ(0.01px), the standard fix
      for a rotated child that paints behind its sibling in Safari, and each face paints a
      background, so a face can never read as a hole in the card. */
-.hyt-3d-card.is-flipped .hyt-3d-inner,
-.hyt-3d-card.is-settling .hyt-3d-inner,
-.hyt-3d-card.is-dragging .hyt-3d-inner { content-visibility: visible; }
 .hyt-3d-face {
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
   -webkit-transform-style: flat; transform-style: flat;
