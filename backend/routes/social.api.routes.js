@@ -10,6 +10,8 @@ const { slugify } = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const mongo = require('../db/mongo');
 const { providerIdFrom: providerIdIn } = require('../lib/provider-lookup');
+const { LIVE: LIVE_POSTING_STATUSES } = require('../lib/postings');
+const livePostingParams = LIVE_POSTING_STATUSES.map(() => '?').join(', ');
 
 const router = express.Router();
 
@@ -177,14 +179,23 @@ router.post('/saves', requireAuth, asyncHandler(async (req, res) => {
       column = 'course_id'; value = null;
       targetKeyOverride = 'course:ar:' + String(ar.external_id).slice(0, 140);
     }
-  } else if (itemType === 'internship') {
-    const row = /^\d+$/.test(String(rawId)) ? await one('SELECT id FROM internships WHERE id = ?', [Number(rawId)]) : await one('SELECT id FROM internships WHERE external_id = ?', [String(rawId)]);
-    if (!row) throw new ApiError(404, 'Internship not found.');
-    column = 'internship_id'; value = row.id;
-  } else if (itemType === 'job') {
-    const row = /^\d+$/.test(String(rawId)) ? await one('SELECT id FROM jobs WHERE id = ?', [Number(rawId)]) : await one('SELECT id FROM jobs WHERE external_id = ?', [String(rawId)]);
-    if (!row) throw new ApiError(404, 'Job not found.');
-    column = 'job_id'; value = row.id;
+  } else if (itemType === 'internship' || itemType === 'job') {
+    const table = itemType === 'job' ? 'jobs' : 'internships';
+    column = itemType === 'job' ? 'job_id' : 'internship_id';
+    const row = /^\d+$/.test(String(rawId))
+      ? await one(`SELECT id FROM ${table} WHERE id = ?`, [Number(rawId)])
+      : await one(`SELECT id FROM ${table} WHERE external_id = ?`, [String(rawId)]);
+    if (row) value = row.id;
+    else {
+      // An employer posting has no catalogue FK. Keep its public id in a separate key space,
+      // while keeping the save type that the client uses to read and remove it.
+      const posting = /^post-/.test(String(rawId)) && await one(
+        `SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN (${livePostingParams})`,
+        [String(rawId), ...LIVE_POSTING_STATUSES]
+      );
+      if (!posting) throw new ApiError(404, itemType === 'job' ? 'Job not found.' : 'Internship not found.');
+      targetKeyOverride = `posting:${itemType}:${posting.posting_id}`;
+    }
   } else {
     const providerId = await providerIdFrom(body);
     if (!providerId) throw new ApiError(404, 'Provider not found.');
@@ -207,17 +218,22 @@ router.get('/saves', requireAuth, asyncHandler(async (req, res) => {
   if (req.query.type && req.query.type !== 'all') { where.push('s.item_type = ?'); params.push(req.query.type); }
   const rows = await queryAll(
     `SELECT s.*, c.external_id AS course_external, c.title AS course_title, c.thumbnail_url,
-            i.external_id AS internship_external, i.title AS internship_title,
-            j.external_id AS job_external, j.title AS job_title, j.company AS job_company,
+            COALESCE(i.external_id, IF(s.item_type = 'internship', ep.posting_id, NULL)) AS internship_external,
+            COALESCE(i.title, IF(s.item_type = 'internship', ep.title, NULL)) AS internship_title,
+            COALESCE(j.external_id, IF(s.item_type = 'job', ep.posting_id, NULL)) AS job_external,
+            COALESCE(j.title, IF(s.item_type = 'job', ep.title, NULL)) AS job_title,
+            COALESCE(j.company, IF(s.item_type = 'job', COALESCE(ep.org, ep.employer_name), NULL)) AS job_company,
             p.name AS provider_name, p.slug AS provider_slug
        FROM saved_items s
        LEFT JOIN courses c ON c.id = s.course_id
        LEFT JOIN internships i ON i.id = s.internship_id
        LEFT JOIN jobs j ON j.id = s.job_id
        LEFT JOIN providers p ON p.id = s.provider_id
+       LEFT JOIN employer_postings ep ON LEFT(s.target_key, 8) = 'posting:'
+         AND ep.posting_id = SUBSTRING_INDEX(s.target_key, ':', -1) AND ep.status IN (${livePostingParams})
       WHERE ${where.join(' AND ')}
       ORDER BY s.created_at DESC`,
-    params
+    [...LIVE_POSTING_STATUSES, ...params]
   );
   /* A save of an Arabic edition has no `courses` row to join, so the LEFT JOIN above answers null
      for it and the saved grid had no id and no title to draw: the save landed and vanished from
