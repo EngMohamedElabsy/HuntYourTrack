@@ -102,6 +102,24 @@ function createApp(options = {}) {
   app.set('trust proxy', true);
   app.disable('x-powered-by');
 
+  /* Nothing this site serves is meant to be framed by another site.
+   *
+   * Without this the sign-in page can be put in an iframe on someone else's page, which is how a
+   * login CSRF works: the person types their password into the real form inside a frame they did
+   * not know was there, and afterwards their saves and applications land in an account the attacker
+   * controls. The console was only protected by the session cookie being SameSite=Lax - which is a
+   * property of the cookie, not a statement about the page.
+   *
+   * frame-ancestors is the header that matters and X-Frame-Options is for browsers that ignore it;
+   * both say the same thing. The policy is deliberately only frame-ancestors: a full CSP here would
+   * have to be audited against every inline handler on every page, and a half-audited one would
+   * break the site to close a smaller hole. */
+  app.use((req, res, next) => {
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    next();
+  });
+
   // CORS: reflect the calling origin (never a bare * next to credentials), so a
   // site hosted elsewhere (GitHub Pages, a local dev server) can call the API.
   //
