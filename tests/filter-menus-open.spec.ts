@@ -12,6 +12,13 @@ const VIEWPORTS = [
 ];
 const THEMES = ['light', 'dark'];
 
+/* The panel's motion depends on where the panel is placed, not on the menu. Above the breakpoint
+   it is anchored to its trigger and grows from the corner that touches it; below the breakpoint it
+   is a bottom sheet over a backdrop and rises from the window edge. The breakpoint is the one in
+   frontend/css/popover-menu.css, and this is the only place in the suite that needs to know it. */
+const SHEET_BREAKPOINT = 700;
+const expectedAnimation = (width: number) => (width <= SHEET_BREAKPOINT ? 'hytMenuSheetUp' : 'hytMenuGrow');
+
 async function openRailIfFolded(page: Page) {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
   if (await fold.isVisible().catch(() => false)) {
@@ -41,7 +48,7 @@ for (const path of PAGES) {
           const panel = page.locator(`#${id}`);
           await expect(panel).toBeVisible();
           const animation = await panel.evaluate((el) => getComputedStyle(el).animationName);
-          expect(animation).toContain('hytMenuGrow');
+          expect(animation, `panel motion at ${viewport.label}px`).toContain(expectedAnimation(viewport.width));
           if (i === 0) {
             await page.screenshot({ path: testInfo.outputPath('filter-menu-open.png') });
           }
@@ -64,7 +71,8 @@ test('large provider menu animates the panel without animating every option', as
   await trigger.click();
   const rows = panel.getByRole('option');
   await expect(rows).toHaveCount(await select.locator('option').count());
-  expect(await panel.evaluate(el => getComputedStyle(el).animationName)).toContain('hytMenuGrow');
+  const projectWidth = page.viewportSize()!.width;
+  expect(await panel.evaluate(el => getComputedStyle(el).animationName)).toContain(expectedAnimation(projectWidth));
   expect(await rows.nth(1).evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   const provider = await rows.nth(1).getAttribute('data-value');
   await rows.nth(1).click();

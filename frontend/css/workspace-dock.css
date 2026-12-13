@@ -151,16 +151,14 @@ html.hyt-theme-anim body * {
   border-radius: 12px;
 }
 
+/* The workspace used to give every field inside it its own background, border and 10px radius,
+   which is why a field on the dashboard did not match a field on any other page. The shared field
+   rule in system.css owns that now; the only thing this file still says about a field is that it
+   takes the page's font. */
 .hyt-ws-body input:not([type="checkbox"]):not([type="radio"]),
 .hyt-ws-body select,
 .hyt-ws-body textarea {
   font-family: inherit;
-  /* the field is the third step: on VOLT the input was --color-background, the same blue as the
-     ground, so the control disappeared into the page inside a card of the same blue */
-  background: var(--surface-field, var(--color-background));
-  color: var(--color-foreground);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
 }
 
 .hyt-ws-body .text-muted {
