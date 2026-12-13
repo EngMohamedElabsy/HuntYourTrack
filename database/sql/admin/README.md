@@ -29,8 +29,10 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 31 | `025_account_status.sql` | an account can be suspended or removed, and the server holds it |
 | 39 | `032_admin_hierarchy.sql` | an administrator can head other administrators |
 | 42 | `035_report_thread.sql` | a report gets a conversation; runs after 033 and 034 |
+| 51 | `051_admin_head_transfer.sql` | at most one primary administrator, enforced by the schema, and the log of every handover |
+| 52 | `052_admin_scope_account_id.sql` | `admin_scopes.user_id` becomes `account_id`, the name every other admin table uses |
 
 ## Tables it owns
 
-`admin_scopes`, `moderation_queue`, `reports`, `record_verifications`, `verification_runs`,
-`service_actions`.
+`admin_scopes`, `admin_head_transfers`, `moderation_queue`, `reports`, `record_verifications`,
+`verification_runs`, `service_actions`.
