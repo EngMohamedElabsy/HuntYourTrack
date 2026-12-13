@@ -36,6 +36,10 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   }
   let providerId = null;
   let trackSlug = null;
+  /* The name the page showed, kept so the reader can answer it back. A company follow has no
+     provider row to join, and the slug alone left the button reading "+ Follow" over a row that
+     existed: the page compared "Note Org" with "note-org". */
+  let label = null;
   if (entityType === 'provider') {
     providerId = await providerIdFrom(body);
     if (!providerId) throw new ApiError(404, 'Provider not found for the supplied id/slug/name.');
@@ -45,9 +49,11 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
        GET /follows joins back to the page (provider_name is null, track_slug carries the name). */
     providerId = await providerIdFrom(body);
     if (!providerId) {
-      const slug = slugify(followTargetId(body)).slice(0, 80);
+      const named = String(followTargetId(body)).trim();
+      const slug = slugify(named).slice(0, 80);
       if (!slug) throw new ApiError(400, 'A company follow needs a name, id or slug.');
       trackSlug = slug;
+      label = named.slice(0, 160) || slug;
     }
   } else {
     trackSlug = String(body.trackSlug || body.track || followTargetId(body) || '').trim();
@@ -55,8 +61,8 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   }
   const targetKey = `${entityType}:${providerId || 0}:${trackSlug || ''}`;
   await queryAll(
-    'INSERT INTO follows (user_id, entity_type, provider_id, track_slug, target_key) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE created_at = created_at',
-    [req.user.id, entityType, providerId, trackSlug, targetKey]
+    'INSERT INTO follows (user_id, entity_type, provider_id, track_slug, label, target_key) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE created_at = created_at',
+    [req.user.id, entityType, providerId, trackSlug, label, targetKey]
   );
   const row = await one('SELECT * FROM follows WHERE user_id = ? AND target_key = ?', [req.user.id, targetKey]);
   await mongo.logEvent('follow.create', { actorId: req.user.id, entityType, providerId, trackSlug });
@@ -107,7 +113,10 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
 router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
   const rows = await queryAll(
     `SELECT f.*, p.name AS provider_name, p.slug AS provider_slug, p.logo_url, p.type AS provider_type,
-            p.course_count, p.country
+            p.course_count, p.country,
+            /* What the page compared when it drew the button: the provider's own name, else the
+               name the follow was made with, else the slug a row written before this migration carries. */
+            COALESCE(p.name, f.label, f.track_slug) AS target
        FROM follows f LEFT JOIN providers p ON p.id = f.provider_id
       WHERE f.user_id = ? ORDER BY f.created_at DESC`,
     [req.user.id]
