@@ -1697,9 +1697,13 @@
   .hyt-tbl-bar {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The fields were kept on one row for the 1440 layout; at a phone width that put the order
+     select past the card's right edge, clipped. They wrap here, and the search takes the row. */
+  .hyt-tbl-bar-fields { flex-wrap: wrap; }
+  .hyt-tbl-search { flex: 1 1 100%; min-width: 0; max-width: none; }
+  .hyt-tbl-sort { max-width: none; }
   .hyt-tbl-groups { justify-content: flex-start; }
   .hyt-tbl-count { justify-self: start; margin-left: 0; }
-  .hyt-tbl-search { min-width: 0; max-width: none; }
 }
 
 /* ---------- The provisioning form takes the row it is in ----------
