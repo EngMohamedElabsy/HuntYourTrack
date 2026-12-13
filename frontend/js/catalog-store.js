@@ -1059,15 +1059,44 @@
         syncFavButtons(root) {
             const scope = root && root.querySelectorAll ? root : document;
             if (!scope || !scope.querySelectorAll) return;
+            /* The bar's bookmark fills when the account holds saves. That signal already existed, but
+               only the dashboard bar carried it - student.html set the class on its own bookmark and
+               no script touched the catalogue pages' static one, so the same control told you about
+               your saves on one page and nothing on another. One count, every bar that draws it. */
+            this.syncBarSavedState();
             scope.querySelectorAll('.hyt-fav-toggle[data-fav-id]').forEach((b) => {
                 const type = b.getAttribute('data-fav-type') || 'course';
                 const fav = this.isFavorite(type, b.getAttribute('data-fav-id'));
                 b.classList.toggle('active', fav);
                 b.setAttribute('aria-pressed', fav ? 'true' : 'false');
                 b.title = fav ? 'Saved to Favorites' : 'Save to Favorites';
+                /* The accessible name is the action, not a decoration: a screen reader on a saved
+                   card said "Save to Favorites", so the next press unsaved what it had just been
+                   told to save. Same words the details page's control uses, so one card reads the
+                   same wherever it is met. */
+                b.setAttribute('aria-label', fav ? 'Saved in Favorites' : 'Save to Favorites');
+                /* The word on the control is the state, in the same place the icon is. It is the one
+                   control that writes, so it says what it does rather than wearing the bar's bookmark,
+                   which only opens the list. */
+                const label = b.querySelector('.hyt-fav-toggle-label');
+                if (label) label.textContent = fav ? 'Saved' : 'Save';
                 const svg = b.querySelector('svg');
                 if (svg) svg.setAttribute('fill', fav ? 'currentColor' : 'none');
             });
+        },
+
+        /* Filled when there is something in the list, hollow when there is not, on every bar. The
+           class is the whole mechanism: workspace-dock.css fills #hyt-ws-bookmarks-btn.has-saves and
+           screens.css fills the catalogue pages' bookmark the same way. */
+        syncBarSavedState() {
+            let n = 0;
+            try {
+                const favs = this.getFavorites() || {};
+                n = (Array.isArray(favs.courses) ? favs.courses.length : 0)
+                    + (Array.isArray(favs.opportunities) ? favs.opportunities.length : 0);
+            } catch (e) { return; }
+            document.querySelectorAll('#hyt-ws-bookmarks-btn, #hyt-fav-nav-btn, a[aria-label="Saved Favorites"], a[title="Saved Favorites"]')
+                .forEach((el) => el.classList.toggle('has-saves', n > 0));
         },
 
         toggleFavorite(type, id) {
@@ -1138,6 +1167,14 @@
                     if (isOpp) safeWriteJson('hyt_saved_bookmarks', now.opportunities);
                     window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type, id, added: !added, favs: now } }));
 
+                    /* The control has to go back too, not only the stored list. This handler undid
+                       the local write and then said why, while the button stayed filled: a page
+                       printing "not saved" under a bookmark that still reads saved. Measured on
+                       the Arabic catalogue, where every save is refused today: the card painted
+                       "Saved", the POST answered 404 at once, and the card only corrected itself
+                       after a reload. The repaint is the press in the other direction, so the
+                       button and the sentence cannot disagree. */
+                    paintFavButtons(type, id, !added);
 
                     window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
                         detail: { type: itemType, id: id, added: added, status: (err && err.status) || 0, message: String((err && err.message) || err) }
@@ -1497,8 +1534,8 @@
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
                 <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View course</a>
-                <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
+                    <span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
             </div>
             </div>
@@ -1779,7 +1816,7 @@
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
-                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
                             <button type="button" class="hyt-flip-trigger" title="Show the details on the back of this card" aria-label="Show the details on the back of this card" onclick="window.HYT_CARDS.toggleFlip(this)">
@@ -1836,7 +1873,7 @@
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm${commitClass(actionLabel)}" style="flex:1;text-align:center;">${actionLabel}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
-                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)"><span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span>${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
@@ -3602,6 +3639,9 @@
             // or a screen reader reads the same "Save to Favorites" whether it is saved.
             b.setAttribute('aria-pressed', added ? 'true' : 'false');
             b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
+            b.setAttribute('aria-label', added ? 'Saved in Favorites' : 'Save to Favorites');
+            const label = b.querySelector('.hyt-fav-toggle-label');
+            if (label) label.textContent = added ? 'Saved' : 'Save';
             const svg = b.querySelector('svg');
             if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
         });
