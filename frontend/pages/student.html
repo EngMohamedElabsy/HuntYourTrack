@@ -569,6 +569,7 @@
             <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="cv-choose-btn" aria-controls="cv-file-input">Choose a CV file</button>
               <span class="text-muted" id="cv-file-name" style="font-size:.85rem;">No file chosen yet</span>
+              <div id="cv-save-status" role="status" aria-live="polite" style="font-size:.85rem;font-weight:600;margin-top:.35rem;"></div>
             </div>
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" hidden />
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
@@ -838,7 +839,14 @@
 
       <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
       <div class="hyt-panel-card">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Password</h2>
+        <!-- The password change owns its button, and the button sits in the card's own header so it
+             cannot be read as the save beside it. The profile form's save writes the profile and
+             nothing else; a student who filled these three fields and pressed that one used to get
+             silence, because it was never wired to the password at all. -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.9rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <h2 style="font-size:1.1rem;margin:0;">Password</h2>
+          <button type="submit" form="student-password-form" class="btn btn-primary" id="change-password-btn">Change Password</button>
+        </div>
         <form id="student-password-form" onsubmit="return false">
           <div class="hyt-form-grid">
             <div class="hyt-field">
@@ -854,10 +862,7 @@
               <input type="password" id="settings-confirm-password" autocomplete="new-password" />
             </div>
           </div>
-          <div style="margin-top:1rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary" id="change-password-btn">Change Password</button>
-            <span id="student-password-status" style="font-size:0.88rem;font-weight:600;"></span>
-          </div>
+          <p id="student-password-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;margin-top:0.85rem;"></p>
         </form>
       </div>
 
@@ -866,6 +871,29 @@
         <p class="text-muted" style="margin-bottom:1rem;">Where this account is signed in right now. Signing a device out ends its session on the server, not just in that browser.</p>
         <div id="student-devices-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
         <p id="student-devices-status" style="font-size:0.88rem;font-weight:600;margin-top:0.85rem;"></p>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;border-color:var(--danger-600);">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Delete account</h2>
+        <p class="text-muted" style="margin-bottom:0.9rem;">
+          This cannot be undone. Your CV, your photo, your bio, your achievements, your saved items and your follows are deleted, every device is signed out, and this address cannot sign in again. Applications you have already sent stay on the employer's list with your name replaced by "Deleted account", so leaving does not empty somebody else's list.
+        </p>
+        <form id="student-delete-form" onsubmit="return false">
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="settings-delete-confirm">Type DELETE to confirm</label>
+              <input type="text" id="settings-delete-confirm" autocomplete="off" placeholder="DELETE" />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-delete-password">Current Password</label>
+              <input type="password" id="settings-delete-password" autocomplete="current-password" />
+            </div>
+          </div>
+          <div style="margin-top:1rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-danger" id="delete-account-btn">Delete my account</button>
+            <span id="student-delete-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
       </div>
 </section>
   </main>
@@ -2203,7 +2231,9 @@
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
-          status.textContent = 'Profile saved.';
+          /* The save button sits in the profile form and writes the profile. Saying so is what stops
+             a student who filled the password fields above it from believing they were saved too. */
+          status.textContent = 'Profile saved. Your password was not changed.';
           status.style.color = 'var(--success-600)';
         });
 
@@ -2347,6 +2377,94 @@
           btn.click();
         });
 
+        /* The CV a reader checked belongs to the account, not to the tab that read it.
+         *
+         * The check itself stays local: js/cv-text.js pulls the text out of the file in this
+         * browser and the catalogue scores it. What was missing was the write. Without it the
+         * dashboard's CV readiness card lived exactly as long as the page - a reload put the ATS
+         * figure back to 0, emptied the file line and asked for the same CV again - so every check
+         * that produces a figure is saved, and a save that fails says so in the card instead of
+         * leaving the reader with a result that will not be there next time. */
+        function cvSay(text, ok) {
+          var el = document.getElementById('cv-save-status');
+          if (!el) return;
+          el.textContent = text || '';
+          el.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
+        }
+
+        async function saveCvToAccount(payload) {
+          if (window.HYT_READ_ONLY || !window.HYT_API || typeof window.HYT_API.saveCv !== 'function') {
+            cvSay('Not saved: this preview has no server behind it.', false);
+            return null;
+          }
+          try {
+            var saved = await window.HYT_API.saveCv(payload);
+            cvSay('Saved to your account: it is here after a reload, and on the pages that read it.', true);
+            return saved;
+          } catch (error) {
+            cvSay('Not saved: ' + String((error && error.message) || error), false);
+            return null;
+          }
+        }
+
+        /* Reading it back is the half that makes the save mean something. The stored figure is
+         * written where a fresh check writes it - window.HYT_LAST_ATS and the KPI - so the
+         * dashboard draws the same card it drew before the reload. */
+        async function loadStoredCv() {
+          if (window.HYT_READ_ONLY || !window.HYT_API || typeof window.HYT_API.getCv !== 'function') return;
+          var cv = null;
+          try { cv = await window.HYT_API.getCv(); } catch (error) { return; }
+          if (!cv || !cv.fileName) return;
+          var when = cv.checkedAt ? new Date(cv.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+          var nameEl = document.getElementById('cv-file-name');
+          if (nameEl) nameEl.textContent = cv.fileName + (when ? ' (checked ' + when + ')' : '');
+          if (cv.score === null || cv.score === undefined) {
+            cvSay('This CV is saved with your account' + (when ? ', checked ' + when : '') + ', but the check returned no figure.', true);
+            return;
+          }
+          var max = Number(cv.max) || 100;
+          window.HYT_LAST_ATS = {
+            score: Number(cv.score),
+            max: max,
+            basis: 'Saved with your account' + (when ? ' on ' + when : '') + ': the average overlap of the postings the last check ranked highest.',
+            skills: (cv.skills || []).length,
+            postings: Number(cv.postings) || 0,
+            saved: true
+          };
+          var kpi = document.getElementById('kpi-ats-score');
+          if (kpi) kpi.textContent = String(cv.score);
+          var ringEl = document.getElementById('cv-ats-ring');
+          if (ringEl && window.HYT_CHARTS && max > 0) {
+            ringEl.innerHTML = window.HYT_CHARTS.ring({ value: Number(cv.score), total: max, big: String(cv.score), aria: 'CV readiness ' + cv.score + ' of ' + max });
+            ringEl.style.display = '';
+          }
+          var head = document.getElementById('cv-ats-head');
+          if (head) head.style.display = 'block';
+          var big = document.getElementById('cv-ats-score-big');
+          if (big) big.textContent = String(cv.score);
+          var basisEl = document.getElementById('cv-ats-basis');
+          if (basisEl) basisEl.textContent = window.HYT_LAST_ATS.basis;
+          var label = document.getElementById('ats-score-label');
+          if (label) label.textContent = 'Checked against the catalogue';
+          if (window.HYT_STUDENT_CHARTS) window.HYT_STUDENT_CHARTS();
+          /* The empty banner promises that the saved items, applications and CV score will appear
+             here. With a CV on the account that promise is half kept already, so it says so
+             instead of asking for a CV the reader has given twice. */
+          var empty = document.getElementById('hyt-student-empty');
+          if (empty && !empty.hidden) {
+            empty.textContent = 'Nothing saved yet. Open a course that matches your track and save it, and your saved items and applications will appear here. Your CV is already on your account.';
+          }
+          cvSay('This is the CV saved with your account' + (when ? ', checked ' + when : '') + '.', true);
+        }
+
+        /* The settings wiring runs inside a DOMContentLoaded handler, so registering another one
+           here would never fire: readyState is already interactive by the time this line runs. */
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function () { setTimeout(loadStoredCv, 600); });
+        } else {
+          setTimeout(loadStoredCv, 600);
+        }
+
         async function checkChosenCv(file) {
           var label = document.getElementById('ats-score-label');
           var list = document.getElementById('ats-keywords-list');
@@ -2487,6 +2605,16 @@
             }
             if (ats !== null) {
               window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
+              /* A figure the reader can see is a figure the account has to hold: saved here, so the
+                 next reload draws the same card instead of asking for the file again. */
+              saveCvToAccount({
+                text: read.text,
+                fileName: file.name,
+                score: ats,
+                max: Number(data.atsScoreMax) || null,
+                postings: matches.length,
+                skills: skills.map(function (sk) { return typeof sk === 'string' ? sk : (sk.name || sk.skill || ''); }).filter(Boolean)
+              });
               var ringEl = document.getElementById('cv-ats-ring');
               if (ringEl && window.HYT_CHARTS && window.HYT_LAST_ATS.max > 0) {
                 ringEl.innerHTML = window.HYT_CHARTS.ring({ value: ats, total: window.HYT_LAST_ATS.max, big: String(ats), aria: 'CV readiness ' + ats + ' of ' + window.HYT_LAST_ATS.max });
@@ -2570,6 +2698,40 @@
           document.getElementById('settings-new-password').value = '';
           if (again) again.value = '';
           say('Password changed. Use the new one the next time you sign in.', true);
+        });
+
+        /* Deleting the account. Two things this must get right, because it is the one action here
+         * that cannot be undone: the confirmation is a word the reader types rather than a button
+         * that can be pressed by accident, and when it succeeds the session ends and the page
+         * leaves for somewhere that does not pretend they are still signed in. A failure says so
+         * in the same red line every other form on this page uses. */
+        document.getElementById('student-delete-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('student-delete-status');
+          const say = (text, ok) => {
+            if (!status) return;
+            status.textContent = text;
+            status.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
+          };
+          const typed = document.getElementById('settings-delete-confirm').value.trim();
+          const password = document.getElementById('settings-delete-password').value;
+          if (typed !== 'DELETE') { say('Not deleted: type DELETE in the box to confirm.', false); return; }
+          if (!password) { say('Not deleted: your current password is required.', false); return; }
+          if (window.HYT_READ_ONLY) { say('Not deleted: this preview has no server behind it.', false); return; }
+          try {
+            await window.HYT_API.deleteAccount({ confirm: typed, password });
+          } catch (error) {
+            say('Not deleted: ' + String((error && error.message) || error), false);
+            return;
+          }
+          document.getElementById('settings-delete-password').value = '';
+          say('Your account is deleted and you are signed out.', true);
+          try { await window.HYT_API.logout(); } catch (error) { /* the session is already gone on the server */ }
+          /* Through HYT_NAV, so the API base travels with the reader instead of being dropped by a
+             bare location change. */
+          setTimeout(function () {
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go('../index.html?account=deleted');
+          }, 1400);
         });
       });
 
