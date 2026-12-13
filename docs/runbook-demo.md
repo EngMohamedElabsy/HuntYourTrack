@@ -46,9 +46,17 @@ Read four things in the answer and nothing else:
 If `status` is `ok` and both databases say `connected: true`, the stack is ready. Open
 <http://127.0.0.1:3000/>.
 
+Then read the four figures off the home page's stat strip (courses, providers in the directory, track
+families, internships) before you talk about them. This document deliberately carries no number:
+any figure written here was true of one tree on one evening, and the strip is what the projector
+will show.
+
 ### The seats, and their passwords
 
-The `.env` you copied carries these. They are demo-only values for a locally seeded database.
+The seats are **not the same on every tree**, and a seat from the other path will not sign in. Read
+the block that matches the checkout you are presenting from.
+
+**On current main, running the compose stack** (`.env` from `.env.example`):
 
 | Seat | Password | What it is |
 | --- | --- | --- |
@@ -57,11 +65,17 @@ The `.env` you copied carries these. They are demo-only values for a locally see
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | one provider page and its courses |
 | `admin@huntyourtrack.local` | `HuntYourTrackAdmin2026!` | the admin console: approvals, moderation, users |
 
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` are what create the admin seat on first boot. Change
-them in `.env` and the next boot creates that admin instead. Nothing else needs the password.
+The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on first boot by
+`scripts/ensure-admin.js` (the entrypoint's last step before the server). It is **not** on the demo
+password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
+when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
 
-`youssef.kamal@example.com` exists only when the seed is told to make it
-(`SEED_DEMO_ADMIN=true`); the compose stack does not set that, so do not count on that seat.
+**On the demo pin** (the build the stack lane is holding), the map is different: `admin@huntyourtrack.local`
+has **no row at all**, and the administrator is `youssef.kamal@example.com` on the demo password.
+Typing `admin@huntyourtrack.local` there answers `Invalid email or password.`
+
+If a seat refuses to sign in, you are on the other tree's map. `git log --oneline -1` tells you
+which tree you are on; do not fix it by guessing passwords on stage.
 
 ### Pre-flight: the two rows the demo needs
 
@@ -124,8 +138,10 @@ Two things that bite on this path:
 | health says `"mongodb":{"connected":false}` | MongoDB container down | `docker compose restart mongodb` |
 | health says `"schema":{"ok":false,...}` | migrations did not finish | `docker compose logs app \| head -40`, then `docker compose restart app` |
 | port 3000 already in use | another server (often an old `npm start`) holds it | `lsof -ti tcp:3000 \| xargs kill`, then `docker compose up -d` |
+| a timestamp reads two hours off the wall clock | rows written before the UTC pin, or a browser showing UTC | the compose file pins `TZ=UTC` and MySQL's `--default-time-zone=+00:00`; a database used before that fix keeps its old rows, and `docker compose down -v` gives a clean one |
 | sign-in answers `Invalid email or password` for a documented seat | the database was seeded under a different `DEMO_PASSWORD`, or you are on the lite path | full stack: re-run `node backend/seed/seed.js` with `DEMO_PASSWORD` set; lite: delete `.data/lite-state.json` and restart |
 | the site loads but every write says "kept in this browser" | the page is not talking to the API | open the site from the same origin as the API: `http://127.0.0.1:3000/`, never a `file://` page |
+| a documented seat answers `Invalid email or password` and the password is definitely right | you are on the other tree's seat map (see the seats section) | check `git log --oneline -1`; use that tree's admin seat, do not guess |
 
 Last resort with 60 seconds to go: `npm run start:lite` in a second terminal on port 3001. It serves
 the shipped dataset with five local seats, no databases. Everything except the employer screening
