@@ -385,6 +385,36 @@
         },
 
         /**
+         * The CV a reader checked, saved with the account.
+         * The file is still read in the browser (js/cv-text.js) and only the text, the score and
+         * the skills are sent, so this keeps what the page showed rather than a document. Before
+         * this existed a check lived in one page load: the dashboard's CV readiness card vanished
+         * on a reload and the card asked for the same file again.
+         */
+        async saveCv(cv = {}) {
+            if (serverIsOff()) throw apiRequired('Saving your CV');
+            const res = await apiRequest('/auth/cv', { method: 'PUT', auth: true, body: cv });
+            if (!res || !res.cv) throw new Error('The server did not return the saved CV.');
+            return res.cv;
+        },
+
+        async getCv() {
+            const res = await apiRequest('/auth/cv', { method: 'GET', auth: true });
+            return (res && res.cv) || null;
+        },
+
+        /**
+         * Deleting your own account. The confirmation is a typed word and the current password,
+         * because this is the one action in the product that cannot be undone.
+         */
+        async deleteAccount({ confirm = '', password = '' } = {}) {
+            if (serverIsOff()) throw apiRequired('Deleting your account');
+            const res = await apiRequest('/auth/account', { method: 'DELETE', auth: true, body: { confirm, password } });
+            if (!res || !res.deleted) throw new Error('The server did not confirm the deletion, so nothing was deleted.');
+            return res;
+        },
+
+        /**
          * The devices this account is signed in on, one row per live session.
          */
         async sessions() {
