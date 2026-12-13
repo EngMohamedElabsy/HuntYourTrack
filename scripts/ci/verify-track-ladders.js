@@ -53,12 +53,15 @@ function main() {
      nodes only when it is declared here, and a declaration that no longer matches a thin layer
      is stale and fails too. */
   const declaredGaps = new Map();
+  const declaredPerLayer = new Map();
   for (const g of (ladders.meta && Array.isArray(ladders.meta.gaps) ? ladders.meta.gaps : [])) {
-    const key = `${g.family}|${g.layer}`;
+    const layerKey = `${g.family}|${g.layer}`;
+    const key = `${layerKey}|${String(g.node || '')}`;
     if (declaredGaps.has(key)) fail(`meta.gaps declares ${key} twice`);
-    if (!String(g.node || '').trim()) fail(`meta.gaps: ${key} declares a gap with no step name`);
-    if (!String(g.why || '').trim()) fail(`meta.gaps: ${key} declares a gap with no reason`);
+    if (!String(g.node || '').trim()) fail(`meta.gaps: ${layerKey} declares a gap with no step name`);
+    if (!String(g.why || '').trim()) fail(`meta.gaps: ${layerKey} declares a gap with no reason`);
     declaredGaps.set(key, g);
+    declaredPerLayer.set(layerKey, (declaredPerLayer.get(layerKey) || 0) + 1);
   }
   const usedGaps = new Set();
   const LAYERS_PER_FAMILY = 5;
@@ -110,13 +113,15 @@ function main() {
       /* the nodes are what the student sees side by side: a layer that holds two is a hole, and
          only a declared one may pass */
       const nodes = Array.isArray(layer.nodes) ? layer.nodes : [];
-      const gapKey = `${id}|${n}`;
-      const declared = declaredGaps.get(gapKey);
-      if (declared) usedGaps.add(gapKey);
-      const floor = declared ? NODES_PER_LAYER - 1 : NODES_PER_LAYER;
+      const layerKey = `${id}|${n}`;
+      /* one hole per missing step, named: a layer that lost two steps declares two, and may then
+         draw one. What it may not do is draw fewer than it declared, or hold a course in a step it
+         declared empty. */
+      const declaredCount = declaredPerLayer.get(layerKey) || 0;
+      const floor = Math.max(1, NODES_PER_LAYER - declaredCount);
       if (nodes.length < floor) {
         fail(`${id} layer ${n} "${layer.name}": ${nodes.length} node${nodes.length === 1 ? '' : 's'}, `
-          + (declared ? `and even the declared gap allows ${floor}` : `the plan needs ${floor} and no gap is declared`));
+          + (declaredCount ? `${declaredCount} gap(s) declared so ${floor} expected` : `the plan needs ${floor} and no gap is declared`));
       }
       if (nodes.length > 4) fail(`${id} layer ${n}: ${nodes.length} nodes is a list, not a step`);
       if (layer.fork && nodes.length < 2) fail(`${id} layer ${n}: marked as a fork with one node`);
@@ -130,6 +135,8 @@ function main() {
         const nodePatterns = (Array.isArray(node.match) ? node.match : []).map((p) => {
           try { return new RegExp(p, 'i'); } catch (e) { fail(`${id} layer ${n} "${name}": "${p}" is not a pattern`); return null; }
         }).filter(Boolean);
+        const gapKey = `${layerKey}|${name}`;
+        if (declaredGaps.has(gapKey)) fail(`${id} layer ${n}: step "${name}" is declared a gap and also holds courses`);
         for (const cid of courses) {
           if (nodeCourses.has(cid)) fail(`${id} layer ${n}: ${cid} sits in two nodes of the same layer`);
           nodeCourses.add(cid);
@@ -202,8 +209,11 @@ function main() {
     .filter(([t]) => claimed.has(t))
     .reduce((sum, [, n]) => sum + n, 0);
 
-  for (const key of declaredGaps.keys()) {
-    if (!usedGaps.has(key)) fail(`meta.gaps declares ${key}, but that layer is not short of a node: the declaration is stale`);
+  for (const [key, g] of declaredGaps.entries()) {
+    const family = ladders.tracks.find((t) => String(t.id) === String(g.family)) || {};
+    const found = (family.layers || []).find((l) => Number(l.n) === Number(g.layer));
+    const holds = found && (found.nodes || []).some((node) => String(node.name) === String(g.node));
+    if (holds) fail(`meta.gaps declares ${key} as a hole, but that step holds courses: the declaration is stale`);
   }
 
   if (PRINT) {
