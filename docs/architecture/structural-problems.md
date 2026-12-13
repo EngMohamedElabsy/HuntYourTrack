@@ -32,10 +32,15 @@ requests, 3.85 MB over the wire and 22.56 MB decoded, and 20.0 MB of that is the
 | `provider-logos.json` | 0.34 MB | `logo-kind.js:40` | the logo strip |
 | `course-instructors.json` | 0.31 MB | `catalog-store.js` | nothing on this page; it belongs to the detail page |
 
-The catalogue request starts about 1.07 s after navigation, behind the globe's first paint
-(`catalog-store.js:689` waits for `__hytGlobeFirstPaint`), and finishes at 1.46 s. A capture that
-ends before that sees the seed (`VERIFIED_CORE_SEED`, `catalog-store.js:352`) and no catalogue
-request at all, which is how an earlier measurement concluded the page never asks for it.
+The catalogue request starts 573 ms after navigation in one origin's dump and 1.07 s in another,
+and finishes within 1.5 s; in code it waits for the globe's first paint (`catalog-store.js:689`).
+`VERIFIED_CORE_SEED` (`catalog-store.js:352`) is the placeholder before it lands, not a permanent
+state.
+
+Two origins measuring this page agreed within five per cent on decoded bytes (22.56 MB here,
+23.73 MB there) while their compressed totals did not (3.85 MB and 22.84 MB). That is what
+identified the earlier disagreement as a harness that summed response bodies and dropped one when a
+read failed, not as a different page.
 
 **Cost.** A student in Egypt on a phone pays 3.85 MB over the wire and 22.56 MB of parsing before
 the landing page is finished. The nine cards they came for cost about 350 KB of it; the rest is

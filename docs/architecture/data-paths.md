@@ -62,12 +62,16 @@ is printing (`HYT_SERVED_TOTALS`, `HYT_LOADED_TOTALS`, `HYT_MIRROR_PARTIAL`).
 On the landing page this happens for a row of nine cards (`index.html:964-968` awaits
 `syncCatalog()` and then reads `getAllCourses()`).
 
-Measured on the deployed build, this fetch does happen: the catalogue request starts about 1.07 s
-after navigation and delivers 10.9 MB decoded, 1.70 MB compressed. `VERIFIED_CORE_SEED`
-(`catalog-store.js:352`) is the placeholder before it lands and the fallback when the file cannot be
-read at all; on an origin where the API answers and `/courses` fails, the paged API path is tried
-and the seed stays. A capture that ends before the globe's first paint therefore sees the seed and
-no catalogue request, which is how one measurement concluded the page never asks for it.
+Measured on the deployed build, this fetch does happen: the catalogue request delivers 10.9 MB
+decoded, 1.70 MB compressed, and starts 573 ms after navigation in one measurement and 1.07 s in
+another. In code it waits for the globe's first paint (`catalog-store.js:689`); the globe paints
+quickly enough that the wait is short. `VERIFIED_CORE_SEED` (`catalog-store.js:352`) is the
+placeholder before it lands and the fallback when the file cannot be read at all; on an origin where
+the API answers and `/courses` fails, the paged API path is tried and the seed stays.
+
+One earlier capture concluded the page never asks for it. The cause was the harness, not the page:
+it summed response bodies and dropped the catalogue's body when a read failed, so 11 MB went missing
+from its total while the request was right there in the dump.
 
 **Shape change 2: the file becomes an in-memory array the whole page shares.** Nothing narrows it;
 every page that has `catalog-store.js` has all 10,063 rows.

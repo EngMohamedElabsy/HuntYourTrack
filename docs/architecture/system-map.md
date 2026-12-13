@@ -171,8 +171,14 @@ Most of what a page shows can arrive two ways, and which one it is decides what 
 `courses-catalog.json` 10.9 MB, `jobs-live.json` 2.85 MB, `providers.json` 2.08 MB,
 `manual-postings.json` 0.9 MB fetched twice, `courses-arabic.json` 0.77 MB,
 `provider-courses.json` 0.55 MB, `opportunities.json` 0.40 MB, `provider-logos.json` 0.34 MB,
-`course-instructors.json` 0.31 MB. The catalogue request starts about 1.07 s after navigation,
-behind the globe's first paint, and finishes at 1.46 s.
+`course-instructors.json` 0.31 MB. The catalogue request starts 573 ms after navigation in one
+origin's dump and 1.07 s in another, and finishes within 1.5 s.
+
+**Cross-check on the method.** Two origins measuring the same page agreed within five per cent on
+decoded bytes (22.56 MB here, 23.73 MB there) while their compressed totals did not (3.85 MB here,
+22.84 MB there, the second summing bodies that the first counted gzipped). Decoded bytes are the
+figure to compare across origins; the compressed total depends on whether the server gzipped and on
+what the harness counted.
 
 The mirror is what makes the static host work, and it is why the catalogue is downloaded in full:
 search and every filter run in the browser over the array the page loaded

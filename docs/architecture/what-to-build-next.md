@@ -42,10 +42,11 @@ the shared cache the store already has.
 it is a read-path change, not a redesign: the catalogue pages keep `catalog-store.js` and the
 provider and detail pages keep their own files.
 
-**Dead end, do not rebuild it.** A narrower version of this, a `home-courses.json` slice of the
-catalogue, was built and measured by another lane and showed no change on their run, so it is dead
-as a standalone change. Whatever replaces it has to cover the globe, the logo strip and the
-duplicate fetch as well, or the weight barely moves.
+**One file name.** The slice of this that another lane is building lands as the first half of the
+same idea, and there must not be two payload files. Use `frontend/data/home.json` for both: the
+slice's course rows are the `courses` array in it, and the internship rows, the provider logo
+entries, the counts and the globe pins join them. If the slice ships first under another name, it is
+renamed into this one rather than a second file added.
 
 **Done when.** A cold visit to `/` requests none of `courses-catalog.json`, `jobs-live.json`,
 `courses-arabic.json` or `provider-courses.json`, and the transferred bytes drop by roughly 3 MB
