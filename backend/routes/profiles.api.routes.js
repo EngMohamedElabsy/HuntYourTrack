@@ -18,6 +18,7 @@ const express = require('express');
 const { one, query, queryAll } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
+const { isoAt } = require('../lib/timestamps');
 const SHARE = require('../../frontend/js/profile-share');
 
 const router = express.Router();
@@ -63,7 +64,7 @@ router.post('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
     [id, userId, payload]
   );
   const row = await one('SELECT id, published_at FROM profile_publications WHERE account_id = ? LIMIT 1', [userId]);
-  res.status(201).json({ success: true, id: row.id, publishedAt: row.published_at });
+  res.status(201).json({ success: true, id: row.id, publishedAt: isoAt(row.published_at) });
 }));
 
 /* The owner's own link, so the page can show the one that is live instead of making a second. */
@@ -72,7 +73,7 @@ router.get('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
     'SELECT id, published_at FROM profile_publications WHERE account_id = ? AND revoked_at IS NULL LIMIT 1',
     [req.user.id]
   );
-  res.json({ success: true, id: row ? row.id : null, publishedAt: row ? row.published_at : null });
+  res.json({ success: true, id: row ? row.id : null, publishedAt: row ? isoAt(row.published_at) : null });
 }));
 
 router.delete('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
@@ -118,7 +119,7 @@ router.get('/profiles/:id', asyncHandler(async (req, res) => {
     proven: r.evidence_type === 'file' || r.evidence_type === 'link',
     evidence: r.evidence_type === 'file' ? 'certificate on file' : (r.evidence_type === 'link' ? 'issuer address checked' : 'your word only'),
   }));
-  res.json({ success: true, payload: row.payload, publishedAt: row.published_at, achievements });
+  res.json({ success: true, payload: row.payload, publishedAt: isoAt(row.published_at), achievements });
 }));
 
 /* The directory: the profiles students chose to publish, and how many there are. The count is a
@@ -144,7 +145,7 @@ function summary(id, payload, publishedAt) {
     courses: count('courses'),
     links: count('links'),
     photo: /^https:\/\//i.test(String(profile.photo || '')) ? profile.photo : (String(profile.photo || '').slice(0, 24) === 'data:image/' ? profile.photo : ''),
-    publishedAt
+    publishedAt: isoAt(publishedAt)
   };
 }
 

@@ -23,6 +23,7 @@ const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
 const { refuseUnknown } = require('../lib/body-keys');
 const { roadmapProgress } = require('../lib/roadmap-progress');
+const { isoAt } = require('../lib/timestamps');
 
 const router = express.Router();
 
@@ -46,8 +47,12 @@ function trackOf(value) {
  * to guess at a date format.
  */
 function stampOf(value) {
-  if (!value) return null;
-  const ms = value instanceof Date ? value.getTime() : Date.parse(String(value).replace(' ', 'T'));
+  /* Read through the same normaliser the ISO answer uses (lib/timestamps.js): the row is UTC, and
+     Date.parse of a naked 'YYYY-MM-DD HH:MM:SS' reads LOCAL time, which put this number two hours
+     away from the instant the page was told in Cairo. */
+  const iso = isoAt(value);
+  if (!iso) return null;
+  const ms = Date.parse(iso);
   return Number.isFinite(ms) ? ms : null;
 }
 
@@ -92,7 +97,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
       success: true,
       track: latest.track,
       roadmap,
-      updatedAt: latest.updated_at,
+      updatedAt: isoAt(latest.updated_at),
       updatedAtMs: stampOf(latest.updated_at),
       empty: false,
       progress: roadmapProgress(roadmap),
@@ -109,7 +114,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     success: true,
     track,
     roadmap,
-    updatedAt: row ? row.updated_at : null,
+    updatedAt: row ? isoAt(row.updated_at) : null,
     updatedAtMs: row ? stampOf(row.updated_at) : null,
     progress: roadmapProgress(roadmap),
   });
@@ -141,8 +146,8 @@ router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
       done: progress.done,
       percent: progress.percent,
       empty: progress.boxes === 0,
-      savedAt: row.created_at,
-      updatedAt: row.updated_at,
+      savedAt: isoAt(row.created_at),
+      updatedAt: isoAt(row.updated_at),
       updatedAtMs: stampOf(row.updated_at),
     };
   });
@@ -192,7 +197,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     [req.user.id, track, serialised]
   );
   const row = await one('SELECT updated_at FROM user_roadmaps WHERE user_id = ? AND track = ?', [req.user.id, track]);
-  res.json({ success: true, track, updatedAt: row ? row.updated_at : null });
+  res.json({ success: true, track, updatedAt: row ? isoAt(row.updated_at) : null });
 }));
 
 module.exports = router;
