@@ -509,8 +509,15 @@ async function handleSignupSubmit(e) {
            next page not to offer it: the guest saves card is for someone who saved things before
            they had an account, and it asks them rather than moving anything on its own. */
         try { window.sessionStorage.setItem('hyt_just_signed_up', '1'); } catch (e) { /* private mode */ }
+        /* A brand-new student's account holds nothing, and the first-run flow is what gives it
+           something: a track, a course plan from the catalogue and the checkpoints along it. So a
+           student lands there rather than on an empty dashboard. A ?redirect= the person asked for
+           still wins, and the embedded card still answers the page around it instead of
+           navigating it. */
+        const askedRedirect = new URLSearchParams(window.location.search).get('redirect');
+        const firstRun = (userRole === 'student' && !askedRedirect && !window.HYT_AUTH_EMBED) ? 'onboarding.html' : '';
         setAuthStatus('Account created successfully. Redirecting...', 'success');
-        setTimeout(() => redirectAfterAuth(userRole), 600);
+        setTimeout(() => { if (firstRun) window.HYT_NAV.go(firstRun); else redirectAfterAuth(userRole); }, 600);
     } catch (error) {
         const message = error && error.message ? error.message : 'Account creation failed. Please try again.';
         setAuthStatus(message, 'error');
