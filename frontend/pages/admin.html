@@ -281,30 +281,55 @@
             </div>
 
             <div class="panel-card">
-                <div class="toolbar" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;">
-                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
-                        <input type="search" id="admin-user-search" class="form-control" style="max-width:320px;" placeholder="Search name or email..." oninput="_usersPage=1;renderAdminUsersTable()">
-                        <select data-hyt-menu id="admin-users-sort" class="form-control" style="max-width:220px;" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
+                <!-- One bar, divided and in a stated order: the two controls that narrow by text
+                     and by order on the left, then the two groups that narrow by a value, each
+                     under the name of what it narrows, and the row count at the end of the same
+                     line. Before this it was three bars that did not know about each other: a
+                     search and a sort on one line, a centred row of status pills under them and a
+                     second centred row of role pills under those, over a left-aligned table. -->
+                <div class="hyt-tbl-bar" role="search" aria-label="Filter the account table">
+                    <div class="hyt-tbl-bar-fields">
+                        <input type="search" id="admin-user-search" class="form-control hyt-tbl-search" placeholder="Search name or email..." aria-label="Search accounts by name or email" oninput="_usersPage=1;renderAdminUsersTable()">
+                        <select data-hyt-menu id="admin-users-sort" class="form-control hyt-tbl-sort" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
                             <option value="name-asc" selected>Order: name A &rarr; Z</option>
                             <option value="name-desc">Order: name Z &rarr; A</option>
                             <option value="joined-desc">Order: newest joined</option>
                             <option value="joined-asc">Order: oldest joined</option>
                             <option value="role">Order: role, then name</option>
                         </select>
-                        <div id="admin-status-pills" style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-                            <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any status</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                    </div>
+                    <div class="hyt-tbl-groups">
+                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-status-label">
+                            <span class="hyt-filter-label" id="admin-status-label">Status</span>
+                            <div id="admin-status-pills" class="hyt-filter-pills">
+                                <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                            </div>
+                        </div>
+                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-role-label">
+                            <span class="hyt-filter-label" id="admin-role-label">Role</span>
+                            <div id="admin-role-pills" class="hyt-filter-pills"></div>
                         </div>
                     </div>
-                    <div id="admin-role-pills" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+                    <span class="hyt-tbl-count" id="admin-users-count" aria-live="polite"></span>
                     <input type="hidden" id="admin-role-filter" value="all">
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
                 <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
                     <table class="data-table hyt-users-table">
+                        <!-- Widths, not guesses. Measured at 1440 before this: the User column took
+                             460px of a 1,257px table while Actions had 100px - enough for the row
+                             menu and not for the Approve and Reject a pending row carries. The
+                             account's name still gets the most room and takes what the fixed
+                             columns leave; the rest are sized to what they hold. -->
+                        <colgroup>
+                            <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
+                            <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
+                            <col class="hyt-col-actions">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -402,29 +427,31 @@
                 </div>
             </div>
 
-            <!-- Two tables, one page, one bar. The catalogue and the provider registry used to sit
-                 one under the other, each with its own paging, so the second was reached by
-                 scrolling past the first and its page numbers. This bar is the page's own
-                 sub-top-bar: it names the table on screen and moves to the other one in place,
-                 without a load, and it is the same control at every width. The chosen table is in
-                 the address (?table=providers) beside the section's own #catalog, so Back and a
-                 reload land on the table that was on screen. -->
+            <!-- Three tables, one page, one bar. The catalogue, the course records and the provider
+                 registry answer one question - which rows the catalogue holds - and each used to be
+                 a destination of its own. They sit behind this bar now: it names the table on
+                 screen and moves to another in place, without a load, and it is the same control at
+                 every width. The chosen table is in the address (?table=providers) beside the
+                 section's own #catalog, so Back, a reload and a bookmark land on the table that was
+                 on screen, and an old #courses link lands on the course records. -->
             <div class="hyt-cat-switch" role="tablist" aria-label="Which table on this page">
                 <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-items" role="tab"
                         aria-selected="true" aria-controls="admin-catalog-subpanel-items" tabindex="0"
                         data-cat-table="items" onclick="setCatalogTable('items')">Catalog items</button>
+                <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-courses" role="tab"
+                        aria-selected="false" aria-controls="admin-catalog-subpanel-courses" tabindex="-1"
+                        data-cat-table="courses" onclick="setCatalogTable('courses')">Course records</button>
                 <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-providers" role="tab"
                         aria-selected="false" aria-controls="admin-catalog-subpanel-providers" tabindex="-1"
                         data-cat-table="providers" onclick="setCatalogTable('providers')">Providers registry</button>
                 <span class="hyt-cat-switch-now" id="hyt-cat-switch-now" aria-live="polite">Showing: Catalog items</span>
             </div>
 
-            <div class="panel-card" style="margin-bottom:1rem;">
-                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-                    <input type="search" id="admin-shared-q" class="form-control" style="flex:1;min-width:260px;" placeholder="Search items and providers..." oninput="applyAdminCatalogSharedSearch(this.value)">
-                    <span class="text-muted" style="font-size:.84rem;">Filters both blocks on this page.</span>
-                </div>
-            </div>
+            <!-- One search per table, and it is the table's own. There used to be a page-wide box
+                 here whose only job was to write its value into the three tables' own search
+                 fields: two controls for one filter, and the page-wide one silently overwrote a
+                 column filter a reader had set. Each table now carries the field that narrows it,
+                 in its own bar, beside the count of what is showing. -->
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-items" role="tabpanel" aria-labelledby="hyt-cat-tab-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
@@ -468,7 +495,7 @@
                     <label class="hyt-cat-field">
                         <span class="hyt-cat-field-label">Order</span>
                         <select data-hyt-menu id="admin-catalog-sort" class="form-control" onchange="renderAdminCatalogTable()">
-                            <option value="newest">Newest / Default</option>
+                            <option value="default">Catalogue order (default)</option>
                             <option value="az">Alphabetical A–Z</option>
                             <option value="track">Track / Department</option>
                         </select>
@@ -498,6 +525,28 @@
                     </table>
                 </div>
                 <div id="admin-catalog-pagination" class="hyt-pagination-bar"></div>
+            </div>
+
+            <!-- The course records: the same question as the catalogue above it, read from the
+                 shipped catalogue files rather than from the served rows, so the two can be put
+                 beside each other on one page. This panel used to be a section of its own behind
+                 its own dock mark. -->
+            <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-courses" role="tabpanel" aria-labelledby="hyt-cat-tab-courses" style="margin-top:1rem;" hidden>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.85rem;">
+                    <h3 style="margin:0;font-size:1.02rem;">Course records</h3>
+                    <span class="text-muted" id="admin-course-count" style="font-size:.84rem;"></span>
+                </div>
+                <p class="text-muted" id="admin-courses-subtitle" style="margin:0 0 .85rem;font-size:.86rem;">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
+                <div class="hyt-list-toolbar" role="search" aria-label="Filter the course records">
+                    <input type="search" id="admin-course-q" placeholder="Search courses by title, provider or track" aria-label="Search courses" />
+                    <select data-hyt-menu id="admin-course-source" aria-label="Filter courses by source file">
+                        <option value="all">All courses</option>
+                        <option value="english">Main catalogue</option>
+                        <option value="arabic">Arabic catalogue</option>
+                    </select>
+                </div>
+                <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, var(--neutral-500));"></div>
+                <div id="admin-courses-table"></div>
             </div>
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-providers" role="tabpanel" aria-labelledby="hyt-cat-tab-providers" style="margin-top:1rem;" hidden>
@@ -785,29 +834,6 @@
         </section>
 
         <!-- 6. Reported Courses Moderation Queue -->
-        <!-- Directory views the owner asked for by name: employees, providers, courses, numbers -->
-
-        <section class="hyt-ws-section" data-ws-section="courses">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Courses</h2>
-                    <p id="admin-courses-subtitle">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
-                </div>
-            </div>
-            <div class="panel-card">
-                <div class="hyt-list-toolbar">
-                    <input type="search" id="admin-course-q" placeholder="Search courses by title or provider" aria-label="Search courses" />
-                    <select data-hyt-menu id="admin-course-source" aria-label="Filter courses by source file">
-                        <option value="all">All courses</option>
-                        <option value="english">Main catalogue</option>
-                        <option value="arabic">Arabic catalogue</option>
-                    </select>
-                    <span class="hyt-list-count" id="admin-course-count"></span>
-                </div>
-                <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, var(--neutral-500));"></div>
-                <div id="admin-courses-table"></div>
-            </div>
-        </section>
 
         <!-- 6. Post approvals: every employer post waits for an admin decision -->
         <section class="hyt-ws-section" data-ws-section="approvals">
@@ -1171,7 +1197,7 @@
             const status = document.getElementById('admin-catalog-status');
             if (status) status.value = 'all';
             const sort = document.getElementById('admin-catalog-sort');
-            if (sort) sort.value = 'newest';
+            if (sort) sort.value = 'default';
             renderAdminCatalogTable();
         }
 
@@ -1180,27 +1206,29 @@
             if (savedDensity && CAT_DENSITY[savedDensity]) _catDensity = savedDensity;
         } catch (e) { /* storage blocked */ }
 
-        /* Which of this page's two tables is on screen.
-           One page, two sections: the bar at the top switches between them in place, so neither
-           table is a destination of its own and neither has to be scrolled past to reach the
-           other. The state is in the address beside the section's own hash (?table=providers),
-           which is what this page already does for its sections, so Back, a reload and a bookmark
-           all land on the table that was on screen. */
+        /* Which of this page's three tables is on screen.
+           One page, three tables: the bar at the top switches between them in place, so none of
+           them is a destination of its own and none has to be scrolled past to reach another. The
+           state is in the address beside the section's own hash (?table=providers), which is what
+           this page already does for its sections, so Back, a reload and a bookmark all land on
+           the table that was on screen. */
         const CAT_TABLE_KEY = 'hyt_admin_catalog_table';
+        const CAT_TABLES = ['items', 'courses', 'providers'];
+        const CAT_TABLE_LABEL = { items: 'Catalog items', courses: 'Course records', providers: 'Providers registry' };
         let _catTable = 'items';
 
         function catalogTableFromUrl() {
             try {
                 const v = new URLSearchParams(window.location.search).get('table');
-                if (v === 'items' || v === 'providers') return v;
+                if (CAT_TABLES.indexOf(v) >= 0) return v;
             } catch (e) { /* no URLSearchParams: the default stands */ }
             return null;
         }
 
         function setCatalogTable(which, opts) {
-            const next = which === 'providers' ? 'providers' : 'items';
+            const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'items';
             _catTable = next;
-            ['items', 'providers'].forEach((k) => {
+            CAT_TABLES.forEach((k) => {
                 const on = k === next;
                 const tab = document.getElementById('hyt-cat-tab-' + k);
                 const panel = document.getElementById('admin-catalog-subpanel-' + k);
@@ -1212,7 +1240,7 @@
                 if (panel) panel.hidden = !on;
             });
             const now = document.getElementById('hyt-cat-switch-now');
-            if (now) now.textContent = 'Showing: ' + (next === 'providers' ? 'Providers registry' : 'Catalog items');
+            if (now) now.textContent = 'Showing: ' + (CAT_TABLE_LABEL[next] || 'Catalog items');
             try { localStorage.setItem(CAT_TABLE_KEY, next); } catch (e) { /* private mode */ }
             if (!opts || opts.updateUrl !== false) {
                 try {
@@ -1226,6 +1254,7 @@
             /* A table drawn while its panel was hidden measured nothing, so the one that has just
                come on screen is drawn again from the same read. */
             if (next === 'providers') { try { renderAdminProviderDirectory(); } catch (e) { /* not on this page */ } }
+            if (next === 'courses') { try { renderAdminCourseDirectory(); } catch (e) { /* not on this page */ } }
         }
 
         /* The bar is a tablist, so the keyboard reaches it the way a tablist is reached: Tab lands
@@ -1584,7 +1613,11 @@
                         byEmail[key].perms = a.perms;
                         return;
                     }
-                    byEmail[key] = { key, email, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo, ...(stateMap[key] || stateMap[email] || {}) };
+                    byEmail[key] = { key, email, name: a.name, role: 'admin', status: 'active',
+                        /* No join date is recorded for a seat that exists only in this browser. It
+                           used to print a made-up one ('Dec 1, 2026', 'Dec 7, 2026', 'demo seat'),
+                           which put a date in a column of dates that no row wrote. */
+                        joined: '', perms: a.perms, demo: !!a.demo, ...(stateMap[key] || stateMap[email] || {}) };
                 });
             }
             /* A registration this browser remembers is not an account the server holds. Merged
@@ -1604,7 +1637,7 @@
                     name: u.name || key.split('@')[0],
                     role: u.role || 'student',
                     status: 'active',
-                    joined: u.joined || 'Dec 7, 2026',
+                    joined: u.joined || '',
                     ...(stateMap[key] || {})
                 };
             });
@@ -1628,7 +1661,7 @@
                         key, email: mine,
                         name: signedIn.name || mine.split('@')[0],
                         role: 'admin', status: 'active',
-                        joined: signedIn.createdAt ? adminWhen(signedIn.createdAt) : 'demo seat',
+                        joined: signedIn.createdAt ? adminWhen(signedIn.createdAt) : '',
                         perms: signedIn.scopes || [], demo: true, isYou: true,
                         ...(stateMap[key] || stateMap[mine] || {})
                     };
@@ -1800,13 +1833,16 @@
                     employer: allActive.filter(u => u.role === 'employer').length,
                     provider: allActive.filter(u => u.role === 'provider').length
                 };
+                /* The count sits beside the word, not in brackets: this group shares one line
+                   with the other controls in the bar, and "Students (15)" is four characters
+                   wider than "Students 15" for the same fact. */
                 const pills = [
-                    ['all', `All (${counts.all})`],
-                    ['admin', `Admins (${counts.admin})`],
-                    ['student', `Students (${counts.student})`],
-                    ['employer', `Employers (${counts.employer})`]
+                    ['all', `All ${counts.all}`],
+                    ['admin', `Admins ${counts.admin}`],
+                    ['student', `Students ${counts.student}`],
+                    ['employer', `Employers ${counts.employer}`]
                 ];
-                if (counts.provider) pills.push(['provider', `Providers (${counts.provider})`]);
+                if (counts.provider) pills.push(['provider', `Providers ${counts.provider}`]);
                 rolePillsRoot.innerHTML = pills
                     .map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
             }
@@ -1896,15 +1932,15 @@
                 const affil = String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim();
                 return `
                 <tr>
-                    <td data-label="ID" class="text-muted" style="font-size:0.82rem;white-space:nowrap;font-variant-numeric:tabular-nums;">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
+                    <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
                     <td data-label="User">
                         <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
-                    <td data-label="Joined" class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${adminWhen(u.joined) || 'Not recorded'}</td>
+                    <td data-label="Joined" class="text-muted hyt-cell-when">${adminWhen(u.joined) || 'Not recorded'}</td>
                     <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
-                    <td data-label="Affiliation / Organization" style="font-size:0.84rem;">${affil ? hytAdminEscape(affil) : '<span class="text-muted">Not stated</span>'}</td>
+                    <td data-label="Affiliation / Organization" class="hyt-cell-affil">${affil ? hytAdminEscape(affil) : '<span class="text-muted">Not stated</span>'}</td>
                     <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
                     <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
@@ -1935,6 +1971,19 @@
             `;
             }).join('') || '<tr><td colspan="7" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
+            /* The bar says what it is showing against what exists, in the same line as the
+               controls that narrowed it: a filter is only useful if the table tells you what it
+               did. "Accounts" here, because every row is one. */
+            const usersCount = document.getElementById('admin-users-count');
+            if (usersCount) {
+                const from = users.length ? ((_usersPage - 1) * pageSize + 1) : 0;
+                const to = Math.min(_usersPage * pageSize, users.length);
+                const all = getAdminUsersList().filter((u) => !u.deleted).length;
+                usersCount.textContent = users.length
+                    ? 'Showing ' + from + '\u2013' + to + ' of ' + users.length.toLocaleString()
+                      + (users.length !== all ? ' of ' + all.toLocaleString() : '')
+                    : 'None of ' + all.toLocaleString();
+            }
             /* The last line of the table's render: the strip counts the same list. Redrawing it
                here, from this call, is what makes it impossible for the two to drift apart. */
             if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
@@ -1964,7 +2013,7 @@
             const qTrack = field('admin-catalog-track').trim().toLowerCase();
             const kindF = field('admin-catalog-kind') || 'all';
             const statusF = field('admin-catalog-status') || 'all';
-            const sortF = field('admin-catalog-sort') || 'newest';
+            const sortF = field('admin-catalog-sort') || 'default';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
             /* The Arabic rows belong in this table, and they are in the pool it reads: the console
@@ -2542,11 +2591,12 @@
         }
 
         // one catalog-and-providers page: both blocks and the sync health sit together, nothing hides
-        function switchAdminCatalogSubtab() {
-            /* The two tables at the top of this page are the bar's business, not this function's:
-               it used to force both of them on screen, which is what put the catalogue and the
-               provider registry one under the other with a paging bar each. */
-            setCatalogTable(_catTable, { updateUrl: false });
+        function switchAdminCatalogSubtab(which) {
+            /* The tables at the top of this page are the bar's business, not this function's: it used
+               to force both of them on screen, which is what put the catalogue and the provider
+               registry one under the other with a paging bar each. An argument names the table to
+               land on, which is how an old #courses or #providers link arrives. */
+            setCatalogTable(CAT_TABLES.indexOf(which) >= 0 ? which : _catTable, { updateUrl: false });
             ['admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
@@ -2867,14 +2917,24 @@
             if (!name) alert('Nothing to export yet: no postings are waiting or decided.');
         }
 
+        /* The page-wide search box is gone: it wrote its value into the three tables' own search
+           fields, so it was a second control for one filter and it overwrote a column filter that
+           had already been set. Kept as a no-op so an old link or a cached page that still calls
+           it does not throw - it narrows the three tables exactly as it used to. */
         function applyAdminCatalogSharedSearch(value) {
+            /* One field for the three tables on this page: each one keeps its own filter, and this
+               writes the same term into all three so the bar switches between tables that answer
+               the same question rather than between a filtered one and an unfiltered one. */
             const a = document.getElementById('admin-catalog-search');
             const b = document.getElementById('admin-provider-search');
+            const c = document.getElementById('admin-course-q');
             if (a) a.value = value;
             if (b) b.value = value;
-            _catalogPage = 1; _providersPage = 1;
+            if (c) c.value = value;
+            _catalogPage = 1; _providersPage = 1; _coursePage = 1;
             renderAdminCatalogTable();
             renderAdminProviderDirectory();
+            renderAdminCourseDirectory();
         }
 
         function checkAdminSystemHealth() {
@@ -2935,12 +2995,14 @@
                 return window.__hytSelectRaw(id, opts);
             };
             /* Two destinations are retired but their routes are not: the figures they used to
-               show live on the Overview dashboard, and the provider directory lives inside
-               Catalog & Providers. An old link lands on the page that holds the content rather
-               than on a tombstone that explains the page is gone. */
+               show live on the Overview dashboard, the provider directory lives inside
+               Catalog & Providers, and the course records are the third table behind that page's
+               bar. An old link lands on the page that holds the content, on the right table,
+               rather than on a tombstone that explains the page is gone. */
             function adminRetiredRoute(id) {
                 if (id === 'numbers') { window.HYT_WORKSPACE.select('overview', { replace: true }); return true; }
-                if (id === 'providers') { window.HYT_WORKSPACE.select('catalog', { replace: true }); return true; }
+                if (id === 'providers') { window.HYT_WORKSPACE.select('catalog', { replace: true }); setCatalogTable('providers', { replace: true }); return true; }
+                if (id === 'courses') { window.HYT_WORKSPACE.select('catalog', { replace: true }); setCatalogTable('courses', { replace: true }); return true; }
                 return false;
             }
             window.addEventListener('hashchange', () => {
@@ -2961,6 +3023,10 @@
             if (initialHash === '#providers') {
                 window.HYT_WORKSPACE.select('catalog');
                 switchAdminCatalogSubtab('providers');
+            }
+            if (initialHash === '#courses') {
+                window.HYT_WORKSPACE.select('catalog');
+                switchAdminCatalogSubtab('courses');
             }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
@@ -3224,6 +3290,16 @@
                 window.__lastProviderRows = rows;
                 window.__providerCourseCounts = {};
                 rows.forEach((r) => { window.__providerCourseCounts[r.slug] = (d.providerCourses[r.slug] || []).length; });
+                /* The order is the control above the table. This select had two options and nothing
+                   read it: the registry came out in whatever order the directory file holds, so
+                   "Sort: Course Count" and "Sort: Alphabetical A-Z" printed the same first rows
+                   whichever one was chosen. */
+                const sortF = (document.getElementById('admin-provider-sort') || {}).value || 'courses';
+                const byNameOf = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+                const courseCount = (p) => (d.providerCourses[p.slug] || []).length;
+                rows.sort(sortF === 'az'
+                    ? byNameOf
+                    : (a, b) => (courseCount(b) - courseCount(a)) || byNameOf(a, b));
                 const pageSize = 60;
                 const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
                 if (_providersPage > totalPages) _providersPage = totalPages;
@@ -3231,7 +3307,10 @@
                 const countEl = document.getElementById('admin-provider-count');
                 if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
                 const blockCount = document.getElementById('admin-provider-block-count');
-                if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' shown · '
+                /* "shown" was the filtered total under a word that reads as a page count: with
+                   no filter it printed 5,347 shown over a table holding sixty rows. The line now
+                   says what the table is showing against what the registry holds. */
+                if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers · registry: '
                     + stateCounts.active.toLocaleString() + ' active · '
                     + stateCounts.paused.toLocaleString() + ' paused · '
                     + stateCounts.blocked.toLocaleString() + ' blocked · '
@@ -3253,7 +3332,7 @@
                     normOrg: normOrg
                 };
                 root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
-                    <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
+                    <colgroup><col style="width:24%"><col style="width:9%"><col style="width:11%"><col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:26%"></colgroup>
                     <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>${pagedRows.map((p) => {
                         const n = (d.providerCourses[p.slug] || []).length;
@@ -3595,7 +3674,8 @@
                 if (_coursePage > totalPages) _coursePage = totalPages;
                 if (_coursePage < 1) _coursePage = 1;
                 const paged = hits.slice((_coursePage - 1) * pageSize, _coursePage * pageSize);
-                root.innerHTML = `<div class="hyt-table-wrap"><table class="hyt-table">
+                root.innerHTML = `<div class="hyt-table-wrap"><table class="hyt-table hyt-course-table">
+                    <colgroup><col class="hyt-col-course"><col class="hyt-col-provider"><col class="hyt-col-track"><col class="hyt-col-lang"><col class="hyt-col-source"><col class="hyt-col-actions"></colgroup>
                     <thead><tr><th>Course</th><th>Provider</th><th>Track</th><th>Language</th><th>Source</th><th>Actions</th></tr></thead>
                     <tbody>${paged.map((r) => {
                         const flagged = modMap['course:' + r.title] === 'flagged';
@@ -3613,15 +3693,15 @@
                                 : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" title="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" onclick="hideAdminCourse(${idKey}, ${key})">Remove</button>`}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;font-size:.84rem;">
-                        <span class="text-muted">Showing ${hits.length ? ((_coursePage - 1) * pageSize + 1) : 0}–${Math.min(_coursePage * pageSize, hits.length)} of ${hits.length.toLocaleString()}</span>
-                        <span style="display:flex;gap:.4rem;align-items:center;">
-                            ${hidden.length ? `<button type="button" class="btn btn-secondary btn-sm" onclick="unhideAdminCourses()">Restore ${hidden.length} removed</button>` : ''}
-                            <button type="button" class="btn btn-secondary btn-sm" ${_coursePage <= 1 ? 'disabled' : ''} onclick="setCoursePage(${_coursePage - 1})">Prev</button>
-                            <span>Page ${_coursePage} of ${totalPages}</span>
-                            <button type="button" class="btn btn-secondary btn-sm" ${_coursePage >= totalPages ? 'disabled' : ''} onclick="setCoursePage(${_coursePage + 1})">Next</button>
-                        </span>
+                    <div class="hyt-course-foot">
+                        ${hidden.length ? `<button type="button" class="btn btn-secondary btn-sm" onclick="unhideAdminCourses()">Restore ${hidden.length} removed</button>` : ''}
+                        <div id="admin-courses-pagination" class="hyt-pagination-bar"></div>
                     </div>`;
+                /* The rows are paged in the console's own words, by the same bar every other table
+                   on this page uses: this table printed its own Prev / Page 1 of 473 / Next under
+                   the table, and at 1440 that line was wider than the panel and its Next button was
+                   cut off at the edge. */
+                renderPaginationBar('admin-courses-pagination', hits.length, _coursePage, pageSize, 'setCoursePage');
             });
         }
 
