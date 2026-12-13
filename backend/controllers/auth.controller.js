@@ -28,7 +28,6 @@ const TOKEN_TTL_SECONDS = Number.isFinite(parsedTokenTtl) && parsedTokenTtl > 0 
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 10;
-const ROLE_TO_ID = { student: 1, employer: 2, admin: 3 };
 const ID_TO_ROLE = { 1: 'student', 2: 'employer', 3: 'admin' };
 
 const usersById = new Map();
@@ -182,12 +181,21 @@ async function dbCreateUser({ email, passwordHash, name, role, faculty, departme
     const pool = await getMysqlPool();
     if (pool) {
         const id = crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        const roleId = ROLE_TO_ID[role] || 1;
-        // `users` is a view over accounts, and accounts.username is NOT NULL with no default:
-        // the row has to name its handle or the insert fails.
+        /* The row goes into `accounts`, the one table every account lives in since 016. It used to
+           be written to `users`, which is now a view over accounts: it exposes no username, computes
+           role_id and carries a WHERE, so an insert there names a column that does not exist and
+           targets something that is not a table. Nothing caught it because both callers sit behind
+           paths the newer API answers first - this controller is still the only answer for
+           PATCH /api/v1/auth/profile, so the file is not dead code.
+
+           legacy_id is set to the id this controller hands back, because it reads the account back
+           through the `users` view, and that view only shows accounts carrying one. origin says
+           which stack made the row. */
+        const accountRole = ['student', 'employer', 'admin'].includes(role) ? role : 'student';
         await pool.execute(
-            'INSERT INTO users (id, username, email, password_hash, full_name, role_id, faculty, department, is_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [id, await uniqueUsername(email), normalizeEmail(email), passwordHash, name, roleId, faculty || 'computers-ai', department || null, Boolean(isVerified)]
+            `INSERT INTO accounts (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified, legacy_id, origin)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'legacy')`,
+            [id, await uniqueUsername(email), normalizeEmail(email), passwordHash, name, accountRole, faculty || 'computers-ai', department || null, Boolean(isVerified), id]
         );
         return {
             id,
