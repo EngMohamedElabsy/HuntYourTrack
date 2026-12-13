@@ -19,6 +19,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..', 'frontend');
 const src = fs.readFileSync(path.join(root, 'js', 'galaxy.js'), 'utf8');
@@ -121,4 +122,40 @@ test('the AI family has an area: 416 of its 427 courses on the Artificial Intell
   /* the other 11 name a different faculty - business, engineering, science, design - and a faculty
      value is a stronger claim than a track, so they stay where it puts them */
   assert.strictEqual(427 - 416, 11, 'AI-track courses whose own faculty names another discipline');
+});
+
+
+// Expose the browser's own model builder in this VM only, without mounting a canvas.
+const browser = {};
+const hook = 'window.HYTGALAXY = { mount: mount };';
+assert.ok(src.includes(hook));
+vm.runInNewContext(src.replace(hook, 'window.buildModel = buildModel;'), {
+  window: browser,
+  document: { readyState: 'loading', addEventListener() {}, querySelectorAll() { return []; } },
+});
+
+function subTrack(model, field, slug) {
+  const family = model.familyIndex[field + '|' + slug];
+  assert.ok(family, 'test family was not drawn: ' + field + ' / ' + slug);
+  return family.subTrack?.id ?? null;
+}
+
+test('the map uses explicit sub-tracks and keeps conflicts and unknown slugs on the field core', () => {
+  const fixtures = [
+    { faculty: 'computers-ai', track: 'engineering' },
+    { faculty: 'computers-ai', track: 'science' },
+    { faculty: 'computers-ai', track: 'web-api-experimental' },
+    { track: 'ai-deeplearning' },
+    { track: 'software-engineering' },
+    { track: 'engineering' },
+  ];
+  const model = browser.buildModel(hierarchy, fixtures);
+  const cs = 'computer-science-it';
+  assert.equal(subTrack(model, cs, 'engineering'), null);
+  assert.equal(subTrack(model, cs, 'science'), null);
+  assert.equal(subTrack(model, cs, 'web-api-experimental'), null);
+  assert.equal(subTrack(model, cs, 'ai-deeplearning'), 'artificial-intelligence-ml');
+  assert.equal(subTrack(model, cs, 'software-engineering'), 'programming-cs-core-enterprise');
+  assert.equal(subTrack(model, 'engineering', 'engineering'), 'mechanical-aerospace-manufacturing');
+  assert.equal(model.counts.placedCourses, fixtures.length);
 });
