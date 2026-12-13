@@ -976,17 +976,38 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 }
 
 .hyt-fav-toggle.active {
-  border-color: var(--neutral-600);
-  color: var(--warn-700);
-  background: color-mix(in srgb, var(--neutral-600) 14.0%, transparent);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12.0%, transparent);
 }
 
 [data-theme="dark"] .hyt-fav-toggle.active,
 [data-theme="dark"] .hyt-fav-toggle:hover {
-  color: var(--neutral-600);
-  border-color: var(--neutral-600);
-  background: color-mix(in srgb, var(--neutral-600) 16.0%, transparent);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 18.0%, transparent);
 }
+
+/* The item-level Save, and the only control in the product that writes a save. It carries a word so
+   it cannot be mistaken for the bar's bookmark, which opens the saved list and never writes. Same
+   height as the square seat it replaces, so a card's action row does not move when it appears. */
+/* The catalogue pages' bookmark fills when the account holds saves - the same signal the dashboard
+   bar has carried since it was written, now on the same control everywhere. The class is set from
+   one count in catalog-store.js (syncBarSavedState), so a bar cannot disagree with another about it. */
+a[aria-label="Saved Favorites"].has-saves svg,
+a[title="Saved Favorites"].has-saves svg,
+#hyt-fav-nav-btn.has-saves svg { fill: currentColor; }
+
+.hyt-fav-toggle--labeled {
+  margin-left: 0;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hyt-fav-toggle-label { line-height: 1; }
 
 /* ---------- Sprint 6: 3D Flip Card & Gold Save Celebration ---------- */
 .hyt-3d-card {
@@ -1101,18 +1122,21 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   background: color-mix(in srgb, var(--brand-500) 10.0%, transparent);
 }
 
+/* A saved bookmark is an active state, and every other active state in the product is the
+   accent. It used to paint --neutral-600 slate (#475569) with a slate border, which reads as a
+   disabled control rather than a saved one - the one thing a save must never look like. */
 .hyt-icon-sq-btn.hyt-fav-toggle.active,
 .hyt-icon-sq-btn.hyt-fav-toggle:hover {
-  border-color: var(--neutral-600);
-  color: var(--warn-700);
-  background: color-mix(in srgb, var(--neutral-600) 14.0%, transparent);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12.0%, transparent);
 }
 
 [data-theme="dark"] .hyt-icon-sq-btn.hyt-fav-toggle.active,
 [data-theme="dark"] .hyt-icon-sq-btn.hyt-fav-toggle:hover {
-  border-color: var(--neutral-600);
-  color: var(--neutral-600);
-  background: color-mix(in srgb, var(--neutral-600) 16.0%, transparent);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 18.0%, transparent);
 }
 
 .hyt-back-meta-grid {
