@@ -22,7 +22,7 @@ cluster before you rely on it.
 | `08-migrate-job.yaml` | migrations and the seed, run once before the app |
 
 The site and the API are one process on one port. The image built from
-`Dockerfile.app` serves `frontend/` as static files and mounts the API under
+`Dockerfile` at the repository root serves `frontend/` as static files and mounts the API under
 `/api/v1`; `backend/server.js` does both. That is why there is no frontend
 Deployment any more, and why `06-frontend.yaml` only holds an Ingress.
 
@@ -94,7 +94,7 @@ working default or only matters in a mode the cluster does not run. Add them to
 - **It has never been run.** No cluster, no `kubectl`. What was checked is listed
   below, and it is all static.
 - **The image has to exist.** `huntyourtrack/app:2.0.0` is the tag this package
-  expects from `Dockerfile.app`; nothing here builds or pushes it. Point the tag
+  expects from `./Dockerfile`; nothing here builds or pushes it. Point the tag
   at a registry your cluster can pull from.
 - **No TLS, no DNS.** The Ingress assumes ingress-nginx and the hostname
   `huntyourtrack.local`. Certificates, DNS and the ingress controller itself are
