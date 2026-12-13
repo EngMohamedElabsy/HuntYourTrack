@@ -18,6 +18,7 @@ tests/bar-order-styles.test.js
 tests/board-probe.test.js
 tests/board-verdict-projection.test.js
 tests/brand-surface-literals.test.js
+tests/card-first-press.test.js
 tests/catalogue-key-order.test.js
 tests/connectors-board-ref.test.js
 tests/cors-origin-policy.test.js
