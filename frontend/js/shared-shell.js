@@ -1093,6 +1093,28 @@
         write();
     }
     function isHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
+    /* The custom colour rows open on the colour they would paint if nothing is chosen, and that
+       starting value is stored as a token ("var(--neutral-50)", "var(--brand-600)") because it is
+       what the stylesheets read. A token is not a colour an <input type="color"> can hold: Chromium
+       rejects it, opens the swatch at black and logs a warning, so both pickers looked broken
+       before anyone touched them. This asks the browser to resolve the value it was given - token,
+       hex or rgb() - and hands the input a real #rrggbb. The fallback is only reached when the
+       value cannot be read at all, for example before a stylesheet has loaded. */
+    function resolveColorHex(value, fallback) {
+        if (isHex(value)) return value.toLowerCase();
+        var probe = document.createElement('span');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:0;height:0;';
+        probe.style.color = String(value || '');
+        (document.body || document.documentElement).appendChild(probe);
+        var resolved = '';
+        try { resolved = window.getComputedStyle(probe).color || ''; } catch (e) { resolved = ''; }
+        if (probe.parentNode) probe.parentNode.removeChild(probe);
+        var m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(resolved);
+        if (!m) return fallback;
+        var hex2 = function (n) { var x = Math.max(0, Math.min(255, Number(n))).toString(16); return x.length === 1 ? '0' + x : x; };
+        return '#' + hex2(m[1]) + hex2(m[2]) + hex2(m[3]);
+    }
     // Relative luminance, used only to decide which of the two existing palettes stays readable on a
     // custom surface. The ink is never derived from the color itself, so contrast comes from the
     // palette that is already tested rather than from a formula I invented here.
@@ -1521,7 +1543,12 @@
             var customHtml = '';
             if (row.customKey) {
                 var customOn0 = String(current) === 'custom';
-                var shown0 = customOn0 && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? 'var(--neutral-50)' : 'var(--brand-600)');
+                /* A saved custom value wins, and it is always hex. With none saved the row opens on
+                   the token it would paint, resolved to the #rrggbb the input can actually hold. */
+                var shown0 = customOn0 && isHex(prefs[row.customKey])
+                    ? prefs[row.customKey]
+                    : resolveColorHex(row.key === 'theme' ? 'var(--neutral-50)' : 'var(--brand-600)',
+                        row.key === 'theme' ? '#fafafa' : '#2563eb');
                 customHtml = '<label class="hyt-color' + (customOn0 ? ' is-on' : '') + '" data-value="custom">'
                     + '<input type="color" value="' + shown0 + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn0 + '" role="radio" data-custom="' + row.key + '">'
                     + '<span>' + row.customLabel + '</span></label>';
