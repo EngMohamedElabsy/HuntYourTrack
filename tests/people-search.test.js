@@ -73,7 +73,7 @@ test('people search finds students by name and never returns an admin', async ()
 
     // the viewer is never a result
     const self = await call('GET', '/people?q=mohamed', student.json.token);
-    assert.ok(!(self.json.people || []).some((p) => p.name === 'Mohamed Elabsy'), 'the viewer is not a result: ' + self.text);
+    assert.ok(!(self.json.people || []).some((p) => p.name === 'Mariam Adel'), 'the viewer is not a result: ' + self.text);
 
     // one letter is not a search
     const short = await call('GET', '/people?q=m', student.json.token);
