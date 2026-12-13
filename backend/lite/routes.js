@@ -24,6 +24,7 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { modeInfo } = require('../mode');
+const { setSessionCookie, clearSessionCookie } = require('../lib/session-cookie');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -92,7 +93,7 @@ const isActive = (user) => String((user && user.status) || 'active') === 'active
 /* The address rule the API router and the original controller use. */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function issueSession(user, req) {
+function issueSession(user, req, res) {
   const token = mintToken();
   const session = {
     id: crypto.randomUUID(),
@@ -106,7 +107,25 @@ function issueSession(user, req) {
   loadState().sessions.push(session);
   user.last_login_at = new Date().toISOString();
   saveState();
+  /* The page gate's carrier, the same one the SQL router sets. Lite mode answers the gate from
+     this store, so a demo that runs without MySQL is gated without a database. */
+  setSessionCookie(req, res, token);
   return { token, sessionId: session.id, expiresIn: TTL };
+}
+
+/* The page gate's lookup for this mode: the role behind a session cookie, or null.
+   Same rules as currentUser() below - an expired session, a removed account and a suspended one
+   all answer null, so the gate sends them to sign-in instead of serving a page. */
+function roleForToken(token) {
+  const clean = String(token || '').trim();
+  if (!clean) return null;
+  const st = loadState();
+  const found = st.sessions.find((s) => s.token === clean);
+  if (!found) return null;
+  if (new Date(found.expiresAt).getTime() < Date.now()) return null;
+  const user = st.users.find((u) => u.id === found.userId) || null;
+  if (!user || !isActive(user)) return null;
+  return { id: user.id, role: user.role };
 }
 
 function bearer(req) {
@@ -821,7 +840,7 @@ router.post('/auth/register', asyncHandler(async (req, res) => {
     department: body.department || null,
     country: body.country || null,
   });
-  res.status(201).json({ success: true, ...issueSession(user, req), user: publicUser(user) });
+  res.status(201).json({ success: true, ...issueSession(user, req, res), user: publicUser(user) });
 }));
 
 router.post('/auth/login', asyncHandler(async (req, res) => {
@@ -849,7 +868,7 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
       ? 'This account was removed. Ask an administrator to restore it.'
       : 'This account is suspended. Ask an administrator to restore access.');
   }
-  res.json({ success: true, ...issueSession(user, req), user: publicUser(user) });
+  res.json({ success: true, ...issueSession(user, req, res), user: publicUser(user) });
 }));
 
 router.get('/auth/me', requireAuth, (req, res) => {
@@ -1186,6 +1205,7 @@ async function logoutHandler(req, res) {
   const st = loadState();
   st.sessions = st.sessions.filter((s) => s.token !== token);
   saveState();
+  clearSessionCookie(req, res);
   res.json({ success: true, loggedOut: true });
 }
 
@@ -3584,4 +3604,4 @@ router.delete('/achievements/:id', requireAuth, (req, res, next) => {
   res.json({ success: true, mode: 'lite', removed: req.params.id });
 });
 
-module.exports = { router };
+module.exports = { router, roleForToken };

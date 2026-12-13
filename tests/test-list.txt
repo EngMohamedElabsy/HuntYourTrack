@@ -113,6 +113,7 @@ tests/opportunities-sync-server-branch.test.js
 tests/opportunity-label.test.js
 tests/opportunity-link-health.test.js
 tests/opportunity-type.test.js
+tests/page-gate.test.js
 tests/page-modules.test.js
 tests/page-reader.test.js
 tests/palette-picker.test.js

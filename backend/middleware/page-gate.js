@@ -1,0 +1,175 @@
+'use strict';
+/**
+ * The page gate: four documents that belong to one account type each, served only to that type.
+ *
+ * Why it exists. Every page is a static file, and express.static served /pages/admin.html to
+ * anyone who asked: 350,922 bytes of console markup, hidden after the fact by frontend/js/guard.js.
+ * The data behind it was always gated (the API answers 401 without a token), but the document was
+ * not. docs/architecture/server-page-gating-spec.md is the reasoning; this is shape A from it.
+ *
+ * What it does, for exactly the four paths below and no others:
+ *
+ *   no session       302 to pages/auth.html?redirect=<page>&error=login_required
+ *   a bad session    302 to the same place with error=session_expired
+ *   wrong role       403, and a small document that says which account type the page is for
+ *   right role       next(), with Cache-Control private, no-store and Vary: Cookie
+ *
+ * The path is resolved the way express.static resolves it. `express.static` is mounted with
+ * `extensions: ['html']`, so /pages/admin and /pages/admin.html are the same file; a gate keyed on
+ * the URL string alone would leave /pages/admin downloadable and look fixed in every test that
+ * asked for the obvious URL. tests/page-gate.test.js asks for both.
+ *
+ * What it deliberately does not do: it does not decide anything about the API, it does not touch
+ * any page but these four, and it does not run on a build with no server (the static host), where
+ * there is nothing to run it.
+ */
+const { readCookie } = require('../lib/session-cookie');
+
+/* The role (or roles) each gated document belongs to. This table is the server's copy of what each
+   page states in its own data-allowed-roles attribute, and tests/page-gate.test.js fails when the
+   two disagree, so a role change cannot land in one place only. */
+const GATED = Object.freeze({
+  '/pages/admin.html': ['admin'],
+  '/pages/student.html': ['student'],
+  '/pages/employer.html': ['employer'],
+  '/pages/provider.html': ['provider'],
+});
+
+const GATED_PATHS = Object.keys(GATED);
+
+/**
+ * The gated path a request would be served from, or '' when it is not gated.
+ * Handles the extension-less form the static handler also answers.
+ */
+function gatedPathFor(pathname) {
+  const path = String(pathname || '');
+  if (GATED_PATHS.indexOf(path) >= 0) return path;
+  if (!path || path.endsWith('/')) return '';
+  const withExtension = path + '.html';
+  return GATED_PATHS.indexOf(withExtension) >= 0 ? withExtension : '';
+}
+
+const ROLE_NOUNS = {
+  admin: 'an administrator',
+  employer: 'an employer',
+  student: 'a student',
+  provider: 'a provider',
+};
+
+const ROLE_PAGES = {
+  admin: 'admin.html',
+  employer: 'employer.html',
+  student: 'student.html',
+  provider: 'provider.html',
+};
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+}
+
+function listOfNouns(roles) {
+  const nouns = roles.map((role) => ROLE_NOUNS[role] || 'another account type');
+  if (nouns.length === 1) return nouns[0];
+  return nouns.slice(0, -1).join(', ') + ' or ' + nouns[nouns.length - 1];
+}
+
+/* The same card the guard draws for a signed-in account on another type's page, served by the
+   server instead: same words, no session cleared, one press to the page the account does hold.
+   It is deliberately self-contained - inline styles only - because a 403 that needs a stylesheet
+   is a 403 that can render wrong. */
+function wrongWorkspaceHtml(role, allowed) {
+  const held = ROLE_NOUNS[role] || 'signed in';
+  const needs = listOfNouns(allowed);
+  const home = ROLE_PAGES[role] || 'index.html';
+  const homeLabel = role === 'admin' ? 'Open the admin console'
+    : (role === 'employer' ? 'Open the employer workspace'
+      : (role === 'provider' ? 'Open your provider page' : 'Open your dashboard'));
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HuntYourTrack - signed in, wrong page</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;background:#0b1220;color:#e8edf7;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+  .card{max-width:34rem;width:100%;padding:1.6rem;border:1px solid #2a3550;border-radius:1rem;background:#111a2b}
+  .tag{margin:0 0 .5rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7aa2ff}
+  h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3}
+  p{margin:0 0 .9rem;font-size:.92rem;color:#a9b6cc}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+  a{display:inline-block;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;font-size:.88rem;text-decoration:none}
+  a.in{background:#3b6cf6;color:#fff}
+  a.out{border:1px solid #2a3550;color:#e8edf7}
+</style></head>
+<body><main><div class="card" id="hyt-wrong-workspace">
+<p class="tag">Signed in, wrong page</p>
+<h1>You are signed in as ${escapeHtml(held)}</h1>
+<p>This page is for ${escapeHtml(needs)}. Your session is still open and nothing has been signed
+out: the console, your saved items and your account are where you left them.</p>
+<div class="actions">
+<a class="in hyt-so-in" href="/pages/${escapeHtml(home)}">${escapeHtml(homeLabel)}</a>
+<a class="out" href="/">Back to the site</a>
+</div>
+</div></main></body></html>`;
+}
+
+/**
+ * Build the middleware. `lookup(token)` resolves a session token to `{ role }` or null; it is
+ * injected so the gate can be tested without a database and so each mode can answer from its own
+ * store (app.js passes the SQL lookup in full mode and the lite store's in lite mode).
+ */
+function createPageGate(options = {}) {
+  const lookup = typeof options.lookup === 'function' ? options.lookup : async () => null;
+
+  return function pageGate(req, res, next) {
+    const method = String(req.method || '').toUpperCase();
+    /* express.static answers GET and HEAD and nothing else, so there is nothing to protect on a
+       POST and no reason to change what a POST to these paths answers. */
+    if (method !== 'GET' && method !== 'HEAD') return next();
+
+    const gated = gatedPathFor(req.path);
+    if (!gated) return next();
+
+    const allowed = GATED[gated];
+    const page = gated.slice(gated.lastIndexOf('/') + 1).replace(/\.html$/, '');
+
+    const backToSignIn = (error) => {
+      const query = new URLSearchParams({ redirect: page });
+      if (error) query.set('error', error);
+      res.redirect(302, `/pages/auth.html?${query.toString()}`);
+    };
+
+    const token = readCookie(req);
+    if (!token) return backToSignIn('login_required');
+
+    Promise.resolve()
+      .then(() => lookup(token))
+      .then((user) => {
+        const role = user && user.role ? String(user.role).toLowerCase() : '';
+        if (!role) return backToSignIn('session_expired');
+        if (allowed.indexOf(role) < 0) {
+          res.status(403);
+          res.set('Cache-Control', 'private, no-store');
+          res.vary('Cookie');
+          res.type('html');
+          return res.send(wrongWorkspaceHtml(role, allowed));
+        }
+        /* The document is for this reader only. express.static sets `public, max-age=0` when it
+           serves the file, which would hand an admin's copy to a shared cache, so the header is
+           held to the gated answer even after the static handler writes its own. */
+        res.set('Cache-Control', 'private, no-store');
+        res.vary('Cookie');
+        const setHeader = res.setHeader.bind(res);
+        res.setHeader = (name, value) => {
+          if (String(name).toLowerCase() === 'cache-control') return setHeader(name, 'private, no-store');
+          return setHeader(name, value);
+        };
+        return next();
+      })
+      .catch(next);
+  };
+}
+
+module.exports = { createPageGate, gatedPathFor, GATED, wrongWorkspaceHtml };
