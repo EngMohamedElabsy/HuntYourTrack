@@ -1,9 +1,30 @@
 [
  {
+  "family": "data-ai",
+  "layer": 1,
+  "layerName": "Python and the maths",
+  "node": "Probability",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "cloud-devops",
+  "layer": 1,
+  "layerName": "Systems and networks",
+  "node": "Scripting",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
   "family": "mobile",
   "layer": 3,
   "layerName": "Data on the phone",
   "node": "Sync and offline",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 3,
+  "layerName": "Research",
+  "node": "Personas and journeys",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -18,6 +39,48 @@
   "layer": 5,
   "layerName": "Show the work",
   "node": "Handoff to engineers",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design-practice",
+  "layer": 2,
+  "layerName": "Visual craft",
+  "node": "Drawing and composition",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design-practice",
+  "layer": 2,
+  "layerName": "Visual craft",
+  "node": "Typography and colour",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 1,
+  "layerName": "Finance foundations",
+  "node": "Economics",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 2,
+  "layerName": "Markets and instruments",
+  "node": "Derivatives and risk",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "fintech",
+  "layer": 5,
+  "layerName": "Risk, fraud and regulation",
+  "node": "Regulation and compliance",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "science",
+  "layer": 2,
+  "layerName": "Mathematics",
+  "node": "Statistics",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -49,10 +112,38 @@
   "why": "the catalogue holds no course for this step"
  },
  {
+  "family": "digital-marketing",
+  "layer": 4,
+  "layerName": "Email and automation",
+  "node": "Automation and CRM",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "education",
+  "layer": 4,
+  "layerName": "Research and evidence",
+  "node": "Evaluation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "education",
+  "layer": 5,
+  "layerName": "Schools and systems",
+  "node": "Leadership and administration",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
   "family": "networking",
   "layer": 4,
   "layerName": "Network security",
   "node": "Firewalls and segmentation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "mechanical-engineering",
+  "layer": 4,
+  "layerName": "Model it",
+  "node": "Simulation and FEA",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -84,6 +175,13 @@
   "why": "the catalogue holds no course for this step"
  },
  {
+  "family": "entrepreneurship",
+  "layer": 5,
+  "layerName": "Scale and lead",
+  "node": "Negotiation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
   "family": "agriculture",
   "layer": 2,
   "layerName": "Farming practice",
@@ -95,6 +193,13 @@
   "layer": 5,
   "layerName": "Work in the field",
   "node": "Research and trials",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "english-communication",
+  "layer": 4,
+  "layerName": "Speaking and listening",
+  "node": "Listening",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -130,6 +235,13 @@
   "layer": 2,
   "layerName": "Structures",
   "node": "Earthquake and wind",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 5,
+  "layerName": "Practise civil engineering",
+  "node": "Sustainability",
   "why": "the catalogue holds no course for this step"
  }
 ]
