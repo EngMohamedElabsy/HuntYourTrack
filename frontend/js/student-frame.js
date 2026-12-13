@@ -88,7 +88,7 @@
     row.id = 'sf-figures';
     row.innerHTML = figureCard('saved', 'Saved', '\u2014', '')
       + figureCard('roadmaps', 'Roadmaps', '\u2014', '')
-      + figureCard('cv', 'CV match', '\u2014', '')
+      + figureCard('cv', 'CV overlap', '\u2014', '')
       + figureCard('badge', 'Badges', '\u2014', '');
     grid.parentNode.insertBefore(row, grid);
     grid.classList.add('sf-legacy-figures');
@@ -136,11 +136,17 @@
 
     /* the CV figure is the stored read, never a zero standing in for "not read": a dash and the
        reason, or the score and how many skills the read found */
-    var cvValue = state.cvScore === null || state.cvScore === undefined ? '\u2014' : Math.round(state.cvScore) + '%';
+    var cvMax = state.cv && state.cv.max !== null && state.cv.max !== undefined && Number(state.cv.max) > 0
+      ? Number(state.cv.max) : 100;
+    var cvValue = state.cvScore === null || state.cvScore === undefined
+      ? '\u2014'
+      : (cvMax === 100 ? Math.round(state.cvScore) + '%' : Math.round(state.cvScore) + ' / ' + Math.round(cvMax));
     var cvCaption = state.cvState === 'unavailable'
       ? 'CV read unavailable'
       : (state.cvState === 'read'
-        ? (state.cvSkills ? state.cvSkills + ' ' + plural(state.cvSkills, 'skill') + ' detected' : 'Read, no skills found')
+        ? (state.cvSkills
+          ? state.cvSkills + ' ' + plural(state.cvSkills, 'skill') + ' \u00b7 average overlap'
+          : 'Average overlap of the postings it ranked')
         : 'No CV read yet');
 
     /* the count is the list the API returned, so the label can never disagree with the badges
@@ -168,7 +174,7 @@
       { name: 'No CV', note: hasCv ? 'Done' : 'Here' },
       { name: 'Uploaded', note: hasCv ? 'Done' : 'Not yet' },
       { name: 'Read', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Gaps found', note: hasCv ? Math.round(ats) + '% match' : 'Not yet' },
+      { name: 'Gaps found', note: hasCv ? Math.round(ats) + '% overlap' : 'Not yet' },
       { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : 'Not yet' }
     ];
     var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
@@ -178,7 +184,7 @@
     panel.id = 'sf-cv-panel';
     panel.innerHTML =
       '<h2>Your CV<span class="sf-pill ' + (hasCv ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
-        + (hasCv ? Math.round(ats) + '% match' : 'No CV yet') + '</span>'
+        + (hasCv ? Math.round(ats) + '% overlap' : 'No CV yet') + '</span>'
         + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
       + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
           var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
