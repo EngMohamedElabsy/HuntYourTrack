@@ -4289,3 +4289,41 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     overflow-wrap: normal;
 }
 .hyt-card-prov > .hyt-card-credit > .hyt-card-where[hidden] { display: none; }
+
+/* -- People in the results -------------------------------------------------- */
+/* One card for an account, on the results page and on a board whose own search box found it.
+   The header box draws the same account as a compact row; all three come from one renderer, so
+   the surfaces cannot describe the same person differently. */
+.hyt-people-panel { margin: 0 0 1.5rem; }
+
+.hyt-people-heading {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.hyt-people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.hyt-people-card {
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.hyt-people-card-text { min-width: 0; }
+
+.hyt-people-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.hyt-people-line {
+  font-size: 0.78rem;
+  color: var(--color-muted-foreground);
+}
