@@ -323,6 +323,11 @@
 
             const params = new URLSearchParams(window.location.search);
             let type = params.get('type') || 'course';
+            /* Which list the link came from. The Arabic catalogue is a second catalogue in its own
+               right, in neither this catalogue nor its shards, so a card in it now opens this page
+               with catalog=ar and the page asks that list for the row before deciding the record is
+               missing. (?edition=ar still answers: links shared before the word changed.) */
+            const catalogueView = params.get('catalog') || params.get('edition') || '';
             // a saved link can name an id that was merged into another row; resolve it through the
             // one map rather than 404ing on a course that still exists under its survivor.
             let id = window.hytResolveCourseId ? window.hytResolveCourseId(params.get('id') || '') : (params.get('id') || '');
@@ -379,7 +384,10 @@
             let catalogueRead = { ok: true, value: null, attempted: false };
             let opportunityRead = { ok: true, value: null, attempted: false };
             try {
-                const needsCatalogue = !(shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship');
+                /* An Arabic row is not in this catalogue at all, so reading 11.7 MB of it to be
+                   told that is work with a known answer: the row comes from the Arabic list. */
+                const needsCatalogue = !(shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship')
+                    && catalogueView !== 'ar';
                 const waiting = [];
                 if (needsCatalogue && typeof store.syncCatalog === 'function') {
                     waiting.push(readWithRetry(function () { return store.syncCatalog(); },
@@ -433,6 +441,9 @@
                         demoPostingById(id);
                 } else {
                     item = shardCourse || handAddedCourse || store.getCourseById(id);
+                    if (!item && catalogueView === 'ar' && typeof store.getArabicCourseById === 'function') {
+                        item = await store.getArabicCourseById(id);
+                    }
                 }
             }
 
