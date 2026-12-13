@@ -87,12 +87,18 @@ test('saving a course is recorded on the account', async ({ page }) => {
     .toBe(wasSaved ? before - 1 : before + 1);
 });
 
-test('a student session is still sent away from the admin console', async ({ page }) => {
+test('a student session is told the console belongs to another account type, and keeps its session', async ({ page }) => {
   await signIn(page, 'student@huntyourtrack.local');
   await page.waitForURL(/student\.html/);
 
   await page.goto(`${LITE}/pages/admin.html`);
-  await expect(page).toHaveURL(/auth\.html/);
+  /* No bounce to auth.html: the page says which account type it is for and which one this is, and
+     the button reaches the workspace the student actually has. A sign-in form here read as being
+     logged out, which is the defect #2149 removed. */
+  await expect(page.locator('#hyt-wrong-workspace')).toBeVisible();
+  await expect(page).toHaveURL(/\/pages\/admin\.html/);
+  await expect(page.locator('#hyt-wrong-workspace h1')).toContainText('signed in as a student');
+  await expect(page.locator('#hyt-wrong-workspace a.hyt-so-in')).toHaveAttribute('href', 'student.html');
   await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
 });
 
