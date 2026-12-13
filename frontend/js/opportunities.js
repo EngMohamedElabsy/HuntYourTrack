@@ -375,7 +375,12 @@ class OpportunitiesManager {
                 const fromServer = (rows || []).filter((row) => row && row.source === "employer"
                     && !incoming.some((o) => String(o.id) === String(row.id)));
                 incoming = fromServer.concat(incoming);
-            } catch (e) { /* the shipped list stays as it is */ }
+            } catch (e) {
+                /* Approved postings an employer submitted live only on the server. If this read
+                   fails they vanish from a page that still lists everything else, and nothing used
+                   to say why. The shipped list still stands; the gap is written down. */
+                console.warn('[hyt] approved employer postings are missing from this list: the server read failed', e);
+            }
         }
 
         if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
