@@ -183,14 +183,13 @@
                         <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme(event)">
                             <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                         </button>
-                        <!-- At rest the bar is the theme switch and the avatar. Anything else here is
-                             beside the account because the user pinned it from the menu, or because the
-                             bell showed itself when something unread arrived. -->
-                        <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
-                        ${publicMode ? `<a href="${savedHref}" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                        </a>` : ''}
-                        <div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:${opts.guest ? 'none' : 'inline-flex'};">
+                        <!-- At rest the bar is the saved list, the theme switch, the bell and the
+                             avatar. Anything else here is beside the account because the user pinned
+                             it from the menu (My dashboard, Settings), or because the bell showed
+                             itself when something unread arrived. The saved link is drawn by
+                             renderBarPins, not here, so it exists on every page from one place. -->
+                        <div class="hyt-bar-pins" id="hyt-bar-pins" data-saved-href="${savedHref}" data-guest="${opts.guest ? '1' : '0'}"></div>
+                        <div class="hyt-notif-wrap" id="hyt-public-bell" data-guest="${opts.guest ? '1' : '0'}" style="position:relative;display:${opts.guest ? 'none' : 'inline-flex'};">
                             <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                                 <span class="hyt-notif-badge" style="display:none;">0</span>
@@ -205,6 +204,7 @@
                         <div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>
                             <div class="hyt-account-menu-row" data-menu-key="bell">
                                 <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="true" aria-label="Notifications is kept in the bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="dashboard">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
@@ -212,7 +212,6 @@
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="saved">
                                 <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="false" aria-label="Show saved beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="settings">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
@@ -397,7 +396,7 @@
     var PIN_STORE_KEY = 'hyt_ui_prefs_v1';
     /* Sign out is an action, not a place. Pinning it put a permanent sign-out button in the bar
        and a pin control on the one menu row where a pin means nothing. */
-    var PIN_ORDER = ['bell', 'saved', 'dashboard', 'settings'];
+    var PIN_ORDER = ['bell', 'dashboard', 'settings'];
     var PIN_ICONS = {
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
         saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
@@ -423,7 +422,11 @@
     }
     function pinnedKeys() {
         var raw = readPrefsRaw().pinnedBar;
-        if (!Array.isArray(raw)) return [];
+        /* The bell starts in the bar. It has always been there, so nothing moves for a person who
+           never opens the menu; what changed is that it is now a choice like the other three rows
+           instead of a control with no pin at all. Only an explicit list - including an empty one
+           - is read as the user's decision. */
+        if (!Array.isArray(raw)) return ['bell'];
         return PIN_ORDER.filter(function (k) { return raw.indexOf(k) >= 0; });
     }
     function unreadCount() {
@@ -513,6 +516,34 @@
         var animateKey = options && options.animate;
         var reduce = motionReduced();
         host.innerHTML = '';
+        /* The saved list is in the bar on every page, always, and it is not a pin.
+         *
+         * The rule this bar keeps getting wrong: a pin that reproduces a destination is a second way
+         * to do the same thing, and on a bar that already carries that destination it is either
+         * invisible (the public bar drew nothing for a pinned Saved, so the press looked broken) or a
+         * lookalike (the dashboard bar drew a section switch wearing the bookmark's face, so a new
+         * control appeared when the user pinned). So the destination the bar always carries is drawn
+         * here, once, unconditionally, and the pin list can only ever add destinations the bar does
+         * not already have. */
+        var savedHref = host.getAttribute('data-saved-href');
+        /* One saved control per bar, on the destination: a page that already draws its own bookmark
+           (index.html carries one in its static markup) must not get a second from here. This is the
+           same rule the public bar applies to its pins. */
+        var alreadyHasSaved = Array.from(document.querySelectorAll('a[aria-label="Saved Favorites"], #hyt-ws-bookmarks-btn'))
+            .some(function (el) { return el.offsetParent !== null; });
+        if (savedHref && host.getAttribute('data-guest') !== '1' && !alreadyHasSaved) {
+            var savedLink = document.createElement('a');
+            savedLink.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
+            savedLink.id = 'hyt-ws-bookmarks-btn';
+            savedLink.href = savedHref;
+            savedLink.setAttribute('aria-label', 'Saved items');
+            savedLink.title = 'Saved items';
+            /* The list's own mark, drawn as an outline in the bar's ink - the same treatment as the
+               theme switch and the bell. It used to reuse the pinned-item glyph, which is filled and
+               accented, so the bar's link looked like a saved item rather than a way to the list. */
+            savedLink.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+            host.appendChild(savedLink);
+        }
         keys.forEach(function (key) {
             var node = makeBarItem(key);
             if (animateKey === key && !reduce) node.classList.add('hyt-bar-pin-in');
@@ -523,6 +554,13 @@
             badge.textContent = unread > 9 ? '9+' : String(unread);
             badge.style.display = unread > 0 ? 'inline-flex' : 'none';
         });
+        /* The bell is drawn once, in the bar's own markup, and the pin list never draws a second
+           copy of it. So its membership is applied here instead: pinned (the default) keeps it in
+           the bar, unpinned takes it out. A guest page has no bell to begin with, and that stays. */
+        var bellWrap = document.querySelector('.hyt-ws-user-cluster .hyt-notif-wrap');
+        if (bellWrap && bellWrap.getAttribute('data-guest') !== '1') {
+            bellWrap.style.display = pinned.indexOf('bell') >= 0 ? 'inline-flex' : 'none';
+        }
         document.querySelectorAll('.hyt-account-menu-pin').forEach(function (btn) {
             var key = btn.getAttribute('data-pin');
             // The menu row reports the user's own choice, never the transient reveal, so the
@@ -539,16 +577,20 @@
             /* The row says it as well: the pin glyph cannot say "pinned" on a phone, and the
                public bar's row already spells it out, so the two menus describe one state alike. */
             var row = document.querySelector('[data-menu-key="' + key + '"] .hyt-account-menu-item span');
-            if (row) row.textContent = on ? PIN_LABELS[key] + ' \u00b7 pinned' : PIN_LABELS[key];
+            /* The row keeps its own name. Pinned is a property of the row, not part of what the row
+               is called, and the pin control already says it twice: a filled pin on a tinted seat
+               (legible at 34px and at 44px on a coarse pointer, measured at 1440 and 375) and the
+               button's own aria-label, "<name> is kept in the bar. Press to take it out." Writing
+               "· pinned" into the label made one row in five read as a different kind of thing. */
+            if (row) row.textContent = PIN_LABELS[key];
         });
     }
 
     function togglePin(key) {
-        /* Notifications is not pinnable, here or in the public bar's copy of this menu. The bell is a
-           permanent member of the workspace bar, so its pin wrote a pref, flipped its own label to
-           "Hide from the bar" and moved nothing - the same fault that was taken out of the public
-           menu. The row keeps its navigation. */
-        if (key === 'bell') return;
+        /* Every row behaves the same way now, Notifications included. The bell used to have no pin
+           at all, which is what he reached for and could not find; a pin that wrote a pref and
+           moved nothing was the older fault, and this is neither: unpinning takes the bell out of
+           the bar, pinning puts it back. */
         if (PIN_ORDER.indexOf(key) < 0) return;
         var keys = pinnedKeys();
         var at = keys.indexOf(key);
