@@ -359,7 +359,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">View details →</a>'
-      + (usable(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site" aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site. Nothing applies on your behalf." aria-label="Apply on their site">Apply ↗</a>' : '')
       + '</div></div>';
   }
 
