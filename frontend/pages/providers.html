@@ -203,18 +203,19 @@
             inputId: 'hyt-topbar-search-input',
             dropdownId: 'hyt-topbar-search-dropdown',
             onInput: apply,
-            /* The header box on this page filters the directory in place, which is what it has
-               always done and what tests/providers-header-search.spec.ts holds. Only this page's
-               own box takes Enter to the results page. */
-            onSubmit: apply
+            /* Enter asks the whole site, and names this page's own tab so the answer starts where
+               the question did. Typing still filters the directory in place. */
+            onSubmit: function (val) {
+              if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(val, 'orgs');
+            }
           });
-          /* Typing filters the directory; Enter on this page's own box asks the whole site the
-             question, the same rule every public search box keeps. */
+          /* This page's own box keeps the same rule: typing filters the directory here, Enter
+             takes the words to the results page with the query in the address and Providers on. */
           if (pageQuery) {
             pageQuery.addEventListener('keydown', function (e) {
               if (e.key !== 'Enter') return;
               e.preventDefault();
-              if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQuery.value);
+              if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQuery.value, 'orgs');
             });
           }
         }
