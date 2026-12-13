@@ -90,9 +90,9 @@
     "region": "",
     "language": "English",
     "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
-    "descriptionSource": "page",
     "level": "Beginner",
-    "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/"
+    "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-google-grow-01",
@@ -102,14 +102,14 @@
     "track": "digital-marketing",
     "faculty": "commerce",
     "isFree": false,
-    "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/",
     "freeCheckedAt": "2026-12-08",
     "enrollmentUrl": "https://grow.google/certificates/digital-marketing-ecommerce/",
     "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
     "region": "North America",
     "language": "English",
     "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
-    "level": "Beginner"
+    "level": "Beginner",
+    "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/"
   },
   {
     "id": "course-eg-edraak-01",
@@ -70211,8 +70211,8 @@
     "enrolledCount": "",
     "thumbnail": "https://learn.microsoft.com/en-gb/training/achievements/microsoft-azure-fundamentals-describe-cloud-concepts-social.png",
     "verifiedAt": "",
-    "descriptionSource": "page",
-    "source_url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/"
+    "source_url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+    "descriptionSource": "page"
   },
   {
     "id": "course-nvidia-6a17e2",

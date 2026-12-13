@@ -59,12 +59,24 @@ function shardNameOf(id) {
     return `0${(hash % 256).toString(16)}`.slice(-2);
 }
 
-/** the shipped form of a row the enrichment has touched */
+/**
+ * The shipped form of a row the enrichment has touched.
+ *
+ * The key order is the registry row's, because that is the order the seed stores as the row's own
+ * key list and the order the export reproduces; descriptionSource is appended last, which is where
+ * the export puts it. A row whose keys are in any other order is what tests/catalogue-key-order
+ * reports and what data:check sees as drift, so this copies the registry row key by key instead of
+ * editing the shipped row in place.
+ */
 function projectShipped(row, entry, fix) {
-    const out = Object.assign({}, row);
     const excerpt = excerptOf(row.description);
+    const out = Object.assign({}, row);
+    // the row's own key order is the exporter's: source_url (when a level fact named its page) and
+    // descriptionSource both sit at the end, in that order, which is where the export writes them
+    delete out.source_url;
+    delete out.descriptionSource;
     out.description = excerpt;
-    // the corrections document outranks the enrichment for provenance, exactly as the seed has it
+    if (row.source_url) out.source_url = row.source_url;
     const source = (fix && fix.descriptionSource) || descriptionSourceFor(entry, excerpt);
     if (source) out.descriptionSource = source;
     return out;
@@ -119,12 +131,14 @@ function main() {
     const untouched = [];
 
     const copies = COPIES.map((file) => ({ file, rows: readRows(file) }));
+    const enrichedRegistryRows = new Map();
     for (const copy of copies) {
         copy.rows = copy.rows.map((row) => {
             const entry = entries.get(String(row.id));
             if (!entry) return row;
             const { row: enriched, applied } = applyEnrichment(row, entry);
             if (!applied.length) { if (copy.file === SHIPPED_COPY) untouched.push(row.id); return row; }
+            if (copy.file === COPIES[0]) enrichedRegistryRows.set(String(row.id), enriched);
             if (copy.file === SHIPPED_COPY) {
                 for (const field of applied) appliedCounts[field] += 1;
                 const projected = projectShipped(enriched, entry, fixes.get(String(row.id)));
