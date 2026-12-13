@@ -373,6 +373,30 @@
     return FACULTY_ALIAS[k] || k;
   }
 
+  /* The evidence the account itself holds, which the matcher is allowed to use: the faculty on the
+     account, and the track and faculty of every course the student saved.
+   *
+   * Both are records rather than guesses - the account row says the faculty, and a saved course's
+   * own row says which track and faculty it is filed under. They are read here, not handed in by
+   * each page, because the surface that draws the cards (the three For you tabs) built its context
+   * from the profile alone: the account's faculty reached no scorer, so a student who had set one
+   * got nothing from it while the dashboard panel went on listing it as something the card knew. */
+  function accountEvidence() {
+    var out = { faculty: '', tracks: [], faculties: [] };
+    var u = currentUser();
+    if (u && u.faculty) out.faculty = String(u.faculty);
+    var store = window.HYT_CATALOG;
+    var favs = (store && typeof store.getFavorites === 'function') ? (store.getFavorites() || {}) : {};
+    (Array.isArray(favs.courses) ? favs.courses : []).forEach(function (rawId) {
+      var id = window.hytResolveCourseId ? window.hytResolveCourseId(rawId) : rawId;
+      var c = (store && typeof store.getCourseById === 'function') ? store.getCourseById(id) : null;
+      if (!c) return;
+      if (c.track) out.tracks.push(c.track);
+      if (c.faculty) out.faculties.push(c.faculty);
+    });
+    return out;
+  }
+
   /* `extra` is for a surface that knows something the profile does not: the faculty on the
      student's account, and the tracks of the courses they have already saved. It adds to the same
      signals the profile sets, so a caller never keeps a second copy of the scoring rules. */
@@ -399,16 +423,20 @@
     });
 
     var ex = extra || {};
-    var extraFaculty = catalogueFaculty(ex.faculty);
+    /* What the account holds, plus whatever the calling page handed in; the page's own facts are
+       used first when it has them. */
+    var evidence = accountEvidence();
+    var extraFaculty = catalogueFaculty(ex.faculty || evidence.faculty);
     if (extraFaculty) ctx.targetFaculties[extraFaculty] = 'account';
-    (ex.tracks || []).forEach(function (t) {
+    (ex.tracks && ex.tracks.length ? ex.tracks : evidence.tracks).forEach(function (t) {
       var k = String(t || '').trim().toLowerCase();
       if (k) ctx.targetTracks[k] = 'saved';
     });
-
-    var trackFaculty = {};
-    DATA.courses.forEach(function (c) {
-      if (c && c.track && c.faculty) trackFaculty[c.track] = c.faculty;
+    /* A saved course is the student's own choice and its row names its faculty, so the faculty it
+       is filed under is evidence the card may quote. A track is not: see the note below. */
+    (ex.faculties && ex.faculties.length ? ex.faculties : evidence.faculties).forEach(function (f) {
+      var k = catalogueFaculty(f);
+      if (k) ctx.targetFaculties[k] = ctx.targetFaculties[k] || 'saved';
     });
 
     // 1. tracks whose name reads like the target role
@@ -444,18 +472,26 @@
       });
     }
 
-    /* A faculty reached through a track is a weaker claim than the faculty on the account, and a
-       card that prints it has to say which one it used: 'one of your disciplines' for the account's
-       own faculty, 'the faculty your saved courses are in' when a saved course is what put it there.
-       The provenance is kept here so the sentence is read off the same fact the match used. */
-    Object.keys(ctx.targetTracks).forEach(function (t) {
-      if (!trackFaculty[t]) return;
-      var f = trackFaculty[t];
-      ctx.targetFaculties[f] = ctx.targetFaculties[f] || (ctx.targetTracks[t] === 'saved' ? 'saved' : 'role');
-    });
+    /* A faculty is never inferred from a track any more.
+     *
+     * It used to be: trackFaculty[track] was assigned once per catalogue row, so whichever row was
+     * read last decided the faculty of the whole track. Measured over the shipped catalogue, 7 of
+     * the 31 tracks were filed under a faculty most of their rows are not in - design on
+     * engineering (7 of its 306 rows), business on general (100 of 983), data-science on business
+     * (13 of 376), digital-marketing on general (6 of 160), humanities on science, and
+     * global-languages and health on the wrong side of their own split. The card then told a
+     * graphic designer that "Steam Turbine Thermodynamics, Design and Control Systems" was in
+     * Engineering, "the faculty your saved courses are in", when the course they had saved was a
+     * design course. A wrong recommendation is annoying; an explanation the student's own records
+     * do not support is the product lying about them.
+     *
+     * A track now only ever points at itself. The two things that can put a faculty in this
+     * context are the faculty on the account and the faculty of a course the student saved, and a
+     * card names whichever one it used. */
 
     ctx.key = [currentUserId(), ctx.targetRole, Object.keys(ctx.skills).sort().join('|'),
-      Object.keys(ctx.targetTracks).sort().join('|'), ctx.country, ctx.city, String(ctx.remoteOk)].join('~');
+      Object.keys(ctx.targetTracks).sort().join('|'), Object.keys(ctx.targetFaculties).sort().join('|'),
+      ctx.country, ctx.city, String(ctx.remoteOk)].join('~');
     return ctx;
   }
 
@@ -581,9 +617,13 @@
             ? 'in the track of courses you saved: ' + trackLabel(track)
             : 'in a track your profile points at: ' + trackLabel(track));
         } else if (out.trackSignal === 0.5) {
+          /* Two facts can put a faculty here, and both are the student's own: the faculty on their
+             account, or the faculty of a course they saved. The sentence names the one the match
+             used, and there is no third wording, because a third wording would be a claim about
+             the student's records that nothing in this function looked at. */
           out.reasons.push(ctx.targetFaculties[facultyMatch] === 'saved'
             ? 'in ' + facultyLabel(facultyMatch) + ', the faculty your saved courses are in'
-            : 'in ' + facultyLabel(facultyMatch) + ', one of your disciplines');
+            : 'in ' + facultyLabel(facultyMatch) + ', the faculty on your account');
         }
       }
     }
