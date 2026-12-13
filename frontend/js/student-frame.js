@@ -110,7 +110,7 @@
     row.innerHTML = figureCard('saved', 'Saved', String(savedTotal), esc(savedCaption))
       + figureCard('roadmaps', 'Roadmaps', String(roadmapCount), esc(roadmapCaption))
       + figureCard('cv', 'CV match', cvValue, esc(cvCaption))
-      + figureCard('badge', 'Milestones', String(earned), esc(milestoneCaption));
+      + figureCard('badge', 'Badges', String(earned), esc(milestoneCaption));
     grid.parentNode.insertBefore(row, grid);
     grid.classList.add('sf-legacy-figures');
   }
@@ -133,7 +133,8 @@
     panel.id = 'sf-cv-panel';
     panel.innerHTML =
       '<h2>Your CV<span class="sf-pill ' + (hasCv ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
-        + (hasCv ? (ats ? Math.round(ats) + '% match' : 'Read') : 'No CV yet') + '</span></h2>'
+        + (hasCv ? (ats ? Math.round(ats) + '% match' : 'Read') : 'No CV yet') + '</span>'
+        + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
       + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
           var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
           return '<div class="' + cls + '"><div class="sf-cv-dot">' + (i + 1 < reached ? ICON.check : '') + '</div>'
@@ -195,10 +196,88 @@
     row.innerHTML =
       '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + (state.roadmap && !state.roadmap.empty ? '1 roadmap' : '0 roadmaps') + '</span></h2>'
         + roadmapRows(state) + '</section>'
-      + '<section class="hyt-panel-card"><h2>Milestones<span class="sf-pill sf-pill--muted">'
+      + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
         + state.milestones.filter(function (m) { return m.earned; }).length + ' of ' + state.milestones.length + '</span></h2>'
         + '<div class="sf-plaques">' + state.milestones.map(plaque).join('') + '</div></section>';
     cv.parentNode.insertBefore(row, cv.nextSibling);
+  }
+
+
+  /* ------------------------------------------------------- saved, grouped by type
+     The approved set draws Saved as three labelled groups - Courses, Internships, Jobs -
+     each with its own count, not one mixed grid. The cards are the ones the page already
+     drew; they are moved into a group panel, never re-rendered, so every control on a card
+     keeps the handler it was born with. */
+  var regrouping = false;
+
+  function groupSaved() {
+    var grid = document.getElementById('student-saved-grid');
+    if (!grid || regrouping) return;
+    var items = grid.querySelectorAll('[data-saved-type]');
+    if (!items.length) return;
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section) return;
+
+    var host = document.getElementById('sf-saved-groups');
+    if (!host) {
+      host = el('div', 'sf-saved-groups');
+      host.id = 'sf-saved-groups';
+      var strip = document.getElementById('student-strip-saved');
+      var anchor = strip && strip.nextSibling;
+      if (strip && anchor) section.insertBefore(host, anchor);
+      else if (strip) strip.parentNode.insertBefore(host, strip.nextSibling);
+      else section.appendChild(host);
+      var oldPanel = grid.closest('.hyt-panel-card');
+      if (oldPanel) oldPanel.classList.add('sf-legacy-figures');
+    }
+
+    var types = [
+      { key: 'course', label: 'Courses' },
+      { key: 'internship', label: 'Internships' },
+      { key: 'job', label: 'Jobs' }
+    ];
+    types.forEach(function (t) {
+      var mine = [];
+      items.forEach(function (n) { if (n.dataset.savedType === t.key) mine.push(n); });
+      if (!mine.length) return;
+      var panel = host.querySelector('[data-group="' + t.key + '"]');
+      if (!panel) {
+        panel = el('section', 'hyt-panel-card sf-group');
+        panel.dataset.group = t.key;
+        panel.innerHTML = '<h2>' + esc(t.label) + '<span class="sf-pill sf-pill--muted">' + mine.length + '</span></h2>'
+          + '<div class="hyt-cards-grid sf-group-grid"></div>';
+        host.appendChild(panel);
+      }
+      var target = panel.querySelector('.sf-group-grid');
+      mine.forEach(function (n) {
+        if (n.parentNode !== target) target.appendChild(n);
+        n.style.display = '';
+      });
+      var pill = panel.querySelector('.sf-pill');
+      if (pill) pill.textContent = String(mine.length);
+    });
+
+    /* jobs and providers the page lists as rows rather than cards follow the jobs group */
+    var others = document.getElementById('student-saved-others');
+    if (others && others.children.length) {
+      var jobsPanel = host.querySelector('[data-group="job"]');
+      if (jobsPanel && others.parentNode !== jobsPanel) jobsPanel.appendChild(others);
+    }
+  }
+
+  function watchSaved() {
+    var grid = document.getElementById('student-saved-grid');
+    if (!grid || grid.dataset.sfWatched) return;
+    grid.dataset.sfWatched = '1';
+    var pending = null;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () {
+        pending = null;
+        regrouping = true;
+        try { groupSaved(); } finally { regrouping = false; }
+      }, 250);
+    }).observe(grid, { childList: true });
   }
 
   /* ------------------------------------------------------------------- state */
@@ -268,22 +347,46 @@
     var byType = { course: 0, internship: 0, job: 0 };
     state.saved.forEach(function (r) { var k = String(r.item_type || ''); if (byType[k] != null) byType[k] += 1; });
     var total = state.saved.length;
-    secbarFor('saved', [
+    var bar = secbarFor('saved', [
       { value: 'all', label: 'All', count: total },
       { value: 'course', label: 'Courses', count: byType.course },
       { value: 'internship', label: 'Internships', count: byType.internship },
       { value: 'job', label: 'Jobs', count: byType.job }
     ], function (value) {
-      filterSaved(value);
+      savedFilter.type = value;
+      filterSaved();
     });
+    if (bar && !bar.querySelector('.sf-secbar-search')) {
+      var spacer = el('div', 'sf-secbar-spacer');
+      var box = el('label', 'sf-secbar-search');
+      box.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+        + '<input type="search" placeholder="Search saved" aria-label="Search your saved items">';
+      bar.appendChild(spacer);
+      bar.appendChild(box);
+      box.querySelector('input').addEventListener('input', function (e) {
+        savedFilter.q = String(e.target.value || '').trim().toLowerCase();
+        filterSaved();
+      });
+    }
   }
 
+  var savedFilter = { type: 'all', q: '' };
+
   function filterSaved(value) {
+    if (typeof value === 'string') savedFilter.type = value;
     var section = document.querySelector('[data-ws-section="saved"]');
     if (!section) return;
     section.querySelectorAll('[data-saved-type]').forEach(function (n) {
-      var show = value === 'all' || n.dataset.savedType === value;
-      n.style.display = show ? '' : 'none';
+      var typeOk = savedFilter.type === 'all' || n.dataset.savedType === savedFilter.type;
+      var textOk = !savedFilter.q || String(n.textContent || '').toLowerCase().indexOf(savedFilter.q) !== -1;
+      n.style.display = typeOk && textOk ? '' : 'none';
+    });
+    /* a group whose every card is filtered out says so instead of showing an empty panel */
+    section.querySelectorAll('[data-group]').forEach(function (panel) {
+      var rows = panel.querySelectorAll('[data-saved-type]');
+      var any = false;
+      rows.forEach(function (n) { if (n.style.display !== 'none') any = true; });
+      panel.style.display = rows.length && !any ? 'none' : '';
     });
   }
 
@@ -295,9 +398,23 @@
       role = u && u.role ? String(u.role) : '';
     } catch (e) { role = ''; }
     if (!role) return;
-    document.querySelectorAll('.hyt-account-role, .hyt-role-chip').forEach(function (n) {
+    /* the chip is built as .hyt-demo-mark and printed with the account's own word for itself;
+       the design set prints the role it signs in as */
+    document.querySelectorAll('.hyt-account-role, .hyt-role-chip, .hyt-demo-mark').forEach(function (n) {
       n.textContent = role.toUpperCase();
     });
+  }
+
+
+  /* The design set carries the keyboard shortcut inside the search field. The shortcut
+     itself already exists (js/workspace-dock.js binds Ctrl/Cmd+K), so the hint is a label
+     for a real binding, not a decoration. */
+  function searchHint() {
+    var form = document.getElementById('hyt-ws-search-form');
+    if (!form || form.querySelector('.sf-kbd')) return;
+    var k = el('kbd', 'sf-kbd');
+    k.textContent = 'Ctrl K';
+    form.appendChild(k);
   }
 
   /* ------------------------------------------------------------------- start */
@@ -306,7 +423,9 @@
       try { buildFigures(state); } catch (e) { /* a figure row is not worth a broken page */ }
       try { buildOverviewExtras(state); } catch (e) {}
       try { buildSavedBar(state); } catch (e) {}
+      try { watchSaved(); groupSaved(); } catch (e) {}
       try { roleChip(); } catch (e) {}
+      try { searchHint(); } catch (e) {}
     });
   }
 
@@ -319,5 +438,5 @@
   document.addEventListener('hyt:session-ready', function () { setTimeout(run, 400); });
   setTimeout(function () { if (!document.getElementById('sf-figures')) run(); }, 2500);
 
-  window.HYT_STUDENT_FRAME = { refresh: run, filterSaved: filterSaved };
+  window.HYT_STUDENT_FRAME = { refresh: run, filterSaved: filterSaved, groupSaved: groupSaved };
 })(window, document);
