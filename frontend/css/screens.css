@@ -1939,6 +1939,17 @@ a[data-saved-link].has-saves svg,
   gap: 0.65rem;
   margin: 0.5rem 0 auto;
 }
+/* A record that carries nothing but its facts used to leave a blank band between the facts and the
+   actions: the Middlesex card was 150px of nothing. With no prose to print, the facts panel takes
+   the height the card has and spreads its rows over it, so the block itself fills the space. */
+.hyt-back-blocks--facts-only {
+  flex: 1 1 auto;
+  margin-bottom: 0;
+}
+.hyt-back-blocks--facts-only .hyt-back-facts {
+  flex: 1 1 auto;
+  align-content: space-between;
+}
 .hyt-back-block {
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-lg);

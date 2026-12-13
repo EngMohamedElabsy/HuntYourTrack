@@ -2010,7 +2010,7 @@
                             </button>
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
-                        <div class="hyt-back-blocks">
+                        <div class="hyt-back-blocks${(!forLine && !givesLine && !learnBullets.length && !ownSkills.length && backFacts.length) ? ' hyt-back-blocks--facts-only' : ''}">
                             ${backFacts.length ? `<div class="hyt-back-facts">
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
                             </div>` : ''}
@@ -2028,6 +2028,10 @@
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
+                            </div>` : ''}
+                            ${isCourse && ownSkills.length ? `<div class="hyt-back-block">
+                                <strong>What it covers</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 6).join(', '))}.</span>
                             </div>` : ''}
                             ${ownSkills.length ? `<div class="hyt-back-block">
                                 <strong>${isCourse ? "What you'll practice" : 'What this gets you'}</strong>
