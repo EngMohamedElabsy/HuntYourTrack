@@ -28,7 +28,7 @@
     "enrollmentUrl": "https://cs50.harvard.edu/web/",
     "description": "Design and implement web apps with Python, JavaScript, and SQL using Django and React.",
     "region": "North America",
-    "language": "",
+    "language": "English",
     "thumbnail": "https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg"
   },
   {
@@ -42,7 +42,7 @@
     "enrollmentUrl": "https://fullstackopen.com/en/",
     "description": "Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.",
     "region": "Europe",
-    "language": "",
+    "language": "English",
     "thumbnail": "https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg"
   },
   {

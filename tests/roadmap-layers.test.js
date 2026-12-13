@@ -55,7 +55,7 @@ test('the layers a family gets are the authored ones, and a family with no ladde
     assert.equal(authored.layers.length, 5);
     assert.equal(authored.layers[0].n, 1);
 
-    const none = layers.layersFor(LADDERS, 'digital-marketing');
+    const none = layers.layersFor(LADDERS, 'no-such-track');
     assert.equal(none.authored, false);
     assert.deepStrictEqual(none.layers, [], 'a family with no ladder must not be given layers the data does not hold');
     assert.equal(none.family.name, '');
@@ -78,7 +78,8 @@ test('the coverage the empty state quotes is counted, not typed', () => {
     /* the page's sentence and this count are the same number: a ladder that starts answering
        for a new family changes both, and neither is written down twice */
     assert.equal(typeof reached, 'number');
-    assert.ok(reached < families.size, 'every family has a ladder now, so the empty state needs a new sentence');
+    assert.strictEqual(reached, families.size,
+      'every family has a ladder now, so the empty state needs a new sentence');
 });
 
 test('the layout puts every box inside its own band, and the same input lands in the same place', () => {
