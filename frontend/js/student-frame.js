@@ -134,9 +134,14 @@
         : 'Saved on your account')
       : 'None yet';
 
-    var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
-    var cvValue = ats > 0 ? Math.round(ats) + '%' : '0%';
-    var cvCaption = ats > 0 ? 'Gaps found against the catalogue' : 'No CV read yet';
+    /* the CV figure is the stored read, never a zero standing in for "not read": a dash and the
+       reason, or the score and how many skills the read found */
+    var cvValue = state.cvScore === null || state.cvScore === undefined ? '\u2014' : Math.round(state.cvScore) + '%';
+    var cvCaption = state.cvState === 'unavailable'
+      ? 'CV read unavailable'
+      : (state.cvState === 'read'
+        ? (state.cvSkills ? state.cvSkills + ' ' + plural(state.cvSkills, 'skill') + ' detected' : 'Read, no skills found')
+        : 'No CV read yet');
 
     /* the count is the list the API returned, so the label can never disagree with the badges
        drawn under it */
@@ -154,33 +159,16 @@
     row.dataset.sfFilled = '1';
   }
 
-  /* The CV figure belongs to the page's own read of the score, which lands on its own schedule.
-     It is watched rather than assumed, and it fills only itself. */
-  function watchCvFigure() {
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries += 1;
-      var raw = (document.getElementById('kpi-ats-score') || {}).textContent;
-      var ats = num(raw);
-      if (raw !== undefined && String(raw).trim() !== '' ) {
-        if (ats > 0) fillFigure(2, Math.round(ats) + '%', 'Gaps found against the catalogue');
-        else fillFigure(2, '0%', 'No CV read yet');
-        clearInterval(timer);
-        return;
-      }
-      if (tries > 40) clearInterval(timer);
-    }, 250);
-  }
-
   /* ------------------------------------------------------------- the CV panel */
   function cvPanel(state) {
-    var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
-    var hasCv = ats > 0 || !!(state && state.hasCv);
+    /* the CV panel reads the same stored read as the figure above it, so the two cannot disagree */
+    var ats = state && state.cvScore !== null && state.cvScore !== undefined ? state.cvScore : null;
+    var hasCv = ats !== null;
     var stages = [
       { name: 'No CV', note: hasCv ? 'Done' : 'Here' },
       { name: 'Uploaded', note: hasCv ? 'Done' : 'Not yet' },
       { name: 'Read', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Gaps found', note: hasCv ? (ats ? Math.round(ats) + '% match' : 'Done') : 'Not yet' },
+      { name: 'Gaps found', note: hasCv ? Math.round(ats) + '% match' : 'Not yet' },
       { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : 'Not yet' }
     ];
     var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
@@ -190,7 +178,7 @@
     panel.id = 'sf-cv-panel';
     panel.innerHTML =
       '<h2>Your CV<span class="sf-pill ' + (hasCv ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
-        + (hasCv ? (ats ? Math.round(ats) + '% match' : 'Read') : 'No CV yet') + '</span>'
+        + (hasCv ? Math.round(ats) + '% match' : 'No CV yet') + '</span>'
         + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
       + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
           var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
@@ -436,16 +424,28 @@
          allowed to fail on its own - a page that cannot read its badges still draws its cards. */
       api('/badges').catch(function () { return null; }),
       api('/roadmaps').catch(function () { return null; }),
-      api('/saves/summary').catch(function () { return null; })
+      api('/saves/summary').catch(function () { return null; }),
+      /* the CV the account already had read, kept on the account by GET /cv: the score, the file
+         it came from and the skills it found. The dashboard used to read the score off the legacy
+         KPI element, which only ever held what this page load had checked, so a student whose CV
+         had been read showed 0% and "no CV read yet" until they uploaded it again. */
+      api('/auth/cv').catch(function () { return null; })
     ]).then(function (res) {
       var saves = (res[0] && Array.isArray(res[0].saved)) ? res[0].saved : [];
       var roadmap = res[1] || null;
       var achievements = (res[2] && Array.isArray(res[2].achievements)) ? res[2].achievements : [];
-      var ats = num((document.getElementById('kpi-ats-score') || {}).textContent);
+      var cvRes = res[6] || null;
+      var cvRead = cvRes && cvRes.cv ? cvRes.cv : null;
+      var cvScore = cvRead && cvRead.score !== null && cvRead.score !== undefined && isFinite(Number(cvRead.score))
+        ? Number(cvRead.score) : null;
+      var cvSkills = cvRead && Array.isArray(cvRead.skills) ? cvRead.skills.length : 0;
+      /* three states, because they mean different things on screen: the read answered with a CV,
+         it answered that there is none, or it did not answer at all */
+      var cvState = !cvRes ? 'unavailable' : (cvScore === null ? 'none' : 'read');
       var hasRoadmap = !!(roadmap && !roadmap.empty && roadmap.track);
       var hasCourse = saves.some(function (s) { return String(s.item_type) === 'course'; });
       var milestones = [
-        { name: 'CV uploaded', note: 'Add a readable CV', icon: 'cv', earned: ats > 0 },
+        { name: 'CV uploaded', note: 'Add a readable CV', icon: 'cv', earned: cvScore !== null },
         { name: 'Roadmap started', note: 'Save a plan', icon: 'roadmaps', earned: hasRoadmap },
         { name: 'First save', note: 'Bookmark a course', icon: 'saved', earned: saves.length > 0 },
         { name: 'First course done', note: 'Record a completion', icon: 'badge', earned: achievements.length > 0 }
@@ -460,8 +460,12 @@
         badges: badges,
         roadmaps: roadmaps,
         summary: summary,
-        hasCv: ats > 0,
-        gapsClosed: ats > 0 && achievements.length > 0,
+        cv: cvRead,
+        cvScore: cvScore,
+        cvSkills: cvSkills,
+        cvState: cvState,
+        hasCv: cvScore !== null,
+        gapsClosed: cvScore !== null && achievements.length > 0,
         hasCourse: hasCourse,
         milestones: milestones
       };
@@ -668,10 +672,6 @@
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { measureDockSpace(); } catch (e) {} }, 250); });
     try { figureRow(); } catch (e) {}
     readState().then(function (state) {
-      /* the CV figure is the page's own read, so it is watched only once the account's read has
-         answered: before that, the score element still holds its default and a default is not an
-         answer */
-      try { watchCvFigure(); } catch (e) {}
       try { buildFigures(state); } catch (e) { /* a figure row is not worth a broken page */ }
       try { buildOverviewExtras(state); } catch (e) {}
       try { buildSavedBar(state); } catch (e) {}
