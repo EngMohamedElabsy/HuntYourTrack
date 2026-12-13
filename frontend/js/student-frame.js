@@ -645,8 +645,27 @@
     }
   }
 
+  /* The phone bar's height, measured rather than assumed.
+   *
+   * style.css reserves room at the foot of the page for the bar using --hyt-dock-space, but nothing
+   * ever set that variable, so every page kept the 60px fallback whatever the bar actually was.
+   * On a phone with a safe-area inset, or with the text size turned up, the bar grows past the
+   * fallback and the last card on the page ends up underneath it. This measures the bar on the
+   * student pages and writes the real height into the variable the reserve already reads. */
+  function measureDockSpace() {
+    var dock = document.querySelector('.hyt-dock');
+    var root = document.documentElement;
+    if (!dock) return;
+    if (window.innerWidth > 960) { root.style.removeProperty('--hyt-dock-space'); return; }
+    var h = Math.round(dock.getBoundingClientRect().height);
+    if (h > 0) root.style.setProperty('--hyt-dock-space', h + 'px');
+  }
+
   /* ------------------------------------------------------------------- start */
   function run() {
+    try { measureDockSpace(); } catch (e) {}
+    window.addEventListener('resize', function () { try { measureDockSpace(); } catch (e) {} });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { try { measureDockSpace(); } catch (e) {} }, 250); });
     try { figureRow(); } catch (e) {}
     readState().then(function (state) {
       /* the CV figure is the page's own read, so it is watched only once the account's read has
