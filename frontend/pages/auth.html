@@ -100,13 +100,32 @@
 
  <!-- Centered Form Container -->
  <main class="auth-centered-wrapper">
- <div class="auth-split-card">
- 
- <!-- Left Visual Panel (Clean & Minimal) -->
- <section class="auth-visual-hero" style="justify-content: center; gap: 1rem;">
- <div>
- <h1 id="visual-title" style="margin-bottom: 0.65rem;">HuntYourTrack</h1>
- <p id="visual-desc" style="font-size: 1.02rem; opacity: 0.92; margin: 0;">Courses from top universities &amp; verified internships in one place.</p>
+ <!-- One card, two faces. data-face is the face it is resting on; switching it sweeps the blue
+      panel across the card instead of swapping two screens. See frontend/css/auth.css. -->
+ <div class="auth-split-card" id="auth-card" data-face="signin">
+
+ <!-- The blue panel. It is one shape on one card: at rest it is the left half with a curved
+      inner edge, and switching face sweeps it across the card to the other side. Everything
+      inside it travels with it, so the greeting is never left behind on the form's side. -->
+ <section class="auth-visual-hero" id="auth-sweep">
+ <div class="auth-sweep-inner">
+ <div class="auth-sweep-copy">
+ <h1 id="visual-title" class="auth-sweep-brand">HuntYourTrack</h1>
+ <!-- Both greetings are in the document and take the same height, so the copy block does
+      not move when the face changes. The one that does not belong to the face is hidden with
+      visibility, which also keeps it out of the accessibility tree. -->
+ <p class="auth-sweep-greeting">
+ <span class="auth-greeting" data-greeting="signin">Welcome back</span>
+ <span class="auth-greeting" data-greeting="signup">Hello friend</span>
+ </p>
+ <p class="auth-sweep-sentence">Courses from top universities &amp; verified internships in one place.</p>
+ </div>
+ <!-- The soft spheres from the reel: drawn with gradients, no image and no video. -->
+ <div class="auth-orbs" aria-hidden="true">
+ <span class="auth-orb auth-orb-lg"></span>
+ <span class="auth-orb auth-orb-md"></span>
+ <span class="auth-orb auth-orb-sm"></span>
+ </div>
  </div>
  </section>
 
@@ -119,8 +138,8 @@
 
  <!-- Tabs: Login vs Register -->
  <div class="tab-switcher" role="tablist">
- <button class="tab-btn sys-press active" id="btn-login" type="button" role="tab" aria-selected="true" onclick="switchAuthTab('login')" data-i18n="navSignIn">Sign In</button>
- <button class="tab-btn sys-press" id="btn-signup" type="button" role="tab" aria-selected="false" onclick="switchAuthTab('signup')" data-i18n="authJoinFuture">Create New Account</button>
+ <button class="tab-btn sys-press active" id="btn-login" type="button" role="tab" aria-selected="true" aria-controls="login-form" onclick="switchAuthTab('login')" data-i18n="navSignIn">Sign In</button>
+ <button class="tab-btn sys-press" id="btn-signup" type="button" role="tab" aria-selected="false" aria-controls="signup-form" onclick="switchAuthTab('signup')" data-i18n="authJoinFuture">Create New Account</button>
  </div>
 
  <!-- Forms Area -->
@@ -299,7 +318,7 @@
          a third of the sign-in card's height was this paragraph and the card could not fit the
          screen. It moves into the hero at 851px and up, and back into the form column below that,
          where the hero is hidden and the note has nowhere else to live. */
-      var heroPanel = document.querySelector('.auth-visual-hero');
+      var heroPanel = document.querySelector('.auth-sweep-inner');
       var formPanel = document.querySelector('.auth-form-panel');
       var noteHome = box ? box.parentNode : null;
       var noteBody = box ? box.querySelector('.auth-demo-body') : null;
