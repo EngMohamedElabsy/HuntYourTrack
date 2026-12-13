@@ -1560,25 +1560,11 @@ router.get('/profiles', (req, res) => {
    A revoked id and an id that never existed answer with the same 404 and the same sentence. */
 router.get('/profiles/:id', (req, res) => {
   const id = String(req.params.id || '');
-  const state = loadState();
-  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (state.profiles || {})[id] : null;
+  const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (loadState().profiles || {})[id] : null;
   if (!row || row.revokedAt) {
     return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
   }
-  /* The achievements a stranger is shown come from the account, not from a list typed into a
-     payload, and they arrive stripped: a title, who issued it, the month, and whether anything
-     backs it. Never the file, never the link - the person who receives this link has no account
-     and no business holding the document or an identifier that opens it. */
-  const achievements = (state.achievements || [])
-    .filter((r) => String(r.user_id) === String(row.userId))
-    .map((r) => ({
-      title: r.title,
-      issuer: r.issuer || '',
-      finished: r.finished || '',
-      proven: r.evidence_type === 'file' || r.evidence_type === 'link',
-      evidence: r.evidence_type === 'file' ? 'certificate on file' : (r.evidence_type === 'link' ? 'issuer address checked' : 'your word only'),
-    }));
-  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt, achievements });
+  res.json({ success: true, payload: row.payload, publishedAt: row.publishedAt });
 });
 
 router.get('/notifications', requireAuth, (req, res) => {
@@ -3162,98 +3148,6 @@ router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res
      reload. Same column rule as the two reads. */
   if (api.approval) api.approval.byName = decider ? (decider.full_name || decider.name || decider.email || null) : null;
   res.json({ success: true, mode: 'lite', posting: api });
-});
-
-
-/* ---------------------------------------------------------------- achievements
- *
- * A certificate a student uploaded has to live on the account, not in one browser: the CV
- * check reads the catalogue on the server, the profile is shared from the server, and a
- * record that exists only in the tab that made it cannot back either. These three routes are
- * the store: owner-scoped, the same shape the achievements page already draws, with the file
- * kept as a data URL under a cap (the profile photo takes the same route and the same limit).
- *
- * What the server records is the evidence, not a verdict: it never decides that a line is
- * true. The page decides what to show from what is here - a kept file or a link that matched
- * an issuer's address is evidence, a line typed by hand is a claim - so a share page can say
- * which is which without trusting the browser.
- */
-const ACHIEVEMENT_TITLE_MAX = 120;
-const ACHIEVEMENT_ISSUER_MAX = 80;
-const ACHIEVEMENT_LINK_MAX = 500;
-const ACHIEVEMENT_FILE_NAME_MAX = 140;
-const ACHIEVEMENT_FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
-
-function achievementOut(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    issuer: row.issuer || '',
-    finished: row.finished || '',
-    evidence_type: row.evidence_type || 'none',
-    evidence_url: row.evidence_url || '',
-    file: row.file_name ? { name: row.file_name, type: row.file_type || '', size: Number(row.file_size) || 0, kept: !!row.file_data, data: row.file_data || '' } : null,
-    created_at: row.created_at || null,
-  };
-}
-
-router.get('/achievements', requireAuth, (req, res) => {
-  const state = loadState();
-  const rows = (state.achievements || []).filter((r) => String(r.user_id) === String(req.user.id));
-  res.json({ success: true, mode: 'lite', count: rows.length, achievements: rows.map(achievementOut) });
-});
-
-router.post('/achievements', requireAuth, (req, res, next) => {
-  const body = req.body || {};
-  const title = String(body.title || '').trim().slice(0, ACHIEVEMENT_TITLE_MAX);
-  if (!title) return next(new ApiError(400, 'An achievement needs a title.'));
-  const issuer = String(body.issuer || '').trim().slice(0, ACHIEVEMENT_ISSUER_MAX);
-  const finished = /^\d{4}-\d{2}$/.test(String(body.finished || '')) ? String(body.finished) : '';
-  const link = String(body.link || body.evidence_url || '').trim().slice(0, ACHIEVEMENT_LINK_MAX);
-  if (link && !/^https:\/\/[^\s]+$/i.test(link)) return next(new ApiError(400, 'A verification link has to start with https://.'));
-  const file = body.file && typeof body.file === 'object' ? body.file : null;
-  let fileRecord = null;
-  if (file && file.name) {
-    const data = typeof file.data === 'string' ? file.data : '';
-    if (data && data.length > ACHIEVEMENT_FILE_CHARS_MAX) {
-      return next(new ApiError(413, 'That certificate is too large to keep on the account. Use a file under 300 KB.'));
-    }
-    if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
-      return next(new ApiError(400, 'The certificate has to arrive as a base64 data URL.'));
-    }
-    fileRecord = {
-      file_name: String(file.name).slice(0, ACHIEVEMENT_FILE_NAME_MAX),
-      file_type: String(file.type || '').slice(0, 80),
-      file_size: Number(file.size) || 0,
-      file_data: data || '',
-    };
-  }
-  const state = loadState();
-  if (!Array.isArray(state.achievements)) state.achievements = [];
-  const record = Object.assign({
-    id: 'ach-' + (state.seq = Number(state.seq || 1) + 1),
-    user_id: req.user.id,
-    title,
-    issuer,
-    finished,
-    evidence_type: fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none'),
-    evidence_url: link,
-    created_at: new Date().toISOString(),
-  }, fileRecord || {});
-  state.achievements.push(record);
-  saveState();
-  res.status(201).json({ success: true, mode: 'lite', achievement: achievementOut(record) });
-});
-
-router.delete('/achievements/:id', requireAuth, (req, res, next) => {
-  const state = loadState();
-  const rows = Array.isArray(state.achievements) ? state.achievements : [];
-  const at = rows.findIndex((r) => String(r.id) === String(req.params.id) && String(r.user_id) === String(req.user.id));
-  if (at < 0) return next(new ApiError(404, 'No achievement of yours has that id.'));
-  rows.splice(at, 1);
-  state.achievements = rows;
-  saveState();
-  res.json({ success: true, mode: 'lite', removed: req.params.id });
 });
 
 module.exports = { router };
