@@ -281,24 +281,39 @@
             </div>
 
             <div class="panel-card">
-                <div class="toolbar" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;">
-                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
-                        <input type="search" id="admin-user-search" class="form-control" style="max-width:320px;" placeholder="Search name or email..." oninput="_usersPage=1;renderAdminUsersTable()">
-                        <select data-hyt-menu id="admin-users-sort" class="form-control" style="max-width:220px;" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
+                <!-- One bar, divided and in a stated order: the two controls that narrow by text
+                     and by order on the left, then the two groups that narrow by a value, each
+                     under the name of what it narrows, and the row count at the end of the same
+                     line. Before this it was three bars that did not know about each other: a
+                     search and a sort on one line, a centred row of status pills under them and a
+                     second centred row of role pills under those, over a left-aligned table. -->
+                <div class="hyt-tbl-bar" role="search" aria-label="Filter the account table">
+                    <div class="hyt-tbl-bar-fields">
+                        <input type="search" id="admin-user-search" class="form-control hyt-tbl-search" placeholder="Search name or email..." aria-label="Search accounts by name or email" oninput="_usersPage=1;renderAdminUsersTable()">
+                        <select data-hyt-menu id="admin-users-sort" class="form-control hyt-tbl-sort" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
                             <option value="name-asc" selected>Order: name A &rarr; Z</option>
                             <option value="name-desc">Order: name Z &rarr; A</option>
                             <option value="joined-desc">Order: newest joined</option>
                             <option value="joined-asc">Order: oldest joined</option>
                             <option value="role">Order: role, then name</option>
                         </select>
-                        <div id="admin-status-pills" style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-                            <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any status</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
-                            <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                    </div>
+                    <div class="hyt-tbl-groups">
+                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-status-label">
+                            <span class="hyt-filter-label" id="admin-status-label">Status</span>
+                            <div id="admin-status-pills" class="hyt-filter-pills">
+                                <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
+                                <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                            </div>
+                        </div>
+                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-role-label">
+                            <span class="hyt-filter-label" id="admin-role-label">Role</span>
+                            <div id="admin-role-pills" class="hyt-filter-pills"></div>
                         </div>
                     </div>
-                    <div id="admin-role-pills" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+                    <span class="hyt-tbl-count" id="admin-users-count" aria-live="polite"></span>
                     <input type="hidden" id="admin-role-filter" value="all">
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
@@ -432,12 +447,11 @@
                 <span class="hyt-cat-switch-now" id="hyt-cat-switch-now" aria-live="polite">Showing: Catalog items</span>
             </div>
 
-            <div class="panel-card" style="margin-bottom:1rem;">
-                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-                    <input type="search" id="admin-shared-q" class="form-control" style="flex:1;min-width:260px;" placeholder="Search items, courses and providers..." oninput="applyAdminCatalogSharedSearch(this.value)">
-                    <span class="text-muted" style="font-size:.84rem;">Filters all three tables on this page.</span>
-                </div>
-            </div>
+            <!-- One search per table, and it is the table's own. There used to be a page-wide box
+                 here whose only job was to write its value into the three tables' own search
+                 fields: two controls for one filter, and the page-wide one silently overwrote a
+                 column filter a reader had set. Each table now carries the field that narrows it,
+                 in its own bar, beside the count of what is showing. -->
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-items" role="tabpanel" aria-labelledby="hyt-cat-tab-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
@@ -1819,13 +1833,16 @@
                     employer: allActive.filter(u => u.role === 'employer').length,
                     provider: allActive.filter(u => u.role === 'provider').length
                 };
+                /* The count sits beside the word, not in brackets: this group shares one line
+                   with the other controls in the bar, and "Students (15)" is four characters
+                   wider than "Students 15" for the same fact. */
                 const pills = [
-                    ['all', `All (${counts.all})`],
-                    ['admin', `Admins (${counts.admin})`],
-                    ['student', `Students (${counts.student})`],
-                    ['employer', `Employers (${counts.employer})`]
+                    ['all', `All ${counts.all}`],
+                    ['admin', `Admins ${counts.admin}`],
+                    ['student', `Students ${counts.student}`],
+                    ['employer', `Employers ${counts.employer}`]
                 ];
-                if (counts.provider) pills.push(['provider', `Providers (${counts.provider})`]);
+                if (counts.provider) pills.push(['provider', `Providers ${counts.provider}`]);
                 rolePillsRoot.innerHTML = pills
                     .map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
             }
@@ -1954,6 +1971,19 @@
             `;
             }).join('') || '<tr><td colspan="7" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
+            /* The bar says what it is showing against what exists, in the same line as the
+               controls that narrowed it: a filter is only useful if the table tells you what it
+               did. "Accounts" here, because every row is one. */
+            const usersCount = document.getElementById('admin-users-count');
+            if (usersCount) {
+                const from = users.length ? ((_usersPage - 1) * pageSize + 1) : 0;
+                const to = Math.min(_usersPage * pageSize, users.length);
+                const all = getAdminUsersList().filter((u) => !u.deleted).length;
+                usersCount.textContent = users.length
+                    ? 'Showing ' + from + '\u2013' + to + ' of ' + users.length.toLocaleString()
+                      + (users.length !== all ? ' of ' + all.toLocaleString() : '')
+                    : 'None of ' + all.toLocaleString();
+            }
             /* The last line of the table's render: the strip counts the same list. Redrawing it
                here, from this call, is what makes it impossible for the two to drift apart. */
             if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
@@ -2887,6 +2917,10 @@
             if (!name) alert('Nothing to export yet: no postings are waiting or decided.');
         }
 
+        /* The page-wide search box is gone: it wrote its value into the three tables' own search
+           fields, so it was a second control for one filter and it overwrote a column filter that
+           had already been set. Kept as a no-op so an old link or a cached page that still calls
+           it does not throw - it narrows the three tables exactly as it used to. */
         function applyAdminCatalogSharedSearch(value) {
             /* One field for the three tables on this page: each one keeps its own filter, and this
                writes the same term into all three so the bar switches between tables that answer
