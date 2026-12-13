@@ -125,6 +125,102 @@ test('a match prints the person and none of the five sentences', async () => {
   }
 });
 
+/* The owner's rule is that a search returns accounts wherever it is run, not only on the tab a
+   previous pass happened to allow. A reader who narrowed to Jobs has not said they stopped looking
+   for people, so the section has to survive every tab. */
+for (const tab of ['all', 'courses', 'internships', 'jobs', 'orgs']) {
+  test(`the results page shows people on the ${tab} tab`, async () => {
+    const { context, window, results } = harness(() => response(200, { people: [{ id: 'student', name: 'Demo Student', role: 'student' }] }));
+    await window.HYT_PROVIDER_SEARCH.load();
+    vm.runInContext(`setSearchTab(${JSON.stringify(tab)})`, context);
+    await new Promise(setImmediate);
+    const slot = results.people;
+    assert.ok(slot, `no people slot was drawn on the ${tab} tab`);
+    assert.ok(slot.innerHTML.includes('Demo Student'), `${tab}: ${slot.innerHTML}`);
+  });
+}
+
+test('a person row says which kind of account it is, and a provider says which provider', async () => {
+  const people = [
+    { id: 'a', name: 'Mariam Adel', role: 'student', faculty: 'computers-ai', department: 'Computer Science' },
+    { id: 'b', name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition' },
+    { id: 'c', name: 'Laila Mansour', role: 'provider', provider: 'Coursera' },
+  ];
+  const { window } = harness(() => response(200, { people }));
+  assert.equal(window.HYT_PEOPLE.line(people[0]), 'Student \u00b7 computers-ai \u00b7 Computer Science');
+  assert.equal(window.HYT_PEOPLE.line(people[1]), 'Employer \u00b7 Talent Acquisition');
+  assert.equal(window.HYT_PEOPLE.line(people[2]), 'Provider \u00b7 Coursera');
+  /* An account that arrives with no role at all still reads as something, never as "undefined". */
+  assert.equal(window.HYT_PEOPLE.line({ name: 'No Role' }), 'Student');
+});
+
+/* A board's own search field is the same search as the header box's, so it answers the same way.
+   The panel is drawn only when somebody matched: a query that names a course must not leave a
+   sentence about people over a list of courses. */
+function boardHarness(reply) {
+  const input = { value: '', dataset: {}, addEventListener(name, fn) { this[name] = fn; } };
+  const slot = {
+    hidden: true,
+    isConnected: true,
+    innerHTML: '',
+    querySelector(selector) {
+      return selector === '.hyt-people-grid' && this.innerHTML.includes('hyt-people-grid') ? {} : null;
+    },
+  };
+  const elements = { 'board-q': input, 'board-people': slot };
+  const document = {
+    readyState: 'complete', addEventListener() {}, querySelectorAll: () => [], querySelector: () => null,
+    getElementById: (id) => elements[id] || null,
+  };
+  const localStorage = { getItem: () => null, setItem() {} };
+  const window = {
+    location: { pathname: '/pages/courses.html', search: '' }, localStorage, innerHeight: 900,
+    sessionStorage: { getItem: (key) => (key === 'hyt_token' ? 'test-session' : null) },
+    addEventListener() {}, setTimeout() {}, clearTimeout() {},
+  };
+  const fetch = async (url, options) => {
+    if (url === '/api/v1/people?q=de' || url.startsWith('/api/v1/people?q=')) {
+      assert.equal(options.headers.Authorization, 'Bearer test-session');
+      return reply();
+    }
+    return { ok: true, json: async () => [] };
+  };
+  const context = vm.createContext({ window, document, localStorage, fetch, URLSearchParams, console, Promise, setInterval() {}, setTimeout() {} });
+  vm.runInContext(store, context, { filename: 'catalog-store.js' });
+  return { window, input, slot };
+}
+
+test('a board search field draws the people it finds, and hides the panel when it finds none', async () => {
+  const hit = boardHarness(() => response(200, { people: [{ id: 'student', name: 'Demo Student', role: 'student', department: 'Computer Science' }] }));
+  hit.window.HYT_PEOPLE.bind('board-q', 'board-people');
+  assert.equal(hit.slot.hidden, true, 'an empty field draws no panel');
+  hit.input.value = 'de';
+  await hit.input.input();
+  assert.equal(hit.slot.hidden, false);
+  assert.ok(hit.slot.innerHTML.includes('Demo Student'), hit.slot.innerHTML);
+  assert.ok(hit.slot.innerHTML.includes('Student \u00b7 Computer Science'), hit.slot.innerHTML);
+
+  const miss = boardHarness(() => response(200, { people: [] }));
+  miss.window.HYT_PEOPLE.bind('board-q', 'board-people');
+  miss.input.value = 'python';
+  await miss.input.input();
+  assert.equal(miss.slot.hidden, true, 'a query nobody matches leaves no panel over the board');
+  assert.equal(miss.slot.innerHTML, '');
+});
+
+test('a board binds its field once, and clears the panel when the query is cleared', async () => {
+  const { window, input, slot } = boardHarness(() => response(200, { people: [{ id: 'student', name: 'Demo Student', role: 'student' }] }));
+  window.HYT_PEOPLE.bind('board-q', 'board-people');
+  window.HYT_PEOPLE.bind('board-q', 'board-people');
+  input.value = 'de';
+  await input.input();
+  assert.ok(slot.innerHTML.includes('Demo Student'));
+  input.value = '';
+  await input.input();
+  assert.equal(slot.hidden, true);
+  assert.equal(slot.innerHTML, '');
+});
+
 // Search uses the shared card: an unknown-region bucket belongs in the filter, not on a card.
 test('cards and internship details omit unrecorded regions without hiding real places or levels', () => {
   const { context, window } = harness(() => response(200, { people: [] }));
