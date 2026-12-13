@@ -1095,7 +1095,7 @@
                 n = (Array.isArray(favs.courses) ? favs.courses.length : 0)
                     + (Array.isArray(favs.opportunities) ? favs.opportunities.length : 0);
             } catch (e) { return; }
-            document.querySelectorAll('#hyt-ws-bookmarks-btn, #hyt-fav-nav-btn, a[aria-label="Saved Favorites"], a[title="Saved Favorites"]')
+            document.querySelectorAll('#hyt-ws-bookmarks-btn, #hyt-fav-nav-btn, a[data-saved-link]')
                 .forEach((el) => el.classList.toggle('has-saves', n > 0));
         },
 
