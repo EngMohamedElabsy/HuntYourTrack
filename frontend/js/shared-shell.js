@@ -547,6 +547,19 @@
         return btn;
     }
 
+    /* The destinations the dock rail draws, under the name the pin list uses for them. The rail
+       names a destination with data-section and the bar names it with a bar key, so a test that
+       asked only about bar keys could not see the rail's own Saved: pinning then put a second
+       bookmark in the bar beside the rail's, which is the duplicate reported in issue #1990. One
+       rule, asked of both kinds of mark: a pin may only add a destination the page does not
+       already carry. The pin still records the choice, so it takes effect on a page with no dock. */
+    var PIN_SECTION = { saved: 'saved', dashboard: 'overview', settings: 'settings' };
+    function pageCarries(key) {
+        var section = PIN_SECTION[key];
+        if (!section) return false;
+        return !!document.querySelector('#hyt-side-dock [data-section="' + section + '"], .hyt-side-dock [data-section="' + section + '"]');
+    }
+
     function renderBarPins(options) {
         var host = document.getElementById('hyt-bar-pins');
         if (!host) return;
@@ -579,7 +592,10 @@
            passed while the page's own bookmark was hidden and then drew a second one the moment a
            breakpoint showed it. */
         var barRoot = host.closest('header, nav, .hyt-ws-topbar, .landing-nav') || document;
-        var alreadyHasSaved = !!barRoot.querySelector('[data-bar-key="saved"]');
+        /* Both kinds of mark are asked: the bar's own, which declares data-bar-key, and the dock
+           rail's, which declares data-section. A destination the page already draws is not drawn
+           a second time here. */
+        var alreadyHasSaved = !!barRoot.querySelector('[data-bar-key="saved"]') || pageCarries('saved');
         if (savedHref && host.getAttribute('data-guest') !== '1' && pinned.indexOf('saved') >= 0 && !alreadyHasSaved) {
             var savedLink = document.createElement('a');
             savedLink.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
@@ -606,6 +622,8 @@
         try { window.dispatchEvent(new CustomEvent('hyt:barPinsChanged')); } catch (e) {}
         syncSavedCount();
         keys.forEach(function (key) {
+            /* The rail already carries it, so the bar does not draw a second one. */
+            if (pageCarries(key)) return;
             var node = makeBarItem(key);
             if (animateKey === key && !reduce) node.classList.add('hyt-bar-pin-in');
             host.appendChild(node);
