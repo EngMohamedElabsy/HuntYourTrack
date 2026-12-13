@@ -67,7 +67,21 @@
       seen[n] = 1;
       return true;
     }).map(function (l) {
-      return { n: Number(l.n), name: String(l.name || ('Layer ' + l.n)), blurb: String(l.blurb || '') };
+      /* The step's courses, in the order the ladder puts them. A ladder authored before the
+         steps existed names none, and the layer's pattern is all it has: the caller asks
+         layerCourses for that case rather than this function inventing a list. */
+      var steps = (Array.isArray(l.steps) ? l.steps : []).filter(function (s) {
+        return s && String(s.course || '').trim();
+      }).map(function (s) {
+        return { course: String(s.course).trim(), title: String(s.title || ''), provider: String(s.provider || '') };
+      });
+      return {
+        n: Number(l.n),
+        name: String(l.name || ('Layer ' + l.n)),
+        blurb: String(l.blurb || ''),
+        steps: steps,
+        fork: !!l.fork && steps.length > 1
+      };
     }).sort(function (a, b) { return a.n - b.n; });
     return {
       authored: true,
@@ -75,6 +89,46 @@
       layers: layers,
       authoredFamilies: list(data).length
     };
+  }
+
+  /* ── the courses a step holds ─────────────────────────────────────────────
+     One rule, read by the roadmap's canvas and by the onboarding plan, so a count on one
+     surface is the count on the other.
+
+     An authored ladder names its steps: the catalogue ids, in the order the path takes them,
+     which is what makes a step a step rather than a word a title happens to contain. A ladder
+     written before the steps existed names none and its layer's title pattern decides, which is
+     how the seven original paths still draw.
+
+     A named course that no longer resolves is dropped here rather than drawn: the catalogue is
+     the only thing that decides whether a course exists, and scripts/ci/verify-track-ladders.js
+     is what keeps a ladder from naming one that does not. */
+  function layerCourses(layer, rows, byId) {
+    var list = (layer && Array.isArray(layer.steps)) ? layer.steps : [];
+    var catalogue = Array.isArray(rows) ? rows : [];
+    if (list.length) {
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var id = String((list[i] && list[i].course) || '');
+        var row = byId ? byId(id) : null;
+        if (!row) {
+          for (var j = 0; j < catalogue.length; j++) {
+            if (String(catalogue[j] && catalogue[j].id) === id) { row = catalogue[j]; break; }
+          }
+        }
+        if (row) out.push(row);
+      }
+      return out;
+    }
+    var pats = (((layer && layer.match) || {}).any || []).map(function (p) {
+      try { return new RegExp(p, 'i'); } catch (e) { return null; }
+    }).filter(Boolean);
+    if (!pats.length) return [];
+    return catalogue.filter(function (c) {
+      var t = String((c && c.title) || '');
+      for (var k = 0; k < pats.length; k++) if (pats[k].test(t)) return true;
+      return false;
+    });
   }
 
   /* The layer a box belongs to, or null when nothing in the data says. A step box is its
@@ -288,6 +342,7 @@
     planEligible: planEligible,
     ladderFor: ladderFor,
     layersFor: layersFor,
+    layerCourses: layerCourses,
     layerOfBox: layerOfBox,
     catalogueCarriesLayers: catalogueCarriesLayers,
     layout: layout,
