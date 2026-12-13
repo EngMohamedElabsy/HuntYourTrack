@@ -8,12 +8,13 @@ import { test, expect } from '@playwright/test';
    page "Apply Now" on a page that describes an event rather than taking an application.
 
    The rule is easy for a later refactor to drop, so it is pinned in all three directions below.
-   The card no longer asks the rule about an internship, though: the details page carries the
-   in-app apply ("Apply through HuntYourTrack") beside the employer's own link, and a visitor who
-   leaves the site from the card never learns that application exists. So an internship card's one
-   action opens the details page, and the second test holds every card on the internships page to
-   that route. A course is enrolled from the provider, not applied to, so it keeps its own button
-   and its own two routes to the details page - the third test holds that in place. */
+   The card changed shape in US1375 and these two tests follow it rather than holding it back: the
+   primary control now names the destination and opens it off-site ("Visit internship", "Visit
+   course", "Visit job"), and the details page is reached from the title and from the info icon
+   beside that control. Both of those are keyboard stops, so each face carries two routes to the
+   details page; the cover stays a pointer target out of the tab order, and the pill that used to
+   repeat the destination is gone. A posting whose own page answered 404 or 410, or one with no
+   address at all, renders no off-site control and offers the details route alone. */
 
 const CARD_ACTION = '.opp-footer-actions a.btn-primary, .hyt-card-actions a.btn-primary';
 
@@ -89,6 +90,7 @@ test('an internship card opens the details page, where the application starts', 
         // tab order, so it is a pointer target and not a third stop for the same page
         detailsRoutes: front ? front.querySelectorAll('a[href*="details.html"]:not([tabindex="-1"])').length : -1,
         coverTarget: !!(front && front.querySelector('.hyt-card-media a.hyt-card-media-link[href*="details.html"]')),
+        newTab: !!(action && action.getAttribute('target') === '_blank'),
         pill: !!(front && front.querySelector('.hyt-details-pill')),
         inStore: !!(store && typeof store.getById === 'function' && store.getById(id)),
       };
@@ -100,14 +102,19 @@ test('an internship card opens the details page, where the application starts', 
   for (const row of rows) {
     // the details page offers the in-app apply exactly for a row the opportunities store holds
     expect(row.inStore, `${row.id} is in the opportunities store, so its details page offers the apply`).toBe(true);
-    expect(row.href, `${row.id} sends its one action to the details page`)
-      .toBe(`details.html?type=internship&id=${encodeURIComponent(row.id)}`);
-    expect(row.label, `${row.id} names what the click does`).toBe('View details & apply');
-    expect(row.pill, `${row.id} carries one route to the details page, not two`).toBe(false);
-    // the title and the button are the two keyboard routes in; the cover is a third way for a
-    // pointer, and it is out of the tab order so a keyboard user still meets the page twice
-    expect(row.detailsRoutes, `${row.id} routes to the details page from the title and the button`).toBe(2);
-    expect(row.coverTarget, `${row.id} lets a thumb tap its cover`).toBe(true);
+    // the primary control is the employer's own page, opened deliberately and off-site
+    if (row.href) {
+      expect(row.href, `${row.id} opens the employer's page, not ours`).toMatch(/^https?:\/\//);
+      expect(row.newTab, `${row.id} opens it in a new tab, so the catalogue stays put`).toBe(true);
+    }
+    expect(row.label, `${row.id} names the destination it opens`)
+      .toMatch(/^(Visit internship|Apply on their site|View details)/);
+    expect(row.pill, `${row.id} carries no pill repeating a destination`).toBe(false);
+    // the title and the info icon are the two keyboard routes to the details page
+    expect(row.detailsRoutes, `${row.id} routes to the details page from the title and the icon`).toBe(2);
+    // the cover is a picture, not a control: US1375 took the cover link out so a thumb on the card
+    // does not leave the page, and the details route is on the title and the icon instead
+    expect(row.coverTarget, `${row.id} does not hide a second route behind its picture`).toBe(false);
   }
 });
 
@@ -133,15 +140,16 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    // The button opens the details page now (US975: the first press on a card must not leave the
-    // site), so the title and the button are the two keyboard routes on each face, and the
-    // provider's page is the second control beside them. The icon stays a pointer target out of
-    // the tab order and the pill that used to repeat the destination is gone.
+    // The primary button names the provider and opens it off-site; the title and the info icon are
+    // the two keyboard routes to the details page on each face, and the pill that used to repeat
+    // the destination is gone.
     expect(row.frontStops, 'the front face routes to the details page from the title and the button').toBe(2);
     expect(row.backStops, 'the back face routes to the details page from the title and the button').toBe(2);
     expect(row.pill, 'no third route to the details page').toBe(false);
     expect(row.icon, 'the View Details icon is still on the card').toBe(true);
-    expect(row.iconInTabOrder, 'the View Details icon is out of the tab order').toBe(false);
+    // US1375 put the icon in the tab order: it is the visible affordance for the details page, so
+    // a keyboard reader meets the title and then the icon, and both go to the same page.
+    expect(row.iconInTabOrder, 'the View Details icon is a keyboard route to the details page').toBe(true);
   }
 });
 
