@@ -16,6 +16,7 @@ tests/apply-copy.test.js
 tests/arabic-catalogue.test.js
 tests/ats-slug-names.test.js
 tests/auth-profile-name-route.test.js
+tests/auth-security.test.js
 tests/bar-order-styles.test.js
 tests/board-probe.test.js
 tests/board-verdict-projection.test.js

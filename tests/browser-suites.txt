@@ -1,0 +1,11 @@
+# Suites that drive a real browser. The browser job reads this file and runs every line, one
+# process each, in order; tests/test-suite-wiring.test.js reads the same file and fails on a
+# suite-shaped file in tests/ that is in neither this list nor tests/test-list.txt.
+#
+# They are not in tests/test-list.txt because that list runs under `node --test` in the node job,
+# which installs no browser. Anything here needs Chromium, so it runs where `npx playwright
+# install chromium` has already run.
+#
+# One path per line, `#` starts a comment.
+tests/auth-e2e-flow-test.js
+tests/frontend-smoke-test.js

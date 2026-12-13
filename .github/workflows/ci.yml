@@ -270,6 +270,29 @@ jobs:
           set -o pipefail
           npx playwright test --shard=${{ matrix.shard }}/4 --reporter=line,html 2>&1 | tee playwright-output.txt
 
+      # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
+      # reachable only from the `test:auth` and `test:legacy` npm scripts, which this workflow never
+      # calls, and tests/auth-e2e-flow-test.js had no entry point at all. Both passed when a person
+      # typed their path, which is exactly the failure a check that nothing runs has: it looks like
+      # coverage and it measures nothing. They cannot join tests/test-list.txt because that list runs
+      # under `node --test` in the node job, which installs no browser, so they run here, where
+      # Chromium is already installed, and the file this step reads is the file the wiring guard
+      # reads, so a suite cannot be dropped from the run without the guard going red.
+      #
+      # Each line is its own process: they start their own servers on their own ports and one
+      # suite's lite store must not be another's. The step carries its own deadline so a hung
+      # browser fails this step and the summary below still runs.
+      - name: Run the browser suites that need no Playwright runner
+        timeout-minutes: 10
+        run: |
+          set -eo pipefail
+          while IFS= read -r suite; do
+            case "$suite" in ''|'#'*) continue ;; esac
+            echo "::group::$suite"
+            node "$suite"
+            echo "::endgroup::"
+          done < tests/browser-suites.txt
+
       # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
       # find out why, and the job log is admin-only. The first version of this step had two faults,
       # both visible on run 48999434399: it printed from the first numbered failure block to the end

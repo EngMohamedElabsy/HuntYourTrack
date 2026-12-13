@@ -15,8 +15,21 @@
  * lane noticed. One path per line means two branches touch different lines, and this guard reads the
  * same file the runner reads, so what it checks is what runs.
  *
+ * A second list covers the suites that need a browser. tests/browser-suites.txt is read by the
+ * browser job in .github/workflows/ci.yml, one process per line, and by this file: anything here
+ * needs Chromium, so it cannot join the node list, and a suite-shaped file that is on neither list
+ * is a suite nothing runs. That is how tests/auth-e2e-flow-test.js, tests/frontend-smoke-test.js,
+ * tests/auth-security-test.js and tests/cli-interactive-verify.js all sat dead: the node list only
+ * ever named *.test.js, and the npm scripts that pointed at the other two were never called by CI.
+ * auth-security is a node:test file now, the two browser suites are in the browser list, and
+ * cli-interactive-verify is gone - every control it clicked had been removed from the pages.
+ *
  * What this fails on:
  *   - a test file on disk that is neither in the list nor excluded here (the silent case);
+ *   - a suite-shaped file (…-test.js, …-verify.js) that is in neither list and not excluded;
+ *   - a browser suite named in tests/browser-suites.txt with no file behind it, or one that is
+ *     also in the node list;
+ *   - the browser job not reading tests/browser-suites.txt, which would leave the list a claim;
  *   - an exclusion naming a file that no longer exists (a stale reason);
  *   - an exclusion with no reason, or a file that is both listed and excluded;
  *   - a name in the list with no file behind it (a rename that leaves the list pointing at nothing);
@@ -34,6 +47,13 @@ const runner = fs.readFileSync(path.join(ROOT, 'scripts', 'run-tests.js'), 'utf8
 const LIST_FILE = path.join(ROOT, 'tests', 'test-list.txt');
 const listLines = fs.readFileSync(LIST_FILE, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
 
+/* The suites that need a browser. Read by the browser job in .github/workflows/ci.yml and by this
+   guard, so the list the job runs is the list the guard checks. */
+const BROWSER_LIST_FILE = path.join(ROOT, 'tests', 'browser-suites.txt');
+const browserLines = fs.readFileSync(BROWSER_LIST_FILE, 'utf8')
+  .split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+const WORKFLOW_FILE = path.join(ROOT, '.github', 'workflows', 'ci.yml');
+
 /* Tests that cannot run without a database, and where they do run instead. A reason has to say
    what is missing, so the next person can tell a deliberate exclusion from a forgotten file. */
 const EXCLUDED = {
@@ -49,7 +69,8 @@ const EXCLUDED = {
   'legacy-create-db.test.js': 'needs a real MySQL: its whole point is a row written by the legacy create path and read back, which a stub cannot show; tests/run-api-if-databases.js runs it whenever a database answers, and the Data Path job is where that happens',
 };
 
-const onDisk = fs.readdirSync(path.join(ROOT, 'tests')).filter((f) => f.endsWith('.test.js')).sort();
+const everything = fs.readdirSync(path.join(ROOT, 'tests')).sort();
+const onDisk = everything.filter((f) => f.endsWith('.test.js'));
 
 const listedSegment = listLines.map((line) => line.replace(/^tests\//, ''));
 
@@ -104,4 +125,32 @@ test('every exclusion is a file that exists, is not also listed, and says why', 
 test('this guard is in the list it guards', () => {
   assert.ok(listed.has('test-suite-wiring.test.js'),
     'a wiring guard that is not wired is the joke telling itself');
+});
+
+/* The name is the whole point: a suite called `auth-security-test.js` or `cli-interactive-verify.js`
+   reads as a test to every person who lists tests/, and the two lists above only ever looked at
+   *.test.js. So anything shaped like a suite has to say where it runs. */
+test('every suite-shaped file runs in a job, or is excluded with a reason', () => {
+  const browserSet = new Set(browserLines.map((line) => line.replace(/^tests\//, '')));
+  const suiteShaped = everything.filter((f) => /-test\.js$/.test(f) || /-verify\.js$/.test(f));
+  assert.ok(suiteShaped.length > 0, 'the naming rule still matches the suites on disk');
+  const dead = suiteShaped.filter((f) => !listed.has(f) && !browserSet.has(f) && !(f in EXCLUDED));
+  assert.deepStrictEqual(dead, [],
+    'a file named like a suite that is on neither tests/test-list.txt nor tests/browser-suites.txt never runs in CI: add it where it can run, or delete it with the reason it is obsolete');
+});
+
+test('every browser suite named has a file behind it, and is not also in the node list', () => {
+  const browserSet = new Set(browserLines.map((line) => line.replace(/^tests\//, '')));
+  const dangling = [...browserSet].filter((f) => !fs.existsSync(path.join(ROOT, 'tests', f)));
+  assert.deepStrictEqual(dangling, [], 'tests/browser-suites.txt names a suite with no file behind it');
+  const twice = [...browserSet].filter((f) => listed.has(f));
+  assert.deepStrictEqual(twice, [], 'a suite in both lists runs twice: once with a browser, once without');
+});
+
+test('the browser job runs the browser list', () => {
+  const workflow = fs.readFileSync(WORKFLOW_FILE, 'utf8');
+  assert.match(workflow, /tests\/browser-suites\.txt/,
+    'the browser list is a claim unless the browser job reads it');
+  assert.match(workflow, /while IFS= read -r suite;[\s\S]{0,200}node "\$suite"/,
+    'the browser job has to run each line of the list, not just mention the file');
 });
