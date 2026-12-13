@@ -905,6 +905,13 @@
                 if (pageQ) {
                     if (topbarInput && topbarInput.value) pageQ.value = topbarInput.value;
                     pageQ.addEventListener('input', () => syncCoursesQuery(pageQ));
+                    /* Typing narrows the list where the reader is; Enter asks the whole site the same
+                       question on the results page, exactly as the header box does. */
+                    pageQ.addEventListener('keydown', (e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        if (window.HYT_TOPBAR_SEARCH) window.HYT_TOPBAR_SEARCH.goToResults(pageQ.value);
+                    });
                     /* A search on this page returns people too, whatever it is searching for.
                        Bound after the ?q= above, so a link that carries a query paints them. */
                     if (window.HYT_PEOPLE) window.HYT_PEOPLE.bind('courses-q', 'courses-people');
