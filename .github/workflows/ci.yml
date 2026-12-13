@@ -97,36 +97,31 @@ jobs:
       - name: The ladder file matches the generator that writes it
         run: node scripts/ci/verify-ladder-build.js
 
-      # TWO CHECKS, TWO DIFFERENT FAILURES - do not delete one as a duplicate of the other.
+      # ONE STEP, FOUR ARTEFACTS, AND THE REASON IT IS ONE STEP.
       #
-      #   ERD matches the migrations   the .puml was generated FROM the schema, so it goes
-      #                                stale when a migration lands and nobody regenerates.
-      #                                It went stale once already: two connector tables
-      #                                missing, title still saying 31.
-      #   Diagram images are not older the images are drawn FROM the .puml, so they lag it
-      #   than their sources           when the puml changes and nobody re-renders. A patch
-      #                                that adds a column to the puml and not to the images
-      #                                passes the first check and fails this one.
+      # Three separate patches passed every earlier check tonight and left main red on a generated
+      # artefact nobody had regenerated: the 404 page's inlined styles (twice), and a diagram image
+      # that lagged its .puml. Each time the failure surfaced in the slow lanes - the browser suite
+      # and the node suite - minutes after the author could still have fixed it, and every other
+      # PR in the repository went red in the meantime.
       #
-      # So a schema change needs BOTH: `make-erd.py` then `render-diagrams.sh --write`, in
-      # the same commit. `node scripts/ci/prepare-generated.js` runs the style guard, the
-      # 404 inliner, the ERD and the diagrams in one command and asserts all four are
-      # current - use it rather than the four pieces, because running three of four is how
-      # a red gets shipped.
-      - name: ERD matches the migrations
+      #   style-guard          no raw colour, font, radius or shadow outside system.css
+      #   inline-404-styles    the 404 page inlines its own copy of the stylesheets
+      #   make-erd             erd.puml is generated from the schema, so it can go stale
+      #   render-diagrams      the images are drawn from the puml, so they can lag it
+      #
+      # scripts/ci/prepare-generated.js is the one command that runs all four and asserts each is
+      # current, writing nothing. Running three of the four is how a red gets shipped, so this job
+      # runs the whole set in the first lane that starts, before the browser suite has a browser.
+      #
+      # What each check proves: the ERD check says the .puml was generated FROM the schema; the
+      # diagram check compares the sha256 of each .puml with the record of what was rendered from
+      # it, which answers the same on any machine - byte equality with a fresh render cannot hold,
+      # because the committed images were made with one graphviz build and one JDK and this runner
+      # has different ones. It needs no graphviz, so it runs before the install steps below.
+      - name: Every generated artefact is current
         run: |
-          python3 docs/architecture/tools/make-erd.py --check
-
-      # What the images must prove is that they are not older than their sources. Byte equality
-      # with a fresh render cannot hold: the committed images were made with one graphviz build
-      # and one JDK, and this runner has a different build of the same graphviz and a different
-      # JDK, so a byte compare was red on every run for weeks while the diagrams were correct.
-      # --check compares the sha256 of each .puml with the record of what was rendered from it,
-      # which answers the same on any machine. It needs no graphviz, so it runs before the
-      # install steps.
-      - name: Diagram images are not older than their sources
-        run: |
-          bash docs/architecture/tools/render-diagrams.sh --check
+          node scripts/ci/prepare-generated.js --check
 
       # The runner image carries packages.microsoft.com in its apt sources, and when that host
       # answers 403 every apt-get update in the job fails. That is how the browser suite died for
