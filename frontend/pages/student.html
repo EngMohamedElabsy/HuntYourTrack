@@ -856,21 +856,24 @@
         <div id="settings-onboarding-answers"></div>
       </div>
 
-      <!-- Fonts, Interface and Design are three sections because they are three different
-           questions: the face and the sizes, how the page behaves, and what it looks like. The
-           panel draws each one into its own slot, and every row keeps its single home. -->
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Fonts</h3>
+      <!-- Appearance and interface is one group, because it is one question a person arrives with:
+           "how do I make this look and read the way I want". Inside it the three cards keep their
+           own homes - the face and the sizes, how the page behaves, and the theme and palette -
+           and each is titled where it sits, so a reader finds theme, palette and text size without
+           reading the whole page first. -->
+      <h3 class="hyt-appear-group-title hyt-settings-group-title">Appearance &amp; interface</h3>
+      <h4 class="hyt-settings-subtitle">Theme and palette</h4>
+      <div id="hyt-design" class="hyt-panel-card hyt-appearance"></div>
+
+      <h4 class="hyt-settings-subtitle">Text and type</h4>
       <div id="hyt-fonts" class="hyt-panel-card hyt-appearance"></div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
+      <h4 class="hyt-settings-subtitle">Interface</h4>
       <div id="hyt-interface" class="hyt-panel-card hyt-appearance"></div>
-
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Design</h3>
-      <div id="hyt-design" class="hyt-panel-card hyt-appearance"></div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. The face, the sizes and everything else about how the site looks are in Fonts, Interface and Design above.</p>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. The face, the sizes, the theme and the palette are in Appearance &amp; interface above.</p>
         <div id="stu-pref-rows"></div>
       </div>
 
