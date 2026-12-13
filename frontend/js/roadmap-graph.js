@@ -546,13 +546,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function stepBoxes(L) {
     var out = [];
     (L && L.layers ? L.layers : []).forEach(function (l) {
-      var nodes = (Array.isArray(l.nodes) ? l.nodes : []).filter(function (n) {
-        return n && String(n.name || '').trim();
-      });
-      if (!nodes.length) {
+      /* A ladder that carries a nodes list has said which steps it holds, and an empty list is a
+         statement too: this stage has nothing in the catalogue behind it, and drawing a box for it
+         would put a title on the canvas with no course under it. Only a ladder written before the
+         nodes existed gets the layer box, because its layer is all it has. */
+      if (!Array.isArray(l.nodes)) {
         out.push({ id: 'step:' + L.id + ':' + l.n, layer: Number(l.n), node: null, index: 0 });
         return;
       }
+      var nodes = l.nodes.filter(function (n) { return n && String(n.name || '').trim(); });
+      if (!nodes.length) return;
       nodes.forEach(function (n, i) {
         out.push({ id: 'step:' + L.id + ':' + l.n + ':' + (i + 1), layer: Number(l.n), node: n, index: i + 1 });
       });
