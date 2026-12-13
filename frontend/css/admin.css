@@ -293,23 +293,13 @@
     width: 100%;
 }
 
+/* The admin search is a field with a magnifier inside it, so it keeps the one thing the shared
+   rule cannot know: the left inset that clears the icon. Its height, radius, border, type size and
+   focus ring come from the shared field rule in system.css. */
 .search-input {
     width: 100%;
-    padding: 0.55rem 1rem 0.55rem 2.4rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    font-size: 0.88rem;
+    padding-left: 2.4rem;
     font-family: var(--font-main);
-    background: var(--color-card);
-    color: var(--color-foreground);
-    transition: all 0.2s ease;
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    background: var(--color-card);
-    box-shadow: var(--shadow-xs);
 }
 
 .search-icon {

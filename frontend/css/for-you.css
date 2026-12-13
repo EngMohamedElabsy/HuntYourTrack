@@ -122,27 +122,7 @@
   color: var(--color-muted-foreground);
 }
 
-.hyt-fy-field input,
-.hyt-fy-field select,
-.hyt-fy-toolbar input,
-.hyt-fy-toolbar select {
-  font: inherit;
-  font-size: 0.87rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card-solid, var(--color-card));
-  color: var(--color-foreground);
-  min-width: 0;
-}
 
-.hyt-fy-field input:focus,
-.hyt-fy-field select:focus,
-.hyt-fy-toolbar input:focus,
-.hyt-fy-toolbar select:focus {
-  outline: 2px solid color-mix(in srgb, var(--brand-500) 45.0%, transparent);
-  outline-offset: 1px;
-}
 
 .hyt-fy-check {
   display: inline-flex;
