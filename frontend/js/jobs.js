@@ -586,11 +586,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function filters() {
     var q = (els.q.value || '').trim().toLowerCase();
+    /* The query matches at the start of a word, which is the rule the search page matches on, so a
+       posting titled "AI4Engineering" is not an answer to "engineer" here while the search page
+       refuses it too. Two surfaces counting the same postings have to agree on what a match is;
+       the one difference left between them is that the search page reads the description. */
+    var qAt = q ? new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : null;
     return ALL.filter(function (j) {
       if (!usable(j)) return false;
       if (q) {
-        var hay = [j.title, j.company, j.location, countryOf(j), (j.skills || []).join(' ')].join(' ').toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
+        var hay = [j.title, j.company, j.location, countryOf(j), (j.skills || []).join(' ')].join(' ');
+        if (!qAt.test(hay)) return false;
       }
       if (els.country.value && countryOf(j) !== els.country.value) return false;
       if (els.remote.value && workplaceKey(j) !== els.remote.value) return false;
@@ -638,9 +643,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function countLine() {
     var total = VIEW.length;
     if (!total) return 'No postings match';
+    /* With a query in the box this number is a match count, and a match count has to say what it
+       matched on: the search page prints its own number for the same word, and the two agree on
+       everything except the description, which only the search page reads. Both say it the same
+       way - "matched on ..." - so a reader who has seen one recognises the other. */
+    var asked = (els.q && els.q.value || '').trim();
     return 'Showing ' + drawnCount().toLocaleString() + ' of ' + total.toLocaleString()
       + ' live ' + (total === 1 ? 'posting' : 'postings')
       + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections')
+      + (asked ? ', matched on title, company, location and skills' : '')
       + (postingsDated ? ' \u00b7 dated ' + postingsDated : ' \u00b7 the file records no date');
   }
 
