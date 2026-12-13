@@ -130,18 +130,16 @@ test('a row whose URL carries no course number is not given an identity it canno
 });
 
 test('the duplicate guard is in the npm test chain, so deleting it fails by name', () => {
-    const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.test;
     assert.ok(fs.existsSync(path.join(ROOT, 'scripts', 'ci', 'verify-course-duplicates.js')),
         'scripts/ci/verify-course-duplicates.js is gone: the catalogue can hold a course twice again and nothing fails');
-    assert.ok(script.includes('node scripts/ci/verify-course-duplicates.js'),
-        'the guard exists but npm test does not run it, so a duplicate pair would pass CI');
-    /* The list the runner actually executes, not the script as a string. A filename that appears in
+    /* The steps the runner actually executes, not the script as a string. A filename that appears in
        a comment, in a standalone node call, or in any other step of the chain satisfies a substring
        test and proves nothing: the file would still never run, and this assertion would say it does.
        That exact shape shipped a test into package.json outside the list once already. */
-    const listed = (script.split(' && ').find((p) => p.startsWith('node --test')) || '')
-        .trim().split(/\s+/).filter((p) => p && !p.startsWith('-'))
-        .map((p) => p.replace(/^tests\//, ''));
+    const { CI_STEPS, readList } = require('../scripts/run-tests.js');
+    assert.ok(CI_STEPS.some((step) => step.join(' ') === 'scripts/ci/verify-course-duplicates.js'),
+        'the guard exists but npm test does not run it, so a duplicate pair would pass CI');
+    const listed = readList().map((p) => p.replace(/^tests\//, ''));
     assert.ok(listed.includes('course-duplicates.test.js'),
         'this test file is not inside the node --test list npm test runs, so it never runs in CI');
 });
