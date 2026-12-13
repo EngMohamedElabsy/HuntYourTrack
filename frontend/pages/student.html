@@ -666,7 +666,15 @@
             <p class="hyt-ach-hint">The organisation named on the certificate, and the month you completed it.</p>
             <div class="hyt-ach-field">
               <label for="ach-file">Certificate file (optional)</label>
-              <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" />
+              <!-- One styled button instead of the browser's own "Choose File / No file chosen"
+                   pair, which is the same control the CV card already replaced: it ignores the
+                   page's buttons and reads like a different site next to them. The input stays,
+                   hidden, because the chooser and its change event are what the flow is built on. -->
+              <div class="hyt-ach-pick">
+                <button type="button" class="btn btn-outline btn-sm" id="ach-choose-btn" aria-controls="ach-file">Choose a certificate file</button>
+                <span class="text-muted" id="ach-file-name" style="font-size:.85rem;">No file chosen yet</span>
+              </div>
+              <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
             </div>
             <p class="hyt-ach-hint">Attach the certificate itself - a PDF or a photo of it (PNG, JPG, WebP, TXT or DOCX). It is what turns the line from "not proven" into "certificate on file".</p>
             <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
