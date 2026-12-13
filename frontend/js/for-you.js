@@ -2215,6 +2215,25 @@
 
     var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
     if (chip) chip.textContent = fmtN(applyFilters(tab, pool).length);
+    /* Two numbers, each saying what it counts: what fits this profile, and how much there is in
+       the catalogue to fit. A reader can then tell "9 that fit you" from "10,505 courses", and
+       neither number is doing the other's job. */
+    try {
+      var btnEl = document.getElementById('hyt-fy-tab-' + tab);
+      var srcForTotal = tabSource(tab);
+      var inCatalogue = srcForTotal && srcForTotal.records ? srcForTotal.records.length : null;
+      if (btnEl && inCatalogue !== null) {
+        btnEl.setAttribute('title', fmtN(applyFilters(tab, pool).length) + ' that fit you, out of '
+          + fmtN(inCatalogue) + ' ' + (srcForTotal.noun || 'in the catalogue'));
+        var totalEl = btnEl.querySelector('.hyt-fy-tab-total');
+        if (!totalEl) {
+          totalEl = document.createElement('span');
+          totalEl.className = 'hyt-fy-tab-total';
+          btnEl.appendChild(totalEl);
+        }
+        totalEl.textContent = 'of ' + fmtN(inCatalogue);
+      }
+    } catch (e) {}
     refreshFitPill();
 
     if (!ctx || ctx.empty) {
@@ -2238,7 +2257,8 @@
         ? (ctx.silent
             ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.'
             : 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
-              fmtN(total) + ' that fit you, out of ' + fmtN(src.records.length) + ' ' + src.noun + '.')
+              fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun
+              + ' in the catalogue.')
         : '';
     }
 
