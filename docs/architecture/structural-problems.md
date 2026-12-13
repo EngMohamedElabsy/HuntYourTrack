@@ -14,22 +14,37 @@ so. What is left is in item 7, and it is much smaller than the first pass claime
 
 ---
 
-## 1. Every page that shows a course downloads the whole catalogue
+## 1. The front door downloads about 20 MB of data to draw nine cards and a globe
 
-**What.** `catalog-store.js:675` hydrates the catalogue from `frontend/data/courses-catalog.json`:
-10,063 rows, 10.9 MB raw, 1.62 MB gzipped. The landing page waits for the globe to paint and then
-does it anyway, to draw a row of nine cards (`index.html:964-968`). The courses page does it to
-draw a grid; the search page does it so it can filter (`pages/search.html:363`); the roadmap does
-it so a box can resolve its id.
+**What.** Measured on the deployed Pages build on 13 December 2026: a cold visit to `/` makes 149
+requests, 3.85 MB over the wire and 22.56 MB decoded, and 20.0 MB of that is the JSON under
+`frontend/data`. What each file is for:
 
-**Cost.** A student in Egypt on a phone pays 1.62 MB and the parse of 10,063 records before the
-first course card is on screen. That is the largest single thing the product asks of a first-time
-visitor, and it is asked on the page whose job is to make a first impression.
+| File | Decoded | Fetched by | What the landing page does with it |
+|------|---------|------------|------------------------------------|
+| `courses-catalog.json` | 10.9 MB | `catalog-store.js:675` | draws a row of nine course cards (`index.html:964-968`) |
+| `jobs-live.json` | 2.85 MB | `galaxy.js:1428` | a level of the globe |
+| `providers.json` | 2.08 MB | `catalog-store.js:2896` | a strip of provider logos |
+| `manual-postings.json` | 0.9 MB, twice | `manual-postings.js:27` and `hero-galaxy.js:818` | merges hand-added rows into the course and internship lists |
+| `courses-arabic.json` | 0.77 MB | `galaxy.js:1424` | a level of the globe |
+| `provider-courses.json` | 0.55 MB | `catalog-store.js:4496` | nothing on this page; it belongs to the provider page and the follow feed |
+| `opportunities.json` | 0.40 MB | `opportunities.js:351` | the internships row |
+| `provider-logos.json` | 0.34 MB | `logo-kind.js:40` | the logo strip |
+| `course-instructors.json` | 0.31 MB | `catalog-store.js` | nothing on this page; it belongs to the detail page |
 
-**Why it is like this.** The catalogue pages are static files that must work on GitHub Pages with
-no API, so the data has to be in the browser. Search and filters were written against that array,
-and once search runs locally, "the whole catalogue in memory" stops being a cost and starts being
-the design.
+The catalogue request starts about 1.07 s after navigation, behind the globe's first paint
+(`catalog-store.js:689` waits for `__hytGlobeFirstPaint`), and finishes at 1.46 s. A capture that
+ends before that sees the seed (`VERIFIED_CORE_SEED`, `catalog-store.js:352`) and no catalogue
+request at all, which is how an earlier measurement concluded the page never asks for it.
+
+**Cost.** A student in Egypt on a phone pays 3.85 MB over the wire and 22.56 MB of parsing before
+the landing page is finished. The nine cards they came for cost about 350 KB of it; the rest is
+files fetched by shared modules for pages they are not on.
+
+**Why it is like this.** The landing page loads 38 modules, and each fetches what its own page
+needs: the globe wants jobs and the Arabic catalogue, the logo strip wants every provider, the
+catalogue store wants every course. Nothing on the page asks whether the landing page itself needs
+it, and the duplicate `manual-postings.json` shows there is no single owner of a data file either.
 
 ## 2. The recommendation profile lives in one browser
 

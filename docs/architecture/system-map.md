@@ -166,6 +166,14 @@ Most of what a page shows can arrive two ways, and which one it is decides what 
 | Track ladders (31) | `data/track-ladders.json`, 0.28 MB / 0.05 MB gzip | none | `roadmap.html`, `student.html`, `onboarding.html` |
 | Counts | `data/counts.json` | `GET /stats` | Totals on the landing page and the catalogue |
 
+**Measured on the deployed Pages build, 13 December 2026.** A cold visit to `/` made 149 requests,
+3.85 MB over the wire and 22.56 MB decoded. The data files alone are 20.0 MB decoded:
+`courses-catalog.json` 10.9 MB, `jobs-live.json` 2.85 MB, `providers.json` 2.08 MB,
+`manual-postings.json` 0.9 MB fetched twice, `courses-arabic.json` 0.77 MB,
+`provider-courses.json` 0.55 MB, `opportunities.json` 0.40 MB, `provider-logos.json` 0.34 MB,
+`course-instructors.json` 0.31 MB. The catalogue request starts about 1.07 s after navigation,
+behind the globe's first paint, and finishes at 1.46 s.
+
 The mirror is what makes the static host work, and it is why the catalogue is downloaded in full:
 search and every filter run in the browser over the array the page loaded
 (`pages/search.html:363`, `catalog-store.js:675`). The server has a working full-text search

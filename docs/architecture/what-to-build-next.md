@@ -13,7 +13,7 @@ elsewhere, the file set is what matters.
 
 | # | Item | Lane | Files |
 |---|------|------|-------|
-| 1 | Take the landing page off the catalogue | catalog data lane | `scripts/export/frontend-data.js`, new `frontend/data/home-courses.json`, `frontend/index.html` |
+| 1 | Make the front door ask for what it draws | catalog data lane | `scripts/export/frontend-data.js`, a new `frontend/data/home.json`, `frontend/index.html`, `frontend/js/galaxy.js` |
 | 2 | Put the match profile on the account | student dashboard lane, with one migration | `frontend/js/for-you.js`, `database/sql/student/`, `backend/routes/` (one new pair of routes), `backend/lite/routes.js` |
 | 3 | Give the provider its route | UI/shell lane | `frontend/js/dock-model.js`, `frontend/js/guard.js`, `frontend/pages/provider.html` |
 | 4 | One navigation list | UI/shell lane, after 3 | `frontend/js/mobile-nav.js`, `frontend/js/dock-model.js` |
@@ -22,23 +22,34 @@ elsewhere, the file set is what matters.
 
 ---
 
-## 1. Stop making the front door load the catalogue
+## 1. Make the front door ask for what it draws
 
-**What.** The landing page draws a row of nine course cards and one row of internships. To do it,
-`index.html:964-968` awaits `catalog-store.js`'s full hydrate: `data/courses-catalog.json`,
-10,063 rows, 1.62 MB gzipped.
+**What.** Measured on the deployed build: a cold visit to `/` moves 3.85 MB over the wire and parses
+22.56 MB, of which 20.0 MB is JSON. The page draws a globe, nine course cards, nine internship
+cards, a strip of provider logos and a totals strip. Everything else is fetched because a shared
+module wants it for a page the reader is not on: the whole catalogue for nine cards
+(`catalog-store.js:675`), 2.85 MB of jobs and 0.77 MB of Arabic courses for the globe's levels
+(`galaxy.js:1424-1428`), 2.08 MB of providers for a logo strip, and `manual-postings.json` twice.
 
-**Build.** Have `scripts/export/frontend-data.js` also write `frontend/data/home-courses.json`: the
-same card shape, the 60 rows the rows can draw, already ordered by rating and reviewed status. Point
-the landing page's rows at that file. Leave `catalog-store.js` alone for the catalogue pages; this
-changes one read, not the store.
+**Build.** One file, `frontend/data/home.json`, written by `scripts/export/frontend-data.js`, with
+exactly what the front door draws: nine course rows and nine internship rows in the card shape, the
+provider names and logo files the strip uses, the counts, and the globe's pins. `index.html`'s
+modules read it. `galaxy.js` takes the job level from `counts.json`, which already carries
+`jobsByCountry`, instead of loading `jobs-live.json`. `manual-postings.json` gets one fetch, through
+the shared cache the store already has.
 
-**Why first.** It is the cheapest change with the largest measured cost behind it. A student on a
-phone currently downloads and parses the whole catalogue to look at nine cards, on the page that
-decides whether they stay.
+**Why first.** It is the largest measured cost on the page that decides whether a student stays, and
+it is a read-path change, not a redesign: the catalogue pages keep `catalog-store.js` and the
+provider and detail pages keep their own files.
 
-**Done when.** `index.html` renders its rows without requesting `courses-catalog.json`, and the
-landing page's transferred bytes drop by roughly 1.6 MB on a cold load.
+**Dead end, do not rebuild it.** A narrower version of this, a `home-courses.json` slice of the
+catalogue, was built and measured by another lane and showed no change on their run, so it is dead
+as a standalone change. Whatever replaces it has to cover the globe, the logo strip and the
+duplicate fetch as well, or the weight barely moves.
+
+**Done when.** A cold visit to `/` requests none of `courses-catalog.json`, `jobs-live.json`,
+`courses-arabic.json` or `provider-courses.json`, and the transferred bytes drop by roughly 3 MB
+with the same rows, the same globe and the same logo strip on screen.
 
 ## 2. Put the match profile on the account
 
