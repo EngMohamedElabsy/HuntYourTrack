@@ -133,6 +133,28 @@ async function firstOpportunityId(page: Page): Promise<string> {
   return '';
 }
 
+/* The catalogue arrives in two waves, and the first one is not the list.
+ *
+ * Measured on the lite server: immediately after navigation HYT_CATALOG.getAllOpportunities()
+ * holds 5 opportunities; two seconds later it holds 311. Those first five are the demo rows the
+ * seeded account has already applied to, so a choice made in that first wave is either empty or an
+ * application this account already has. The server then answers alreadyApplied, the page correctly
+ * keeps the form up and says nothing new (#1220), and the success title keeps the initial markup it
+ * was rendered with - which reads as a copy mismatch when it is really a precondition nobody checked.
+ */
+async function settledCatalogue(page: Page): Promise<void> {
+  let previous = -1;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const size = await page.evaluate(() => {
+      const store = (window as any).HYT_CATALOG;
+      return store && typeof store.getAllOpportunities === 'function' ? store.getAllOpportunities().length : 0;
+    });
+    if (size > 1 && size === previous) return;
+    previous = size;
+    await page.waitForTimeout(250);
+  }
+}
+
 /* The first opportunity this account has NOT already applied to.
  *
  * The lite server keeps its applications in .data/lite-state.json, so they survive a run: a second
@@ -166,9 +188,10 @@ async function firstUnappliedOpportunityId(page: Page): Promise<string> {
 
 async function openApply(page: Page): Promise<string> {
   await page.goto(`${LITE}/pages/internships.html`);
+  await settledCatalogue(page);
   let id = await firstUnappliedOpportunityId(page);
   if (!id) id = await firstOpportunityId(page);
-  expect(id).toBeTruthy();
+  expect(id, 'this fixture has no opportunity left to apply to, so the test cannot exercise a new application').toBeTruthy();
   await page.evaluate((target: string) => (window as any).openOpportunityApply(target), id);
   await expect(page.locator('#apply-step-form')).toBeVisible();
   return id;
@@ -188,6 +211,10 @@ test('a catalogue application says it was recorded, not sent', async ({ page }) 
   const id = await openApply(page);
 
   await page.click('#confirm-apply-btn');
+  /* If the server answers alreadyApplied the page keeps the form up and says nothing new (#1220),
+     which is right - and the success title keeps its initial markup, which is not a copy bug. That
+     is a precondition this test failed to meet, so it is named here. */
+  await expect(page.locator('#apply-step-success'), 'the dialog never reached its success step: the server answered alreadyApplied, so this run reused an application the account already had').toBeVisible({ timeout: 10000 });
   await expect(page.locator('#apply-success-title')).toHaveText('Recorded in your workspace');
   const copy = page.locator('#apply-success-copy');
   await expect(copy).toContainText('not a posting on HuntYourTrack');
