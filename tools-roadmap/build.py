@@ -143,9 +143,39 @@ def pick(node, used, blocked, rows_all, on_anchor, first_layer, want, avoid_prov
 # Courses a person chose for a step by hand, because the terms cannot tell two courses apart.
 # The step keeps them ahead of anything a pattern would pick, and the gate still resolves each one.
 PINS = {
- ('business', 'What leadership is'): 'futurelearn-deakin-university-what-is-leadership',
- ('cybersecurity', 'Security basics'): 'course-sec-02',
- ('humanities', 'Literary theory'): 'course-massachusetts-institute--a86589',
+ # Design: eleven steps, pinned by hand from the catalogue's ui-ux-design rows. Three steps stay
+ # holes because the catalogue has no typography course at all, no design-handoff course, and no
+ # design case-study course; a course about something else in those boxes is what 0006 and 0007
+ # removed.
+ ('design', 'Design principles'): ['coursera-0zE83QZoEfC6EhJcncb--Q'],
+ ('design', 'User experience'): ['coursera-fZGtX7LUEeilNhJ2KR9bNg', 'coursera-Z3yHdBVBEeWvmQrN_lODCw'],
+ ('design', 'Interaction design'): ['coursera-TaptSY1BEe-hwhKvcVmSJQ'],
+ ('design', 'Figma'): ['coursera-INoaClOLEfGFig4KZvIMaw'],
+ ('design', 'Adobe Creative Cloud'): ['coursera-egryB3g2EfCldAr_72fAeQ', 'coursera-hzlA6mf1EfCg9wr_w-3how'],
+ ('design', 'Canva and quick tools'): ['coursera-yxHeR0VjEfC6-g6hfV5HWQ', 'coursera-9bfk_YrrEey6SRK0kB7ieQ'],
+ ('design', 'User research'): ['coursera-9PWgEbaIEe-JHhL4HU-TUQ'],
+ ('design', 'Usability testing'): ['coursera-Yqrg5Dv0EfCJQw7oo_4uLw'],
+ ('design', 'Colour and brand'): ['coursera-XWFjzIpsEfCBmxLFtIxrsQ'],
+ ('design', 'Design systems'): ['coursera-GplANICGEfGvAhIAxKgnuw'],
+ ('design', 'Portfolio'): ['coursera-e7Q_luaOEfCd-xKyx35L5Q'],
+ # Design, art and creative practice: fifteen steps, fourteen pinned, one hole (typography).
+ ('design-practice', 'Design thinking'): ['coursera-iu3upbaBEe-JHhL4HU-TUQ'],
+ ('design-practice', 'Creative practice'): ['course-massachusetts-institute--5259c2'],
+ ('design-practice', 'Research for design'): ['course-design-school-kolding-6d4f39'],
+ ('design-practice', 'Drawing and composition'): ['course-california-institute-of--eaf4de'],
+ ('design-practice', 'Image and illustration'): ['course-adobe-a6132b', 'course-skillshare-a3bed5'],
+ ('design-practice', '3D and Blender'): ['course-educba-30e355'],
+ ('design-practice', 'Games and interactive'): ['course-massachusetts-institute--fc5b32'],
+ ('design-practice', 'Video and motion'): ['coursera-QR_fci2ZEfGupBJtSfxncQ'],
+ ('design-practice', 'Architecture'): ['course-massachusetts-institute--302ddd'],
+ ('design-practice', 'Urban and landscape'): ['course-massachusetts-institute--a294a7'],
+ ('design-practice', 'Interiors and exhibition'): ['course-coursera-8b3ac3'],
+ ('design-practice', 'Project studio'): ['course-massachusetts-institute--4262d9'],
+ ('design-practice', 'Documentation'): ['course-adobe-ee2a41'],
+ ('design-practice', 'Portfolio'): ['coursera-e7Q_luaOEfCd-xKyx35L5Q'],
+ ('business', 'What leadership is'): ['futurelearn-deakin-university-what-is-leadership'],
+ ('cybersecurity', 'Security basics'): ['course-sec-02'],
+ ('humanities', 'Literary theory'): ['course-massachusetts-institute--a86589'],
 }
 
 seen_titles_global = set()
@@ -154,7 +184,10 @@ seen_titles_global = set()
 def build():
     tracks, gaps, report = [], [], {}
     for fam in FAMILIES:
-        fams = fam['tracks'] + fam['draws']
+        # The family's own pool is its own tracks, and only those: a drawn track used to sit in
+        # here as well, which quietly let every course of a neighbouring track through the pool
+        # that the neighbour list is supposed to gate. The list is the only way in from outside.
+        fams = fam['tracks']
         ont = re.compile(ONT.get(fam['tracks'][0], '.'), re.I)
         anchor = re.compile(ANCHORS[fam['id']], re.I)
         def on_anchor(c):
@@ -181,12 +214,12 @@ def build():
             nodes, layer_prov = [], set()
             for node in spec['nodes']:
                 picked, pats = pick(node, used, set(), rows_all, on_anchor, len(layers) == 0, max(node.get('pick', 1), base), layer_prov)
-                pinned = PINS.get((fam['id'], node['name']))
-                if pinned and pinned not in used:
-                    row = CAT_BY_ID.get(pinned)
-                    if row and usable(row):
-                        picked = [row] + [c for c in picked if c['id'] != pinned]
-                        picked = picked[:max(node.get('pick', 1), base)]
+                pinned = [i for i in PINS.get((fam['id'], node['name']), []) if i not in used]
+                if pinned:
+                    rows = [CAT_BY_ID[i] for i in pinned if i in CAT_BY_ID and usable(CAT_BY_ID[i])]
+                    if rows:
+                        keep = [c for c in picked if c['id'] not in pinned]
+                        picked = (rows + keep)[:max(node.get('pick', 1), base, len(rows))]
                 for c in picked: layer_prov.add((c.get('provider') or '').strip().lower())
                 if not picked: continue
                 for c in picked:
