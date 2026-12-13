@@ -184,7 +184,7 @@ SET @sql_ach_1 = IF(@has_achievements = 0, 'DO 0',
          IF(@has_achievement_dates = 1, @ach_cols_full, @ach_cols_old),
          ' SELECT ''demo-full-ach-1'', a.id, ''Python for Data Science'', ''IBM'', ''2026-11'', ''none'', NULL, ''certificate''',
          IF(@has_achievement_dates = 1, ', ''2026-11-20'', ''2026-10-02'', ''2026-11-20'', 30.0', ''),
-         ' FROM accounts a WHERE a.email = ''student.full@example.com'''));
+         ' FROM accounts a WHERE a.email = ''student.full@example.com'' AND NOT EXISTS (SELECT 1 FROM student_achievements x WHERE x.account_id = a.id AND x.title = ''Python for Data Science'')'));
 PREPARE ach1 FROM @sql_ach_1; EXECUTE ach1; DEALLOCATE PREPARE ach1;
 
 SET @sql_ach_2 = IF(@has_achievements = 0, 'DO 0',
@@ -192,7 +192,7 @@ SET @sql_ach_2 = IF(@has_achievements = 0, 'DO 0',
          IF(@has_achievement_dates = 1, @ach_cols_full, @ach_cols_old),
          ' SELECT ''demo-full-ach-2'', a.id, ''Faculty AI sprint, finalist'', ''Damanhour University'', ''2026-10'', ''none'', NULL, ''achievement''',
          IF(@has_achievement_dates = 1, ', ''2026-10-18'', ''2026-10-16'', ''2026-10-18'', 12.0', ''),
-         ' FROM accounts a WHERE a.email = ''student.full@example.com'''));
+         ' FROM accounts a WHERE a.email = ''student.full@example.com'' AND NOT EXISTS (SELECT 1 FROM student_achievements x WHERE x.account_id = a.id AND x.title = ''Faculty AI sprint, finalist'')'));
 PREPARE ach2 FROM @sql_ach_2; EXECUTE ach2; DEALLOCATE PREPARE ach2;
 
 SELECT IF(@has_achievements = 0,
@@ -213,13 +213,32 @@ SELECT a.id, 'data-ai', '{"track":"data-ai","layout":"canvas","ids":["step:data-
 ON DUPLICATE KEY UPDATE payload = VALUES(payload);
 
 -- ------------------------------------------------------- the fixtures, put back to spec
--- The empty seat is the account and nothing else: any profile row and any faculty it picked up on
--- an earlier run, or from a page that created one, is removed here, so the seat that is there to
--- expose unapplied work cannot quietly stop being empty.
+-- The empty seat is the account and nothing else. Everything it could have picked up is removed
+-- here: the profile row, the faculty, and the activity rows. The activity list is the one
+-- backend/seed/test-accounts.js already empties a student seat with (emptyStudentActivityMysql), so
+-- "empty" means the same thing in both places. A seat used to test a save or an application would
+-- otherwise stop being empty and the next run would not notice.
 DELETE p FROM student_profiles p JOIN accounts a ON a.id = p.account_id
  WHERE a.email = 'student.empty@example.com';
 
 UPDATE accounts SET faculty = NULL, department = NULL WHERE email = 'student.empty@example.com';
+
+DELETE s  FROM saved_items s                 JOIN accounts a ON a.id = s.user_id  WHERE a.email = 'student.empty@example.com';
+DELETE f  FROM follows f                     JOIN accounts a ON a.id = f.user_id  WHERE a.email = 'student.empty@example.com';
+DELETE ap FROM applications ap               JOIN accounts a ON a.id = ap.user_id WHERE a.email = 'student.empty@example.com';
+DELETE r  FROM user_roadmaps r               JOIN accounts a ON a.id = r.user_id  WHERE a.email = 'student.empty@example.com';
+DELETE e  FROM student_course_enrollments e  JOIN accounts a ON a.id = e.user_id  WHERE a.email = 'student.empty@example.com';
+DELETE v  FROM completion_verifications v    JOIN accounts a ON a.id = v.user_id  WHERE a.email = 'student.empty@example.com';
+DELETE cc FROM course_completions cc         JOIN accounts a ON a.id = cc.user_id WHERE a.email = 'student.empty@example.com';
+DELETE n  FROM notifications n               JOIN accounts a ON a.id = n.user_id  WHERE a.email = 'student.empty@example.com';
+
+-- Achievements are guarded: the table does not exist on a tree older than 039, so the delete is
+-- built only when it does. backend/seed/test-accounts.js empties a seat without this table in its
+-- list, which was written before achievements lived on the account.
+SET @empty_ach_purge = IF(@has_achievements = 1,
+  'DELETE sa FROM student_achievements sa JOIN accounts a ON a.id = sa.account_id WHERE a.email = ''student.empty@example.com''',
+  'DO 0');
+PREPARE empty_ach_purge FROM @empty_ach_purge; EXECUTE empty_ach_purge; DEALLOCATE PREPARE empty_ach_purge;
 
 -- The partial seat saves and stops: it keeps its profile and its faculty, and has no CV and no
 -- roadmap. Its saves, applications and achievements are left alone - a person testing the seat
@@ -248,6 +267,12 @@ BEGIN
   DECLARE who VARCHAR(120) DEFAULT '';
   DECLARE msg VARCHAR(128) DEFAULT '';
 
+  /* The procedure reads the schema itself rather than trusting a variable set earlier in the file,
+     so calling it on its own (a person pasting just this block) checks the same things the full run
+     does instead of silently skipping the two achievement tests. */
+  SET @has_achievements = (SELECT COUNT(*) FROM information_schema.tables
+                            WHERE table_schema = DATABASE() AND table_name = 'student_achievements');
+
   SELECT COUNT(*) INTO n FROM accounts
    WHERE email IN ('student.full@example.com', 'student.partial@example.com', 'student.empty@example.com')
      AND (role <> 'student' OR status <> 'active');
@@ -271,6 +296,36 @@ BEGIN
   IF n > 0 THEN
     SET msg = 'demo-students: the empty seat carries a faculty or a department.';
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = msg;
+  END IF;
+
+  SELECT COUNT(*) INTO n FROM saved_items s JOIN accounts a ON a.id = s.user_id
+   WHERE a.email = 'student.empty@example.com';
+  IF n > 0 THEN
+    SET msg = 'demo-students: the empty seat holds a saved item.';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = msg;
+  END IF;
+
+  SELECT COUNT(*) INTO n FROM applications ap JOIN accounts a ON a.id = ap.user_id
+   WHERE a.email = 'student.empty@example.com';
+  IF n > 0 THEN
+    SET msg = 'demo-students: the empty seat holds an application.';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = msg;
+  END IF;
+
+  SELECT COUNT(*) INTO n FROM user_roadmaps r JOIN accounts a ON a.id = r.user_id
+   WHERE a.email = 'student.empty@example.com';
+  IF n > 0 THEN
+    SET msg = 'demo-students: the empty seat holds a saved roadmap.';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = msg;
+  END IF;
+
+  IF @has_achievements = 1 THEN
+    SET @empty_ach_sql = 'SELECT COUNT(*) INTO @empty_ach FROM student_achievements sa JOIN accounts a ON a.id = sa.account_id WHERE a.email = ''student.empty@example.com''';
+    PREPARE empty_ach FROM @empty_ach_sql; EXECUTE empty_ach; DEALLOCATE PREPARE empty_ach;
+    IF @empty_ach > 0 THEN
+      SET msg = 'demo-students: the empty seat holds an achievement.';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = msg;
+    END IF;
   END IF;
 
   SELECT COUNT(*) INTO n FROM student_profiles p JOIN accounts a ON a.id = p.account_id
