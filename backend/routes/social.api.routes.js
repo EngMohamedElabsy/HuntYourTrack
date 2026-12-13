@@ -71,13 +71,21 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, follow: row });
 }));
 
-/* People: find another student by name.
+/* People: find another account by name.
  *
  * The question a person actually asks is "where is my friend", and until this route the answer was
- * "know their exact email or nothing". It searches accounts by name and returns a student - never
- * an administrator, and the exclusion is in the WHERE clause, not in a filter here or in the
- * browser. An admin is support; support is not someone people look up, and a rule that lives in a
- * screen is a rule that disappears the next time a screen is written.
+ * "know their exact email or nothing". It searches accounts by name and returns every account
+ * except the administrator, and the exclusion is in the WHERE clause, not in a filter here or in
+ * the browser. An admin is support; support is not someone people look up, and a rule that lives in
+ * a screen is a rule that disappears the next time a screen is written.
+ *
+ * Every other kind of account is a result, not only students: an employer who posts an opportunity
+ * and a provider who holds a seat for a catalogue are people too, and the search that finds a
+ * classmate by name has no reason to hide them. Each row carries the role it holds, so a page can
+ * say which kind of account a name is before the reader opens it; a provider row also carries the
+ * provider it belongs to, because "Laila Mansour" alone does not say which catalogue she speaks
+ * for. A suspended or removed account is not a result either - it cannot answer a message, so
+ * offering it would be offering a dead end.
  *
  * Three things this route will not do:
  *  - return an email address. A name search that hands back emails is a harvesting tool for anyone
@@ -92,9 +100,12 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
   if (term.length < 2) return res.json({ success: true, people: [] });
   const like = '%' + term.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const rows = await queryAll(
-    `SELECT u.uuid, u.full_name, u.faculty, u.department
+    `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug,
+            p.name AS provider_name
        FROM app_users u
-      WHERE u.role = 'student'
+       LEFT JOIN providers p ON p.slug = u.provider_slug
+      WHERE u.role <> 'admin'
+        AND u.status = 'active'
         AND u.uuid <> ?
         AND u.full_name LIKE ?
       ORDER BY (u.full_name = ?) DESC, (u.full_name LIKE ?) DESC, u.full_name ASC
@@ -106,8 +117,11 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
     people: rows.map((r) => ({
       id: r.uuid,
       name: r.full_name,
+      role: r.role || 'student',
       faculty: r.faculty || '',
       department: r.department || '',
+      /* Only a provider seat has one; the column is null on every other account. */
+      provider: r.provider_name || '',
     })),
   });
 }));
