@@ -354,15 +354,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (j.source === 'manual'
           ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
           : (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
+      /* Skills before the prose: the back's middle scrolls, and with the prose first the fold
+         landed on the skills heading with its chips below the edge - a section title with
+         nothing under it was the last thing he saw above the footer. The chips are one short
+         row and belong above the prose anyway, which is the order a reader wants. */
+      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
-      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site. Nothing applies on your behalf." aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job. Nothing applies on your behalf." aria-label="Visit job">Visit job ↗</a>' : '')
       + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '</div></div>';
   }
@@ -432,7 +436,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Apply on their site" aria-label="Apply on their site">Apply ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job" aria-label="Visit job">Visit job ↗</a>' : '')
       /* The reader asked for no button that says "View details": the posting's own page is the
          labelled icon beside Save, and the title above is the same address for the keyboard. */
       + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'

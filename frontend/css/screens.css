@@ -4538,6 +4538,8 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   display: flex;
   flex-wrap: wrap;
   gap: .25rem;
+  /* At least one row of chips is always inside the block, so the heading is never alone. */
+  min-height: 1.6rem;
   max-height: 3.4rem;
   overflow: hidden;
 }

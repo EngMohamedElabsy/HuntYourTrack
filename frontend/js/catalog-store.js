@@ -1802,8 +1802,12 @@
            single rule for that is usableJob, so the card offers the details route alone. */
         const actionIsLive = isJob ? usableJob(item) : /^https?:\/\//i.test(String(actionUrl || ''));
         const externalUrl = actionIsLive ? String(actionUrl || '') : '';
-        const externalLabel = isJob ? 'Apply on their site ↗'
-            : (isCourse ? 'Visit provider ↗' : opportunityLabel(item, actionUrl));
+        /* The primary control says what the reader would be visiting, in the record's own words:
+           "Visit course", "Visit internship", "Visit job". It said "Visit provider" for a course
+           and "Apply on their site" for a posting, which named the destination rather than the
+           thing the reader is looking at. The accessible name is the same string. */
+        const externalLabel = isJob ? 'Visit job ↗'
+            : (isCourse ? 'Visit course ↗' : 'Visit internship ↗');
         const primaryLabel = inAppApply ? 'View details &amp; apply' : 'View details →';
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
