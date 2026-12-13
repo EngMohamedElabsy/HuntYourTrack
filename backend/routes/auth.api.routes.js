@@ -14,6 +14,7 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { MAX, profileName } = require('../lib/validate');
+const { setSessionCookie, clearSessionCookie } = require('../lib/session-cookie');
 
 const router = express.Router();
 
@@ -24,7 +25,7 @@ const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRoun
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-async function issueSession(userId, req) {
+async function issueSession(userId, req, res) {
   const token = mintToken();
   const sessionId = crypto.randomUUID();
   const ttl = env.auth.ttlSeconds;
@@ -34,6 +35,9 @@ async function issueSession(userId, req) {
     [sessionId, userId, sha256(token), req.ip || null, String(req.headers['user-agent'] || '').slice(0, 255), ttl]
   );
   await queryAll('UPDATE app_users SET last_login_at = NOW() WHERE id = ?', [userId]);
+  /* The page gate's carrier, set beside the token the caller keeps. It opens documents and no
+     endpoint: middleware/auth.js resolves API requests from the Authorization header only. */
+  setSessionCookie(req, res, token);
   return { token, sessionId, expiresIn: ttl };
 }
 
@@ -138,7 +142,7 @@ router.post('/register', asyncHandler(async (req, res) => {
   );
   const userId = result.insertId;
   const user = await userWithScopes(userId);
-  const session = await issueSession(userId, req);
+  const session = await issueSession(userId, req, res);
   await mongo.logEvent('auth.register', { actorId: userId, email, role, ip: req.ip });
   res.status(201).json({ success: true, ...session, user });
 }));
@@ -201,7 +205,7 @@ router.post('/login', asyncHandler(async (req, res) => {
     }
   }
 
-  const session = await issueSession(row.id, req);
+  const session = await issueSession(row.id, req, res);
   const user = await userWithScopes(row.id);
   await mongo.logEvent('auth.login', { actorId: row.id, email, role: row.role, ip: req.ip });
   res.json({ success: true, ...session, user });
@@ -222,6 +226,7 @@ router.get('/session', requireAuth, asyncHandler(async (req, res) => {
 
 async function logout(req, res) {
   await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE token_hash = ?', [sha256(req.user.token)]);
+  clearSessionCookie(req, res);
   await mongo.logEvent('auth.logout', { actorId: req.user.id });
   res.json({ success: true, loggedOut: true });
 }

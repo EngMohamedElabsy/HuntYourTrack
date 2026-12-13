@@ -7,6 +7,10 @@ are not touched.
 Measured on `main` at `90ace46`, on a lite-mode server, by requesting each page with no credential,
 with a student's token and with an administrator's token.
 
+**Implemented** as shape A below, in `backend/middleware/page-gate.js` and
+`backend/lib/session-cookie.js`, with `tests/page-gate.test.js` holding it. Section 7 (what the
+static host can and cannot do) is still the owner's decision and is unchanged.
+
 ---
 
 ## 1. The pages whose content is role-specific
