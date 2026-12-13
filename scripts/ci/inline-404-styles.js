@@ -21,6 +21,53 @@
  */
 'use strict';
 
+/* Two Chrome builds serialise the same declaration differently: one writes `background: none`
+ * where another writes `background: transparent`, and a shorthand's components can come back in a
+ * different order. That made the generated block depend on which browser ran the generator, so each
+ * lane that regenerated rewrote a few lines and the next lane's browser disagreed again. The
+ * canonical form below is applied before writing and to the copy already in the page before
+ * comparing, so the output is one spelling whichever Chrome produced it. */
+const SHORTHAND = /^(outline|border|border-(top|right|bottom|left))$/;
+const WIDTH = /^(0|[0-9.]+(px|em|rem|pt|%)|thin|medium|thick)$/i;
+const STYLE = /^(none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)$/i;
+
+function canonicalValue(prop, value) {
+  const v = String(value).trim().replace(/\s+/g, ' ');
+  if (prop === 'background' && v === 'none') return 'transparent';
+  if (SHORTHAND.test(prop)) {
+    const parts = [];
+    let depth = 0;
+    let current = '';
+    for (const ch of v) {
+      if (ch === '(') depth += 1;
+      if (ch === ')') depth -= 1;
+      if (ch === ' ' && depth === 0) { if (current) parts.push(current); current = ''; continue; }
+      current += ch;
+    }
+    if (current) parts.push(current);
+    if (parts.length === 3) {
+      const width = parts.find((part) => WIDTH.test(part));
+      const style = parts.find((part) => STYLE.test(part));
+      const rest = parts.filter((part) => part !== width && part !== style);
+      if (width && style && rest.length === 1) return [width, style, rest[0]].join(' ');
+    }
+  }
+  return v;
+}
+
+function canonicaliseCss(text) {
+  return String(text)
+    .split('\n')
+    .map((line) => {
+      const m = line.match(/^(\s*)([a-z-]+)(\s*:\s*)(.+?)(;?)$/i);
+      if (!m) return line;
+      return m[1] + m[2] + m[3] + canonicalValue(m[2].toLowerCase(), m[4]) + m[5];
+    })
+    .join('\n');
+}
+
+module.exports = { canonicaliseCss, canonicalValue };
+
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
@@ -255,7 +302,7 @@ async function main() {
     '<style data-404-inline>',
     '/* Only the rules this page renders, cut from css/system.css, css/fonts.css, css/style.css,',
     '   css/landing.css, css/screens.css and css/motion.css. Regenerate with: node scripts/ci/inline-404-styles.js */',
-    css.trim(),
+    canonicaliseCss(css).trim(),
     '</style>',
     END,
   ].join('\n');
@@ -270,7 +317,10 @@ async function main() {
   const next = html.slice(0, startAt) + block + html.slice(endAt + END.length);
 
   if (check) {
-    if (next === html) {
+    /* the page may have been written by a different Chrome: compare canonical to canonical */
+    const blockInPage = html.slice(html.indexOf(START) + START.length, endAt);
+    const pageCanonical = html.slice(0, startAt) + canonicaliseCss(blockInPage) + html.slice(endAt + END.length);
+    if (pageCanonical === next || next === html) {
       console.log(`404.html styles are current (${Math.round(block.length / 1024)}KB inline)`);
       return 0;
     }
@@ -283,7 +333,7 @@ async function main() {
   return 0;
 }
 
-main()
+if (require.main === module) main()
   .then((code) => process.exit(code))
   .catch((e) => {
     console.error('could not inline the 404 styles: ' + ((e && e.stack) || e));
