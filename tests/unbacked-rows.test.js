@@ -51,17 +51,15 @@ test('a registry with no ceiling fails instead of passing silently', () => {
 });
 
 test('the unbacked-rows guard is in the npm test chain, so deleting it fails by name', () => {
-    const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.test;
     assert.ok(fs.existsSync(path.join(ROOT, 'scripts', 'ci', 'verify-unbacked-rows.js')),
         'scripts/ci/verify-unbacked-rows.js is gone: the catalogue can grow rows nothing in the repository can re-read and nothing fails');
-    assert.ok(script.includes('node scripts/ci/verify-unbacked-rows.js'),
-        'the guard exists but npm test does not run it');
-    /* The list the runner actually executes, not the script as a string: a filename mentioned in a
+    /* The steps the runner actually executes, not the script as a string: a filename mentioned in a
        comment, in a standalone node call or in another step of the chain satisfies a substring test
-       while the file never runs. */
-    const listed = (script.split(' && ').find((p) => p.startsWith('node --test')) || '')
-        .trim().split(/\s+/).filter((p) => p && !p.startsWith('-'))
-        .map((p) => p.replace(/^tests\//, ''));
+       while the file never runs. scripts/run-tests.js is the list npm test reads. */
+    const { CI_STEPS, readList } = require('../scripts/run-tests.js');
+    assert.ok(CI_STEPS.some((step) => step.join(' ') === 'scripts/ci/verify-unbacked-rows.js'),
+        'the guard exists but npm test does not run it');
+    const listed = readList().map((p) => p.replace(/^tests\//, ''));
     assert.ok(listed.includes('unbacked-rows.test.js'),
         'this test file is not inside the node --test list npm test runs, so it never runs in CI');
 });

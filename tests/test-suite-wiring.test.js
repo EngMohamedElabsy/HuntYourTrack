@@ -1,12 +1,19 @@
 /* Every test file in tests/ runs in CI, or is named here as not running, with the reason.
  *
- * `npm test` does not glob: package.json names every test file by hand, and .github/workflows/ci.yml
- * runs nothing else for the node:test suite. So a test file that nobody adds to that list exists,
+ * `npm test` does not glob: tests/test-list.txt names every test file by hand, one path per line, and
+ * .github/workflows/ci.yml runs nothing else for the node:test suite. So a test file that nobody adds
+ * to that list exists,
  * passes when a person runs it, and never runs in CI. On the day this guard was written the list
  * named 54 of the 78 files in tests/, and two of the 24 it had missed were failing: one held a
  * count typed into an assertion that the MIT term merge had taken from 5883 to 5831, and one never
  * reached an assertion because its fake DOM had no document.addEventListener. Both were fixed, and
  * the other 21 pass. The 3 that need databases stay out of the list on purpose and are named below.
+ *
+ * The list is a file rather than a line inside package.json on purpose. It used to be one line of
+ * 152 paths in the `test` script, so two branches adding a test file always edited the same line and
+ * always conflicted; one such merge dropped tests/one-deploy.test.js and it never ran in CI until a
+ * lane noticed. One path per line means two branches touch different lines, and this guard reads the
+ * same file the runner reads, so what it checks is what runs.
  *
  * What this fails on:
  *   - a test file on disk that is neither in the list nor excluded here (the silent case);
@@ -23,6 +30,9 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.test;
+const runner = fs.readFileSync(path.join(ROOT, 'scripts', 'run-tests.js'), 'utf8');
+const LIST_FILE = path.join(ROOT, 'tests', 'test-list.txt');
+const listLines = fs.readFileSync(LIST_FILE, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
 
 /* Tests that cannot run without a database, and where they do run instead. A reason has to say
    what is missing, so the next person can tell a deliberate exclusion from a forgotten file. */
@@ -39,23 +49,28 @@ const EXCLUDED = {
 
 const onDisk = fs.readdirSync(path.join(ROOT, 'tests')).filter((f) => f.endsWith('.test.js')).sort();
 
-const listedSegment = (() => {
-  const part = script.split(' && ').find((p) => p.startsWith('node --test --test-force-exit '));
-  assert.ok(part, 'the npm test script still has a node --test segment');
-  return part.slice('node --test --test-force-exit '.length).trim().split(/\s+/)
-    .filter(Boolean)
-    /* flags are not files: --test-timeout=60000 lives in this same segment, and reading it as a
-       name made "every name in the list has a file behind it" red for a flag, not for a test */
-    .filter((p) => !p.startsWith('-'))
-    .map((p) => p.replace(/^tests\//, ''));
-})();
+const listedSegment = listLines.map((line) => line.replace(/^tests\//, ''));
 
 const listed = new Set(listedSegment);
+
+test('the suite runs from the list file, and this guard reads the same list', () => {
+  assert.match(script, /^node scripts\/run-tests\.js$/, 'npm test runs the runner that reads the list');
+  assert.match(runner, /test-list\.txt/, 'the runner reads tests/test-list.txt');
+  assert.ok(listLines.length > 100, `the list still names the suite (${listLines.length} entries)`);
+  for (const line of listLines) {
+    assert.match(line, /^tests\/[a-z0-9-]+\.test\.js$/, `the list holds bare test paths, one per line: ${line}`);
+  }
+});
+
+test('the list is sorted, so two branches adding a file touch different lines', () => {
+  assert.deepStrictEqual(listLines, [...listLines].sort(),
+    'an unsorted list makes every new file an append at the same place, which is the conflict this file exists to stop');
+});
 
 test('every test file on disk is in the npm test list or excluded with a reason', () => {
   const forgotten = onDisk.filter((f) => !listed.has(f) && !(f in EXCLUDED));
   assert.deepStrictEqual(forgotten, [],
-    'a test file that is not in package.json\'s test script never runs in CI; add it to the list or to EXCLUDED with the reason it cannot run');
+    'a test file that is not in tests/test-list.txt never runs in CI; add it to the list or to EXCLUDED with the reason it cannot run');
   console.log(`[test wiring] ${onDisk.length} test file(s) on disk: ${listed.size} listed, ${Object.keys(EXCLUDED).length} excluded`);
 });
 
