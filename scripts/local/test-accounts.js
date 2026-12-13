@@ -131,16 +131,35 @@ function seedLite() {
     const student = state.users.find((u) => String(u.email).toLowerCase() === STUDENT);
     if (!student) throw new Error(`[test-accounts] there is no account for ${STUDENT}.`);
     const id = String(student.id);
-    const counts = { saves: 0, follows: 0, applications: 0, notifications: 0, roadmaps: 0 };
+    /* The same list the MySQL side empties, in the same order, plus the two stores this file has
+       and the other one does not: achievements and published profile links. Those were missing here
+       for the same reason student_achievements was missing in emptyStudentActivityMysql - the store
+       was added after this list was written - so a "reset" seat came back with its certificates
+       still on it. */
+    const counts = { saves: 0, follows: 0, applications: 0, notifications: 0, roadmaps: 0, achievements: 0, profiles: 0 };
     const keep = (arr, pred) => { const out = arr.filter(pred); return [out, arr.length - out.length]; };
     [state.saves, counts.saves] = keep(state.saves || [], (r) => String(r.userId) !== id);
     [state.follows, counts.follows] = keep(state.follows || [], (r) => String(r.userId) !== id);
     [state.applications, counts.applications] = keep(state.applications || [], (r) => String(r.user_id === undefined ? r.userId : r.user_id) !== id);
     [state.notifications, counts.notifications] = keep(state.notifications || [], (r) => String(r.userId) !== id);
+    [state.achievements, counts.achievements] = keep(state.achievements || [], (r) => String(r.user_id === undefined ? r.userId : r.user_id) !== id);
     for (const key of Object.keys(state.roadmaps || {})) {
       if (key.startsWith(`${id}::`)) { delete state.roadmaps[key]; counts.roadmaps += 1; }
     }
-    emptied = { email: student.email, removed: counts };
+    for (const key of Object.keys(state.profiles || {})) {
+      if (String((state.profiles[key] || {}).userId) === id) { delete state.profiles[key]; counts.profiles += 1; }
+    }
+    /* What is left, named rather than silently kept: a conversation has other people in it, and a
+       report is a record the admin queue reads. */
+    const kept = {};
+    const leftIn = (rows, field) => (rows || []).filter((r) => String(r[field]) === id).length;
+    const threads = leftIn(state.threads, 'userId');
+    if (threads) kept.message_threads = { count: threads, why: 'conversations the account is part of; other people are in them' };
+    const messages = leftIn(state.messages, 'senderId');
+    if (messages) kept.messages = { count: messages, why: 'messages in those conversations' };
+    const reports = leftIn(state.reports, 'userId');
+    if (reports) kept.reports = { count: reports, why: 'reports the account filed, which are a record the admin queue reads' };
+    emptied = { email: student.email, removed: counts, kept, unlisted: {} };
   }
 
   /* What the state holds, checked rather than assumed - the same two checks the MySQL seeder
@@ -176,6 +195,16 @@ async function main() {
   if (result.emptied) {
     const counts = Object.entries(result.emptied.removed).filter(([, n]) => n).map(([t, n]) => `${n} ${t}`).join(', ');
     console.log(`  emptied ${result.emptied.email}: ${counts || 'it held nothing'}`);
+    /* Named, so "emptied" is a claim the reader can check. Anything the reset does not know about
+       is printed with its count and the fix, because a table that quietly survives a reset is how
+       student_achievements stayed on every "empty" seat. */
+    const kept = Object.entries(result.emptied.kept || {}).map(([t, v]) => `${v.count} ${t}`);
+    if (kept.length) console.log(`  left on purpose (not activity): ${kept.join(', ')}`);
+    const unlisted = Object.entries(result.emptied.unlisted || {});
+    if (unlisted.length) {
+      console.log(`  STILL HOLDS rows in tables this reset does not classify: ${unlisted.map(([t, n]) => `${n} ${t}`).join(', ')}`);
+      console.log('    add each one to STUDENT_ACTIVITY (to empty it) or KEPT_ON_PURPOSE (to leave it on purpose) in backend/seed/test-accounts.js');
+    }
   }
   if (!mysql) {
     console.log('  (a lite server holds this file in memory - if one is running, restart it so it reads these rows)');
