@@ -50,14 +50,21 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   const unfiltered = await count.textContent();
   await expect(cards).toHaveCount(24);
 
-  await pick(page, 'filter-region', 'Other / not recorded');
+  /* United Kingdom with no language: 948 rows in the shipped catalogue, one of the 181
+     region-and-language combinations that hold more than one row. The previous premise was
+     "Other / not recorded" with no language, which intersected to a single row - course-sec-02,
+     "Introduction to Cybersecurity" - and when a language fix corrected that row's language the
+     intersection went to zero and this guard failed before it reached the interface. A premise
+     that can be one row deep is a fixture that dies of a data correction, so this one names a
+     country with hundreds of rows and cannot collapse that way. */
+  await pick(page, 'filter-region', 'United Kingdom');
   await pick(page, 'filter-language', '__none');
   // Compare the list to the intersection, not either option's whole-catalogue count.
   // Derive it from the shipped rows so this guard survives the next catalogue refresh.
   const matches = await page.evaluate(() => {
     const store = (window as any).HYT_CATALOG;
     return store.getAllCourses().filter((row: { region?: string; country?: string; language?: string }) =>
-      (row.region || row.country || '').trim() === 'Other / not recorded' && !String(row.language || '').trim(),
+      (row.region || row.country || '').trim() === 'United Kingdom' && !String(row.language || '').trim(),
     ).map((row: { id: string; faculty?: string }) => ({ id: row.id, discipline: row.faculty || '__none' }));
   }) as { id: string; discipline: string }[];
   const expectMatches = async (expected: typeof matches) => {
@@ -71,9 +78,15 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
     const renderedIds = await cards.evaluateAll(elements => elements.map(el => el.getAttribute('data-id')));
     expect(renderedIds.every(id => id !== null && ids.has(id))).toBe(true);
   };
-  expect(matches.length).toBeGreaterThan(0);
+  expect(matches.length, 'the fixture intersects on more than one row').toBeGreaterThan(1);
   await expectMatches(matches);
-  const { discipline } = matches[0];
+  /* The discipline to filter by is the one that holds the most of these rows, not whichever row
+     happens to sort first: the largest group is the one that proves the filter narrows rather than
+     empties, and it cannot be a group of one. */
+  const byDiscipline = new Map<string, number>();
+  for (const row of matches) byDiscipline.set(row.discipline, (byDiscipline.get(row.discipline) || 0) + 1);
+  const discipline = [...byDiscipline.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  expect(byDiscipline.get(discipline)!, 'the chosen discipline holds more than one row').toBeGreaterThan(1);
   await pick(page, 'filter-discipline', discipline);
   await expectMatches(matches.filter(row => row.discipline === discipline));
   expect(new URL(page.url()).searchParams.get('discipline')).toBe(discipline);
