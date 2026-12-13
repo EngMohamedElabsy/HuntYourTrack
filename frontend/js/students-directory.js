@@ -68,6 +68,29 @@
         return SHARE.link(pageUrl().replace(/students\.html$/, 'profile.html'), String(payload));
     }
 
+    /* Search is a filter over what this page already read, never a second query: the directory
+       answers from the same rows whether you arrive by name or by link, so a profile the owner
+       switched off cannot be found here while its link is closed, or the other way round. */
+    function normalise(value) {
+        var text = String(value || '');
+        try { text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* older engines */ }
+        return text.toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function matches(person, query) {
+        var q = normalise(query);
+        if (!q) return true;
+        var hay = normalise([person.name, person.department, person.faculty, person.track, person.country].filter(Boolean).join(' '));
+        return q.split(' ').every(function (word) { return hay.indexOf(word) !== -1; });
+    }
+
+    function searchCountLine(shown, total, query) {
+        var q = String(query || '').trim();
+        if (!q) return countLine(total);
+        if (!shown) return 'No published profile matches "' + q + '".';
+        return shown + ' of ' + total + (total === 1 ? ' matches' : ' match') + ' "' + q + '".';
+    }
+
     function countLine(n) {
         if (!n) return 'No student has published a profile yet.';
         if (n === 1) return '1 student has published a profile.';
@@ -198,6 +221,10 @@
         var count = document.getElementById('sd-count');
         var list = document.getElementById('sd-list');
         if (!count || !list) return;
+        lastState = state;
+        var query = String(state.query !== undefined ? state.query : currentQuery);
+        currentQuery = query;
+        var visible = state.profiles ? state.profiles.filter(function (person) { return matches(person, query); }) : [];
         list.textContent = '';
 
         if (state.kind === 'unreadable') {
@@ -229,17 +256,30 @@
                     + 'On the full site a student appears after they publish their own profile.'));
                 return;
             }
-            state.profiles.forEach(function (person) { list.appendChild(row(person, true)); });
+            count.textContent = searchCountLine(visible.length, state.profiles.length, query);
+            if (query && !visible.length) {
+                list.appendChild(empty('Nothing matches that name',
+                    'Only students who published a profile appear here.',
+                    { label: 'Clear the search', onClick: clearSearch }));
+                return;
+            }
+            visible.forEach(function (person) { list.appendChild(row(person, true)); });
             return;
         }
-        count.textContent = countLine(state.published);
+        count.textContent = searchCountLine(visible.length, state.published, query);
+        if (query && !visible.length) {
+            list.appendChild(empty('Nothing matches that name',
+                'Only students who published a profile appear here.',
+                { label: 'Clear the search', onClick: clearSearch }));
+            return;
+        }
         if (!state.profiles.length) {
             list.appendChild(empty('No student has published a profile yet',
                 'A student appears here after they publish their own profile, from the profile page. '
                 + 'Nothing is listed until then, and nobody is listed without choosing to be.'));
             return;
         }
-        state.profiles.forEach(function (person) { list.appendChild(row(person, false)); });
+        visible.forEach(function (person) { list.appendChild(row(person, false)); });
     }
 
     /* The static path: the shipped file answers /profiles. A 404, a body that is not JSON, or a
@@ -276,7 +316,44 @@
         });
     }
 
+    /* The search box. Typing filters; the query is kept in the address so a filtered directory
+       can be pasted to somebody else, and a pasted one reopens filtered. */
+    function clearSearch() {
+        var input = document.getElementById('sd-search');
+        if (input) input.value = '';
+        currentQuery = '';
+        if (lastState) { lastState.query = ''; draw(lastState); }
+        try {
+            var url = new URL(window.location.href);
+            url.searchParams.delete('q');
+            window.history.replaceState(null, '', url.toString());
+        } catch (e) { /* no history: the box still clears */ }
+    }
+
+    function wireSearch() {
+        var input = document.getElementById('sd-search');
+        if (!input) return;
+        var initial = '';
+        try { initial = new URLSearchParams(window.location.search).get('q') || ''; } catch (e) { initial = ''; }
+        if (initial) input.value = initial;
+        currentQuery = initial;
+        if (lastState) lastState.query = initial;
+        input.addEventListener('input', function () {
+            currentQuery = input.value;
+            if (!lastState) return;
+            lastState.query = input.value;
+            draw(lastState);
+            try {
+                var url = new URL(window.location.href);
+                if (input.value) url.searchParams.set('q', input.value);
+                else url.searchParams.delete('q');
+                window.history.replaceState(null, '', url.toString());
+            } catch (e) { /* the filter still works without the address */ }
+        });
+    }
+
     function boot() {
+        wireSearch();
         if (!serverOn()) { readShipped(); return; }
         window.fetch(apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
             .then(function (res) {
@@ -292,7 +369,13 @@
     /* The two pure readings above, for the test that proves the shipped file and the page agree.
        Nothing below runs without a document, so requiring this file in Node answers those two and
        stops. */
-    var API = { directoryOf: directoryOf, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
+    var lastState = null;
+    /* The query the page is showing. It lives here as well as on the state object because the
+       first draw happens before the search box is wired: a pasted ?q= would otherwise be dropped
+       by the fetch that answers afterwards. */
+    var currentQuery = '';
+
+    var API = { directoryOf: directoryOf, matches: matches, searchCountLine: searchCountLine, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
 
     if (!document || !document.createElement) {
         if (typeof module !== 'undefined' && module.exports) module.exports = API;
