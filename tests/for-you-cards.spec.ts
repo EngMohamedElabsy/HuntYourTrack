@@ -51,7 +51,9 @@ test('no profile says what to fill in, and is not the same sentence as nothing f
   await signUp(page);
   const empty = await openForYou(page, null);
   await expect(empty).toContainText('Nothing can fit yet.');
-  await expect(empty).toContainText('Set a target role, add a few skills, or drop a CV');
+  /* the faculty is one of the answers, and the only one an account can give without writing
+     anything, so the sentence names it: the matcher reads it (js/for-you.js buildContext) */
+  await expect(empty).toContainText('Set a target role, add a few skills, set your faculty in Settings, or drop a CV');
   const noProfileSentence = (await empty.innerText()).replace(/\s+/g, ' ').trim();
 
   await page.evaluate(() => (window as any).HYT_FOR_YOU.saveProfile({ targetRole: 'zzz qqq', skills: ['zzzqqq'] }));
