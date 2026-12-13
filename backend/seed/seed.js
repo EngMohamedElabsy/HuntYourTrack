@@ -787,10 +787,18 @@ async function seedMongo(courseIdMap, payloadMeta) {
 // layer is serving. They are the only accounts a fresh local database has, which
 // is why they stay in the seed: the static site seeds nothing in the browser and
 // offers no demo buttons, so this is how a person gets in on a new database.
-// Seeding is idempotent: an account that already exists is left alone, password
-// included, so re-running the seed never duplicates an account or resets a
-// changed password.
-const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
+// Seeding is idempotent about accounts, not about the demo password. Outside production a re-seed
+// puts every demo seat back on the documented password, because that is what the repository and the
+// demo script promise: a database seeded once with a different DEMO_PASSWORD used to keep the old
+// hash forever, so the documented password stopped working and the failure read as a bad login with
+// no explanation. In production the opposite holds: an existing password is never overwritten, and
+// with DEMO_PASSWORD unset a generated password is printed once instead of the repository's literal.
+const IS_PRODUCTION = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
+const DOCUMENTED_DEMO_PASSWORD = 'HuntYourTrack2026!';
+const DEMO_PASSWORD_SET = String(process.env.DEMO_PASSWORD || '').length > 0;
+const DEMO_PASSWORD = DEMO_PASSWORD_SET
+  ? String(process.env.DEMO_PASSWORD)
+  : (IS_PRODUCTION ? require('node:crypto').randomBytes(12).toString('base64url') : DOCUMENTED_DEMO_PASSWORD);
 // an admin is never seeded with a password that lives in this repository: it is off
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
@@ -826,7 +834,17 @@ async function seedDemoAccounts() {
       if (account.provider_slug && existing.provider_slug !== account.provider_slug) {
         await queryAll('UPDATE app_users SET provider_slug = ? WHERE id = ?', [account.provider_slug, existing.id]);
       }
-      out.push({ email: account.email, role: account.role, status: 'already present' });
+      /* Outside production the documented password has to work after every seed, so an existing
+         demo seat is put back on it. The admin seat is left alone: its password is ADMIN_PASSWORD,
+         which the operator supplied, and rewriting it to the demo literal would be worse than
+         useless. In production nothing is overwritten, ever. */
+      if (account.role !== 'admin' && !IS_PRODUCTION) {
+        const resetHash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
+        await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
+        out.push({ email: account.email, role: account.role, status: 'password reset to the documented demo password' });
+        continue;
+      }
+      out.push({ email: account.email, role: account.role, status: IS_PRODUCTION ? 'already present (password unchanged)' : 'already present' });
       continue;
     }
     const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
@@ -955,7 +973,17 @@ async function main() {
   console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
   const demo = await seedDemoAccounts();
   for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
-  console.log(`[seed] demo password: ${DEMO_PASSWORD}`);
+  /* The password is printed when it is worth knowing: on a laptop it is the documented constant, and
+     in production it is either what the operator set or a value generated for this run. A production
+     re-seed that changed nothing prints nothing, because there is no new password to announce. */
+  const created = demo.some((d) => d.status === 'created');
+  const reset = demo.some((d) => String(d.status).startsWith('password reset'));
+  if (created || reset || !IS_PRODUCTION || DEMO_PASSWORD_SET) {
+    const why = DEMO_PASSWORD_SET ? 'from DEMO_PASSWORD' : (IS_PRODUCTION ? 'generated for this run: DEMO_PASSWORD was not set' : 'the documented demo password');
+    console.log(`[seed] demo password: ${DEMO_PASSWORD} (${why})`);
+  } else {
+    console.log('[seed] the demo accounts already existed, so their passwords are unchanged and no password is printed');
+  }
   const hiring = await seedDemoHiring();
   console.log(hiring.skipped
     ? `[seed] demo hiring skipped: ${hiring.skipped}`
