@@ -305,6 +305,16 @@
 
                 <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
                     <table class="data-table hyt-users-table">
+                        <!-- Widths, not guesses. Measured at 1440 before this: the User column took
+                             460px of a 1,257px table while Actions had 100px - enough for the row
+                             menu and not for the Approve and Reject a pending row carries. The
+                             account's name still gets the most room and takes what the fixed
+                             columns leave; the rest are sized to what they hold. -->
+                        <colgroup>
+                            <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
+                            <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
+                            <col class="hyt-col-actions">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -3263,7 +3273,10 @@
                 const countEl = document.getElementById('admin-provider-count');
                 if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
                 const blockCount = document.getElementById('admin-provider-block-count');
-                if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' shown · '
+                /* "shown" was the filtered total under a word that reads as a page count: with
+                   no filter it printed 5,347 shown over a table holding sixty rows. The line now
+                   says what the table is showing against what the registry holds. */
+                if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers · registry: '
                     + stateCounts.active.toLocaleString() + ' active · '
                     + stateCounts.paused.toLocaleString() + ' paused · '
                     + stateCounts.blocked.toLocaleString() + ' blocked · '
@@ -3285,7 +3298,7 @@
                     normOrg: normOrg
                 };
                 root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
-                    <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
+                    <colgroup><col style="width:24%"><col style="width:9%"><col style="width:11%"><col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:26%"></colgroup>
                     <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>${pagedRows.map((p) => {
                         const n = (d.providerCourses[p.slug] || []).length;
