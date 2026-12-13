@@ -230,10 +230,32 @@ test('dragging across the card\'s own text does not open the card', async ({ pag
 
 test('a provider row opens its provider from a click on the row body', async ({ page }) => {
   await page.goto('/pages/providers.html');
-  const row = page.locator('.hyt-prov-row:has(.hyt-prov-name a)').first();
-  await expect(row).toBeAttached({ timeout: 20000 });
-  const href = await row.locator('.hyt-prov-name a').first().getAttribute('href');
+  /* This page paints twice: twelve rows from providers-first.json while the registry is in flight,
+     then the whole registry over them. Reading the first row's href at the first paint and clicking
+     at its coordinates is a stale-index click, and it failed exactly that way on ba7fa67c's run:
+     the href read was "?id=educba" and the click landed on the row the registry had put in its
+     place (massachusetts-institute-of-technology) - a real provider page, so the pathname
+     assertion one line above passed and only the identity check caught it.
+   *
+   * So the row is named by its own href, not by its position, and the test waits for the page's own
+   * settled state first: the count line says what it is showing only once the registry has been
+   * read and drawn ("N providers ... showing 60 of N"); during the first paint it says "First 12
+   * providers while the full registry loads". No sleep, and nothing retried on failure. */
+  const count = page.locator('#hyt-prov-count');
+  await expect
+    .poll(async () => /showing [\d,]+ of [\d,]+/.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
+    .toBe(true);
+
+  const link = page.locator('.hyt-prov-row .hyt-prov-name a').first();
+  await expect(link).toBeAttached({ timeout: 20000 });
+  const href = await link.getAttribute('href');
   expect(href, 'the row names its provider page').toContain('provider.html?id=');
+
+  const row = page.locator('.hyt-prov-row').filter({ has: page.locator('.hyt-prov-name a[href="' + href + '"]') });
+  await expect(row, 'the row that names ' + href + ' is still on the page').toHaveCount(1);
+  const rowHref = await row.locator('.hyt-prov-name a').first().getAttribute('href');
+  expect(rowHref, 'the row still names the provider the click will be measured against').toBe(href);
+
   await clickCentre(page, row.locator('.hyt-prov-type, .hyt-prov-name').last());
   await expect
     .poll(() => new URL(page.url()).pathname, { timeout: 5000 })
