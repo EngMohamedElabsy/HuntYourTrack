@@ -107,3 +107,37 @@ test('with no session there is nothing to read and nothing to write', async () =
   assert.strictEqual((await call('POST', '/api/v1/achievements', null, { title: 'x' })).status, 401);
   assert.strictEqual((await call('DELETE', '/api/v1/achievements/ach-1', null)).status, 401);
 });
+
+test('a saved row can be corrected in place, by its owner only', async () => {
+  const data = 'data:text/plain;base64,' + Buffer.from('certificate body\n').toString('base64');
+  const created = await call('POST', '/api/v1/achievements', student, {
+    title: 'Pyhton for Everybody', issuer: 'Coursera', finished: '2026-05', profile_kind: 'certificate',
+    file: { name: 'cert.txt', type: 'text/plain', size: 17, data },
+  });
+  assert.strictEqual(created.status, 201);
+  const id = created.body.achievement.id;
+
+  const fixed = await call('PATCH', `/api/v1/achievements/${id}`, student, { title: 'Python for Everybody' });
+  assert.strictEqual(fixed.status, 200);
+  assert.strictEqual(fixed.body.achievement.title, 'Python for Everybody');
+  assert.strictEqual(fixed.body.achievement.evidence_type, 'file', 'a correction does not throw away the uploaded evidence');
+
+  const relinked = await call('PATCH', `/api/v1/achievements/${id}`, student, { link: 'https://coursera.org/verify/abc' });
+  assert.strictEqual(relinked.status, 200);
+  assert.strictEqual(relinked.body.achievement.evidence_url, 'https://coursera.org/verify/abc');
+  assert.strictEqual(relinked.body.achievement.evidence_type, 'file', 'adding a link to a filed row keeps the file as its evidence');
+
+  const stored = await call('GET', '/api/v1/achievements', student);
+  assert.strictEqual(stored.body.achievements.find((r) => r.id === id).title, 'Python for Everybody', 'the correction is stored, not just echoed');
+
+  const theirs = await call('PATCH', `/api/v1/achievements/${id}`, employer, { title: 'taken' });
+  assert.strictEqual(theirs.status, 404, 'another account cannot correct it');
+  assert.strictEqual((await call('GET', '/api/v1/achievements', student)).body.achievements.find((r) => r.id === id).title, 'Python for Everybody');
+
+  assert.strictEqual((await call('PATCH', `/api/v1/achievements/${id}`, student, { title: '' })).status, 400);
+  assert.strictEqual((await call('PATCH', `/api/v1/achievements/${id}`, student, { link: 'javascript:alert(1)' })).status, 400);
+  assert.strictEqual((await call('PATCH', `/api/v1/achievements/${id}`, student, {})).status, 400, 'a request that changes nothing is a mistake, not a save');
+  assert.strictEqual((await call('PATCH', `/api/v1/achievements/${id}`, null, { title: 'x' })).status, 401);
+
+  await call('DELETE', `/api/v1/achievements/${id}`, student);
+});

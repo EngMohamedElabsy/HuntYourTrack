@@ -147,6 +147,66 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, mode: 'mysql', achievement: achievementOut(row) });
 }));
 
+/* Changing a row that is already saved.
+ *
+ * Add and remove existed; nothing let a student correct a title they had typed wrong, add the link
+ * they found later, or take an item off their public profile without deleting it. This is the same
+ * validation as the create path, applied to the fields that are present: a PATCH that sends one
+ * field changes one field, and a body with nothing in it is refused rather than answered with a
+ * 200 that changed nothing. */
+router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const sets = [];
+  const args = [];
+  if (body.title !== undefined) {
+    const title = String(body.title || '').trim().slice(0, TITLE_MAX);
+    if (!title) throw new ApiError(400, 'An achievement needs a title.');
+    sets.push('title = ?');
+    args.push(title);
+  }
+  if (body.issuer !== undefined) {
+    sets.push('issuer = ?');
+    args.push(String(body.issuer || '').trim().slice(0, ISSUER_MAX) || null);
+  }
+  if (body.finished !== undefined) {
+    const raw = String(body.finished || '').trim();
+    const wanted = body.profile_kind === undefined ? /^\d{4}(-\d{2})?$/ : /^\d{4}(-\d{2})?$/;
+    sets.push('finished = ?');
+    args.push(wanted.test(raw) ? raw : null);
+  }
+  if (body.link !== undefined) {
+    const link = String(body.link || '').trim().slice(0, LINK_MAX);
+    if (link && !/^https:\/\/[^\s]+$/i.test(link)) throw new ApiError(400, 'A verification link has to start with https://.');
+    sets.push('evidence_url = ?');
+    args.push(link || null);
+    /* A row with no file and no link has no evidence, and saying 'file' about it would be a claim
+       the row cannot back. A row that keeps its file keeps its evidence type. */
+    sets.push('evidence_type = CASE WHEN evidence_type = ? THEN ? ELSE ? END');
+    args.push('file', 'file', link ? 'link' : 'none');
+  }
+  if (body.profile_kind !== undefined) {
+    const kind = body.profile_kind;
+    if (kind !== null && kind !== '' && kind !== 'achievement' && kind !== 'certificate') {
+      throw new ApiError(400, 'A profile item must be an achievement or a certificate.');
+    }
+    sets.push('profile_kind = ?');
+    args.push(kind || null);
+  }
+  if (!sets.length) throw new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.');
+  args.push(String(req.params.id), req.user.id);
+  const out = await query(
+    'UPDATE student_achievements SET ' + sets.join(', ') + ' WHERE id = ? AND account_id = ?',
+    args
+  );
+  if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
+  const row = await one(
+    'SELECT id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+      + 'FROM student_achievements WHERE id = ? AND account_id = ?',
+    [String(req.params.id), req.user.id]
+  );
+  res.json({ success: true, mode: 'mysql', achievement: achievementOut(row) });
+}));
+
 router.delete('/achievements/:id', requireAuth, asyncHandler(async (req, res) => {
   /* Scoped to the account, so another account's id answers exactly like an id that never
      existed. The achievements page removes a row by this route, and a 404 here is the answer
