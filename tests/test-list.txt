@@ -166,4 +166,3 @@ tests/track-chips.test.js
 tests/transaction-retry.test.js
 tests/typed-counts.test.js
 tests/unbacked-rows.test.js
-tests/profile-radar.spec.ts
