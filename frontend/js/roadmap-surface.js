@@ -278,7 +278,11 @@
     var st = R && R.state;
     if (!st || !st.ids || !st.ids.length) return [];
     var host = document.getElementById('hyt-roadmap-surface');
-    var first = host ? host.querySelector('.hyt-cv-node') : null;
+    /* The first box on the canvas, read off the box itself. This asked for `.hyt-cv-node`, a class
+       no box has carried since the canvas was rewritten: the figure was therefore never printed,
+       on this page or on the dashboard's roadmap section, and the "next step" card sat at a dash
+       for every plan that has a first step. The box's own title is the label. */
+    var first = host ? host.querySelector('#hyt-graph .hyt-node-title') : null;
     var firstLabel = first ? String(first.textContent || '').replace(/\s+/g, ' ').trim() : '';
     var out = [];
     /* The best figure on this dashboard, and the one that was refused last night: a box marked
