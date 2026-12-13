@@ -108,10 +108,13 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
     };
   }
   try {
-    const mongo = require('./db').mongo;
-    if (mongo && typeof mongo.ping === 'function') await withTimeout(mongo.ping(), probeMs, 'MongoDB');
-    else if (mongo && typeof mongo.connect === 'function') await withTimeout(mongo.connect(), probeMs, 'MongoDB');
+    /* The pool module is the only thing that knows how to open Mongo, so the probe asks it rather
+       than reaching for a client of its own. A module that cannot be loaded is a bug in this file,
+       not a missing database, so it is rethrown instead of being reported as one. */
+    const { getMongoDb } = require('./config/db');
+    await withTimeout(getMongoDb(), probeMs, 'MongoDB');
   } catch (err) {
+    if (err && (err.code === 'MODULE_NOT_FOUND' || /is not a function/.test(String(err.message)))) throw err;
     return {
       ok: false,
       database: 'mongodb',
