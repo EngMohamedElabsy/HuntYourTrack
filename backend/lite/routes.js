@@ -515,7 +515,11 @@ function targetExists(targetType, rawId) {
   const key = String(rawId);
   const numeric = Number(key);
   const inMap = (map) => map.has(key) || (Number.isFinite(numeric) && map.has(numeric));
-  if (targetType === 'course') return inMap(s.courseById);
+  /* An Arabic edition is a course too. The catalogue keeps the 1,757 Arabic rows in their own
+     list (localisationById) and the id a card carries is theirs - `ar-almentor-708` - so a save
+     answered "Course not found" for every row on the Arabic catalogue while the card painted
+     itself saved. Same rule as the full-mode router: an id in either list is a course. */
+  if (targetType === 'course') return inMap(s.courseById) || s.localisationById.has(key);
   if (targetType === 'job') {
     if (inMap(s.jobById)) return true;
     /* the employer's own live posting is a job as well as an internship: this branch only checked
@@ -1341,7 +1345,7 @@ function saveOut(row) {
   const itemType = row.item_type || row.targetType || 'course';
   const id = String(row.targetId || '');
   const s = store();
-  const course = itemType === 'course' ? s.courseById.get(id) || null : null;
+  const course = itemType === 'course' ? s.courseById.get(id) || s.localisationById.get(id) || null : null;
   const internship = itemType === 'internship' ? s.internshipById.get(id) || null : null;
   const job = itemType === 'job' ? s.jobById.get(id) || null : null;
   const provider = itemType === 'provider' ? s.bySlug.get(id) || s.providers.find((p) => String(p.id) === id) || null : null;
