@@ -446,6 +446,20 @@ async function handleLoginSubmit(e) {
 }
 window.handleLoginSubmit = handleLoginSubmit;
 
+/* The level the person picked at sign-up is an answer the first-run flow would otherwise ask for
+   again. It is written where the flow reads its draft, keyed the way the flow keys it, so the flow
+   opens with it already known and the person can change it there. */
+function rememberLevel(level, email) {
+    try {
+        const key = 'hyt.onboarding.answers.' + String(email || 'guest').toLowerCase();
+        const raw = window.localStorage.getItem(key);
+        const doc = raw ? (JSON.parse(raw) || {}) : {};
+        doc.level = level;
+        doc.levelFrom = 'signup';
+        window.localStorage.setItem(key, JSON.stringify(doc));
+    } catch (e) { /* private mode: the flow simply asks */ }
+}
+
 async function handleSignupSubmit(e) {
     e.preventDefault();
     if (authRequestInFlight) return;
@@ -453,16 +467,16 @@ async function handleSignupSubmit(e) {
     const nameInput = document.getElementById('signup-name');
     const emailInput = document.getElementById('signup-email');
     const passwordInput = document.getElementById('signup-password');
-    const facultySelect = document.getElementById('signup-faculty');
-    const deptSelect = document.getElementById('signup-dept');
+    const passwordConfirmInput = document.getElementById('signup-password-confirm');
+    const levelSelect = document.getElementById('signup-level');
     const roleSelect = document.getElementById('signup-role');
     const submitButton = document.getElementById('signup-submit-btn');
 
     const name = (nameInput ? nameInput.value : '').trim();
     const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
     const password = passwordInput ? passwordInput.value : '';
-    const faculty = facultySelect ? facultySelect.value : '';
-    const department = deptSelect ? deptSelect.value : '';
+    const passwordConfirm = passwordConfirmInput ? passwordConfirmInput.value : '';
+    const level = levelSelect ? levelSelect.value : '';
     const role = roleSelect ? roleSelect.value : 'student';
 
     if (!name || name.length > 120) {
@@ -474,6 +488,14 @@ async function handleSignupSubmit(e) {
     const validationError = validateCredentials(email, password);
     if (validationError) {
         setAuthStatus(validationError, 'error');
+        return;
+    }
+
+    /* The password is typed twice, and the page says so when the two do not agree rather than
+       creating an account with a password the person does not think they chose. */
+    if (passwordConfirm !== password) {
+        setAuthStatus('The two passwords do not match. Type the same one in both boxes.', 'error');
+        if (passwordConfirmInput) passwordConfirmInput.focus();
         return;
     }
 
@@ -501,7 +523,9 @@ async function handleSignupSubmit(e) {
     setAuthStatus('Creating your account...', '');
 
     try {
-        const user = await api.register({ name, email, password, role, faculty, department });
+        /* No faculty and no department: not every student is in a college, and the account no
+           longer asks. The level he picked travels to the first-run flow instead. */
+        const user = await api.register({ name, email, password, role });
         await pushPendingOnboarding();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
@@ -516,8 +540,14 @@ async function handleSignupSubmit(e) {
            navigating it. */
         const askedRedirect = new URLSearchParams(window.location.search).get('redirect');
         const firstRun = (userRole === 'student' && !askedRedirect && !window.HYT_AUTH_EMBED) ? 'onboarding.html' : '';
-        setAuthStatus('Account created successfully. Redirecting...', 'success');
-        setTimeout(() => { if (firstRun) window.HYT_NAV.go(firstRun); else redirectAfterAuth(userRole); }, 600);
+        /* The account is made, and the page says so in words a person can read before it moves:
+           the old line lived for 600ms, which is why he created an account and then went and
+           signed in again by hand, believing it had not worked. */
+        if (level) rememberLevel(level, email);
+        setAuthStatus(firstRun
+            ? 'Account created. Taking you to your first questions...'
+            : 'Account created. Taking you to your dashboard...', 'success');
+        setTimeout(() => { if (firstRun) window.HYT_NAV.go(firstRun); else redirectAfterAuth(userRole); }, 1800);
     } catch (error) {
         const message = error && error.message ? error.message : 'Account creation failed. Please try again.';
         setAuthStatus(message, 'error');

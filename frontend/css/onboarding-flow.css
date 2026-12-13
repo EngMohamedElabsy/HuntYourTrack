@@ -384,6 +384,20 @@ textarea.ob-input {
 }
 
 /* a row arrives whole rather than sliced at the fold */
+/* the five postings the job page offers: taller than the areas menu, because each row carries a
+   title and a company and the page is about reading them */
+.ob-picker-list.ob-picker-list-tall {
+    max-height: 21rem;
+}
+
+/* on a phone the pinned footer takes the bottom of the column, so the window gives that height
+   back: the list ends above the footer and the last card is never under it */
+@media screen and (max-width: 640px) {
+    .ob-picker-list.ob-picker-list-tall {
+        max-height: 16rem;
+    }
+}
+
 .ob-picker-list .ob-choice {
     scroll-snap-align: start;
 }
