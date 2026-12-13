@@ -67,5 +67,10 @@ case "${HYT_SEED_ON_BOOT:-first}" in
     ;;
 esac
 
+# A stack nobody can administer is not a deployment: this creates the admin the compose file asks
+# for, and refuses to start when there is no admin and no credentials to make one.
+echo "[entrypoint] checking there is an administrator"
+node scripts/ensure-admin.js
+
 echo "[entrypoint] starting: $*"
 exec "$@"
