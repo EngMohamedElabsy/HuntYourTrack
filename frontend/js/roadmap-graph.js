@@ -2712,16 +2712,66 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       branches.map(column).join('') + '</div></div>';
   }
 
-  function chainHtml(list) {
-    var html = '<div class="hyt-chain">';
-    list.forEach(function (c, i) {
-      var color = colorOf(c);
-      if (i) {
-        html += '<span class="hyt-link" aria-hidden="true"><svg width="30" height="12" viewBox="0 0 30 12">' +
-          '<path d="M0 6h22" stroke="' + color + '" stroke-width="1.6"/>' +
-          '<path d="M22 1.5 29 6l-7 4.5z" fill="' + color + '"/></svg></span>';
+  /* The chain is a row per layer, not one row for the whole plan.
+     It used to be a single row, and a card there was allowed to shrink (flex: 1 1 0 with
+     min-width: 0): a fourteen-step ladder in a 1252px panel squeezed every card to 46px, so the
+     titles wrapped to one or two letters and were clipped, the provider logos collided, and the
+     row was wider than the panel with only a thin overlay scrollbar to reach the rest. Measured
+     on 089d7641: 14 cards at 46px, 1326px of row inside 1252px.
+     Now the row breaks where the path breaks - at a layer boundary - the cards keep the width
+     their own words need, and a row that still does not fit scrolls instead of squeezing. */
+  function chainRowKey(c) {
+    if (c.ach) return 'ach';
+    var n = layerOf(c);
+    return n ? 'l' + n : 'x';
+  }
+
+  function chainRows(list) {
+    var rows = [];
+    list.forEach(function (c) {
+      var key = chainRowKey(c);
+      var last = rows[rows.length - 1];
+      if (!last || last.key !== key) {
+        last = { key: key, layer: c.ach ? 0 : (layerOf(c) || 0), list: [] };
+        rows.push(last);
       }
-      html += cardHtml(c);
+      last.list.push(c);
+    });
+    return rows;
+  }
+
+  /* The row says what stage it is, the way a layer band does, so the wrapped chain still reads
+     as a progression and not as a pile of rows. */
+  function chainRowLabel(row, names) {
+    if (row.key === 'ach') return '<span class="hyt-chain-num">Done</span>Achievements you added';
+    if (row.key === 'x') return '<span class="hyt-chain-num">Your picks</span>Courses you added yourself';
+    var name = names[row.layer] || '';
+    return '<span class="hyt-chain-num">Layer ' + row.layer + '</span>' + (name ? esc(name) : '');
+  }
+
+  var CHAIN_HOP = '<svg width="12" height="26" viewBox="0 0 12 26" aria-hidden="true" focusable="false">' +
+    '<path d="M6 0v17" stroke="currentColor" stroke-width="1.6"/>' +
+    '<path d="M1.5 16.5 6 24l4.5-7.5z" fill="currentColor"/></svg>';
+
+  function chainArrow(color) {
+    return '<span class="hyt-link" aria-hidden="true"><svg width="30" height="12" viewBox="0 0 30 12">' +
+      '<path d="M0 6h22" stroke="' + color + '" stroke-width="1.6"/>' +
+      '<path d="M22 1.5 29 6l-7 4.5z" fill="' + color + '"/></svg></span>';
+  }
+
+  function chainHtml(list) {
+    var model = layerModel();
+    var names = {};
+    (model.layers || []).forEach(function (l) { names[l.n] = l.name; });
+    var rows = chainRows(list);
+    var html = '<div class="hyt-chain">';
+    rows.forEach(function (row, ri) {
+      if (ri) html += '<span class="hyt-chain-hop" aria-hidden="true">' + CHAIN_HOP + '</span>';
+      html += '<section class="hyt-chain-row">' +
+        '<p class="hyt-chain-label">' + chainRowLabel(row, names) + '</p>' +
+        '<div class="hyt-chain-track">' + row.list.map(function (c, i) {
+          return (i ? chainArrow(colorOf(c)) : '') + cardHtml(c);
+        }).join('') + '</div></section>';
     });
     return html + '</div>';
   }
