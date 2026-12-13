@@ -358,6 +358,9 @@
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
+    <!-- The approved student design set: palette, top bar, dock, section bar, figure card,
+         panel and control states. Loaded last so it settles the page's own rules. -->
+    <link rel="stylesheet" href="../css/student-frame.css">
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
   <main class="hyt-workspace-main" id="student-workspace-main">
@@ -1518,12 +1521,12 @@
             if (!item || shown.has(String(item.id))) return '';
             shown.add(String(item.id));
             drawn.add(String(id));
-            return window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true });
+            return '<div class="sf-saved-item" data-saved-type="course">' + window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) + '</div>';
           }),
           ...favOpps.map((id) => {
             const item = opps.find((o) => String(o.id) === String(id));
             if (item) drawn.add(String(id));
-            return item ? window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) : '';
+            return item ? '<div class="sf-saved-item" data-saved-type="' + (String(item.type || item.kind || 'opportunity').toLowerCase().indexOf('job') === 0 ? 'job' : 'internship') + '">' + window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) + '</div>' : '';
           })
         ].filter(Boolean);
 
@@ -3302,5 +3305,8 @@
 })();
 </script>
 <script src="../js/count-up.js"></script>
+<!-- The frame layer: the four figures, the CV panel, the roadmaps and milestones panels,
+     and each section's bar. It reads what the page already read; it invents nothing. -->
+<script src="../js/student-frame.js" defer></script>
 </body>
 </html>
