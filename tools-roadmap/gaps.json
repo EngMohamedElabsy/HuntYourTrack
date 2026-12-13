@@ -1,0 +1,135 @@
+[
+ {
+  "family": "mobile",
+  "layer": 3,
+  "layerName": "Data on the phone",
+  "node": "Sync and offline",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 4,
+  "layerName": "Interface",
+  "node": "Layout and typography",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "design",
+  "layer": 5,
+  "layerName": "Show the work",
+  "node": "Handoff to engineers",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "engineering",
+  "layer": 2,
+  "layerName": "Design and drawing",
+  "node": "CAD and modelling",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "global-languages",
+  "layer": 2,
+  "layerName": "Structure",
+  "node": "Vocabulary",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "global-languages",
+  "layer": 5,
+  "layerName": "Culture and proof",
+  "node": "Translation and interpreting",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "digital-marketing",
+  "layer": 3,
+  "layerName": "Search and ads",
+  "node": "Conversion",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "networking",
+  "layer": 4,
+  "layerName": "Network security",
+  "node": "Firewalls and segmentation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "public-health",
+  "layer": 2,
+  "layerName": "Measure it",
+  "node": "Biostatistics",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 3,
+  "layerName": "Power and energy",
+  "node": "Batteries and EVs",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "electrical-engineering",
+  "layer": 4,
+  "layerName": "Embedded hardware",
+  "node": "Hardware description",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "entrepreneurship",
+  "layer": 2,
+  "layerName": "Find and test an idea",
+  "node": "Validation",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 2,
+  "layerName": "Farming practice",
+  "node": "Livestock",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "agriculture",
+  "layer": 5,
+  "layerName": "Work in the field",
+  "node": "Research and trials",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "english-communication",
+  "layer": 5,
+  "layerName": "Prove the level",
+  "node": "IELTS",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 3,
+  "layerName": "Climate and policy",
+  "node": "Certification and standards",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 4,
+  "layerName": "Measure and improve",
+  "node": "Life-cycle and footprint",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "sustainable-agriculture",
+  "layer": 5,
+  "layerName": "Work in the field",
+  "node": "Research and trials",
+  "why": "the catalogue holds no course for this step"
+ },
+ {
+  "family": "civil-engineering",
+  "layer": 2,
+  "layerName": "Structures",
+  "node": "Earthquake and wind",
+  "why": "the catalogue holds no course for this step"
+ }
+]

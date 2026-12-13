@@ -10,6 +10,12 @@
  * when a step would never reach a student (wrong language, a degree programme page, a track the
  * ladder does not claim, or a title its own layer's pattern does not match).
  *
+ * It also holds the shape the plan is built on: five layers per family, three nodes in every
+ * layer (a layer may hold two only where the file itself declares the missing step under
+ * meta.gaps, because the catalogue holds no honest course for it), and every node behind a real
+ * course. A hole that is declared and a hole that is not are different things: the first is the
+ * plan telling the truth, the second is the plan quietly thinning out.
+ *
  *   node scripts/ci/verify-track-ladders.js          # gate
  *   node scripts/ci/verify-track-ladders.js --print  # gate, then every ladder, layer by layer
  *
@@ -43,6 +49,21 @@ function main() {
   }
 
   /* which catalogue track value each ladder answers for: one value, one ladder */
+  /* the file's own declaration of where the catalogue has nothing to offer. A layer may hold two
+     nodes only when it is declared here, and a declaration that no longer matches a thin layer
+     is stale and fails too. */
+  const declaredGaps = new Map();
+  for (const g of (ladders.meta && Array.isArray(ladders.meta.gaps) ? ladders.meta.gaps : [])) {
+    const key = `${g.family}|${g.layer}`;
+    if (declaredGaps.has(key)) fail(`meta.gaps declares ${key} twice`);
+    if (!String(g.node || '').trim()) fail(`meta.gaps: ${key} declares a gap with no step name`);
+    if (!String(g.why || '').trim()) fail(`meta.gaps: ${key} declares a gap with no reason`);
+    declaredGaps.set(key, g);
+  }
+  const usedGaps = new Set();
+  const LAYERS_PER_FAMILY = 5;
+  const NODES_PER_LAYER = 3;
+
   const claimed = new Map();
   let layers = 0;
   let steps = 0;
@@ -64,6 +85,7 @@ function main() {
     const seenLayers = new Set();
     let expect = 1;
     let familySteps = 0;
+    let familyNodes = 0;
 
     for (const layer of ladder.layers || []) {
       const n = Number(layer.n);
@@ -84,6 +106,47 @@ function main() {
       const list = Array.isArray(layer.steps) ? layer.steps : [];
       if (!list.length) fail(`${id} layer ${n}: the layer names no course`);
       layers += 1;
+
+      /* the nodes are what the student sees side by side: a layer that holds two is a hole, and
+         only a declared one may pass */
+      const nodes = Array.isArray(layer.nodes) ? layer.nodes : [];
+      const gapKey = `${id}|${n}`;
+      const declared = declaredGaps.get(gapKey);
+      if (declared) usedGaps.add(gapKey);
+      const floor = declared ? NODES_PER_LAYER - 1 : NODES_PER_LAYER;
+      if (nodes.length < floor) {
+        fail(`${id} layer ${n} "${layer.name}": ${nodes.length} node${nodes.length === 1 ? '' : 's'}, `
+          + (declared ? `and even the declared gap allows ${floor}` : `the plan needs ${floor} and no gap is declared`));
+      }
+      if (nodes.length > 4) fail(`${id} layer ${n}: ${nodes.length} nodes is a list, not a step`);
+      if (layer.fork && nodes.length < 2) fail(`${id} layer ${n}: marked as a fork with one node`);
+      familyNodes += nodes.length;
+      const nodeCourses = new Set();
+      for (const node of nodes) {
+        const name = String(node.name || '').trim();
+        if (!name) { fail(`${id} layer ${n}: a node has no name`); continue; }
+        const courses = Array.isArray(node.courses) ? node.courses.map(String) : [];
+        if (!courses.length) fail(`${id} layer ${n} "${name}": the node names no course, so it is a hole`);
+        const nodePatterns = (Array.isArray(node.match) ? node.match : []).map((p) => {
+          try { return new RegExp(p, 'i'); } catch (e) { fail(`${id} layer ${n} "${name}": "${p}" is not a pattern`); return null; }
+        }).filter(Boolean);
+        for (const cid of courses) {
+          if (nodeCourses.has(cid)) fail(`${id} layer ${n}: ${cid} sits in two nodes of the same layer`);
+          nodeCourses.add(cid);
+          if (!list.some((s) => String(s.course || '') === cid)) {
+            fail(`${id} layer ${n} "${name}": ${cid} is not in the layer's steps, so the node would print nothing`);
+          }
+          const row = byId.get(cid);
+          if (row && nodePatterns.length && !nodePatterns.some((rx) => rx.test(String(row.title || '')))) {
+            fail(`${id} layer ${n} "${name}": ${cid} ("${row.title}") does not match the step's own pattern`);
+          }
+        }
+      }
+      for (const s of list) {
+        if (!nodeCourses.has(String(s.course || ''))) {
+          fail(`${id} layer ${n}: ${s.course} is a step that belongs to no node, so no student reaches it`);
+        }
+      }
 
       for (const step of list) {
         steps += 1;
@@ -115,7 +178,10 @@ function main() {
       }
     }
     if (!familySteps) fail(`${id}: the ladder names no course at all`);
-    perFamily.push({ id, family: tracks[0], layers: (ladder.layers || []).length, steps: familySteps });
+    if ((ladder.layers || []).length !== LAYERS_PER_FAMILY) {
+      fail(`${id}: ${(ladder.layers || []).length} layers, the plan is ${LAYERS_PER_FAMILY}`);
+    }
+    perFamily.push({ id, family: tracks[0], layers: (ladder.layers || []).length, nodes: familyNodes, steps: familySteps });
   }
 
   /* every family the catalogue files a real course under has to answer to a ladder: the empty
@@ -136,19 +202,32 @@ function main() {
     .filter(([t]) => claimed.has(t))
     .reduce((sum, [, n]) => sum + n, 0);
 
+  for (const key of declaredGaps.keys()) {
+    if (!usedGaps.has(key)) fail(`meta.gaps declares ${key}, but that layer is not short of a node: the declaration is stale`);
+  }
+
   if (PRINT) {
     for (const ladder of ladders.tracks) {
       console.log(`\n${ladder.id} — ${ladder.name}`);
       for (const layer of ladder.layers || []) {
-        console.log(`  ${layer.n}. ${layer.name}${layer.fork ? ' [forks]' : ''}`);
-        for (const s of layer.steps || []) console.log(`      · ${s.title} — ${s.provider}  (${s.course})`);
+        console.log(`  ${layer.n}. ${layer.name}${layer.fork ? ' [forks]' : ''}  (${(layer.nodes || []).length} nodes)`);
+        for (const node of layer.nodes || []) {
+          console.log(`      ▸ ${node.name}`);
+          for (const cid of node.courses || []) {
+            const step = (layer.steps || []).find((s) => String(s.course) === String(cid)) || {};
+            console.log(`          · ${step.title} — ${step.provider}  (${cid})`);
+          }
+        }
       }
     }
   }
 
   const totalCourses = [...counts.values()].reduce((a, b) => a + b, 0);
   const familiesCovered = [...counts.keys()].filter((t) => claimed.has(t)).length;
-  console.log(`track ladders: ${ladders.tracks.length} ladders, ${layers} layers, ${steps} steps, every step resolved against the catalogue`);
+  const nodeTotal = perFamily.reduce((sum, f) => sum + f.nodes, 0);
+  const thin = perFamily.filter((f) => f.layers !== 5 || f.nodes < f.layers * 3).map((f) => `${f.id} (${f.layers} layers, ${f.nodes} nodes)`);
+  console.log(`track ladders: ${ladders.tracks.length} ladders, ${layers} layers, ${nodeTotal} nodes, ${steps} steps, every step resolved against the catalogue`);
+  if (thin.length) console.log(`ladders holding a declared hole: ${thin.join(', ')}`);
   console.log(`families with a ladder: ${familiesCovered} of ${counts.size} (${coveredCourses} of ${totalCourses} catalogue courses are in a family that has a path)`);
   if (uncovered.length) {
     console.log('families with no ladder (fewer than 3 courses, reported not enforced): '

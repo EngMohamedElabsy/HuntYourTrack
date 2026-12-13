@@ -211,6 +211,9 @@
         /* the courses the step puts at its step, in the ladder's own order; a ladder written
            before the steps existed carries none and its pattern decides */
         steps: Array.isArray(l.steps) ? l.steps : [],
+        /* the steps side by side in this layer: a node is one thing the layer asks a student to
+           do, with the courses that satisfy it */
+        nodes: Array.isArray(l.nodes) ? l.nodes : [],
         fork: !!l.fork
       };
     }).sort(function (a, b) { return a.n - b.n; });
@@ -252,6 +255,41 @@
         if ((!!b.isFree) !== (!!a.isFree)) return a.isFree ? -1 : 1;
         return 0;
       });
+    }
+    /* A layer now holds steps (nodes) side by side, and each step holds its own courses. The plan
+       shows the steps: one course per step first, so the three rows a student reads are the three
+       things the layer asks them to do, and a second course only fills a row when a step has no
+       course of its own. Two rows for one step and nothing for the next would show a layer that
+       the roadmap does not draw. */
+    var nodes = (layer && Array.isArray(layer.nodes)) ? layer.nodes : [];
+    if (nodes.length) {
+      var byCourseId = {};
+      authored.forEach(function (c) { byCourseId[String(c.id)] = c; });
+      var rows = [];
+      var used = {};
+      var seenProvider = {};
+      nodes.forEach(function (node) {
+        var own = (node && Array.isArray(node.courses) ? node.courses : [])
+          .map(function (id) { return byCourseId[String(id)]; })
+          .filter(Boolean);
+        if (freeOnly) {
+          own.sort(function (a, b) { return (a.isFree === b.isFree) ? 0 : (a.isFree ? -1 : 1); });
+        }
+        var pick = null;
+        for (var i = 0; i < own.length; i++) {
+          var prov = String(own[i].provider || '').trim().toLowerCase();
+          if (!seenProvider[prov]) { pick = own[i]; break; }
+        }
+        if (!pick) pick = own[0] || null;
+        if (!pick) return;
+        seenProvider[String(pick.provider || '').trim().toLowerCase()] = 1;
+        used[String(pick.id)] = 1;
+        rows.push(pick);
+      });
+      /* no filler rows: a layer of two steps shows two courses, because two is what the layer
+         asks for. Padding the third row from another step would print a step twice and hide the
+         one that has nothing */
+      return rows.slice(0, PLAN_ROWS_PER_LAYER).map(pickOf);
     }
     return authored.slice(0, PLAN_ROWS_PER_LAYER).map(pickOf);
   }
