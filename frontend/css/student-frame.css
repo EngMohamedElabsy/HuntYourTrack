@@ -904,36 +904,30 @@ body.hyt-ws-body [data-follow] {
 }
 
 /* --------------------------------------------------- where the new blocks sit
-   The overview is a grid whose rows the role board already numbers: head, notice,
-   figures, charts, rail, panels. The approved set puts the CV panel under the
-   figures and the roadmaps and milestones beside each other under that, so those
-   rows are renumbered here and nothing else in the section moves. */
+   The overview is a grid whose rows the role board numbers for its own blocks. Renumbering
+   those rows held only on an account that has every block: on an empty account the numbered
+   rows collapsed onto each other and the CV panel was drawn inside the panel below it. So the
+   section is one column and its children stack in the order the page puts them, which is the
+   order the approved set draws: figures, CV, roadmaps beside badges, then the rest. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* role-boards.css numbers the dashboard's own blocks with selectors of the same weight and is
+   loaded after this file, so a plain override loses the tie and two panels land in one row -
+   the CV panel drawn inside the panel below it. Hence !important on the two placements. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > * {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+}
+
 body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
-  grid-column: 1 / -1;
-  grid-row: 3;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin: 0;
 }
-
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-cv-panel {
-  grid-column: 1 / -1;
-  grid-row: 4;
-}
-
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-overview-extras {
-  grid-column: 1 / -1;
-  grid-row: 5;
-  margin: 0;
-}
-
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts { grid-row: 6; }
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail { grid-row: 7; }
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card { grid-row: 8; }
-
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) > .hyt-panel-card { grid-row: 6; }
-body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) > .hyt-role-rail { grid-row: 7; }
 
 /* --------------------------------------------------------- the rail at 375
    Below the dock's breakpoint the page draws its own phone bar, so the rail is not
