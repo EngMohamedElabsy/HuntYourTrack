@@ -8,7 +8,8 @@
       "title": "Get started with AI applications and agents on Azure",
       "description": "Learn how to get started with AI workloads and solutions in Microsoft Foundry. Start with a basic introduction and then dive into common AI workloads like: Before starting this learning path, you should already have a basic understanding of computing concepts and Python. Achievement Code Would you…",
       "descriptionSource": "page",
-      "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/, fetched 2026-12-08"
+      "language": "English",
+      "evidence": "page title and body text at https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/, fetched 2026-12-08; the same page is written in English, so the missing language is recorded from it on 2026-12-13 rather than inferred from the row's title"
     },
     {
       "id": "course-microsoft-learn-45db87",
@@ -70,6 +71,156 @@
       "id": "course-web-02",
       "language": "English",
       "evidence": "the course's own page at https://fullstackopen.com/en/ is written in English - the /en/ edition of the site, title and body text - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title"
+    },
+    {
+      "id": "course-ai-02",
+      "language": "English",
+      "evidence": "the course's own page at https://cs50.harvard.edu/ai/ is written in English - the page title reads \"CS50's Introduction to Artificial Intelligence with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "course-ai-04",
+      "language": "English",
+      "evidence": "the course's own page at https://cs50.harvard.edu/python/ is written in English - the page title reads \"CS50's Introduction to Programming with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "course-sec-02",
+      "language": "English",
+      "evidence": "the course's own page at https://www.netacad.com/courses/introduction-to-cybersecurity is written in English - the page title reads \"Introduction to Cybersecurity by Cisco: Free Online Course\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "course-google-grow-01",
+      "language": "English",
+      "evidence": "the course's own page at https://grow.google/certificates/digital-marketing-ecommerce/ is written in English - the page title reads \"Launch a Digital Marketing Career | Get Job-Ready | Google\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-deakin-university-crisis-leadership",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/crisis-leadership is written in English - the page title reads \"Crisis Leadership\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-deakin-university-listen-supporting-emotional-wellbeing-in-diabetes-care",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/listen-supporting-emotional-wellbeing-in-diabetes-care is written in English - the page title reads \"LISTEN: Supporting emotional wellbeing in diabetes care\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-nottingham-trent-university-fundamentals-of-fintech-and-financial-innovation",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/fundamentals-of-fintech-and-financial-innovation is written in English - the page title reads \"Fundamentals of FinTech and Financial Innovation\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-nottingham-trent-university-inspiring-women-leaders-purpose-driven-leadership-for-business-and-society",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/inspiring-women-leaders-purpose-driven-leadership-for-business-and-society is written in English - the page title reads \"Inspiring Women Leaders: Purpose-Driven Leadership for Business and Society\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-nottingham-trent-university-leadership-tools-for-ethical-problem-solving",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/leadership-tools-for-ethical-problem-solving is written in English - the page title reads \"Leadership Tools for Ethical Problem Solving\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-social-finance-supporting-individuals-with-health-conditions-into-work-delivering-ips",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/supporting-individuals-with-health-conditions-into-work-delivering-ips is written in English - the page title reads \"Supporting People with Health Conditions Into Work: Individual Placement and Support\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bath-advanced-data-visualisation-for-healthcare",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/advanced-data-visualisation-for-healthcare is written in English - the page title reads \"Advanced Data Visualisation for Healthcare\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bath-autism-education",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/autism-education/4 is written in English - the page title reads \"Good Practice in Autism Education\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bristol-comparative-literatures-and-cultures-an-interdisciplinary-introduction",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/comparative-literatures-and-cultures-an-interdisciplinary-introduction is written in English - the page title reads \"Comparative Literatures and Cultures: An Interdisciplinary Introduction\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bristol-ethics-in-digital-health",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/ethics-in-digital-health is written in English - the page title reads \"Ethics in Digital Health\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bristol-practical-skills-for-teaching-inclusive-history-cargo-classroom",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/practical-skills-for-teaching-inclusive-history-cargo-classroom is written in English - the page title reads \"Practical Skills for Teaching Inclusive History: CARGO Classroom\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-reading-developing-business-ideas-for-commercial-success",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/developing-business-ideas-for-commercial-success is written in English - the page title reads \"Developing New Business Ideas for Commercial Success\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-reading-teaching-in-england-a-guide-for-overseas-secondary-teachers",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/teaching-in-england-a-guide-for-overseas-secondary-teachers is written in English - the page title reads \"Teaching in England: A Guide for Overseas Secondary Teachers\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-vrije-universiteit-amsterdam-english-pronunciation",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/english-pronunciation is written in English - the page title reads \"English Pronunciation in a Global World\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bath-innovation-in-healthcare",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/innovation-in-healthcare is written in English - the page title reads \"An Introduction to Innovation in Healthcare\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-nottingham-trent-university-introduction-to-fintech-and-financial-innovation-1",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/introduction-to-fintech-and-financial-innovation-1 is written in English - the page title reads \"Introduction to FinTech and Financial Innovation\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-bristol-decolonising-education-from-theory-to-practice",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/decolonising-education-from-theory-to-practice is written in English - the page title reads \"Decolonising Education: From Theory to Practice\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-deakin-university-introduction-to-predictive-modelling",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/introduction-to-predictive-modelling is written in English - the page title reads \"Introduction to Predictive Modelling\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-deakin-university-what-is-leadership",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/what-is-leadership is written in English - the page title reads \"What is Leadership?\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-universiti-malaya-learn-bahasa-melayu-through-conversations",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/learn-bahasa-melayu-through-conversations is written in English - the page title reads \"Learn Bahasa Melayu: Expressions and Conversations\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-oxford-endangered-archaeology-remote-sensing",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/endangered-archaeology-remote-sensing is written in English - the page title reads \"Endangered Archaeology: Using Remote Sensing to Protect Cultural Heritage\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-vrije-universiteit-amsterdam-english-for-everyday-life",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/english-for-everyday-life is written in English - the page title reads \"English for Everyday Life: From A1 to A2 Communication Skills\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-strathclyde-understanding-modern-business-and-organisations",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/understanding-modern-business-and-organisations is written in English - the page title reads \"Understanding Modern Business and Organisations\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-reading-introduction-to-microbiology",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/introduction-to-microbiology is written in English - the page title reads \"Small and Mighty: Introduction to Microbiology\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-university-of-reading-antiracist-teaching-in-schools",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/antiracist-teaching-in-schools is written in English - the page title reads \"Anti-racist Teaching in Schools\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+    },
+    {
+      "id": "futurelearn-communication-university-of-china-decoding-the-chinese-language",
+      "language": "English",
+      "evidence": "the course's own page at https://www.futurelearn.com/courses/decoding-the-chinese-language is written in English - the page title reads \"Decoding the Chinese Language: Characters and Calligraphy\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
     }
   ],
   "removed": [
