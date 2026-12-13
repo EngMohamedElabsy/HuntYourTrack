@@ -4117,13 +4117,15 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 @media (max-width: 480px) {
   .landing-nav .hyt-account-mount .hyt-notif-wrap { display: none !important; }
 }
-/* And the saved shortcut is the last thing that gives way before the chip is squeezed: it is the
-   control this bar's own budget comment names as one a phone bar cannot hold, and it leads to the
-   same place as the account menu's "Saved items" row. Below 390 the row has 120px left for the
-   account area and the chip's avatar, DEMO mark and caret need 117 of it; below that the chip
-   would have to eat its own right padding to keep the caret on screen. */
+/* The other utility buttons give way before the chip is squeezed: they duplicate what the account
+   menu already carries, and below 390 the row has little left for the account area. The saved
+   shortcut is the exception. It is the only way a signed-in student reaches the saved list from a
+   catalogue board: those pages have no workspace bar for a pin to draw into and no rail, and the
+   phone dock there carries the public five, which deliberately does not include Saved. Measured at
+   375x812 signed in, with the shortcut shown, the row is still 375 wide with the chip whole at
+   x=335, so it fits. Issue #2117. */
 @media (max-width: 390px) {
-  .landing-nav .nav-cta-group > a.nav-util-btn { display: none; }
+  .landing-nav .nav-cta-group > a.nav-util-btn:not([data-saved-link]) { display: none; }
 }
 /* The pin is a drawn glyph at the same 16px and 1.9 weight as the row icons: outline at rest,
    filled and accented when the row is kept in the bar. The state word lives in the row's own
