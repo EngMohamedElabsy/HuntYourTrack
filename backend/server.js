@@ -48,12 +48,52 @@ function createServer(options = {}) {
     return http.createServer(createApp({ mode: options.mode || defaultMode() }));
 }
 
+/* How long the boot probe keeps asking for the databases before the refusal stands.
+ *
+ * A restart of the stack starts this process and the database together, and this process used to
+ * look once: if MySQL had not opened its port yet - a cold container, a host that just rebooted -
+ * the probe failed in under half a second, the process exited, and the API was simply not there.
+ * An admin console open at that moment got no response at all and drew "the server did not return
+ * the account list", which reads like a broken product and was one process that had given up
+ * before the database it needed had finished starting.
+ *
+ * So the probe waits, for a bounded window, and the refusal itself does not move: full mode still
+ * stops rather than serving the shipped dataset, it just stops after a fair look instead of one.
+ * BOOT_DB_WAIT_MS=0 restores the single look.
+ */
+const BOOT_DB_WAIT_MS = Number.isFinite(Number(process.env.BOOT_DB_WAIT_MS))
+    ? Math.max(0, Number(process.env.BOOT_DB_WAIT_MS))
+    : 60000;
+const BOOT_DB_RETRY_MS = Number.isFinite(Number(process.env.BOOT_DB_RETRY_MS))
+    ? Math.max(100, Number(process.env.BOOT_DB_RETRY_MS))
+    : 1000;
+
+async function probeDatabasesWithWait() {
+    const startedAt = Date.now();
+    let probe = await probeDatabases();
+    if (probe.ok) return probe;
+    const first = probe;
+    console.warn('');
+    console.warn(`[mode] ${first.reason}`);
+    console.warn(`[mode] waiting up to ${Math.round(BOOT_DB_WAIT_MS / 1000)}s for it: a stack restart starts this process and the database together, and one look is not a fair one.`);
+    while (!probe.ok && Date.now() - startedAt < BOOT_DB_WAIT_MS) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(BOOT_DB_RETRY_MS, Math.max(0, BOOT_DB_WAIT_MS - (Date.now() - startedAt)))));
+        probe = await probeDatabases();
+    }
+    if (probe.ok) {
+        console.log(`[mode] the database answered after ${((Date.now() - startedAt) / 1000).toFixed(1)}s; starting.`);
+        return probe;
+    }
+    console.warn(`[mode] still not reachable after ${((Date.now() - startedAt) / 1000).toFixed(1)}s; the refusal below stands.`);
+    return probe;
+}
+
 async function start() {
     /* An explicit DATABASE_MODE=lite is a request, not a fallback: the rule this build enforces is
        that nothing serves the shipped dataset unless somebody asked for it by name. So the probe
        runs for full mode and for the default, and never for lite. */
     const wanted = String(process.env.DATABASE_MODE || '').trim().toLowerCase();
-    const probe = wanted === 'lite' ? { ok: true } : await probeDatabases();
+    const probe = wanted === 'lite' ? { ok: true } : await probeDatabasesWithWait();
     if (!probe.ok) {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
