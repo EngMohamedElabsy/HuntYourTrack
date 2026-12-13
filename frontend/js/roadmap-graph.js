@@ -502,7 +502,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var pats = ((layer.match && layer.match.any) || []).map(function (p) {
       try { return new RegExp(p, 'i'); } catch (e) { return null; }
     }).filter(Boolean);
+    /* the same pool the onboarding plan draws from (roadmap-layers.js owns the rule): a step that
+       counted a course the plan refuses to print would show two numbers for one step */
+    var eligible = (window.HYT_ROADMAP_LAYERS && typeof window.HYT_ROADMAP_LAYERS.planEligible === 'function')
+      ? window.HYT_ROADMAP_LAYERS.planEligible
+      : function () { return true; };
     var hits = pats.length ? CATALOG.filter(function (c) {
+      if (!eligible(c)) return false;
       var t = String(c.title || '');
       for (var i = 0; i < pats.length; i++) if (pats[i].test(t)) return true;
       return false;
@@ -3483,7 +3489,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       LADDERS = res[1] || null;
       layerCountCache = {};
       var remembered = rememberedTrack();
-      var track = state.track || remembered || (CATALOG[0] && CATALOG[0].track) || '';
+      /* A link may name the track it wants: the first-run flow hands its plan over as
+         roadmap.html?track=<a value the catalogue stores>, so the plan the student just chose is
+         the one the canvas opens instead of whatever this browser looked at last. A value the
+         catalogue does not hold is ignored rather than trusted - the same rule the track menu
+         applies - and the page falls back to the track it remembered. */
+      var asked = '';
+      try { asked = String(new URLSearchParams(window.location.search).get('track') || '').trim(); } catch (e) { asked = ''; }
+      var askedIsATrack = !!asked && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; });
+      var track = (askedIsATrack ? asked : '') || state.track || remembered || (CATALOG[0] && CATALOG[0].track) || '';
       var record = readJson(storeKey(track));
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
