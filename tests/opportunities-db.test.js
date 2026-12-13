@@ -49,7 +49,7 @@ async function account(role) {
     await queryAll('UPDATE app_users SET role = ? WHERE email = ?', ['admin', email]);
     const promoted = await queryAll('SELECT id FROM app_users WHERE email = ?', [email]);
     for (const scope of ADMIN_SCOPES) {
-      await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [promoted[0].id, scope]);
+      await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [promoted[0].id, scope]);
     }
   }
   const login = await call('/auth/login', {
