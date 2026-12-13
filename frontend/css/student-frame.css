@@ -177,32 +177,35 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
    how the rail's own spec broke (folded to 0, and static below 960 where it must stay a bar).
    The vertical centring is done with `translate`, which composes with the shell's transform
    instead of replacing it. */
-body.hyt-ws-body #hyt-dock.hyt-dock,
-body.hyt-ws-body .hyt-dock {
-  /* geometry is the shell's: it pins the rail, sizes it, folds it and gives the page the room
-     back. The frame paints the surface only - a width or a transform here fought the fold
-     (the page stopped moving by the width the dock gave up) and held the rail at 56px below
-     960 where the shell wants a bar along the bottom. */
-  border-radius: var(--radius-3xl);
-  background: color-mix(in srgb, var(--sf-card) 92%, transparent);
-  border: 1px solid var(--sf-line);
-  box-shadow: var(--sf-shadow);
-  backdrop-filter: blur(18px);
-  z-index: 55;
+/* Below 960 the dock is the shell's entirely - its bar along the bottom, its surface, its sizes.
+   The frame paints the desktop rail only: a surface or a tile size here made the student's phone
+   bar 54px tall where every other surface draws 56, and an earlier version of these rules turned
+   it into a vertical rail over the page. */
+@media (min-width: 961px) {
+  body.hyt-ws-body #hyt-dock.hyt-dock,
+  body.hyt-ws-body .hyt-dock {
+    border-radius: var(--radius-3xl);
+    background: color-mix(in srgb, var(--sf-card) 92%, transparent);
+    border: 1px solid var(--sf-line);
+    box-shadow: var(--sf-shadow);
+    backdrop-filter: blur(18px);
+    z-index: 55;
+  }
 }
 
+/* The rail's column layout is the desktop one. Below 960 the shell lays the dock out as a bar
+   along the bottom, and these two rules used to out-rank that: the row stayed a column, so the
+   phone got a 100px vertical rail pinned over the page. Layout at phone width is the shell's. */
 @media (min-width: 961px) {
   body.hyt-ws-body .hyt-dock { padding: 8px 6px; }
+  body.hyt-ws-body .hyt-dock .hyt-dock-tile { width: 42px; height: 42px; min-width: 42px; }
+  body.hyt-ws-body .hyt-dock .hyt-dock-row { flex-direction: column; gap: 4px; }
+  body.hyt-ws-body .hyt-dock .hyt-dock-track { flex-direction: column; gap: 4px; align-items: center; }
 }
 
-body.hyt-ws-body .hyt-dock .hyt-dock-row { flex-direction: column; gap: 4px; }
-
-body.hyt-ws-body .hyt-dock .hyt-dock-track { flex-direction: column; gap: 4px; align-items: center; }
-
+/* The tile's size is the desktop rail's too: at phone width the bar is the shell's, and a tile
+   sized here made the student's bar 54px against the 56px every other surface draws. */
 body.hyt-ws-body .hyt-dock .hyt-dock-tile {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
   border-radius: var(--radius-xl);
   display: grid;
   place-items: center;
@@ -929,8 +932,9 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
    Below the dock's breakpoint the page draws its own phone bar, so the rail is not
    pinned to the side; and the four figures fold to two so a number is never cut. */
 @media (max-width: 860px) {
-  /* the dock is the shell's at this width - a bar along the bottom - so nothing here moves it */
-  body.hyt-ws-body .hyt-dock .hyt-dock-name { display: none; }
+  /* the dock is the shell's at this width - a bar along the bottom, its own tile sizes, its own
+     labels. Nothing here touches it: hiding the names made the student's bar 308x54 where every
+     other surface draws 353x56. */
 
   body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
