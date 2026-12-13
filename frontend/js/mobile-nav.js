@@ -1,15 +1,12 @@
-/* HuntYourTrack · mobile header control
-   Home ships its own hamburger and drawer. Every other page lost its nav below 768px and
-   showed only the logo, which reads as a dead strip. This adds the same control, built from
-   the six site pages, wherever the page does not already have one. */
+/* HuntYourTrack · the phone navigation bar
+   This file used to build a hamburger and a drawer as well, on every page that did not already
+   have one. Both were dead: the button measured zero width at every width the site serves, so
+   nothing could press it, and the drawer it would have opened was never reachable. A control in
+   the DOM that nothing can see is worse than no control, so the pair is gone. The phone bar
+   below is what actually navigates on a small screen, and it is drawn by the same dock model as
+   every other page. */
 (function () {
   'use strict';
-  /* Home ships its own hamburger and its own bottom bar, so this file used to return before it
-     did anything there. That left the bar unmeasured on the one page that carries it in its own
-     markup: the page then fell back to a fixed reserve, and a bar that grows with the reader's
-     text size ended up over the end of the page. The guard now skips the builders, not the
-     file, so the measurement still runs. */
-  var hasMenu = !!document.querySelector('.mobile-menu-btn');
 
   /* A page that knows its own site root (the 404 page does, from the folder that serves
      css/style.css) is never "in pages": its entries are already written from the root. */
@@ -33,58 +30,6 @@
     ['pages/providers.html', 'Providers']
   ];
 
-  function build() {
-    var nav = document.getElementById('main-nav');
-    if (!nav) return;
-    var container = nav.querySelector('.nav-container') || nav;
-
-
-    var btn = document.createElement('button');
-    btn.className = 'mobile-menu-btn';
-    btn.id = 'hyt-mobile-toggle';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Open navigation');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
-    container.appendChild(btn);
-
-    var drawer = document.createElement('div');
-    drawer.className = 'mobile-drawer';
-    drawer.id = 'hyt-mobile-drawer';
-    drawer.innerHTML = links.map(function (l) {
-      var target = linkTarget(l[0]);
-      var current = (l[0].indexOf('pages/') === 0 ? l[0].slice(6) : l[0]) === here;
-      return '<a class="nav-link' + (current ? ' active' : '') + '" href="' + target + '"' + (current ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
-    }).join('') +
-      '<div style="display:flex;gap:.5rem;margin:1rem 0;">' +
-      '<button type="button" class="btn btn-secondary" id="hyt-mobile-theme" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;">Appearance</button></div>' +
-      '<div class="nav-cta-group" style="display:flex;flex-direction:column;gap:.5rem;">' +
-      '<a class="btn btn-primary" style="width:100%;" href="' + linkTarget('pages/auth.html') + '">Sign In</a></div>';
-    nav.appendChild(drawer);
-
-    function close() { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = drawer.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    drawer.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    document.addEventListener('click', function (e) {
-      if (!drawer.classList.contains('open')) return;
-      if (e.target.closest('#hyt-mobile-drawer') || e.target.closest('#hyt-mobile-toggle')) return;
-      close();
-    });
-    var theme = drawer.querySelector('#hyt-mobile-theme');
-    if (theme) theme.addEventListener('click', function () {
-      if (window.hytI18n && window.hytI18n.toggleTheme) window.hytI18n.toggleTheme();
-      else if (typeof window.toggleAppTheme === 'function') window.toggleAppTheme();
-      else {
-        var root = document.documentElement;
-        root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-      }
-    });
-  }
 
 
   /* The phone bar carries the destinations a visitor actually wants, in the order they
@@ -141,7 +86,7 @@
      box, same 2px stroke. fitNavIcon owns that maths, so the dock asks for it rather than
      repeating the numbers. */
   function fitDockIcons() { try { window.HYT_NAV_FIT && window.HYT_NAV_FIT.fit(); } catch (e) {} }
-  function boot() { if (!hasMenu) { build(); buildBottomBar(); } fitDockIcons(); reserveBarSpace(); setTimeout(reserveBarSpace, 400); setTimeout(reserveBarSpace, 1200); }
+  function boot() { buildBottomBar(); fitDockIcons(); reserveBarSpace(); setTimeout(reserveBarSpace, 400); setTimeout(reserveBarSpace, 1200); }
   window.addEventListener('resize', reserveBarSpace);
   window.addEventListener('orientationchange', reserveBarSpace);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot() });

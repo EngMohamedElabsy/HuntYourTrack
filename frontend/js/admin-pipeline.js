@@ -455,7 +455,7 @@
     return '<div class="hyt-pl-strip"><div class="hyt-pl-row"><div class="hyt-pl-track" role="tablist">' + steps.concat(tabs).map(function (t) {
       var on = t.id === ACTIVE;
       var dot = t.state ? '<span class="hyt-pl-dot ' + (PILL[t.state] || PILL.none)[0] + '" title="' + esc((PILL[t.state] || PILL.none)[1]) + '"></span>' : '';
-      return '<button type="button" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
+      return '<button type="button" id="pl-tab-' + esc(t.id) + '" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + '" role="tab" aria-controls="admin-pl-panel" tabindex="' + (on ? '0' : '-1') + '" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
         '<span class="hyt-pl-chip-num">' + esc(t.num) + '</span>' +
         '<span class="hyt-pl-chip-title">' + esc(t.short) + '</span>' + dot +
         '</button>';
@@ -476,6 +476,10 @@
     var host = document.getElementById('admin-pl-panel');
     if (!host) return;
     host.innerHTML = panelFor(ACTIVE);
+    /* The tabs say which panel they control, and the panel says which tab it belongs to. Without
+       the pair a screen reader read fifteen tabs and an unnamed region that happened to change. */
+    host.setAttribute('role', 'tabpanel');
+    host.setAttribute('aria-labelledby', 'pl-tab-' + ACTIVE);
     bindPanel();
   }
 
@@ -494,6 +498,28 @@
       b.addEventListener('click', function () { select(b.getAttribute('data-step')); });
     });
     var track = stripHost.querySelector('.hyt-pl-track');
+    /* A tablist is reached with one Tab and moved with the arrows. These chips answered to a
+       click only, so the fifteen stages could not be walked from a keyboard at all. Selecting
+       redraws the strip, so focus is put back on the chip that replaced the one that moved. */
+    if (track && !track.getAttribute('data-keys')) {
+      track.setAttribute('data-keys', '1');
+      track.addEventListener('keydown', function (e) {
+        var chips = Array.prototype.slice.call(track.querySelectorAll('[data-step]'));
+        var at = chips.indexOf(document.activeElement);
+        if (at < 0) return;
+        var next = -1;
+        if (e.key === 'ArrowRight') next = (at + 1) % chips.length;
+        else if (e.key === 'ArrowLeft') next = (at - 1 + chips.length) % chips.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = chips.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        var id = chips[next].getAttribute('data-step');
+        select(id);
+        var again = document.getElementById('pl-tab-' + id);
+        if (again) again.focus();
+      });
+    }
     if (track && !track.getAttribute('data-edges')) {
       track.setAttribute('data-edges', '1');
       track.addEventListener('scroll', syncStripEdges, { passive: true });

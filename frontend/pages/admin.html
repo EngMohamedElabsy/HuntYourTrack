@@ -1068,6 +1068,7 @@
                 m.classList.remove('open', 'is-fixed');
                 m.style.top = '';
                 m.style.left = '';
+                delete m.__trigger;
                 /* Sent back to the cell it belongs to, so the next press finds it as the button's
                    next sibling again. */
                 if (m.__home) {
@@ -1085,6 +1086,7 @@
                rows underneath (the point over "Delete account" hit a cell of the row below), because
                a cell's own stacking context keeps its descendants under the next row. */
             menu.__home = btn.parentNode;
+            menu.__trigger = btn;
             document.body.appendChild(menu);
             menu.classList.add('is-fixed', 'open');
             const r = btn.getBoundingClientRect();
@@ -1099,7 +1101,23 @@
             if (box.bottom > window.innerHeight - 8) {
                 menu.style.top = Math.max(8, r.top - box.height - 4) + 'px';
             }
+            /* The menu lives on the body while it is open, so Tab from the button that opened it
+               went to the end of the page instead of into the menu. Focus the first item that can
+               be pressed, and let Escape put it back on the button. */
+            const first = menu.querySelector('button:not([disabled])');
+            if (first) { try { first.focus(); } catch (e) { /* not focusable: the menu is still clickable */ } }
         }
+        /* Escape closes the open row menu and returns focus to the ⋮ it came from. Without this the
+           only way back to the row was a press somewhere else on the page. */
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const open = document.querySelector('.hyt-kebab-menu.open');
+            if (!open) return;
+            const trigger = open.__trigger;
+            e.preventDefault();
+            closeKebabMenus();
+            if (trigger && document.contains(trigger) && typeof trigger.focus === 'function') trigger.focus();
+        });
         document.addEventListener('click', (e) => {
             /* A press inside the menu is a choice: the menu closes on it. Left open, it stayed on
                screen after its row was re-rendered away, floating over the panel with nothing
