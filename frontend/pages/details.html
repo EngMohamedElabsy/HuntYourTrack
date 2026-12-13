@@ -737,7 +737,7 @@
             /* The same rule as the card: a course's photograph is the banner its own page declares
                for itself, not a picture of the course, so the course hero paints no photograph. An
                opportunity keeps the image its source publishes. */
-            const thumb = isJob ? '' : (isCourse ? '' : item.imageUrl);
+            const thumb = isJob || isCourse ? '' : window.HYT_CARDS.opportunityImage(item);
             /* A link an employer typed is not a link we can trust: type=url accepts javascript:.
                Only http(s) reaches an href. */
             const rawActionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);

@@ -144,12 +144,12 @@
     "desc": "Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.",
     "deadline": "2027-06-15",
     "applyUrl": "https://www.nti.sci.eg/summertraining/",
-    "localFallbackThumbnail": "../assets/logos/national-telecommunication-institute.jpg",
     "region": "",
     "language": "",
     "endDate": "2027-06-15",
-    "imageUrl": "../assets/logos/national-telecommunication-institute.jpg",
-    "thumbnail": "../assets/logos/national-telecommunication-institute.jpg"
+    "imageUrl": "",
+    "thumbnail": "",
+    "file": "logos/national-telecommunication-institute.jpg"
   },
   {
     "id": "opp-egypt-iti-2027",
@@ -159,12 +159,12 @@
     "desc": "Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.",
     "deadline": "2027-07-01",
     "applyUrl": "https://iti.gov.eg/",
-    "localFallbackThumbnail": "../assets/logos/information-technology-institute-iti.png",
     "region": "",
     "language": "",
     "endDate": "2027-07-01",
-    "imageUrl": "../assets/logos/information-technology-institute-iti.png",
-    "thumbnail": "../assets/logos/information-technology-institute-iti.png"
+    "imageUrl": "",
+    "thumbnail": "",
+    "file": "logos/information-technology-institute-iti.png"
   },
   {
     "id": "opp-egypt-maharatech-2027",
@@ -174,12 +174,12 @@
     "desc": "Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.",
     "deadline": "2027-12-31",
     "applyUrl": "https://maharatech.gov.eg/mod/page/view.php?id=14187",
-    "localFallbackThumbnail": "../assets/logos/information-technology-institute-iti.png",
     "region": "",
     "language": "",
     "endDate": "2027-12-31",
-    "imageUrl": "../assets/logos/information-technology-institute-iti.png",
-    "thumbnail": "../assets/logos/information-technology-institute-iti.png"
+    "imageUrl": "",
+    "thumbnail": "",
+    "file": "logos/information-technology-institute-iti.png"
   },
   {
     "id": "opp-egypt-creativa-2027",
@@ -189,12 +189,12 @@
     "desc": "ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.",
     "deadline": "2027-06-20",
     "applyUrl": "https://creativa.gov.eg/",
-    "localFallbackThumbnail": "assets/logos/depi logo.png",
     "region": "",
     "language": "",
     "endDate": "2027-06-20",
-    "imageUrl": "assets/logos/depi logo.png",
-    "thumbnail": "assets/logos/depi logo.png"
+    "imageUrl": "",
+    "thumbnail": "",
+    "file": "logos/depi logo.png"
   },
   {
     "id": "opp-egypt-fawry-2027",
@@ -204,12 +204,12 @@
     "desc": "Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.",
     "deadline": "2027-05-30",
     "applyUrl": "https://www.fawry.com/",
-    "localFallbackThumbnail": "assets/logos/fawry-logo.webp",
     "region": "Other / not recorded",
     "language": "",
     "endDate": "2027-05-30",
     "imageUrl": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
-    "thumbnail": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png"
+    "thumbnail": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
+    "file": "logos/fawry-logo.webp"
   },
   {
     "id": "opp-gh-databricks-6866538002",
@@ -630,10 +630,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-tamara-5042560101.jpg",
-    "thumbnail": "../assets/opportunities/opp-tamara-5042560101.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-tamara-5042560101.jpg"
   },
   {
     "id": "opp-tamara-4996993101",
@@ -657,10 +658,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-tamara-4996993101.jpg",
-    "thumbnail": "../assets/opportunities/opp-tamara-4996993101.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-tamara-4996993101.jpg"
   },
   {
     "id": "opp-wppmedia-5493389008",
@@ -714,10 +716,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-qlub-919bd5d1-4bf.jpg",
-    "thumbnail": "../assets/opportunities/opp-qlub-919bd5d1-4bf.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-qlub-919bd5d1-4bf.jpg"
   },
   {
     "id": "opp-qlub-9f5d1bad-b9c",
@@ -741,10 +744,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-qlub-9f5d1bad-b9c.jpg",
-    "thumbnail": "../assets/opportunities/opp-qlub-9f5d1bad-b9c.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-qlub-9f5d1bad-b9c.jpg"
   },
   {
     "id": "opp-ghobashgroup-744000151023",
@@ -1779,10 +1783,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8194692.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8194692.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8194692.jpg"
   },
   {
     "id": "opp-agoda-8335928",
@@ -1817,10 +1822,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335928.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335928.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335928.jpg"
   },
   {
     "id": "opp-agoda-8335925",
@@ -1844,10 +1850,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335925.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335925.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335925.jpg"
   },
   {
     "id": "opp-agoda-8358205",
@@ -1882,10 +1889,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358205.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358205.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358205.jpg"
   },
   {
     "id": "opp-agoda-8358246",
@@ -1920,10 +1928,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358246.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358246.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358246.jpg"
   },
   {
     "id": "opp-agoda-8358252",
@@ -1958,10 +1967,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358252.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358252.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358252.jpg"
   },
   {
     "id": "opp-agoda-8335941",
@@ -1996,10 +2006,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335941.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335941.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335941.jpg"
   },
   {
     "id": "opp-agoda-8305482",
@@ -2023,10 +2034,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8305482.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8305482.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8305482.jpg"
   },
   {
     "id": "opp-agoda-8335900",
@@ -2050,10 +2062,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335900.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335900.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335900.jpg"
   },
   {
     "id": "opp-agoda-8358244",
@@ -2088,10 +2101,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358244.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358244.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358244.jpg"
   },
   {
     "id": "opp-agoda-8355555",
@@ -2115,10 +2129,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8355555.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8355555.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8355555.jpg"
   },
   {
     "id": "opp-agoda-8335899",
@@ -2142,10 +2157,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335899.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335899.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335899.jpg"
   },
   {
     "id": "opp-agoda-8335897",
@@ -2169,10 +2185,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335897.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335897.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335897.jpg"
   },
   {
     "id": "opp-agoda-8335898",
@@ -2196,10 +2213,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335898.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335898.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335898.jpg"
   },
   {
     "id": "opp-agoda-8329779",
@@ -2223,10 +2241,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8329779.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8329779.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8329779.jpg"
   },
   {
     "id": "opp-agoda-8335927",
@@ -2261,10 +2280,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335927.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335927.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335927.jpg"
   },
   {
     "id": "opp-agoda-8335901",
@@ -2288,10 +2308,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335901.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335901.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335901.jpg"
   },
   {
     "id": "opp-agoda-8335922",
@@ -2326,10 +2347,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335922.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335922.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335922.jpg"
   },
   {
     "id": "opp-agoda-8358261",
@@ -2364,10 +2386,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358261.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358261.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358261.jpg"
   },
   {
     "id": "opp-agoda-8355617",
@@ -2391,10 +2414,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8355617.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8355617.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8355617.jpg"
   },
   {
     "id": "opp-agoda-8335915",
@@ -2418,10 +2442,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335915.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335915.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335915.jpg"
   },
   {
     "id": "opp-agoda-8357813",
@@ -2445,10 +2470,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8357813.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8357813.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8357813.jpg"
   },
   {
     "id": "opp-agoda-8419880",
@@ -2472,10 +2498,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8419880.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8419880.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8419880.jpg"
   },
   {
     "id": "opp-agoda-8357910",
@@ -2499,10 +2526,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8357910.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8357910.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8357910.jpg"
   },
   {
     "id": "opp-agoda-8305510",
@@ -2526,10 +2554,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8305510.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8305510.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8305510.jpg"
   },
   {
     "id": "opp-agoda-8358027",
@@ -2553,10 +2582,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358027.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358027.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358027.jpg"
   },
   {
     "id": "opp-agoda-8364743",
@@ -2580,10 +2610,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8364743.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8364743.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8364743.jpg"
   },
   {
     "id": "opp-agoda-8335924",
@@ -2607,10 +2638,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8335924.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8335924.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8335924.jpg"
   },
   {
     "id": "opp-agoda-8358031",
@@ -2634,10 +2666,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358031.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358031.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358031.jpg"
   },
   {
     "id": "opp-agoda-8357825",
@@ -2661,10 +2694,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8357825.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8357825.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8357825.jpg"
   },
   {
     "id": "opp-agoda-8358028",
@@ -2688,10 +2722,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358028.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358028.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358028.jpg"
   },
   {
     "id": "opp-agoda-8357826",
@@ -2715,10 +2750,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8357826.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8357826.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8357826.jpg"
   },
   {
     "id": "opp-agoda-8358017",
@@ -2742,10 +2778,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358017.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358017.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358017.jpg"
   },
   {
     "id": "opp-agoda-8358032",
@@ -2769,10 +2806,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8358032.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8358032.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8358032.jpg"
   },
   {
     "id": "opp-agoda-8305517",
@@ -2796,10 +2834,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8305517.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8305517.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8305517.jpg"
   },
   {
     "id": "opp-agoda-8357802",
@@ -2823,10 +2862,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8357802.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8357802.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8357802.jpg"
   },
   {
     "id": "opp-agoda-8416604",
@@ -2850,10 +2890,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-agoda-8416604.jpg",
-    "thumbnail": "../assets/opportunities/opp-agoda-8416604.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-agoda-8416604.jpg"
   },
   {
     "id": "opp-andurilindustries-5261731007",
@@ -4094,10 +4135,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8383449.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8383449.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8383449.jpg"
   },
   {
     "id": "opp-cloudflare-8274790",
@@ -4121,10 +4163,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8274790.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8274790.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8274790.jpg"
   },
   {
     "id": "opp-cloudflare-8332008",
@@ -4148,10 +4191,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8332008.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8332008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8332008.jpg"
   },
   {
     "id": "opp-cloudflare-8328914",
@@ -4175,10 +4219,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8328914.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8328914.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8328914.jpg"
   },
   {
     "id": "opp-cloudflare-8245197",
@@ -4213,10 +4258,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8245197.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8245197.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8245197.jpg"
   },
   {
     "id": "opp-cloudflare-8199958",
@@ -4251,10 +4297,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8199958.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8199958.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8199958.jpg"
   },
   {
     "id": "opp-cloudflare-8245211",
@@ -4289,10 +4336,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-cloudflare-8245211.jpg",
-    "thumbnail": "../assets/opportunities/opp-cloudflare-8245211.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-cloudflare-8245211.jpg"
   },
   {
     "id": "opp-deliveroo-8331619",
@@ -4397,10 +4445,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5491799008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5491799008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5491799008.jpg"
   },
   {
     "id": "opp-jensenhughes-5454783008",
@@ -4424,10 +4473,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5454783008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5454783008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5454783008.jpg"
   },
   {
     "id": "opp-jensenhughes-5478909008",
@@ -4451,10 +4501,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5478909008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5478909008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5478909008.jpg"
   },
   {
     "id": "opp-jensenhughes-5430985008",
@@ -4478,10 +4529,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5430985008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5430985008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5430985008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419176008",
@@ -4505,10 +4557,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419176008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419176008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419176008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419178008",
@@ -4532,10 +4585,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419178008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419178008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419178008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419166008",
@@ -4559,10 +4613,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419166008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419166008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419166008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419182008",
@@ -4586,10 +4641,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419182008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419182008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419182008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419184008",
@@ -4613,10 +4669,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419184008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419184008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419184008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419186008",
@@ -4640,10 +4697,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419186008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419186008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419186008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419190008",
@@ -4667,10 +4725,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419190008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419190008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419190008.jpg"
   },
   {
     "id": "opp-jensenhughes-5419194008",
@@ -4694,10 +4753,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5419194008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5419194008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5419194008.jpg"
   },
   {
     "id": "opp-jensenhughes-5253094008",
@@ -4721,10 +4781,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5253094008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5253094008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5253094008.jpg"
   },
   {
     "id": "opp-jensenhughes-5462641008",
@@ -4748,10 +4809,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5462641008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5462641008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5462641008.jpg"
   },
   {
     "id": "opp-jensenhughes-5432971008",
@@ -4775,10 +4837,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-jensenhughes-5432971008.jpg",
-    "thumbnail": "../assets/opportunities/opp-jensenhughes-5432971008.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-jensenhughes-5432971008.jpg"
   },
   {
     "id": "opp-scaleai-4735665005",
@@ -5839,10 +5902,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-d457e0f1-241.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-d457e0f1-241.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-d457e0f1-241.jpg"
   },
   {
     "id": "opp-alan-207a6ec4-183",
@@ -5866,10 +5930,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-207a6ec4-183.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-207a6ec4-183.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-207a6ec4-183.jpg"
   },
   {
     "id": "opp-alan-9c4eb7ab-229",
@@ -5893,10 +5958,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-9c4eb7ab-229.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-9c4eb7ab-229.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-9c4eb7ab-229.jpg"
   },
   {
     "id": "opp-alan-142ad7db-696",
@@ -5920,10 +5986,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-142ad7db-696.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-142ad7db-696.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-142ad7db-696.jpg"
   },
   {
     "id": "opp-alan-d6503250-7e2",
@@ -5947,10 +6014,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-d6503250-7e2.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-d6503250-7e2.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-d6503250-7e2.jpg"
   },
   {
     "id": "opp-alan-a725479a-de8",
@@ -5974,10 +6042,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-alan-a725479a-de8.jpg",
-    "thumbnail": "../assets/opportunities/opp-alan-a725479a-de8.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-alan-a725479a-de8.jpg"
   },
   {
     "id": "opp-atlys-b64524ad-e4a",
@@ -6066,10 +6135,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-fcdb8407-20b.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-fcdb8407-20b.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-fcdb8407-20b.jpg"
   },
   {
     "id": "opp-mistral.ai-de46ba8b-00c",
@@ -6093,10 +6163,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-de46ba8b-00c.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-de46ba8b-00c.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-de46ba8b-00c.jpg"
   },
   {
     "id": "opp-mistral.ai-e3fef906-587",
@@ -6120,10 +6191,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-e3fef906-587.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-e3fef906-587.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-e3fef906-587.jpg"
   },
   {
     "id": "opp-mistral.ai-f7245b49-92a",
@@ -6158,10 +6230,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-f7245b49-92a.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-f7245b49-92a.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-f7245b49-92a.jpg"
   },
   {
     "id": "opp-mistral.ai-7c401bbf-ee6",
@@ -6196,10 +6269,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-7c401bbf-ee6.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-7c401bbf-ee6.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-7c401bbf-ee6.jpg"
   },
   {
     "id": "opp-mistral.ai-7bad9d50-add",
@@ -6223,10 +6297,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-7bad9d50-add.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-7bad9d50-add.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-7bad9d50-add.jpg"
   },
   {
     "id": "opp-mistral.ai-36f5f453-92c",
@@ -6261,10 +6336,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-36f5f453-92c.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-36f5f453-92c.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-36f5f453-92c.jpg"
   },
   {
     "id": "opp-mistral.ai-f2443351-610",
@@ -6299,10 +6375,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-mistral.ai-f2443351-610.jpg",
-    "thumbnail": "../assets/opportunities/opp-mistral.ai-f2443351-610.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-mistral.ai-f2443351-610.jpg"
   },
   {
     "id": "opp-qlub-895a35f1-014",
@@ -6326,10 +6403,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-qlub-895a35f1-014.jpg",
-    "thumbnail": "../assets/opportunities/opp-qlub-895a35f1-014.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-qlub-895a35f1-014.jpg"
   },
   {
     "id": "opp-qlub-043a89ed-502",
@@ -6353,10 +6431,11 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-qlub-043a89ed-502.jpg",
-    "thumbnail": "../assets/opportunities/opp-qlub-043a89ed-502.jpg",
+    "imageUrl": "",
+    "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200"
+    "_vcode": "page_200",
+    "file": "opportunities/opp-qlub-043a89ed-502.jpg"
   },
   {
     "id": "opp-aecom2-744000165842",
@@ -7246,9 +7325,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-whs-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-whs-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-whs-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-financial-analyst-intern",
@@ -7272,9 +7352,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-financial-analyst-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-financial-analyst-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-financial-analyst-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-program-manager-intern-amazon-opera",
@@ -7298,9 +7379,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg"
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio",
@@ -7324,9 +7406,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg"
   },
   {
     "id": "opp-amazon-2027-graduate-area-manager",
@@ -7350,9 +7433,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-graduate-area-manager.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-graduate-area-manager.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-graduate-area-manager.jpg"
   },
   {
     "id": "opp-amazon-2027-whs-intern-10615308",
@@ -7376,9 +7460,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-whs-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-whs-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-whs-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-program-manager-intern",
@@ -7402,9 +7487,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-program-manager-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-program-manager-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-program-manager-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern",
@@ -7428,9 +7514,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-facilities-coordinator-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-financial-analyst-intern-10615306",
@@ -7454,9 +7541,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-financial-analyst-intern.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-financial-analyst-intern.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-financial-analyst-intern.jpg"
   },
   {
     "id": "opp-amazon-2027-operations-intern-fc-operations",
@@ -7480,9 +7568,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-operations-intern-fc-operations.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-operations-intern-fc-operations.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-operations-intern-fc-operations.jpg"
   },
   {
     "id": "opp-amazon-data-center-engineering-operations-2027-",
@@ -7506,9 +7595,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg"
   },
   {
     "id": "opp-amazon-data-center-technician-2027-internship",
@@ -7532,9 +7622,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-data-center-technician-2027-internship.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-data-center-technician-2027-internship.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-data-center-technician-2027-internship.jpg"
   },
   {
     "id": "opp-amazon-data-center-infra-engineer-2027-internsh",
@@ -7558,9 +7649,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-data-center-infra-engineer-2027-internsh.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-data-center-infra-engineer-2027-internsh.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-data-center-infra-engineer-2027-internsh.jpg"
   },
   {
     "id": "opp-amazon-aws-commercial-sales-internship",
@@ -7584,9 +7676,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-aws-commercial-sales-internship.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-aws-commercial-sales-internship.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-aws-commercial-sales-internship.jpg"
   },
   {
     "id": "opp-amazon-2027-graduate-area-shift-manager",
@@ -7610,9 +7703,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-graduate-area-shift-manager.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-graduate-area-shift-manager.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-graduate-area-shift-manager.jpg"
   },
   {
     "id": "opp-amazon-2027-hr-intern-amazon-operations",
@@ -7636,9 +7730,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-hr-intern-amazon-operations.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-hr-intern-amazon-operations.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-hr-intern-amazon-operations.jpg"
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10544291",
@@ -7662,9 +7757,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg"
   },
   {
     "id": "opp-amazon-2027-program-manager-intern-amazon-opera-10574393",
@@ -7688,9 +7784,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-program-manager-intern-amazon-opera.jpg"
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10555812",
@@ -7714,9 +7811,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg"
   },
   {
     "id": "opp-amazon-physical-security-specialist-intern-2027",
@@ -7740,9 +7838,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-physical-security-specialist-intern-2027.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-physical-security-specialist-intern-2027.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-physical-security-specialist-intern-2027.jpg"
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10544288",
@@ -7766,9 +7865,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-area-manager-intern-amazon-operatio.jpg"
   },
   {
     "id": "opp-amazon-2027-account-rep-intern-amazon-payments",
@@ -7792,9 +7892,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-account-rep-intern-amazon-payments.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-account-rep-intern-amazon-payments.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-account-rep-intern-amazon-payments.jpg"
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern-relia",
@@ -7818,9 +7919,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg"
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern-relia-10600865",
@@ -7844,9 +7946,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-facilities-coordinator-intern-relia.jpg"
   },
   {
     "id": "opp-amazon-2027-retail-vendor-manager-intern-mena-r",
@@ -7870,9 +7973,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-retail-vendor-manager-intern-mena-r.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-retail-vendor-manager-intern-mena-r.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-retail-vendor-manager-intern-mena-r.jpg"
   },
   {
     "id": "opp-amazon-data-center-engineering-operations-2027--10573069",
@@ -7896,9 +8000,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-data-center-engineering-operations-2027-.jpg"
   },
   {
     "id": "opp-amazon-data-center-technician-2027-internship-10573268",
@@ -7922,9 +8027,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-data-center-technician-2027-internship.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-data-center-technician-2027-internship.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-data-center-technician-2027-internship.jpg"
   },
   {
     "id": "opp-amazon-graduate-area-manager-ksa-national",
@@ -7948,9 +8054,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-graduate-area-manager-ksa-national.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-graduate-area-manager-ksa-national.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-graduate-area-manager-ksa-national.jpg"
   },
   {
     "id": "opp-amazon-2027-graduate-area-manager-ksa-national",
@@ -7974,9 +8081,10 @@
     "startDate": "",
     "endDate": "",
     "applicantsCount": "",
-    "imageUrl": "../assets/opportunities/opp-amazon-2027-graduate-area-manager-ksa-national.jpg",
-    "thumbnail": "../assets/opportunities/opp-amazon-2027-graduate-area-manager-ksa-national.jpg",
-    "verifiedAt": ""
+    "imageUrl": "",
+    "thumbnail": "",
+    "verifiedAt": "",
+    "file": "opportunities/opp-amazon-2027-graduate-area-manager-ksa-national.jpg"
   },
   {
     "id": "opp-board-intern-solutions-engineer-dach-a",
