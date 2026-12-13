@@ -3031,11 +3031,28 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    flipped, so the card visibly grew as it turned over. The transition gets its own layer anyway,
    so the hint now covers only the settling animation and the card is the same size on both faces. */
 .hyt-3d-card.is-settling .hyt-3d-inner { will-change: transform; }
+/* The 3D chain, made explicit for WebKit as well as Blink.
+   He reports the card disappearing entirely when he turns it - not an empty back, no card at all.
+   That is what a flattened 3D subtree looks like: the browser stops honouring preserve-3d, both
+   faces are hidden by backface-visibility, and nothing is painted. Chromium never did it, and our
+   browser suite only runs Chromium, so it was invisible to us.
+   Two things can flatten this subtree, and both are removed or stood down here:
+   - containment: content-visibility on the element that carries preserve-3d. It stays for the
+     scroll saving on a resting card and stands down for the turn, which is the only time it can
+     bite;
+   - a face with no layer of its own: each face now carries translateZ(0.01px), the standard fix
+     for a rotated child that paints behind its sibling in Safari, and each face paints a
+     background, so a face can never read as a hole in the card. */
+.hyt-3d-card.is-flipped .hyt-3d-inner,
+.hyt-3d-card.is-settling .hyt-3d-inner,
+.hyt-3d-card.is-dragging .hyt-3d-inner { content-visibility: visible; }
 .hyt-3d-face {
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  -webkit-transform-style: flat; transform-style: flat;
+  background: var(--color-card);
 }
-.hyt-3d-front { -webkit-transform: rotateY(0deg); transform: rotateY(0deg); }
-.hyt-3d-back { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); overflow: hidden; }
+.hyt-3d-front { -webkit-transform: rotateY(0deg) translateZ(0.01px); transform: rotateY(0deg) translateZ(0.01px); }
+.hyt-3d-back { -webkit-transform: rotateY(180deg) translateZ(0.01px); transform: rotateY(180deg) translateZ(0.01px); overflow: hidden; }
 
 /* ── The flip shell paints nothing of its own ────────────────────────────── */
 /* .hyt-unified-card carries a translucent white gloss as a background-image, and the shared card
