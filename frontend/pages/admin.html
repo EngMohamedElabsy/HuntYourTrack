@@ -2745,7 +2745,17 @@
                             <div style="height:100%;width:${Math.round((r.count / total) * 100)}%;background:${r.color};border-radius:var(--radius-pill);"></div>
                         </div>
                     </div>
-                `).join('');
+                `).join('')
+                    /* The bars end without saying what they add up to, and this card was the short
+                       side of the overview's row - 272px beside a 470px neighbour, so the column
+                       under it was a hole. The total is the figure a reader adds up anyway, so it
+                       is the card's own last line: same width as the bars, label on the same left
+                       edge as theirs, number on the same right edge as theirs, and a hairline
+                       between the parts and the sum. It is the same count the registered-accounts
+                       tile reads, from the same answer. */
+                    + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-top:.15rem;padding-top:.6rem;border-top:1px solid var(--color-border);font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;">'
+                    + '<span>Accounts in all</span><span>' + (Number(srv.total) || 0).toLocaleString() + '</span>'
+                    + '</div>';
                 if (srcNote) rolesRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.55rem 0 0;font-size:.76rem;">Counted from the accounts stored on this device' + srcNote + '</p>');
                 }
             }
