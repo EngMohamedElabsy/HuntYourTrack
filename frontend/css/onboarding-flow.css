@@ -783,13 +783,19 @@ textarea.ob-input {
        rule for the flow instead of a height budget per page. The card's content scrolls behind it,
        and because a sticky footer still takes its space in the flow, nothing can come to rest
        underneath it. */
+    /* Pinned above the site's floating dock, not at the window's bottom edge: at bottom:0 the bar
+       came to rest over the middle of the card - the dock's height and the page's own bottom
+       padding pushed it up - and the block under it (the live CV, on the first question) ran on
+       behind it with its last lines cut off. The offset is the dock's own height and gap, so the
+       bar sits exactly where the dock begins and no content comes to rest under either. */
     .ob-card:not(.ob-card-plan) .ob-foot {
         position: sticky;
-        bottom: 0;
+        bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
         z-index: 5;
         margin-top: var(--space-4);
         padding-bottom: var(--space-2);
         background: var(--surface-raised);
+        border-top: 1px solid var(--border);
     }
 
     /* the dock is a floating pill with a 12px gap at each side, so a card passing the bottom edge
@@ -812,12 +818,10 @@ textarea.ob-input {
 
 @media screen and (max-width: 900px) {
     .ob-shell {
-        /* the column ends where the dock begins, and scrolls inside itself from there. The height
-           the bar above it takes is measured at mount and handed in as --ob-shell-top, so nothing
-           here is a guess about another element's size. */
-        max-height: calc(100dvh - var(--ob-shell-top, 63px) - 56px - var(--space-3) - env(safe-area-inset-bottom, 0px));
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        /* The page scrolls; the column is not its own scroll container any more. As one it ended
+           where the dock begins and clipped the card inside itself, so a card taller than the
+           viewport lost its last lines behind the pinned footer with no way to scroll them into
+           view. The bottom padding still reserves the dock's height, so nothing ends under it. */
         padding-bottom: calc(var(--space-6) + 56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
         margin-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
     }
@@ -1220,4 +1224,16 @@ textarea.ob-input {
         align-items: stretch;
         gap: var(--space-2);
     }
+}
+
+/* ── the question heading, when it takes focus ───────────────────────────────
+   The heading is focused on every step so a screen reader reads the question before the answers.
+   It is not a control, so it does not wear the control's focus ring: the ring on a line of type
+   reads as a field that is selected, and on the first question it looked like the title had been
+   clicked. Two classes so it settles the shared rule in student-frame.css, which this file is
+   loaded before. */
+.ob-card .ob-q:focus,
+.ob-card .ob-q:focus-visible {
+    outline: none;
+    box-shadow: none;
 }
