@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const { loadPlan } = require('../backend/db/migration-plan');
 
 const ROOT = path.join(__dirname, '..');
 const env = require('../backend/config/env');
@@ -141,10 +142,11 @@ async function main() {
   /* ------------------------------------------------------------------ 3 */
   out('');
   out('[3/7] migrations');
-  const sqlDir = path.join(ROOT, 'database', 'sql', 'core');
-  const migrations = fs.readdirSync(sqlDir).filter((f) => f.endsWith('.sql')).sort();
+  // The migrations and their order come from database/sql/manifest.json, the same list the runner
+  // reads, so this check cannot disagree with what `npm run migrate` would do.
+  const migrations = loadPlan().map((entry) => entry.file);
   if (!mysqlUp) {
-    skip('migrations', `${migrations.length} files in database/sql/core, not readable without MySQL`);
+    skip('migrations', `${migrations.length} migrations in database/sql, not readable without MySQL`);
   } else {
     try {
       const { queryAll } = require('../backend/db/mysql');
