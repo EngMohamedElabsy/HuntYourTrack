@@ -139,7 +139,7 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
       );
       for (const scope of account.scopes || []) {
         await conn.execute(
-          'INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)',
+          'INSERT IGNORE INTO admin_scopes (account_id, scope, granted_by) VALUES (?, ?, ?)',
           [res.insertId, scope, head ? head.id : null]
         );
       }

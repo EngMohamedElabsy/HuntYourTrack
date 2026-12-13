@@ -434,7 +434,7 @@ async function adminScopesOf(userId) {
     const pool = await getMysqlPool();
     if (!pool) return [];
     try {
-        const [rows] = await pool.execute('SELECT scope FROM admin_scopes WHERE user_id = ?', [userId]);
+        const [rows] = await pool.execute('SELECT scope FROM admin_scopes WHERE account_id = ?', [userId]);
         return rows.map((r) => r.scope);
     } catch {
         return [];
