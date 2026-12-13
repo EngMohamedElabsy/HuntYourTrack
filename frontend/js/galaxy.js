@@ -1457,7 +1457,8 @@
            sentence that used to sit here restated every one of them, and the audit measured it at
            83 words under a map a visitor is trying to read. One line now, and the numbers stay in
            the console line below for anyone checking the drawing. */
-        hint.innerHTML = 'Each dot is one catalogue row.';
+        hint.innerHTML = 'Each dot is one catalogue row. <b>' + num(coursePoints) + '</b> course points, <b>'
+          + num(cc.opps) + '</b> internships, <b>' + num(cc.jobs) + '</b> jobs.';
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
             ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
