@@ -638,7 +638,7 @@
            the bar, unpinned takes it out. A guest page has no bell to begin with, and that stays. */
         var bellWrap = document.querySelector('.hyt-ws-user-cluster .hyt-notif-wrap');
         if (bellWrap && bellWrap.getAttribute('data-guest') !== '1') {
-            bellWrap.style.display = pinned.indexOf('bell') >= 0 ? 'inline-flex' : 'none';
+            bellWrap.style.display = visibleBarKeys().indexOf('bell') >= 0 ? 'inline-flex' : 'none';
         }
         document.querySelectorAll('.hyt-account-menu-pin').forEach(function (btn) {
             var key = btn.getAttribute('data-pin');
@@ -2124,7 +2124,10 @@
            not lose their notifications by landing on the public page. Signed out there is nothing
            to notify, and the bar stays two controls wide. */
         var bell = document.getElementById('hyt-public-bell');
-        if (bell) bell.style.display = o.signedOut ? 'none' : 'inline-flex';
+        if (bell) {
+            bell.setAttribute('data-guest', o.signedOut ? '1' : '0');
+            bell.style.display = !o.signedOut && visibleBarKeys().indexOf('bell') >= 0 ? 'inline-flex' : 'none';
+        }
     }
 
     /* render() draws the bar; mount() draws it and wires it. The public page called render() on
