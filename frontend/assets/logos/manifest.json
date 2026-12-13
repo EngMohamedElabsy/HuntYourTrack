@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-08",
- "total_files": 1625,
+ "total_files": 1627,
  "provider_logos": {
   "360learning": {
    "file": "360learning.png",
@@ -5220,6 +5220,13 @@
    "width": 96,
    "height": 31
   },
+  "major-league-hacking": {
+   "name": "Major League Hacking (MLH)",
+   "file": "mlh-official.png",
+   "source": "https://static.mlh.io/brand-assets/logo/official/mlh-logo-color.svg",
+   "width": 228,
+   "height": 96
+  },
   "makemytrip": {
    "file": "makemytrip.png",
    "source": "repo:pre-existing",
@@ -7686,6 +7693,13 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 27
+  },
+  "scale-ai": {
+   "name": "Scale AI",
+   "file": "scale-ai-official.png",
+   "source": "https://scale.com/favicon.svg",
+   "width": 96,
+   "height": 96
   },
   "scandinavian-airlines": {
    "file": "scandinavian-airlines.png",
