@@ -152,8 +152,10 @@ router.get('/admin/users', ...adminScope('manage_users'), asyncHandler(async (re
       rows.map((r) => r.id)
     );
     for (const row of scopeRows) {
-      if (!scopesByUser.has(row.user_id)) scopesByUser.set(row.user_id, []);
-      scopesByUser.get(row.user_id).push(row.scope);
+      /* account_id, the name the column carries since 052: reading user_id here put every scope
+         under the key NaN, so the listing reported every administrator as holding none. */
+      if (!scopesByUser.has(row.account_id)) scopesByUser.set(row.account_id, []);
+      scopesByUser.get(row.account_id).push(row.scope);
     }
   }
   res.json(paged(rows.map((r) => userOut(r, scopesByUser.get(r.id) || [])), countRow.total, page, limit, 'users'));
@@ -241,7 +243,7 @@ async function adminTeam() {
   const rows = await queryAll('SELECT id, uuid, email, full_name, role, status, admin_head_id FROM accounts');
   const scopesByUser = new Map();
   for (const r of await queryAll('SELECT account_id, scope FROM admin_scopes')) {
-    const id = Number(r.user_id);
+    const id = Number(r.account_id);
     if (!scopesByUser.has(id)) scopesByUser.set(id, []);
     scopesByUser.get(id).push(r.scope);
   }
