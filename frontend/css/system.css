@@ -100,6 +100,67 @@
   --mask-opaque: #000;
 }
 
+/* ── Student frame palette ────────────────────────────────────────────────────
+   The approved student design set has its own ground, cards, hairlines and action
+   colour, which no existing token described. They are defined here, by role, and
+   every colour in frontend/css/student-frame.css reads one of these - so a theme
+   switch moves the student pages with the rest of the site, and a new palette has
+   one place to answer. Raw values belong in this file only. */
+:root:root,
+html[data-theme="light"]:root:root {
+  --ground-page:            #f6f7fb;
+  --ground-page-wash:       rgba(37, 78, 180, 0.10);
+  --ground-card:            #ffffff;
+  --ground-card-raised:     #fbfbfe;
+  --ground-card-inset:      #f2f4f9;
+  --line-hairline:          rgba(15, 23, 42, 0.10);
+  --line-hairline-strong:   rgba(15, 23, 42, 0.18);
+  --ink-title:              #0f172a;
+  --ink-body:               #334155;
+  --ink-quiet:              #5b6577;
+  --ink-faint:              #7c8798;
+  --action-fill:            #2455e6;
+  --action-on-fill:         #ffffff;
+  --action-wash:            rgba(36, 85, 230, 0.10);
+  --action-hairline:        rgba(36, 85, 230, 0.30);
+  --ok-fill:                #0e9f6e;
+  --ok-wash:                rgba(14, 159, 110, 0.12);
+  --warn-fill:              #b45309;
+  --warn-wash:              rgba(180, 83, 9, 0.12);
+  --bad-fill:               #b91c1c;
+  --bad-wash:               rgba(185, 28, 28, 0.12);
+  --shadow-panel:           0 1px 2px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-action:          0 8px 18px rgba(36, 85, 230, 0.24);
+  --chip-on-active:         rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="dark"]:root:root {
+  --ground-page:            #06070b;
+  --ground-page-wash:       rgba(37, 78, 180, 0.20);
+  --ground-card:            #0b0c12;
+  --ground-card-raised:     #101118;
+  --ground-card-inset:      #080910;
+  --line-hairline:          rgba(255, 255, 255, 0.075);
+  --line-hairline-strong:   rgba(255, 255, 255, 0.14);
+  --ink-title:              #eef1f6;
+  --ink-body:               #c3c9d6;
+  --ink-quiet:              #8b93a3;
+  --ink-faint:              #6b7280;
+  --action-fill:            #2f6bff;
+  --action-on-fill:         #ffffff;
+  --action-wash:            rgba(47, 107, 255, 0.14);
+  --action-hairline:        rgba(47, 107, 255, 0.38);
+  --ok-fill:                #34d399;
+  --ok-wash:                rgba(52, 211, 153, 0.13);
+  --warn-fill:              #f5b544;
+  --warn-wash:              rgba(245, 181, 68, 0.13);
+  --bad-fill:               #f87171;
+  --bad-wash:               rgba(248, 113, 113, 0.13);
+  --shadow-panel:           0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px rgba(0, 0, 0, 0.35);
+  --shadow-action:          0 8px 20px rgba(47, 107, 255, 0.32);
+  --chip-on-active:         rgba(255, 255, 255, 0.20);
+}
+
 /* ── 2. Semantic tokens, light (the default) ─────────────────────────────── */
 :root:root,
 html[data-theme="light"]:root:root {
