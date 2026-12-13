@@ -1304,3 +1304,22 @@
 .hyt-ws-section .hyt-users-table td:last-child {
   text-align: right;
 }
+
+/* The reference frame the owner sent for this console gives each headline figure a coloured rule
+   along its top edge. That rule is the one part of his frame that carries information rather than a
+   different product: the colour groups the eight tiles, so a reader finds the counts they came for
+   without reading every label. Everything else in his frame is answered in
+   docs/ui-ux/admin-dashboard-comparison.md, either closed or named as a deliberate departure.
+   Scoped to the console's own KPI strip so the student and employer boards keep their own look. */
+.hyt-ws-section #admin-kpis .hyt-kpi8-card {
+  border-top: 3px solid var(--brand-500);
+}
+.hyt-ws-section #admin-kpis .hyt-kpi8-card:nth-child(4n + 2) {
+  border-top-color: var(--success-500);
+}
+.hyt-ws-section #admin-kpis .hyt-kpi8-card:nth-child(4n + 3) {
+  border-top-color: var(--warn-500);
+}
+.hyt-ws-section #admin-kpis .hyt-kpi8-card:nth-child(4n + 4) {
+  border-top-color: var(--brand-400);
+}
