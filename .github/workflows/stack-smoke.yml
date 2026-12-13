@@ -65,6 +65,10 @@ jobs:
           # the auth controller refuses a secret under 16 characters in production
           TOKEN_SECRET=ci-token-secret-0123456789abcdef
           DEMO_PASSWORD=HuntYourTrack2026!
+          # the account the stack creates for itself on first boot; the step below signs in as it
+          ADMIN_EMAIL=ops@ci.example
+          ADMIN_PASSWORD=ci-admin-password-0123456789
+          ADMIN_NAME=CI Admin
           ALLOWED_ORIGINS=http://localhost:3000
           HYT_SEED_ON_BOOT=first
           ENV
@@ -77,6 +81,24 @@ jobs:
 
       - name: What is running
         run: docker compose ps
+
+      - name: The stack made the administrator it was asked for
+        # A deployment nobody can administer is not deployable, so the smoke job signs in as the admin
+        # the compose file asked for. This is the end-to-end proof that the entrypoint created it.
+        env:
+          # the same values the .env above hands the stack; a shell does not read .env
+          ADMIN_EMAIL: ops@ci.example
+          ADMIN_PASSWORD: ci-admin-password-0123456789
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS -X POST http://localhost:3000/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}")"
+          echo "$body" | jq '{success, role: .user.role, email: .user.email, name: .user.name}'
+          echo "$body" | jq -e '.success == true' >/dev/null
+          echo "$body" | jq -e '.user.role == "admin"' >/dev/null
+          echo "$body" | jq -e --arg email "$ADMIN_EMAIL" '.user.email == $email' >/dev/null
+          echo "admin ok: ${ADMIN_EMAIL} signs in with role admin"
 
       - name: Health reports both databases connected
         run: |
