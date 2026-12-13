@@ -367,6 +367,21 @@ async function main() {
       return 0;
     }
     console.error('404.html styles are out of date: run node scripts/ci/inline-404-styles.js');
+    /* Say WHAT is stale. "Out of date" with no line is what made this fail three times tonight
+       without anyone able to see the difference from the log: the author regenerates, the check
+       disagrees again, and the log holds one sentence. Print the first few lines that differ, the
+       copy first and the fresh render second, so the next lane can tell a browser spelling apart
+       from a real stylesheet change. */
+    const pageLines = pageCanonical.split('\n');
+    const nextLines = next.split('\n');
+    const shown = [];
+    for (let i = 0; i < Math.max(pageLines.length, nextLines.length) && shown.length < 6; i += 1) {
+      if (pageLines[i] === nextLines[i]) continue;
+      shown.push(
+        `  line ${i + 1}\n    in the page: ${String(pageLines[i] ?? '(no line)').slice(0, 240)}\n    fresh      : ${String(nextLines[i] ?? '(no line)').slice(0, 240)}`
+      );
+    }
+    console.error(`the copy and a fresh render differ on ${shown.length >= 6 ? 'at least six' : shown.length} line(s):\n${shown.join('\n')}`);
     process.exit(1);
   }
 
