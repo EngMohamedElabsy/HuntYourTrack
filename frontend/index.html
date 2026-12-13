@@ -961,12 +961,25 @@
                 </div>
             `).join('');
 
-            if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
-                await window.HYT_CATALOG.syncCatalog();
+            /* The row draws nine cards. It used to hydrate the whole catalogue to find them -
+               10,063 rows, 11.4 MB, on every visit to the front door - and throw all but nine away.
+               data/home.json carries the sixty rows a home row can draw, from the same builder as
+               the catalogue, so the slice cannot drift from the file it was cut from. A row asked
+               for one track still needs the catalogue, and a missing file falls back to it. */
+            const wantsTrack = !!(trackFilter && trackFilter !== 'all');
+            let allCourses = null;
+            if (!wantsTrack && window.HYT_HOME) {
+                const home = await window.HYT_HOME.load();
+                if (home && Array.isArray(home.courses) && home.courses.length) allCourses = home.courses;
             }
-            const allCourses = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
-                ? window.HYT_CATALOG.getAllCourses()
-                : await window.HYT_API.getCourses(trackFilter);
+            if (!allCourses) {
+                if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
+                    await window.HYT_CATALOG.syncCatalog();
+                }
+                allCourses = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
+                    ? window.HYT_CATALOG.getAllCourses()
+                    : await window.HYT_API.getCourses(trackFilter);
+            }
             const courses = (!trackFilter || trackFilter === 'all')
                 ? allCourses
                 : allCourses.filter(c => c.track === trackFilter);

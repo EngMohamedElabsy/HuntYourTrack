@@ -74,6 +74,9 @@ function pythonJson(value) {
 
 const FILES = [
   { name: 'courses-catalog.json', build: files.buildCourses, write: pretty },
+  /* what the front door draws: sixty rows and a count per track, so the landing page does not
+     fetch the whole catalogue to render nine cards and label seven chips */
+  { name: 'home.json', build: files.buildHomeFile, write: pretty },
   { name: 'providers.json', build: files.buildProviders, write: pretty },
   { name: 'providers-first.json', build: files.buildProvidersFirst, write: pretty },
   { name: 'provider-courses.json', build: files.buildProviderCourses, write: pretty },
@@ -148,6 +151,8 @@ const FLOORS = [
   { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
+  /* the landing file is fixed at sixty rows by buildHomeFile, so fewer than fifty is a broken run */
+  { name: 'home.json', rows: (v) => (v && Array.isArray(v.courses) ? v.courses.length : 0), floor: 50 },
   { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
   // The ingest holds jobs-live.json to MAX_FILE_ROWS (2,500) and never writes more, so the cap bounds
