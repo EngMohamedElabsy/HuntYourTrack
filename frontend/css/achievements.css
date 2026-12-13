@@ -27,6 +27,10 @@
     color: var(--color-muted-foreground);
 }
 .hyt-ach-field input { width: 100%; }
+/* The certificate picker is a button and a line of text, not the browser's own file field: the
+   hidden input still carries the file, so this row is the only thing that has to line up. */
+.hyt-ach-pick { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+.hyt-ach-pick .btn { width: auto; }
 .hyt-ach-pair { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
 @media (min-width: 520px) {
     .hyt-ach-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
