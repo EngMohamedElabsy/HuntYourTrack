@@ -4,9 +4,10 @@
 # this Job is the only thing that touches the schema. That is why the apply order
 # in README.md puts this file after the two databases and before the app.
 #
-# Both steps are idempotent: backend/db/migrate.js records applied files in
-# schema_migrations and skips them on a second run, and backend/seed/seed.js
-# upserts. Running this Job twice is safe.
+# Every step is idempotent: backend/db/migrate.js records applied files in
+# schema_migrations and skips them on a second run, backend/seed/seed.js upserts,
+# and scripts/ensure-admin.js creates an admin only when there is none. Running
+# this Job twice is safe.
 #
 # To re-run it, delete the finished Job first (a completed Job is not re-run by
 # kubectl apply):
@@ -40,7 +41,7 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
-            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js
+            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js && node scripts/ensure-admin.js
           envFrom:
             - configMapRef:
                 name: hyt-config
@@ -70,6 +71,19 @@ spec:
                 secretKeyRef:
                   name: hyt-secrets
                   key: DEMO_PASSWORD
+            # the account that can administer the deployment; the Job creates it when none exists
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: ADMIN_EMAIL
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: ADMIN_PASSWORD
+            - name: ADMIN_NAME
+              value: Platform Admin
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
