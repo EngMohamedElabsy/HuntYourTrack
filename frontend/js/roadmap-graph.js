@@ -2037,15 +2037,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function edgeLabel(edge) { return relationOf(edge).short; }
 
+  /* A ladder the page built does not need lines to say what order it is in: the layer bands
+     already say it. Its chain edges were drawn as curves that left a box, looped out over the
+     canvas and crossed other boxes and their text - at 1440 they swept the whole board and at 375
+     they ran across the cards - which read as a drawing that had broken rather than as an order.
+     So the auto chain is not drawn for a plan the page built; a line a student joined between two
+     boxes is still drawn, because that one is theirs and says something the bands cannot. */
+  function edgesToDraw() {
+    var built = !!(state.seeded && state.seeded.track === state.track);
+    return (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+  }
+
   function syncEdges() {
     var seen = {};
     /* how many lines arrive at each card, and which of them this one is: three cards pointing at
        one card get three different landing points on it, so the fan-in reads as three lines and
        the card does not look like it has a single connection */
     var arrivals = {};
-    state.edges.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
+    var drawn = edgesToDraw();
+    drawn.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
     var arrivalAt = {};
-    state.edges.forEach(function (edge) {
+    drawn.forEach(function (edge) {
       var from = itemFor(edge.from), to = itemFor(edge.to);
       if (!from || !to) return;
       var into = arrivals[edge.to] || 1;
