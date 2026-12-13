@@ -175,14 +175,10 @@
         return /@huntyourtrack\.local$/i.test(String(user.email || ''));
     }
 
-    /* The design set prints the seat the reader is signed in as, not the word "Demo": the pill
-       reads STUDENT on the student's own pages. The provenance is still stated, in the title
-       the pill carries, so a seeded account does not read as a real one. */
+    /* The account chip is a name and nothing else. The demo mark that used to sit beside it is
+       gone: the account is just an account, and there is nothing on it to label. */
     function demoMark(user, role) {
-        if (!isDemoAccount(user)) return '';
-        var label = String(role || user.role || 'demo').toUpperCase();
-        return '<span class="hyt-demo-mark" title="Signed in on the ' + esc(label.toLowerCase())
-            + ' seat of the demo data, not your own account">' + esc(label) + '</span>';
+        return '';
     }
 
     function chipHtml(user, role) {
