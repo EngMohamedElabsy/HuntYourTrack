@@ -49,7 +49,7 @@ test('a removed account cannot be brought back from a stale row', async () => {
   };
 
   try {
-    const admin = await login('admin@huntyourtrack.local', 'AdminLocal2026!');
+    const admin = await login('youssef.kamal@example.com', 'AdminLocal2026!');
     assert.ok(admin.token, 'the seeded administrator can sign in');
 
     const email = 'lifecycle.target@huntyourtrack.local';
@@ -139,7 +139,7 @@ test('a tombstone left by the old soft delete refuses every write', async () => 
     return { status: res.status, json };
   };
   try {
-    const login = await call('POST', '/auth/login', null, { email: 'admin@huntyourtrack.local', password: 'AdminLocal2026!' });
+    const login = await call('POST', '/auth/login', null, { email: 'youssef.kamal@example.com', password: 'AdminLocal2026!' });
     const token = login.json && login.json.token;
     assert.ok(token, 'the seeded administrator can sign in');
     for (const [method, route, body] of [

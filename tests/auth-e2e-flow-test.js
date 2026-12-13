@@ -58,12 +58,12 @@ process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'AdminE2EPassword2026
    finds e2e.student@ and e2e.employer@ already registered and answers 409 where this suite expects
    201. Same pattern as tests/auth-security-test.js; removed again when the run ends. */
 /* The lite store creates its administrator only when SEED_DEMO_ADMIN=true, at the address fixed in
-   backend/lite/routes.js:224 (admin@huntyourtrack.local), with LITE_ADMIN_PASSWORD or ADMIN_PASSWORD
+   backend/lite/routes.js (youssef.kamal@example.com), with LITE_ADMIN_PASSWORD or ADMIN_PASSWORD
    (backend/lite/routes.js:219-220). ADMIN_EMAIL is the SQL seed's address and does not exist in a
    lite store, so step 11 signs in as the account lite actually creates. */
 process.env.SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN || 'true';
 process.env.LITE_ADMIN_PASSWORD = process.env.LITE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-const LITE_ADMIN_EMAIL = 'admin@huntyourtrack.local';
+const LITE_ADMIN_EMAIL = 'youssef.kamal@example.com';
 const LITE_ADMIN_PASSWORD = process.env.LITE_ADMIN_PASSWORD;
 const OWNS_LITE_STATE = !process.env.LITE_STATE_FILE;
 process.env.LITE_STATE_FILE = process.env.LITE_STATE_FILE

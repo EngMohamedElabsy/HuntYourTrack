@@ -198,7 +198,7 @@ test('the admin sync status endpoint answers for the demo administrator', async 
   const login = await json('/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@huntyourtrack.local', password: 'HuntYourTrack2026!' }),
+    body: JSON.stringify({ email: 'youssef.kamal@example.com', password: 'HuntYourTrack2026!' }),
   });
   assert.equal(login.status, 200);
   const token = login.body.token;
@@ -217,7 +217,7 @@ test('a sync that cannot reach the source fails loudly instead of hanging', asyn
   const login = await json('/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@huntyourtrack.local', password: 'HuntYourTrack2026!' }),
+    body: JSON.stringify({ email: 'youssef.kamal@example.com', password: 'HuntYourTrack2026!' }),
   });
   const token = login.body.token;
   const auth = { Authorization: `Bearer ${token}` };
@@ -401,7 +401,7 @@ test('a posting is invisible until an admin approves it, then reachable by the s
   };
   const auth = (token) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
   const employer = await login('employer@huntyourtrack.local');
-  const admin = await login('admin@huntyourtrack.local');
+  const admin = await login('youssef.kamal@example.com');
   const student = await login('student@huntyourtrack.local');
 
   const title = `Lite flow posting ${Date.now()}`;
@@ -560,7 +560,7 @@ test('lite creates all four demo seats, including the administrator', () => {
    * password and the boot prints every seat and what it can do. */
   assert.deepEqual(
     state.users.map((u) => u.email).sort(),
-    ['admin@huntyourtrack.local', 'employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local']
+    ['employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local', 'youssef.kamal@example.com']
   );
   const admins = state.users.filter((u) => u.role === 'admin');
   assert.equal(admins.length, 1, 'the lite demo needs an administrator to approve what the employer publishes');
