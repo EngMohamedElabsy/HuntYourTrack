@@ -23,6 +23,7 @@ const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
+const { modeInfo } = require('../mode');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -714,12 +715,21 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
 
 router.get('/health', (req, res) => {
   const s = store();
+  const resolved = modeInfo();
   res.set('Cache-Control', 'no-store, max-age=0');
   res.json({
     success: true,
     status: 'ok',
     ok: true,
     mode: 'lite',
+    /* Whether this process chose the shipped dataset or fell back to it because the database did
+       not answer. Both answer 200 here - lite mode is a supported way to run - but a deployment
+       that ended up here by accident has to be able to see that it did. */
+    fallback: resolved.fallback,
+    fallbackReason: resolved.fallback ? resolved.reason : null,
+    warning: resolved.fallback
+      ? 'This process is serving the shipped dataset because the database did not answer; nothing written here reaches a database.'
+      : null,
     service: 'HuntYourTrack API',
     version: '3.0.0',
     architecture: 'modular (routes/controllers/middleware)',
