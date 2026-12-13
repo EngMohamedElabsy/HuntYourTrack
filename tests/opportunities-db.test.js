@@ -19,6 +19,7 @@ const crypto = require('node:crypto');
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
 const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
+const { currentAdminHeadId } = require('./support/admin-head');
 const { pool, queryAll } = require('../backend/db/mysql');
 
 let server;
@@ -46,7 +47,8 @@ async function account(role) {
     // Admins are only ever provisioned, so the account is promoted directly - and, like every
     // administrator either seed creates, it holds the seven scopes from backend/lib/admin-scopes.js.
     // An account holding no scopes is refused by the admin routes, which is the rule US430 holds.
-    await queryAll('UPDATE app_users SET role = ? WHERE email = ?', ['admin', email]);
+    /* 051 allows one head administrator: a second one is refused unless it reports to the head. */
+    await queryAll('UPDATE accounts SET role = ?, admin_head_id = ? WHERE email = ?', ['admin', await currentAdminHeadId(), email]);
     const promoted = await queryAll('SELECT id FROM app_users WHERE email = ?', [email]);
     for (const scope of ADMIN_SCOPES) {
       await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [promoted[0].id, scope]);
