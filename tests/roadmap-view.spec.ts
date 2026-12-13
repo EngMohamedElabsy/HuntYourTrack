@@ -109,7 +109,7 @@ const inCanvas = (f: Facts) => ({
 
 async function open(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
-  await page.goto('/pages/roadmap.html');
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect(page.locator(BOX).first()).toBeVisible({ timeout: 45000 });
   await page.waitForTimeout(900);
   /* the canvas sits below the header on a phone: a drag measured against a card that is off
@@ -202,4 +202,15 @@ test('each canvas names the scale it is showing', async ({ page }) => {
   await page.locator('#hyt-tab-map').click();
   const map = page.locator('#hyt-map-zoom-level');
   await expect(map).toHaveText(/^Map \d+%$/);
+});
+
+/* The view tests all need a box on the plan. A plain load has none now - no track chosen, so no
+   boxes - and that state is asserted here once, on its own, before any of them put a track on. */
+test('with no track chosen the canvas draws the empty plan and has no box to place', async ({ page }) => {
+  await page.goto('/pages/roadmap.html');
+  const track = page.locator('#hyt-rm-track');
+  await expect(track).toBeVisible();
+  await expect(track.locator('option:checked')).toHaveText('Choose a track');
+  await expect.poll(async () => page.locator(BOX).count(), { timeout: 30000 }).toBe(0);
+  await expect(page.locator('#hyt-graph')).toContainText('Nothing here yet');
 });
