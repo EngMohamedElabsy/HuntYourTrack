@@ -21,6 +21,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const { assetFile, normalizeOpportunityImages } = require('../backend/lib/opportunity-images');
+const { datasetOpportunity } = require('../backend/lib/dataset-shapes');
+const { internshipOut } = require('../backend/lib/shapes');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
@@ -31,7 +34,7 @@ const BARE_IN_LOGOS = 'logos';
 const PATH_FIELDS = 'path';
 
 const FILES = [
-  { file: 'opportunities.json', rows: (d) => (Array.isArray(d) ? d : []), fields: { imageUrl: PATH_FIELDS, thumbnail: PATH_FIELDS, localFallbackThumbnail: PATH_FIELDS } },
+  { file: 'opportunities.json', rows: (d) => (Array.isArray(d) ? d : []), fields: { file: 'assets' } },
   /* No row in this file carries a thumbnail today. The entry stays so the first one that does is
      checked, and mayBeEmpty says that "none yet" is not the same as "the guard is blind". */
   { file: 'manual-postings.json', rows: (d) => (Array.isArray(d) ? d : (d.rows || [])), fields: { thumbnail: PATH_FIELDS }, mayBeEmpty: true },
@@ -51,6 +54,11 @@ function labelOf(row, index) {
 const exists = (p) => fs.existsSync(p);
 
 function check(field, value, mode) {
+  if (mode === 'assets') {
+    const target = path.join(ROOT, 'frontend', 'assets', value);
+    return assetFile(value) === value && exists(target) && fs.statSync(target).isFile()
+      ? null : { tried: ['assets/' + value] };
+  }
   if (mode === BARE_IN_LOGOS) {
     return exists(path.join(LOGOS, value)) ? null : { tried: ['assets/logos/' + value] };
   }
@@ -91,3 +99,24 @@ for (const spec of FILES) {
     assert.deepStrictEqual(failures, [], `${spec.file} names ${failures.length} image(s) that are not files:\n  ` + failures.join('\n  '));
   });
 }
+
+
+test('opportunity documents, old SQL rows, and API projection name a site-independent file', () => {
+  for (const dir of ['frontend/data', 'database/registry', 'database/nosql']) {
+    const rows = JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'opportunities.json'), 'utf8'));
+    for (const row of rows) {
+      assert.deepEqual(normalizeOpportunityImages(row), row, `${dir} ${row.id}`);
+      for (const key of ['imageUrl', 'thumbnail']) assert.ok(!isLocal(row[key]), `${dir} ${row.id} ${key}`);
+      if (row.file) assert.equal(check('file', row.file, 'assets'), null, `${dir} ${row.id}`);
+    }
+  }
+  const row = { external_id: 'nti', field_order: 'id,imageUrl,thumbnail,localFallbackThumbnail',
+    image_url: '../assets/logos/national-telecommunication-institute.jpg' };
+  assert.deepEqual(datasetOpportunity(row), { id: 'nti', imageUrl: '', thumbnail: '',
+    file: 'logos/national-telecommunication-institute.jpg' });
+  const api = internshipOut({ ...row, image_url: 'https://example.invalid/cover.jpg',
+    local_fallback_thumbnail: 'assets/logos/fawry-logo.webp' });
+  assert.equal(api.imageUrl, 'https://example.invalid/cover.jpg');
+  assert.equal(api.file, 'logos/fawry-logo.webp');
+  assert.equal(assetFile('logos/../opportunities/a.png'), '');
+});

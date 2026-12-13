@@ -20,6 +20,7 @@ const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../bac
 const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
+const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -1475,7 +1476,7 @@ async function verifyAndPruneOpportunities() {
             }
         }
         if (boardNamesCorrected > 0) console.log(`[Opportunities] ${boardNamesCorrected} row(s) named from the board table instead of a capitalised slug.`);
-        const serializedOpps = JSON.stringify(keptOpportunities, null, 2) + '\n';
+        const serializedOpps = JSON.stringify(keptOpportunities.map(normalizeOpportunityImages), null, 2) + '\n';
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(REGISTRY_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
@@ -1489,7 +1490,7 @@ async function verifyAndPruneOpportunities() {
         prunedDeadlines = await pruneExpiredOpportunities(db, todayIso);
         if (prunedDeadlines > 0) console.log(`[Opportunities] ${prunedDeadlines} row(s) dropped: the deadline they published has passed.`);
         for (const opp of verified) {
-            await db.collection('opportunities').updateOne({ id: opp.id }, { $set: opp }, { upsert: true }).catch(() => {});
+            await db.collection('opportunities').updateOne({ id: opp.id }, { $set: normalizeOpportunityImages(opp), $unset: { localFallbackThumbnail: '' } }, { upsert: true }).catch(() => {});
         }
     }
 
