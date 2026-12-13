@@ -42,6 +42,7 @@ async function signUpFreshStudent(page: import('@playwright/test').Page): Promis
   await page.locator('#signup-name').fill('Apply Label Student');
   await page.locator('#signup-email').fill(email);
   await page.locator('#signup-password').fill(DEMO_PASSWORD);
+  await page.locator('#signup-password-confirm').fill(DEMO_PASSWORD);
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
