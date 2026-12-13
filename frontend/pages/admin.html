@@ -1755,7 +1755,9 @@
                                     ${u.isYou ? '<div class="hyt-kebab-note">This is the account you are signed in as.</div>' : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'student' })">Set Role: Student</button>
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'employer' })">Set Role: Employer</button>
-                                    <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'admin' })">Set Role: Admin</button>
+                                    ${u.role === 'admin' ? '' : (window.HYT_ADMIN_IS_HEAD === false
+                                        ? `<div class="hyt-kebab-note">Only the primary administrator can make an account an administrator${window.HYT_ADMIN_HEAD_NAME ? ': ' + hytAdminEscape(window.HYT_ADMIN_HEAD_NAME) : ''}. Ask them, and it is one press for them.</div>`
+                                        : `<button type="button" onclick="updateAdminUserState('${u.key}', { role: 'admin' })">Set Role: Admin</button>`)}
                                     ${u.role === 'admin' ? `<button type="button" onclick="openAdminPermEditor('${u.email}')">Edit permissions</button>` : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
                                     ${u.isYou
