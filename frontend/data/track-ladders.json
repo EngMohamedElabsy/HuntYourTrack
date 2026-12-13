@@ -1641,8 +1641,8 @@
         "optimiz"
        ],
        "courses": [
-        "coursera-FN1I5QWyEfG7TRKAvZu_6Q",
-        "course-university-of-california-e43e28"
+        "course-university-of-california-e43e28",
+        "course-massachusetts-institute--ead922"
        ]
       }
      ],
@@ -1672,17 +1672,20 @@
        "free": false
       },
       {
-       "course": "coursera-FN1I5QWyEfG7TRKAvZu_6Q",
-       "title": "SQL Performance, Testing, and Data Integrity",
-       "provider": "Coursera",
-       "free": false
-      },
-      {
        "course": "course-university-of-california-e43e28",
        "title": "Advanced Algorithms and Complexity",
        "provider": "University of California, San Diego",
        "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--ead922",
+       "title": "Automata, Computability, and Complexity",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       }
+     ],
+     "drawsOn": [
+      "engineering"
      ]
     },
     {
@@ -1731,7 +1734,8 @@
         "architecture"
        ],
        "courses": [
-        "edx-delft-university-of-technology-architecture-algorithms-and-protocols-of-a-quantum-computer-and-quantum-internet"
+        "coursera-PKMFvwkmEfGRuRI3dERAEQ",
+        "edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture"
        ]
       }
      ],
@@ -1755,11 +1759,20 @@
        "free": false
       },
       {
-       "course": "edx-delft-university-of-technology-architecture-algorithms-and-protocols-of-a-quantum-computer-and-quantum-internet",
-       "title": "Architecture, Algorithms, and Protocols of a Quantum Computer and Quantum Internet",
-       "provider": "Delft University of Technology",
+       "course": "coursera-PKMFvwkmEfGRuRI3dERAEQ",
+       "title": "Scalable Availability in Software Architecture",
+       "provider": "Atchison Academy",
+       "free": false
+      },
+      {
+       "course": "edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture",
+       "title": "Introduction to Cloud Foundry and Cloud Native Software Architecture",
+       "provider": "Linux Foundation",
        "free": false
       }
+     ],
+     "drawsOn": [
+      "cloud-devops"
      ]
     },
     {
@@ -1900,8 +1913,8 @@
         "project"
        ],
        "courses": [
-        "course-learnquest-cdbc6f",
-        "course-university-of-maryland-c-fc613f"
+        "course-meta-c79e55",
+        "coursera-qnjhdI7-Ee6xzArT8MnIvQ"
        ]
       }
      ],
@@ -1925,17 +1938,20 @@
        "free": false
       },
       {
-       "course": "course-learnquest-cdbc6f",
-       "title": "Application Programming Fundamentals",
-       "provider": "LearnQuest",
+       "course": "course-meta-c79e55",
+       "title": "Back-End Developer Capstone",
+       "provider": "Meta",
        "free": false
       },
       {
-       "course": "course-university-of-maryland-c-fc613f",
-       "title": "Applied Scrum for Agile Project Management",
-       "provider": "University of Maryland, College Park",
+       "course": "coursera-qnjhdI7-Ee6xzArT8MnIvQ",
+       "title": "JavaScript Full Stack Capstone Project",
+       "provider": "IBM",
        "free": false
       }
+     ],
+     "drawsOn": [
+      "web-development"
      ]
     }
    ],
@@ -2468,8 +2484,8 @@
         "foundations of data"
        ],
        "courses": [
-        "course-massachusetts-institute--95d0bf",
-        "coursera-isEnBWBZEei8GhK6J8TCMg"
+        "edx-davidson-college-the-essentials-of-data-literacy-online-course",
+        "coursera-S5Z3XP6bEeucKgqtjqzixw"
        ]
       },
       {
@@ -2481,7 +2497,7 @@
        ],
        "courses": [
         "course-educba-c39d9c",
-        "coursera-ENhHCTboEeW8ZAoCexam_w"
+        "course-massachusetts-institute--19c424"
        ]
       },
       {
@@ -2498,15 +2514,15 @@
      ],
      "steps": [
       {
-       "course": "course-massachusetts-institute--95d0bf",
-       "title": "Introduction to Computational Thinking and Data Science",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
+       "course": "edx-davidson-college-the-essentials-of-data-literacy-online-course",
+       "title": "The Essentials of Data Literacy Online Course",
+       "provider": "Davidson College",
+       "free": false
       },
       {
-       "course": "coursera-isEnBWBZEei8GhK6J8TCMg",
-       "title": "Introduction to Clinical Data Science",
-       "provider": "University of Colorado System",
+       "course": "coursera-S5Z3XP6bEeucKgqtjqzixw",
+       "title": "Data Literacy – What is it and why does it matter?",
+       "provider": "University of Warsaw",
        "free": false
       },
       {
@@ -2516,10 +2532,10 @@
        "free": false
       },
       {
-       "course": "coursera-ENhHCTboEeW8ZAoCexam_w",
-       "title": "Data Analysis Tools",
-       "provider": "Wesleyan University",
-       "free": false
+       "course": "course-massachusetts-institute--19c424",
+       "title": "Data Analysis for Social Scientists",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       },
       {
        "course": "coursera-MqfA4jinEeqEYQpOQt3ikw",
@@ -2533,6 +2549,10 @@
        "provider": "Johns Hopkins University",
        "free": false
       }
+     ],
+     "drawsOn": [
+      "",
+      "humanities"
      ]
     },
     {
@@ -2669,8 +2689,8 @@
         "visuali"
        ],
        "courses": [
-        "course-massachusetts-institute--19c424",
-        "coursera-ypWjWfS3Ee2OqwqhrYNGhQ"
+        "coursera-ypWjWfS3Ee2OqwqhrYNGhQ",
+        "course-massachusetts-institute--e70e89"
        ]
       },
       {
@@ -2695,16 +2715,16 @@
        "free": false
       },
       {
-       "course": "course-massachusetts-institute--19c424",
-       "title": "Data Analysis for Social Scientists",
-       "provider": "Massachusetts Institute of Technology",
-       "free": true
-      },
-      {
        "course": "coursera-ypWjWfS3Ee2OqwqhrYNGhQ",
        "title": "Perform exploratory data analysis on retail data with Python",
        "provider": "Coursera",
        "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--e70e89",
+       "title": "Statistical Thinking and Data Analysis",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       },
       {
        "course": "coursera-VuRXs3EiEeWrAxJQXw-8PQ",
@@ -3015,8 +3035,8 @@
         "big data"
        ],
        "courses": [
-        "course-university-of-california-27cba8",
-        "course-university-of-california-49df4d"
+        "coursera-z2hE2VfwEfCekhJDthqyWw",
+        "coursera-wBYtMroaEfCh_g7IcfE8GQ"
        ]
       },
       {
@@ -3044,15 +3064,15 @@
        "free": false
       },
       {
-       "course": "course-university-of-california-27cba8",
-       "title": "Big Data, Artificial Intelligence, and Ethics",
-       "provider": "University of California, Davis",
+       "course": "coursera-z2hE2VfwEfCekhJDthqyWw",
+       "title": "Introduction to SQL and relational databases",
+       "provider": "Universitat Politècnica de València",
        "free": false
       },
       {
-       "course": "course-university-of-california-49df4d",
-       "title": "Machine Learning with Big Data: Train Models on Large Datasets",
-       "provider": "University of California, San Diego",
+       "course": "coursera-wBYtMroaEfCh_g7IcfE8GQ",
+       "title": "Data Storage and Management for Big Data",
+       "provider": "Microsoft",
        "free": false
       },
       {
@@ -3061,6 +3081,9 @@
        "provider": "Codecademy",
        "free": false
       }
+     ],
+     "drawsOn": [
+      "data-science"
      ]
     },
     {
@@ -4358,7 +4381,8 @@
         "responsive"
        ],
        "courses": [
-        "coursera-7z15N6BLEfCIRwr_4Lk1ww"
+        "course-the-odin-project-8f7ea9",
+        "course-scrimba-e9e524"
        ]
       }
      ],
@@ -4370,9 +4394,15 @@
        "free": false
       },
       {
-       "course": "coursera-7z15N6BLEfCIRwr_4Lk1ww",
-       "title": "Styling & JavaScript Essentials",
-       "provider": "Packt",
+       "course": "course-the-odin-project-8f7ea9",
+       "title": "Advanced HTML and CSS",
+       "provider": "The Odin Project",
+       "free": false
+      },
+      {
+       "course": "course-scrimba-e9e524",
+       "title": "Build a Responsive Layout with CSS Grid",
+       "provider": "Scrimba",
        "free": false
       }
      ],
