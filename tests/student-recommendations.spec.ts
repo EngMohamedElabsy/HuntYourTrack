@@ -30,6 +30,7 @@ async function signUp(page: import('@playwright/test').Page) {
   await page.locator('#signup-name').fill(SIGNUP.name);
   await page.locator('#signup-email').fill(SIGNUP.email);
   await page.locator('#signup-password').fill(SIGNUP.password);
+  await page.locator('#signup-password-confirm').fill(SIGNUP.password);
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
