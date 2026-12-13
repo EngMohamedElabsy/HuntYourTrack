@@ -433,9 +433,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<span class="hyt-job-save-label">' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
-      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Turn the card over for more facts" aria-label="Turn the card over for more facts" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>'
-      + '<span class="hyt-flip-label">Details</span></button></div>'
+      + '</button></div>'
       + '</div></div>';
     return '<article class="hyt-job-card is-live hyt-job-flip" data-jid="' + esc(jid) + '">'
       + '<div class="hyt-job-flip-inner">' + front + jobBack(j) + '</div></article>';

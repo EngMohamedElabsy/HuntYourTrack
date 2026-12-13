@@ -1018,8 +1018,8 @@
       '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + detailsHref + '">View details →</a>' +
       (usableJob(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer" title="Apply on ' + esc(j.company || 'the employer') + '" aria-label="Apply on ' + esc(j.company || 'the employer') + '">Apply \u2197</a>' : '') +
       '</div>' +
-      '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">' +
-      FLIP_SVG + '<span class="hyt-flip-label">Details</span></button></div>' +
+      '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Turn the card over for more facts" aria-label="Turn the card over for more facts" onclick="window.HYT_JOB_FLIP(this)">' +
+      FLIP_SVG + '</button></div>' +
       '</div></div>';
 
     var facts = [

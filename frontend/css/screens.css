@@ -3442,17 +3442,13 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-skill-chip { font-size: .66rem; font-weight: var(--weight-semi); padding: .2rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--brand-500) 10.0%, transparent); color: var(--brand-700); border: 1px solid color-mix(in srgb, var(--brand-500) 20.0%, transparent); white-space: nowrap; }
 [data-theme="dark"] .hyt-skill-chip { background: color-mix(in srgb, var(--brand-400) 14.0%, transparent); color: var(--brand-300); border-color: color-mix(in srgb, var(--brand-400) 26.0%, transparent); }
 .hyt-sched-row { flex-wrap: wrap; }
-.hyt-card-org-row--actions .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
-/* The same action at the same size on every catalogue card.
- *
- * .hyt-flip-trigger is a 26x26 icon by default and a labelled pill wherever the rule above
- * widens it, which is the courses and internships card. The jobs card never got that rule, so
- * its flip trigger measured 26x26 with a 38px "Details" label inside it - the label was
- * rendered and clipped, not absent, which is why the markup looked identical on both pages and
- * the difference was invisible in a diff. Measured on the local build at 1440: jobs 26x26,
- * courses 76x26. These two selectors are the jobs card's front row and its back head. */
-.hyt-job-flip-row .hyt-flip-trigger,
-.hyt-job-back-head .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
+/* The card's turn-over control is a 26x26 icon on both faces of every card. It used to carry a
+ * visible "Details" label, which read as a second route to the page the primary control already
+ * opens; the label is gone and the words live in its title and aria-label, so the pill is gone
+ * with it. Only the back face keeps a word, "Back", because there it says where the press goes
+ * rather than naming a destination the front already offers. */
+.hyt-job-back-head .hyt-flip-trigger,
+.hyt-3d-back .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
 .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
 .hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }

@@ -103,3 +103,16 @@ test('each card face offers exactly one details button', () => {
   assert.equal(buttons.length, 2, 'one details button on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
   for (const button of buttons) assert.ok(/btn-primary/.test(button.tag), 'each is the primary control of its face: ' + button.tag);
 });
+
+/* The turn-over control says what it does, not where it goes. A visible "Details" label under the
+   "View details" button read as a second route to the same page; the words now live in its title
+   and aria-label, and the button is an icon. */
+test('the turn-over control carries no visible Details label', () => {
+  const window = harness();
+  const html = window.HYT_CARDS.renderUnifiedCard({ id: 'course-2', title: 'Machine Learning', provider: 'IBM' }, 'course');
+  const trigger = /<button[^>]*class="hyt-flip-trigger"[^>]*>([\s\S]*?)<\/button>/.exec(html);
+  assert.ok(trigger, 'the card has a turn-over control: ' + html.slice(0, 300));
+  assert.ok(!/hyt-flip-label/.test(trigger[1]), 'the control carries no visible label: ' + trigger[1]);
+  assert.match(trigger[0], /aria-label="Turn the card over for more facts"/);
+  assert.match(trigger[0], /title="Turn the card over for more facts"/);
+});
