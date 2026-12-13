@@ -104,13 +104,14 @@
 
         <section class="cvm-card" id="cvm-form">
             <label class="cvm-drop" id="cvm-drop" for="cvm-file">
-                <strong>Drop a CV here, or choose a file</strong>
+                <strong>Drop a CV here</strong>
                 <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="cvm-browse-btn" aria-controls="cvm-file">Browse files</button>
                 <input type="file" id="cvm-file" accept=".pdf,.doc,.docx,.txt,.md">
             </label>
 
             <div class="cvm-row">
-                <button type="button" class="btn btn-outline btn-sm" id="cvm-sample-btn">Use the built-in sample CV</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cvm-sample-btn">Use the built-in sample CV</button>
                 <span class="cvm-hint">A real CV kept with the project.</span>
             </div>
 
