@@ -46,6 +46,7 @@ const EXCLUDED = {
   'roadmap-latest-db.test.js': 'needs MySQL and MongoDB: it writes two tracks with a gap between them so the assertion is about order, not about a row; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
   'schema-preflight-db.test.js': 'needs a real MySQL: it migrates a probe database, removes one migration from its ledger and asserts the app answers 503; tests/run-api-if-databases.js runs it whenever a database answers',
   'provider-seat-db.test.js': 'needs MySQL and MongoDB: it provisions real provider seats, signs them in through /auth/login and reads their rows; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
+  'legacy-create-db.test.js': 'needs a real MySQL: its whole point is a row written by the legacy create path and read back, which a stub cannot show; tests/run-api-if-databases.js runs it whenever a database answers, and the Data Path job is where that happens',
 };
 
 const onDisk = fs.readdirSync(path.join(ROOT, 'tests')).filter((f) => f.endsWith('.test.js')).sort();
