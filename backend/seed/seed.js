@@ -13,6 +13,7 @@ const env = require('../config/env');
 const { queryAll, one, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
+const { resolveDemoPassword } = require('../lib/demo-password');
 const { text } = require('../lib/dataset-shapes');
 const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
@@ -790,7 +791,11 @@ async function seedMongo(courseIdMap, payloadMeta) {
 // Seeding is idempotent: an account that already exists is left alone, password
 // included, so re-running the seed never duplicates an account or resets a
 // changed password.
-const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
+/* The demo seats are real accounts, so their password is not a constant in this repository: a
+   deployment that never set DEMO_PASSWORD gets one generated at seed time and printed below, and a
+   laptop keeps the value docs/run-locally.md names. See backend/lib/demo-password.js. */
+const demoPassword = resolveDemoPassword(process.env);
+const DEMO_PASSWORD = demoPassword.password;
 // an admin is never seeded with a password that lives in this repository: it is off
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
@@ -955,7 +960,7 @@ async function main() {
   console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
   const demo = await seedDemoAccounts();
   for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
-  console.log(`[seed] demo password: ${DEMO_PASSWORD}`);
+  console.log(`[seed] demo password: ${DEMO_PASSWORD}${demoPassword.generated ? ' (generated for this run: DEMO_PASSWORD was not set)' : ''}`);
   const hiring = await seedDemoHiring();
   console.log(hiring.skipped
     ? `[seed] demo hiring skipped: ${hiring.skipped}`

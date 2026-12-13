@@ -111,7 +111,9 @@ services:
       # blank means the site may only be called from the host it is served on, which is what this
       # stack does; name origins here only for a site hosted somewhere else
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
+      # Blank means the seed generates one for the demo seats and prints it once, so no password
+      # for a real account lives in this repository. Set it to choose your own.
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       # The account that can administer the stack. Required, not defaulted: a deployment nobody can
       # sign in to as an admin is not deployable, and a default password would be worse than none.
       # scripts/docker-entrypoint.sh creates it on first boot and leaves an existing one alone.

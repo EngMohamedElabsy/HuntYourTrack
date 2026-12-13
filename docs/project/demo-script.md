@@ -78,6 +78,11 @@ creates five seats and prints them with what each one can do:
 | `youssef.kamal@example.com` | `HuntYourTrack2026!` | approve, revoke and take down postings; the primary administrator, the only seat that can make another account an administrator |
 | `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a student seat |
 
+That password is the lite demo's own, in a state file on the machine running it. A seeded **database**
+deployment does not ship it: if `DEMO_PASSWORD` is unset the seed generates one and prints it as
+`[seed] demo password: ...`, so a stack you demo from a real database needs either that line or
+`DEMO_PASSWORD` set in `.env` before you start.
+
 The admin password is fixed by the **first** boot that creates the seats: if `.data/lite-state.json`
 already carries an administrator seeded under an older command, it keeps that password. Delete
 `.data/lite-state.json` for the state described here.

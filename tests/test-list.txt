@@ -40,6 +40,7 @@ tests/data-floor.test.js
 tests/data-inputs.test.js
 tests/data-pipeline.test.js
 tests/date-fields.test.js
+tests/demo-password.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js
 tests/deploy-contract.test.js

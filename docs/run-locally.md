@@ -95,9 +95,10 @@ backend without editing this file.
 
 ## Credentials
 
-- The only password in the repository is the demo one, `HuntYourTrack2026!`, and it belongs to the
-  student, employer and provider demo accounts and to the lite-mode administrator. It can be overridden
-  with `DEMO_PASSWORD` (`LITE_DEMO_PASSWORD` for a lite run).
+- The demo password `HuntYourTrack2026!` belongs to the student, employer and provider demo accounts
+  and to the lite-mode administrator, and it is a value for a laptop demo only. A seeded database
+  deployment never uses it: with `DEMO_PASSWORD` unset the seed generates one and prints it, and a set
+  value wins. `LITE_DEMO_PASSWORD` overrides it for a lite run.
 - Lite mode creates its administrator with that password because its whole purpose is a local demo that
   reaches the approve step; it is a seat in `.data/lite-state.json` on this machine, so do not expose the
   port. The database-backed seed is unchanged: it refuses to create an administrator without
