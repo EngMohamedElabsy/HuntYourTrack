@@ -1504,8 +1504,16 @@
         const findCourse = (id) => courses.find((c) => String(c.id) === String(resolveCourseId(id)))
           || extraCourses.find((c) => String(c.id) === String(resolveCourseId(id)));
         const missingFromPool = favCourses.filter((id) => !findCourse(id));
-        if (missingFromPool.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
+        /* Each missing id is asked about once. Before this, an id that the Arabic catalogue does
+           not hold either stayed missing, so the next render asked again, which re-rendered, which
+           asked again - an endless loop of catalogue calls and 10,000-row filters that locked the
+           Saved page up on roughly one load in four. */
+        const arabicTried = renderSavedAndApps.__arabicTried
+          || (renderSavedAndApps.__arabicTried = new Set());
+        const untried = missingFromPool.filter((id) => !arabicTried.has(String(id)));
+        if (untried.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
           renderSavedAndApps.__arabicPending = true;
+          untried.forEach((id) => arabicTried.add(String(id)));
           Promise.resolve(window.HYT_CATALOG.includeArabicCatalogue())
             .then(function () {
               const all = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
