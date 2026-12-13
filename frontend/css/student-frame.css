@@ -42,9 +42,9 @@
   --sf-warn-soft:   var(--warn-wash);
   --sf-bad:         var(--bad-fill);
   --sf-bad-soft:    var(--bad-wash);
-  --sf-radius-sm:   8px;
-  --sf-radius:      12px;
-  --sf-radius-lg:   16px;
+  --sf-radius-sm:   var(--radius-md);
+  --sf-radius:      var(--radius-xl);
+  --sf-radius-lg:   var(--radius-2xl);
   --sf-shadow:      var(--shadow-panel);
   --sf-ring:        0 0 0 2px var(--sf-page), 0 0 0 4px var(--sf-accent);
 }
@@ -102,7 +102,7 @@ body.hyt-ws-body .hyt-ws-topbar nav a,
 body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-link {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -129,7 +129,7 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-search,
 body.hyt-ws-body .hyt-ws-topbar #hyt-topbar-search,
 body.hyt-ws-body .hyt-ws-topbar .search-trigger {
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--sf-line);
   background: var(--sf-card-inset);
   color: var(--sf-muted);
@@ -147,7 +147,7 @@ body.hyt-ws-body .hyt-ws-topbar .search-trigger:hover {
 body.hyt-ws-body .hyt-ws-topbar .hyt-account-chip,
 body.hyt-ws-body .hyt-ws-topbar #hyt-account-btn {
   height: 40px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--sf-line);
   background: var(--sf-card-inset);
   padding: 2px 12px 2px 3px;
@@ -163,7 +163,7 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
   color: var(--sf-accent);
   background: var(--sf-accent-soft);
   border: 1px solid var(--sf-accent-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 3px 8px;
 }
 
@@ -176,7 +176,7 @@ body.hyt-ws-body .hyt-dock {
   transform: translateY(-50%);
   width: 56px;
   padding: 8px 6px;
-  border-radius: 28px;
+  border-radius: var(--radius-3xl);
   background: color-mix(in srgb, var(--sf-card) 92%, transparent);
   border: 1px solid var(--sf-line);
   box-shadow: var(--sf-shadow);
@@ -192,7 +192,7 @@ body.hyt-ws-body .hyt-dock .hyt-dock-tile {
   width: 42px;
   height: 42px;
   min-width: 42px;
-  border-radius: 13px;
+  border-radius: var(--radius-xl);
   display: grid;
   place-items: center;
   color: var(--sf-muted);
@@ -232,7 +232,7 @@ body.hyt-ws-body .hyt-dock .hyt-dock-name {
   color: var(--sf-ink);
   background: var(--sf-card-raised);
   border: 1px solid var(--sf-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 5px 9px;
   opacity: 0;
   pointer-events: none;
@@ -249,7 +249,7 @@ body.hyt-ws-body .hyt-dock .hyt-dock-tile:focus-visible .hyt-dock-name {
 body.hyt-ws-body .hyt-dock .hyt-dock-all {
   width: 34px;
   height: 34px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   margin: 6px auto 0;
   border: 1px solid var(--sf-line);
   background: var(--sf-card-inset);
@@ -331,7 +331,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   gap: 8px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid transparent;
   background: transparent;
   color: var(--sf-muted);
@@ -356,7 +356,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--sf-ink) 10%, transparent);
   color: inherit;
 }
@@ -373,7 +373,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   height: 38px;
   min-width: 230px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--sf-line);
   background: var(--sf-card-inset);
   color: var(--sf-muted);
@@ -394,7 +394,7 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   gap: 7px;
   height: 38px;
   padding: 0 13px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--sf-line);
   background: var(--sf-card-inset);
   color: var(--sf-ink-soft);
@@ -519,7 +519,7 @@ body.hyt-ws-body .hyt-panel-card > .sf-grid { padding: 16px 18px 18px; }
 body.hyt-ws-body .btn {
   height: 36px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   font-size: 13px;
   font-weight: 650;
   letter-spacing: 0;
@@ -551,7 +551,7 @@ body.hyt-ws-body .btn-secondary {
 body.hyt-ws-body .btn-outline:hover,
 body.hyt-ws-body .btn-secondary:hover { border-color: var(--sf-line-strong); color: var(--sf-ink); }
 
-body.hyt-ws-body .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
+body.hyt-ws-body .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: var(--radius-md); }
 
 /* Saving your own profile is not a destructive act; it wore the danger colour. */
 body.hyt-ws-body .btn-danger[data-safe="primary"],
@@ -565,7 +565,7 @@ body.hyt-ws-body #save-profile-btn {
 body.hyt-ws-body :focus-visible {
   outline: none;
   box-shadow: var(--sf-ring);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 body.hyt-ws-body input[type="text"],
@@ -578,7 +578,7 @@ body.hyt-ws-body select,
 body.hyt-ws-body textarea {
   background: var(--sf-card-inset);
   border: 1px solid var(--sf-line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   color: var(--sf-ink);
   font-size: 13.5px;
   min-height: 40px;
@@ -605,7 +605,7 @@ body.hyt-ws-body textarea:focus {
   gap: 6px;
   height: 22px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -619,7 +619,7 @@ body.hyt-ws-body textarea:focus {
   content: "";
   width: 5px;
   height: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: currentColor;
   opacity: .85;
 }
@@ -661,7 +661,7 @@ body.hyt-ws-body textarea:focus {
 .sf-cv-dot {
   width: 20px;
   height: 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid var(--sf-line-strong);
   background: var(--sf-page);
   margin: 0 auto 10px;
@@ -719,7 +719,7 @@ body.hyt-ws-body textarea:focus {
 
 .sf-bar {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--sf-ink) 9%, transparent);
   overflow: hidden;
 }
@@ -727,7 +727,7 @@ body.hyt-ws-body textarea:focus {
 .sf-bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--sf-accent);
 }
 
@@ -755,7 +755,7 @@ body.hyt-ws-body textarea:focus {
 .sf-plaque-ico {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   display: grid;
   place-items: center;
   color: var(--sf-accent);
@@ -884,7 +884,7 @@ body.hyt-ws-body [data-follow] {
   background: var(--sf-accent-soft);
   color: var(--sf-accent);
   border: 1px solid var(--sf-accent-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 650;
 }
 
@@ -975,7 +975,7 @@ body.hyt-ws-body .sf-kbd {
   color: var(--sf-faint);
   background: color-mix(in srgb, var(--sf-ink) 6%, transparent);
   border: 1px solid var(--sf-line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 2px 6px;
   pointer-events: none;
   letter-spacing: 0.02em;
@@ -1003,7 +1003,7 @@ body.hyt-ws-body .sf-panel-link {
   font-weight: 600;
   color: var(--sf-ink-soft);
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 2px 4px;
 }
 body.hyt-ws-body .sf-panel-link:hover { color: var(--sf-ink); }
