@@ -618,6 +618,8 @@
       if (button) { button.disabled = false; button.textContent = 'Save this achievement'; }
       if (!result.ok) { status(result.message || 'That could not be saved.', 'warn'); return; }
       if (form && form.reset) form.reset();
+      var nameLine = document.getElementById('ach-file-name');
+      if (nameLine) nameLine.textContent = 'No file chosen yet';
       render();
       var state = stateOf(result.record);
       /* A stored link whose address belongs to somebody other than the issuer named is still a
@@ -656,6 +658,21 @@
       e.preventDefault();
       submit(form);
     });
+    /* The picker's own chrome is hidden, so this button is what a student presses and this line
+       is what says which file was chosen. A form reset after a save clears the file, so the line
+       goes back to its first reading rather than naming a file that is no longer there. */
+    var choose = document.getElementById('ach-choose-btn');
+    var picker = document.getElementById('ach-file');
+    var pickerName = document.getElementById('ach-file-name');
+    if (choose && picker) {
+      choose.addEventListener('click', function () { picker.click(); });
+    }
+    if (picker && pickerName) {
+      picker.addEventListener('change', function () {
+        var chosen = picker.files && picker.files[0];
+        pickerName.textContent = chosen ? chosen.name : 'No file chosen yet';
+      });
+    }
     var list = document.getElementById('ach-list');
     if (list) {
       list.addEventListener('click', function (e) {
