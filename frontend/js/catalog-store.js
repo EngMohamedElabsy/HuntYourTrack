@@ -3017,14 +3017,24 @@
     async function searchPeople(q) {
         const token = peopleToken();
         if (!token || String(q || '').trim().length < 2) return { state: 'idle' };
+        /* Five different facts, five answers. A server that is not there, a server that answered
+           and could not be read, and a build without the feature all used to print the same
+           sentence, so a reader could not tell a network fault from an empty directory. */
+        let response;
         try {
-            const response = await fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } });
-            if (response.status === 501) return { state: 'unsupported' };
-            if (response.ok) {
-                const data = await response.json();
-                if (data && Array.isArray(data.people)) return { state: 'loaded', people: data.people };
-            }
-        } catch (e) { /* No answer, not an empty answer. */ }
+            response = await fetch(apiBase() + '/people?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + token } });
+        } catch (e) {
+            /* No answer at all: nothing reached a server. */
+            return { state: 'unreachable' };
+        }
+        if (response.status === 501) return { state: 'unsupported' };
+        if (response.status === 502 || response.status === 503 || response.status === 504) return { state: 'unavailable' };
+        if (response.ok) {
+            let data = null;
+            try { data = await response.json(); } catch (e) { return { state: 'malformed' }; }
+            if (data && Array.isArray(data.people)) return { state: 'loaded', people: data.people };
+            return { state: 'malformed' };
+        }
         return { state: 'failed' };
     }
 
@@ -3039,6 +3049,12 @@
         if (result.state === 'idle') { slot.innerHTML = ''; return; }
         if (result.state === 'unsupported') {
             slot.innerHTML = title + status('People search needs the full version of the site.');
+        } else if (result.state === 'unavailable') {
+            slot.innerHTML = title + status('People search is temporarily unavailable. Try again in a minute.');
+        } else if (result.state === 'unreachable') {
+            slot.innerHTML = title + status('People search could not reach the server. Check your connection and try again.');
+        } else if (result.state === 'malformed') {
+            slot.innerHTML = title + status('The people search answer could not be read. Try again.');
         } else if (result.state === 'failed') {
             slot.innerHTML = title + status('Could not search for people. Try again.');
         } else if (!result.people.length) {

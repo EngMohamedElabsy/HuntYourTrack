@@ -235,10 +235,30 @@
   }
 
   /* ---------- editor dialog ---------- */
+  /* The editor is a dialog on the body with two buttons in it and no other way out: Escape did
+     nothing, a press on the backdrop did nothing, and focus stayed on the table behind it. This
+     holds the listener for the dialog that is open, so closing it always takes the listener too. */
+  var _editorEsc = null;
+  /* Back to the control the editor was opened from. It came from a row menu that closes on the
+     press, so when that button is no longer on screen the row's own kebab is the way back. */
+  function returnFocusTo(opener, email) {
+    if (opener && document.contains(opener) && opener.getBoundingClientRect().height > 0) {
+      try { opener.focus(); return; } catch (e) { /* fall through to the row */ }
+    }
+    const rows = document.querySelectorAll('#admin-users-tbody tr');
+    for (let i = 0; i < rows.length; i++) {
+      const shown = rows[i].querySelector('.user-email');
+      if (!shown || shown.textContent.trim() !== email) continue;
+      const btn = rows[i].querySelector('.hyt-kebab-btn');
+      if (btn) { try { btn.focus(); } catch (e) { /* the row is not focusable: nothing to return to */ } }
+      return;
+    }
+  }
   function openEditor(id) {
     const acct = accounts().find(a => a.id === id);
     if (!acct) return;
     closeEditor();
+    const opener = document.activeElement;
     const wrap = document.createElement('div');
     wrap.className = 'hyt-perm-modal';
     wrap.id = 'hyt-perm-modal';
@@ -259,10 +279,38 @@
         </div>
       </div>`;
     document.body.appendChild(wrap);
+    /* Focus moves into the dialog, so Tab reaches the checkboxes instead of continuing down the
+       table behind it. The card takes focus itself because nothing in it is a text field. */
+    const card = wrap.querySelector('.hyt-perm-modal-card');
+    if (card) {
+      card.setAttribute('tabindex', '-1');
+      try { card.focus(); } catch (e) { /* no focus: the buttons are still reachable by Tab */ }
+    }
+    _editorEsc = function (event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      closeEditor();
+    };
+    document.addEventListener('keydown', _editorEsc);
+    /* A press on the backdrop, not on the card, is a dismissal - the same rule the apply dialog
+       uses. `mousedown` so a drag that ends outside the card does not close it. */
+    wrap.addEventListener('mousedown', function (event) {
+      if (event.target === wrap) closeEditor();
+    });
+    wrap._opener = opener;
+    wrap._email = acct.email;
   }
   function closeEditor() {
     const el = document.getElementById('hyt-perm-modal');
-    if (el) el.remove();
+    if (_editorEsc) {
+      document.removeEventListener('keydown', _editorEsc);
+      _editorEsc = null;
+    }
+    if (!el) return;
+    const opener = el._opener;
+    const email = el._email;
+    el.remove();
+    returnFocusTo(opener, email);
   }
   function saveEditor(id) {
     const root = document.getElementById('hyt-perm-modal');

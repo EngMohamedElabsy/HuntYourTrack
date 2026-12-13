@@ -60,6 +60,18 @@
         document.head.appendChild(icon);
       })();
     </script>
+    <script>
+      /* The one thing this page needs before it paints, on top of the styles below: whether there is a
+         session. The Saved bookmark is marked data-signed-in-only and hidden unless <html> carries
+         hyt-has-session, and this page does not load js/appearance-boot.js, which is what puts it
+         there on every other page. Without this the bookmark would be hidden on this page for a
+         signed-in reader too. */
+      try {
+        if (window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token')) {
+          document.documentElement.classList.add('hyt-has-session');
+        }
+      } catch (e) {}
+    </script>
     <!-- The styles this page uses are inlined, not linked: a stylesheet request from a deep
          address is a request that can 404, and a not-found page that arrives unstyled is the
          one page that must never do that. scripts/ci/inline-404-styles.js writes the block and
@@ -111,6 +123,7 @@ html[data-theme] .btn-secondary { background: color-mix(in srgb, var(--color-for
 html[data-theme] .btn-secondary:hover { background: color-mix(in srgb, var(--role-link) 14%, transparent); border-color: var(--role-link); }
 html[data-theme] :is(.btn-commit, .hyt-commit) { background: var(--role-action); color: var(--role-action-ink); border-color: transparent; }
 html[data-theme]:root:root { --viz-accent: var(--role-link); --viz-accent-soft: color-mix(in srgb, var(--role-link) 20%, var(--color-card)); }
+html:not(.hyt-has-session) [data-signed-in-only] { display: none !important; }
 /* /css/fonts.css */
 @font-face { font-family: Sora; font-style: normal; font-weight: 400 800; font-display: swap; src: url("assets/fonts/sora-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: Geist; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/geist-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -205,12 +218,6 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 @media (max-width: 768px){
 body, body.hyt-ws-body { padding-bottom: calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
 }
-.mobile-menu-btn { display: none; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0px; right: 0px; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
-.mobile-drawer .nav-link { display: block; padding: 0.6rem 0.25rem; font-size: 0.95rem; font-weight: 600; text-decoration: none; color: var(--color-foreground, var(--neutral-900)); }
-@media (max-width: 768px){
-.mobile-menu-btn { display: inline-flex; }
-}
 .brand-mark .brand-h-svg { width: 32px; height: 32px; display: block; }
 @media (max-width: 600px){
 .brand-mark { width: 42px; height: 42px; }
@@ -300,23 +307,16 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 [data-theme="dark"] .nav-link, [data-theme="abyss"] .nav-link, [data-theme="reef"] .nav-link, [data-theme="nebula"] .nav-link, [data-theme="ember"] .nav-link { color: var(--color-foreground); opacity: 0.85; }
 [data-theme="dark"] .nav-link:hover, [data-theme="abyss"] .nav-link:hover, [data-theme="reef"] .nav-link:hover, [data-theme="nebula"] .nav-link:hover, [data-theme="ember"] .nav-link:hover { color: var(--color-primary); opacity: 1; }
 .nav-cta-group { display: flex; align-items: center; gap: 0.75rem; }
-.mobile-menu-btn { display: none; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-size: 1.5rem; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; transition: background-color 150ms; }
-.mobile-menu-btn:hover, .mobile-menu-btn:focus-visible { background-color: var(--color-muted); }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0px; right: 0px; background: var(--color-card); border-bottom: 2px solid var(--color-border); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
 @keyframes drawerSlideDown {
   0% { opacity: 0; transform: translateY(-8px); }
   100% { opacity: 1; transform: translateY(0px); }
 }
-.mobile-drawer .nav-link { display: flex; align-items: center; min-height: 44px; padding: 0.75rem 0px; font-size: 1rem; color: var(--color-foreground); border-bottom: 1px solid var(--color-border); touch-action: manipulation; }
-.mobile-drawer .nav-cta-group { margin-top: 1rem; flex-direction: column; width: 100%; gap: 0.75rem; }
-.mobile-drawer .nav-cta-group .btn { width: 100%; }
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
 @media (max-width: 768px){
 .nav-menu, .nav-cta-group { display: none; }
-.mobile-menu-btn { display: block; }
 }
 @keyframes dropdownPop {
   0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
@@ -444,7 +444,6 @@ body.gd-mesh-bg { background-image: radial-gradient(1100px 620px at 12% -8%, col
 @media (max-width: 768px){
 body { padding-bottom: 62px; }
 }
-section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a, .nav-link, .landing-nav .nav-link { white-space: nowrap; }
 @media (min-width: 769px) and (max-width: 1199px){
 .landing-nav .nav-container { flex-wrap: wrap; row-gap: 0.5rem; justify-content: center; padding-inline: 0.9rem; }
@@ -571,7 +570,6 @@ body.hyt-reduced-motion .hyt-account-menu.is-opening, body.hyt-reduced-motion .h
 .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, -199px + 100vw); }
 }
 @media (max-width: 768px){
-.landing-nav #mobile-toggle, .landing-nav .mobile-menu-btn { display: none !important; }
 .landing-nav .nav-container { justify-content: space-between; }
 .landing-nav .nav-cta-group { margin-left: auto; }
 }
@@ -674,7 +672,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-opening, body.hyt-reduced-motion .h
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     <input id="hyt-topbar-search-input" type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs">
                 </form>
-                <a href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                <a href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved Favorites" title="Saved Favorites">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </a>
                 <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
