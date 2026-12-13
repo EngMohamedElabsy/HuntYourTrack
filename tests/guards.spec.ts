@@ -50,11 +50,27 @@ test('a demo account created from the card reaches the dashboard it was going to
   await page.locator('#signup-name').fill('Returning Visitor');
   await page.locator('#signup-email').fill('returning.visitor@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-submit-btn').click();
 
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
   await expect(page.locator('h1').first()).toContainText('Returning Visitor');
   await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
+});
+
+/* The password is typed twice, and a mismatch is refused in words before an account is made. */
+test('two passwords that do not agree are refused, and no account is created', async ({ page }) => {
+  await page.goto('/pages/auth.html');
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('Mismatch Student');
+  await page.locator('#signup-email').fill('mismatch.student@example.com');
+  await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2027!');
+  await page.locator('#signup-role').selectOption('student');
+  await page.locator('#signup-submit-btn').click();
+
+  await expect(page.locator('#auth-status')).toHaveText('The two passwords do not match. Type the same one in both boxes.');
+  expect(new URL(page.url()).pathname, 'it stays on the form').toContain('/pages/auth.html');
 });
 
 /* The first-run flow is where a brand-new student now lands, and it is the reason the sign-ups in
@@ -66,6 +82,7 @@ test('a brand-new student lands on the first-run flow, not an empty dashboard', 
   await page.locator('#signup-name').fill('First Run Student');
   await page.locator('#signup-email').fill('first.run.student@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
 
@@ -81,6 +98,7 @@ test('a session for the wrong kind of account is refused, and says which', async
   await page.locator('#signup-name').fill('Student Not Employer');
   await page.locator('#signup-email').fill('student.not.employer@example.com');
   await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
