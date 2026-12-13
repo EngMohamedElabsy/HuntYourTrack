@@ -441,6 +441,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-flip-inner">' + front + jobBack(j) + '</div></article>';
   }
 
+  /* The search page draws a posting with the same card the board draws. One renderer, one set of
+     facts: a posting that shows a picture, a company mark, the place, the type, the summary, the
+     skills and the dates on the board shows them in the results too, instead of a one-line row
+     that only repeats the title and the employer. */
+  window.HYT_JOB_CARD = card;
+
   window.HYT_JOB_FLIP = function (btn) {
     var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
     if (!card) return;
