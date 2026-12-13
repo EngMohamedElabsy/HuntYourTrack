@@ -173,6 +173,11 @@ html[data-theme="light"]:root:root {
   --color-glow-2:           var(--brand-500);
   --color-glow-3:           var(--brand-600);
   --color-background:       var(--surface);
+  /* The two colours a custom-swatch control opens on when the token it stands for cannot be read
+     at all (no stylesheet, no body). They are here because a colour input reads colours and a
+     script may not carry a raw hex: scripts/ci/style-guard.js keeps every literal in this file. */
+  --hyt-swatch-fallback-surface: #fafafa;
+  --hyt-swatch-fallback-accent:  #2563eb;
   --color-foreground:       var(--text);
   --color-card:             var(--surface-raised);
   --color-input:            var(--surface-field);
