@@ -849,6 +849,18 @@
         var file = input.files && input.files[0];
         if (file) pickFile(file);
       });
+      /* The drop zone is a label, so a press anywhere in it opens the picker. The Browse button
+       * inside it is the same control drawn as a button, which is what the rest of the site's
+       * secondary actions look like: it opens the picker itself and stops there, so the label
+       * does not open it a second time. */
+      var browse = $('cvm-browse-btn');
+      if (browse) {
+        browse.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          input.click();
+        });
+      }
     }
 
     var sample = $('cvm-sample-btn');
