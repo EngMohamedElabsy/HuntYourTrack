@@ -28,11 +28,12 @@
 
     // The pin that marks a row as kept in the bar. Same 16px, 1.9 weight as the row icons.
     var PIN_GLYPH = 'M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z';
-    /* Notifications is not pinnable. The bell is the app's only alerting surface, so it stays in
-       the bar for everyone: a pin there offered a choice the product did not honour - pressing it
-       flipped the row's state and left the bell exactly where it was - and a pin that does nothing
-       teaches people that the pins which do work are broken too. The row keeps its navigation. */
-    var PINNABLE = ['dashboard', 'saved', 'settings'];
+    /* Every row carries a pin except the one destination the bar already carries. Saved items is a
+       link to the saved list and that list is in the bar on every page, so a pin for it would be a
+       second way to reach the same place - invisible on this bar, which draws nothing extra for a
+       destination it already carries. Notifications, My dashboard and Settings are the three the bar
+       does not carry until the user asks. */
+    var PINNABLE = ['bell', 'dashboard', 'settings'];
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
     var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
 
@@ -242,7 +243,12 @@
         }
         function pinnedList() {
             var list = readPrefs().pinnedBar;
-            return Array.isArray(list) ? list.slice() : [];
+            /* The bell starts in the bar, as it always has; only an explicit list is the user's own
+               decision. Same rule as the workspace bar's copy of this list. 'saved' is dropped
+               because the bar carries the saved list itself now, so a stored pin for it is a leftover
+               from the arrangement that let a pin reproduce a destination. */
+            var base = Array.isArray(list) ? list.slice() : ['bell'];
+            return base.filter(function (k) { return k !== 'saved'; });
         }
         function isPinned(key) { return pinnedList().indexOf(key) >= 0; }
         function paintRows() {
@@ -257,8 +263,9 @@
                     var n = unreadCount();
                     if (n > 0) text += ' (' + n + ')';
                 }
-                // The word the icon cannot say on a phone: the row says it in the row's own text.
-                if (pinned.indexOf(key) >= 0) text += ' \u00b7 pinned';
+                // Pinned is a property, not part of the row's name: the pin control carries it - a
+                // filled pin on a tinted seat, plus its own aria-label - and a label that changes
+                // with state made one row read as a different kind of thing from the other four.
                 label.textContent = text;
             }
         }
@@ -301,9 +308,18 @@
             var shown = BAR_ORDER.filter(function (k) {
                 return pinned.indexOf(k) >= 0 && carried.indexOf(k) === -1;
             });
-            var first = shown.length ? shown[0] : null;
+            /* The bell is drawn by its own wrap, never by the pin slot, so it is not a bar pin for
+               the purpose of where the slot goes. */
+            var slotKeys = shown.filter(function (k) { return k !== 'bell'; });
+            var first = slotKeys.length ? slotKeys[0] : null;
             var wrap = bar.querySelector('.hyt-notif-wrap');
-            if (wrap) wrap.classList.toggle('is-pinned', first === 'bell');
+            /* The bell is drawn by ensureBell, once, and never by the pin slot. Its membership is
+               the pin list, so unpinning takes it out of the bar and pinning puts it back. */
+            if (wrap) {
+                var bellPinned = pinned.indexOf('bell') >= 0;
+                wrap.classList.toggle('is-pinned', bellPinned);
+                wrap.style.display = bellPinned ? 'inline-flex' : 'none';
+            }
             bar.classList.toggle('has-bar-pin', !!first);
             var slot = bar.querySelector('.hyt-bar-pin-slot');
             if (!slot) {
