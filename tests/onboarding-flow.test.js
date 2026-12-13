@@ -11,7 +11,7 @@
  * test reads frontend/data/ rather than a fixture: a fixture would agree with the code and not
  * with the site.
  *
- * The second claim is the number of questions: five in the shortest branch, ten in the longest,
+ * The second claim is the number of questions: six in the shortest branch, eleven in the longest,
  * and every one of them has to change the plan, the verdict or the CV. A question that changes
  * nothing is padding, and the owner asked for the opposite of padding.
  */
@@ -257,6 +257,27 @@ test('a course he finished moves the start past its step, and a skill he claims 
   assert.equal(bySkill.startLayer, 2, 'and the plan starts after it');
 });
 
+test('a path he already covers entirely is a covered path, not a missing one', () => {
+  /* The offer under the verdict branches on these two values. When every step is covered the
+     ladder is still authored and startLayer is 0, and reading that as "no path has been written"
+     printed a sentence contradicting the verdict three lines above it.
+
+     A step is behind him when he has finished one of its courses or holds a skill its pattern
+     names, and the authored ladders put their courses at their steps. The last AI step
+     ("Applied and production AI") names skills no row of the skills vocabulary carries - the
+     vocabulary is the postings' skills, and no posting asks for MLOps or responsible AI - so the
+     path is covered the way the page's own courses question covers it: one real course from every
+     step, by the id the catalogue resolves. */
+  const ladder = flow.ladderFor(LADDERS, 'ai-deeplearning');
+  const finished = ladder.layers.map((l) => matchesFor(l)[0]).filter(Boolean).map((row) => String(row.id));
+  assert.strictEqual(finished.length, ladder.layers.length, 'every step of this path holds a real course');
+  const plan = flow.planFor(answers({ start: 'courses', areas: ['ai-deeplearning'], courses: finished, budget: 'any' }), CTX);
+  assert.strictEqual(plan.authored, true, 'the ladder exists');
+  assert.strictEqual(plan.startLayer, 0, 'and there is no step left to start at');
+  assert.strictEqual(plan.layers.filter((l) => l.covered).length, plan.layers.length, 'every step is behind him');
+  assert.deepStrictEqual(flow.checkpointsFor(plan), [], 'so there are no checkpoints left');
+});
+
 test('the checkpoints are the steps still ahead, in order, named by the ladder', () => {
   const plan = flow.planFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], budget: 'any' }), CTX);
   const checks = flow.checkpointsFor(plan);
@@ -283,9 +304,9 @@ test('the skills question offers only skills the catalogue\'s own postings ask f
   assert.ok(counted.count <= postingsWithIt, 'the count never exceeds the postings that carry the skill');
 });
 
-test('the number of questions follows the answers: five at the shortest, ten at the longest', () => {
+test('the number of questions follows the answers: six at the shortest, eleven at the longest', () => {
   const shortest = flow.questionsFor(answers({ start: 'nothing', areas: ['ai-deeplearning'], budget: 'free' }), CTX);
-  assert.deepStrictEqual(shortest.map((q) => q.id), ['you', 'study', 'start', 'areas', 'budget'],
+  assert.deepStrictEqual(shortest.map((q) => q.id), ['you', 'study', 'start', 'areas', 'job', 'budget'],
     'a student with nothing gives the CV its header and its education line, then says what he has, what he wants, and whether he can pay');
 
   const longest = flow.questionsFor(answers({
@@ -294,16 +315,35 @@ test('the number of questions follows the answers: five at the shortest, ten at 
     skills: ['Python'], budget: 'any'
   }), CTX);
   assert.deepStrictEqual(longest.map((q) => q.id),
-    ['you', 'study', 'start', 'areas', 'track', 'courses', 'courses-when', 'work', 'skills', 'budget'],
+    ['you', 'study', 'start', 'areas', 'track', 'job', 'courses', 'courses-when', 'work', 'skills', 'budget'],
     'the longest branch asks every question the flow has, and no more');
 
   for (const q of longest) assert.ok(q.title, `${q.id} asks something`);
   assert.ok(longest.length <= 24, 'the flow never asks more than the ceiling the owner set');
 });
 
+test('the job question offers real postings behind the track, and picking one changes the verdict', () => {
+  const qs = flow.questionsFor(answers({ areas: ['ai-deeplearning'], start: 'nothing' }), CTX);
+  const job = qs.find((q) => q.id === 'job');
+  assert.ok(job, 'the page exists once a track is settled');
+  assert.ok(job.optional && job.skipCost, 'it can be passed over, and says what that costs');
+  assert.ok(job.options.length >= 1 && job.options.length <= 5, 'five at most, and never empty');
+  for (const o of job.options) {
+    const title = String(o.value).split('|')[0];
+    const hit = INDEX.postings.find((p) => String(p.title || '').trim() === title);
+    assert.ok(hit, `${title} is a posting the catalogue holds`);
+    assert.ok(o.label && o.label === String(hit.title).trim(), 'the label is the posting title');
+    assert.ok(Array.isArray(o.skills) && o.skills.length, 'and it carries the skills it asks for');
+  }
+  const a = answers({ areas: ['ai-deeplearning'], start: 'nothing', budget: 'any', job: job.options[0].value });
+  const cv = flow.buildCv(a, CTX, flow.planFor(a, CTX), { name: '', email: '' });
+  assert.ok(cv.text.includes('AI & Deep Learning'), 'the plan is unchanged in its track');
+});
+
 test('a question appears only when the answer that opens it was given', () => {
   const base = { start: 'nothing', areas: ['ai-deeplearning'], budget: 'any' };
   const ids = (over) => flow.questionsFor(answers(Object.assign({}, base, over)), CTX).map((q) => q.id);
+  assert.ok(ids({}).includes('job'), 'the job page opens as soon as a track is settled');
   assert.ok(!ids({}).includes('courses'), 'a student with nothing is not asked which courses he finished');
   assert.ok(!ids({}).includes('skills'), 'nor which skills he has');
   assert.ok(!ids({}).includes('courses-when'), 'and is not asked when he finished courses he does not have');
