@@ -516,8 +516,8 @@
               <span class="text-muted" style="font-size:.78rem;">Today or later.</span>
             </div>
             <div class="hyt-field">
-              <label for="post-url">Official Apply / Registration URL</label>
-              <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" required />
+              <label for="post-url">Official Apply / Registration URL (optional)</label>
+              <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" />
             </div>
           </div>
           <!-- Poster image field removed on purpose. POST /api/v1/opportunities carries no
@@ -2279,7 +2279,7 @@
       /* A required field that is empty stops the submit before the handler below ever runs, and
          until now the page said nothing at all: the click produced no request, no message, and a
          form that sat there. The browser fires `invalid` on the field it refused; catch that and
-         name the field, so "nothing happened" becomes "Nothing was sent: Apply link is required." */
+         name the field, so "nothing happened" becomes "Nothing was sent: Description is required." */
       (function () {
         const LABELS = { 'post-title': 'Title', 'post-org': 'Hiring organisation', 'post-location': 'Location', 'post-deadline': 'Deadline', 'post-url': 'Apply link', 'post-description': 'Description' };
         const form = document.getElementById('emp-post-form');
@@ -2289,7 +2289,9 @@
           const label = LABELS[el.id] || el.id || 'a required field';
           const st = document.getElementById('emp-post-status');
           if (st) {
-            st.textContent = 'Nothing was sent: ' + label + ' is required.';
+            st.textContent = el.id === 'post-url'
+              ? 'Nothing was sent: Enter a valid apply link or leave it blank.'
+              : 'Nothing was sent: ' + label + ' is required.';
             st.style.color = 'var(--danger-600)';
           }
         }, true);
@@ -2334,7 +2336,7 @@
           };
           /* type=url accepts javascript: and data: URLs, so a link an employer types is checked here
              as well as at render time: nothing but http(s) is stored, on either route. */
-          if (!/^https?:\/\//i.test(payload.url)) {
+          if (payload.url && !/^https?:\/\//i.test(payload.url)) {
             const us = document.getElementById('emp-post-status');
             us.textContent = 'The apply link has to start with http:// or https://.';
             us.style.color = 'var(--danger-600)';
