@@ -3348,12 +3348,15 @@
            refreshed and shared. The header box and each page's own box call this same function,
            which is what makes the two controls behave identically instead of one of them doing
            nothing at all on Enter. */
-        goToResults(q) {
+        goToResults(q, mode) {
             const clean = String(q || '').trim();
             if (clean) this.saveRecent(clean);
             if (!window.HYT_NAV || typeof window.HYT_NAV.go !== 'function') return;
             const page = `${getAssetPrefix()}pages/search.html`;
-            window.HYT_NAV.go(clean ? `${page}?q=${encodeURIComponent(clean)}` : page);
+            const params = [];
+            if (clean) params.push(`q=${encodeURIComponent(clean)}`);
+            if (mode) params.push(`tab=${encodeURIComponent(mode)}`);
+            window.HYT_NAV.go(params.length ? `${page}?${params.join('&')}` : page);
         },
         removeRecent(q) {
             const target = String(q || '').toLowerCase();
