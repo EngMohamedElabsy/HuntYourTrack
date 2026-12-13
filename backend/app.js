@@ -26,6 +26,74 @@ const achievementRoutes = require('./routes/achievements.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
 const rateLimit = require('./lib/rate-limit');
 
+/* MySQL errno values that mean the schema is not the one this build needs. They are not bugs in a
+ * handler: every route that reads the missing table or column fails the same way until somebody runs
+ * the migrations, so they are answered as a deployment fault with the fix in the sentence. */
+const SCHEMA_ERRNOS = new Set([
+  1146, // ER_NO_SUCH_TABLE
+  1054, // ER_BAD_FIELD_ERROR
+  1051, // ER_BAD_TABLE_ERROR
+  1049, // ER_BAD_DB_ERROR
+  1176, // ER_KEY_COLUMN_DOES_NOT_EXITS
+]);
+
+/* Node/driver codes that mean a database the process depends on is not there. A dead MySQL used to
+ * answer "Internal server error" with nothing else, which reads like a bug in the handler and is
+ * what a person debugging a deploy has to guess past. */
+const UNREACHABLE_CODES = new Set([
+  'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH',
+  'PROTOCOL_CONNECTION_LOST', 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR', 'POOL_CLOSED',
+]);
+
+/** The driver facts a caller can act on, and nothing else: identifiers, never rows or queries. */
+function driverFacts(err) {
+  const source = err && err.cause && typeof err.cause === 'object' ? err.cause : err;
+  const errno = Number(source && source.errno);
+  const code = source && typeof source.code === 'string' ? source.code : null;
+  return {
+    errno: Number.isFinite(errno) && errno > 0 ? errno : null,
+    code,
+  };
+}
+
+/* One refusal shape for every layer of this server, in one place so the shape can be tested without
+ * a database. The three cases below are the ones a deployment actually produces. */
+// eslint-disable-next-line no-unused-vars
+function errorHandler(err, req, res, next) {
+  const facts = driverFacts(err);
+  const schemaFailure = facts.errno !== null && SCHEMA_ERRNOS.has(facts.errno);
+  const unreachable = !schemaFailure && facts.code !== null && UNREACHABLE_CODES.has(facts.code);
+  const asked = err.status || err.statusCode || 500;
+  // a missing table is the deployment's problem, not this request's, and a retry will not fix it
+  const status = schemaFailure || unreachable ? 503 : asked;
+  if (status >= 500) console.error('[error]', err);
+
+  let message;
+  if (schemaFailure) {
+    message = 'The database schema is behind this build: a table or column this version needs is missing. Run: npm run migrate';
+  } else if (unreachable) {
+    message = 'A database this server depends on is not reachable.';
+  } else if (err.type === 'entity.too.large') {
+    message = 'That request body is larger than the 1 MB this API accepts.';
+  } else if (status >= 500 && env.nodeEnv === 'production') {
+    // the sentence stays generic in production; the code and errno below are what identify it
+    message = 'Internal server error';
+  } else {
+    message = err.message || 'Internal server error';
+  }
+
+  res.status(status).json({
+    success: false,
+    error: message,
+    message,
+    ...(err.extra || {}),
+    ...(facts.code ? { code: facts.code } : {}),
+    ...(facts.errno !== null ? { errno: facts.errno } : {}),
+    ...(schemaFailure ? { hint: 'run npm run migrate' } : {}),
+    path: req.path,
+  });
+}
+
 function createApp(options = {}) {
   const mode = options.mode === 'lite' ? 'lite' : 'full';
   const app = express();
@@ -209,26 +277,9 @@ function createApp(options = {}) {
   // lite router answers a few refusals itself; before this, three of those carried
   // success:false and the rest carried only { error, message, path }, so a client could not
   // read one shape. Every refusal now has the same four keys.
-  // eslint-disable-next-line no-unused-vars
-  app.use((err, req, res, next) => {
-    const status = err.status || err.statusCode || 500;
-    if (status >= 500) console.error('[error]', err);
-    // a body over the limit is a refusal a person can act on, not a parser message
-    const message = err.type === 'entity.too.large'
-      ? 'That request body is larger than the 1 MB this API accepts.'
-      : (status >= 500 && env.nodeEnv === 'production'
-        ? 'Internal server error'
-        : (err.message || 'Internal server error'));
-    res.status(status).json({
-      success: false,
-      error: message,
-      message,
-      ...(err.extra || {}),
-      path: req.path,
-    });
-  });
+  app.use(errorHandler);
 
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, errorHandler };

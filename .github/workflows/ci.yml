@@ -469,8 +469,12 @@ jobs:
         # hyt_reset_probe and needs nothing else. Do not widen this to a wildcard, which would
         # hand the application user rights over the catalogue it serves.
         run: |
+          # Two probe databases, both created and dropped by the suite that owns them:
+          # hyt_reset_probe (tests/migrate-drop.test.js) and hyt_preflight_probe
+          # (tests/schema-preflight-db.test.js). A database-level grant is what lets the app user
+          # create that one database, so the list is explicit and stays explicit.
           mysql -h127.0.0.1 -uroot -pci-root-password \
-            -e "GRANT ALL ON hyt_reset_probe.* TO 'hyt_app'@'%'; FLUSH PRIVILEGES;"
+            -e "GRANT ALL ON hyt_reset_probe.* TO 'hyt_app'@'%'; GRANT ALL ON hyt_preflight_probe.* TO 'hyt_app'@'%'; FLUSH PRIVILEGES;"
 
       # Covers what the steps above cannot: that a reset runs twice on a schema containing views,
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
