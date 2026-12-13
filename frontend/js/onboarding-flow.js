@@ -429,8 +429,10 @@
       studyEnd: '',         /* the year he expects to finish, typed */
       start: '',            /* nothing | courses | work | both */
       areas: [],            /* catalogue track values, at most MAX_AREAS */
+      areasText: [],         /* fields he typed that the catalogue does not hold, in his words */
       track: '',            /* the one to start with */
       job: '',              /* the posting behind the path he would want to apply for */
+      jobText: '',          /* the job he typed when the five postings were none of them his */
       courses: [],          /* catalogue course ids the student says he finished */
       coursesWhen: {},      /* course id -> the year he finished it, typed */
       work: '',             /* internship | part-time | freelance | projects */
@@ -638,6 +640,9 @@
       });
     }
 
+    /* No typed door on this one, deliberately: the two answers are exhaustive - every course the
+       catalogue holds is either free or it is not - so a field here could not change the plan, and
+       a question that cannot change anything is the padding the owner ruled out. */
     qs.push({
       id: 'budget',
       step: 'single',
@@ -671,9 +676,9 @@
       case 'you': return !!trim(a.name);
       case 'study': return !!trim(a.study);
       case 'start': return !!trim(a.start);
-      case 'areas': return (a.areas || []).length > 0;
+      case 'areas': return (a.areas || []).length > 0 || (a.areasText || []).length > 0;
       case 'track': return !!chosenTrack(a) && (a.areas || []).length > 1;
-      case 'job': return !!trim(a.job);
+      case 'job': return !!trim(a.job) || !!trim(a.jobText);
       case 'courses': return (a.courses || []).length > 0;
       case 'courses-when': return Object.keys(a.coursesWhen || {}).length > 0;
       case 'work': return !!trim(a.work);
@@ -1337,7 +1342,41 @@
           chips.appendChild(chip);
         });
       }
+      /* the second door: a field the list misses is typed, kept in his words, and never mapped to
+         the nearest track - a silent remap would put him on a path he did not choose */
+      (a.areasText || []).forEach(function (v) {
+        var typedChip = el('span', 'ob-chip', esc(v));
+        var typedX = el('button', 'ob-chip-x', '\u00d7');
+        typedX.type = 'button';
+        typedX.setAttribute('aria-label', 'Remove ' + v);
+        typedX.addEventListener('click', function () {
+          state.answers.areasText = (state.answers.areasText || []).filter(function (k) { return k !== v; });
+          writeDraft();
+          render();
+        });
+        typedChip.appendChild(typedX);
+        chips.appendChild(typedChip);
+      });
       box.appendChild(chips);
+      var addField = el('div', 'ob-add');
+      var fieldInput = el('input', 'ob-input');
+      fieldInput.type = 'text';
+      fieldInput.placeholder = 'A field the list misses';
+      fieldInput.setAttribute('aria-label', 'Add a field the list does not have');
+      var fieldBtn = el('button', 'btn btn-secondary');
+      fieldBtn.type = 'button';
+      fieldBtn.textContent = 'Add';
+      fieldBtn.addEventListener('click', function () {
+        var v = trim(fieldInput.value);
+        if (!v) return;
+        state.answers.areasText = uniq((state.answers.areasText || []).concat([v]));
+        fieldInput.value = '';
+        writeDraft();
+        render();
+      });
+      addField.appendChild(fieldInput);
+      addField.appendChild(fieldBtn);
+      box.appendChild(addField);
       return box;
     }
     /* The job page is five real postings on one card, and on a phone that ran past the pinned
@@ -1352,6 +1391,45 @@
       });
       jobWindow.appendChild(jobList);
       wrap.appendChild(jobWindow);
+      /* the second door: five postings are the ones the catalogue holds behind this path, not
+         every job a person could name. A typed title is kept in his words and it adds no skills,
+         because nothing in the index backs it. */
+      if (trim(a.jobText)) {
+        var jobChip = el('span', 'ob-chip', esc(trim(a.jobText)));
+        var jobX = el('button', 'ob-chip-x', '\u00d7');
+        jobX.type = 'button';
+        jobX.setAttribute('aria-label', 'Remove ' + trim(a.jobText));
+        jobX.addEventListener('click', function () {
+          state.answers.jobText = '';
+          state.answers.job = '';
+          writeDraft();
+          render();
+        });
+        jobChip.appendChild(jobX);
+        var jobChips = el('div', 'ob-picker-chips');
+        jobChips.appendChild(jobChip);
+        wrap.appendChild(jobChips);
+      }
+      var jobAdd = el('div', 'ob-add');
+      var jobInput = el('input', 'ob-input');
+      jobInput.type = 'text';
+      jobInput.placeholder = 'A job the list misses';
+      jobInput.setAttribute('aria-label', 'Add a job the list does not have');
+      var jobBtn = el('button', 'btn btn-secondary');
+      jobBtn.type = 'button';
+      jobBtn.textContent = 'Add';
+      jobBtn.addEventListener('click', function () {
+        var v = trim(jobInput.value);
+        if (!v) return;
+        state.answers.jobText = v;
+        state.answers.job = '';
+        jobInput.value = '';
+        writeDraft();
+        render();
+      });
+      jobAdd.appendChild(jobInput);
+      jobAdd.appendChild(jobBtn);
+      wrap.appendChild(jobAdd);
       return wrap;
     }
 
@@ -1726,6 +1804,28 @@
   }
 
   /* ── the plan screen ─────────────────────────────────────────────────────*/
+  /* What he typed that the catalogue does not hold. A gap is recorded, not dropped and not
+     rounded to the nearest row: the field he typed stays in his own words on his answers, it never
+     becomes a track, a step, a course or a plan row, and the verdict names it once. */
+  function gapsFor(answers, ctx) {
+    var a = answers || blankAnswers();
+    var known = {};
+    ((ctx && ctx.catalogue) || []).forEach(function (c) {
+      var t = trim(c && c.track);
+      if (!t) return;
+      known[lower(t)] = 1;
+      known[lower(labelOf(t, ctx))] = 1;
+    });
+    var gaps = [];
+    (a.areasText || []).forEach(function (v) {
+      var w = trim(v);
+      if (w && !known[lower(w)]) gaps.push(w);
+    });
+    /* a typed job title is a posting the index does not hold: kept, never scored */
+    if (trim(a.jobText)) gaps.push(trim(a.jobText));
+    return uniq(gaps);
+  }
+
   function renderPlan() {
     var a = state.answers;
     var plan = planFor(a, state.ctx);
@@ -1767,6 +1867,10 @@
       verdict.appendChild(el('p', 'ob-verdict-lead',
         basis + 'The next step ahead of you is step ' + firstAhead.n + ', ' + firstAhead.name + '.' + behindWords
         + (levelWords ? ' You told us at sign-up that you are ' + levelWords + '.' : '')));
+    }
+    var gaps = gapsFor(a, state.ctx);
+    if (gaps.length) {
+      verdict.appendChild(el('p', 'ob-verdict-gaps', 'Not in the catalogue yet, kept in your own words: ' + esc(gaps.join(', ')) + '.'));
     }
 
     if (plan.authored) {
@@ -2168,6 +2272,7 @@
     nextQuestion: nextQuestion,
     chosenTrack: chosenTrack,
     planFor: planFor,
+    gapsFor: gapsFor,
     checkpointsFor: checkpointsFor,
     buildCv: buildCv,
     analyseCvText: analyseCvText,
