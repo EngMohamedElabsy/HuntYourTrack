@@ -3264,3 +3264,33 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
 .hyt-color {
   border-radius: var(--radius-pill);
 }
+
+/* Keep the workspace header inside its own width. At tablet sizes the search
+   form gets a row of its own instead of spending its minimum width beside the
+   controls. The account name can shorten, but its avatar and buttons cannot. */
+.hyt-ws-topbar-inner .hyt-ws-user-cluster {
+  min-inline-size: 0;
+  flex-shrink: 1;
+}
+.hyt-ws-topbar-inner .hyt-ws-avatar-chip {
+  min-inline-size: 44px;
+  max-inline-size: 14rem;
+  flex: 0 1 auto;
+}
+.hyt-ws-topbar-inner .hyt-ws-avatar-chip #hyt-ws-user-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .hyt-ws-topbar-inner { flex-wrap: wrap; gap: .55rem; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links { gap: .35rem; }
+  .hyt-ws-topbar-inner .hyt-ws-user-cluster { margin-inline-start: auto; }
+  .hyt-ws-topbar-inner .hyt-ws-search-form {
+    order: 3;
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+}
