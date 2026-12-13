@@ -99,7 +99,12 @@ function errorHandler(err, req, res, next) {
 function createApp(options = {}) {
   const mode = options.mode === 'lite' ? 'lite' : 'full';
   const app = express();
-  app.set('trust proxy', true);
+  /* Whether a proxy sits in front of this process, and therefore whether the headers such a proxy
+   * writes may be believed. Off unless the operator says otherwise: with it on, anything that can
+   * reach the port directly can set them too, which is why it is a deployment decision and not a
+   * default. TRUST_PROXY=true in a compose file behind a reverse proxy or an ingress. */
+  const trustProxy = String(process.env.TRUST_PROXY || '').trim().toLowerCase() === 'true';
+  app.set('trust proxy', trustProxy);
   app.disable('x-powered-by');
 
   // CORS: reflect the calling origin (never a bare * next to credentials), so a
@@ -130,12 +135,15 @@ function createApp(options = {}) {
    * the day an endpoint reads the session cookie, which now exists in the browser.
    *
    * A deployment behind a reverse proxy that rewrites Host is the one case this cannot answer for
-   * itself, and it says so the documented way: name the public origin in ALLOWED_ORIGINS. That is
-   * an operator decision, not one a request header gets to make. */
+   * itself. It says so the documented way: TRUST_PROXY=true, and the proxy's header is believed
+   * because the operator declared the proxy, not because the caller sent a header. */
   const sameHostAsRequest = (origin, req) => {
     try {
       const fromOrigin = new URL(origin).host.toLowerCase();
-      const host = String(req.headers.host || '').toLowerCase();
+      /* The public name is the one a proxy wrote, and only a deployment that says a proxy is there
+         gets to have it believed. */
+      const forwarded = trustProxy ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase() : '';
+      const host = forwarded || String(req.headers.host || '').toLowerCase();
       return Boolean(fromOrigin) && fromOrigin === host;
     } catch (error) {
       return false;
