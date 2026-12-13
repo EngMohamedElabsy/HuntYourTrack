@@ -313,10 +313,9 @@
             reducedMotion: false,
             notifyFollows: true,
             notifyOpps: true,
-            notifyMessages: true,
-            /* Which account-menu rows the user has shown beside the account. Empty means the bar
-               is the theme switch and the avatar, which is the default. */
-            pinnedBar: []
+            // `pinnedBar` belongs to the account menu. Omit it until the reader makes a choice:
+            // an explicit empty list must hide all pins, but saving another preference must not.
+            notifyMessages: true
         };
 
         window.HYT_UI_PREFS = {
