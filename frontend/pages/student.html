@@ -670,7 +670,8 @@
             <div class="hyt-ach-pair">
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
-                <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" placeholder="Any provider" />
+                <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" list="ach-issuer-options" placeholder="Any provider" />
+                <datalist id="ach-issuer-options"></datalist>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-level">Level (optional)</label>
@@ -3075,6 +3076,28 @@
      next to the fetch the page already made. A row carries the provider, the course's own address,
      the level and the duration where the catalogue knows them - 3,578 of the 10,063 rows carry a
      level and 2,396 carry a duration, and the rest have none. */
+  /* The providers are the catalogue's own list, not a fixed value: the box used to be a plain
+     field whose placeholder named one provider, and the catalogue holds 1,173 of them. Built from
+     the rows already in memory rather than from providers.json, which is 2.1 MB for the same
+     names. Typed text is always accepted; this only suggests. */
+  function fillProviderOptions() {
+    var list = document.getElementById('ach-issuer-options');
+    if (!list || list.childElementCount) return;
+    var seen = {};
+    var names = [];
+    catalogueEntries().forEach(function (e) {
+      if (!e.issuer || seen[e.issuer]) return;
+      seen[e.issuer] = true;
+      names.push(e.issuer);
+    });
+    names.sort(function (a, b) { return a.localeCompare(b); });
+    names.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      list.appendChild(opt);
+    });
+  }
+
   /* The level values are the catalogue's own, not a list written here: twelve spellings appear in
      the data, from Beginner to "Undergraduate & Graduate & Non-Credit", and a list of our own
      would refuse the ones the data actually uses. */
@@ -3215,7 +3238,8 @@
     field.setAttribute('aria-expanded', 'true');
   }
 
-  field.addEventListener('focus', function () { load(); fillLevelOptions(); draw(); });
+  field.addEventListener('focus', function () { load(); fillLevelOptions(); fillProviderOptions(); draw(); });
+  if (issuerField) issuerField.addEventListener('focus', fillProviderOptions);
   field.addEventListener('input', function () { load(); draw(); });
   field.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { hide(); return; }
