@@ -149,7 +149,7 @@ defined in `backend/lib/admin-scopes.js`.
 | Stores | MySQL 8.0, MongoDB 7.0, or the shipped JSON in lite mode, behind one set of response shapes | `backend/db/`, `backend/lite/` |
 | Data | the JSON files the site and the API both read | `frontend/data/` |
 | Tests | `node:test` suites and Playwright specs on Chromium | `tests/` |
-| Delivery | GitHub Actions (CI, Pages deploy, catalog sync), docker compose, the k8s manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
+| Delivery | GitHub Actions (CI, Pages deploy, catalog sync), docker compose, the k8s manifests | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `k8s/` |
 
 Twenty units, each with one job.
 
