@@ -2087,6 +2087,20 @@
     if (typeof window !== 'undefined' && window.addEventListener) {
         window.addEventListener('pageshow', (event) => { resetCardAngles(document); });
         window.addEventListener('DOMContentLoaded', () => { resetCardAngles(document); });
+        /* A list that re-renders under the reader - a filter, a sort, a page - can hand a card the
+           turn state of the node it replaced: the Playwright suite caught one card
+           (coursera-4UY38bp4EeyjBhKbu4asXQ) flipped after a page change on desktop. The reset runs
+           on the next frame and again once the render has settled, so no re-render can leave a card
+           showing its back. */
+        document.addEventListener('click', (event) => {
+            const target = event.target;
+            const control = target && target.closest
+                ? target.closest('.hyt-page-btn, .hyt-filter-chip, .hyt-chip, .hyt-sort-select, [data-hyt-page]')
+                : null;
+            if (!control) return;
+            requestAnimationFrame(() => resetCardAngles(document));
+            setTimeout(() => resetCardAngles(document), 350);
+        }, true);
     }
 
     /* Both faces are in the markup, so a card carries two Enroll buttons, two View Details,
