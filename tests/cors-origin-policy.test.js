@@ -99,13 +99,33 @@ test('another site may not, and gets no allow-origin header at all', async () =>
 });
 
 test('behind a proxy the public host is the one compared, not the upstream name', async () => {
+  /* The proxy header is believed only because the deployment declares the proxy. Without
+     TRUST_PROXY the same request is a stranger writing a header, which is what the next test
+     pins. */
+  process.env.TRUST_PROXY = 'true';
+  try {
+    await withOrigins([], async (server) => {
+      const { headers } = await request(server, {
+        origin: 'https://huntyourtrack.example.test',
+        host: 'backend:3000',
+        forwardedHost: 'huntyourtrack.example.test',
+      });
+      assert.equal(headers['access-control-allow-origin'], 'https://huntyourtrack.example.test', 'the ingress name is the site the browser reached');
+    });
+  } finally {
+    delete process.env.TRUST_PROXY;
+  }
+});
+
+test('without a declared proxy the forwarded host is just a header the caller wrote', async () => {
+  delete process.env.TRUST_PROXY;
   await withOrigins([], async (server) => {
     const { headers } = await request(server, {
-      origin: 'https://huntyourtrack.example.test',
+      origin: 'https://attacker.example.test',
       host: 'backend:3000',
-      forwardedHost: 'huntyourtrack.example.test',
+      forwardedHost: 'attacker.example.test',
     });
-    assert.equal(headers['access-control-allow-origin'], 'https://huntyourtrack.example.test', 'the ingress name is the site the browser reached');
+    assert.equal(headers['access-control-allow-origin'], undefined, 'and it buys nothing');
   });
 });
 
