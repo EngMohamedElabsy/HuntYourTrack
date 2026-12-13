@@ -57,3 +57,16 @@ test('a blank DEMO_PASSWORD counts as unset', () => {
   assert.equal(blank.set, false);
   assert.equal(blank.value, DOCUMENTED);
 });
+
+test('both seeders ask the one rule instead of holding their own copy', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const file of ['backend/seed/seed.js', 'backend/seed/test-accounts.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.match(source, /require\('\.\.\/lib\/seed-password'\)/, `${file} asks backend/lib/seed-password.js`);
+    assert.doesNotMatch(source, /'HuntYourTrack2026!'/, `${file} does not hold the documented password itself`);
+  }
+  const testAccounts = fs.readFileSync(path.join(__dirname, '..', 'backend/seed/test-accounts.js'), 'utf8');
+  assert.match(testAccounts, /TEST_PASSWORD_PLAN\.allowReset/, 'the test seats are reset under the same rule');
+  assert.match(testAccounts, /out\.reset\.push/, 'and the reset is reported rather than done in silence');
+});
