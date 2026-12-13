@@ -933,18 +933,23 @@
       '<span class="hyt-job-live-tag">Live posting</span>' +
       fitChipHtml(m, 'hyt-fy-job-fit') +
       '</div></div>' +
-      ((m && m.recommended && m.recReason)
-        ? '<p class="hyt-fy-job-why">' + STAR_SVG + '<span>' + esc(m.recReason) + '</span></p>' : '') +
+      /* The why line is drawn on every card, empty when this record has no reason, so the cards
+         in a tab keep one shape: a record that happens to carry a reason does not stand a line
+         taller than the ones beside it. */
+      '<p class="hyt-fy-job-why"' + ((m && m.recommended && m.recReason) ? '' : ' style="visibility:hidden"') + '>' + STAR_SVG + '<span>' + esc((m && m.recReason) || '') + '</span></p>' +
       '<h3 class="hyt-job-title" dir="auto"><a href="' + detailsHref + '">' + esc(j.title || 'Untitled posting') + '</a></h3>' +
       '<div class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong>' +
       (j.location ? '<span dir="auto">' + esc(window.HYT_PLACE ? window.HYT_PLACE(j.location) : j.location) + '</span>' : '') + '</div>' +
       (desc ? '<p class="hyt-job-sum" dir="auto">' + esc(window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function' ? window.HYT_CATALOG.clipText(desc, 170) : desc.slice(0, 170)) + '</p>' : '') +
-      (chips ? '<div class="hyt-job-chips">' + chips + '</div>' : '') +
+      '<div class="hyt-job-chips"' + (chips ? '' : ' style="visibility:hidden"') + '>' + chips + '</div>' +
       '<dl class="hyt-job-facts">' +
       '<div><dt>Type</dt><dd>' + esc(jobTypeGroup(j.employment_type)) + '</dd></div>' +
       '<div><dt>Workplace</dt><dd>' + (j.remote === true ? 'Remote' : 'On site') + '</dd></div>' +
-      (j.salary_range ? '<div><dt>Salary</dt><dd dir="auto">' + esc(j.salary_range) + '</dd></div>' : '') +
-      (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(jobPosted(j.posted_date)) + '</dd></div>' : '') +
+      /* Salary and Posted are drawn whether or not the record carries them, saying "Not stated"
+         when it does not - the same answer the back of the card gives - so the fact block is the
+         same height on every card in the tab. */
+      '<div><dt>Salary</dt><dd dir="auto">' + esc(j.salary_range || 'Not stated') + '</dd></div>' +
+      '<div><dt>Posted</dt><dd>' + esc(j.posted_date ? jobPosted(j.posted_date) : 'Not stated') + '</dd></div>' +
       '</dl>' +
       '<div class="hyt-job-actions">' +
       '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company || 'the employer') + ' \u2197</a>' +
