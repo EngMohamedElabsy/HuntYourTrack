@@ -47,6 +47,7 @@
   <script src="../js/api-config.js"></script>
   <script src="../js/local-api.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
 </head>
 <body class="auth-page">
  <script src="../js/api-required.js"></script>
@@ -230,7 +231,7 @@
 
  <div class="form-group">
  <label for="signup-role" data-i18n="signupRoleLabel">I am</label>
- <select id="signup-role" name="role" class="form-control" required>
+ <select data-hyt-menu id="signup-role" name="role" class="form-control" required>
  <option value="student" data-i18n="roleStudentOpt" selected>I'm a student</option>
  <option value="employer" data-i18n="roleEmployerOpt">I'm hiring</option>
  </select>
@@ -238,7 +239,7 @@
 
  <div class="form-group">
  <label for="signup-level">Where are you now?</label>
- <select id="signup-level" name="level" class="form-control">
+ <select data-hyt-menu id="signup-level" name="level" class="form-control">
  <option value="" selected>Not sure yet</option>
  <option value="beginner">Just starting out</option>
  <option value="intermediate">I have studied some of it</option>
@@ -395,6 +396,7 @@
       });
     })();
     </script>
+  <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 </body>
 </html>
