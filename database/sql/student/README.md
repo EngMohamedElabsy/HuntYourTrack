@@ -35,6 +35,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 48 | `041_follow_label.sql` | a follow keeps the name the reader compares against, not only the slug |
 | 49 | `043_profile_publications_replaced_by.sql` | a replaced link is told apart from a switched-off one, and the database keeps one live link per account |
 | 50 | `044_profile_achievement_kind.sql` | private profile achievements and certificates retain their category |
+| 53 | `045_achievement_dates_and_hours.sql` | when a training ran and how long it took: the completion day, optional start and end, and hours |
 
 ## Tables it owns
 
