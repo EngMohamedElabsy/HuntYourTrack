@@ -391,7 +391,6 @@
           <div class="hyt-card-head">
             <div>
               <h2>Applications to your postings</h2>
-              <p class="hyt-card-sub">Who applied to what you published, and what is still waiting on you.</p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
           </div>
@@ -401,7 +400,6 @@
           <div class="hyt-card-head">
             <div>
               <h2>Recent Employer Activity</h2>
-              <p class="hyt-card-sub">The last things that happened on the postings you published.</p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
           </div>
@@ -418,7 +416,6 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
         </div>
         <div id="emp-approval-card"></div>
-        <p class="text-muted" style="margin:.75rem 0 0;font-size:.84rem;">Approved once covers a posting until it is edited; approved permanently covers it until it is revoked.</p>
       </div>
 
       <div class="hyt-panel-card">
@@ -842,42 +839,28 @@
         return 'Reading ' + what + ' from ' + whereRead() + '...';
       }
 
-      /* Where the four cards above got their numbers: the two reads, the time of each, and the
-         unit an application is counted in. */
+      /* The line under the four figures is a stamp, not a method section. It used to spell out
+         both reads, both times and the unit an application is counted in - three lines of
+         methodology sitting between the cards and the panels, which is a footnote wearing a
+         headline's clothes. It says when the figures were read and nothing else; the reasons a
+         figure can be wrong belong where the figure is questioned, which is the card's own
+         caption. */
       function renderKpiSource() {
         const el = document.getElementById('emp-kpi-source');
         if (!el) return;
         if (window.HYT_READ_ONLY) {
-          el.textContent = 'This preview has no server, so it cannot count your postings or the applications to them. Each card says what it would count.';
+          el.textContent = 'No server in this build, so nothing here is counted.';
           return;
         }
-        const parts = [];
-        /* The line under the cards says which figures it covers. "The postings you published" read
-           as if it covered the whole strip, and the Applications card beside it then said the
-           opposite; the phrase now carries its own scope, and the applications get a sentence of
-           their own whether they were counted or not. */
-        if (postingsRead.done || postingsRead.error) parts.push(postingsSourceLine('your published postings only'));
-        if (applicantState.counts && applicantState.readAt) {
-          const iso = applicantState.readAt.toISOString();
-          parts.push('The applications to them were read from ' + whereRead() + ' at '
-            + (window.HYT_LABELS && window.HYT_LABELS.dateTime
-              ? window.HYT_LABELS.dateTime(iso)
-              : iso.slice(0, 16).replace('T', ' ')) + '.');
-        }
-        if (!parts.length) {
-          el.textContent = 'No card above has been read yet; each one says what it will count once it is.';
+        if (postingsRead.error) {
+          el.textContent = 'The last read failed; these are from ' + postingsStamp() + '.';
           return;
         }
-        /* The applications card is in the same strip, so the line that says where the strip came
-           from says what happened to the applications too: counted and when, or not counted and
-           why. Silence about them is what let the strip argue with itself. */
-        if (!(applicantState.counts && applicantState.readAt)) {
-          parts.push('The applications to them are not counted here: '
-            + APPLICANT_SERVER_REASON.toLowerCase()
-            + (applicantState.needsSignIn ? ' Sign in to count them.' : ''));
+        if (postingsRead.done) {
+          el.textContent = 'Counted from the server at ' + postingsStamp() + '.';
+          return;
         }
-        el.textContent = parts.join(' ')
-          + ' An application is one posting a student applied to, so a student who applied to two of your postings counts twice.';
+        el.textContent = 'Reading from the server\u2026';
       }
 
       /* The same stamp on the postings strip, which counts the same rows as the cards. */
@@ -1052,11 +1035,6 @@
         const revokedCount = Number(c.revoked) || 0;
         const posts = approvalRecord.rows || [];
         const waiting = posts.filter((p) => A.stateOf(p).status === 'pending');
-        const rows = posts.slice(0, 4).map((p) => {
-          const st = A.stateOf(p);
-          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + escHtml(p.title || 'Untitled post') + '</span>'
-            + '<span class="hyt-appr-mini-when">' + (st.at ? whenStamp(st.at) : (p.demo ? 'sample post' : 'not sent yet')) + '</span></div>';
-        }).join('');
         const apprTotal = pendingCount + permanentCount + onceCount + revokedCount;
         const apprChart = window.HYT_CHARTS && apprTotal > 0
           ? window.HYT_CHARTS.stack([
@@ -1076,11 +1054,17 @@
           { label: 'Approved once', value: onceCount },
           { label: 'Revoked', value: revokedCount }
         ].map((c) => '<article class="hyt-kpi8-card"><div class="hyt-kpi8-top"><span class="hyt-kpi8-label">' + c.label + '</span></div><strong class="hyt-kpi8-value">' + c.value + '</strong></article>').join('');
+        /* One line at the foot of the panel, and only what a reader needs at zero: nothing is
+           waiting, nothing is published. The four paragraphs that stood here explained the panel,
+           the counting unit and the approval policy in the middle of a dashboard. */
+        const approvalLine = () => {
+          if (waiting.length) return '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin.</p>';
+          if (!apprTotal) return '<p class="hyt-appr-note">Nothing is waiting and nothing is published.</p>';
+          return '';
+        };
         box.innerHTML = apprChart + `
           <div class="hyt-kpi8 hyt-appr-cards">${approvalCards}</div>
-          ${waiting.length ? '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin. Nothing you post goes live until it is approved.</p>' : '<p class="hyt-appr-note">Nothing is waiting on admin right now.</p>'}
-          <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>
-          <p class="hyt-figure-src">One figure per posting you published: ${apprTotal} of them, counted from the approval record ${approvalRecord.source === 'server' ? 'on the server' : 'this browser keeps'}.</p>`;
+          ${approvalLine()}`;
       }
 
       /* Read-only: the board this seat can honestly show.
