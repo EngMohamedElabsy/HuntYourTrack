@@ -544,7 +544,12 @@
             try {
                 const res = await fetch(`${API_BASE}/courses?${qs.toString()}`, { method: 'GET' });
                 if (res.ok) return await res.json();
-            } catch (e) {}
+            } catch (e) {
+                /* The shipped catalogue below is the right answer for a site with no server, but a
+                   server that refused this read is a different thing, and it used to look the same.
+                   The fallback stays; the reason it was needed is written down. */
+                console.warn('[hyt] the course list came from the shipped catalogue: /courses did not answer', e);
+            }
             const source = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
                 ? window.HYT_CATALOG.getAllCourses()
                 : FALLBACK_COURSES;
@@ -571,7 +576,9 @@
             try {
                 const res = await fetch(`${API_BASE}/opportunities?${qs.toString()}`, { method: 'GET' });
                 if (res.ok) return await res.json();
-            } catch (e) {}
+            } catch (e) {
+                console.warn('[hyt] the opportunities came from the shipped list: /opportunities did not answer', e);
+            }
             const source = (window.DEFAULT_OPPORTUNITIES || []);
             const filtered = params.discipline && params.discipline !== 'all' ? source.filter(o => o.discipline === params.discipline) : source;
             const page = Math.max(1, Number(params.page) || 1);
@@ -614,7 +621,9 @@
                     return await res.json();
                 }
             } catch (e) {
-                // Fallback to local keyword matcher
+                /* The local matcher is the answer offline. When there is a server and it failed,
+                   that is worth a line: the score a student sees came from the smaller matcher. */
+                console.warn('[hyt] CV keywords came from the local matcher: /cv/parse-keywords did not answer', e);
             }
             return this.localParseCvKeywords(cvText);
         },
@@ -702,7 +711,9 @@
                     body: JSON.stringify(payload || {})
                 });
                 if (res.ok) return await res.json();
-            } catch (e) {}
+            } catch (e) {
+                console.warn('[hyt] the CV was built locally: /cv/generate did not answer', e);
+            }
             const p = payload || {};
             const skills = Array.isArray(p.skills) ? p.skills : [];
             const completed = Array.isArray(p.completedCourses) ? p.completedCourses : [];
