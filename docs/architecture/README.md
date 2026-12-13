@@ -12,6 +12,17 @@ This document is the long version. The README carries a one-screen summary and a
 Every figure the site prints about its own data, the file each one is counted from and the command
 that recomputes it are in [data-figures.md](data-figures.md).
 
+## The map of the product
+
+Five documents describe the product as the code behaves, each with file paths, routes and
+measurements rather than intentions:
+
+- [system-map.md](system-map.md): every route and page, the modules it loads, the endpoints it calls, the tables it reads, and the API/mirror split.
+- [data-paths.md](data-paths.md): a course from the catalogue to a roadmap, and a student from a profile to a recommendation, hop by hop with every change of shape.
+- [roles-and-permissions.md](roles-and-permissions.md): the four roles, what the API gates, what the page gate does, and the signed-in-admin defect that was fixed plus what is still inconsistent.
+- [navigation-audit.md](navigation-audit.md): every destination, which surface offers it, and which ones no menu offers.
+- [structural-problems.md](structural-problems.md) and [what-to-build-next.md](what-to-build-next.md): what the shape costs the person using it, and the six things worth building in order.
+
 ## Component view
 
 ![Component diagram](component.png)
