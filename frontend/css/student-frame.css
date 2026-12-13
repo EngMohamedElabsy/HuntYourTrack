@@ -1072,3 +1072,126 @@ body.hyt-ws-body .hyt-settings-subtitle {
   text-transform: uppercase;
   color: var(--sf-muted);
 }
+
+/* ------------------------------------------------------ settings: two columns
+   At the shell's measure the settings page holds two kinds of content - what you are editing and
+   what it will look like - so it divides the width instead of running one column down the middle
+   of the screen with a wide empty band beside it. Below 1100 it is one column again. */
+@media (min-width: 1100px) {
+  body.hyt-ws-body [data-ws-section="settings"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    grid-auto-flow: row;
+    column-gap: 22px;
+    align-items: start;
+  }
+  body.hyt-ws-body [data-ws-section="settings"] > .hyt-section-head,
+  body.hyt-ws-body [data-ws-section="settings"] > .hyt-settings-group-title,
+  body.hyt-ws-body [data-ws-section="settings"] > .hyt-settings-subtitle,
+  body.hyt-ws-body [data-ws-section="settings"] > .sf-appearance-split,
+  body.hyt-ws-body [data-ws-section="settings"] > .hyt-panel-card:not(#student-public-profile-card):not(:has(#student-settings-form)) {
+    grid-column: 1 / -1;
+  }
+  /* the form and the preview of what it produces share the first row: form on the left, the
+     public profile it feeds on the right, both starting at the same line */
+  body.hyt-ws-body [data-ws-section="settings"] > .hyt-panel-card:has(#student-settings-form) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  /* the right column carries the public-profile preview and the one account question still
+     open, and follows the form as it scrolls */
+  body.hyt-ws-body [data-ws-section="settings"] > .sf-settings-side {
+    grid-column: 2;
+    grid-row: 3;
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+/* the appearance group: the controls, and what they do, side by side */
+body.hyt-ws-body .sf-appearance-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 1100px) {
+  body.hyt-ws-body .sf-appearance-split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+  /* the controls keep the wide column - the palette strips need the room - and the preview
+     sits in a narrow column beside them and follows the scroll */
+  body.hyt-ws-body .sf-appearance-controls { grid-column: 1; grid-row: 1; }
+  body.hyt-ws-body .sf-appearance-preview-col { grid-column: 2; grid-row: 1; position: sticky; top: 88px; }
+  body.hyt-ws-body .sf-appearance-heading { margin-top: 0; }
+}
+
+body.hyt-ws-body .sf-ap-card {
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius-lg);
+  background: var(--sf-card);
+  padding: 16px 16px 14px;
+  box-shadow: var(--sf-shadow);
+}
+
+
+body.hyt-ws-body .sf-ap-title { font-size: 15px; font-weight: 700; color: var(--sf-ink); margin-bottom: 6px; }
+body.hyt-ws-body .sf-ap-body { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--sf-ink-soft); }
+body.hyt-ws-body .sf-ap-actions { display: flex; gap: 8px; }
+body.hyt-ws-body .sf-ap-btn {
+  display: inline-flex; align-items: center; padding: 6px 12px; border-radius: var(--radius-pill);
+  background: var(--sf-accent); color: var(--sf-accent-ink); font-size: 12px; font-weight: 650;
+}
+body.hyt-ws-body .sf-ap-ghost {
+  display: inline-flex; align-items: center; padding: 6px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--sf-line-strong); color: var(--sf-ink-soft); font-size: 12px; font-weight: 600;
+}
+
+/* the public-profile card: the page it opens, small */
+body.hyt-ws-body #student-public-profile-card .sf-preview-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+body.hyt-ws-body #student-public-profile-card .sf-preview-head h3 { margin: 0; font-size: 1.02rem; }
+body.hyt-ws-body .sf-profile-preview { display: flex; flex-direction: column; gap: 10px; }
+body.hyt-ws-body .sf-pv-top { display: flex; align-items: center; gap: 10px; }
+body.hyt-ws-body .sf-pv-avatar {
+  width: 44px; height: 44px; border-radius: var(--radius-circle); display: grid; place-items: center;
+  background: var(--sf-accent); color: var(--sf-accent-ink); font-weight: 700;
+}
+body.hyt-ws-body .sf-pv-name { font-size: 15px; font-weight: 700; color: var(--sf-ink); }
+body.hyt-ws-body .sf-pv-sub { font-size: 12.5px; color: var(--sf-muted); }
+body.hyt-ws-body .sf-pv-bio { margin: 0; font-size: 13px; line-height: 1.55; color: var(--sf-ink-soft); }
+body.hyt-ws-body .sf-pv-foot { display: flex; }
+
+/* the appearance preview shows the parts of the surface the controls actually change */
+body.hyt-ws-body .sf-ap-field { margin-top: 12px; }
+body.hyt-ws-body .sf-ap-field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  margin-bottom: 6px;
+}
+body.hyt-ws-body .sf-ap-input {
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-sm);
+  background: var(--sf-card);
+  color: var(--sf-ink);
+  padding: 9px 11px;
+  font-size: 13px;
+}
+body.hyt-ws-body .sf-ap-readout {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sf-line);
+  font-size: 12px;
+  color: var(--sf-muted);
+}
