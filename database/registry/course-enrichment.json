@@ -3,11 +3,11 @@
  "source": "scripts/enrichment/read-course-pages.js -> scripts/enrichment/build-course-enrichment.js",
  "note": "What each course page states about its own course, for the fields the catalogue leaves empty. Every fact names the page it was read from, the day and the words; nothing here is inferred, summarised or translated. The seed applies it (backend/lib/course-enrichment.js) and scripts/enrichment/apply-course-enrichment.js projects it into the shipped files, so a re-seed reproduces them. Hosts whose provider forbids the read are listed in database/registry/enrichment-terms.json and are not read at all.",
  "pagesRead": 2547,
- "courses": 1882,
+ "courses": 1881,
  "counts": {
   "description": 1445,
   "skills": 0,
-  "level": 986,
+  "level": 985,
   "duration": 206,
   "certificate": 85
  },
@@ -30819,21 +30819,6 @@
      "url": "https://en.phabsalon.dk/full-degree/bachelor-engineering-robot-systems",
      "fetchedAt": "2026-12-13T22:46:30.293Z",
      "quote": "Study for a degree in robot systems in close collaboration with leading industrial and technology companies in Kalundborg, Denmark."
-    }
-   }
-  },
-  {
-   "id": "course-university-college-of-th-85c201",
-   "title": "Diplomas & Certificates",
-   "provider": "University College of the Cayman Islands",
-   "enrollmentUrl": "https://ucci.edu.ky/programmes/certificates-diplomas",
-   "fields": {
-    "level": {
-     "value": "2 Diploma in Hospitality & Tourism – Food Preparation & Cooking",
-     "source": "page label",
-     "url": "https://ucci.edu.ky/programmes/certificates-diplomas",
-     "fetchedAt": "2026-12-13T22:50:24.000Z",
-     "quote": "Level 2 Diploma in Hospitality & Tourism – Food Preparation & Cooking"
     }
    }
   },
