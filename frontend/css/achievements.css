@@ -6,17 +6,28 @@
    one attribute - so a state can never be drawn in one place and described in another. Every
    value is a token from system.css; the guard rejects a literal here like anywhere else. */
 
+/* One arrangement, not two columns. Side by side, the form ran a thousand pixels down a 400px
+   column while the rows ended a third of the way beside it: the rest of the row was empty space,
+   and at a 726px window the rows were gone from the screen before the form was half done. The
+   form and the rows are full-width cards, one under the other, the way Saved and the CV section
+   are; the form's fields sit in the page's own two-column grid, so it is a third of the height. */
 .hyt-ach-layout {
     display: grid;
     gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     margin-bottom: var(--space-4);
 }
 
-@media (min-width: 1000px) {
-    .hyt-ach-layout { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
-}
-
+/* A field and the sentence about it are one cell of the grid, so the gap between rows is the
+   grid's, not a stack of margins: the hint keeps its own small offset above it. */
+.hyt-ach-form-grid { align-items: start; }
+.hyt-ach-form-grid .hyt-ach-field { margin-bottom: 0; }
+.hyt-ach-form-grid .hyt-ach-hint { margin: var(--space-2) 0 0; }
+.hyt-ach-span-2 { grid-column: 1 / -1; }
+/* The one sentence that belongs to the whole form rather than to a field: it sits below the grid
+   with room above it, so it reads as a note on the form and not as a fourth hint on the last row. */
+.hyt-ach-hint-wide { margin: var(--space-4) 0 var(--space-3); max-width: 78ch; }
 .hyt-ach-field { display: block; margin-bottom: var(--space-3); }
 .hyt-ach-field > label {
     display: block;
