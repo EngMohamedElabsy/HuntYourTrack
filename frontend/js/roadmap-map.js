@@ -1011,10 +1011,16 @@
 
   /* ── the rail: what you are looking at, numbered ─────────────────────────── */
 
-  function setStatus(text, actionLabel, action) {
+  function setStatus(text, actionLabel, action, isCaption) {
     var box = document.getElementById('hyt-map-status');
     if (!box) return;
     box.textContent = '';
+    /* Which of the two things this line is. A sentence that explains where the map came from is a
+       caption, and the Connections tab is a full screen of map with no captions on it; a sentence
+       that says the map could not be drawn is the answer to the reader's question and stays. The
+       difference is marked here, so the stylesheet does not have to read the words. */
+    if (isCaption) box.setAttribute('data-caption', '1');
+    else box.removeAttribute('data-caption');
     if (!text) return;
     var span = document.createElement('span');
     span.textContent = text;
@@ -1056,61 +1062,37 @@
     var g = state.graph;
     if (!g) return '';
     var m = g.meta;
-    /* The course line follows the cards, not the store. It said "The courses you saved" whenever
-       the person had saved anything at all, including the case where none of their saves could be
-       drawn: a rail that claims a save the canvas does not hold is the page flattering itself. */
-    var courseWhy;
-    if (m.savedCourseNodes) {
-      courseWhy = m.sample ? 'The courses you saved, and a sample from the catalog beside them.' : 'The courses you saved.';
-    } else if (m.sample) {
-      courseWhy = 'A sample taken from the catalog: none of the courses on this map is one you saved.';
-    } else {
-      courseWhy = 'The courses you saved.';
-    }
+    /* A legend is a number and a label. The five sentences that used to sit under these rows
+       explained the screen rather than telling the reader anything about their own map, and on the
+       Connections tab - a full screen of map - they were five lines of text in the only column
+       that is not the map. What each count is OF is in the label; what the reader saved is marked
+       on the cards themselves. */
+    /* Each row carries the colour of the thing it counts: the same four colours the cards and the
+       lines already use on the canvas, so the legend is read against the map rather than beside it.
+       The kinds are the classes the canvas draws with (is-course, is-provider, is-skill, is-job)
+       plus the line colour. */
     var steps = [
-      ['Courses', m.courseNodes, courseWhy],
-      ['Providers', m.providerNodes, 'Who publishes those courses, plus anyone you follow.'],
-      ['Skills', m.skillNodes, 'What those courses teach, and what your saved postings ask for.'],
-      ['Postings', m.jobsShown, 'Live jobs, and the internships you saved, that ask for at least one skill on this map.'],
-      ['Lines', g.edges.length, 'Every line carries a sentence. Hover or tap one to read it.']
+      ['Courses', m.courseNodes, 'is-course'],
+      ['Providers', m.providerNodes, 'is-provider'],
+      ['Skills', m.skillNodes, 'is-skill'],
+      ['Postings', m.jobsShown, 'is-job'],
+      ['Lines', g.edges.length, 'is-lines']
     ];
     /* the card you pressed comes first: it is the answer to the press, and the rail
        scrolls, so a block appended under the reading list is a block nobody sees */
     var html = focusBlockHtml(true);
     html += '<h2 class="hyt-map-rail-title">Reading this map</h2><ol class="hyt-map-steps">';
     steps.forEach(function (s) {
-      html += '<li><span class="hyt-map-step-n">' + s[1] + '</span><span class="hyt-map-step-name">' + esc(s[0]) +
-        '</span><span class="hyt-map-step-why">' + esc(s[2]) + '</span></li>';
+      html += '<li class="' + s[2] + '"><span class="hyt-map-step-dot" aria-hidden="true"></span>' +
+        '<span class="hyt-map-step-n">' + s[1] + '</span><span class="hyt-map-step-name">' + esc(s[0]) + '</span></li>';
     });
     html += '</ol>';
-
-    /* whether anything the person saved actually reached the canvas. The sentence below used to
-       say "What you saved is marked Saved" whenever they had saves at all, including the case
-       where every one of them was unplaceable and the canvas is entirely sample: the page
-       describing cards that are not there. */
-    var savedOnMap = (m.savedCourseNodes || 0) + (m.savedJobs || 0) + (m.savedFollows || 0);
-    if (m.sample && !m.own) {
-      html += '<p class="hyt-map-note"><b>Nothing saved yet.</b> This is a sample built from the catalog: ' +
-        m.courseNodes + ' real courses that share a skill with ' + m.jobsShown + ' live postings, every one of them marked Sample. ' +
-        'Save a course, follow a provider or save a job and it joins the map beside them.</p>';
-    } else if (m.sample && !savedOnMap) {
-      html += '<p class="hyt-map-note"><b>A sample from the catalog.</b> None of the saves on this map could be drawn, ' +
-        'so this is the catalog\'s own sample and every card on it is marked Sample. The line below says what is missing.</p>';
-    } else if (m.sample) {
-      /* count the sample beside the saves, not the whole column: the courses he saved are not
-         "from the catalogue" and saying eight when two are his is the page miscounting itself */
-      var extra = Math.max(0, m.courseNodes - (m.savedCourseNodes || 0));
-      html += '<p class="hyt-map-note"><b>Your saves, plus a sample.</b> What you saved is marked Saved; it does not connect to enough yet, ' +
-        'so ' + extra + (extra === 1 ? ' more course from the catalog is here too' : ' more from the catalog are here too') +
-        ', marked Sample. Save more and the sample gives way.</p>';
-    } else if (state.note) {
-      html += '<p class="hyt-map-note">' + esc(state.note) + '</p>';
-    }
 
     /* A save the catalogue cannot name is not drawn and, until this line, was not mentioned
        either: the count lived in meta and died there. Saying how many, and why, is the difference
        between a map that is smaller than the person's saves and a map that pretends they are not
-       there. */
+       there. This is a fact about the reader's own saves, so it stays; the paragraphs that
+       described the screen around them went. */
     var un = m.unmatched || { course: 0, posting: 0, internship: 0 };
     var undrawn = m.undrawn || [];
     var unTotal = un.course + un.posting + un.internship + undrawn.length;
@@ -1125,7 +1107,7 @@
         /* the three cases a save can be in, told apart: not in the catalogue, in the catalogue but
            with nothing to join it to, and never drawable here for any other reason */
         var names = noSkills.map(function (u) { return u.title; }).filter(Boolean);
-        parts.push(noSkills.length + ' course' + s2(noSkills.length) + (noSkills.length === 1 ? ' the catalog lists no skills for' : ' the catalog lists no skills for') +
+        parts.push(noSkills.length + ' course' + s2(noSkills.length) + ' the catalog lists no skills for' +
           (names.length ? ' (' + names.slice(0, 3).join(', ') + (names.length > 3 ? ', and ' + (names.length - 3) + ' more' : '') + ')' : '') +
           ', so nothing on this map can join ' + (noSkills.length === 1 ? 'it' : 'them') + ' to anything');
       }
@@ -1142,29 +1124,7 @@
         ', and no course on this map teaches ' + (m.gapSkills.length === 1 ? 'it' : 'them') + '.</p>';
     }
 
-    html += '<p class="hyt-map-thin">' + esc(thinLine(g)) + '</p>';
-
     return html;
-  }
-
-  /* The honest line about density. A few hundred of the shipped catalogue's courses carry
-     skills; the map can only draw those, and saying so is better than a fuller-looking
-     graph built out of guesses. The count is measured below rather than quoted here: the
-     last version of this comment carried a number that was two refreshes out of date. */
-  function thinLine(g) {
-    var cat = state.catalogue;
-    var withSkills = cat ? cat.rows.filter(function (c) { return (c.skills || []).length; }).length : 0;
-    var total = cat ? cat.rows.length : 0;
-    /* pinned to en-US: the sentence is English, so a browser locale of ar-EG must not put
-       Arabic-Indic digits inside it. The reader this page is for is in Cairo. */
-    var line = withSkills + ' of ' + total.toLocaleString('en-US') + ' courses in the catalog list their skills, and only those can be drawn on this map.';
-    var noSkills = g.meta.coursesWithoutSkills;
-    if (noSkills === 1) {
-      line += ' 1 saved course lists no skills, so it is not here.';
-    } else if (noSkills) {
-      line += ' ' + noSkills + ' saved courses list no skills, so they are not here.';
-    }
-    return line;
   }
 
   function renderRail() {
@@ -1240,9 +1200,6 @@
       state.built = true;
       state.loading = false;
       var m = state.graph.meta;
-      state.note = (m.jobsMatching > m.jobsShown)
-        ? 'Showing ' + m.jobsShown + ' of ' + m.jobsMatching.toLocaleString('en-US') + ' postings that ask for these skills, newest first.'
-        : '';
       paint();
       /* the count is of cards on the canvas, not of saves in the store: it said "Drawn from 2 saved
          courses" when both saves had been matched and neither drawn, which is the page describing
@@ -1254,7 +1211,11 @@
         : 'Drawn from ' + drawn + ' saved course' + (drawn === 1 ? '' : 's') +
           (sampled ? ' and ' + sampled + ' sample course' + (sampled === 1 ? '' : 's') : '') +
           ', with ' + m.jobsShown + ' posting' + (m.jobsShown === 1 ? '' : 's') + '.',
-        'Refresh from my saves', refresh);
+        /* The count of what was drawn is a caption and the Connections tab hides it. "Nothing is
+           saved yet, so this is a sample from the catalog" is not a caption: it says the cards on
+           the canvas are not the reader's, and on a phone the rail that repeats it is not on
+           screen. So only the count is marked, and the warning stays. */
+        'Refresh from my saves', refresh, !(m.sample && !m.own));
     }).catch(function () {
       state.loading = false;
       setStatus('The catalog could not be read, so the map cannot draw. Open the page from the site root, not the file system.');
@@ -1287,7 +1248,6 @@
     state.tip = null;
     var added = state.graph.nodes.filter(function (n) { return !before[n.id]; }).length;
     var removed = had.nodes.filter(function (n) { return !state.graph.byId[n.id]; }).length;
-    state.note = '';
     paint();
     if (added || removed) {
       setStatus((added ? added + ' added' : '') + (added && removed ? ', ' : '') + (removed ? removed + ' removed' : '') + ' since the last draw.');
@@ -1346,6 +1306,10 @@
     },
     activate: activate,
     refresh: refresh,
+    /* Fitting the view to the box it is in. The surface calls this after it has given the map a
+       new height (the Connections tab takes the viewport), because a view fitted to the old box
+       leaves the graph in a corner of the new one. */
+    fit: function () { if (state.tab && state.graph) fitView(); },
     get graph() { return state.graph; }
   };
 
