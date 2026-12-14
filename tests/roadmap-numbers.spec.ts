@@ -179,7 +179,12 @@ test('the numbers can be turned off from the plan settings, and the choice survi
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 
-  await page.locator('.hyt-settings-summary').click();
+  const openSettings = async () => {
+    const bar = page.locator('details.hyt-settings-bar');
+    if (!(await bar.evaluate((d: any) => d.open))) await page.locator('.hyt-settings-summary').click();
+  };
+
+  await openSettings();
   await page.locator('#hyt-setting-numbers').uncheck();
   await expect(page.locator('.hyt-step-badge')).toHaveCount(0);
 
@@ -189,7 +194,7 @@ test('the numbers can be turned off from the plan settings, and the choice survi
   const off = await page.evaluate(() => (window as any).HYT_ROADMAP.state.showNums);
   expect(off).toBe(false);
 
-  await page.locator('.hyt-settings-summary').click();
+  await openSettings();
   await page.locator('#hyt-setting-numbers').check();
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 });

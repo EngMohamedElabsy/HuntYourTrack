@@ -693,6 +693,16 @@
   background: var(--color-muted);
 }
 
+/* The band a record with no cover keeps so its row agrees on one card shape: the same box a cover
+   occupies, filled with the card's own muted surface and nothing else. No shimmer, no initials, no
+   colour of its own - an empty band that looks deliberate. */
+.hyt-card-media.is-empty-band {
+  animation: none;
+  background: var(--color-muted);
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+}
+
 /* The cover is a target. A thumb goes for the picture, and the picture had no anchor, so the
    card's largest surface did nothing. The anchor covers the plate - a photographed cover and a
    designed one alike - and it sits out of the tab order with the title as the card's one route,
@@ -3044,6 +3054,11 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    vanishes. */
 .hyt-3d-inner { content-visibility: visible; contain: none; }
 .hyt-3d-card.is-flipped .hyt-3d-inner { transform: rotateY(180deg); }
+/* The dashboard's own grid is a dozen cards, not a catalogue page, and it is the one a reader
+   screenshots whole. Skipping the paint of the ones below the fold left nine of the twelve as empty
+   boxes in a full-page capture and in a fast scroll, so this grid opts out of the optimisation that
+   is worth it on the catalogue pages (hundreds of cards) and reads as a broken page here. */
+.hyt-unified-grid .hyt-3d-inner { content-visibility: visible; }
 /* A will-change hint on a layer that also carries a 3D perspective changes the box the browser
    reports and paints: measured on an internship card at 390, 300x466 at rest and 304.1x468.8 once
    flipped, so the card visibly grew as it turned over. The transition gets its own layer anyway,
