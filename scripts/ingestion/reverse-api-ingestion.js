@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isDeepStrictEqual } = require('node:util');
 const http = require('http');
 const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
@@ -90,16 +91,68 @@ function readJsonArray(file) {
     }
 }
 
-function mergeRecords(existing, incoming, keyOf) {
+/* The key every reader of opportunities.json uses: the id. It is named here rather than written
+ * inline at the two merge call sites, because a test can hold a name and cannot hold an expression
+ * buried inside a function body. */
+const opportunityIdKey = (record) => record.id;
+
+/* Merge two lists of records into one, keyed by the field the readers of the result key them by,
+ * and name every record the merge drops.
+ *
+ * THE KEY USED TO BE `applyUrl || id`, AND THAT IS THE FAULT THIS FUNCTION CARRIES THE FIX FOR. The
+ * seed keys a row by its id (backend/lib/registry-ids.js is the check that enforces it, on the way
+ * in). A posting whose applyUrl had moved since the catalogue stored it - the curated record the
+ * catalogue already held, and the same posting re-verified this run at a new address - therefore had
+ * two different keys, both records survived the merge, and the seed refused the registry it was
+ * handed. That is the 2026-12-13 scheduled run, stopped at "Seed the database from what the fetch
+ * wrote" because database/registry/opportunities.json carried the id opp-nvidia-2027 twice. The key
+ * is the id now, the same key the seed uses.
+ *
+ * WHICH SIDE OF A COLLISION SURVIVES IS THE CALLER'S DECISION, because the two callers below are not
+ * the same kind of merge: one reconciles the two shipped copies of the catalogue, the other sets a
+ * fetch against what the catalogue already holds. `keepExisting` says the record already in `existing`
+ * wins; the default keeps the incoming one, which is what this function did before.
+ *
+ * A RECORD THAT LOSES IS PRINTED, with its id, its title and its applyUrl, and both sides are named
+ * so the line says which one went. A merge that discards a row in silence is how rows have left this
+ * catalogue without anyone noticing.
+ */
+function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides = ['existing', 'incoming'] } = {}) {
     const out = existing.slice();
     const index = new Map();
     out.forEach((record, i) => { const key = keyOf(record); if (key) index.set(key, i); });
+    const dropped = [];
     for (const record of incoming) {
         const key = keyOf(record);
-        if (key && index.has(key)) out[index.get(key)] = record;
-        else { if (key) index.set(key, out.length); out.push(record); }
+        if (key && index.has(key)) {
+            const at = index.get(key);
+            const kept = keepExisting ? out[at] : record;
+            const loser = keepExisting ? record : out[at];
+            out[at] = kept;
+            /* Two copies of one record are not a loss: the shipped copies are written together and
+               agree byte for byte, so naming every one of them would bury the line that matters in
+               three hundred that do not. Only a record that actually differed is named. */
+            if (!isDeepStrictEqual(kept, loser)) {
+                dropped.push({
+                    key,
+                    kept,
+                    loser,
+                    keptSide: keepExisting ? sides[0] : sides[1],
+                    loserSide: keepExisting ? sides[1] : sides[0],
+                });
+            }
+        } else { if (key) index.set(key, out.length); out.push(record); }
     }
-    return out;
+    for (const { key, kept, loser, keptSide, loserSide } of dropped) {
+        console.log(`[Opportunities] one record for ${key}: kept the ${keptSide} record (${mergeRecordLabel(kept)}), dropped the ${loserSide} one (${mergeRecordLabel(loser)})`);
+    }
+    return { records: out, dropped };
+}
+
+function mergeRecordLabel(record) {
+    const url = record && record.applyUrl ? record.applyUrl : '(no applyUrl)';
+    const title = record && record.title ? String(record.title).slice(0, 80) : '';
+    return title ? `applyUrl ${url}, "${title}"` : `applyUrl ${url}`;
 }
 
 /*
@@ -1456,12 +1509,25 @@ async function verifyAndPruneOpportunities() {
 
     fs.mkdirSync(path.dirname(FRONTEND_OPPORTUNITIES_FILE), { recursive: true });
     if (verified.length > 0) {
+        /* The two shipped copies are written together at the end of every run, so a collision between
+         * them is a tree somebody edited by hand between runs. The registry copy is the newer of the
+         * two, and it is the one that wins, which is what this merge did before it keyed by id. */
         const existingOpportunities = mergeRecords(
             readJsonArray(FRONTEND_OPPORTUNITIES_FILE),
             readJsonArray(OPPORTUNITIES_FILE),
-            (o) => o.applyUrl || o.id
-        );
-        const keptOpportunities = mergeRecords(existingOpportunities, verified, (o) => o.applyUrl || o.id);
+            opportunityIdKey,
+            { sides: ['shipped', 'registry copy'] }
+        ).records;
+        /* The curated record wins over the fetched one. A collision here means the posting is one
+         * record with two applyUrls: the catalogue already holds the row a person curated, and this
+         * run's fetch is a re-verification of it, so the curated record is the survivor and the
+         * fetched record that loses is named in the output. This is the same precedence the repository
+         * already gives a hand-written record in database/registry/course-corrections.json over the
+         * harvest it corrects. */
+        const { records: keptOpportunities, dropped } = mergeRecords(existingOpportunities, verified, opportunityIdKey, {
+            keepExisting: true,
+            sides: ['curated', 'fetched'],
+        });
         // A posting whose id is opp-<board slug>-<job id> was written by a harvest that had the slug
         // and not the board's name, so it capitalised the slug: "Andurilindustries". The one table
         // that knows what those boards are called is BOARDS in ats-jobs-ingestion.js, and
@@ -1480,7 +1546,7 @@ async function verifyAndPruneOpportunities() {
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(REGISTRY_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
-        console.log(`[Opportunities] ${verified.length} verified this run, ${keptOpportunities.length} in the catalogue after merge.`);
+        console.log(`[Opportunities] ${verified.length} verified this run, ${keptOpportunities.length} in the catalogue after merge${dropped.length ? `, ${dropped.length} row(s) dropped for a repeated id` : ''}.`);
     }
 
     const db = await getMongoDb();
@@ -1776,6 +1842,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+    mergeRecords,
+    opportunityIdKey,
     runIngestionPipeline,
     pruneExpiredOpportunities,
     verifyCanonicalOpenCourses,
