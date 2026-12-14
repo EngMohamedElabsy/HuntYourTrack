@@ -490,6 +490,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        a new roadmap and leaving it pushed nothing, so the list the account answers with never held
        the roadmap he had just made. */
     if (state.folderName) return false;
+    /* A plan that arrived in a file is the person's, not the ladder this page drew - even when it
+       holds nothing but the track's own steps, which is exactly what a freshly seeded ladder looks
+       like. importPlanText marks it, and the mark is never part of a file. */
+    if (state.imported) return false;
     if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
@@ -2482,7 +2486,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var allowed = relationsFor(from, to).some(function (k) { return k.rel === rel; });
     if (!allowed) rel = '';
     pushUndo();
-    var edge = { id: newEdgeId(), from: from, to: to, rel: rel };
+    /* both fields a stored edge carries, written here rather than left to the reader: an edge that
+       reaches the account without them comes back with them, and the row and the plan a file
+       carries would then differ by a field nobody chose.
+
+       chain is false, and written out rather than inferred from the two ends. adopt() reads an
+       arrow between two steps with no chain flag as one the page drew for a ladder, and a seeded
+       ladder hides those, so an arrow a person joins between two numbered boxes was saved, counted
+       in state.edges, and then not drawn at all on the next paint. This is the person's arrow, so
+       it says so - the same rule the Join row's own lines follow a few hundred lines up. */
+    var edge = { id: newEdgeId(), from: from, to: to, rel: rel, chain: false };
     pendingDraw[edge.id] = 1;
     state.edges.push(edge);
     save();
@@ -3854,10 +3867,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            A step with no partner below it reaches the nearest one, so no sibling is a dead end */
         here.forEach(function (b, i) {
           var a = prev[Math.min(i, prev.length - 1)];
-          state.edges.push({ id: newEdgeId(), chain: true, from: a.id, to: b.id });
+          state.edges.push({ id: newEdgeId(), chain: true, rel: '', from: a.id, to: b.id });
         });
         for (var j = here.length; j < prev.length; j++) {
-          state.edges.push({ id: newEdgeId(), chain: true, from: prev[j].id, to: here[here.length - 1].id });
+          state.edges.push({ id: newEdgeId(), chain: true, rel: '', from: prev[j].id, to: here[here.length - 1].id });
         }
       }
       prev = here;
@@ -4360,9 +4373,258 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (box) box.checked = state.showNums !== false;
   }
 
+  /* ── the plan as a file: export, and import as untrusted input ──────────────
+     The plan already follows the student to another device through the account. This is the
+     other copy: one file they can keep, hand to somebody else, and load back onto a canvas.
+
+     What a file carries is built field by field from the plan the canvas holds, so the file is
+     the arrangement and nothing else - no account, no session, no id that means something only
+     inside this site. The shape is the one roadmap-graph.js already stores under and the one
+     /roadmap accepts, so there is no second format to keep in step: frontend/js/roadmap-file.js
+     owns the envelope and the reading, and this file owns the canvas end of both.
+
+     Import is the only place a person can hand this page JSON it did not write, so it is read
+     through the same normaliser a stored plan goes through (adopt), after roadmap-file.js has
+     refused anything malformed in words a person can act on. A box naming a course this
+     catalogue does not have is kept and said out loud, never guessed at or mapped to the
+     nearest course: the canvas already treats an undrawable box that way for the student's own
+     plan, and an imported file gets the same rule. */
+
+  function planForFile() {
+    /* Written through adopt(), the same normaliser a stored plan and an imported file go through,
+       so the file holds the plan in the one shape this page reads back. Without it a field the
+       canvas leaves off - an arrow's `rel`, for instance - came back as an empty string, and a
+       plan exported and imported was equivalent rather than identical. The promise is identical. */
+    return adopt(JSON.parse(JSON.stringify({
+      track: String(state.track || ''),
+      layout: state.layout,
+      ids: state.ids,
+      pos: state.pos,
+      notes: state.notes,
+      custom: state.custom,
+      cardText: state.cardText,
+      cards: state.cards,
+      done: state.done,
+      placed: state.placed,
+      nums: state.nums,
+      seq: state.seq,
+      showNums: state.showNums,
+      layers: state.layers,
+      edges: state.edges,
+      view: state.view,
+      updatedAt: state.updatedAt
+    })), blank());
+  }
+
+  function exportPlanFile() {
+    var F = window.HYT_ROADMAP_FILE;
+    if (!F) { announce('The plan file reader did not load, so nothing was exported.'); return; }
+    var plan = planForFile();
+    var name = F.fileName(plan.track, new Date());
+    var blob = new Blob([F.build(plan)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    var boxes = plan.ids.length;
+    announce('Exported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + ' to ' + name + '. The file holds the plan itself and nothing about the account.');
+  }
+
+  /* Can this page draw this box? A course in the catalogue, a step of a ladder this page has, or
+     one of the plan's own boxes - the file's own boxes, not the ones on the canvas now. */
+  function planIdKnown(id, custom) {
+    if (id.indexOf('own-') === 0) return !!(custom && custom[id]);
+    /* an achievement is read from its own store and is never part of a plan, so an id that names
+       one is not a box this file can restore */
+    if (id.indexOf('ach:') === 0) return false;
+    return !!itemFor(id);
+  }
+
+  /* adopt() is lenient on purpose - a stored plan from an older cut keeps what it can - and
+     leniency is half-loading when the input is a file somebody else wrote. So the counts are
+     compared: if the normaliser kept fewer boxes, own boxes, arrows, notes or done records than
+     the file held, the file is not loaded at all. */
+  function droppedBy(incoming, plan) {
+    var pairs = [
+      ['boxes', incoming.ids.length, (plan.ids || []).length],
+      ['own boxes', Object.keys(incoming.custom || {}).length, Object.keys(plan.custom || {}).length],
+      ['arrows', incoming.edges.length, (plan.edges || []).length],
+      ['drawn notes', incoming.cards.length, (plan.cards || []).length],
+      ['done records', Object.keys(incoming.done || {}).length, Object.keys(plan.done || {}).length]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i][1] !== pairs[i][2]) {
+        return 'the file\u2019s ' + pairs[i][0] + ' could not all be read (' + pairs[i][1] + ' of ' + pairs[i][2] + ' loaded)';
+      }
+    }
+    return '';
+  }
+
+  function importPlanFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onerror = function () { announce('That file could not be read, so nothing was imported.'); };
+    reader.onload = function () { importPlanText(String(reader.result || ''), file.name || ''); };
+    reader.readAsText(file);
+  }
+
+  function importPlanText(text) {
+    var F = window.HYT_ROADMAP_FILE;
+    if (!F) { announce('The plan file reader did not load, so nothing was imported.'); return; }
+    var read = F.read(text);
+    if (!read.ok) {
+      announce('That file was not imported. ' + read.errors.slice(0, 2).join(' '));
+      return;
+    }
+    var plan = read.plan;
+    var custom = plan.custom || {};
+    var unknown = plan.ids.filter(function (id) { return !planIdKnown(id, custom); });
+
+    var before = JSON.stringify(planForFile());
+    var incoming = adopt(plan, blank());
+    var lost = droppedBy(incoming, plan);
+    if (lost) { announce('That file was not imported: ' + lost + '. Nothing on the canvas changed.'); return; }
+
+    /* the plan's own track travels with it: its boxes are steps of that track's ladder, so it is
+       opened where it belongs rather than filed under whatever track this browser was on. The
+       plan already on that track stays where it was until this one is saved over it. */
+    var track = String(plan.track || '').trim() || state.track || '';
+    incoming.track = track;
+    if (!incoming.layout) incoming.layout = state.layout;
+    /* An imported plan is the person's, even when it holds nothing but the track's own steps: the
+       page must not read it as the ladder it drew itself and skip the save. That guard exists so a
+       ladder the page seeded is not written over an account's plan; a plan that arrived in a file
+       is not that ladder, and this says so for the one push that follows. It is not part of the
+       plan shape, so it never travels in a file. */
+    incoming.imported = true;
+    state = incoming;
+    rememberTrack(track);
+    save();
+    renderRail();
+    syncTrackSelect();
+    ownLayerOptions();
+    syncControls();
+    render();
+    if (plan.view && isFinite(plan.view.k)) applyView(); else fitView();
+
+    var boxes = state.ids.length;
+    var said = 'Imported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + ' into ' + labelForTrack(track) + '.';
+    if (unknown.length) {
+      said += ' ' + unknown.length + (unknown.length === 1 ? ' box names' : ' boxes name')
+        + ' a course this catalogue does not have, so ' + (unknown.length === 1 ? 'it is' : 'they are')
+        + ' not drawn; the ' + (unknown.length === 1 ? 'box is' : 'boxes are') + ' kept.';
+    }
+    announce(said, 'Undo', function () { restorePlan(before); });
+  }
+
+  /* The whole plan as it was before an import, put back exactly - the import is one change, so
+     one Undo has to undo all of it, not the last field of it. */
+  function restorePlan(raw) {
+    var incoming;
+    try { incoming = adopt(JSON.parse(raw), blank()); } catch (e) { return; }
+    state = incoming;
+    rememberTrack(state.track);
+    save();
+    renderRail();
+    syncTrackSelect();
+    ownLayerOptions();
+    syncControls();
+    render();
+    if (state.view && isFinite(state.view.k)) applyView(); else fitView();
+    announce('Import undone. The canvas holds the plan that was here before.');
+  }
+
+  function hasPlanFile(e) {
+    return !!(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length);
+  }
+
+  /* Beside the switcher, not in a second place: the tab strip is where this page changes which
+     plan you are looking at, so the control that carries a plan in and out belongs in that row.
+
+     The per-track chips live in #hyt-rm-plans, which repaints itself from innerHTML whenever the
+     account's plans are re-read - and that happens on every save - so nothing of ours may live
+     inside it. This group is its sibling, at the row's right end, and stays there: it is placed
+     once and never rewritten, which is why a save cannot take the Export button away. The markup
+     lives in pages/roadmap.html, so the shared surface the dashboard also mounts is untouched.
+     role=presentation keeps a group of buttons out of the tab list's own keyboard order; the
+     buttons themselves stay reachable and labelled. */
+  function placePlanFileBar() {
+    var bar = document.getElementById('hyt-rm-file');
+    var strip = document.querySelector('.hyt-rm-tabs');
+    if (!bar || !strip) return true;
+    bar.classList.add('in-tabs');
+    bar.setAttribute('role', 'presentation');
+    var plans = document.getElementById('hyt-rm-plans');
+    if (plans && plans.parentNode === strip) {
+      /* the chips keep the free space to their left, so this sits immediately to their right
+         rather than splitting the row's slack with them */
+      bar.classList.add('after-plans');
+      if (bar.parentNode !== strip || bar.previousSibling !== plans) strip.insertBefore(bar, plans.nextSibling);
+      return true;
+    }
+    bar.classList.remove('after-plans');
+    if (bar.parentNode !== strip) strip.appendChild(bar);
+    return false;
+  }
+
+  function wirePlanFile() {
+    var bar = document.getElementById('hyt-rm-file');
+    /* The chips module may build its container after this one boots, so the placement is retried
+       until the container is there and this group is sitting after it. The observer disconnects
+       the moment it is, so nothing watches the strip for the life of the page. */
+    if (!placePlanFileBar() && window.MutationObserver) {
+      var strip = document.querySelector('.hyt-rm-tabs');
+      if (strip) {
+        var watcher = new window.MutationObserver(function () {
+          if (placePlanFileBar()) watcher.disconnect();
+        });
+        watcher.observe(strip, { childList: true });
+      }
+    }
+    var exportBtn = document.getElementById('hyt-rm-export');
+    if (exportBtn) exportBtn.addEventListener('click', exportPlanFile);
+    var importBtn = document.getElementById('hyt-rm-import');
+    var input = document.getElementById('hyt-rm-import-file');
+    if (importBtn && input) {
+      importBtn.addEventListener('click', function () { input.value = ''; input.click(); });
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (file) importPlanFile(file);
+      });
+    }
+    if (!bar) return;
+    bar.addEventListener('dragover', function (e) {
+      if (!hasPlanFile(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      bar.classList.add('dropping');
+    });
+    bar.addEventListener('dragleave', function () { bar.classList.remove('dropping'); });
+    bar.addEventListener('drop', function (e) {
+      if (!hasPlanFile(e)) return;
+      e.preventDefault();
+      bar.classList.remove('dropping');
+      var file = e.dataTransfer.files[0];
+      if (file) importPlanFile(file);
+    });
+    /* a plan file dropped on the canvas lands here too: the canvas is where the plan is, and a
+       person who drags a plan file onto it means this */
+    var host = document.getElementById('hyt-graph');
+    if (host) host.addEventListener('drop', function (e) {
+      if (!hasPlanFile(e)) return;
+      e.preventDefault();
+      var file = e.dataTransfer.files[0];
+      if (file) importPlanFile(file);
+    });
+  }
+
   function wireToolbar() {
     wireTools();
     wireJoin();
+    wirePlanFile();
     wireSettings();
     Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
       b.addEventListener('click', function () {
@@ -4931,7 +5193,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the two canvas tools that act once, in the words the bar uses, so a page or a test can hold
        the bar's buttons to the same functions they press */
     connectNumbered: connectInNumberOrder,
-    renumber: renumberInOrder
+    renumber: renumberInOrder,
+    /* the plan as a file, and a file back onto the plan: the two ends the page's Plan file bar
+       calls, exported so a test can drive the same functions the buttons do */
+    exportFile: exportPlanFile,
+    importText: importPlanText,
+    planForFile: planForFile
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
