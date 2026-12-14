@@ -84,16 +84,83 @@
         return q.split(' ').every(function (word) { return hay.indexOf(word) !== -1; });
     }
 
+    /* ── the two narrowing controls ─────────────────────────────────────────────
+       A directory of people is narrowed by where they are and what they study, which is what the
+       rows already carry: a country, and the faculty the profile is filed under. Both lists are
+       built from the rows this page read, so an option is a value somebody on the list actually
+       holds and its number is that value's own count - never a value that would answer with
+       nothing. */
+    function regionOf(person) {
+        return String((person && person.country) || '').trim();
+    }
+
+    function typeOf(person) {
+        return String((person && person.faculty) || '').trim();
+    }
+
+    function typeLabel(value) {
+        var labels = window.HYT_LABELS;
+        if (labels && typeof labels.facultyLabel === 'function') return labels.facultyLabel(value);
+        return String(value || '');
+    }
+
+    function optionsFor(rows, pick) {
+        var counts = {};
+        (rows || []).forEach(function (person) {
+            var value = pick(person);
+            if (!value) return;
+            counts[value] = (counts[value] || 0) + 1;
+        });
+        return Object.keys(counts).map(function (value) {
+            return { value: value, count: counts[value] };
+        }).sort(function (a, b) { return b.count - a.count || a.value.localeCompare(b.value); });
+    }
+
+    function filtersOf(state) {
+        var f = (state && state.filters) || initialFilters;
+        return {
+            q: String(f.q !== undefined ? f.q : currentQuery || '').trim(),
+            region: String(f.region || ''),
+            type: String(f.type || '')
+        };
+    }
+
+    function filtersActive(f) {
+        return !!(f && (f.q || f.region || f.type));
+    }
+
+    /* One predicate, three answers: the name the reader typed, where the person is, and what they
+       study. A control left alone constrains nothing, so a reader who touches none of them gets the
+       whole directory. */
+    function matchesFilters(person, f) {
+        if (!matches(person, f && f.q)) return false;
+        if (f && f.region && regionOf(person) !== f.region) return false;
+        if (f && f.type && typeOf(person) !== f.type) return false;
+        return true;
+    }
+
+    function filterPhrase(f) {
+        var bits = [];
+        if (f.q) bits.push('"' + f.q + '"');
+        if (f.region) bits.push(f.region);
+        if (f.type) bits.push(typeLabel(f.type));
+        return bits.join(' \u00b7 ');
+    }
+
     /* The count line, filtered or not. The unfiltered wording comes from the caller, because the
        two builds are not counting the same thing: on the server it is how many students published,
        and on the demo build it is how many profiles ship with the copy. Borrowing the published
        wording on the demo build made the count claim a choice those six people never made, one
        line under a lede saying they did not make it. */
+    function filterCountLine(shown, total, f, base, noneText) {
+        if (!filtersActive(f)) return (base || countLine)(total);
+        var phrase = filterPhrase(f);
+        if (!shown) return (noneText || 'No profile matches') + (phrase ? ' ' + phrase : '') + '.';
+        return shown + ' of ' + total + (total === 1 ? ' matches ' : ' match ') + phrase + '.';
+    }
+
     function searchCountLine(shown, total, query, base, noneText) {
-        var q = String(query || '').trim();
-        if (!q) return (base || countLine)(total);
-        if (!shown) return (noneText || 'No profile matches') + ' "' + q + '".';
-        return shown + ' of ' + total + (total === 1 ? ' matches' : ' match') + ' "' + q + '".';
+        return filterCountLine(shown, total, { q: String(query || '').trim() }, base, noneText);
     }
 
     function countLine(n) {
@@ -111,15 +178,16 @@
         return n + ' demo profiles ship with this copy of the site.';
     }
 
+    /* The lede is one line, not a paragraph. What the list is, said once: these rows are the demo
+       accounts the build ships, and the sentence stops there. */
     function demoLede() {
-        return 'The demo accounts. This copy of the site has no server, so the directory lists the profiles that ship with the demo; '
-            + 'on the full site it lists only students who published their own, and nobody who did not choose to.';
+        return 'The demo accounts: the profiles that ship with this copy of the site.';
     }
 
     /* A read that failed says only that. The lede above the list makes a claim about who is in it,
        and a page that could not read the list has no standing to make it. */
     function failedLede() {
-        return 'The list could not be read. Nothing here says the directory is empty: it says the page could not read it.';
+        return 'The list could not be read.';
     }
 
     /* The shipped file, read into the two facts this page prints: the rows it can draw, and whether
@@ -210,11 +278,10 @@
 
     /* The list below came from the file the site ships, not from the server. Saying "this copy has
        no server" would be false here - there is one, it did not answer - so this sentence says
-       which list it is and why. */
+       which list it is and why, in one line. */
     function serverFailedLede(status) {
         return 'The server did not answer' + (status ? ' (HTTP ' + status + ')' : '')
-            + ', so this is the demo directory that ships with the site: the profiles that come with the build, '
-            + 'not students who published on this server. Nobody on this list chose to publish.';
+            + ', so this is the demo directory that ships with the site.';
     }
 
     /* The heading says the same thing as the lede. On the demo build nobody published, so a
@@ -236,15 +303,54 @@
         if (lede && text) lede.textContent = text;
     }
 
+    /* The two selects, drawn from the rows in hand. A filter with one value is not a choice, so it
+       is not drawn and the state it carried is dropped: a stale filter behind a hidden control
+       would hide rows with nothing on the page to bring them back. Returns the filters in force. */
+    function paintOne(selectId, wrapId, options, label, chosen, allLabel) {
+        var select = document.getElementById(selectId);
+        var wrap = document.getElementById(wrapId);
+        if (!select || !wrap) return '';
+        if (options.length < 2) {
+            wrap.hidden = true;
+            select.innerHTML = '';
+            return '';
+        }
+        var keep = options.some(function (o) { return o.value === chosen; }) ? chosen : '';
+        var total = options.reduce(function (t, o) { return t + o.count; }, 0);
+        wrap.hidden = false;
+        select.innerHTML = '<option value="">' + esc(allLabel) + ' (' + total + ')</option>' +
+            options.map(function (o) {
+                return '<option value="' + esc(o.value) + '"' + (o.value === keep ? ' selected' : '') + '>' +
+                    esc(label(o.value)) + ' (' + o.count + ')</option>';
+            }).join('');
+        select.value = keep;
+        return keep;
+    }
+
+    function paintFilters(rows, filters) {
+        var next = { q: filters.q, region: filters.region, type: filters.type };
+        next.region = paintOne('sd-region', 'sd-region-wrap', optionsFor(rows, regionOf),
+            function (v) { return v; }, next.region, 'All regions');
+        next.type = paintOne('sd-type', 'sd-type-wrap', optionsFor(rows, typeOf),
+            typeLabel, next.type, 'All types');
+        return next;
+    }
+
+    function esc(value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function draw(state) {
         var count = document.getElementById('sd-count');
         var list = document.getElementById('sd-list');
         if (!count || !list) return;
         count.hidden = false;
         lastState = state;
-        var query = String(state.query !== undefined ? state.query : currentQuery);
-        currentQuery = query;
-        var visible = state.profiles ? state.profiles.filter(function (person) { return matches(person, query); }) : [];
+        state.filters = paintFilters(state.profiles || [], filtersOf(state));
+        var filters = state.filters;
+        currentQuery = filters.q;
+        var visible = (state.profiles || []).filter(function (person) { return matchesFilters(person, filters); });
         list.textContent = '';
 
         if (state.kind === 'unreadable') {
@@ -273,28 +379,27 @@
             if (!state.profiles.length) {
                 count.textContent = demoCountLine(0);
                 list.appendChild(empty('This copy of the site ships no demo profiles',
-                    'The demo directory that ships with this build is empty, so there is nothing to list here. '
-                    + 'On the full site a student appears after they publish their own profile.'));
+                    'The demo directory that ships with this build is empty, so there is nothing to list here.'));
                 return;
             }
-            count.textContent = searchCountLine(visible.length, state.profiles.length, query,
+            count.textContent = filterCountLine(visible.length, state.profiles.length, filters,
                 demoCountLine, 'No demo profile matches');
-            if (query && !visible.length) {
-                list.appendChild(empty('Nothing matches that name',
+            if (filtersActive(filters) && !visible.length) {
+                list.appendChild(empty('Nothing matches those filters',
                     'Only the demo profiles that ship with this copy of the site are listed here.',
-                    { label: 'Clear the search', onClick: clearSearch }));
+                    { label: 'Clear the filters', onClick: clearFilters }));
                 return;
             }
             visible.forEach(function (person) { list.appendChild(row(person, true)); });
             return;
         }
         setTitle('Students who published a profile');
-        count.textContent = searchCountLine(visible.length, state.published, query,
+        count.textContent = filterCountLine(visible.length, state.published, filters,
             countLine, 'No published profile matches');
-        if (query && !visible.length) {
-            list.appendChild(empty('Nothing matches that name',
+        if (filtersActive(filters) && !visible.length) {
+            list.appendChild(empty('Nothing matches those filters',
                 'Only students who published a profile appear here.',
-                { label: 'Clear the search', onClick: clearSearch }));
+                { label: 'Clear the filters', onClick: clearFilters }));
             return;
         }
         if (!state.profiles.length) {
@@ -343,44 +448,83 @@
         });
     }
 
-    /* The search box. Typing filters; the query is kept in the address so a filtered directory
-       can be pasted to somebody else, and a pasted one reopens filtered. */
-    function clearSearch() {
-        var input = document.getElementById('sd-search');
-        if (input) input.value = '';
-        currentQuery = '';
-        if (lastState) { lastState.query = ''; draw(lastState); }
+    /* ── the three controls, one filter state ────────────────────────────────────
+       Typing a name or picking a region or a type narrows the same list. The three answers live in
+       the address, so a filtered directory can be pasted to somebody else and a pasted one reopens
+       filtered. */
+    function readAddress() {
+        var out = { q: '', region: '', type: '' };
         try {
-            var url = new URL(window.location.href);
-            url.searchParams.delete('q');
-            window.history.replaceState(null, '', url.toString());
-        } catch (e) { /* no history: the box still clears */ }
+            var params = new URLSearchParams(window.location.search);
+            out.q = params.get('q') || '';
+            out.region = params.get('region') || '';
+            out.type = params.get('type') || '';
+        } catch (e) { /* no address: the controls still filter */ }
+        return out;
     }
 
-    function wireSearch() {
+    function writeAddress(filters) {
+        try {
+            var url = new URL(window.location.href);
+            [['q', filters.q], ['region', filters.region], ['type', filters.type]].forEach(function (pair) {
+                if (pair[1]) url.searchParams.set(pair[0], pair[1]);
+                else url.searchParams.delete(pair[0]);
+            });
+            window.history.replaceState(null, '', url.toString());
+        } catch (e) { /* the filters still work without the address */ }
+    }
+
+    function applyFilterChange() {
+        if (!lastState) return;
+        draw(lastState);
+        writeAddress(filtersOf(lastState));
+    }
+
+    /* Every control back to "everything", in one press: the box, both selects, the address. */
+    function clearFilters() {
         var input = document.getElementById('sd-search');
-        if (!input) return;
-        var initial = '';
-        try { initial = new URLSearchParams(window.location.search).get('q') || ''; } catch (e) { initial = ''; }
-        if (initial) input.value = initial;
-        currentQuery = initial;
-        if (lastState) lastState.query = initial;
-        input.addEventListener('input', function () {
-            currentQuery = input.value;
-            if (!lastState) return;
-            lastState.query = input.value;
-            draw(lastState);
-            try {
-                var url = new URL(window.location.href);
-                if (input.value) url.searchParams.set('q', input.value);
-                else url.searchParams.delete('q');
-                window.history.replaceState(null, '', url.toString());
-            } catch (e) { /* the filter still works without the address */ }
+        if (input) input.value = '';
+        ['sd-region', 'sd-type'].forEach(function (id) {
+            var sel = document.getElementById(id);
+            if (sel) sel.value = '';
+        });
+        currentQuery = '';
+        if (!lastState) return;
+        lastState.filters = { q: '', region: '', type: '' };
+        draw(lastState);
+        writeAddress(lastState.filters);
+    }
+
+    function wireControls() {
+        initialFilters = readAddress();
+        currentQuery = initialFilters.q;
+        var input = document.getElementById('sd-search');
+        if (input) {
+            if (initialFilters.q) input.value = initialFilters.q;
+            input.addEventListener('input', function () {
+                currentQuery = input.value;
+                if (!lastState) return;
+                var f = filtersOf(lastState);
+                f.q = input.value;
+                lastState.filters = f;
+                applyFilterChange();
+            });
+        }
+        [['sd-region', 'region'], ['sd-type', 'type']].forEach(function (pair) {
+            var sel = document.getElementById(pair[0]);
+            if (!sel) return;
+            sel.addEventListener('change', function () {
+                if (!lastState) return;
+                var f = filtersOf(lastState);
+                f[pair[1]] = sel.value;
+                lastState.filters = f;
+                applyFilterChange();
+            });
         });
     }
 
     function boot() {
-        wireSearch();
+        wireControls();
         if (!serverOn()) { readShipped(); return; }
         window.fetch(apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
             .then(function (res) {
@@ -398,11 +542,31 @@
        stops. */
     var lastState = null;
     /* The query the page is showing. It lives here as well as on the state object because the
-       first draw happens before the search box is wired: a pasted ?q= would otherwise be dropped
+       first draw happens before the controls are wired: a pasted ?q= would otherwise be dropped
        by the fetch that answers afterwards. */
     var currentQuery = '';
+    /* The filters a pasted address asked for, before any rows have been read: the first draw
+       seeds itself from these, so a shared ?region=Egypt opens on Egypt. */
+    var initialFilters = { q: '', region: '', type: '' };
 
-    var API = { directoryOf: directoryOf, matches: matches, searchCountLine: searchCountLine, demoTitle: demoTitle, countLine: countLine, demoCountLine: demoCountLine, demoLede: demoLede, failedLede: failedLede, serverFailedLede: serverFailedLede, dataBase: dataBase };
+    var API = {
+        directoryOf: directoryOf,
+        matches: matches,
+        matchesFilters: matchesFilters,
+        optionsFor: optionsFor,
+        filtersOf: filtersOf,
+        regionOf: regionOf,
+        typeOf: typeOf,
+        filterCountLine: filterCountLine,
+        searchCountLine: searchCountLine,
+        demoTitle: demoTitle,
+        countLine: countLine,
+        demoCountLine: demoCountLine,
+        demoLede: demoLede,
+        failedLede: failedLede,
+        serverFailedLede: serverFailedLede,
+        dataBase: dataBase
+    };
 
     if (!document || !document.createElement) {
         if (typeof module !== 'undefined' && module.exports) module.exports = API;
