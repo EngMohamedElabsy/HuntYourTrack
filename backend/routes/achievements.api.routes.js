@@ -19,7 +19,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const { evidenceOf } = require('../lib/evidence');
-const { parseDataUrl, storeMedia, deleteMedia, mediaUrl, readMedia, MAX_MEDIA_BYTES } = require('../lib/media');
+const { parseEvidenceDataUrl, storeMedia, deleteMedia, mediaUrl, readMedia, MAX_MEDIA_BYTES } = require('../lib/media');
 
 const router = express.Router();
 
@@ -30,7 +30,7 @@ const FILE_NAME_MAX = 140;
 const FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
 /* An image does not go in this row: it goes to account_media (058), the store the account photo
    already uses, and the row keeps the id. The cap is that store's own (backend/lib/media.js). */
-const IMAGE_MIME = /^data:image\/(png|jpe?g|webp);base64,/i;
+const STORED_MIME = /^data:(image\/(png|jpe?g|webp)|application\/pdf|text\/plain);base64,/i;
 
 /* The row the page draws. Same keys as the lite backend answers with, including the file block,
    so the achievements page does not need to know which backend it is talking to. */
@@ -153,19 +153,20 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   let mediaId = null;
   if (file && file.name) {
     const data = typeof file.data === 'string' ? file.data : '';
-    if (data && IMAGE_MIME.test(data)) {
-      /* A photograph of a certificate is the common case, and the one this row was losing: it is
-         kept once in account_media (up to that store's own 2 MB) and the row keeps the id. */
-      const image = parseDataUrl(data);
-      if (!image) {
-        throw new ApiError(413, 'That image is too large to keep on the account. Keep it as PNG, JPG or WebP, under '
+    if (data && STORED_MIME.test(data)) {
+      /* A certificate is a picture or a document, and both are kept once in account_media (up to
+         that store's own 2 MB) with the row holding the id - so the bytes are not in every read of
+         the rows, and the same address serves the owner and the page a link opens. */
+      const stored = parseEvidenceDataUrl(data, 'achievement');
+      if (!stored) {
+        throw new ApiError(413, 'That file is too large to keep on the account. Keep a PDF, a text file or an image under '
           + Math.round(MAX_MEDIA_BYTES / (1024 * 1024)) + ' MB.');
       }
-      mediaId = await storeMedia({ accountId: req.user.id, kind: 'achievement', mime: image.mime, bytes: image.bytes });
+      mediaId = await storeMedia({ accountId: req.user.id, kind: 'achievement', mime: stored.mime, bytes: stored.bytes });
       fileRecord = {
         file_name: String(file.name).slice(0, FILE_NAME_MAX),
-        file_type: image.mime,
-        file_size: image.bytes.length,
+        file_type: stored.mime,
+        file_size: stored.bytes.length,
         file_data: null,
       };
     } else {

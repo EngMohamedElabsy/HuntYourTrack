@@ -20,6 +20,32 @@ const MAX_MEDIA_BYTES = 2 * 1024 * 1024;
 
 const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
+/* A certificate is a document more often than it is a photograph, and a PDF is evidence in exactly
+   the same sense a JPEG is. The store holds these beside the images and serves them inline with a
+   sandbox policy (backend/routes/media.api.routes.js), so a document can be read in the tab it
+   opens in without becoming a page of this origin: the two types here are the two a browser
+   renders without running anything. A document is only ever a student's evidence, never an account
+   photo - an avatar is drawn by an <img> and a PDF is not a picture. */
+const DOCUMENT_MIME = new Set(['application/pdf', 'text/plain']);
+
+/** Whether this store keeps that type for that kind of row. */
+function allowedFor(kind, mime) {
+  if (ALLOWED_MIME.has(mime)) return true;
+  return kind === 'achievement' && DOCUMENT_MIME.has(mime);
+}
+
+/** A data URL this store keeps for that kind of row, as {mime, bytes}; null for anything else. */
+function parseEvidenceDataUrl(value, kind = 'achievement') {
+  const text = String(value || '').trim();
+  const match = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(text);
+  if (!match) return null;
+  const mime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  if (!allowedFor(kind, mime)) return null;
+  const bytes = Buffer.from(match[2], 'base64');
+  if (!bytes.length || bytes.length > MAX_MEDIA_BYTES) return null;
+  return { mime, bytes };
+}
+
 /** A data URL the avatar rule accepts, as {mime, bytes}; null for anything else. */
 function parseDataUrl(value) {
   const text = String(value || '').trim();
@@ -45,7 +71,7 @@ function mediaUrl(id) {
 
 /** Store bytes and answer the id. */
 async function storeMedia({ accountId = null, kind = 'avatar', mime, bytes }) {
-  if (!ALLOWED_MIME.has(mime)) throw new Error(`media: refusing to store ${mime}`);
+  if (!allowedFor(kind, mime)) throw new Error(`media: refusing to store ${mime}`);
   if (!bytes || bytes.length > MAX_MEDIA_BYTES) throw new Error('media: refusing to store that size');
   const id = newMediaId();
   await query(
@@ -79,4 +105,7 @@ async function readMedia(id) {
   };
 }
 
-module.exports = { parseDataUrl, isDataUrl, newMediaId, mediaUrl, storeMedia, readMedia, deleteMedia, MAX_MEDIA_BYTES, ALLOWED_MIME };
+module.exports = {
+  parseDataUrl, parseEvidenceDataUrl, allowedFor, isDataUrl, newMediaId, mediaUrl,
+  storeMedia, readMedia, deleteMedia, MAX_MEDIA_BYTES, ALLOWED_MIME, DOCUMENT_MIME,
+};

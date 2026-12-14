@@ -3982,6 +3982,9 @@ const ACHIEVEMENT_FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 
 /* An image does not go in the row: it goes to this layer's media store (state.media, the twin of
    account_media in 058) and the row keeps its id. The cap is that store's own. */
 const ACHIEVEMENT_IMAGE_MIME = /^data:image\/(png|jpe?g|webp);base64,/i;
+/* A certificate is a document as often as a picture. The same two types the SQL store keeps
+   (backend/lib/media.js), served inline and sandboxed by the route below. */
+const ACHIEVEMENT_DOC_MIME = /^data:(application\/pdf|text\/plain);base64,/i;
 const LITE_MEDIA_MAX_BYTES = 2 * 1024 * 1024;
 
 /* One image, stored once and referenced by a URL the page can put in an <img>. */
@@ -4080,13 +4083,13 @@ router.post('/achievements', requireAuth, (req, res, next) => {
   let mediaId = null;
   if (file && file.name) {
     const data = typeof file.data === 'string' ? file.data : '';
-    if (data && ACHIEVEMENT_IMAGE_MIME.test(data)) {
-      /* The picture of a certificate is kept in the media store, up to 2 MB - the case that used
-         to lose the whole achievement with a 413. */
-      const match = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(data);
+    if (data && (ACHIEVEMENT_IMAGE_MIME.test(data) || ACHIEVEMENT_DOC_MIME.test(data))) {
+      /* The certificate itself - a picture or a document - is kept in the media store, up to 2 MB:
+         the case that used to lose the whole achievement with a 413. */
+      const match = /^data:((?:image|application|text)\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(data);
       const bytes = match ? Buffer.from(match[2], 'base64') : null;
       if (!bytes || !bytes.length || bytes.length > LITE_MEDIA_MAX_BYTES) {
-        return next(new ApiError(413, 'That image is too large to keep on the account. Keep it as PNG, JPG or WebP, under 2 MB.'));
+        return next(new ApiError(413, 'That file is too large to keep on the account. Keep a PDF, a text file or an image under 2 MB.'));
       }
       const mime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
       mediaId = liteStoreMedia(req.user.id, mime, bytes);
@@ -4238,8 +4241,9 @@ router.get('/media/:id', (req, res, next) => {
   /* Public only while the row that carries it is on the student's public profile: a shared link
      keeps its copy of this address, so unpublishing or deleting has to end what it answers. The
      owner's own page reads /achievements/:id/file with its session. */
+  let owner = null;
   if (row.kind === 'achievement') {
-    const owner = (Array.isArray(state.achievements) ? state.achievements : [])
+    owner = (Array.isArray(state.achievements) ? state.achievements : [])
       .find((a) => a.evidence_media_id === row.id);
     if (!owner || !owner.profile_kind) return next(new ApiError(404, 'No such image.'));
   }
@@ -4247,6 +4251,13 @@ router.get('/media/:id', (req, res, next) => {
   res.set('Content-Type', row.mime || 'application/octet-stream');
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.set('X-Content-Type-Options', 'nosniff');
+  /* A document opens in the tab it was clicked from and is sandboxed, so it cannot run as a page of
+     this origin. The same two rules the SQL route applies. */
+  if (row.mime === 'application/pdf' || row.mime === 'text/plain') {
+    const name = String((owner && owner.file_name) || '').replace(/[^A-Za-z0-9._ -]/g, '').slice(0, 100) || 'certificate';
+    res.set('Content-Disposition', 'inline; filename="' + name + '"');
+    res.set('Content-Security-Policy', "sandbox; default-src 'none'");
+  }
   res.send(bytes);
 });
 
