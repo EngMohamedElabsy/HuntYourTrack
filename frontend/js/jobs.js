@@ -649,18 +649,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-section-head">'
       + '<div><h2 id="hyt-job-h-' + esc(s.key) + '">' + esc(s.label) + ' <em>' + s.rows.length.toLocaleString() + '</em></h2>'
       + '<p>' + esc(s.note) + '</p></div>'
+      /* The remaining postings' control lives in this head, beside the count it changes, and not
+         after the grid. As a row under the cards it was a second filtering-shaped control sitting
+         inside the card column - the owner read it as one more filter in the middle of the page and
+         asked why it was there. The head already states how much of the section is showing, so the
+         two belong in one place, above the cards rather than among them. */
+      + '<div class="hyt-job-section-tools">'
       + '<span class="hyt-job-section-shown">' + (left > 0
         ? 'Showing ' + shown.toLocaleString() + ' of ' + s.rows.length.toLocaleString()
         : 'All ' + s.rows.length.toLocaleString() + ' shown') + '</span>'
+      + (left > 0
+        ? '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show '
+          + Math.min(SHOW_STEP, left) + ' more</button>'
+        : '')
+      + '</div>'
       + '</div>'
       + '<div class="hyt-job-grid">' + s.rows.slice(0, shown).map(card).join('') + '</div>'
-      + (left > 0
-        ? '<div class="hyt-job-more-row">'
-          + '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show ' + Math.min(SHOW_STEP, left)
-          + ' more in ' + esc(s.label) + '</button>'
-          + '<span class="hyt-job-more-left">' + left.toLocaleString() + ' left</span>'
-          + '</div>'
-        : '')
       + '</section>';
   }
 
