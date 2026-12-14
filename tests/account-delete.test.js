@@ -183,6 +183,37 @@ test('the counts in the answer match what the account had', async () => {
   assert.equal(after.status, 401, 'the session the counters described is over');
 });
 
+test('the picture a certificate was kept in goes with the account', async () => {
+  /* A certificate image is stored once, at a public address (backend/lib/media.js and its lite
+     twin). A deletion that clears the row and leaves the picture is a deletion that leaves the
+     student's own document readable by anyone who saw the link. */
+  const app = await boot();
+  const { token, password } = await app.signUp();
+  const bytes = Buffer.alloc(2048, 5);
+  const made = await app.json('/api/v1/achievements', {
+    method: 'POST',
+    headers: auth(token),
+    body: JSON.stringify({
+      title: 'Certificate photograph',
+      file: { name: 'certificate.png', type: 'image/png', size: bytes.length, data: 'data:image/png;base64,' + bytes.toString('base64') },
+    }),
+  });
+  assert.equal(made.status, 201);
+  const url = made.body.achievement.file.url;
+  assert.match(url, /^\/api\/v1\/media\//, 'the picture has an address of its own');
+
+  const gone = await app.json('/api/v1/auth/account', {
+    method: 'DELETE',
+    headers: auth(token),
+    body: JSON.stringify({ confirm: 'DELETE', password }),
+  });
+  assert.equal(gone.status, 200);
+  assert.equal(gone.body.removed.media, 1, 'the picture is counted with the rest of the account');
+
+  const after = await app.json(url);
+  assert.equal(after.status, 404, 'and it is no longer served');
+});
+
 test('the deletion survives a restart, not just the request', async () => {
   let app = await boot();
   const { token, email, password } = await app.signUp();

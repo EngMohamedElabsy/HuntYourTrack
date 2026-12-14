@@ -1338,7 +1338,7 @@ router.delete('/auth/account', requireAuth, (req, res, next) => {
      for an account that had one, and a filter over an object removed nothing at all, which left a
      deleted account's published profile still published. */
   const mine = (row, keys) => !!row && keys.some((k) => String(row[k]) === String(user.id));
-  const removed = { saves: 0, follows: 0, sessions: 0, notifications: 0, profiles: 0, roadmaps: 0, achievements: 0 };
+  const removed = { saves: 0, follows: 0, sessions: 0, notifications: 0, profiles: 0, roadmaps: 0, achievements: 0, media: 0 };
   const sweep = (list, counter, field) => (Array.isArray(list) ? list.filter((r) => {
     if (!mine(r, [field])) return true;
     removed[counter] += 1;
@@ -1351,6 +1351,9 @@ router.delete('/auth/account', requireAuth, (req, res, next) => {
   /* Achievements are written with user_id, the column they map to, and they are the student's own
      record of what they did - the same rule that clears the CV and the saved items. */
   state.achievements = sweep(state.achievements, 'achievements', 'user_id');
+  /* And the pictures those rows carried: an image that outlives its account is still served at its
+     own address, which is exactly the thing a deletion is supposed to end. */
+  state.media = sweep(state.media, 'media', 'user_id');
   for (const id of Object.keys(state.profiles || {})) {
     if (mine(state.profiles[id], ['userId', 'user_id'])) { delete state.profiles[id]; removed.profiles += 1; }
   }
@@ -3970,6 +3973,27 @@ const ACHIEVEMENT_ISSUER_MAX = 80;
 const ACHIEVEMENT_LINK_MAX = 500;
 const ACHIEVEMENT_FILE_NAME_MAX = 140;
 const ACHIEVEMENT_FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
+/* An image does not go in the row: it goes to this layer's media store (state.media, the twin of
+   account_media in 058) and the row keeps its id. The cap is that store's own. */
+const ACHIEVEMENT_IMAGE_MIME = /^data:image\/(png|jpe?g|webp);base64,/i;
+const LITE_MEDIA_MAX_BYTES = 2 * 1024 * 1024;
+
+/* One image, stored once and referenced by a URL the page can put in an <img>. */
+function liteStoreMedia(userId, mime, bytes) {
+  const state = loadState();
+  if (!Array.isArray(state.media)) state.media = [];
+  const id = crypto.randomBytes(16).toString('base64url').slice(0, 22);
+  state.media.push({ id, user_id: userId, kind: 'achievement', mime, size: bytes.length, data: bytes.toString('base64') });
+  saveState();
+  return id;
+}
+
+function liteDropMedia(id) {
+  const state = loadState();
+  if (!id || !Array.isArray(state.media)) return;
+  state.media = state.media.filter((m) => m.id !== id);
+  saveState();
+}
 
 /* A date the reader chose, or nothing: the same rule the MySQL route applies, in the same words,
    so a row refused there is refused here for the same reason. */
@@ -4006,7 +4030,16 @@ function achievementOut(row) {
     hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
-    file: row.file_name ? { name: row.file_name, type: row.file_type || '', size: Number(row.file_size) || 0, kept: !!row.file_data, data: row.file_data || '' } : null,
+    /* The same three keys the full mode answers with: a kept file says whether the bytes are here
+       or at a URL, and an image is at a URL so a read of the rows is not a read of the pictures. */
+    file: row.file_name ? {
+      name: row.file_name,
+      type: row.file_type || '',
+      size: Number(row.file_size) || 0,
+      kept: !!(row.file_data || row.evidence_media_id),
+      url: row.evidence_media_id ? '/api/v1/media/' + row.evidence_media_id : '',
+      data: row.evidence_media_id ? '' : (row.file_data || ''),
+    } : null,
     created_at: row.created_at || null,
   };
 }
@@ -4038,20 +4071,39 @@ router.post('/achievements', requireAuth, (req, res, next) => {
   if (link && !/^https:\/\/[^\s]+$/i.test(link)) return next(new ApiError(400, 'A verification link has to start with https://.'));
   const file = body.file && typeof body.file === 'object' ? body.file : null;
   let fileRecord = null;
+  let mediaId = null;
   if (file && file.name) {
     const data = typeof file.data === 'string' ? file.data : '';
-    if (data && data.length > ACHIEVEMENT_FILE_CHARS_MAX) {
-      return next(new ApiError(413, 'That certificate is too large to keep on the account. Use a file under 300 KB.'));
+    if (data && ACHIEVEMENT_IMAGE_MIME.test(data)) {
+      /* The picture of a certificate is kept in the media store, up to 2 MB - the case that used
+         to lose the whole achievement with a 413. */
+      const match = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(data);
+      const bytes = match ? Buffer.from(match[2], 'base64') : null;
+      if (!bytes || !bytes.length || bytes.length > LITE_MEDIA_MAX_BYTES) {
+        return next(new ApiError(413, 'That image is too large to keep on the account. Keep it as PNG, JPG or WebP, under 2 MB.'));
+      }
+      const mime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+      mediaId = liteStoreMedia(req.user.id, mime, bytes);
+      fileRecord = {
+        file_name: String(file.name).slice(0, ACHIEVEMENT_FILE_NAME_MAX),
+        file_type: mime,
+        file_size: bytes.length,
+        file_data: '',
+      };
+    } else {
+      if (data && data.length > ACHIEVEMENT_FILE_CHARS_MAX) {
+        return next(new ApiError(413, 'That certificate is too large to keep on the account. Use an image under 2 MB, or a file under 300 KB.'));
+      }
+      if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
+        return next(new ApiError(400, 'The certificate has to arrive as a base64 data URL.'));
+      }
+      fileRecord = {
+        file_name: String(file.name).slice(0, ACHIEVEMENT_FILE_NAME_MAX),
+        file_type: String(file.type || '').slice(0, 80),
+        file_size: Number(file.size) || 0,
+        file_data: data || '',
+      };
     }
-    if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
-      return next(new ApiError(400, 'The certificate has to arrive as a base64 data URL.'));
-    }
-    fileRecord = {
-      file_name: String(file.name).slice(0, ACHIEVEMENT_FILE_NAME_MAX),
-      file_type: String(file.type || '').slice(0, 80),
-      file_size: Number(file.size) || 0,
-      file_data: data || '',
-    };
   }
   let completedOn, startedOn, endedOn, hours;
   try {
@@ -4069,8 +4121,9 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     issuer,
     finished,
     profile_kind: kind || null,
-    evidence_type: fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none'),
+    evidence_type: fileRecord && (fileRecord.file_data || mediaId) ? 'file' : (link ? 'link' : 'none'),
     evidence_url: link,
+    evidence_media_id: mediaId,
     completed_on: completedOn === undefined ? '' : completedOn,
     started_on: startedOn === undefined ? '' : startedOn,
     ended_on: endedOn === undefined ? '' : endedOn,
@@ -4136,10 +4189,28 @@ router.delete('/achievements/:id', requireAuth, (req, res, next) => {
   const rows = Array.isArray(state.achievements) ? state.achievements : [];
   const at = rows.findIndex((r) => String(r.id) === String(req.params.id) && String(r.user_id) === String(req.user.id));
   if (at < 0) return next(new ApiError(404, 'No achievement of yours has that id.'));
-  rows.splice(at, 1);
+  const [gone] = rows.splice(at, 1);
   state.achievements = rows;
   saveState();
+  /* The picture went with the row that pointed at it; left behind it is an image nothing lists. */
+  if (gone && gone.evidence_media_id) liteDropMedia(gone.evidence_media_id);
   res.json({ success: true, mode: 'lite', removed: req.params.id });
+});
+
+/* GET /media/:id - the bytes behind an image an account uploaded.
+ *
+ * PUBLIC ON PURPOSE, exactly like backend/routes/media.api.routes.js in full mode: this is what an
+ * <img src> points at, an <img> cannot send an Authorization header, and the 22-character id is
+ * the capability. Nothing about the account is served here. */
+router.get('/media/:id', (req, res, next) => {
+  const state = loadState();
+  const row = (Array.isArray(state.media) ? state.media : []).find((m) => m.id === String(req.params.id));
+  if (!row) return next(new ApiError(404, 'No such image.'));
+  const bytes = Buffer.from(String(row.data || ''), 'base64');
+  res.set('Content-Type', row.mime || 'application/octet-stream');
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.send(bytes);
 });
 
 /* ---------------------------------------------------------------- badges
