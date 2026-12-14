@@ -813,66 +813,69 @@
            the share of the page each colour covers, the last one marked as the accent, so the card
            here is that diagram: a bar per colour, its width the share. The shares are measured
            from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
-        { key: 'palette', label: 'Palettes', caption: 'One saturated colour, the rest neutral, and the corners follow the palette.',
+        { key: 'palette', label: 'Palettes', caption: '',
           gallery: true,
           options: [['none', 'Current'], ['northwave', 'NORTHWAVE'],
                     ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
                     ['blue', 'BLUE'], ['pink', 'PINK'],
                     ['sage', 'SAGE'], ['brown', 'BROWN'],
                     ['lime', 'LIME'], ['lavender', 'LAVENDER'], ['night-violet', 'NIGHT VIOLET'], ['oat', 'OAT'], ['charcoal', 'CHARCOAL']] },
-        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own color.',
+        { key: 'theme', label: 'Theme', caption: '',
           customKey: 'themeCustom', customLabel: 'Your color',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
-        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it. Pick a preset or your own color.',
+        { key: 'accentColor', label: 'Accent', caption: '',
           customKey: 'accentCustom', customLabel: 'Your color',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
-        { key: 'typeface', label: 'Typeface', caption: 'The face the headings and the body copy are set in, with the weight and tracking that go with it.',
+        { key: 'typeface', label: 'Typeface', caption: '',
           options: [['sora', 'Sora'], ['inter', 'Inter'], ['jakarta', 'Plus Jakarta Sans']],
           specimen: true },
-        { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring. Seen when you tab to a control.',
+        { key: 'focusRing', label: 'Focus ring', caption: '',
           options: [['default', 'Default'], ['strong', 'Strong']] },
-        { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it. Seen while text is selected.',
+        { key: 'selection', label: 'Text selection', caption: '',
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
-        { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
+        { key: 'transparency', label: 'Transparency', caption: '',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
         /* One row, five steps, and it moves the root font size - so it reaches the body copy,
            the headings, the tables, the field labels and the rail in one go instead of the one
            card a body-size selector would reach. It replaces the two-step Type scale row, which
            only lifted the workspace's own body size. */
-        { key: 'textSize', label: 'Text size', caption: 'The words on every page: body copy, headings, tables and labels. Small to Largest.',
+        { key: 'textSize', label: 'Text size', caption: '',
           options: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large'], ['xl', 'Larger'], ['xxl', 'Largest']] },
-        { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
+        { key: 'glassTint', label: 'Glass tint', caption: '',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
-        { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control. Seen while the theme changes.',
+        { key: 'themeTransition', label: 'Theme change', caption: 'Sweep is a circle from the theme control.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
-        { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear. Seen when one appears.',
+        { key: 'toast', label: 'Message position', caption: '',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
+        { key: 'density', label: 'Density', caption: '',
           options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
-        { key: 'avatarShape', label: 'Avatar shape', caption: 'The account avatar: a circle or a rounded square.',
+        { key: 'avatarShape', label: 'Avatar shape', caption: '',
           options: [['circle', 'Circle'], ['squircle', 'Squircle']] },
-        { key: 'shadowDepth', label: 'Shadow depth', caption: 'How far the cards and fields sit off the page.',
+        { key: 'shadowDepth', label: 'Shadow depth', caption: '',
           options: [['deep', 'Deep'], ['flat', 'Flat']] },
-        { key: 'dockLabels', label: 'Dock labels', caption: 'The names on the dock menu. On a phone, where the dock bar is.',
+        { key: 'dockLabels', label: 'Dock labels', caption: 'On a phone, this is the dock bar.',
           options: [['on', 'Shown'], ['off', 'Hidden']] },
-        { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
-          options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
+        /* Two options, because there are two behaviours. Everything that reads Motion asks one
+           question - is it "full" - and answers it the same way for Reduced and for Off, so a third
+           label was a choice that changed nothing. A stored "off" reads as Reduced. */
+        { key: 'motion', label: 'Motion', caption: 'Includes the canvases.',
+          options: [['full', 'Full'], ['reduced', 'Reduced']] },
         { key: 'contentWidth', label: 'Content width', caption: 'Narrower takes 80px off the column cap, so the table and the cards step in.',
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] },
-        { key: 'radius', label: 'Corners', caption: 'How round the cards, the buttons and the fields are.',
+        { key: 'radius', label: 'Corners', caption: '',
           options: [['soft', 'Soft'], ['sharp', 'Sharp']] },
-        { key: 'cardEdge', label: 'Card edge', caption: 'The hairline around every card. Strong doubles it, None takes it off.',
+        { key: 'cardEdge', label: 'Card edge', caption: '',
           options: [['hairline', 'Hairline'], ['strong', 'Strong'], ['none', 'None']] },
-        { key: 'lineHeight', label: 'Line height', caption: 'The space between the lines of body text.',
+        { key: 'lineHeight', label: 'Line height', caption: '',
           options: [['normal', 'Normal'], ['airy', 'Airy']] },
-        { key: 'headingScale', label: 'Heading size', caption: 'Section headings at their own size, or a size up.',
+        { key: 'headingScale', label: 'Heading size', caption: '',
           options: [['normal', 'Normal'], ['large', 'Large']] },
-        { key: 'headingInk', label: 'Heading color', caption: 'Headings in the page ink, or in your accent color.',
+        { key: 'headingInk', label: 'Heading color', caption: '',
           options: [['ink', 'Ink'], ['accent', 'Accent']] },
         { key: 'readingBar', label: 'Reading bar', caption: 'A thin accent bar at the top edge that fills as you scroll.',
           options: [['off', 'Off'], ['on', 'On']] },
-        { key: 'topbar', label: 'Top bar', caption: 'Keep the top bar in place while you scroll, or let it go.',
+        { key: 'topbar', label: 'Top bar', caption: '',
           options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
     /* Which card a row is drawn in. The registry above stays one list, because a row is one object;
@@ -890,9 +893,9 @@
     };
     /* [id, title, note]. The id is the slot the page carries: #hyt-fonts, #hyt-interface, #hyt-design. */
     var APPEARANCE_PANELS = [
-        ['fonts', 'Fonts', 'The face the site is set in, how big its words are, and how much room the lines take.'],
-        ['interface', 'Interface', 'How the site behaves around you: motion, the bar, the labels, focus and messages.'],
-        ['design', 'Design', 'What the page looks like: colour, surface, corners, spacing and the avatar.']
+        ['fonts', 'Fonts', ''],
+        ['interface', 'Interface', ''],
+        ['design', 'Design', '']
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'dark', accentColor: 'blue', typeface: 'inter', textSize: 'md',
@@ -1505,11 +1508,11 @@
         ['Interface', '', 'lead',
             ['theme', 'palette', 'accentColor', 'typeface', 'textSize', 'headingScale', 'headingInk',
              'themeTransition', 'motion']],
-        ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
+        ['Surface', '', 'standard',
             ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
-        ['Layout', 'Space, size and shape.', 'standard',
+        ['Layout', '', 'standard',
             ['contentWidth', 'density', 'lineHeight', 'dockLabels', 'avatarShape', 'topbar', 'readingBar']],
-        ['Access', 'How keyboard focus and selected text read.', 'compact',
+        ['Access', '', 'compact',
             ['focusRing', 'selection']],
         ['Feedback', '', 'compact',
             ['toast']]
@@ -1545,10 +1548,13 @@
         APPEARANCE_ROWS.forEach(function (row) {
             if (available[row.key] === false) return;
             var current = prefs[row.key];
+            /* Off and Reduced are one behaviour, so a value stored before this row had two
+               options still finds its pill instead of leaving the row with nothing chosen. */
+            if (row.key === 'motion' && current === 'off') current = 'reduced';
             rowOrder.push(row.key);
             var rowOut = '<div class="hyt-appear-row" data-row="' + row.key + '">'
                 + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
-                + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
+                + (row.caption ? '<span class="hyt-appear-caption">' + row.caption + '</span>' : '') + '</div>'
                 + '<div class="hyt-appear-control">';
             /* The custom color is the last choice in its row, so it belongs inside the same pill
                group as the presets. As a sibling it wrapped to a line of its own and read as a
@@ -1606,7 +1612,7 @@
                 var keys = rowOrder.filter(function (k) { return (ROW_PANEL[k] || 'design') === p[0]; });
                 if (!keys.length) { splitHosts[i].innerHTML = ''; return; }
                 splitHosts[i].innerHTML = '<div class="hyt-appear-head"><h2>' + p[1] + '</h2>'
-                    + '<p>' + p[2] + '</p></div>'
+                    + (p[2] ? '<p>' + p[2] + '</p>' : '') + '</div>'
                     + '<div class="hyt-appear-groups"><section class="hyt-appear-group is-standard" aria-label="' + p[1] + '">'
                     + '<div class="hyt-appear-group-body">' + keys.map(function (k) { return rowHtml[k]; }).join('') + '</div>'
                     + '</section></div>';
@@ -1642,7 +1648,7 @@
                 + '</div></section>';
         }
         host.innerHTML = '<div class="hyt-appear-head"><h2>Interface</h2>'
-            + '<p>The look of the site and the size of its words. These follow you from page to page.</p></div>'
+            + '<p>These follow you from page to page.</p></div>'
             + '<div class="hyt-appear-groups">' + groups + '</div>';
         }
         var panels = split ? splitHosts : [host];
@@ -1728,7 +1734,7 @@
         var cur = String(row.current());
         return '<div class="hyt-appear-row" data-row="' + row.key + '">'
             + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
-            + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
+            + (row.caption ? '<span class="hyt-appear-caption">' + row.caption + '</span>' : '') + '</div>'
             + '<div class="hyt-appear-control"><div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
             + row.options.map(function (o) {
                 var on = cur === String(o[0]);
@@ -1750,12 +1756,12 @@
             return v === undefined ? dflt : v;
         };
         rows.push({ key: 'sidebarMode', label: 'Sidebar style',
-            caption: 'The rail beside the page: an icon dock, or an expanded sidebar with names.',
+            caption: '',
             options: [['compact', 'Icon dock'], ['expanded', 'Expanded sidebar']],
             current: function () { var st = ui(); return (st && st.get().sidebarMode) || 'compact'; },
             write: function (v) { var st = ui(); if (st) st.save({ sidebarMode: v }); } });
         rows.push({ key: 'liquidGlass', label: 'Liquid glass',
-            caption: 'The frosted blur behind the dock, the bar and the panels.',
+            caption: '',
             options: [['on', 'Frosted'], ['off', 'Solid']],
             current: function () { return boolKey('liquidGlass', false) ? 'on' : 'off'; },
             write: function (v) { var st = ui(); if (st) st.save({ liquidGlass: v === 'on' }); } });
