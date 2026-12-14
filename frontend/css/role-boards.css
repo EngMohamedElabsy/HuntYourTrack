@@ -975,3 +975,62 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
         min-width: 0;
     }
 }
+
+/* ---------- No card is a wide box with one sentence in it ----------
+   Measured at 1440 on the admin overview: the two panels in .hyt-exec-grid-2 were both 646x507.
+   "Needs your attention" used 486px of its 507; "Accounts by role" used 22px and left 407px
+   empty, because its split-by-role read had not landed and the card was still stretched to the
+   height of its neighbour. A grid stretches every item in a row to the tallest one, so a card
+   whose content is one line became a 507px box.
+
+   align-items: start stops that: a card takes the height its content needs and the row keeps the
+   same gap between cards. When the role counts land the card grows to its own content, and if
+   the two end up different heights that is the honest shape - two cards, two amounts of content,
+   one gap between them - rather than one card holding four hundred pixels of nothing. */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
+  align-items: start;
+}
+
+/* ---------- Two columns that each hold cards ----------
+   align-items: start above stopped the cards being stretched, and the row was still as tall as
+   its taller card: measured at 1440 on 2026-12-14, "Needs your attention" 646x470 and "Accounts
+   by role" 646x272 beside it, so the shorter card stood over 198px of empty column, and the
+   activity log that followed started below both.
+
+   A grid row cannot do better - its height is the tallest item's - so the region is two columns
+   that each carry their own cards. The role split and the activity log share the right column
+   (272 + 16 + 122 against the left column's 470), and no card is stretched by a neighbour. */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-content: start;
+  align-items: start;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols > .hyt-exec-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols .panel-card {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below 1100px the section is one column and its children are ordered by hand; the region takes
+   the same place the two-panel row took, between the figures and the charts. */
+@media (max-width: 1100px) {
+  body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

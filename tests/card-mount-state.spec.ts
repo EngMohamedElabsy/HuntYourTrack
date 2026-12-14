@@ -30,15 +30,23 @@ test('every card mounts front-side-up, on a load, a filter change and a page cha
   const filter = page.locator('.hyt-filter-chip, .hyt-chip').first();
   if (await filter.count()) {
     await filter.click({ force: true });
-    await page.waitForTimeout(1200);
-    expect(await turnedCards(page), 'a filter change leaves every card front-side-up').toEqual([]);
+    /* A fixed wait is a guess at how long a loaded runner takes. Poll the state instead: same
+       predicate, same failure message, and it fails at the ceiling rather than at 1.2s. */
+    await expect.poll(() => turnedCards(page), {
+      message: 'a filter change leaves every card front-side-up',
+      timeout: 10000,
+      intervals: [250],
+    }).toEqual([]);
   }
 
   const next = page.locator('.hyt-page-btn[aria-label="Next page"]').first();
   if (await next.count()) {
     await next.click({ force: true });
-    await page.waitForTimeout(1500);
-    expect(await turnedCards(page), 'a page change leaves every card front-side-up').toEqual([]);
+    await expect.poll(() => turnedCards(page), {
+      message: 'a page change leaves every card front-side-up',
+      timeout: 10000,
+      intervals: [250],
+    }).toEqual([]);
   }
 });
 
