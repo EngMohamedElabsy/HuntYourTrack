@@ -123,6 +123,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!raw) return '';
     try {
       var u = JSON.parse(raw);
+      /* careerTrack is the account's own column, written by the wizard, by an enrolment and by a
+         CV check; onboarding.careerTrack is the wizard's answer alone. The first is what the CV
+         page writes, so it is the one that answers when the wizard was never used. */
+      if (u && u.careerTrack) return String(u.careerTrack).trim();
       var o = u && u.onboarding;
       return o && o.careerTrack ? String(o.careerTrack).trim() : '';
     } catch (e) { return ''; }

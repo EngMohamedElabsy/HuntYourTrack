@@ -221,6 +221,24 @@
         { key: 'kept', icon: 'kept', label: 'Saved' }
       ];
 
+      /* 'from your CV' or 'the track you chose', from the account row the session carries. '' when
+         nothing has set it, so a default track makes no claim about who chose it. */
+      function trackSourceLine() {
+        var raw = null;
+        try {
+          raw = window.sessionStorage.getItem('hyt_session_user') || window.localStorage.getItem('hyt_session_user')
+            || window.localStorage.getItem('hyt_mock_user') || window.localStorage.getItem('hyt_user');
+        } catch (e) { return ''; }
+        if (!raw) return '';
+        try {
+          var u = JSON.parse(raw);
+          var source = u && u.careerTrackSource ? String(u.careerTrackSource) : '';
+          if (source === 'cv') return 'from your CV';
+          if (source === 'enrol' || source === 'onboarding') return 'the track you chose';
+          return '';
+        } catch (e) { return ''; }
+      }
+
       function trackName(slug) {
         if (!slug) return '';
         if (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
@@ -312,7 +330,9 @@
         }
 
         var rows = byLabel(S && typeof S.summary === 'function' ? S.summary() : []);
-        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null), '');
+        /* Where the track came from, in the account's own record: a track the student chose and one
+           inferred from the CV they uploaded are different claims, so the figure says which. */
+        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null), trackSourceLine());
         F.set(host, 'next', rows['next step'] ? rows['next step'].value : null, '');
         F.set(host, 'kept', keptValue(), '');
 

@@ -56,7 +56,8 @@
       "student_achievements",
       "student_course_enrollments",
       "student_profiles",
-      "user_roadmaps"
+      "user_roadmaps",
+      "cv_files"
     ],
     "admin": [
       "admin_scopes",

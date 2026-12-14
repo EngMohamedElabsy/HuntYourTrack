@@ -173,19 +173,29 @@
     /* the CV panel reads the same stored read as the figure above it, so the two cannot disagree */
     var ats = state && state.cvScore !== null && state.cvScore !== undefined ? state.cvScore : null;
     var hasCv = ats !== null;
-    /* A note only where it says something. Four stages each printed "Not yet" under a name that
-       already says the same thing, which is four words of noise on a card whose whole job is to
-       show where the reader stands: the reached stage says "Start here", the ones behind it say
-       "Done", and the ones ahead say nothing at all. */
-    var stages = [
-      { name: 'No CV', note: hasCv ? 'Done' : 'Start here' },
-      { name: 'Uploaded', note: hasCv ? 'Done' : '' },
-      { name: 'Read', note: hasCv ? 'Done' : '' },
-      { name: 'Gaps found', note: hasCv ? 'Done' : '' },
-      { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : '' }
-    ];
-    var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
-    var done = hasCv ? (state && state.gapsClosed ? 4 : 3) : 0;
+    /* The five stages are the five steps a CV actually goes through on this account, and each one
+       is done when the record carries what that step produced: the file that was kept, the text
+       that was read out of it, the skills the check found, the gaps it named, and the gaps a
+       finished course has closed since. The first used to be called "No CV" and was marked Done
+       for every account that had one, which is the one thing a card about your CV must not say.
+       A note only where it says something: the stage being worked on says "Start here" (nothing
+       behind it yet) or "Next", the ones behind it say "Done", the ones ahead say nothing. */
+    var hasFile = !!(state && (state.cvFile || (state.cv && state.cv.file && state.cv.file.name)));
+    var hasText = !!(state && state.cvCharacters > 0);
+    var hasSkills = !!(state && state.cvSkills > 0);
+    var hasGaps = !!(state && state.cvGaps > 0);
+    var closedSome = !!(state && state.gapsClosed);
+    var steps = [hasFile, hasText, hasSkills, hasGaps, closedSome];
+    var names = ['CV uploaded', 'Read', 'Skills found', 'Gaps found', 'Gaps closed'];
+    var firstOpen = steps.indexOf(false);
+    var stages = names.map(function (name, i) {
+      var note = '';
+      if (i < firstOpen) note = 'Done';
+      else if (i === firstOpen) note = firstOpen === 0 ? 'Start here' : 'Next';
+      return { name: name, note: note };
+    });
+    var done = firstOpen === -1 ? 5 : firstOpen;
+    var reached = Math.min(firstOpen === -1 ? 5 : firstOpen + 1, 5);
 
     var panel = el('section', 'hyt-panel-card sf-cvpanel');
     panel.id = 'sf-cv-panel';
@@ -498,6 +508,12 @@
       var cvScore = cvRead && cvRead.score !== null && cvRead.score !== undefined && isFinite(Number(cvRead.score))
         ? Number(cvRead.score) : null;
       var cvSkills = cvRead && Array.isArray(cvRead.skills) ? cvRead.skills.length : 0;
+      /* Every stage of the strip below is a fact the record carries, so the strip cannot mark a
+         stage done that the account has nothing behind: the file that was kept, the text that was
+         read out of it, the skills that were found, the gaps the check named. */
+      var cvFile = !!(cvRead && cvRead.file && cvRead.file.name);
+      var cvCharacters = cvRead && cvRead.characters ? Number(cvRead.characters) : 0;
+      var cvGaps = cvRead && cvRead.gaps !== null && cvRead.gaps !== undefined ? Number(cvRead.gaps) : 0;
       /* three states, because they mean different things on screen: the read answered with a CV,
          it answered that there is none, or it did not answer at all */
       var cvState = !cvRes ? 'unavailable' : (cvScore === null ? 'none' : 'read');
@@ -522,6 +538,9 @@
         cv: cvRead,
         cvScore: cvScore,
         cvSkills: cvSkills,
+        cvFile: cvFile,
+        cvCharacters: cvCharacters,
+        cvGaps: cvGaps,
         cvState: cvState,
         hasCv: cvScore !== null,
         gapsClosed: cvScore !== null && achievements.length > 0,
