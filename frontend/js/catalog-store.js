@@ -5170,9 +5170,22 @@
     }
     if (!hit) return;
     sel.dataset.hytTrackFromUrl = want;
-    if (sel.value === hit) return;
-    sel.value = hit;
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    if (sel.value !== hit) {
+      sel.value = hit;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    /* Opening a track's roadmap is the whole act now: there is no enrol button and no sign-in step,
+       because the courses are public and a visitor should read them without an account. What a
+       signed-in student gets is the record, kept silently - student_profiles.career_track is the
+       column the dashboard and the profile read, so the track they were just looking at is the
+       track they are on. A visitor's request fails and is dropped: no message, no gate, no prompt. */
+    if (!sel.dataset.hytTrackRecorded) {
+      sel.dataset.hytTrackRecorded = '1';
+      var api = window.HYT_API;
+      if (api && typeof api.request === 'function') {
+        api.request('/tracks/enroll', { method: 'POST', body: { track: hit } }).catch(function () {});
+      }
+    }
   }
   function boot() {
     apply();
