@@ -3347,10 +3347,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            end-anchored on the name's own baseline, so "Defensive operations" and "Nothing here yet"
            were drawn over each other - two texts that never checked each other's width. */
         var tailY = b.y + 66 + Math.max(1, blurbLines.length) * 17;
-        if (b.kind === 'layer' && layerComplete(b.n)) {
-          g.appendChild(svgText('hyt-band-done', b.x + b.w - inset, b.y + 24, 'Done', 'end'));
-          g.setAttribute('data-layer-done', '1');
-        }
         if (b.kind === 'layer') {
           /* A band whose boxes are steps draws no name and no blurb, so its count takes the line
              under the kicker. It used to sit at b.y + 24, which is the kicker's own baseline and its
@@ -3358,8 +3354,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              every layer band with a box in it, and at reading size it looked like a rule struck
              through the label. Before the count moved to the left, it was end-anchored at the far
              right of the band, which is why this could not happen. */
-          g.appendChild(svgText('hyt-band-count', b.x + inset, hasStep ? b.y + 44 : tailY,
-            n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet'));
+          /* A finished sub track says so in the line that already counts it: "Done - 2 boxes".
+             It was a word end-anchored at the band's right edge, which is where the band's own
+             "Add a box" button sits, and the two painted over each other. */
+          var countLine = n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet';
+          var finished = b.kind === 'layer' && layerComplete(b.n);
+          var countText = svgText('hyt-band-count' + (finished ? ' hyt-band-count-done' : ''),
+            b.x + inset, hasStep ? b.y + 44 : tailY, (finished ? 'Done \u00b7 ' : '') + countLine);
+          g.appendChild(countText);
+          if (finished) g.setAttribute('data-layer-done', '1');
           /* a layer with room in it says so: the button opens the own-box form with this
              layer already chosen, so adding to a layer is one click and not a hunt */
           if (el.bandCta && roomy) {
