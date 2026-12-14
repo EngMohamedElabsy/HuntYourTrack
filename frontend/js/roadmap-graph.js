@@ -21,6 +21,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var CURRENT_COLOR = 'var(--success-600)';
 
   var CATALOG = [];
+
+  /* The box the reader clicked, if any. Not part of the plan: it is a view of the board, it is
+     never saved, and it is cleared by clicking the canvas again. */
+  var focusId = '';
   var CATALOG_INDEX = null;
   var LADDERS = null;
   /* achievements with evidence, read from js/achievements.js at boot and on every change */
@@ -227,6 +231,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.layout = raw.layout === 'tree' ? 'layers'
       : (['layers', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas');
     s.track = typeof raw.track === 'string' ? raw.track : '';
+    /* The name he gave this roadmap. It lives in the plan itself, so a folder is the plan and not
+       a label kept somewhere else that could disagree with what the plan holds. */
+    s.folderName = typeof raw.folderName === 'string' ? raw.folderName.slice(0, 80) : '';
     s.updatedAt = Number(raw.updatedAt) || 0;
     /* The marker that says this plan is the ladder the page drew, not the person's work. It was
        dropped here, so the guard that keeps a ladder from being written over an account's plan
@@ -291,7 +298,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.cardText,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k]]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName]);
   }
 
   var lastSavedSnap = null;
@@ -478,6 +485,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function isUntouchedSeed() {
+    /* A plan he has named is his from that moment, even before a box is marked: the name is the
+       folder, and a folder that exists only in this browser is not a folder. Without this, naming
+       a new roadmap and leaving it pushed nothing, so the list the account answers with never held
+       the roadmap he had just made. */
+    if (state.folderName) return false;
     if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
@@ -797,6 +809,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
 
+  /* The name of this roadmap, which is the folder it lives in. Renaming is a change like any
+     other: it goes through save(), so it lands on the account the same way a marked box does. */
+  function setFolderName(name) {
+    var next = String(name == null ? '' : name).trim().slice(0, 80);
+    state.folderName = next;
+    save();
+    render();
+    if (next) announce('This roadmap is called "' + next + '".');
+  }
+
   function toggleDone(id) {
     var c = itemFor(id);
     if (!c) return;
@@ -810,7 +832,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       announce('Reopened: ' + c.title + ' is a plan again.', 'Undo', undo);
     } else {
       state.done[id] = { at: today(), proof: String(c.url || '').slice(0, 500) };
-      announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
+      var n = layerOf(c);
+      if (n && layerComplete(n)) announce('Marked done: ' + c.title + '. That finishes layer ' + n + ', so the plan marks it done.', 'Undo', undo);
+      else announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
     }
     save();
     render();
@@ -2272,9 +2296,87 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      they ran across the cards - which read as a drawing that had broken rather than as an order.
      So the auto chain is not drawn for a plan the page built; a line a student joined between two
      boxes is still drawn, because that one is theirs and says something the bands cannot. */
+  /* The courses a step is connected to. A ladder the page built has no stored lines - the board
+     draws none, because the bands carry the order - so clicking a box used to show nothing at
+     all, which is what he described at length: no arrows, no connected courses. The ladder's own
+     order is the connection: every box in the layer before this one leads to it, and it leads to
+     every box in the layer after. A line a student joined is theirs and is drawn on top. */
+  function stepNeighbours(id) {
+    var parts = String(id || '').split(':');
+    if (parts[0] !== 'step') return [];
+    var layerN = Number(parts[2]);
+    var L = ladderForTrack(parts[1]);
+    if (!L || !isFinite(layerN)) return [];
+    var out = [];
+    stepBoxes(L).forEach(function (b) {
+      if (b.layer === layerN - 1) out.push({ id: b.id, dir: 'from' });
+      else if (b.layer === layerN + 1) out.push({ id: b.id, dir: 'to' });
+    });
+    return out;
+  }
+
+  function focusEdges() {
+    if (!focusId) return [];
+    var out = [], seen = {};
+    (state.edges || []).forEach(function (e) {
+      if (e.from === focusId || e.to === focusId) { out.push(e); seen[e.from + '>' + e.to] = 1; }
+    });
+    stepNeighbours(focusId).forEach(function (n) {
+      var from = n.dir === 'from' ? n.id : focusId;
+      var to = n.dir === 'from' ? focusId : n.id;
+      var key = from + '>' + to;
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({ id: 'focus:' + key, from: from, to: to, chain: false, focus: true });
+    });
+    return out;
+  }
+
   function edgesToDraw() {
     var built = !!(state.seeded && state.seeded.track === state.track);
-    return (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+    var list = (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+    focusEdges().forEach(function (e) {
+      var dup = list.some(function (x) { return x.from === e.from && x.to === e.to; });
+      if (!dup) list.push(e);
+    });
+    return list;
+  }
+
+  /* Clicking a box is a question about one course: what is it joined to. The rest of the board
+     steps back, the lines to and from it are drawn, and the status line names the courses, so a
+     reader who never finds the Join row still learns how the plan is shaped. */
+  function setFocus(id) {
+    var next = (id && id !== focusId) ? String(id) : '';
+    focusId = next;
+    var links = {};
+    if (focusId) {
+      focusEdges().forEach(function (e) {
+        if (e.from === focusId) links[e.to] = 1;
+        if (e.to === focusId) links[e.from] = 1;
+      });
+    }
+    Object.keys(nodeEls).forEach(function (nid) {
+      var node = nodeEls[nid];
+      if (!node) return;
+      node.classList.toggle('is-focused', !!focusId && nid === focusId);
+      node.classList.toggle('is-linked', !!focusId && !!links[nid]);
+      node.classList.toggle('is-muted', !!focusId && nid !== focusId && !links[nid]);
+    });
+    syncEdges();
+    if (!focusId) { announce(''); return; }
+    var names = Object.keys(links).map(itemFor).filter(Boolean).map(function (c) { return c.title; });
+    if (!names.length) { announce('Nothing is joined to this box yet. Use Join on the Connections tab, or drag its dot onto another box.'); return; }
+    var shown = names.slice(0, 3).join(', ');
+    announce('Joined to ' + names.length + ': ' + shown + (names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '') + '.');
+  }
+
+  /* A sub track is a layer, and it is done when every box in it is marked: nothing to click,
+     nothing to save separately. The band says so in its own header, so the plan shows finished
+     stages without a second list of them. */
+  function layerComplete(n) {
+    var boxes = items().filter(function (c) { return layerOf(c) === Number(n); });
+    if (!boxes.length) return false;
+    return boxes.every(function (c) { return !!state.done[c.id] || !!c.ach; });
   }
 
   function syncEdges() {
@@ -2795,6 +2897,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function wireNode(node) {
     var id = node.getAttribute('data-id');
 
+    /* A click on the card asks what this course is joined to. The title is a link and the action
+       buttons do their own thing, so those are left alone. */
+    node.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, select, input, textarea, label')) return;
+      setFocus(id);
+    });
+
     // Grab the box anywhere except its own action buttons: the title is a link, so
     // a drag from it moves the box and a plain click still opens the course. No
     // pointer capture here: capture would retarget the click and eat that link.
@@ -3099,6 +3208,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function drawBands(res, model) {
     if (!el.bands) return;
+    /* An empty plan draws no band, no kicker, no heading and no sentence: the canvas holds one
+       control and nothing else. The tab strip already says where the reader is and the search
+       field already says what it does, so a bordered card with a paragraph in it was the third
+       time the same empty box came back in a frame. */
+    if (!items().length) {
+      el.bands.innerHTML = '';
+      if (el.bandCta) el.bandCta.innerHTML = '';
+      /* The button sits on the canvas itself, not inside the scaled world, so it is a control at
+         reading size in the middle of an empty board rather than a mark drawn at the plan's zoom. */
+      var hostBox = document.getElementById('hyt-graph');
+      if (hostBox && !hostBox.querySelector('.hyt-empty-cta')) {
+        var wrap = document.createElement('div');
+        wrap.className = 'hyt-empty-cta';
+        var start = document.createElement('button');
+        start.type = 'button';
+        start.className = 'btn btn-primary btn-sm';
+        start.textContent = 'Add your first box';
+        start.addEventListener('click', function () {
+          var surface = document.getElementById('hyt-roadmap-surface');
+          if (surface) surface.classList.add('own-open');
+          var bar = document.querySelector('.hyt-own-bar');
+          if (bar) bar.open = true;
+          var input = document.getElementById('hyt-own-label');
+          if (input) { try { input.focus(); } catch (e) {} }
+        });
+        wrap.appendChild(start);
+        /* on the host, not on the scaled world: the world is the plan's canvas and is clipped to
+           the notice height when the plan is empty, so a control placed in it landed below the
+           visible edge */
+        hostBox.appendChild(wrap);
+      }
+      return;
+    }
+    var hostStale = document.getElementById('hyt-graph');
+    if (hostStale) {
+      var stale = hostStale.querySelector('.hyt-empty-cta');
+      if (stale) stale.remove();
+    }
     el.bands.innerHTML = '';
     el.bands.setAttribute('width', res.width);
     el.bands.setAttribute('height', res.height);
@@ -3263,8 +3410,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              every layer band with a box in it, and at reading size it looked like a rule struck
              through the label. Before the count moved to the left, it was end-anchored at the far
              right of the band, which is why this could not happen. */
-          g.appendChild(svgText('hyt-band-count', b.x + inset, hasStep ? b.y + 44 : tailY,
-            n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet'));
+          /* A finished sub track says so in the line that already counts it: "Done - 2 boxes".
+             It was a word end-anchored at the band's right edge, which is where the band's own
+             "Add a box" button sits, and the two painted over each other. */
+          var countLine = n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet';
+          var finished = b.kind === 'layer' && layerComplete(b.n);
+          var countText = svgText('hyt-band-count' + (finished ? ' hyt-band-count-done' : ''),
+            b.x + inset, hasStep ? b.y + 44 : tailY, (finished ? 'Done \u00b7 ' : '') + countLine);
+          g.appendChild(countText);
+          if (finished) g.setAttribute('data-layer-done', '1');
           /* a layer with room in it says so: the button opens the own-box form with this
              layer already chosen, so adding to a layer is one click and not a hunt */
           if (el.bandCta && roomy) {
@@ -4741,6 +4895,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     doneList: doneList,
     layers: function () { return layerModel(); },
     layerOf: layerOf,
+    /* clicking a box is a view of the board, and a test has to be able to ask for it without
+       hunting for the pixel a card's link does not cover */
+    focus: setFocus,
+    /* the folder name is the plan's own field, set through save() like any other change */
+    setFolderName: setFolderName,
+    folderName: function () { return state.folderName || ''; },
+    /* the plan chips switch plans with the same path the track menu uses */
+    openTrack: changeTrack,
+    focused: function () { return focusId; },
+    layerComplete: layerComplete,
     family: familyLabel,
     /* the words a stored track value is shown under, so a figure beside the canvas cannot print a
        slug where the canvas prints the name: a plan stored under the family id "data-ai" reads
