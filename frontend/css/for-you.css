@@ -747,9 +747,11 @@
 
 /* ── the track radar ────────────────────────────────────────────────────────────────────
  *
- * Two shapes in one 100-unit box, the way the admin console draws a radar: 32 of the box is the
- * ring and the rest is the room the axis names need. The names are HTML on top of the same box, so
- * they keep their own size and cannot leave the card. */
+ * One 100-unit box: the ring takes the middle 34 units and the rest is the room the axis names
+ * need. The names are HTML on top of the same box, so they keep their own size, and each one is
+ * anchored to a column at the box's edge instead of to a point on the ring - a point anchor with a
+ * centred name put half its width outside the box, which is how "generative ai" left the left
+ * edge on the first screenshot. */
 .hyt-fy-radar-head {
   margin-top: 1rem;
 }
@@ -787,14 +789,44 @@
 
 .hyt-fy-radar-labels span {
   position: absolute;
-  left: var(--x);
   top: var(--y);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+  box-sizing: border-box;
   font-size: .72rem;
   line-height: 1.15;
   color: var(--color-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* The three columns a name can sit in. A side column starts at the ring's own edge and runs to the
+   box's edge, so a name hugs the shape it names and still ends inside the box however long it is;
+   the middle column is the room the top and bottom names need, centred on the axis they name. */
+.hyt-fy-radar-labels span.is-left {
+  left: 0;
+  right: var(--edge);
+  padding-right: .35rem;
+  text-align: right;
+}
+
+.hyt-fy-radar-labels span.is-right {
+  left: var(--edge);
+  right: 0;
+  padding-left: .35rem;
+  text-align: left;
+}
+
+.hyt-fy-radar-labels span.is-center {
+  left: 50%;
+  width: 40%;
+  transform: translate(-50%, -50%);
   text-align: center;
-  max-width: 7rem;
+}
+
+/* The chart, the key that explains it and the sentences that qualify it, in one column: the key
+   used to start at the card's left edge while the chart sat in the middle of it. */
+.hyt-fy-radar-body {
+  max-width: 24rem;
+  margin: 0 auto;
 }
 
 .hyt-fy-radar-key {
