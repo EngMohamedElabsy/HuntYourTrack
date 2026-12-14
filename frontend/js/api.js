@@ -416,6 +416,21 @@
             }
         },
 
+        /* One authenticated call for an endpoint that has no named method yet. It goes through the
+           same apiRequest as everything else here, so the token, the 401 retry and the demo switch
+           behave identically. A page that reached for fetch() itself would get none of that. */
+        async request(path, options) {
+            const config = options || {};
+            return apiRequest(path, {
+                method: config.method || 'GET',
+                body: config.body,
+                /* Authenticated by default. A page a stranger opens passes auth: false for the one
+                   read that does not need a session, so it does not fire a token probe that answers
+                   401 before the visitor has done anything. */
+                auth: config.auth !== false
+            });
+        },
+
         async me() {
             const token = getToken();
             // A token the server never issued is not a session: drop it instead of

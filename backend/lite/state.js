@@ -33,6 +33,11 @@ function emptyState() {
     profiles: {},
     applications: [],
     postings: [],
+    // employer seats and the invitations that put somebody on one (migration 056). One row per
+    // seat, member_user_id unique: one company per account. A removed seat keeps its row with
+    // status 'removed' so the postings and decisions it left behind can still be attributed.
+    members: [],
+    invitations: [],
     // rows a pull brought in: the shipped catalogue file is written by the export and by nothing else
     pulledCourses: [],
     // an admin's provider decision (paused / active) per slug. The shipped providers.json is
@@ -62,6 +67,15 @@ function loadState() {
   } catch (err) {
     console.warn(`[lite] could not read ${STATE_FILE}: ${err.message} — starting empty`);
     state = emptyState();
+  }
+  /* The same backfill migration 056 makes to the MySQL rows, made here once per load: a posting
+     written before seats existed has no author, and the account that owns it is the only answer the
+     row carries. Without it the team screen would print "1 posting" in the strip and "0" beside the
+     owner, which reads as a page that cannot count. */
+  for (const posting of state.postings || []) {
+    if (!posting.created_by_user_id && posting.employer_user_id) {
+      posting.created_by_user_id = posting.employer_user_id;
+    }
   }
   return state;
 }
