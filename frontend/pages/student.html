@@ -760,9 +760,15 @@
       </div>
 
       <!-- The form is behind the button in the section head: the three views are records, not a
-           form's waiting room. Nothing about the form itself changed. -->
+           form's waiting room. -->
         <div class="hyt-panel-card" id="ach-add-card" hidden>
           <h2 style="font-size:1.1rem;">Add an achievement</h2>
+          <!-- One grid, one cell per field, in the order a person fills it in: what it was, who
+               issued it, the level, the day it finished and the hours it took, the span it ran,
+               the certificate, the issuer's link, and - for a project - the code and the post.
+               Nothing is nested inside another field: the group below used to be, and a rule in
+               achievements.css made the parent a two-column grid to work around it, which laid a
+               label and its input out as two columns of one row. -->
           <form id="ach-form" novalidate>
             <div class="hyt-form-grid hyt-ach-form-grid">
               <div class="hyt-ach-field hyt-ach-span-2">
@@ -781,19 +787,17 @@
                 <input type="text" id="ach-level" maxlength="60" autocomplete="off" list="ach-level-options" placeholder="Beginner, Graduate..." />
                 <datalist id="ach-level-options"></datalist>
               </div>
-            </div>
-            <div class="hyt-ach-field">
-              <label for="ach-finished">The day you finished</label>
-              <!-- A real date input, the same control the Started and Ended fields use. It had a
-                   second "Set the date" button beside it and no other date field did, which read as
-                   two controls for one answer; the input opens its own picker and typing works. -->
-              <div class="hyt-ach-pick">
+              <div class="hyt-ach-field">
+                <label for="ach-finished">The day you finished</label>
+                <!-- A real date input: the certificate prints a month, but what a student knows is
+                     the day, and a field they cannot open is a field they leave empty. It opens its
+                     own picker, and typing works, so no second button sits beside it. -->
                 <input type="date" id="ach-finished" />
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-hours">Hours spent (optional)</label>
                 <!-- What the student spent, in their own number. The catalogue's sentence about how
-                     long the course takes is printed beside this field by the suggestion list and is
+                     long the course takes is printed under this field by the suggestion list and is
                      never parsed into it: one box cannot mean "what the catalogue says" for one
                      course and "what you spent" for the next. -->
                 <input type="number" id="ach-hours" min="0" max="100000" step="0.5" inputmode="decimal" placeholder="Leave empty if you do not know" />
@@ -807,7 +811,7 @@
                 <label for="ach-ended">Ended (optional)</label>
                 <input type="date" id="ach-ended" />
               </div>
-              <div class="hyt-ach-field">
+              <div class="hyt-ach-field hyt-ach-span-2">
                 <label for="ach-file">Certificate file (optional)</label>
                 <!-- One styled button instead of the browser's own "Choose File / No file chosen"
                      pair, which is the same control the CV card already replaced: it ignores the
@@ -822,21 +826,21 @@
                      leaving an empty control to be read as "your file is gone". -->
                 <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
               </div>
-              <div class="hyt-ach-field">
+              <div class="hyt-ach-field hyt-ach-span-2">
                 <label for="ach-link">Or the issuer's verification link</label>
                 <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
+                <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
               </div>
+              <div class="hyt-ach-field">
+                <label for="ach-repo">GitHub repository (optional)</label>
+                <input type="url" id="ach-repo" autocomplete="off" placeholder="https://github.com/you/project" />
+              </div>
+              <div class="hyt-ach-field">
+                <label for="ach-post">LinkedIn post (optional)</label>
+                <input type="url" id="ach-post" autocomplete="off" placeholder="https://www.linkedin.com/posts/..." />
+              </div>
+              <p class="hyt-ach-hint hyt-ach-span-2">If this was a project: where the code lives, and the post you wrote about it. Both are optional, and both appear on the row when you give them.</p>
             </div>
-            <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
-            <div class="hyt-ach-field">
-              <label for="ach-repo">GitHub repository (optional)</label>
-              <input type="url" id="ach-repo" autocomplete="off" placeholder="https://github.com/you/project" />
-            </div>
-            <div class="hyt-ach-field">
-              <label for="ach-post">LinkedIn post (optional)</label>
-              <input type="url" id="ach-post" autocomplete="off" placeholder="https://www.linkedin.com/posts/..." />
-            </div>
-            <p class="hyt-ach-hint">If this was a project: where the code lives, and the post you wrote about it. Both are optional, and both appear on the row when you give them.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
@@ -3462,6 +3466,9 @@
   var entries = [];
   var loaded = false;
   var catalogue = null;
+  /* The title of the catalogue course the reader picked, if any. The hint under the box belongs
+     to that course and leaves with it. */
+  var pickedTitle = '';
 
   function addEntry(name, where, issuer, extra) {
     var title = String(name || '').trim();
@@ -3616,6 +3623,7 @@
       var btn = ev.target && ev.target.closest ? ev.target.closest('.hyt-ach-suggest-item') : null;
       if (!btn) return;
       field.value = btn.dataset.title || '';
+      pickedTitle = String(btn.dataset.title || '');
       if (issuerField && !String(issuerField.value || '').trim() && btn.dataset.issuer) issuerField.value = btn.dataset.issuer;
       var levelField = document.getElementById('ach-level');
       if (levelField && !String(levelField.value || '').trim() && btn.dataset.level) levelField.value = btn.dataset.level;
@@ -3662,7 +3670,19 @@
 
   field.addEventListener('focus', function () { load(); fillLevelOptions(); fillProviderOptions(); draw(); });
   if (issuerField) issuerField.addEventListener('focus', fillProviderOptions);
-  field.addEventListener('input', function () { load(); draw(); });
+  field.addEventListener('input', function () {
+    /* A hint that stays after the title changes is a fact about a different course: the catalogue
+       said this one takes seven hours, and the box now holds something else. The hint and the
+       sentence beside the hours box go as soon as the title stops being the course that was
+       picked. Typing a course the catalogue does not hold leaves the rest of the form as typed. */
+    if (pickedTitle && String(field.value || '').trim().toLowerCase() !== pickedTitle.toLowerCase()) {
+      pickedTitle = '';
+      if (where) { where.textContent = ''; where.hidden = true; }
+      showHoursNote();
+    }
+    load();
+    draw();
+  });
   field.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { hide(); return; }
     if (ev.key === 'ArrowDown') {

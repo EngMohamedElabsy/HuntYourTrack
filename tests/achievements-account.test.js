@@ -104,6 +104,36 @@ test('the store records evidence and refuses a claim it cannot hold', async () =
   assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'big', file: { name: 'big.txt', data: huge } })).status, 413);
 });
 
+test('a record with some of its fields saves, and nothing is filled in for it', async () => {
+  /* The form asks ten things and a student may know two of them. Each of these is a shape a
+     person actually has: hours but no date, a start but no end because the course is still
+     running, a repository but no post. None of them is an error, and none of them invents the
+     field that was left out. */
+  const hoursOnly = await call('POST', '/api/v1/achievements', student, { title: 'A half-remembered course', hours: 6 });
+  assert.strictEqual(hoursOnly.status, 201, 'hours without a date is a record, not a mistake');
+  assert.strictEqual(hoursOnly.body.achievement.hours, 6);
+  assert.strictEqual(hoursOnly.body.achievement.completed_on, '');
+  assert.strictEqual(hoursOnly.body.achievement.started_on, '');
+  assert.strictEqual(hoursOnly.body.achievement.ended_on, '');
+
+  const startOnly = await call('POST', '/api/v1/achievements', student, { title: 'A course still running', started_on: '2026-11-02' });
+  assert.strictEqual(startOnly.status, 201, 'a start with no end is a course that has not finished');
+  assert.strictEqual(startOnly.body.achievement.started_on, '2026-11-02');
+  assert.strictEqual(startOnly.body.achievement.ended_on, '');
+
+  const repoOnly = await call('POST', '/api/v1/achievements', student, { title: 'A project', repo_url: 'https://github.com/anisa/hyt' });
+  assert.strictEqual(repoOnly.status, 201, 'a repository with no post about it is the common case');
+  assert.strictEqual(repoOnly.body.achievement.repo_url, 'https://github.com/anisa/hyt');
+  assert.strictEqual(repoOnly.body.achievement.linkedin_url, '');
+
+  const titleOnly = await call('POST', '/api/v1/achievements', student, { title: 'Just a name' });
+  assert.strictEqual(titleOnly.status, 201, 'a title alone is a claim, and a claim is a record');
+
+  for (const made of [hoursOnly, startOnly, repoOnly, titleOnly]) {
+    await call('DELETE', `/api/v1/achievements/${made.body.achievement.id}`, student);
+  }
+});
+
 test('with no session there is nothing to read and nothing to write', async () => {
   assert.strictEqual((await call('GET', '/api/v1/achievements', null)).status, 401);
   assert.strictEqual((await call('POST', '/api/v1/achievements', null, { title: 'x' })).status, 401);

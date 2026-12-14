@@ -1093,6 +1093,15 @@
       if (postField && postField.focus) postField.focus();
       return;
     }
+    /* Hours the route would refuse are said here, in the form's own words, rather than sent and
+       answered with a 400: the box takes a number, but a number can still be out of range. */
+    var hoursNumber = String(hoursRaw).trim() === '' ? null : Number(hoursRaw);
+    if (String(hoursRaw).trim() !== '' && (!Number.isFinite(hoursNumber) || hoursNumber < 0 || hoursNumber > 100000)) {
+      status('Hours has to be a number of hours between 0 and 100000, or left empty.', 'warn');
+      var hoursField = document.getElementById('ach-hours');
+      if (hoursField && hoursField.focus) hoursField.focus();
+      return;
+    }
     if (button) { button.disabled = true; button.textContent = 'Saving...'; }
     status('Saving ' + whereKept() + '...', 'info');
 
@@ -1106,6 +1115,13 @@
       if (form && form.reset) form.reset();
       var nameLine = document.getElementById('ach-file-name');
       if (nameLine) nameLine.textContent = 'No file chosen yet';
+      /* The form reset clears the boxes; the sentences under them are not boxes. A catalogue hint
+         left standing after a save describes the row that was just stored, under the empty form
+         for the next one. */
+      var courseLine = document.getElementById('ach-course');
+      if (courseLine) { courseLine.textContent = ''; courseLine.hidden = true; }
+      var hoursLine = document.getElementById('ach-hours-note');
+      if (hoursLine) { hoursLine.textContent = ''; hoursLine.hidden = true; }
       render();
       var state = stateOf(result.record);
       /* A stored link whose address belongs to another issuer is still a claim, and the toast
