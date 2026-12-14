@@ -32,6 +32,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 30 | `024_job_last_seen.sql` | when a posting was last seen alive, and how |
 | 43 | `036_resubmitted_at.sql` | an edit sends a posting back for review, and records when |
 | 56 | `056_employer_memberships.sql` | the people on an employer account: seats, invitations, and who wrote each posting or decision |
+| 57 | `057_employer_posting_stopped.sql` | a posting can be stopped and put back without touching the admin's decision |
 
 ## Tables it owns
 

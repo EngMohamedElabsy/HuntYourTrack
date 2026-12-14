@@ -80,8 +80,10 @@ test('a plain load with no track chosen opens the empty plan, and choosing one d
   await expect(track).toBeVisible();
   await expect(track.locator('option:checked')).toHaveText('Choose a track');
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 30000 }).toBe(0);
-  await expect(page.locator('#hyt-graph g.hyt-band')).toHaveCount(1);
-  await expect(page.locator('#hyt-graph')).toContainText('Nothing here yet');
+  /* The empty plan is no longer a band with a sentence over it: with no track chosen there is
+     nothing to band, so the canvas draws no band at all and offers the one thing to do. */
+  await expect(page.locator('#hyt-graph g.hyt-band')).toHaveCount(0);
+  await expect(page.locator('#hyt-graph')).toContainText('Add your first box');
 
   /* and the ladder is still drawn for a track the person actually chooses: without this case the
      change above could quietly become "the roadmap never draws anything" */

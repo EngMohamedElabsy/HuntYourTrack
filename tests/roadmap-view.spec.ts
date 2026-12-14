@@ -212,7 +212,8 @@ test('with no track chosen the canvas draws the empty plan and has no box to pla
   await expect(track).toBeVisible();
   await expect(track.locator('option:checked')).toHaveText('Choose a track');
   await expect.poll(async () => page.locator(BOX).count(), { timeout: 30000 }).toBe(0);
-  await expect(page.locator('#hyt-graph')).toContainText('Nothing here yet');
+  /* the empty plan offers the one thing to do instead of naming the emptiness */
+  await expect(page.locator('#hyt-graph')).toContainText('Add your first box');
 });
 
 test('draw a canvas note at the dragged size; click still adds a standard note', async ({ page }) => {

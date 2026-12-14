@@ -77,11 +77,14 @@ test('the figures that count a thing carry its singular', () => {
     assert.match(student, new RegExp(`label: '${label}', one: '${one}'`), `the student strip gives "${label}" its singular`);
   }
 
+  /* The employer page draws one strip now - the team's - and the four-stage postings strip it used
+     to draw is gone with the sub top bar. The rule is unchanged: a figure that can be one carries
+     the word for one. */
   const employer = fs.readFileSync(path.join(ROOT, 'frontend/pages/employer.html'), 'utf8');
   for (const [label, one] of [
-    ['live postings', 'live posting'],
-    ['applications', 'application'],
-    ['decisions recorded', 'decision recorded'],
+    ['people', 'person'],
+    ['open invitations', 'open invitation'],
+    ['postings', 'posting'],
   ]) {
     assert.match(employer, new RegExp(`label: '${label}', one: '${one}'`), `the employer strip gives "${label}" its singular`);
   }

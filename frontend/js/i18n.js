@@ -594,85 +594,6 @@ class I18nManager {
     window.dispatchEvent(new CustomEvent("hyt:themeChanged", { detail: { theme } }));
   }
 
-  /* The light/dark control is the way back to the site's own colours. It used to leave the palette
-     at "none", and "none" is not the site's default - the default is northwave, the palette the
-     product ships in. So the press puts the DEFAULT back, and the catalogue palette is remembered
-     in paletteLast rather than destroyed, so the panel can return to it with one press.
-     The owner's own complaint, 12 Dec: pressing the theme switch while a catalogue palette is
-     active "does not return to the original theme". Measured before this change, on the deployed
-     build and here: pearl/dark -> palette "none", theme light. It left the catalogue palette, but
-     it did not land on the theme he started from.
-     This lives in toggleTheme and not in applyTheme, because applyTheme also runs on page load to
-     restore a stored theme and would wipe the stored palette on every visit. */
-  /* returnTheme is the theme the catalogue palette was ON SCREEN in when this press took it away,
-     and it is stored beside paletteLast because the return trip is only the trip back to that
-     theme: see restorePalette. */
-  restoreDefaultPalette(returnTheme) {
-    try {
-      var root = document.documentElement;
-      var DEFAULT_PALETTE = "northwave";
-      var prefs = {};
-      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
-      if (prefs.palette && prefs.palette !== "none" && prefs.palette !== DEFAULT_PALETTE) {
-        prefs.paletteLast = prefs.palette;
-        if (returnTheme) prefs.paletteLastTheme = returnTheme;
-      }
-      prefs.palette = DEFAULT_PALETTE;
-      root.setAttribute("data-palette", DEFAULT_PALETTE);
-      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
-      /* The press has to move the surfaces that were built from the store, not only the attribute:
-         the settings panel's palette row would otherwise keep the catalogue card lit, and the glass
-         tint is re-derived from the palette on every apply. Both are the shell's own functions, and
-         a page that does not load the shell has neither. */
-      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.apply === "function") window.HYT_APPEARANCE.apply();
-      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
-      if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
-      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: DEFAULT_PALETTE } }));
-    } catch (e) {}
-  }
-
-  /* The return trip, which is what paletteLast was written for and never used. A student picks
-     PEARL, presses the switch, and the palette goes back to northwave - correct, because a palette
-     paints its own surface and the press has to be visible. Pressing the switch back used to land
-     on northwave again, so the palette row lit NORTHWAVE and told them their choice had been
-     something it was not. Measured on the deployed build at ?v=a63c4ce7a85c: PEARL active, two
-     presses, data-palette northwave with the ring on NORTHWAVE.
-     This runs only on the press that returns to the theme the palette was chosen in, and only for
-     a palette that still exists; every other press keeps the clearing behaviour, so the mode always
-     moves. It puts the palette attribute and the store back and then lets the shell repaint the
-     row, which is the same path restoreDefaultPalette takes in the other direction. */
-  restorePalette(name) {
-    try {
-      var root = document.documentElement;
-      var prefs = {};
-      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
-      prefs.palette = name;
-      root.setAttribute("data-palette", name);
-      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
-      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.apply === "function") window.HYT_APPEARANCE.apply();
-      if (window.HYT_APPEARANCE && typeof window.HYT_APPEARANCE.render === "function") window.HYT_APPEARANCE.render();
-      if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === "function") window.HYT_UI_PREFS.apply();
-      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: name } }));
-    } catch (e) {}
-  }
-
-  /* The other half of the same control: the site's own look is northwave, and northwave is a dark
-     palette, so there is no such thing as northwave-in-light. When the press is going towards
-     light, the palette has to leave entirely - that is the site's own light base - and the
-     catalogue palette is remembered exactly as before. */
-  dropPalette() {
-    try {
-      var root = document.documentElement;
-      var prefs = {};
-      try { prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { prefs = {}; }
-      if (prefs.palette && prefs.palette !== "none") prefs.paletteLast = prefs.palette;
-      prefs.palette = "none";
-      root.removeAttribute("data-palette");
-      try { localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
-      window.dispatchEvent(new CustomEvent("hyt:paletteChanged", { detail: { palette: "" } }));
-    } catch (e) {}
-  }
-
   /* The mode a press chose is a hand choice, and it has to outlive the page: a palette that declares
      its own mode wins on the next load unless the store says the mode was chosen by hand, which is
      what themePinned records (shared-shell's applyAppearance reads it). Measured on main before
@@ -687,15 +608,28 @@ class I18nManager {
     } catch (e) {}
   }
 
+  /* The light/dark control changes the MODE and nothing else.
+   *
+   * His rule, 05:30: the topbar button changes only the light/dark part of the theme he is on, every
+   * time - catalogue light to catalogue dark and back - and only the settings take him back to the
+   * default theme. What this used to do was answer the press with the palette: a catalogue palette
+   * was replaced by northwave (restoreDefaultPalette), the palette was dropped to "none" on the way
+   * to light (dropPalette), and paletteLast brought the catalogue one back on a later press - so two
+   * presses did not return the theme he had chosen, and holding the button cycled through states he
+   * never asked for.
+   *
+   * The reasoning behind that was real: a catalogue palette paints its own surface, so a mode flip
+   * under one leaves the ground where it was. It is still true, and it is the palette's business, not
+   * this button's. The page does move: --text, the glass, the shadows and every border that keys off
+   * data-theme still change, the settings row still names the palette that is on, and a press that
+   * does less is a much smaller problem than a press that throws the choice away.
+   *
+   * So: flip data-theme, write the mode to the store, pin it so a reload keeps it (a palette that
+   * declares its own mode otherwise wins on the next load), and leave data-palette and prefs.palette
+   * untouched. The settings panel is the only thing that changes the palette.
+   */
   toggleTheme(evt) {
-    /* A palette paints its own surface, so flipping the mode under one changes nothing anyone can
-       see: the attribute moves and the page stays the same colour, which reads as a dead button.
-       restoreDefaultPalette puts the site's own palette back, and the catalogue palette is kept in
-       paletteLast rather than destroyed so the panel's Current card can put it back. With no
-       palette applied this is the plain mode flip it always was. */
     var root = document.documentElement;
-    var appliedPalette = root.getAttribute("data-palette");
-    var hadPalette = !!(appliedPalette && appliedPalette !== "none" && appliedPalette !== "northwave");
     /* The mode that is ON SCREEN, not the one this manager remembers. A palette opens in the mode it
        was built for, so on a dashboard with a dark palette data-theme is "dark" while this.theme is
        still whatever was stored - measured at 13:51 on student, employer and admin: store theme
@@ -704,58 +638,9 @@ class I18nManager {
     const shownTheme = (root.getAttribute("data-theme") || this.theme);
     const nextTheme = shownTheme === "dark" ? "light" : "dark";
     var self = this;
-    /* One press, both halves. It used to clear the palette and return, so the mode stayed where the
-       palette had left it and a reader needed a second press to reach light - measured on 12 Dec at
-       09:46: data-palette went from volt to absent and data-theme was dark before and dark after, on
-       courses, index and student, in both directions. The palette and the mode are one answer to one
-       press: the palette goes back in paletteLast and the mode flips. */
-    /* Three states, because northwave - the site's default - is a DARK palette and has no light
-       side. Measured after the first attempt at this: restoring northwave and flipping to light
-       left the page on rgb(10,10,11) with data-theme="light", a dead press that looked like a
-       broken button. So the press does one of three things, and none of them is dead:
-         a catalogue palette is on  -> back to northwave, in northwave's own mode (dark)
-         northwave is on, going light -> the palette leaves, page is the site's light base
-         the light base is on, going dark -> northwave comes back
-       paletteLast keeps the catalogue palette in every case, so the panel can return to it. */
-    /* What one press answers, in one sentence: the mode flips, and a CATALOGUE palette goes back to
-       the site's own. Two measurements say why the catalogue one has to go, and the first is the
-       defect the owner reported as a big problem:
-         - a catalogue palette paints its own surface, so a mode flip under it changes nothing on
-           screen. Measured through the appearance control on main - pearl chosen by clicking its
-           card, not written into the store by hand: dark -> light, and the ground stayed
-           rgb(70, 48, 119). The attribute moved and the page did not, which reads as a dead button.
-         - the palette that stays is northwave, the site's own: it was split so its colours apply in
-           both themes and only its ground is dark-only, so it HAS a light side and the press keeps
-           it. Dropping it on the way to light threw the accents away with the ground - measured at
-           15:47, --brand-500 went from #C2263C to the base blue #0ea5e9, so "Track" in the wordmark
-           turned blue in light and red in dark.
-       So northwave and "none" stay exactly as they are, a catalogue palette is replaced by northwave
-       in the direction of the press, and restoreDefaultPalette keeps the catalogue one in paletteLast
-       so the panel can put it back with one press. */
-    /* paletteLast is only the trip back when the press is landing on the theme that palette was
-       chosen in, and only when it still names a palette that exists. Everything else keeps the
-       clearing behaviour above, so the press always moves the mode and never reads as dead. */
-    var stored = {};
-    try { stored = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {}; } catch (e) { stored = {}; }
-    var lastPalette = stored.paletteLast;
-    /* A name that this build no longer ships is not a palette: EMBER was removed for being DRIFT's
-       twin, and writing it back put a value on the root that no stylesheet answers, which dropped
-       the page to the light base instead of northwave. The list comes from the shell that draws the
-       palette cards; a page without the shell has no row to be right about, so it keeps the plain
-       clearing behaviour. */
-    var knownPalettes = (window.HYT_APPEARANCE && window.HYT_APPEARANCE.palettes) || null;
-    var returnToPalette = !hadPalette
-      && typeof lastPalette === "string"
-      && lastPalette !== ""
-      && lastPalette !== "none"
-      && lastPalette !== "northwave"
-      && !!knownPalettes && knownPalettes.indexOf(lastPalette) !== -1
-      && stored.paletteLastTheme === nextTheme;
     var mutate = function () {
       self.applyTheme(nextTheme);
       self.pinTheme();
-      if (hadPalette) self.restoreDefaultPalette(shownTheme);
-      else if (returnToPalette) self.restorePalette(lastPalette);
     };
     /* The circle grows out of the control that was pressed, and it does it without a view
        transition: theme-reveal.js lays a sheet of the old colour over the page with pointer-events
