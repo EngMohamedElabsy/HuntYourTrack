@@ -1920,9 +1920,10 @@ router.get('/people', requireAuth, (req, res) => {
 });
 
 /* One person, opened from a search result: the lite twin of the full stack's GET /people/:id.
- * Same fields as /people plus the two the person filled in about themselves (bio, country, which
- * their published profile already prints), the same two exclusions (no administrator, no suspended
- * account), no email, and the profile they published beside them rather than inside them. The id
+ * Same fields as /people plus, while the account has a published profile, the two the person filled
+ * in about themselves (bio, country - the same two that profile prints to strangers); the same two
+ * exclusions (no administrator, no suspended account), no email, and the profile they published
+ * beside them rather than inside them. The id
  * search sends is the account's uuid; the number this store uses internally is accepted too,
  * because that is what a row written before uuids looks like. */
 router.get('/people/:id', requireAuth, (req, res) => {
@@ -1950,8 +1951,10 @@ router.get('/people/:id', requireAuth, (req, res) => {
       department: person.department || '',
       provider: provider ? provider.name : '',
       avatar: person.avatar_url || '',
-      bio: person.bio || '',
-      country: person.country || ''
+      /* The account's own words only while it is published: an account that never switched a
+         profile on did not choose this audience for them. */
+      bio: live ? (person.bio || '') : '',
+      country: live ? (person.country || '') : ''
     },
     published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null
   });
