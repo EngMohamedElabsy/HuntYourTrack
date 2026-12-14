@@ -532,6 +532,52 @@
     @media (max-width: 900px) {
       .hyt-table-wrap:has(#emp-applicants-table) { max-height: none; overflow: visible; }
     }
+
+    /* ---- Settings: three sections behind the shell's own sub bar ---- */
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="settings"] > .hyt-section-head,
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="settings"] > .hyt-subtabs-bar { grid-column: 1 / -1; }
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="settings"] > .hyt-subtabs-bar { margin: 0 0 .4rem; }
+    /* One section on screen at a time. The bar names them; the group title under it repeats the
+       name for the reader who arrived by a link, and the cards follow it. */
+    .hyt-ws-section[data-ws-section="settings"][data-view="profile"] > [data-settings-group]:not([data-settings-group="profile"]),
+    .hyt-ws-section[data-ws-section="settings"][data-view="signin"] > [data-settings-group]:not([data-settings-group="signin"]),
+    .hyt-ws-section[data-ws-section="settings"][data-view="appearance"] > [data-settings-group]:not([data-settings-group="appearance"]) { display: none; }
+    /* The appearance panel is mounted by the shared settings card, which puts it in the section
+       rather than inside the slot element, so it is named by its own class as well. */
+    .hyt-ws-section[data-ws-section="settings"][data-view="profile"] > .hyt-panel-card.hyt-appearance,
+    .hyt-ws-section[data-ws-section="settings"][data-view="signin"] > .hyt-panel-card.hyt-appearance { display: none; }
+    .hyt-ws-section[data-ws-section="settings"] .hyt-span-all { grid-column: 1 / -1; }
+    .hyt-settings-card-title { font-size: 1.1rem; margin: 0 0 .35rem; }
+    .hyt-settings-card-sub { margin: 0 0 .9rem; font-size: .88rem; }
+    .hyt-complete-block {
+      padding: .85rem .95rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl, .9rem);
+      background: var(--color-background);
+      margin-bottom: 1.15rem;
+    }
+    .hyt-complete-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; font-size: .9rem; }
+    .hyt-complete-block .hyt-meter { margin-top: .5rem; }
+    .hyt-logo-row { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
+    .hyt-upload-btn { cursor: pointer; margin: 0; align-self: flex-start; }
+    #emp-avatar-file { display: none; }
+    .hyt-avatar-field { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 260px; min-width: 0; }
+    .hyt-upload-hint { font-size: .78rem; }
+    .hyt-share-block { margin-top: 1.4rem; padding-top: 1.15rem; border-top: 1px solid var(--color-border); }
+    .hyt-share-block h4 { font-size: .98rem; margin: 0 0 .3rem; }
+    .hyt-share-block p { margin: 0 0 .7rem; font-size: .86rem; }
+    .hyt-inline-actions { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+    .hyt-settings-divider { height: 1px; background: var(--color-border); margin: 1.4rem 0 1.15rem; }
+    .hyt-settings-hint { margin: .6rem 0 0; font-size: .8rem; }
+    .hyt-card-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .hyt-directory-row,
+    .hyt-session-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--color-border); }
+    .hyt-directory-who,
+    .hyt-session-who { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+    .hyt-directory-who span,
+    .hyt-session-who span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-session-tag { font-size: .76rem; font-weight: 700; color: var(--success-700); }
+    #emp-password-form .hyt-field { margin-bottom: .8rem; }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
@@ -983,35 +1029,40 @@
           <p class="text-muted">Your organization details persist across sign-out and appear in partner search.</p>
         </div>
       </div>
-      <!-- Grouped by what a person came here to change: the organization they are, the look of
-           the site, and what it tells them about. Each group is a full-width title and the cards
-           under it, so a reader can skip a group without reading it. -->
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
-      <div class="hyt-panel-card" style="margin-bottom:1rem;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem;">
-          <h2 style="font-size:1.05rem;margin:0;">Organization profile completeness</h2>
-          <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 4 fields</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:1rem;">
-          <span class="hyt-ring-mini" id="emp-profile-ring" aria-hidden="true"></span>
-          <div class="hyt-meter" aria-hidden="true" style="flex:1 1 auto;"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
-        </div>
-        <p class="text-muted" id="emp-profile-complete-missing" style="margin:.6rem 0 0;font-size:.86rem;">Add a short description and a logo so students can tell who is hiring.</p>
+
+      <!-- Three sections, in this order: the profile (who you are, and the profiles of other people
+           you can open and share), sign-in (the account and the devices holding it), and appearance
+           (how the site looks to you). The bar over them is the shell's own second-level bar, the
+           one every workspace page uses, and it switches which section is on screen. -->
+      <div class="hyt-subtabs-bar" role="tablist" aria-label="Settings sections" id="emp-settings-tabs">
+        <button type="button" class="hyt-subtab-btn active" role="tab" aria-selected="true" data-settings-view="profile">Profile</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Sign-in</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Appearance</button>
       </div>
 
-      <div class="hyt-panel-card">
-        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Organization profile</h2>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="profile">Profile</h3>
+      <div class="hyt-panel-card" id="emp-profile-card" data-settings-group="profile">
+        <h3 class="hyt-settings-card-title">Organization profile</h3>
+        <p class="text-muted hyt-settings-card-sub">What a student or a partner reads before they apply.</p>
+
+        <div class="hyt-complete-block">
+          <div class="hyt-complete-head">
+            <strong>Profile completeness</strong>
+            <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 4 fields</span>
+          </div>
+          <div class="hyt-meter" aria-hidden="true"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
+          <p class="text-muted" id="emp-profile-complete-missing" style="margin:.55rem 0 0;font-size:.86rem;">Add a short description and a logo so students can tell who is hiring.</p>
+        </div>
+
         <form id="emp-settings-form">
-          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+          <div class="hyt-logo-row">
             <div class="hyt-avatar-preview" id="emp-avatar-preview">OR</div>
-            <div class="hyt-field hyt-avatar-field">
-              <label for="emp-avatar-file">Organization Logo / Avatar</label>
+            <div class="hyt-avatar-field">
+              <label for="emp-avatar-file" class="btn btn-outline btn-sm hyt-upload-btn">Upload logo</label>
               <input type="file" id="emp-avatar-file" accept="image/png,image/jpeg,image/webp" />
-              <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">It is scaled down to fit and saved with your account.</p>
-              <input type="url" id="emp-avatar-url" placeholder="...or paste a logo URL (https://...)" style="margin-top:.5rem;" />
+              <span class="text-muted hyt-upload-hint" id="emp-avatar-file-name">PNG, JPG or WebP up to 2 MB. Square works best.</span>
+              <input type="url" id="emp-avatar-url" class="form-control" placeholder="...or paste a logo URL (https://...)" />
               <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:var(--danger-700);"></div>
-              <span class="text-muted" style="font-size:.78rem;">PNG, JPG or WebP up to 2 MB, or a direct image URL. Square works best.</span>
-              <span class="text-muted" style="font-size:.78rem;">The logo is saved with your account, so it shows on your profile and your postings.</span>
             </div>
           </div>
           <div class="hyt-form-grid">
@@ -1034,40 +1085,368 @@
             <label for="emp-org-bio">Organization Overview</label>
             <textarea id="emp-org-bio" rows="3" placeholder="Describe your internship programs and partner tracks..."></textarea>
           </div>
-          <div style="margin-top:1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+          <div class="hyt-inline-actions" style="margin-top:1.15rem;">
             <button type="submit" class="btn btn-primary" id="save-emp-settings-btn">Save Organization Profile</button>
             <span id="emp-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+
+        <div class="hyt-share-block">
+          <h4>Your public profile</h4>
+          <p class="text-muted">A link you can send to anyone. It opens your organization, its description and its logo, and needs no account to read.</p>
+          <div id="emp-share-live" hidden>
+            <input id="emp-share-link" class="form-control" readonly />
+            <div class="hyt-inline-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="emp-share-copy">Copy link</button>
+              <a class="btn btn-outline btn-sm" id="emp-share-open" href="#" target="_blank" rel="noopener">Open it</a>
+              <button type="button" class="btn btn-outline btn-sm" id="emp-share-unpublish">Take it down</button>
+            </div>
+          </div>
+          <div class="hyt-inline-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="emp-share-publish">Publish my profile</button>
+            <span id="emp-share-status" style="font-size:.86rem;font-weight:600;"></span>
+          </div>
+        </div>
       </div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
-      <div id="hyt-appearance-slot"></div>
+      <div class="hyt-panel-card hyt-span-all" id="emp-directory-card" data-settings-group="profile">
+        <div class="hyt-card-head-row">
+          <div>
+            <h3 class="hyt-settings-card-title">Browse published profiles</h3>
+            <p class="text-muted hyt-settings-card-sub">The profiles people have chosen to publish. Open one to see what they have done so far.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="emp-directory-refresh">Refresh</button>
+        </div>
+        <div id="emp-directory"></div>
+      </div>
 
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Sign-in</h3>
+      <div class="hyt-panel-card" id="emp-signin-card" data-settings-group="signin">
+        <h3 class="hyt-settings-card-title">The account</h3>
+        <p class="text-muted hyt-settings-card-sub">Signed in as <b id="emp-signin-email">this account</b>.</p>
+        <form id="emp-password-form">
+          <div class="hyt-field">
+            <label for="emp-pw-current">Current password</label>
+            <input id="emp-pw-current" type="password" class="form-control" autocomplete="current-password" required />
+          </div>
+          <div class="hyt-field">
+            <label for="emp-pw-new">New password</label>
+            <input id="emp-pw-new" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div class="hyt-field">
+            <label for="emp-pw-confirm">Repeat the new password</label>
+            <input id="emp-pw-confirm" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div class="hyt-inline-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Change password</button>
+            <span id="emp-pw-status" style="font-size:.86rem;font-weight:600;"></span>
+          </div>
+          <p class="text-muted hyt-settings-hint">Changing it ends every other session on this account, so a device that still has the old password is signed out.</p>
+        </form>
+
+        <div class="hyt-settings-divider"></div>
+
+        <div class="hyt-card-head-row">
+          <div>
+            <h3 class="hyt-settings-card-title">Devices signed in</h3>
+            <p class="text-muted hyt-settings-card-sub">Every device holding a session on this account. Ending one signs that device out; this one keeps working.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="emp-sessions-refresh">Refresh</button>
+        </div>
+        <div id="emp-sessions"></div>
+        <div class="hyt-inline-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="emp-signout-this">Sign out of this device</button>
+        </div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Appearance</h3>
+      <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
+
+      <div class="hyt-panel-card" data-settings-group="appearance">
+        <h3 class="hyt-settings-card-title">Workspace</h3>
+        <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Appearance above.</p>
         <div id="emp-pref-rows"></div>
-      </div>
-
-      <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
-      <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
-        <div id="emp-notify-rows"></div>
       </div>
 
       <script>
         document.addEventListener('DOMContentLoaded', function () {
           if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
-            rowsHost: 'emp-pref-rows',
-            notifyHost: 'emp-notify-rows',
-            notify: [["notifyFollows", "Students following my organization", "A student adds you to their follow list."], ["notifyOpps", "New internship applications", "An application arrives for one of your postings."], ["notifyMessages", "Candidate and support messages", "A candidate or an administrator writes to you."]]
+            rowsHost: 'emp-pref-rows'
           });
         });
       </script>
+    </section>
+      <script>
+        /* Settings, three sections: the profile and the profiles of other people, the account and
+           the devices holding it, and the appearance controls above. Every control here calls the
+           server and prints what the server answered; nothing is stored in this browser and shown
+           as if it were saved. */
+        document.addEventListener('DOMContentLoaded', function () {
+          var api = window.HYT_SERVER;
+          var live = !!(api && typeof api.live === 'function' && api.live());
+          var signedIn = !!(api && typeof api.token === 'function' && api.token());
+          function el(id) { return document.getElementById(id); }
+          function say(node, text, bad) {
+            if (!node) return;
+            node.textContent = text;
+            node.style.color = bad ? 'var(--danger-600)' : 'var(--success-600)';
+          }
+          function esc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
+              return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+          }
+          function dateOf(iso) {
+            var t = Date.parse(iso);
+            if (isNaN(t)) return '';
+            return new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          }
 
-</section>
+          /* ---------- the account, as the header already knows it ---------- */
+          var me = (window.HYT_API && typeof window.HYT_API.getSession === 'function') ? (window.HYT_API.getSession() || {}) : {};
+          var emailNode = el('emp-signin-email');
+          if (emailNode && me.email) emailNode.textContent = me.email;
+
+          /* ---------- the public link ---------- */
+          var shareStatus = el('emp-share-status');
+          var shareLive = el('emp-share-live');
+          var shareLink = el('emp-share-link');
+
+          function showShare(id) {
+            if (!shareLive || !shareLink) return;
+            var pub = el('emp-share-publish');
+            /* With a live link there is nothing to publish: publishing again would rotate the id
+               and quietly break the link already handed out. */
+            /* The button's own class sets a display, which beats the hidden attribute, so it is
+               taken off the page by display and not by the attribute. */
+            if (pub) pub.style.display = id ? 'none' : '';
+            if (!id) { shareLive.hidden = true; return; }
+            shareLive.hidden = false;
+            var url = new URL('profile.html?p=' + encodeURIComponent(id), window.location.href).href;
+            shareLink.value = url;
+            var open = el('emp-share-open');
+            if (open) open.href = url;
+          }
+
+          async function loadShare() {
+            if (!live || !signedIn) {
+              if (shareStatus) say(shareStatus, 'Publishing needs an account on the server.', true);
+              var btn = el('emp-share-publish');
+              if (btn) btn.disabled = true;
+              return;
+            }
+            try {
+              var res = await api.request('GET', '/profile/publish');
+              showShare(res && res.id);
+              if (shareStatus) shareStatus.textContent = '';
+            } catch (err) {
+              if (shareStatus) say(shareStatus, String((err && err.message) || err), true);
+            }
+          }
+
+          function sharePayload() {
+            if (!window.HYT_PROFILE_SHARE) return '';
+            var name = (el('emp-org-name') && el('emp-org-name').value || '').trim() || (me.name || '');
+            var bio = (el('emp-org-bio') && el('emp-org-bio').value || '').trim();
+            var photo = (el('emp-avatar-url') && el('emp-avatar-url').value || '').trim();
+            var built = window.HYT_PROFILE_SHARE.build({ name: name, bio: bio, photo: photo, track: 'Hiring' });
+            return built && built.payload ? built.payload : '';
+          }
+
+          var publishBtn = el('emp-share-publish');
+          if (publishBtn) {
+            publishBtn.addEventListener('click', async function () {
+              var payload = sharePayload();
+              if (!payload) {
+                say(shareStatus, 'A published profile needs a name. Fill in the organization name first.', true);
+                return;
+              }
+              publishBtn.disabled = true;
+              try {
+                var res = await api.request('POST', '/profile/publish', { payload: payload });
+                showShare(res && res.id);
+                say(shareStatus, 'Published. The link is the one above.');
+              } catch (err) {
+                say(shareStatus, String((err && err.message) || err), true);
+              }
+              publishBtn.disabled = false;
+            });
+          }
+          var unpublishBtn = el('emp-share-unpublish');
+          if (unpublishBtn) {
+            unpublishBtn.addEventListener('click', async function () {
+              unpublishBtn.disabled = true;
+              try {
+                var res = await api.request('DELETE', '/profile/publish');
+                showShare(null);
+                say(shareStatus, res && res.unpublished ? 'Taken down. The old link no longer opens.' : 'There was no live link to take down.');
+              } catch (err) {
+                say(shareStatus, String((err && err.message) || err), true);
+              }
+              unpublishBtn.disabled = false;
+            });
+          }
+          var copyBtn = el('emp-share-copy');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', async function () {
+              if (!shareLink || !shareLink.value) return;
+              try {
+                await navigator.clipboard.writeText(shareLink.value);
+                say(shareStatus, 'Copied.');
+              } catch (err) {
+                shareLink.select();
+                say(shareStatus, 'Select the link and copy it.', true);
+              }
+            });
+          }
+
+          /* ---------- the directory of published profiles ---------- */
+          var dir = el('emp-directory');
+          async function loadDirectory() {
+            if (!dir) return;
+            if (!live) {
+              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">This build has no server behind it, so there is no directory to read.</p>';
+              return;
+            }
+            dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Reading the published profiles...</p>';
+            try {
+              var res = await api.request('GET', '/profiles');
+              var rows = (res && res.profiles) || [];
+              if (!rows.length) {
+                dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Nobody has published a profile yet. The first one to publish appears here with a link anyone can open.</p>';
+                return;
+              }
+              dir.innerHTML = '<p class="text-muted hyt-directory-count" style="margin:0 0 .6rem;font-size:.84rem;">'
+                + (res.published || rows.length) + ' published profile' + ((res.published || rows.length) === 1 ? '' : 's') + '.</p>'
+                + '<div class="hyt-directory-rows">' + rows.map(function (r) {
+                  var facts = [];
+                  if (r.track) facts.push(esc(r.track));
+                  if (r.faculty) facts.push(esc(r.faculty));
+                  if (r.steps) facts.push(esc(r.done) + ' of ' + esc(r.steps) + ' plan steps');
+                  if (r.achievements) facts.push(r.achievements + ' achievement' + (r.achievements === 1 ? '' : 's'));
+                  if (r.courses) facts.push(r.courses + ' course' + (r.courses === 1 ? '' : 's'));
+                  return '<div class="hyt-directory-row">'
+                    + '<div class="hyt-directory-who"><b>' + esc(r.name || 'A person') + '</b>'
+                    + '<span>' + (facts.length ? facts.join(' · ') : 'Nothing published on this profile yet') + '</span></div>'
+                    /* The published profile opens on profile.html?p=<link id>, the same address the
+                       share block hands out and the one that renders without a session. person.html
+                       answers "that person could not be opened" for a link id, so pointing the
+                       directory there was a control that went nowhere. */
+                    + '<a class="btn btn-outline btn-sm" href="profile.html?p=' + encodeURIComponent(r.id) + '">Open</a>'
+                    + '</div>';
+                }).join('') + '</div>';
+            } catch (err) {
+              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">The directory could not be read: ' + esc((err && err.message) || err) + '</p>';
+            }
+          }
+          var dirRefresh = el('emp-directory-refresh');
+          if (dirRefresh) dirRefresh.addEventListener('click', loadDirectory);
+
+          /* ---------- the devices holding this account ---------- */
+          var sessionsBox = el('emp-sessions');
+          async function loadSessions() {
+            if (!sessionsBox) return;
+            if (!live || !signedIn) {
+              sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Sign in on the server to see the devices holding this account.</p>';
+              return;
+            }
+            sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Reading the devices...</p>';
+            try {
+              var rows = await window.HYT_API.sessions();
+              if (!rows.length) {
+                sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">The server holds no live session for this account.</p>';
+                return;
+              }
+              sessionsBox.innerHTML = rows.map(function (s) {
+                var when = dateOf(s.signedInAt);
+                return '<div class="hyt-session-row' + (s.current ? ' is-current' : '') + '">'
+                  + '<div class="hyt-session-who"><b>' + esc(s.label || s.device || 'A device') + '</b>'
+                  + '<span>' + (s.current ? 'This device · ' : '') + (when ? 'signed in ' + esc(when) : 'signed in') + (s.ip ? ' · ' + esc(s.ip) : '') + '</span></div>'
+                  + (s.current
+                    ? '<span class="hyt-session-tag">In use</span>'
+                    : '<button type="button" class="btn btn-outline btn-sm" data-revoke="' + esc(s.id) + '">Sign it out</button>')
+                  + '</div>';
+              }).join('');
+              sessionsBox.querySelectorAll('[data-revoke]').forEach(function (b) {
+                b.addEventListener('click', async function () {
+                  b.disabled = true;
+                  try {
+                    await window.HYT_API.revokeSession(b.getAttribute('data-revoke'));
+                    await loadSessions();
+                  } catch (err) {
+                    b.disabled = false;
+                    sessionsBox.insertAdjacentHTML('afterbegin', '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;color:var(--danger-600);">' + esc((err && err.message) || err) + '</p>');
+                  }
+                });
+              });
+            } catch (err) {
+              sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">The devices could not be read: ' + esc((err && err.message) || err) + '</p>';
+            }
+          }
+          var sessionsRefresh = el('emp-sessions-refresh');
+          if (sessionsRefresh) sessionsRefresh.addEventListener('click', loadSessions);
+          var signOutThis = el('emp-signout-this');
+          if (signOutThis) {
+            signOutThis.addEventListener('click', function () {
+              if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.signOut === 'function') window.HYT_WORKSPACE.signOut();
+            });
+          }
+
+          /* ---------- the password ---------- */
+          var pwForm = el('emp-password-form');
+          var pwStatus = el('emp-pw-status');
+          if (pwForm) {
+            pwForm.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var current = el('emp-pw-current').value;
+              var next = el('emp-pw-new').value;
+              var again = el('emp-pw-confirm').value;
+              if (next !== again) { say(pwStatus, 'The two new passwords do not match.', true); return; }
+              if (next.length < 8) { say(pwStatus, 'The new password must be at least 8 characters.', true); return; }
+              var btn = pwForm.querySelector('button[type="submit"]');
+              if (btn) btn.disabled = true;
+              try {
+                await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
+                pwForm.reset();
+                say(pwStatus, 'Changed. Every other device on this account is signed out.');
+                loadSessions();
+              } catch (err) {
+                say(pwStatus, String((err && err.message) || err), true);
+              }
+              if (btn) btn.disabled = false;
+            });
+          }
+
+          /* The shell's sub bar: one section on screen at a time, the pressed one named for a
+             screen reader, and the section the page lands on when a link points at one of them. */
+          var tabs = document.getElementById('emp-settings-tabs');
+          var section = document.querySelector('.hyt-ws-section[data-ws-section="settings"]');
+          function showView(name) {
+            if (!section) return;
+            var known = ['profile', 'signin', 'appearance'];
+            var view = known.indexOf(name) >= 0 ? name : 'profile';
+            section.setAttribute('data-view', view);
+            if (tabs) {
+              tabs.querySelectorAll('[data-settings-view]').forEach(function (b) {
+                var on = b.getAttribute('data-settings-view') === view;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+              });
+            }
+          }
+          if (tabs) {
+            tabs.addEventListener('click', function (e) {
+              var b = e.target.closest('[data-settings-view]');
+              if (b) showView(b.getAttribute('data-settings-view'));
+            });
+          }
+          showView((window.location.hash.split('/')[1] || 'profile'));
+
+          loadShare();
+          loadDirectory();
+          loadSessions();
+        });
+      </script>
   </main>
 
   <script src="../js/logo-form.js"></script>
@@ -1079,6 +1458,7 @@
       <script src="../js/manual-postings.js"></script>
 <script src="../js/job-identity.js"></script>
 <script src="../js/catalog-store.js"></script>
+  <script src="../js/profile-share.js"></script>
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/opportunities.js"></script>
   <script src="../js/dash-viz.js"></script>

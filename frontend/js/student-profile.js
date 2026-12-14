@@ -378,7 +378,7 @@
         var kind = String((item && item.evidence) || 'none');
         if (kind === 'file') return { tone: 'good', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
         if (kind === 'link') return { tone: 'accent', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
-        return { tone: 'muted', label: 'Your word only', says: 'Nothing is attached, so this is what the student says.' };
+        return { tone: 'muted', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
     }
 
     /* ── the profile card ───────────────────────────────────────────────────── */
@@ -483,7 +483,7 @@
         if (!meta && !model.bio && !(model.skills || []).length) {
             body.appendChild(h('p', 'pf-bio pf-ident-empty', state.mode === 'owner'
                 ? 'Nothing about you yet beyond your name. A photo and a line about yourself are added in Settings, and the skills come from your first questions.'
-                : 'This student has not written anything about themselves yet.'));
+                : 'Nothing has been written here yet.'));
         }
         ident.appendChild(body);
         card.appendChild(ident);
@@ -836,7 +836,7 @@
         stamp.appendChild(document.createTextNode(
             state.mode === 'self'
                 ? 'This is the link you sent: it shows what your profile said when you copied it, not what it says now.'
-                : 'It shows what this profile said when the student copied the link. Their live profile may be newer.'));
+                : 'It shows what this profile said when the link was made. The live profile may be newer.'));
         return stamp;
     }
 
@@ -865,7 +865,7 @@
         }
         if (state.mode === 'none') {
             title.textContent = 'Shared profiles land here';
-            lede.textContent = 'A profile a student sends opens on this page, on any device, with no account needed.';
+            lede.textContent = 'A profile someone shares opens on this page, on any device, with no account needed.';
             return;
         }
         if (state.mode === 'loading') {
@@ -888,7 +888,7 @@
             lede.textContent = 'The profile did not load. Nothing here says the link is off.';
             return;
         }
-        title.textContent = (state.model && state.model.name) || 'A student';
+        title.textContent = (state.model && state.model.name) || 'A profile';
         lede.textContent = 'Shared with you from HuntYourTrack.';
     }
 
