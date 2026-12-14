@@ -342,7 +342,12 @@
             if (rendersWithoutServer && window.HYT_LOCAL_API
                 && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active()) {
                 window.HYT_READ_ONLY = true;
-                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly(surfaceName === 'The admin console' ? 'admin-demo' : 'demo');
+                /* The admin console says this itself, in its own header beside the figures, so the
+                   strip at the top of the same page said it twice. Every other surface keeps the
+                   strip, because nothing else on the page says it. */
+                if (window.HYT_API_REQUIRED && surfaceName !== 'The admin console') {
+                    window.HYT_API_REQUIRED.readOnly('demo');
+                }
                 document.dispatchEvent(new CustomEvent('hyt:read-only', { detail: { surface: surfaceName } }));
                 revealPage();
                 return null;
