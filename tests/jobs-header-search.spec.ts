@@ -20,7 +20,9 @@ import { test, expect } from '@playwright/test';
 test('Enter on the jobs board asks the whole site and opens the jobs tab', async ({ page }) => {
   await page.goto('/pages/jobs.html');
   const count = page.locator('#hyt-job-count');
-  await expect(count).toContainText('live postings', { timeout: 25000 });
+  /* The board stopped calling a collected posting live: the count line says "postings" and dates
+     them. The assertion follows the copy, and still proves the line has drawn a real total. */
+  await expect(count).toContainText('postings', { timeout: 25000 });
   const before = (await count.textContent()) || '';
   expect(before).toMatch(/of \d+/);
 

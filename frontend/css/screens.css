@@ -2091,6 +2091,22 @@ a[data-saved-link].has-saves svg,
 .hyt-prov-name a { color: inherit; text-decoration: none; }
 .hyt-prov-name a:hover { text-decoration: underline; }
 .hyt-prov-meta { font-size: .72rem; color: var(--color-muted-foreground, var(--neutral-500)); white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* The row answers three questions, each on its own line: a quiet label in the left column and the
+   answer beside it. The label column is fixed so the answers line up down the list, which is what
+   makes a list of 5,347 rows scannable. */
+.hyt-prov-facts { display: block; margin: .4rem 0 0; }
+.hyt-prov-facts > div { display: grid; grid-template-columns: 8.6rem minmax(0, 1fr); gap: .18rem .7rem; align-items: baseline; }
+.hyt-prov-facts dt { font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-prov-facts dd { margin: 0; font-size: .78rem; line-height: 1.35; color: var(--color-foreground); overflow-wrap: break-word; }
+.hyt-prov-facts dd a { color: var(--color-primary); text-decoration: none; }
+.hyt-prov-facts dd a:hover { text-decoration: underline; }
+/* On a phone the label sits above its answer: a 6.4rem label column left the value 200px and
+   wrapped "United States - North America" in the middle of the country name. */
+@media (max-width: 700px) {
+  .hyt-prov-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .hyt-prov-facts dt { margin-top: .35rem; }
+}
 .hyt-prov-side { display: flex; align-items: center; gap: .35rem; flex: none; }
 .hyt-prov-badge { font-size: .68rem; font-weight: 700; padding: .1rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success-600) 12.0%, transparent); color: var(--success-600); white-space: nowrap; }
 .hyt-prov-badge.muted { background: var(--color-muted, var(--neutral-100)); color: var(--color-muted-foreground, var(--neutral-500)); }
@@ -2850,6 +2866,10 @@ body.gd-mesh-bg {
 }
 .hyt-job-live-tag.is-manual { color: var(--color-accent); }
 .hyt-job-live-tag { font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-accent); }
+/* A posting older than a year keeps its date and says how old it is. Muted, because it is a fact
+   about the row, not a warning about the product. */
+.hyt-job-old { display: inline-block; margin-left: .35rem; font-size: .66rem; font-weight: 700;
+  color: var(--color-muted-foreground); white-space: nowrap; }
 .hyt-job-apply { margin-top: auto; align-self: flex-start; }
 .hyt-job-verified { margin: 1rem 0 2rem; font-size: .76rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
