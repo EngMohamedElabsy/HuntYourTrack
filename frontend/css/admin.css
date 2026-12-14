@@ -2110,3 +2110,51 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
   .hyt-group-bar .hyt-cat-switch { padding-inline: 0.25rem; }
   .hyt-group-bar .hyt-cat-tab { padding-inline: 0.45rem; }
 }
+
+/* ------------------------------------------- the catalog page at phone width: its bar and its card
+   The catalog's bar carries eight chips in two strips plus Full screen, and at 375 the row it was
+   pinned to could not wrap: the strips were squeezed to 95px and 104px with their chips running
+   from x=30 to x=605, so Internships sat on Health, Health on Full screen, and Providers and
+   Connectors were off the right edge of a page that does not scroll sideways. Wrapping onto as
+   many rows as the chips need is the only layout that keeps every one of them reachable. */
+@media (max-width: 600px) {
+  #admin-cat-bar { flex-wrap: wrap; align-items: stretch; row-gap: 0.4rem; }
+  #admin-cat-bar .hyt-cat-views-bar,
+  #admin-cat-bar .hyt-cat-pages--extra {
+    flex: 1 1 100%; width: 100%; min-width: 0;
+    flex-wrap: wrap; overflow-x: visible; gap: 0.3rem;
+  }
+  #admin-cat-bar .hyt-cat-view-tab { flex: 0 1 auto; max-width: 100%; }
+  #admin-cat-bar .hyt-full-btn { flex: 1 1 100%; margin-left: 0; }
+}
+
+/* The three side cells of the figures card were three columns of 38px at 375, so "Courses in the
+   table" broke to a character a line and the numbers stacked under it: unreadable, not tight. On
+   a phone they are one column, each cell a row with its label on the left and its number on the
+   right, which is the shape they already have on the wide screen. */
+@media (max-width: 600px) {
+  .hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
+  .hyt-cat-fig-side { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .hyt-cat-fig-cell { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+  .hyt-cat-fig-cell span { white-space: normal; }
+  .hyt-cat-fig-cell strong { white-space: nowrap; overflow: visible; text-overflow: clip; }
+}
+
+/* ------------------------------------------------------- a report's reply row at phone width
+   The row was inline flex with a 16rem minimum on the box: 16rem of textarea, the gap and Send
+   reply, inside a card that starts at 52px, so the row's minimum was about 357px and at 375 the
+   button ran past the right edge with nothing to scroll to. The box is full width on a phone with
+   the button underneath at its own size; the wide screen keeps the row it had. */
+.hyt-report-reply-row { display: flex; gap: 0.45rem; margin-top: 0.5rem; align-items: flex-start; }
+.hyt-report-reply-row textarea {
+  flex: 1; min-width: 16rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font: inherit; font-size: 0.85rem;
+}
+@media (max-width: 600px) {
+  .hyt-report-reply-row { flex-direction: column; align-items: stretch; }
+  .hyt-report-reply-row textarea { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .hyt-report-reply-row .btn { align-self: flex-start; }
+}
