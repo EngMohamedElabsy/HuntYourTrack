@@ -12,7 +12,8 @@
  *   5. hyt_theme survives logout and page reload; auth token is cleared on logout
  *   6. Wrong-password login shows a unified error and issues no token
  *   7. Valid student login through the UI
- *   8. Role-based access: a student cannot open employer.html or admin.html
+ *   8. Role-based access: a student cannot open employer.html or admin.html (the guard answers
+ *      with its wrong-workspace card in place, and the page behind it stays hidden)
  *   9. Unauthenticated direct URL access to student/employer/admin redirects to auth
  *  10. Employer registration lands on employer.html; employer blocked from student.html
  *  11. Seeded admin (ADMIN_EMAIL/ADMIN_PASSWORD) can log in and open admin.html
@@ -21,6 +22,9 @@
  *   npm install                 # installs Playwright (devDependency)
  *   npx playwright install chromium   # one-time browser download
  *   node tests/auth-e2e-flow-test.js
+ *
+ * CI runs it from tests/browser-suites.txt in the browser job, which is the only job that installs
+ * Chromium. It needs no database: the backend runs in lite mode, which this suite sets for itself.
  *
  * No environment variables are required: the suite sets its own TOKEN_SECRET,
  * ADMIN_EMAIL, ADMIN_PASSWORD and CORS_ORIGIN before loading the backend
@@ -51,6 +55,10 @@ try {
 
 // Backend configuration must be set BEFORE requiring backend/server.js,
 // which reads its environment at module load time.
+/* The one backend mode that needs no database. The app refuses to serve the shipped dataset
+   unless it is asked by name, so without this line it runs in full mode, every account request
+   answers 503, and the suite sits on a sign-in form that can never succeed. */
+process.env.DATABASE_MODE = process.env.DATABASE_MODE || 'lite';
 process.env.TOKEN_SECRET = process.env.TOKEN_SECRET || 'e2e-flow-test-token-secret-32bytes-minimum!';
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@damanhour.edu.eg';
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'AdminE2EPassword2026!';
@@ -176,6 +184,33 @@ async function run() {
         );
     }
 
+    /* Signed in, on a page for another account type. The guard answers with a card in place
+       (frontend/js/guard.js, showWrongWorkspace) instead of bouncing to auth.html: a bounce put a
+       sign-in form in front of someone who was already signed in and read as being logged out, so
+       the card names the workspace the page is, the account they hold, and the one press that
+       reaches their own. What this asserts is the protection, not the wording: the page says it
+       refused them, the account behind it is not painted, and the session is untouched. */
+    async function waitForWrongWorkspace(page, heldNoun, needsNoun) {
+        await page.waitForSelector('#hyt-wrong-workspace', { state: 'visible' });
+        const text = await page.locator('#hyt-wrong-workspace').innerText();
+        assert.match(text, new RegExp(`signed in as ${heldNoun}`, 'i'), `The card must name the account the browser holds (${heldNoun})`);
+        assert.match(text, new RegExp(`This page is for ${needsNoun}`, 'i'), `The card must name the account the page is for (${needsNoun})`);
+        /* What makes the refusal real is that the page was never handed a session and the card
+           covers the viewport, so nothing of the workspace behind it is what a person sees. The
+           body rule is not the proof: student.html shows its workspace body while the guard is
+           pending on purpose, with its data panels hidden (frontend/pages/student.html:341). */
+        assert.equal(
+            await page.evaluate(() => window.HYT_SESSION || null),
+            null,
+            'A refused page must not be handed a session'
+        );
+        const box = await page.locator('#hyt-wrong-workspace').boundingBox();
+        const viewport = page.viewportSize();
+        assert.ok(box && box.width >= viewport.width && box.height >= viewport.height,
+            `The card must cover the viewport, not sit beside the workspace (${JSON.stringify(box)} in ${JSON.stringify(viewport)})`);
+        return text;
+    }
+
     async function fillLoginForm(page, email, password) {
         await page.fill('#login-email', email);
         await page.fill('#login-password', password);
@@ -234,6 +269,7 @@ async function run() {
             await page.fill('#signup-name', STUDENT.name);
             await page.fill('#signup-email', 'newstudent@damanhour');
             await page.fill('#signup-password', STUDENT.password);
+            await page.fill('#signup-password-confirm', STUDENT.password);
             await page.click('#signup-submit-btn');
             await waitForAuthError(page, 'valid email address');
             assert.equal(await getSessionToken(page), null, 'Invalid signup email must not issue a token');
@@ -242,6 +278,7 @@ async function run() {
             await page.fill('#signup-email', STUDENT.email);
             await page.evaluate(() => document.getElementById('signup-password').removeAttribute('minlength'));
             await page.fill('#signup-password', 'short');
+            await page.fill('#signup-password-confirm', 'short');
             await page.click('#signup-submit-btn');
             await waitForAuthError(page, 'at least 8 characters');
             assert.equal(await getSessionToken(page), null, 'Short signup password must not issue a token');
@@ -261,6 +298,7 @@ async function run() {
             await page.fill('#signup-name', 'Attacker Admin');
             await page.fill('#signup-email', 'attacker@evil.com');
             await page.fill('#signup-password', 'AttackerPass123!');
+            await page.fill('#signup-password-confirm', 'AttackerPass123!');
             await page.evaluate(() => {
                 const roleSelect = document.getElementById('signup-role');
                 const option = document.createElement('option');
@@ -270,7 +308,7 @@ async function run() {
                 roleSelect.value = 'admin';
             });
             await page.click('#signup-submit-btn');
-            await waitForAuthError(page, 'Admin accounts are provisioned');
+            await waitForAuthError(page, 'provisioned by the platform');
             assert.equal(await getSessionToken(page), null, 'Forced admin signup must not issue a token');
 
             // Direct API call from the browser: the backend itself must also reject role=admin
@@ -316,11 +354,16 @@ async function run() {
             await page.fill('#signup-name', STUDENT.name);
             await page.fill('#signup-email', STUDENT.email);
             await page.fill('#signup-password', STUDENT.password);
+            await page.fill('#signup-password-confirm', STUDENT.password);
             await page.selectOption('#signup-role', 'student');
             await page.click('#signup-submit-btn');
 
-            await page.waitForURL('**/student.html**');
-            await waitForSession(page, 'student');
+            /* A brand-new student lands on the first-run flow, not on the dashboard: auth.js sends a
+               student with no ?redirect= and no embedded card to onboarding.html, which is where the
+               track, the course plan and its checkpoints come from (frontend/js/auth.js,
+               `firstRun`). This step is about the account being created with a real session, so it
+               waits for the page the product actually sends a new student to. */
+            await page.waitForURL('**/onboarding.html**');
 
             /* The posture this site chose, not the older "sessionStorage only" intent: frontend/js/api.js
                setToken writes both storages because the US493 demo session has to survive a closed tab
@@ -432,20 +475,16 @@ async function run() {
             await page.waitForURL('**/student.html**');
             await waitForSession(page, 'student');
 
-            await page.goto(`${baseUrl}/employer.html`);
-            await page.waitForURL(/auth\.html\?.*error=unauthorized/);
-            assert.ok(page.url().includes('error=unauthorized'), 'Student on employer.html must redirect with unauthorized');
+            const studentToken = await getSessionToken(page);
 
-            // The guard clears the token on redirect, so sign in again before the next check
-            await fillLoginForm(page, STUDENT.email, STUDENT.password);
-            await page.click('#login-submit-btn');
-            await page.waitForURL('**/student.html**');
-            await waitForSession(page, 'student');
+            await page.goto(`${baseUrl}/employer.html`);
+            await waitForWrongWorkspace(page, 'a student', 'an employer');
+            assert.equal(await getSessionToken(page), studentToken, 'A refused page must not end the session');
 
             await page.goto(`${baseUrl}/admin.html`);
-            await page.waitForURL(/auth\.html\?.*error=unauthorized/);
-            assert.ok(page.url().includes('error=unauthorized'), 'Student on admin.html must redirect with unauthorized');
-            console.log('  ✓ Student is redirected away from employer.html and admin.html.');
+            await waitForWrongWorkspace(page, 'a student', 'an administrator');
+            assert.equal(await getSessionToken(page), studentToken, 'A refused page must not end the session');
+            console.log('  ✓ Student is refused employer.html and admin.html, and keeps the session they hold.');
         }
 
         // -------------------------------------------------------------
@@ -477,6 +516,7 @@ async function run() {
             await page.fill('#signup-name', EMPLOYER.name);
             await page.fill('#signup-email', EMPLOYER.email);
             await page.fill('#signup-password', EMPLOYER.password);
+            await page.fill('#signup-password-confirm', EMPLOYER.password);
             await page.selectOption('#signup-role', 'employer');
             await page.click('#signup-submit-btn');
 
@@ -484,8 +524,7 @@ async function run() {
             await waitForSession(page, 'employer');
 
             await page.goto(`${baseUrl}/student.html`);
-            await page.waitForURL(/auth\.html\?.*error=unauthorized/);
-            assert.ok(page.url().includes('error=unauthorized'), 'Employer on student.html must redirect with unauthorized');
+            await waitForWrongWorkspace(page, 'an employer', 'a student');
 
             /* One account's token must not stay readable under another account's session: sign the
                employer out, sign the student in on the same browser, then look for the employer's
