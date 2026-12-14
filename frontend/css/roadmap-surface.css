@@ -650,8 +650,34 @@ body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
    small grey print he asked to have stripped, so an empty caption takes no row at all. */
 body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 
-/* On an empty plan the board holds one notice and one control, so it does not need to be a
-   thousand pixels of dotted nothing: it shrinks to the notice, and the page ends there instead of
-   running on past an empty canvas. "Clear roadmap" is hidden too: there is nothing to clear. */
-#hyt-roadmap-surface.is-empty-plan #hyt-graph { max-height: 320px; overflow: hidden; }
+/* On an empty plan the board holds one control, so it does not need a dotted field, a border or a
+   thousand pixels of nothing: the surface and its dots go, the button stands on the page's own
+   background, and the page ends there. The dotted field appears once there is something on it to
+   arrange. "Clear roadmap" is hidden too: there is nothing to clear. */
+#hyt-roadmap-surface.is-empty-plan #hyt-graph {
+  max-height: none;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* the dots and the tint live on .hyt-cv, so that is where they are taken off, and the surface
+   shrinks to a short strip that holds the one button */
+#hyt-roadmap-surface.is-empty-plan .hyt-cv {
+  height: 220px;
+  min-height: 0;
+  background-color: transparent;
+  background-image: none;
+  border-radius: 0;
+  cursor: default;
+}
 #hyt-roadmap-surface.is-empty-plan .hyt-rm-clear { display: none; }
+
+/* The empty board holds one control, centred, and nothing else. */
+#hyt-graph { position: relative; }
+#hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
+
+/* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
+   not on the page then; the board's one button brings it back when he presses it. */
+#hyt-roadmap-surface.is-empty-plan .hyt-own-bar { display: none; }
+#hyt-roadmap-surface.is-empty-plan.own-open .hyt-own-bar { display: block; }
