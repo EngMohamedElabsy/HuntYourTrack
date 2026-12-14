@@ -293,17 +293,17 @@
         /* what is done, by the canvas's own rule: it leaves out a box that cannot be marked and a
            done record whose box has left the plan */
         var prog = (typeof R.progress === 'function') ? R.progress() : null;
+        /* No caption under any figure: the label on top already says what the number is, and the
+           small grey print under a figure is the thing he asked to have stripped everywhere. */
         if (prog) {
-          F.set(host, 'done', prog.done + ' of ' + prog.total, 'marked done on this plan');
+          F.set(host, 'done', prog.done + ' of ' + prog.total, '');
         } else if (boxes) {
-          F.set(host, 'done', null, 'no box on this plan can be marked done');
+          F.set(host, 'done', null, '');
         }
 
         var rows = byLabel(S && typeof S.summary === 'function' ? S.summary() : []);
-        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null),
-          rows.track ? rows.track.basis : 'the track this plan was built on');
-        F.set(host, 'next', rows['next step'] ? rows['next step'].value : null,
-          'the first box on the canvas');
+        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null), '');
+        F.set(host, 'next', rows['next step'] ? rows['next step'].value : null, '');
         F.set(host, 'kept', keptValue(), '');
 
         if (note) {
