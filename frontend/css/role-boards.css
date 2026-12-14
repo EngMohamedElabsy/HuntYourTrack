@@ -152,7 +152,10 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
     grid-column: 1 / -1;
     grid-row: 5;
     position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* one column per card in the rail, not a fixed pair: with a single prompt the second column
+       was an empty half of the row */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
 }
 
 /* Four cards, not one divided surface. A band of four cells divided by hairlines reads as a
