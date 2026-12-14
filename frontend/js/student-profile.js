@@ -657,18 +657,24 @@
             .then(function (blob) { return URL.createObjectURL(blob); });
     }
 
+    /* The tab is opened in the click itself and pointed at the blob when the bytes arrive: a window
+       opened after an await is a popup the browser blocks, and a control that appears to do nothing
+       is the worst outcome there is. */
     function openOwnerFile(url) {
+        var tab = null;
+        try { tab = window.open('', '_blank'); } catch (err) { tab = null; }
         ownerFileBlob(url).then(function (src) {
-            var opened = window.open(src, '_blank', 'noopener');
-            if (!opened) {
-                var a = document.createElement('a');
-                a.href = src;
-                a.download = 'certificate';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-            }
-        }).catch(function (err) { setStatus('pf-add-status', err.message || 'That file could not be opened.'); });
+            if (tab && !tab.closed) { tab.location = src; return; }
+            var a = document.createElement('a');
+            a.href = src;
+            a.download = 'certificate';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }).catch(function (err) {
+            if (tab && !tab.closed) tab.close();
+            setStatus('pf-add-status', err.message || 'That file could not be opened.');
+        });
     }
 
     /* Every picture on this page that belongs to the account is filled in from its own bytes. A
@@ -705,7 +711,16 @@
             /* A row the account owns is read with the session it already has; a row that arrived
                in somebody's link is read from the address the link carries. */
             if (row.ownerFileUrl) img.setAttribute('data-own', row.ownerFileUrl);
-            else img.src = row.fileUrl || row.file;
+            else {
+                /* A link made before the student withdrew the row still carries the address, and the
+                   address stops answering. A broken frame would be the page claiming something the
+                   server has already refused, so the tile goes. */
+                img.addEventListener('error', function () {
+                    var gone = img.closest ? img.closest('.pf-gallery-tile') : null;
+                    if (gone && gone.parentNode) gone.parentNode.removeChild(gone);
+                });
+                img.src = row.fileUrl || row.file;
+            }
             img.alt = (row.title || 'Certificate') + ', the file on the account';
             img.loading = 'lazy';
             img.decoding = 'async';
@@ -1832,7 +1847,13 @@
     function withFileAddress(row) {
         var out = {};
         Object.keys(row || {}).forEach(function (k) { out[k] = row[k]; });
-        if (row && row.fileUrl && /^image\//i.test(String(row.fileType || ''))) out.file = row.fileUrl;
+        /* A picture or a document: a certificate is as often a PDF as a photograph, and a reader of
+           the link is owed the same thing either way. The type travels with the address so the page
+           knows whether it can draw it or only offer it. */
+        if (row && row.fileUrl) {
+            out.file = row.fileUrl;
+            if (row.fileType) out.fileType = row.fileType;
+        }
         return out;
     }
 

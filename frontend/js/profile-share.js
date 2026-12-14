@@ -32,7 +32,7 @@
     var LIMITS = {
         name: 120, department: 80, faculty: 40, country: 60, bio: 400,
         track: 80, id: 64, steps: 9999, skill: 60, skills: 12,
-        rows: 12, title: 120, from: 80, year: 9, url: 400,
+        rows: 12, title: 120, from: 80, year: 9, url: 400, file: 64, fileType: 40,
         links: 6, linkTitle: 60,
         photo: 6000
     };
@@ -111,8 +111,15 @@
            6,000-character budget and a photograph does not fit in it. Only this repository's own
            media path is accepted - a protocol-relative "//somewhere.example/x" is a same-length
            string that would send the visitor's browser to a page of the sender's choosing. */
-        var file = str(item.file, 64);
-        if (/^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/.test(file)) out.file = file;
+        var file = str(item.file, LIMITS.file);
+        if (/^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/.test(file)) {
+            out.file = file;
+            /* What it is, so the page that opens the link knows whether it can draw it (a picture)
+               or only offer it (a document). A type outside this list is not carried: the address
+               is what a browser fetches, and the list is what the store serves. */
+            var type = str(item.fileType, LIMITS.fileType).toLowerCase();
+            if (/^(image\/(png|jpeg|webp)|application\/pdf|text\/plain)$/.test(type)) out.fileType = type;
+        }
         return out;
     }
 

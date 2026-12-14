@@ -361,6 +361,12 @@
     return !!meta && /^image\//i.test(String(meta.type || ''));
   }
 
+  /* The two types the account's store keeps beside the pictures (backend/lib/media.js): a
+     certificate that is a document has the same right to travel as one that is a photograph. */
+  function isStored(meta) {
+    return isImage(meta) || /^(application\/pdf|text\/plain)$/i.test(String((meta && meta.type) || ''));
+  }
+
   /* The address of a kept file: the account's URL when there is one, this browser's copy
      otherwise. Both go straight into an <img src>. */
   function fileSrc(file) {
@@ -458,11 +464,11 @@
     function keep(meta, dataUrl) {
       var account = onAccount();
       var image = isImage(meta);
-      var cap = account ? (image ? MEDIA_MAX_CHARS : SERVER_FILE_CHARS_MAX) : MAX_FILE_CHARS;
+      var cap = account ? (isStored(meta) ? MEDIA_MAX_CHARS : SERVER_FILE_CHARS_MAX) : MAX_FILE_CHARS;
       if (dataUrl.length > cap) {
         record.file = Object.assign(meta, { kept: false, why: 'too-large' });
         notes.push(account
-          ? 'The file is ' + bytes(meta.size) + ', over the ' + (image ? '2 MB an image can be' : '300 KB a file can be')
+          ? 'The file is ' + bytes(meta.size) + ', over the ' + (isStored(meta) ? '2 MB a certificate can be' : '300 KB a file can be')
             + ', so only its name and date are saved.'
           : 'The file is ' + bytes(meta.size) + ', too large to keep in this browser, so only its name and date are saved.');
         return finish();
@@ -965,17 +971,48 @@
     host.innerHTML = C.strip(items);
   }
 
+  /* The account's own copy of one file, in a new tab.
+   *
+   * The window is opened in the click itself, because a window opened after an await is a popup the
+   * browser blocks, and a control that "does nothing" is exactly what this was. The tab is then
+   * pointed at the blob when the bytes arrive, and if the browser refused the tab the file is
+   * offered as a download instead of vanishing. */
+  function openAccountFile(id) {
+    var tab = null;
+    try { tab = window.open('', '_blank'); } catch (err) { tab = null; }
+    fetch(apiBase() + '/achievements/' + encodeURIComponent(id) + '/file', {
+      headers: { authorization: 'Bearer ' + apiToken() },
+      credentials: 'omit'
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.status === 404 ? 'that file is no longer on the account' : 'the account answered ' + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      if (tab && !tab.closed) { tab.location = url; return; }
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'certificate';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }).catch(function (err) {
+      if (tab && !tab.closed) tab.close();
+      status('That file could not be opened: ' + ((err && err.message) || 'unknown reason') + '.', 'warn');
+    });
+  }
+
   /* A certificate is a data URL in this browser's storage. Chrome will not navigate to a data:
      URL from a link, so the bytes are turned into a blob URL at the moment the student asks to
      see it - the file opens in a tab, and nothing about it left the machine. */
   function openFile(id) {
     var record = list().filter(function (r) { return r.id === id; })[0];
     if (!record || !record.file || !record.file.kept) return;
-    /* An image the account keeps has an address of its own and opens as it is. */
-    if (record.file.url) {
-      var openedUrl = window.open(record.file.url, '_blank', 'noopener');
-      if (openedUrl) return;
-    }
+    /* An account row opens through the account's own read of the file: the session rides the
+       request and the bytes become a blob in the new tab. One path for every case the card
+       supports - a picture in the store, a PDF in the store, a file kept in the row before the
+       store existed - and it also covers a row that is not on the public profile, whose public
+       address answers nothing. */
+    if (onAccount()) { openAccountFile(record.id); return; }
     if (!record.file.data) return;
     var parts = String(record.file.data).split(',');
     var meta = /^data:([^;,]*)/.exec(parts[0]);
@@ -1091,9 +1128,14 @@
         pickerName.textContent = chosen ? chosen.name : 'No file chosen yet';
       });
     }
-    var list = document.getElementById('ach-list');
-    if (list) {
-      list.addEventListener('click', function (e) {
+    /* The rows and the certificates gallery are two hosts, and the handler was on the first one
+       only: "Open the certificate" was a button nothing listened to, so pressing it did nothing at
+       all. One handler, on both. */
+    ['ach-list', 'ach-file-grid'].forEach(function (hostId) {
+      var host = document.getElementById(hostId);
+      if (!host || host.getAttribute('data-wired-open') === '1') return;
+      host.setAttribute('data-wired-open', '1');
+      host.addEventListener('click', function (e) {
         var target = e.target && e.target.closest ? e.target.closest('[data-remove],[data-open]') : null;
         if (!target) return;
         var removeId = target.getAttribute('data-remove');
@@ -1107,7 +1149,7 @@
         var openId = target.getAttribute('data-open');
         if (openId) openFile(openId);
       });
-    }
+    });
     window.addEventListener('hyt:achievements-changed', render);
     render();
   }
