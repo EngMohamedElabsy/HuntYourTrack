@@ -1939,6 +1939,48 @@
         if (el.__hytMenu && typeof el.__hytMenu.sync === 'function') el.__hytMenu.sync();
       }
 
+      /* Two figures that used to be this browser's own counters, painted from the reads that
+       actually hold the answer.
+       *
+       * Completed Certificates was incremented by 1 when a verify succeeded and went back to 0 on
+       * reload - it told a student they held a certificate they could not find anywhere. It is the
+       * length of GET /api/v1/completions now, and a dash when that read does not answer.
+       *
+       * CV overlap was window.HYT_LAST_ATS, this session's value, so a student who read their CV
+       * yesterday saw 0. It is user.cv.atsScore from /auth/me, and a dash when the account has no
+       * profile row or the read fails.
+       *
+       * The card's words matter as much as the number: profileUpdatedAt is the profile row's
+       * updated_at, not the moment the score was computed, so the card says the score and, as a
+       * separate fact, when the profile last changed - date only, because the legacy write path
+       * stores some timestamps two hours ahead and a time would read as the future. */
+      function paintAccountFigures(user) {
+        var cv = user && user.cv ? user.cv : null;
+        var ats = cv && cv.atsScore !== null && cv.atsScore !== undefined ? Number(cv.atsScore) : null;
+        var cvEl = document.getElementById('kpi-ats-score');
+        /* Only when the account read carries the score: the stored-CV read (GET /auth/cv) paints
+           the same figure from the same check, and a missing field here must not overwrite a real
+           number with a dash. */
+        if (cvEl && ats !== null) cvEl.textContent = Math.round(ats) + '%';
+        var day = cv && cv.profileUpdatedAt ? String(cv.profileUpdatedAt).slice(0, 10) : '';
+        var basis = 'Score from your last CV check.'
+          + (day ? ' Your profile was last changed on ' + day + '.' : ' The profile has not recorded a change.');
+        window.HYT_CV_BASIS = basis;
+        ['cv-ats-basis', 'cv-ats-note'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = basis;
+        });
+        var verEl = document.getElementById('kpi-verified-count');
+        if (!verEl) return;
+        var token = null;
+        try { token = localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token'); } catch (e) {}
+        if (!token) { verEl.textContent = '\u2014'; return; }
+        fetch('/api/v1/completions', { headers: { Authorization: 'Bearer ' + token } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { verEl.textContent = j && typeof j.count === 'number' ? String(j.count) : '\u2014'; })
+          .catch(function () { verEl.textContent = '\u2014'; });
+      }
+
       /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
        * when the wizard has never been answered, and that is drawn as its own state with the way
        * back to it - an empty block would read as a page that lost the answers. Built as nodes
@@ -2518,6 +2560,7 @@
         }
         if (currentUser) {
           syncSettingsForm(currentUser);
+          try { paintAccountFigures(currentUser); } catch (e) {}
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
@@ -2634,7 +2677,9 @@
           window.HYT_LAST_ATS = {
             score: Number(cv.score),
             max: max,
-            basis: 'Saved with your account' + (when ? ' on ' + when : '') + ': the average overlap of the postings the last check ranked highest.',
+            /* the card says the score, and separately when the profile last changed - never that
+               the profile's updated_at is the date of the check */
+            basis: window.HYT_CV_BASIS || ('Score from your last CV check.' + (when ? ' Saved with your account on ' + String(cv.checkedAt).slice(0, 10) + '.' : '')),
             skills: (cv.skills || []).length,
             postings: Number(cv.postings) || 0,
             saved: true
