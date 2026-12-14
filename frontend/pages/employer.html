@@ -980,15 +980,23 @@
     </section>
 
     <!-- Section 5: Messages to the platform admin -->
-    <section class="hyt-ws-section" data-ws-section="messages">
-      <div class="hyt-section-head">
-        <div>
-          <h1>Messages</h1>
-          <p class="text-muted">Your threads with the HuntYourTrack platform admin. Every reply stays in the thread.</p>
-        </div>
-      </div>
-      <div class="hyt-panel-card">
-        <div id="emp-messages"></div>
+    <!-- Messages IS the panel. The title and the conversation count sit on the panel's own header
+         row, and the group message opens from a button on that same row, so nothing above the
+         conversation spends a band of height introducing itself. The section is measured to the
+         bottom edge of the screen by messages.js, so the page does not scroll under it. -->
+    <section class="hyt-ws-section hyt-msg-section" data-ws-section="messages">
+      <div class="hyt-panel-card hyt-msg-shell">
+        <header class="hyt-msg-shell-head">
+          <div class="hyt-msg-shell-title">
+            <h1>Messages</h1>
+            <span class="hyt-msg-shell-count" data-chat-count aria-live="polite"></span>
+          </div>
+          <!-- Shown only when the group-message module is on the page: a button that opens
+               nothing is worse than no button. -->
+          <button type="button" class="btn btn-primary btn-sm" data-gm-open hidden>Message the students on one course</button>
+        </header>
+        <div id="emp-group-message" hidden></div>
+        <div id="emp-messages" class="hyt-msg-shell-body"></div>
       </div>
     </section>
 
@@ -3310,6 +3318,44 @@
           name: (currentUser && currentUser.name) || 'Employer',
           email: (currentUser && currentUser.email) || '',
           org: (currentUser && currentUser.name) || ''
+        });
+        wireGroupMessageButton();
+      }
+
+      /* The group message lives behind a button on the panel's header row rather than in a band of
+         its own above the conversation. The button exists only when the module that answers it is
+         on the page, and the composer opens inside the panel. */
+      function wireGroupMessageButton() {
+        const btn = document.querySelector('[data-gm-open]');
+        if (!btn) return;
+        /* No module on the page means no control: a [hidden] button still painted, because a
+           class rule with its own display beats the attribute. It comes off the DOM instead. */
+        if (!window.HYT_EMPLOYER_GROUP) { btn.remove(); return; }
+        btn.hidden = false;
+        if (btn.__hytWired) return;
+        btn.__hytWired = true;
+        btn.addEventListener('click', () => {
+          const host = document.getElementById('emp-group-message');
+          if (!host || !window.HYT_EMPLOYER_GROUP) return;
+          host.hidden = false;
+          renderEmployerGroupMessage();
+        });
+      }
+
+      /* The group composer, opened from the header row's button. It owns its own steps, so the page
+         only tells it who is signed in and, once a send has landed, has the list below re-read so
+         the conversations it opened are on screen rather than one reload away. */
+      function renderEmployerGroupMessage() {
+        const host = document.getElementById('emp-group-message');
+        if (!host || !window.HYT_EMPLOYER_GROUP) return;
+        window.HYT_EMPLOYER_GROUP.mount(host, {
+          name: (currentUser && currentUser.name) || 'Employer',
+          email: (currentUser && currentUser.email) || '',
+          org: (currentUser && currentUser.name) || '',
+          onSent: function () {
+            const list = document.getElementById('emp-messages');
+            if (list && typeof list.__hytRerender === 'function') list.__hytRerender();
+          }
         });
       }
 
