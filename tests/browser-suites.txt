@@ -10,3 +10,4 @@
 tests/auth-e2e-flow-test.js
 tests/frontend-smoke-test.js
 tests/track-no-gate-test.js
+tests/home-cards-no-css-text-test.js
