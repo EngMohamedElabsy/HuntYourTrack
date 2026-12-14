@@ -143,24 +143,34 @@
       border-bottom: 0;
       padding-bottom: 0;
     }
-    /* the dashboard's pointer to the three lists: a row of destinations, not a card grid */
-    #student-recommended-grid { display: flex; flex-wrap: wrap; gap: .7rem; }
+    /* The dashboard's pointer to the three lists. It was three bordered boxes each holding a label
+       and a sentence, which is a menu drawn as cards - and a card implies content. It is a line of
+       navigation now: three links on one row, a divider between them, no boxes, and the panel
+       itself carries no card frame, so the page ends on navigation rather than on three empty
+       cards that look like a list that failed to load. */
+    #student-recommended-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; }
     .hyt-rec-link {
-      display: flex;
-      flex-direction: column;
-      gap: .15rem;
-      flex: 1 1 200px;
-      min-width: 190px;
-      padding: .8rem .95rem;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--color-border);
-      background: var(--color-background);
+      display: inline-flex;
+      align-items: baseline;
+      gap: .4rem;
+      padding: 0;
+      border: 0;
+      background: none;
       color: inherit;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .hyt-rec-link:hover, .hyt-rec-link:focus-visible { border-color: var(--color-primary, var(--primary-500)); }
-    .hyt-rec-link strong { font-size: .95rem; }
+    .hyt-rec-link strong { font-size: .92rem; font-weight: 650; }
     .hyt-rec-link span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-rec-link:hover strong, .hyt-rec-link:focus-visible strong { text-decoration: underline; }
+    .hyt-rec-link + .hyt-rec-link::before {
+      content: "";
+      width: 1px;
+      height: 1em;
+      background: var(--color-border);
+      margin-right: 1.1rem;
+      align-self: center;
+    }
     /* On a phone the recommended and saved cards are one row that moves, like the home
        rows: the cards keep their gap and the next one peeks past the right edge, instead of
        stacking in a single column that gave no sign more were waiting. */
@@ -507,12 +517,8 @@
 
       </aside>
 
-      <div class="hyt-panel-card">
-        <div class="hyt-section-head">
-          <h2>Recommended For Your Track</h2>
-          <a href="internships.html" class="btn btn-outline btn-sm">Explore Internships →</a>
-        </div>
-        <p class="text-muted" id="student-recommended-basis" style="margin:.15rem 0 .9rem;font-size:.86rem;"></p>
+      <div id="student-recommended-panel" style="padding:.35rem .25rem 0;">
+        <p class="text-muted" id="student-recommended-basis" style="margin:0 0 .5rem;font-size:.84rem;"></p>
         <div class="hyt-rec-groups" id="student-recommended-grid"></div>
       </div>
     </section>
@@ -1097,11 +1103,14 @@
       function renderFollowedUpdates() {
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl) return;
+        const card = document.getElementById('student-followed-updates-card');
         const rows = followState.rows;
-        if (!rows.length) {
-          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
-          return;
-        }
+        /* No follows, no card. This was a whole bordered card holding one sentence and a button -
+           "You are not following anyone yet" - which is the empty box the owner keeps sending back.
+           The card is the record of people you follow; with nobody followed there is no record to
+           show, and the Browse Providers button it carried is in the dock and on that page. */
+        if (card) card.style.display = rows.length ? '' : 'none';
+        if (!rows.length) { listEl.innerHTML = ''; return; }
         listEl.innerHTML = rows.slice(0, 5).map((r, i) => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
             <span><strong>${escFollow(r.name)}</strong> \u00b7 <span class="text-muted">${escFollow(r.type)}</span></span>
@@ -1425,21 +1434,31 @@
         }
         const apps = serverLists.applications;
         if (apps && apps.length) {
-          const by = {};
-          apps.forEach((a) => { const k = String(a.status || 'status not recorded').toLowerCase(); by[k] = (by[k] || 0) + 1; });
-          cards.push(C.card({ title: 'Applications by status',
-            body: (() => { const segs = Object.keys(by).map((k, i) => ({ label: k, value: by[k], color: kpiHue(i) })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
-              const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
-              /* The counts above say how many; this says which. Every row is the application it
-                 names, and every row opens the posting it names. */
-              const named = apps.slice(0, 8).map((a) => {
-                const href = applicationHref(a);
-                const name = href ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>' : C.esc(applicationTitle(a));
-                return '<div class="hyt-milestone-item" style="margin-top:.5rem;"><div><strong>' + name + '</strong>'
-                  + '<div class="text-muted" style="font-size:.82rem;">' + C.esc(String(a.status || 'Status not recorded')) + '</div></div></div>';
-              }).join('');
-              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : '')
-                + (named ? '<div style="height:.9rem"></div>' + named : ''); })() }));
+          /* One statement of the applications, as rows. This card used to draw two stacked bar
+             charts - one for the statuses, one for what each application was made against - and on
+             an account with one application that was two full-width bars that both counted 1,
+             labelled "submitted" and "posting applied to": the same application described twice,
+             and a bar whose length means nothing because there is nothing to compare it with. A
+             table says the same thing once, in the order a person reads it, and looks deliberate
+             when it holds a single row. */
+          const statusWord = (v) => (window.HYT_LABELS && window.HYT_LABELS.statusLabel)
+            ? window.HYT_LABELS.statusLabel(v) : String(v || '');
+          const dayOf = (v) => (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(v) : '';
+          const rows = apps.slice(0, 8).map((a) => {
+            const href = applicationHref(a);
+            const name = href
+              ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>'
+              : C.esc(applicationTitle(a));
+            const st = statusWord(a.status || '') || 'Status not recorded';
+            return '<tr><td>' + name + '</td><td>' + C.esc(st) + '</td><td class="is-num">'
+              + C.esc(dayOf(a.submitted_at)) + '</td></tr>';
+          }).join('');
+          cards.push(C.card({
+            title: 'Applications',
+            sub: apps.length + (apps.length === 1 ? ' application' : ' applications'),
+            body: '<table class="sf-table"><thead><tr><th>Role</th><th>Status</th>'
+              + '<th class="is-num">Applied</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
