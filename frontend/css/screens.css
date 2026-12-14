@@ -2812,6 +2812,14 @@ body.gd-mesh-bg {
    of column to give, and a 320px track there pushed the card past the right edge where it was
    clipped */
 .hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
+/* Three to a row at desktop width, the same as the courses and internships grids.
+   The jobs grid was the odd one out: at 1280 its two columns measured 468px each beside a 950px
+   grid of three 302px columns on the other two catalogues, so a reader moving between the pages saw
+   the cards change size and count for no reason they could act on. Below this width the auto-fill
+   rule above still decides, so nothing is forced on a narrow window. */
+@media (min-width: 1100px) {
+  .hyt-job-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .hyt-job-grid .hyt-job-card { display: flex; flex-direction: column; flex: 1 1 auto; width: auto; max-width: none; }
 .hyt-tag-pill--manual {
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
