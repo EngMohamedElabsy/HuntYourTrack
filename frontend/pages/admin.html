@@ -278,7 +278,7 @@
                         </div>
                         <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                     </div>
-                    <div class="panel-card">
+                    <div class="panel-card" id="admin-activity-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                             <h3 style="margin:0;">Recent admin activity</h3>
                             <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
@@ -473,7 +473,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Catalog &amp; Providers</h2>
-                    <p>Audit the courses and internships in the catalogue, manage the provider registry, and watch the catalogue sync.</p>
+                    <p>Audit the courses and internships in the catalogue, manage the provider registry, and watch the catalogue sync. <span id="admin-catalog-export-note"></span></p>
                 </div>
             </div>
 
@@ -1444,8 +1444,11 @@
                An empty log answered "Activity log cleared.", which is a confirmation for
                something that did not happen. It says what happened instead. */
             const actRoot = document.getElementById('admin-recent-activity');
-            if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">'
-                + (emptied ? 'Activity log cleared.' : 'There was nothing recorded to clear.') + '</div>';
+            if (actRoot) actRoot.innerHTML = '';
+            /* the card holds nothing once its entries are gone, so it goes with them */
+            const actCard = document.getElementById('admin-activity-card');
+            if (actCard) actCard.hidden = true;
+            if (emptied && actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
         }
 
         // The scopes recorded for this account: the permissions record first, then whatever
@@ -2602,14 +2605,16 @@
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
                 ].filter(r => window.HYT_PERMS.can(r.perm));
-                attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
+                /* Four rows reading "nothing waiting" under four zeros said one thing four times
+                   and read as an empty table. When every queue is empty it is said once, in one
+                   sentence, and the rows come back the moment one of them has something in it. */
+                const allQuiet = attnRows.length > 0 && attnRows.every(r => r.value === 0);
+                attnRoot.innerHTML = allQuiet
+                    ? '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing is waiting on you: no post approvals, no courses or internships awaiting approval, and no reported items.</p>'
+                    : attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
                     <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">${r.value === null ? 'waiting for the server to answer' : (r.value > 0 ? 'routed to ' + window.HYT_PERMS.recipientsLabel(r.perm) + (window.HYT_PERMS.recipientsSource ? ' \u00b7 ' + window.HYT_PERMS.recipientsSource() : '') : 'nothing waiting')}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value === null ? ADMIN_UNKNOWN : r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
-                /* This line used to end by saying the seeded posts, reports and support threads
-                   were invented demo records "labeled as such". There is no seeder for posts,
-                   reports or support threads in this frontend or in the lite server, and neither
-                   list carries a per-row demo label, so the sentence claimed a labelling that did
-                   not exist. It is gone; what is left says only where these counts came from. */
-                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
+                /* No line under the list. It said where the counts came from, which is a
+                   justification for a number, and the rows already say what they count. */
             }
             /* The two buttons in the overview's header both need manage_users: provisioning creates
                an account, and Manage Users opens the table that changes them. An account without
@@ -2759,7 +2764,8 @@
                     + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-top:.15rem;padding-top:.6rem;border-top:1px solid var(--color-border);font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;">'
                     + '<span>Accounts in all</span><span>' + (Number(srv.total) || 0).toLocaleString() + '</span>'
                     + '</div>';
-                if (srcNote) rolesRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.55rem 0 0;font-size:.76rem;">Counted from the accounts stored on this device' + srcNote + '</p>');
+                /* No line under the bars: it repeated "on this device" twice and justified the
+                   figure instead of naming it. */
                 }
             }
 
@@ -2790,9 +2796,14 @@
                     ? 'Nothing has been recorded on this device yet, so there is nothing to clear.'
                     : 'Remove the recorded entries from this browser.';
             }
+            /* An empty log drew a bordered card holding one sentence and a disabled Clear button:
+               a panel with nothing in it and a control that cannot fire. With nothing recorded the
+               card is not drawn at all, and it comes back with the first entry. */
+            const actCard = document.getElementById('admin-activity-card');
+            if (actCard) actCard.hidden = logged.length === 0;
             if (actRoot && !_activityCleared) {
                 if (!logged.length) {
-                    actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
+                    actRoot.innerHTML = '';
                 } else {
                     actRoot.innerHTML = logged.slice(0, 8).map(i => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
@@ -3950,7 +3961,10 @@
                 + (o.spark ? '<span class="hyt-kpi8-spark">' + o.spark + '</span>' : '')
                 + '</div>'
                 + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + (o.static ? ' data-count-static' : '') + '>' + o.value + '</strong>'
-                + (o.basis ? '<span class="hyt-kpi8-basis">' + o.basis + '</span>' : '')
+                /* No line under the figure. Each card carried a paragraph justifying its own
+                   number - eight of them in a row - and a reader who wants the number should not
+                   have to read a defence of it first. A fact the figure cannot show belongs in the
+                   label or in the panel the number opens. */
                 + '</article>';
         }
 
@@ -4012,19 +4026,10 @@
             const n = (v) => Number(v || 0).toLocaleString();
             const c = counts || {};
             const providers = d.providers || [];
-            const byType = providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
-            const typeParts = [
-                { n: byType.university || 0, label: 'universities' },
-                { n: byType.company || 0, label: 'companies' },
-                { n: (byType.individual_publisher || 0) + (byType.individual || 0), label: 'individuals' },
-                { n: (byType.other || 0) + (byType.unknown || 0), label: 'other types' }
-            ].filter((p) => p.n > 0).map((p) => n(p.n) + ' ' + p.label).join(' · ');
             const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
-            const mapped = Object.values(d.providerCourses || {}).reduce((t, ids) => t + (ids ? ids.length : 0), 0);
             const countries = new Set(providers.map((p) => p.country).filter(Boolean));
             const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
             const courses = c.courses != null ? c.courses : (d.catalog || []).length;
-            const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
             const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
             const spark = (V && postingsByDay && postingsByDay.last14 && postingsByDay.last14.length >= 3)
@@ -4038,39 +4043,43 @@
                    below are quantities that may arrive. See the note in js/count-up.js. */
                 { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
-                    value: '—', basis: 'every registered account this console can count, split by the role it holds' },
-                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
-                    /* The value is the catalogue's own count; the front door prints the browsable
-                       total, which adds the rows an administrator typed in. The basis names both
-                       sets the value leaves out, so the two numbers reconcile. */
-                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' },
+                    value: '\u2014' },
+                /* This figure is the collected catalogue. The pool a visitor browses is larger,
+                   because the courses page appends the rows an administrator typed in (10,063 +
+                   442 = 10,505) and prints both parts in one line there. The label says which
+                   count this is, so the two numbers no longer need a paragraph reconciling them. */
+                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses collected',
+                    value: n(courses) },
                 { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
-                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' },
+                    value: n(c.providers != null ? c.providers : providers.length) },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
-                    value: n(withCourses), basis: partial
-                        ? 'carry at least one course, of the ' + n(c.providers != null ? c.providers : providers.length) + ' providers in the registry'
-                        : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') },
+                    value: n(withCourses) },
                 { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
-                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark },
+                    value: n(postings), spark: spark },
                 { from: c.internships != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
-                    value: n(opps), basis: 'listed in the opportunities catalogue' },
+                    value: n(opps) },
                 /* this one is counted in the browser from the provider records, and falls back to
                    counts.json only when the export carries no provider countries at all */
                 { from: countries.size ? 'export' : (c.countries != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
-                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' },
+                    value: n(countries.size || c.countries || 0) },
                 { from: c.logos != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
-                    value: n(marks), basis: 'distinct provider marks on file' }
+                    value: n(marks) }
             ];
             /* A figure counted from the export now names the day that export was computed on its
                own card, beside the number, where whoever reads the number is already looking.
                counts.json was computed on 2026-12-11; three days later it is still the honest
                source for these six figures, and it says so here instead of in a footnote. */
+            /* The day the catalogue export was computed is a fact no figure can show, so it is
+               said once, in the Catalog panel these numbers open, rather than on eight cards. */
             const countedOn = (counts && counts.generated) || null;
-            if (countedOn) {
-                const day = (window.HYT_LABELS && window.HYT_LABELS.date) ? (window.HYT_LABELS.date(countedOn) || countedOn) : countedOn;
-                cards.forEach(function (card) {
-                    if (card.from === 'counts') card.basis = card.basis + ' \u00b7 from the catalogue export computed ' + day;
-                });
+            const exportNote = document.getElementById('admin-catalog-export-note');
+            if (exportNote) {
+                if (countedOn) {
+                    const day = (window.HYT_LABELS && window.HYT_LABELS.date) ? (window.HYT_LABELS.date(countedOn) || countedOn) : countedOn;
+                    exportNote.textContent = 'Catalog figures count the export computed ' + day + '.';
+                } else {
+                    exportNote.textContent = '';
+                }
             }
             /* The accounts card is the one figure whose source is inside this page: the rows the
                account table below renders. Any repaint of the strip - a catalogue update, a return
