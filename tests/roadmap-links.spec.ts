@@ -161,8 +161,12 @@ test('a line says what the catalogue backs, and the row says the sentence before
 test('a pair the catalogue says nothing about gets a plain line and nothing invented', async ({ page }) => {
   await openPlan(page);
 
-  // a box of the person's own: no catalogue row behind it, so no claim can be made about it
-  await page.locator('.hyt-own-summary').click();
+  // a box of the person's own: no catalogue row behind it, so no claim can be made about it.
+  // The page opens its own-box details by default now, so a click would close them: open only
+  // when they are shut.
+  const ownBox = page.locator('details.hyt-own-bar');
+  if (!(await ownBox.evaluate((d: any) => d.open))) await page.locator('.hyt-own-summary').click();
+  await expect(page.locator('#hyt-own-label')).toBeVisible();
   await page.locator('#hyt-own-label').fill('Learn Figma basics');
   await page.locator('#hyt-own-add').click();
   await expect.poll(async () => page.locator('#hyt-join-from option').count(), { timeout: 15000 }).toBe(STEPS.length + 1);
@@ -232,7 +236,8 @@ test('nothing animates when motion is off', async ({ page }) => {
   await openPlan(page);
 
   // a card joining the plan is placed, not animated
-  await page.locator('.hyt-own-summary').click();
+  const ownBar = page.locator('details.hyt-own-bar');
+  if (!(await ownBar.evaluate((d: any) => d.open))) await page.locator('.hyt-own-summary').click();
   await page.locator('#hyt-own-label').fill('Learn Figma basics');
   await page.locator('#hyt-own-add').click();
   await expect.poll(async () => page.locator('#hyt-join-from option').count(), { timeout: 15000 }).toBe(STEPS.length + 1);
