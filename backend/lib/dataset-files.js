@@ -131,15 +131,21 @@ async function buildCourseDescriptionShards() {
 /**
  * The card index: one row per course with only the fields a card draws, so the first
  * card on the home page does not wait for the full catalogue to arrive and parse.
- * Descriptions are not in it: a card reads the excerpt from the description shards,
- * which are already one file per id, and the full catalogue loads only for the views
- * that need every key (details, search over descriptions, the galaxy).
+ * The excerpt is in it. It used to be left out on the reasoning that a card reads its
+ * description from the description shards, but nothing on a card ever fetched a shard:
+ * the shards are one file per id and only the details page asks for one. So on the
+ * database path every card arrived with no description at all, and the back of a card -
+ * which prints the record's own prose - came out empty, while the same record read from
+ * the shipped files had its excerpt. Measured on "Introduction to Cybersecurity"
+ * (course-sec-02): full mode drew a back with two facts and no prose, static mode drew
+ * the description. The excerpt is one column already on the same row, so carrying it
+ * costs the index one string per course and saves every card from a blank back.
  */
 async function buildCardIndex() {
   const rows = await queryAll(
     `SELECT id, dataset_id, external_id, title, provider_name, platform, track, faculty, level,
             duration, is_free, certificate, rating, reviews_count, language, region, thumbnail_url,
-            enrollment_url, verified_at, description_source
+            enrollment_url, verified_at, description_source, description
        FROM courses WHERE visibility = 'visible' ORDER BY dataset_position, id`
   );
   const skills = await skillsByOwner('course_skills', 'course_id');
@@ -165,6 +171,8 @@ async function buildCardIndex() {
     put('enrollmentUrl', row.enrollment_url);
     put('verifiedAt', row.verified_at ? String(row.verified_at).slice(0, 10) : null);
     put('descriptionSource', row.description_source);
+    /* the excerpt the card draws, and the prose its back prints */
+    put('description', row.description);
     return card;
   });
 }
