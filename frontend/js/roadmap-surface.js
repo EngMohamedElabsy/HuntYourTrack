@@ -20,6 +20,27 @@
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
 
+        <!-- The canvas tools: one press each for the four mistakes a person makes while
+             arranging a plan by hand. One row, an icon each with its name on hover, and the bar
+             stays at the top of the plan in full screen. Every one of them edits this plan and
+             this browser's own record of it; the ladder a track ships is data under frontend/data,
+             and nothing here writes to it. Erase and Scissors are modes, so they carry
+             aria-pressed; Auto-connect and Auto-number act once and report what they did. -->
+        <section class="hyt-tools-bar" aria-label="Canvas tools">
+            <button type="button" id="hyt-tool-connect" class="hyt-tool-btn hyt-tool-icon" title="Auto-connect: join the boxes in number order" aria-label="Auto-connect: join the boxes in number order">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.1 7.3 16.9 16.7"/><path d="m12.6 17.1 4.6.2-.2-4.6"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-number" class="hyt-tool-btn hyt-tool-icon" title="Auto-number: renumber the boxes in the order they sit" aria-label="Auto-number: renumber the boxes in the order they sit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4 7.5 20"/><path d="M16.5 4l-2 16"/><path d="M4.5 9h16"/><path d="M3.5 15h16"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-erase" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" title="Erase: remove a box you placed" aria-label="Erase: remove a box you placed">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-cut" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" title="Scissors: cut a connection you drew wrong" aria-label="Scissors: cut a connection you drew wrong">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.3 15.7"/><path d="M14.4 14.6 20 20"/><path d="M8.3 8.3 12 12"/></svg>
+            </button>
+        </section>
+
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>

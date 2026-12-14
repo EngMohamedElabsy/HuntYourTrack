@@ -38,6 +38,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var edgeEls = {};
   var markerIds = {};
   var undoStack = [];
+  /* the two canvas tools that stay armed until they are told to stop */
+  var eraseArmed = false, cutArmed = false;
   var connectFrom = null;
   var suppressClick = false;
   var pan = null;
@@ -1004,7 +1006,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function snapshot() {
     return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
-      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText });
+      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText,
+      /* The numbers are the person's too. Auto-number rewrites every one of them in a single press,
+         so an undo that took back the arrangement and left the new numbers behind would be half an
+         undo: the boxes would be where they were and read in an order nobody chose. */
+      nums: state.nums, seq: state.seq });
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -1018,8 +1024,231 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
     state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
+    state.nums = snap.nums || {}; state.seq = Number(snap.seq) || 0;
     save(); render();
     announce('Undone.');
+  }
+
+  /* ── the canvas tools: connect, number, erase, cut ──────────────────────────
+     Four presses for the four mistakes a person makes while arranging a plan by hand. They act on
+     the plan on this canvas and on the person's own record of it, and on nothing else: the ladder a
+     track ships lives in frontend/data and is read here, never written. A shipped track's ladder is
+     data; what these four change is his plan, which is his.
+
+     Each one takes exactly one snapshot before it changes anything, so the page's own Undo takes the
+     whole press back in one step - a bulk connect of thirteen boxes is one undo, not thirteen. */
+
+  /* The order the boxes are drawn in: rows top to bottom, and left to right inside a row. Read off
+     the drawing rather than off state.ids, because that is the order the person can see and check in
+     any of the three layouts. A plan drawn as bands (Layers) has no box of its own to measure, so it
+     falls back to the plan's own order, which is the order those bands are laid out in. */
+  function orderOnScreen() {
+    var rows = [];
+    stepIds().forEach(function (id) {
+      var node = nodeEls[id];
+      if (!node || typeof node.getBoundingClientRect !== 'function') return;
+      var r = node.getBoundingClientRect();
+      if (!r.height) return;
+      rows.push({ id: id, top: Math.round(r.top), left: Math.round(r.left), h: Math.round(r.height) });
+    });
+    if (rows.length < 2) return stepIds();
+    var sorted = rows.slice().sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    var out = [], line = [], lineTop = null, tol = 0;
+    function flush() {
+      line.sort(function (a, b) { return a.left - b.left; });
+      line.forEach(function (x) { out.push(x.id); });
+      line = [];
+    }
+    sorted.forEach(function (r) {
+      /* half a box is the tolerance: two boxes on the same row are never half a card apart
+         vertically, and two rows never overlap by that much, whatever the zoom */
+      var t = Math.max(8, Math.round(r.h * 0.5));
+      if (lineTop === null) { lineTop = r.top; tol = t; }
+      if (Math.abs(r.top - lineTop) > tol) { flush(); lineTop = r.top; tol = t; }
+      line.push(r);
+    });
+    flush();
+    return out;
+  }
+
+  function renumberInOrder() {
+    var order = orderOnScreen();
+    if (!order.length) {
+      announce('There is no box on this plan to number. Add a box and it takes a number of its own.');
+      return false;
+    }
+    var same = order.every(function (id, i) { return numOf(id) === i + 1; });
+    if (same) {
+      announce(order.length === 1
+        ? 'One box, and it is already number 1.'
+        : 'The boxes are already numbered 1 to ' + order.length + ' in the order they sit.');
+      return false;
+    }
+    pushUndo();
+    order.forEach(function (id, i) { state.nums[id] = i + 1; });
+    /* a number is never handed to a different box by itself; this press is the person asking for
+       the sequence to be rewritten, so the next new box continues after the last one here */
+    state.seq = order.length;
+    save(); render();
+    announce('Renumbered ' + order.length + (order.length === 1 ? ' box' : ' boxes') +
+      ' in the order they sit on the canvas: 1 at the top left.', 'Undo', undo);
+    return true;
+  }
+
+  function connectInNumberOrder() {
+    var numbered = stepIds().filter(function (id) { return numOf(id) > 0; })
+      .sort(function (a, b) { return numOf(a) - numOf(b); });
+    if (numbered.length < 2) {
+      announce('Two numbered boxes are needed to join a sequence. Number the boxes first, then press this.');
+      return false;
+    }
+    var pairs = [], already = 0;
+    for (var i = 1; i < numbered.length; i += 1) {
+      var from = numbered[i - 1], to = numbered[i];
+      /* a pair that is already joined either way is left alone: an arrow back the other way is a
+         different claim, and drawing both would say the two boxes come before each other */
+      if (hasEdge(from, to) || hasEdge(to, from)) { already += 1; continue; }
+      pairs.push([from, to]);
+    }
+    if (!pairs.length) {
+      announce('Every pair of numbered boxes is already joined, so there is nothing to connect.');
+      return false;
+    }
+    pushUndo();
+    pairs.forEach(function (p) {
+      /* the same rule the Join row uses: a meaning is only kept when the data backs it for this
+         pair, and two steps in number order do carry "comes before" */
+      var rel = relationsFor(p[0], p[1]).some(function (k) { return k.rel === 'order'; }) ? 'order' : '';
+      /* chain: false is written out, not left to the default. adopt() reads an arrow between two
+         steps with no chain flag as one the page drew for the ladder, and a plan that is a seeded
+         ladder hides those: the lines this press drew would be gone on the next reload. These are
+         the person's arrows, so they say so. */
+      state.edges.push({ id: newEdgeId(), from: p[0], to: p[1], rel: rel, chain: false });
+    });
+    save(); render();
+    announce('Joined ' + pairs.length + (pairs.length === 1 ? ' pair' : ' pairs') +
+      ' of numbered boxes, ' + numOf(numbered[0]) + ' first' +
+      (already ? '. ' + already + ' pair' + (already === 1 ? ' was' : 's were') + ' already joined' : '') +
+      '.', 'Undo', undo);
+    return true;
+  }
+
+  /* Erase and Scissors are modes rather than presses: the person arms one, does it to the box or the
+     line they mean, and it stays armed until they say otherwise, so a run of mistakes is a run of
+     clicks. Escape, or the same button, stops it. */
+  function setErase(on) {
+    eraseArmed = !!on;
+    if (eraseArmed && cutArmed) cutArmed = false;
+    syncTools();
+    if (eraseArmed) {
+      announce('Erase: click a box to take it off your plan. Escape, or the same button, stops erasing.');
+    } else if (!cutArmed) {
+      announce('Erase off.');
+    }
+  }
+
+  function setCut(on) {
+    var next = !!on;
+    if (next && !edgesToDraw().length) {
+      announce('There is no line on this plan to cut. Auto-connect draws the numbered sequence, or drag a box\u2019s dot onto another box.');
+      return;
+    }
+    cutArmed = next;
+    if (cutArmed && eraseArmed) eraseArmed = false;
+    syncTools();
+    if (cutArmed) {
+      announce('Scissors: click a line to cut it. Escape, or the same button, stops cutting.');
+    } else if (!eraseArmed) {
+      announce('Scissors off.');
+    }
+  }
+
+  function syncTools() {
+    var erase = document.getElementById('hyt-tool-erase');
+    var cut = document.getElementById('hyt-tool-cut');
+    if (erase) {
+      erase.setAttribute('aria-pressed', eraseArmed ? 'true' : 'false');
+      erase.classList.toggle('is-on', eraseArmed);
+    }
+    if (cut) {
+      cut.setAttribute('aria-pressed', cutArmed ? 'true' : 'false');
+      cut.classList.toggle('is-on', cutArmed);
+    }
+    if (el.cv) {
+      el.cv.classList.toggle('erasing', eraseArmed);
+      el.cv.classList.toggle('cutting', cutArmed);
+    }
+  }
+
+  function wireTools() {
+    var connect = document.getElementById('hyt-tool-connect');
+    var number = document.getElementById('hyt-tool-number');
+    var erase = document.getElementById('hyt-tool-erase');
+    var cut = document.getElementById('hyt-tool-cut');
+    if (connect && !connect.getAttribute('data-hyt-wired')) {
+      connect.setAttribute('data-hyt-wired', '1');
+      connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
+    }
+    if (number && !number.getAttribute('data-hyt-wired')) {
+      number.setAttribute('data-hyt-wired', '1');
+      number.addEventListener('click', function () { setDrawNote(false); renumberInOrder(); });
+    }
+    if (erase && !erase.getAttribute('data-hyt-wired')) {
+      erase.setAttribute('data-hyt-wired', '1');
+      erase.addEventListener('click', function () { setDrawNote(false); setErase(!eraseArmed); });
+    }
+    if (cut && !cut.getAttribute('data-hyt-wired')) {
+      cut.setAttribute('data-hyt-wired', '1');
+      cut.addEventListener('click', function () { setDrawNote(false); setCut(!cutArmed); });
+    }
+    if (wireTools.done) return;
+    wireTools.done = true;
+    /* The modes are read on the way down, before any box or line sees the press: an armed eraser
+       must not also start a drag, and an armed pair of scissors must not open the courses of the box
+       it was clicked over. The listener sits on the document so it runs ahead of the canvas, the
+       boxes and the arrows, whichever of them the press landed on. */
+    document.addEventListener('pointerdown', function (e) {
+      if (!eraseArmed && !cutArmed) return;
+      var host = document.getElementById('hyt-graph');
+      if (!host || !host.contains(e.target) || !e.target.closest) return;
+      var hitEdge = e.target.closest('.hyt-edge-hit');
+      var note = e.target.closest('.hyt-note');
+      var box = e.target.closest('.hyt-cnode');
+      if (cutArmed) {
+        if (hitEdge) {
+          e.preventDefault(); e.stopPropagation();
+          var group = hitEdge.closest('.hyt-edge');
+          var edgeId = group ? group.getAttribute('data-edge') : '';
+          if (edgeId) removeEdge(edgeId, true);
+          return;
+        }
+        if (note || box) {
+          e.preventDefault(); e.stopPropagation();
+          announce('Scissors cut a line, not a box. Click a line between two boxes, or press the button again to stop cutting.');
+        }
+        return;
+      }
+      if (!note && !box) return;
+      e.preventDefault(); e.stopPropagation();
+      if (note) { removeNote(note.getAttribute('data-note')); return; }
+      var id = box.getAttribute('data-id');
+      var c = itemFor(id);
+      if (!c) return;
+      if (c.ach) {
+        announce('An achievement is a record, not a plan box: Erase leaves it where it is. Remove it from the achievements section instead.');
+        return;
+      }
+      removeNode(id);
+    }, true);
+    /* Escape stops a mode before it leaves full screen: a person who armed the eraser and changed
+       their mind must not be thrown out of the plan for pressing the one key that stops things. */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      if (!eraseArmed && !cutArmed) return;
+      e.preventDefault(); e.stopPropagation();
+      if (eraseArmed) setErase(false);
+      if (cutArmed) setCut(false);
+    }, true);
   }
 
   /* ── node markup ─────────────────────────────────────────────────────────── */
@@ -3397,6 +3626,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     syncLayoutButtons();
     syncDrawNote();
+    syncTools();
   }
 
   /* ── add, remove, templates, own boxes, search, drop ─────────────────────── */
@@ -3977,6 +4207,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function wireToolbar() {
+    wireTools();
     wireJoin();
     wireSettings();
     Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
@@ -4532,7 +4763,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     freshView: freshView,
     addEdge: addEdge,
     removeEdge: removeEdge,
-    add: add
+    add: add,
+    /* the two canvas tools that act once, in the words the bar uses, so a page or a test can hold
+       the bar's buttons to the same functions they press */
+    connectNumbered: connectInNumberOrder,
+    renumber: renumberInOrder
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
