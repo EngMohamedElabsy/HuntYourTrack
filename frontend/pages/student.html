@@ -791,6 +791,15 @@
                 <input type="date" id="ach-finished" />
               </div>
               <div class="hyt-ach-field">
+                <label for="ach-hours">Hours spent (optional)</label>
+                <!-- What the student spent, in their own number. The catalogue's sentence about how
+                     long the course takes is printed beside this field by the suggestion list and is
+                     never parsed into it: one box cannot mean "what the catalogue says" for one
+                     course and "what you spent" for the next. -->
+                <input type="number" id="ach-hours" min="0" max="100000" step="0.5" inputmode="decimal" placeholder="Leave empty if you do not know" />
+                <p class="hyt-ach-hint" id="ach-hours-note" hidden></p>
+              </div>
+              <div class="hyt-ach-field">
                 <label for="ach-started">Started (optional)</label>
                 <input type="date" id="ach-started" />
               </div>
