@@ -600,10 +600,18 @@
            instead of the Remove button dropping to a line of its own. */
         var actions = h('div', 'pf-row-actions');
         if (item.url) {
-            var a = h('a', 'pf-row-link', 'Open');
+            /* "Open" said nothing about what it opened, and it sat beside "Open the file" - two
+               controls with the same word and two different destinations. This one is the issuer's
+               own page, so it says whose it is. */
+            var who = String(item.from || '').trim();
+            var label = who
+                ? (who.length > 20 ? who.slice(0, 20).trim() + '\u2026 page' : who + ' page')
+                : 'Issuer\u2019s page';
+            var a = h('a', 'pf-row-link', label);
             a.href = item.url;
             a.target = '_blank';
             a.rel = 'noopener noreferrer nofollow';
+            a.setAttribute('aria-label', 'Open ' + (who ? who + '\u2019s page' : 'the issuer\u2019s page') + ' for ' + (item.title || 'this row'));
             actions.appendChild(a);
         }
         /* The certificate the student attached, on the row that carries it. A row with a file and
