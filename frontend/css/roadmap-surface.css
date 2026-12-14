@@ -682,3 +682,29 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
    not on the page then; the board's one button brings it back when he presses it. */
 #hyt-roadmap-surface.is-empty-plan .hyt-own-bar { display: none; }
 #hyt-roadmap-surface.is-empty-plan.own-open .hyt-own-bar { display: block; }
+/* ── the plan file bar ────────────────────────────────────────────────────────
+   Export writes one JSON file and import reads one back. It sits above the surface's tabs
+   because a file is the whole plan rather than one tab of it, and it is styled as the surface's
+   own tool bar so it reads as part of the page it belongs to. The dropping state is the only
+   thing a drop needs to say: the border goes primary while a file is over the bar. */
+.hyt-rm-file { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 .2rem; padding: .5rem .65rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+.hyt-rm-file.dropping { border-color: var(--color-primary); }
+.hyt-rm-file-label { font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-rm-file-note { flex: 1 1 240px; min-width: 0; margin: 0; font-size: .76rem; color: var(--color-muted-foreground); }
+/* In the tab strip the group sits beside the track chips and drops its own frame: the strip is
+   already one pill of controls, and a framed bar inside it would read as a second strip. Its label
+   and its hint go with the frame, because the two buttons say what they do and the hint is in
+   their titles; the bar keeps them for the case where the strip is not on the page. */
+.hyt-rm-file.in-tabs { margin: 0 0 0 auto; padding: 0; border: 0; background: none; gap: .35rem; flex-wrap: nowrap; }
+/* the chips take the row's free space, so this group sits right of them instead of sharing it */
+.hyt-rm-file.in-tabs.after-plans { margin-left: .35rem; }
+.hyt-rm-file.in-tabs .hyt-rm-file-label,
+.hyt-rm-file.in-tabs .hyt-rm-file-note { display: none; }
+/* On a phone the strip is narrower than its controls once the plan file group is in it (468px of
+   controls in a 375px column, measured), so the group takes its own line inside the same pill
+   instead of pushing the page sideways. Scoped with :has, so a surface without the group keeps
+   the strip exactly as it was. */
+@media (max-width: 720px) {
+    .hyt-rm-tabs:has(.hyt-rm-file) { flex-wrap: wrap; }
+    .hyt-rm-file.in-tabs { margin: 0 0 0 auto; }
+}
