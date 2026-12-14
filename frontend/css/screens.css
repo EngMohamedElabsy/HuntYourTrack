@@ -2824,7 +2824,7 @@ body.gd-mesh-bg {
 .hyt-job-section-head h2 em { font-style: normal; font-size: .72rem; font-weight: 800; padding: .1rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-primary, var(--brand-700)) 12%, transparent); color: var(--color-primary, var(--brand-700)); }
 .hyt-job-section-head p { margin: .28rem 0 0; max-width: 64ch; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-job-section-shown { flex: 0 0 auto; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); white-space: nowrap; }
-.hyt-job-more { margin: .85rem 0 0; align-self: flex-start; padding: .5rem .9rem; border-radius: var(--radius-lg); border: 1px dashed color-mix(in srgb, var(--color-primary, var(--brand-700)) 40%, var(--color-border, var(--neutral-200))); background: transparent; color: var(--color-primary, var(--brand-700)); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: background .18s, border-style .18s; }
+.hyt-job-more { margin: 0; align-self: flex-start; padding: .34rem .72rem; border-radius: var(--radius-pill); border: 1px dashed color-mix(in srgb, var(--color-primary, var(--brand-700)) 40%, var(--color-border, var(--neutral-200))); background: transparent; color: var(--color-primary, var(--brand-700)); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; transition: background .18s, border-style .18s; }
 .hyt-job-more:hover { border-style: solid; background: color-mix(in srgb, var(--color-primary, var(--brand-700)) 6%, transparent); }
 @media (max-width: 620px) {
   .hyt-job-statusbar { flex-direction: column; align-items: stretch; gap: .5rem; }
@@ -2832,6 +2832,7 @@ body.gd-mesh-bg {
   .hyt-job-view-field { flex: 1 1 0; min-width: 0; }
   .hyt-job-view-field select { width: 100%; }
   .hyt-job-section-head { flex-direction: column; align-items: flex-start; gap: .3rem; }
+  .hyt-job-section-tools { justify-content: flex-start; }
   .hyt-job-section-shown { white-space: normal; }
   .hyt-job-index { gap: .35rem; }
   .hyt-job-index-chip { font-size: .76rem; padding: .36rem .62rem; }
@@ -4732,17 +4733,17 @@ a.hyt-people-card:focus-visible {
 }
 
 /* ── The three defects the owner caught at 00:01 ────────────────────────────────
-   1. The group footer put the remaining count inside the button, so the pill read
-      "Show 18 more in Egypt · 104 left" and the counter sat on the pill's own right edge, dim and
-      clipped. The count is its own element beside the button, with a gap between them.
+   1. A group's remaining postings used to be a row under its cards, carrying the number 18 inside
+      the button and a separate "104 left" counter beside it. He read that row as one more filter
+      sitting in the middle of the page, so the control moved into the section head, beside the
+      "Showing 6 of 110" it changes: nothing filtering-shaped sits among the cards now.
    2. A provider's picture was cropped by a 16:9 box: a diagram lost its top labels. The picture is
       shown whole, with the card's own ground behind the letterbox, so nothing is cut.
    3. A card whose content is shorter than its row left a band of empty card above the action row.
       The prose takes that height, so the band sits inside the description where it reads as the
       end of the text, not as a gap under a bordered box. */
-.hyt-job-more-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin: .85rem 0 0; }
-.hyt-job-more-row .hyt-job-more { margin: 0; }
-.hyt-job-more-left { font-size: .78rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); white-space: nowrap; }
+.hyt-job-section-tools { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
+.hyt-job-section-tools .hyt-job-more { margin: 0; }
 
 /* The picture fills the band, edge to edge, with no letterbox.
    object-fit: contain was set earlier tonight to stop a wide provider diagram being cropped, and it
