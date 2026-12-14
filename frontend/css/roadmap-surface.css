@@ -50,26 +50,11 @@
         .hyt-edge-temp { stroke-dasharray: 6 5; opacity: .9; }
         .hyt-edge-hit:hover + .hyt-edge-line { stroke-width: 3; }
         .hyt-edge-hit:focus-visible + .hyt-edge-line { stroke-width: 3.4; stroke-dasharray: 9 5; }
-        /* Flow layouts. The chain is a row per layer: a card keeps the width its own words need
-           and a row that does not fit scrolls, because a squeezed card loses its title (46px wide
-           cards on a 14-step ladder, measured) and a row that is merely clipped is unreachable. */
-        .hyt-chain { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
-        /* min-width: 0 on the row and the track is what lets the track be the scroll container:
-           a flex item's automatic minimum is its content's width, so without it the row grew to
-           the width of its cards (870px inside a 298px chain on a 375px phone) and the cards past
-           the edge were clipped by the page instead of reachable by the row's own scrollbar. */
-        .hyt-chain-row { display: block; min-width: 0; width: 100%; }
-        .hyt-chain-label { display: flex; align-items: baseline; gap: .5rem; margin: 0 0 .3rem; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); }
-        .hyt-chain-num { font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-foreground); }
-        .hyt-chain-track { min-width: 0; max-width: 100%; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: .5rem; overflow-x: auto; overflow-y: hidden; padding: 2px 2px .55rem; scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
-        .hyt-chain-track > .hyt-node { flex: 0 0 232px; width: 232px; min-width: 232px; max-width: 232px; }
-        .hyt-chain-track > .hyt-link { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; }
-        .hyt-chain-track::-webkit-scrollbar { height: 10px; }
-        .hyt-chain-track::-webkit-scrollbar-track { background: transparent; }
-        .hyt-chain-track::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-muted-foreground) 35%, transparent); border-radius: var(--radius-pill); }
-        .hyt-chain-hop { display: flex; justify-content: flex-start; padding-left: 2.4rem; color: var(--color-muted-foreground); }
-        @media (max-width: 720px) { .hyt-chain-track > .hyt-node { flex: 0 0 258px; width: 258px; min-width: 258px; max-width: 258px; } }
-        .hyt-tbus { transition: width .15s, margin-left .15s; }
+        /* The horizontal chain draws on the canvas, like Layers: its columns are bands turned
+           ninety degrees and reuse .hyt-band-face / .hyt-band-kicker / .hyt-band-arm, so the two
+           ordered views cannot drift apart into two type systems. The row-and-glyph chain that
+           used to live here - .hyt-chain, .hyt-chain-row, .hyt-chain-track, .hyt-chain-hop,
+           .hyt-tbus and the .hyt-tree branch columns behind them - is gone with its renderer. */
         /* A note: a box the person wrote, drawn so it can never be mistaken for a course card -
            dashed edge, paper tint, no lane colour, no step number. */
         .hyt-cv.drawing-note { cursor: crosshair; }
@@ -123,8 +108,6 @@
         .hyt-node:hover .hyt-node-x, .hyt-node:focus-within .hyt-node-x { opacity: 1; }
         @media (hover: none) and (pointer: coarse) { .hyt-node .hyt-node-actions { opacity: 1; pointer-events: auto; } }
         /* flow layouts: the remove button sits in the head row, so the provider name keeps its room */
-        .hyt-tree .hyt-node.step .hyt-node-actions, .hyt-chain .hyt-node.step .hyt-node-actions { top: 6px; bottom: auto; }
-        .hyt-tree .hyt-node.step .hyt-node-prov, .hyt-chain .hyt-node.step .hyt-node-prov { padding-right: 0; }
         .hyt-node .hyt-step-chev { margin-left: auto; padding-left: .35rem; font-size: .95rem; font-weight: 800; color: var(--color-muted-foreground); }
         .hyt-node .hyt-node-courses { margin-top: .45rem; padding-top: .35rem; border-top: 1px solid var(--color-border); }
         .hyt-node .hyt-node-courses ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .22rem; }
