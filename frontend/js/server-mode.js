@@ -63,7 +63,32 @@
     return h;
   }
 
+  /* One read in flight per address.
+   *
+   * On load, several parts of a page ask for the same thing at the same moment - the shell asks for
+   * the account, the strip asks for saves, the dock badge asks for saves again - and each got its
+   * own request: measured on student.html, 31 requests for 19 distinct addresses, 8 of them
+   * overlapping the same address already in flight. Two readers of one answer do not need two
+   * answers, and the server was doing the work twice.
+   *
+   * Only GETs are shared, and only while the request is open: the entry is dropped the moment it
+   * settles, so a read that follows a write still sees the write. A POST or a PATCH is never
+   * shared - two identical writes are two writes. */
+  var inflightReads = {};
+
   async function request(method, path, body) {
+    var key = (method === 'GET' && body === undefined) ? path : null;
+    if (key && inflightReads[key]) return inflightReads[key];
+    var pending = send(method, path, body);
+    if (key) {
+      inflightReads[key] = pending;
+      var drop = function () { delete inflightReads[key]; };
+      pending.then(drop, drop);
+    }
+    return pending;
+  }
+
+  async function send(method, path, body) {
     var opts = { method: method, headers: headers(body === undefined ? {} : { 'Content-Type': 'application/json' }) };
     if (body !== undefined) opts.body = JSON.stringify(body);
     /* No server behind this page: the demo session answers, with the same shape and the same
