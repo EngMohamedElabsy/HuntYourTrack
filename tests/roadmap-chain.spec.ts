@@ -50,7 +50,7 @@ async function seedPlan(page: Page) {
       done: {},
       placed: {},
       cardText: {},
-      cards: [],
+      cards: [{ id: 'note-1', x: 150, y: 260, w: 280, h: 150, text: 'Ask the mentor about the deadline' }],
       nums: Object.fromEntries(ids.map((id: string, i: number) => [id, i + 1])),
       seq: ids.length,
       showNums: true,
@@ -200,4 +200,28 @@ test('a box sits in the column of its layer, in the same order as its Layers ban
   expect(chain.map((c) => c.kicker)).toEqual(bands.map((b) => b.kicker));
   expect(chain.map((c) => c.titles)).toEqual(bands.map((b) => b.titles));
   expect(chain[0].titles).toHaveLength(2);
+});
+
+/* A note belongs to the free canvas. The ordered views are the plan's shape, and a note has no
+   place in that order - which the code has said since notes shipped, while nothing took them off
+   the canvas: on the merged main two notes were drawn over LAYER 3 and LAYER 4. */
+test('a note is on the free canvas only, not drawn over the chain', async ({ page }) => {
+  await seedPlan(page);
+  await openPlan(page);
+  await expect(page.locator('#hyt-graph .hyt-note')).toHaveCount(1);
+
+  await page.locator('[data-layout="chain"]').click();
+  await settledIn(page, '#hyt-graph .hyt-col');
+  await expect(page.locator('#hyt-graph .hyt-note')).toHaveCount(0);
+
+  await page.locator('[data-layout="layers"]').click();
+  await settledIn(page, '#hyt-graph .hyt-band-layer');
+  await expect(page.locator('#hyt-graph .hyt-note')).toHaveCount(0);
+
+  /* and the note is not deleted: the canvas has it back, with its words */
+  await page.locator('[data-layout="canvas"]').click();
+  await expect(page.locator('#hyt-graph .hyt-note')).toHaveCount(1);
+  await expect(page.locator('#hyt-graph .hyt-note')).toContainText('Ask the mentor about the deadline');
+  const kept = await page.evaluate(() => (window as any).HYT_ROADMAP.state.cards.length);
+  expect(kept).toBe(1);
 });
