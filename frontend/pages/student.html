@@ -1476,10 +1476,15 @@
                  rather than to a directory, because "you follow 12" is only useful if the next
                  press can act on the 12. */
               '<p class="text-muted" style="margin:.6rem 0 0;font-size:.82rem;">' +
-              '<a href="#student-followed-updates-card">See them, and leave one, below</a></p>',
-            source: followState.source === 'account'
-              ? "Your account's own follows, read from GET /follows."
-              : "This browser's copy of your follows: the account has not answered yet, so this is what this device remembers."
+              '<a href="#student-followed-updates-card">See them, and leave one, below</a></p>' +
+              /* where the count comes from, in words: the card used to print the endpoint it reads,
+                 and the chart card's caption prefixed the sentence with "Plots", which is not what a
+                 follow count does */
+              '<p class="text-muted" style="margin:.5rem 0 0;font-size:.78rem;">' +
+              (followState.source === 'account'
+                ? 'Kept on your account, from the follows saved there.'
+                : "This browser's copy of your follows: the account has not answered yet, so this is what this device remembers.") +
+              '</p>'
           }));
         }
 
