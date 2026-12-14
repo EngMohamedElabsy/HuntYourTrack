@@ -13,6 +13,61 @@ permissions:
   contents: read
 
 jobs:
+  # Stage 0: does this diff have anything for the data path to read?
+  #
+  # Data Path boots MySQL 8 and MongoDB 7, builds the schema, seeds it, re-projects frontend/data and
+  # then runs the eighteen database suites. On a change to a stylesheet or a card that is 75-110
+  # seconds of services and setup spent proving a database the diff never touched still works, and it
+  # is one more check every frontend merge waits on. This job answers one question - did the diff
+  # touch anything outside frontend/, or anything under frontend/data, which is the database's own
+  # projection - and the data path reads the answer. The data path job still reports on every pull
+  # request, as skipped where it does not apply, so the required-check list is unchanged and nothing
+  # quietly stops reporting.
+  #
+  # Conservative on purpose: anything this cannot classify runs the data path. A file outside
+  # frontend/ can reach the database, the seed or the files the export writes, and a Markdown file
+  # cannot, which is the only thing taken on trust here.
+  changes:
+    name: 🧭 0. Which paths changed
+    runs-on: ubuntu-24.04
+    outputs:
+      data: ${{ steps.scope.outputs.data }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Decide whether the data path has anything to read
+        id: scope
+        run: |
+          set -eo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "Not a pull request (${{ github.event_name }}): the data path runs."
+            echo "data=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          # A fetch that cannot reach both commits must not fail the check: it runs the data path
+          # instead, which is the same answer it gave before this job existed.
+          if ! git fetch --no-tags --depth=1 origin "$base" "$head"; then
+            echo "Could not read both commits; running the data path."
+            echo "data=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$base" "$head")"
+          echo "Files this pull request changes:"
+          printf '%s\n' "$changed" | sed 's/^/  /'
+          # Outside frontend/ a file can reach the database, the seed or the export.
+          others="$(printf '%s\n' "$changed" | grep -vE '^frontend/' | grep -vE '\.md$' || true)"
+          # frontend/data is written from the database, so a change there is a claim about it.
+          data="$(printf '%s\n' "$changed" | grep -E '^frontend/data/' || true)"
+          if [ -z "$others" ] && [ -z "$data" ]; then
+            echo "Frontend-only diff: nothing for the data path to read."
+            echo "data=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # Stage 1: Architecture & Code Standards
   code-standards:
     name: 📐 1. Architecture & Asset Standards
@@ -227,6 +282,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          # The lockfiles are the cache key, so a dependency change misses the cache and a
+          # stylesheet change does not pay for one. Both trees, because the root install and the
+          # backend install are separate and the browser job runs both.
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
 
       # The runner image carries packages.microsoft.com in its apt sources, and when that host
       # answers 403 every apt-get update in the job fails. That is how the browser suite died for
@@ -370,6 +432,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          # The lockfiles are the cache key, so a dependency change misses the cache and a
+          # stylesheet change does not pay for one. Both trees, because the root install and the
+          # backend install are separate and the browser job runs both.
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
 
       - name: Install Root & Backend Dependencies
         run: |
@@ -483,6 +552,11 @@ jobs:
   # instead of drifting until someone notices on the site.
   data-path:
     name: 🗄️ 6. Data Path (database -> frontend/data)
+    needs: [changes]
+    # Skipped on a frontend-only diff, which the job above decides: see its comment. A skipped job
+    # reports as skipped on the pull request, so the required check keeps reporting and nothing has
+    # to be re-registered in branch protection.
+    if: needs.changes.outputs.data == 'true'
     runs-on: ubuntu-24.04
     services:
       mysql:
@@ -526,6 +600,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          # The lockfiles are the cache key, so a dependency change misses the cache and a
+          # stylesheet change does not pay for one. Both trees, because the root install and the
+          # backend install are separate and the browser job runs both.
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
