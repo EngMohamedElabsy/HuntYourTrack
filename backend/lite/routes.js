@@ -2091,6 +2091,26 @@ router.get('/people/:id', requireAuth, (req, res) => {
   });
 });
 
+/* The published profile behind one account, for a reader with no account: the lite twin of
+   GET /people/:id/public in backend/routes/social.api.routes.js.
+ *
+ * Same gate as the MySQL route - a live link for the account, never a revoked one, never an
+ * administrator - and the same body GET /profiles/:id answers, so a page cannot tell which layer
+ * it reached. An account that never published and an id that is not an account answer the same 404
+ * with the same sentence, because telling them apart is exactly what the switch takes back. */
+router.get('/people/:id/public', (req, res) => {
+  const id = String(req.params.id || '').trim();
+  const state = loadState();
+  const found = (state.users || []).find((u) => String(u.uuid) === id || String(u.id) === id) || null;
+  const live = found
+    && String(found.role || 'student').toLowerCase() !== 'admin'
+    && String(found.status || 'active') === 'active'
+    ? liveLinkFor(state, String(found.id))
+    : null;
+  if (!live) return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
+  res.json({ success: true, published: { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } });
+});
+
 /* The short profile link: the lite twin of backend/routes/profiles.api.routes.js.
  *
  * `state.profiles` is keyed by the link id, not by the account: the id is 22 random characters and
