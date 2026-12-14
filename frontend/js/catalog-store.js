@@ -1917,9 +1917,15 @@
             .replace(/\s*&\s*/g, ', ')
             .replace(/\s*\/\s*/g, ', ')
             .replace(/\s+/g, ' ').trim();
+        /* A record's own answer first; where it has none, the line authored for its track, which
+           says who the track serves rather than inventing anything about this row. A row whose
+           track has no line keeps the block off the card. */
+        const trackLine = window.HYT_LABELS && window.HYT_LABELS.trackAudience
+            ? window.HYT_LABELS.trackAudience(item.faculty || item.discipline || item.track || '')
+            : '';
         const forLine = isCourse
-            ? stageLabel.replace(/\s*&\s*/g, ' and ')
-            : (window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || ''));
+            ? (stageLabel.replace(/\s*&\s*/g, ' and ') || trackLine)
+            : ((window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) || trackLine);
         const givesLine = isCourse ? String(item.certificate || '').trim() : String(item.stipend || item.stipendEn || '').trim();
         // "General" is the catalog's way of saying it filed the row nowhere, so it is not
         // printed as a field: a student learns nothing from it, and the same word fills 3,783 rows.
