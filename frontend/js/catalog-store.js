@@ -1809,8 +1809,20 @@
         const reviewsPill = reviewCount
             ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on the provider's page">${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'}</span>`
             : '';
+        /* An internship card said nothing about how long the internship runs or when the
+           application closes, while the job card beside it printed Posted. Both are the record's
+           own fields - term ("8 - 16 weeks") and deadline - so both print where the record states
+           them, and a record that states neither prints no line rather than an invented one. */
+        const termText = String(item.term || item.termEn || '').trim();
+        const oppWhere = String(item.location || item.locationEn || '').trim();
+        const applyByRaw = item.deadline || item.endDate || '';
+        const applyBy = applyByRaw ? (function (v) {
+            const d = new Date(String(v).slice(0, 10) + 'T12:00:00');
+            return isNaN(d.getTime()) ? String(v)
+                : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        })(applyByRaw) : '';
         const schedHas = isCourse ? !!(item.duration || levelLabel)
-            : !!((item.term || item.termEn) || (item.location || item.locationEn));
+            : !!(termText || applyBy || oppWhere);
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [];
         // ── the cover a card wears when the provider published no photograph ──
         // Drawn from the record itself: the provider's own initial set huge and cropped by the
@@ -2012,7 +2024,7 @@
                             <div class="hyt-sched-row">
                                 ${isCourse
                                     ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}${levelLabel ? `<span><strong>Level:</strong> ${escapeHtml(levelLabel)}</span>` : ''}`
-                                    : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</span>` : ''}`}
+                                    : `${termText ? `<span><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}${applyBy ? `<span><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}${oppWhere ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}`}
                             </div>
                         </div>` : ''}
                         ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
