@@ -95,7 +95,7 @@ sentence so a demo can be debugged.
 | POST | `/auth/sessions/revoke` | session | `id` | 200 `{revoked:id}`. Another account's id is 404; the current session is 400. |
 | POST | `/auth/password` | session | `currentPassword, newPassword (8+)` | 200 `{changed:true}` |
 | GET | `/auth/mail-status` | — | — | 200 `{configured, transport}` — whether a message can leave this build at all (`transport` is `http` or `development`). Names no account, address or message: the sign-in card reads it to write a sentence about the reset that is true of the build it is running. |
-| POST | `/auth/forgot` | — | `email` | 200 `{sent:true}` whether or not the address exists, or 429 once the account or client limit is reached (§6). |
+| POST | `/auth/forgot` | — | `email` | 200. With a mail transport: `{success, sent:true, emailConfigured:true}` — the same answer whether or not the address exists — or 429 once the account or client limit is reached (§6). With the development transport, which cannot send anything: `{success, sent:false, emailConfigured:false}`, plus `devResetUrl` when that address has an account and a link could be built, or `linkUnavailable:true` when the server has no `PUBLIC_ORIGIN` to build one from. The card shows that link, because a build with no transport has no inbox anyone can open. |
 | POST | `/auth/reset` | — | `token, newPassword (8+)` | 200 `{reset:true}`; every session of that account ends. |
 | GET | `/auth/dev-mailbox` | admin + `manage_settings` | — | 200 `{transport, messages}` — the development outbox, which holds reset links. |
 | POST | `/auth/admin/provision` | admin + `manage_users` | `email, password (8+), name, scopes[]` | 201 `{user}`. Unknown scope names are 400 before any row is written. |

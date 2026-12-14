@@ -816,19 +816,34 @@ function adminScopesFrom(body) {
   return out;
 }
 
-/* Ask for a reset link. The answer is the same whether or not the address has an account:
- * telling a stranger which addresses are registered is the thing this endpoint must not do. */
+/* Ask for a reset link. With a real transport the answer is the same whether or not the address
+ * has an account: telling a stranger which addresses are registered is the thing this endpoint
+ * must not do.
+ *
+ * On a build with the development transport there is no inbox to read - the link is written to the
+ * server log and kept in the admin outbox, and a person resetting their own password can open
+ * neither - so the link itself comes back in the answer and the card shows it. That build cannot
+ * send a message at all, so `sent` is false and `emailConfigured` says why; a build with a
+ * transport never carries a link, whatever the caller asks for. Gated on the transport the process
+ * is really running (lib/mail.js), never on an environment name.
+ *
+ * The trade the development branch makes: an address with no account gets no link, so on a demo
+ * build the answer does tell a caller which addresses exist. That is inherent in showing the link
+ * at all, and it is confined to builds that cannot send mail and are demos by definition. */
 router.post('/forgot', asyncHandler(async (req, res) => {
   const email = String((req.body || {}).email || '').trim().toLowerCase();
-  const answer = { success: true, sent: true };
+  const developmentTransport = mail.mode() !== 'http';
+  const answer = { success: true, sent: !developmentTransport, emailConfigured: !developmentTransport };
   if (!EMAIL_RE.test(email)) { res.json(answer); return; }
   if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
 
   if (!reset.configuredOrigin()) {
     /* Fail closed and say why. A link built from anything the caller sent is the hole this
-       replaced; a link built from nothing is not worth sending. */
+       replaced; a link built from nothing is not worth sending. The build-level fact is the same
+       for every address, so a demo build can say it without naming an account. */
     console.error('[reset] PUBLIC_ORIGIN is not set: no reset link can be built, so none is sent. '
       + 'Set it to the origin people reach this site on, for example https://your.host');
+    if (developmentTransport) answer.linkUnavailable = true;
     res.json(answer);
     return;
   }
@@ -836,13 +851,15 @@ router.post('/forgot', asyncHandler(async (req, res) => {
   const row = await one('SELECT id FROM app_users WHERE email = ?', [email]);
   if (row) {
     const token = reset.mintToken();
+    const link = reset.link(token);
     await queryAll(
       `INSERT INTO app_password_resets (id, user_id, token_hash, expires_at, ip)
        VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), ?)`,
       [crypto.randomUUID(), row.id, reset.hashToken(token), reset.TTL_MINUTES, req.ip || null]
     );
-    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(token)) });
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(link) });
     await mongo.logEvent('auth.password.forgot', { actorId: row.id, ip: req.ip });
+    if (developmentTransport) answer.devResetUrl = link;
   }
   res.json(answer);
 }));
