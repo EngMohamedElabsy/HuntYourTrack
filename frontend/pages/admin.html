@@ -233,7 +233,7 @@
             <!-- The page's actions. The group bar names the page; these two are what it can do
                  from here, and they sit in that bar rather than in a second header of their own. -->
             <div class="hyt-page-actions" id="admin-overview-actions">
-                <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
+                <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="openProvisionForm()">+ Provision Admin</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
             </div>
 
@@ -1475,6 +1475,45 @@
             renderAdminUsersTable();
         }
 
+        /* "+ Provision Admin" used to move the page to People and stop there: the form it names is
+           further down that page, so the button promised a create and delivered a scroll. It opens
+           the form now - the page first, then the form itself, with the first field focused, so the
+           press lands where the label says it will. */
+        function openProvisionForm() {
+            /* The press is handled after the click has finished travelling: the console's own
+               handlers run on the same press and the last one wins, which is why a plain call here
+               opened People and was then put back on the page the button was pressed from. */
+            setTimeout(function () {
+                if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+                    window.HYT_WORKSPACE.select('people');
+                }
+                /* The page is switched on this tick, but its section is laid out a tick or two
+                   later: scrolling to a form that still has no box on screen does nothing at all,
+                   which is what left the press on the top of People. So wait for the form to have
+                   a height and a visible section behind it, then move to it. */
+                let tries = 0;
+                (function reveal() {
+                    const submit = document.getElementById('prov-admin-submit');
+                    const form = submit ? submit.closest('form') : null;
+                    const section = form ? form.closest('[data-ws-section]') : null;
+                    const shown = section ? getComputedStyle(section).display !== 'none' : false;
+                    if (form && shown && form.getBoundingClientRect().height > 0) {
+                        /* Straight there, not smoothly: smooth scrolling is an animation, and an
+                           animation does not advance in a background or throttled tab, so the page
+                           would stay exactly where it was and the press would land on the top of
+                           People again. */
+                        const box = form.getBoundingClientRect();
+                        const target = Math.max(0, Math.round(window.scrollY + box.top - (window.innerHeight - box.height) / 2));
+                        window.scrollTo(0, target);
+                        const first = form.querySelector('input, select, textarea');
+                        if (first && !first.disabled) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+                        return;
+                    }
+                    if (tries++ < 20) setTimeout(reveal, 60);
+                })();
+            }, 0);
+        }
+
         function filterUsersByStatus(status) {
             document.getElementById('admin-status-filter').value = status;
             document.querySelectorAll('[data-status-pill]').forEach(b => b.classList.toggle('active', b.dataset.statusPill === status));
@@ -2224,6 +2263,16 @@
                    which reads as the server having answered with none. */
                 const bar = document.getElementById('admin-users-pagination');
                 if (bar) bar.innerHTML = '';
+                /* The line above the table is written here too, or it keeps the last render's
+                   count: a filtered table reading "No account matches this filter" sat under
+                   "Showing 1-8 of 19". */
+                const noneLine = document.getElementById('admin-users-count');
+                if (noneLine) {
+                    const allAccounts = getAdminUsersList().filter((u) => !u.deleted).length;
+                    noneLine.textContent = filtering
+                        ? 'None of ' + allAccounts.toLocaleString()
+                        : 'No rows';
+                }
                 return;
             }
             tbody.innerHTML = paged.map(u => {
@@ -3222,9 +3271,9 @@
                     if (pagerEl) {
                         pagerEl.innerHTML = pages > 1
                             ? '<button type="button" class="btn btn-secondary btn-sm" onclick="setConnectorPage(' + Math.max(1, _connectorPage - 1) + ')"' + (_connectorPage <= 1 ? ' disabled' : '') + '>Previous</button>' +
-                              '<span class="text-muted" style="font-size:.82rem;padding:0 .6rem;">page ' + _connectorPage + ' of ' + pages + ' (' + total + ')</span>' +
+                              '<span class="text-muted" style="font-size:.82rem;padding:0 .6rem;">Connector registry \u00b7 page ' + _connectorPage + ' of ' + pages + ' (' + total + ' rows)</span>' +
                               '<button type="button" class="btn btn-secondary btn-sm" onclick="setConnectorPage(' + Math.min(pages, _connectorPage + 1) + ')"' + (_connectorPage >= pages ? ' disabled' : '') + '>Next</button>'
-                            : '<span class="text-muted" style="font-size:.82rem;">' + total + ' row(s)</span>';
+                            : '<span class="text-muted" style="font-size:.82rem;">Connector registry \u00b7 ' + total + ' row(s)</span>';
                     }
                 })
                 .catch((err) => {
