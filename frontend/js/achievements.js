@@ -248,6 +248,8 @@
       started_on: row.started_on || '',
       ended_on: row.ended_on || '',
       hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
+      repo_url: row.repo_url || '',
+      linkedin_url: row.linkedin_url || '',
       link: row.evidence_url || '',
       /* An image the account keeps has an address (file.url); a file kept in this browser, or one
          kept before the account had an image store, carries its bytes (file.data). */
@@ -431,6 +433,10 @@
       ended_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.ended_on || '')) ? input.ended_on : '',
       hours: String(input.hours === undefined || input.hours === null ? '' : input.hours).trim() === ''
         ? null : (Number.isFinite(Number(input.hours)) ? Math.round(Number(input.hours) * 10) / 10 : null),
+      /* Addresses the reader gave, or empty. The server holds them to the same rule; the store only
+         refuses what it can see is not an address at all. */
+      repo_url: /^https:\/\/(www\.)?github\.com\/[^\s]+\/[^\s]+$/i.test(String(input.repo_url || '').trim()) ? String(input.repo_url).trim().slice(0, 300) : '',
+      linkedin_url: /^https:\/\/(www\.)?linkedin\.com\/(posts|pulse|feed\/update)\//i.test(String(input.linkedin_url || '').trim()) ? String(input.linkedin_url).trim().slice(0, 300) : '',
       link: safeLink,
       file: null,
       createdAt: new Date().toISOString()
@@ -519,6 +525,8 @@
       started_on: record.started_on || '',
       ended_on: record.ended_on || '',
       hours: record.hours === null || record.hours === undefined ? null : record.hours,
+      repo_url: record.repo_url || '',
+      linkedin_url: record.linkedin_url || '',
       link: record.link,
       /* What you add here is part of your profile: the kind is what puts the row on the shared
          profile, and this card used to post none, so everything added here was invisible on the
@@ -644,6 +652,10 @@
         (kept ? '' : ' &middot; not kept') + '</span>');
       if (kept) out.push('<button type="button" class="hyt-ach-link" data-open="' + esc(record.id) + '">Open the certificate</button>');
     }
+    /* Where the project lives and where the student wrote about it. Nothing here when the student
+       gave neither, which is the common case. */
+    if (record.repo_url) out.push('<a class="hyt-ach-link" href="' + esc(record.repo_url) + '" target="_blank" rel="noopener noreferrer">Repository</a>');
+    if (record.linkedin_url) out.push('<a class="hyt-ach-link" href="' + esc(record.linkedin_url) + '" target="_blank" rel="noopener noreferrer">LinkedIn post</a>');
     if (record.link) {
       out.push('<span class="hyt-tag-pill hyt-ach-kind">Link</span>');
       out.push('<a class="hyt-ach-link" href="' + esc(record.link) + '" target="_blank" rel="noopener noreferrer">Open the link</a>');
@@ -1052,6 +1064,8 @@
        the reader picked, not asked for twice. A date they left empty leaves the month empty. */
     var finished = /^\d{4}-\d{2}-\d{2}$/.test(completedOn) ? completedOn.slice(0, 7) : '';
     var link = (document.getElementById('ach-link') || {}).value || '';
+    var repoUrl = (document.getElementById('ach-repo') || {}).value || '';
+    var postUrl = (document.getElementById('ach-post') || {}).value || '';
     var picker = document.getElementById('ach-file');
     var file = picker && picker.files && picker.files[0] ? picker.files[0] : null;
 
@@ -1065,12 +1079,27 @@
       status('The link has to start with http:// or https://.', 'warn');
       return;
     }
+    /* Said out loud rather than dropped quietly: an address the row will not keep is worth one
+       sentence now, not a field that looks filled and saves nothing. */
+    if (String(repoUrl).trim() && !/^https:\/\/(www\.)?github\.com\/[^\s\/]+\/[^\s\/]+\/?(\.git)?$/i.test(String(repoUrl).trim())) {
+      status('The repository has to be the project itself, like https://github.com/you/project, not your profile.', 'warn');
+      var repoField = document.getElementById('ach-repo');
+      if (repoField && repoField.focus) repoField.focus();
+      return;
+    }
+    if (String(postUrl).trim() && !/^https:\/\/(www\.)?linkedin\.com\/(posts|pulse|feed\/update)\//i.test(String(postUrl).trim())) {
+      status('The LinkedIn address has to be the post itself, like https://www.linkedin.com/posts/...', 'warn');
+      var postField = document.getElementById('ach-post');
+      if (postField && postField.focus) postField.focus();
+      return;
+    }
     if (button) { button.disabled = true; button.textContent = 'Saving...'; }
     status('Saving ' + whereKept() + '...', 'info');
 
     add({
       title: title, issuer: issuer, finished: finished, link: link, file: file,
-      completed_on: completedOn, started_on: startedOn, ended_on: endedOn, hours: hoursRaw
+      completed_on: completedOn, started_on: startedOn, ended_on: endedOn, hours: hoursRaw,
+      repo_url: repoUrl, linkedin_url: postUrl
     }).then(function (result) {
       if (button) { button.disabled = false; button.textContent = 'Save this achievement'; }
       if (!result.ok) { status(result.message || 'That could not be saved.', 'warn'); return; }
