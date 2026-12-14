@@ -48,6 +48,47 @@
         }
     }
 
+    /* The stored token when the server would accept it, otherwise ''. "simulated-token-*" is the
+       static build's client-side session and backend/middleware/auth.js refuses it by design, so
+       sending it is worse than sending nothing: it looks like a session and answers 401. */
+    function usableToken() {
+        const token = getToken();
+        if (!token) return '';
+        return String(token).startsWith('simulated-token-') ? '' : token;
+    }
+
+    /* Ask the server for the session token behind this browser's cookie.
+     *
+     * The page gate serves a document on the session cookie, and the cookie carries the same token
+     * the API wants in the Authorization header (backend/lib/session-cookie.js). The copy this
+     * browser stores can be missing or stale - cleared storage, a simulated-token-* left by the
+     * static build, a second tab that signed in - and then the page opens and every call answers
+     * 401, which reads as "signed in, and told to sign in". GET /auth/session-token answers the one
+     * question the page cannot answer for itself, and returns the token the cookie already holds.
+     *
+     * Resolves true when a token was stored, false when there is no live session behind the cookie.
+     */
+    async function reconcileSession() {
+        if (demoOn()) return false;
+        try {
+            /* credentials: 'include' - the cookie is the whole point of this call, and a page
+               served from another origin (a dev server, the static host) only sends it when the
+               request asks for it. Same-origin deployments are unaffected: 'include' sends the
+               same cookies 'same-origin' does. */
+            const response = await fetch(`${API_BASE}/auth/session-token`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'include'
+            });
+            if (!response.ok) return false;
+            const data = await response.json().catch(() => null);
+            if (!data || !data.token) return false;
+            setToken(data.token);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
     /* The account object the pages draw from is part of the session, not a decoration: the pill,
        the menu and "signed in" all read it. A 401 used to clear the token and leave the object
        behind, so a removed or expired account kept being drawn as signed in on every page that
@@ -99,6 +140,10 @@
     }
 
     async function apiRequest(path, options) {
+        return apiRequestOnce(path, options, false);
+    }
+
+    async function apiRequestOnce(path, options, retried) {
         // One switch for the whole page: unless the page was pointed at a server
         // (HYT_API_CONFIG.useServer), no call leaves the browser, so a page can
         // never half-use a server that happens to answer on this origin. With no
@@ -116,7 +161,11 @@
 
         if (hasBody) headers['Content-Type'] = 'application/json';
         if (config.auth) {
-            const token = getToken();
+            /* A page the server's gate served was served on a session cookie. When the stored copy
+               of the token is gone or unusable, take it back from the cookie before sending a
+               request that would answer 401. */
+            if (!usableToken()) await reconcileSession();
+            const token = usableToken();
             if (token) headers.Authorization = `Bearer ${token}`;
         }
 
@@ -156,7 +205,13 @@
         if (!response.ok) {
             const requestError = new Error((data && data.error) || 'Request failed. Please try again.');
             requestError.status = response.status;
-            if (response.status === 401 && config.auth) clearLocalSession();
+            if (response.status === 401 && config.auth) {
+                /* One more try, with the token the cookie carries: the stored one can be stale
+                   while the session behind it is alive. Only when that fails is the browser
+                   actually signed out, and then it is told once, by the page that asked. */
+                if (!retried && await reconcileSession()) return apiRequestOnce(path, options, true);
+                clearLocalSession();
+            }
             throw requestError;
         }
 
@@ -295,6 +350,7 @@
          */
         getToken,
         getSession: getSessionUser,
+        reconcileSession,
 
         /**
          * Sign in and persist the server-issued or resilient local session
