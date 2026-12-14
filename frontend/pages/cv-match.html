@@ -91,6 +91,11 @@
 
       <section class="hyt-panel-card cvm-card" id="cvm-form">
           <h2>Your CV</h2>
+          <!-- An empty dashed box under the word "Your CV" reads as "I have no CV", whatever the
+               figures above it say, and the figures are the half that tells the truth. This line
+               carries the account's stored record, so one panel says both things a reader needs:
+               there is a CV on the account, and this is where a new one goes. -->
+          <p class="cvm-note cvm-stored" id="cvm-stored" hidden></p>
           <label class="cvm-drop" id="cvm-drop" for="cvm-file">
               <strong>Drop a CV here</strong>
               <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
@@ -135,6 +140,7 @@
       <section id="cvm-results" hidden>
           <div class="hyt-panel-card cvm-card">
               <h2>This run</h2>
+              <p class="cvm-note" id="cvm-run-note">These panels are this run's, here in this browser. The record on your account keeps the summary in the figures row above - name, score, skills, how many postings were ranked and when - not the postings list and not the gaps, so a check has to run here to draw them.</p>
               <p class="cvm-note" id="cvm-file-line"></p>
               <ul class="cvm-summary" id="cvm-summary"></ul>
           </div>
@@ -305,7 +311,22 @@
             }
           });
         }
-        document.addEventListener('hyt:cv-record', function (e) { stored(e && e.detail ? e.detail : null); });
+        function storedLine(cv) {
+          var line = document.getElementById('cvm-stored');
+          if (!line) return;
+          if (!cv || !cv.fileName) { line.hidden = true; line.textContent = ''; return; }
+          var when = '';
+          if (cv.checkedAt && window.HYT_TIME && typeof window.HYT_TIME.day === 'function') {
+            when = window.HYT_TIME.day(cv.checkedAt, 'cv checkedAt') || '';
+          }
+          line.textContent = 'On your account: ' + cv.fileName + (when ? ', read ' + when : '') + '. Drop a new one below to check it again.';
+          line.hidden = false;
+        }
+        document.addEventListener('hyt:cv-record', function (e) {
+          var cv = e && e.detail ? e.detail : null;
+          stored(cv);
+          storedLine(cv);
+        });
 
         /* the count follows the run: a stage is added when it starts, so the heading is updated
            on every change rather than once */
