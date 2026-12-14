@@ -18,6 +18,7 @@ const { queryAll, one, query } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
+const { evidenceOf } = require('../lib/evidence');
 
 const router = express.Router();
 
@@ -53,6 +54,14 @@ function achievementOut(row) {
       : null,
     /* an instant, like every other timestamp the student's reads answer (lib/timestamps.js) */
     created_at: isoAt(row.created_at),
+    /* Whether the record holds evidence, and whether its link is an issuer's own page - decided on
+       the server (backend/lib/evidence.js) so a page reads the answer instead of matching URL
+       shapes itself. The page's own rule and the badge's rule were two rules for one word. */
+    evidence: evidenceOf({
+      evidenceType: row.evidence_type,
+      evidenceUrl: row.evidence_url,
+      fileName: row.file_name,
+    }),
   };
 }
 
