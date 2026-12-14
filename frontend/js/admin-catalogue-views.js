@@ -28,8 +28,17 @@
     /* Twelve rows with no search and no order is what made a record past the twelfth
        unreachable, so a screen opens on a page of rows, searches the whole table, and adds a page
        at a time until the reader has what they asked for. */
-    var ROWS_SHOWN = 25;
-    var MORE_STEP = 25;
+    /* Real pages, not a longer table. The courses table holds 10,505 rows on this build, and a
+       table that grows twenty-five rows at a time is a scroll with extra presses: a row past the
+       first screen is reached by pressing, and the bar under it never says which page it is on.
+       A page here is a slice of the filtered list, the bar names the range and the page, and
+       first / previous / next / last each move exactly one page. The zoom sets the row height and
+       the text size together, so a reader can see more rows or read a bigger one, and the level
+       they chose is kept for the next visit. */
+    var PAGE_SIZES = [25, 50, 100, 200];
+    var ZOOM_LEVELS = [85, 100, 115, 130];
+    var PAGE_SIZE_KEY = 'hyt_admin_cat_page_size_v1';
+    var ZOOM_KEY = 'hyt_admin_cat_zoom_v1';
 
     /* The five, in the order he named them. `rows` is what the file holds, `columns` is what this
        screen draws from it - every column named here is a field the file really carries. */
@@ -175,7 +184,9 @@
         filters: {},
         sort: {},
         query: {},
-        shown: {},
+        page: {},
+        size: {},
+        zoom: {},
         rows: []
     };
 
@@ -621,6 +632,9 @@
                 return '<option value="' + esc(s.key) + '"' + (s.key === sort.key ? ' selected' : '') + '>' + esc(s.label) + '</option>';
             }).join('')
             + '</select></label>'
+            /* One control clears the search, the order and every filter at once: a reader who has
+               narrowed a table three ways should not have to find three controls to undo it. */
+            + '<button type="button" class="btn btn-secondary btn-sm hyt-cat-view-clear" data-clear>Clear filters</button>'
             + '</div>';
     }
 
@@ -752,7 +766,7 @@
         });
     }
 
-    function tableHtml(v, rows, shown) {
+    function tableHtml(v, rows, pageRows) {
         if (!rows) return '<p class="hyt-cat-view-note">The file this table reads did not answer, so nothing is claimed about its rows.</p>';
         if (!rows.length) {
             return toolbarHtml(v) + orderRuleHtml(v, rows)
@@ -769,7 +783,7 @@
         var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
         var asOf = isFinite(stampDay) ? stampDay : Date.now();
         var yearAgo = asOf - 365 * 24 * 60 * 60 * 1000;
-        var body = rows.slice(0, shown).map(function (r, at) {
+        var body = pageRows.map(function (r, at) {
             return '<tr' + (isAway(v, r) ? ' class="is-away"' : '') + '>' + v.columns.map(function (c) {
                 var val = r[c.key] == null ? '' : String(r[c.key]);
                 /* a stored value is not a label: the site already maps the catalogue's faculty and
@@ -806,18 +820,141 @@
                 return '<td title="' + esc(stored) + '">' + esc(val) + '</td>';
             }).join('') + actionsHtml(v, r, at) + '</tr>';
         }).join('');
-        var more = rows.length > shown
-            ? '<button type="button" class="btn btn-secondary btn-sm" data-more>Show ' + num(Math.min(MORE_STEP, rows.length - shown)) + ' more</button>'
-            : '';
-        return toolbarHtml(v)
+        /* One block: the bar above the rows, the rows, and the pager under them. The console lifts
+           the table to the top of the page (js/admin-cat-pages.js, promoteTable) so a reader meets
+           rows before preamble, and lifting the wrapper alone would leave the bar that narrows the
+           table and the pager that moves through it stranded under the charts. The block travels
+           as one piece, so the bar stays above the rows and the pager stays under them. */
+        return '<div class="hyt-cat-view-block">'
+            + toolbarHtml(v)
             + orderRuleHtml(v, rows)
-            + '<div class="hyt-cat-view-scroll"><table class="hyt-cat-view-table">'
+            + '<div class="hyt-cat-view-scroll" id="hyt-cat-view-scroll" data-zoom="' + zoomOf(v) + '">'
+            + '<table class="hyt-cat-view-table">'
             + '<thead><tr>' + head + '<th>Actions</th></tr></thead><tbody>' + body + '</tbody></table></div>'
-            + '<p class="hyt-cat-view-note">Showing ' + num(Math.min(shown, rows.length)) + ' of ' + num(rows.length) + ' rows.'
-            + (v.noRemove ? ' ' + esc(v.noRemove) : '')
-            + '</p>'
+            + pagerHtml(v, rows)
+            + (v.noRemove ? '<p class="hyt-cat-view-note">' + esc(v.noRemove) + '</p>' : '')
             + '<p class="hyt-cat-view-note hyt-cat-scroll-hint" hidden>Scroll the table sideways for the rest of the columns; the row\u2019s actions stay on the right.</p>'
-            + (more ? '<div class="hyt-cat-view-foot">' + more + '</div>' : '');
+            + '</div>';
+    }
+
+    /* ── the pager, and the zoom ───────────────────────────────────────────────
+       The range is the slice that is on screen, the page line says which page that is, and a
+       control that cannot move is disabled rather than silently doing nothing. The zoom sits on
+       the same bar because both answer the same question - how much of the table am I looking at
+       - and its level is written onto the table's own wrapper, so the stylesheet and the script
+       read one number instead of two. */
+    function pageSizeOf(v) {
+        var n = Number(state.size[v.key]) || 0;
+        return PAGE_SIZES.indexOf(n) >= 0 ? n : PAGE_SIZES[0];
+    }
+
+    function zoomOf(v) {
+        var n = Number(state.zoom[v.key]) || 0;
+        return ZOOM_LEVELS.indexOf(n) >= 0 ? n : 100;
+    }
+
+    function pagerHtml(v, rows) {
+        var size = pageSizeOf(v);
+        var total = rows.length;
+        var pages = Math.max(1, Math.ceil(total / size));
+        var page = Math.min(pages, Math.max(1, Number(state.page[v.key]) || 1));
+        var start = total ? (page - 1) * size + 1 : 0;
+        var end = total ? Math.min(total, page * size) : 0;
+        var range = total ? num(start) + '\u2013' + num(end) + ' of ' + num(total) : 'No rows match these filters';
+        var atFirst = page <= 1;
+        var atLast = page >= pages;
+        var nav = function (where, label, title, disabled) {
+            return '<button type="button" class="hyt-page-btn" data-page="' + where + '"'
+                + (disabled ? ' disabled aria-disabled="true"' : '')
+                + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">' + label + '</button>';
+        };
+        return '<div class="hyt-pagination-bar hyt-cat-view-pager">'
+            + '<span class="hyt-page-info" id="hyt-cat-view-range">' + range + '</span>'
+            + '<span class="hyt-cat-view-pager-controls">'
+            +   '<label class="hyt-cat-view-filter"><span>Rows per page</span>'
+            +     '<select id="hyt-cat-view-size" aria-label="Rows per page">'
+            +       PAGE_SIZES.map(function (n) { return '<option value="' + n + '"' + (n === size ? ' selected' : '') + '>' + n + '</option>'; }).join('')
+            +     '</select></label>'
+            +   '<span class="hyt-page-btns" role="group" aria-label="Move through the rows">'
+            +     nav('first', '\u00ab First', 'Show the first page of this table', atFirst)
+            +     nav('prev', '\u2039 Previous', 'Show the previous page of this table', atFirst)
+            +     '<span class="hyt-page-info" id="hyt-cat-view-page-of">Page ' + num(page) + ' of ' + num(pages) + '</span>'
+            +     nav('next', 'Next \u203a', 'Show the next page of this table', atLast)
+            +     nav('last', 'Last \u00bb', 'Show the last page of this table', atLast)
+            +   '</span>'
+            +   '<span class="hyt-cat-view-jump">'
+            +     '<label for="hyt-cat-view-jump" class="hyt-cat-view-filter-label">Go to page</label>'
+            +     '<input id="hyt-cat-view-jump" class="hyt-cat-view-jump-input" type="number" min="1" max="' + pages + '" inputmode="numeric" aria-label="Go to page number">'
+            +     '<button type="button" class="hyt-page-btn" data-page-go>Go</button>'
+            +   '</span>'
+            +   '<span class="hyt-cat-view-zoom" role="group" aria-label="Zoom the table: the rows and the text scale together">'
+            +     '<span class="hyt-cat-view-filter-label">Zoom</span>'
+            +     ZOOM_LEVELS.map(function (z) {
+                return '<button type="button" class="hyt-zoom-btn" data-zoom="' + z + '" aria-pressed="' + (z === zoomOf(v) ? 'true' : 'false') + '">' + z + '%</button>';
+            }).join('')
+            +   '</span>'
+            + '</span>'
+            + '</div>';
+    }
+
+    /* The address carries the table, the search, the order, the filters, the page, the page size
+       and the zoom, so a view can be linked and a reload lands on the same rows. replaceState: a
+       keystroke is not a navigation, and Back should leave the console rather than walk back
+       through what was typed. */
+    function syncViewUrl(v) {
+        try {
+            var url = new URL(window.location.href);
+            var p = url.searchParams;
+            if (v.key === 'courses') p.delete('view'); else p.set('view', v.key);
+            var q = String(state.query[v.key] || '').trim();
+            if (q) p.set('q', q); else p.delete('q');
+            var sort = state.sort[v.key];
+            if (sort) p.set('sort', sort); else p.delete('sort');
+            (v.filters || []).forEach(function (flt) {
+                var key = 'f.' + flt.key;
+                var val = (state.filters[v.key] || {})[flt.key];
+                if (val && val !== 'All') p.set(key, val); else p.delete(key);
+            });
+            var page = Number(state.page[v.key]) || 1;
+            if (page > 1) p.set('page', String(page)); else p.delete('page');
+            var size = pageSizeOf(v);
+            if (size !== PAGE_SIZES[0]) p.set('size', String(size)); else p.delete('size');
+            var zoom = zoomOf(v);
+            if (zoom !== 100) p.set('zoom', String(zoom)); else p.delete('zoom');
+            window.history.replaceState({ hytCatView: v.key }, '', url.href);
+        } catch (e) { /* no history API: the table still works */ }
+    }
+
+    /* Read the address back into the table before the first draw. A value in the address wins;
+       otherwise the page size and the zoom this browser last used; otherwise the defaults. */
+    function readViewUrlState() {
+        var p;
+        try { p = new URLSearchParams(window.location.search); } catch (e) { p = null; }
+        var size = Number(p && p.get('size'));
+        var zoom = Number(p && p.get('zoom'));
+        if (PAGE_SIZES.indexOf(size) < 0) {
+            try { size = Number(localStorage.getItem(PAGE_SIZE_KEY)); } catch (e) { size = NaN; }
+        }
+        if (ZOOM_LEVELS.indexOf(zoom) < 0) {
+            try { zoom = Number(localStorage.getItem(ZOOM_KEY)); } catch (e) { zoom = NaN; }
+        }
+        if (PAGE_SIZES.indexOf(size) >= 0) VIEWS.forEach(function (v) { state.size[v.key] = size; });
+        if (ZOOM_LEVELS.indexOf(zoom) >= 0) VIEWS.forEach(function (v) { state.zoom[v.key] = zoom; });
+        if (!p) return;
+        var key = wantedView();
+        var v = defOf(key);
+        var q = p.get('q');
+        if (q) state.query[v.key] = q;
+        var sort = p.get('sort');
+        if (sort) state.sort[v.key] = sort;
+        (v.filters || []).forEach(function (flt) {
+            var val = p.get('f.' + flt.key);
+            if (!val) return;
+            state.filters[v.key] = state.filters[v.key] || {};
+            state.filters[v.key][flt.key] = val;
+        });
+        var page = Number(p.get('page'));
+        if (isFinite(page) && page >= 1) state.page[v.key] = Math.floor(page);
     }
 
     /* ── one view at a time ─────────────────────────────────────────────────── */
@@ -988,11 +1125,7 @@
             b.setAttribute('aria-selected', on ? 'true' : 'false');
             panel.setAttribute('aria-labelledby', b.id);
         });
-        try {
-            var url = new URL(window.location.href);
-            if (v.key === 'courses') url.searchParams.delete('view'); else url.searchParams.set('view', v.key);
-            window.history.replaceState({ hytCatView: v.key }, '', url.href);
-        } catch (e) { /* no history API: the view still switches */ }
+        syncViewUrl(v);
 
         panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]))
             + '<p class="hyt-cat-view-note">Reading the table\u2026</p>';
@@ -1012,14 +1145,20 @@
            would be a chart of the search, not of the catalogue */
         var list = searchRows(v, rows).slice().sort(currentSort(v).cmp);
         state.rows = list;
-        var shown = Math.min(list.length || ROWS_SHOWN, Math.max(ROWS_SHOWN, Number(state.shown[v.key]) || 0));
-        state.shown[v.key] = shown;
+        /* The page is a slice of the filtered, searched and ordered list, so the range the bar
+           prints and the rows in the table cannot disagree, and a page number left over from a
+           longer list is pulled back inside the new one. */
+        var size = pageSizeOf(v);
+        var pages = Math.max(1, Math.ceil(list.length / size));
+        var page = Math.min(pages, Math.max(1, Number(state.page[v.key]) || 1));
+        state.page[v.key] = page;
+        var pageRows = list.slice((page - 1) * size, page * size);
         panel.innerHTML = numbersHtml(v, rows)
             + figuresHtml(v, rows)
             + extraNotesHtml(v, all)
             + chartsHtml(v, rows)
             + filtersHtml(v, all)
-            + tableHtml(v, list, shown)
+            + tableHtml(v, list, pageRows)
             + (list.length ? '<div class="hyt-cat-view-foot"><button type="button" class="btn btn-secondary btn-sm" id="hyt-cat-view-export">Export all ' + num(list.length) + ' rows (CSV)</button></div>' : '');
         var ex = document.getElementById('hyt-cat-view-export');
         if (ex) ex.addEventListener('click', function () { exportCsv(v, list); });
@@ -1032,7 +1171,7 @@
             sel.addEventListener('change', function () {
                 state.filters[v.key] = state.filters[v.key] || {};
                 state.filters[v.key][sel.getAttribute('data-filter')] = sel.value;
-                state.shown[v.key] = ROWS_SHOWN;
+                state.page[v.key] = 1;
                 paintPanel(v, all);
             });
         });
@@ -1040,7 +1179,17 @@
         if (sortSel) {
             sortSel.addEventListener('change', function () {
                 state.sort[v.key] = sortSel.value;
-                state.shown[v.key] = ROWS_SHOWN;
+                state.page[v.key] = 1;
+                paintPanel(v, all);
+            });
+        }
+        var clearBtn = panel.querySelector('[data-clear]');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                state.query[v.key] = '';
+                delete state.sort[v.key];
+                state.filters[v.key] = {};
+                state.page[v.key] = 1;
                 paintPanel(v, all);
             });
         }
@@ -1051,7 +1200,7 @@
         if (find) {
             find.addEventListener('input', function () {
                 state.query[v.key] = find.value;
-                state.shown[v.key] = ROWS_SHOWN;
+                state.page[v.key] = 1;
                 paintPanel(v, all);
                 var again = document.querySelector('#hyt-cat-view-panel [data-search]');
                 if (again) {
@@ -1060,13 +1209,57 @@
                 }
             });
         }
-        var more = panel.querySelector('[data-more]');
-        if (more) {
-            more.addEventListener('click', function () {
-                state.shown[v.key] = shown + MORE_STEP;
+        /* The pager's own controls. Each one writes the state and repaints from the same read, so
+           the numbers, the charts and the rows keep coming from one list. */
+        var goTo = function (target) {
+            state.page[v.key] = Math.min(pages, Math.max(1, Number(target) || 1));
+            paintPanel(v, all);
+        };
+        panel.querySelectorAll('[data-page]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var where = btn.getAttribute('data-page');
+                if (where === 'first') goTo(1);
+                else if (where === 'last') goTo(pages);
+                else if (where === 'prev') goTo(page - 1);
+                else if (where === 'next') goTo(page + 1);
+            });
+        });
+        var sizeSel = panel.querySelector('#hyt-cat-view-size');
+        if (sizeSel) {
+            sizeSel.addEventListener('change', function () {
+                var n = Number(sizeSel.value);
+                if (PAGE_SIZES.indexOf(n) < 0) return;
+                state.size[v.key] = n;
+                state.page[v.key] = 1;
+                try { localStorage.setItem(PAGE_SIZE_KEY, String(n)); } catch (e) { /* storage blocked */ }
                 paintPanel(v, all);
             });
         }
+        var jump = panel.querySelector('#hyt-cat-view-jump');
+        var jumpGo = panel.querySelector('[data-page-go]');
+        if (jump && jumpGo) {
+            jumpGo.addEventListener('click', function () {
+                var typed = String(jump.value || '').trim();
+                jump.value = '';
+                if (typed) goTo(typed);
+            });
+            jump.addEventListener('keydown', function (e) { if (e.key === 'Enter') jumpGo.click(); });
+        }
+        panel.querySelectorAll('.hyt-zoom-btn[data-zoom]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var z = Number(btn.getAttribute('data-zoom'));
+                if (ZOOM_LEVELS.indexOf(z) < 0) return;
+                state.zoom[v.key] = z;
+                try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) { /* storage blocked */ }
+                var wrapEl = panel.querySelector('#hyt-cat-view-scroll');
+                if (wrapEl) wrapEl.setAttribute('data-zoom', String(z));
+                panel.querySelectorAll('.hyt-zoom-btn[data-zoom]').forEach(function (b) {
+                    b.setAttribute('aria-pressed', String(b.getAttribute('data-zoom')) === String(z) ? 'true' : 'false');
+                });
+                syncViewUrl(v);
+            });
+        });
+        syncViewUrl(v);
         /* The hint is only true when the table is actually wider than the box it sits in, so it
            is measured rather than guessed at from the column count. */
         var wrap = panel.querySelector('.hyt-cat-view-scroll');
@@ -1099,6 +1292,9 @@
     }
 
     function boot() {
+        /* The address is read before the first table is drawn, so a linked view opens on the page
+           and the filters it names instead of flashing page one first. */
+        readViewUrlState();
         build();
         if (!document.getElementById('hyt-cat-view-panel')) return;
         /* The section's own three tables are two of these five under other names - course records
