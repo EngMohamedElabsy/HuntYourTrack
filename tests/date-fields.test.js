@@ -74,6 +74,10 @@ test('no page reads a date field its subject does not own', () => {
         'frontend/index.html',            // the home sources line attaches it to the job boards
         'frontend/js/cv-match.js',        // prints "the postings are dated ..." beside a sentence about postings
         'frontend/js/local-api.js',       // the CV ready-state sentence is about the postings
+        // the admin catalogue's Jobs table is a list of rows from the jobs file, so the day it prints
+        // for those rows is the jobs feed's own day and not a catalogue figure's. It reads the field
+        // only for that table: stampFor() sends every other table to counts.json's `generated`.
+        'frontend/js/admin-catalogue-views.js',
       ],
       why: "the jobs date belongs to the jobs feed: the admin pipeline prints it as 'jobs dated', the home sources line attaches it to the job boards, and the CV surfaces date the postings they describe. No catalogue figure may carry it.",
     },
@@ -83,6 +87,11 @@ test('no page reads a date field its subject does not own', () => {
         'frontend/js/jobs.js',
         // a surface that lists rows from the jobs file dates those rows from the jobs file.
         'frontend/pages/employer.html',
+        // the admin catalogue's Jobs table lists rows from jobs-live.json, which keeps its day one
+        // level down at meta.generated, so reading only the top level printed "not recorded in the
+        // file" over a file that records the day. The read is reached only for a file that carries
+        // no top-level `generated`; every other table is stamped from counts.json.
+        'frontend/js/admin-catalogue-views.js',
       ],
       why: "a surface that lists rows from the jobs file dates those rows from the jobs file: that is the jobs page, and the employer board's platform section, which prints six of those postings and says which day they were collected. Nothing else on that page may carry the jobs date - the seat's own numbers are stamped from the server read, and the catalogue half of the same sentence is dated from counts.json's `generated`, not from this field.",
     },
