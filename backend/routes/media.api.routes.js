@@ -1,0 +1,26 @@
+'use strict';
+/**
+ * The bytes for a stored image, at the URL the owning row carries.
+ *
+ * PUBLIC ON PURPOSE. This is what an <img src> points at, and an <img> cannot send an
+ * Authorization header. The id is 22 random characters and is never listed anywhere, so the URL is
+ * the capability: knowing it is what lets you see the picture, exactly like a profile share link.
+ * Nothing else about the account is served here - no name, no email, no owner id.
+ */
+const express = require('express');
+const { asyncHandler, ApiError } = require('../lib/http');
+const { readMedia } = require('../lib/media');
+
+const router = express.Router();
+
+router.get('/media/:id', asyncHandler(async (req, res) => {
+  const media = await readMedia(req.params.id);
+  if (!media) throw new ApiError(404, 'No such image.');
+  res.set('Content-Type', media.mime);
+  /* The bytes for an id never change: a new photo is a new id. */
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.send(media.bytes);
+}));
+
+module.exports = router;

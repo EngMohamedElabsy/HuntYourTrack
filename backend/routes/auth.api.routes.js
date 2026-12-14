@@ -5,6 +5,7 @@ const { mintToken } = require('../lib/token');
 const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const { one, query, queryAll, transaction } = require('../db/mysql');
+const media = require('../lib/media');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, requireScope, sha256 } = require('../middleware/auth');
@@ -310,10 +311,22 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
     }
   }
   for (const [key, column] of Object.entries(allowed)) {
-    if (body[key] !== undefined) {
-      fields.push(`${column} = ?`);
-      values.push(column === 'full_name' ? String(body[key]).trim() : body[key]);
+    if (body[key] === undefined) continue;
+    fields.push(`${column} = ?`);
+    if (column === 'full_name') { values.push(String(body[key]).trim()); continue; }
+    /* A photo arrives as a data URL because that is what a browser can read out of a file input
+       without a second request. Storing it in the row put the whole image in every response that
+       carries a user row - /auth/me went from 591 bytes to 191,759 with one 140 KB photo. The bytes
+       go to account_media and the row keeps the URL the page draws. An https:// link is left alone,
+       and a row that still holds an old data URL keeps working until it is saved again. */
+    if (column === 'avatar_url' && media.isDataUrl(body[key])) {
+      const parsed = media.parseDataUrl(body[key]);
+      if (!parsed) throw new ApiError(400, 'That image could not be read. Use a PNG, JPG or WebP file.');
+      const id = await media.storeMedia({ accountId: req.user.id, kind: 'avatar', mime: parsed.mime, bytes: parsed.bytes });
+      values.push(media.mediaUrl(id));
+      continue;
     }
+    values.push(body[key]);
   }
   if (!fields.length) throw new ApiError(400, 'No editable fields supplied.');
   values.push(req.user.id);
