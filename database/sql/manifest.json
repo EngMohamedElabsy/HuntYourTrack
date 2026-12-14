@@ -299,6 +299,11 @@
       "seq": 56,
       "folder": "employer",
       "file": "056_employer_memberships.sql"
+    },
+    {
+      "seq": 57,
+      "folder": "employer",
+      "file": "057_employer_posting_stopped.sql"
     }
   ]
 }
