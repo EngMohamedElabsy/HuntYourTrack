@@ -37,6 +37,16 @@
      rest. A file over the cap is not kept; it is never silently truncated into a broken file. */
   var MAX_FILE_CHARS = 1800000;
   var MAX_TOTAL_CHARS = 4000000;
+  /* An image certificate goes to the account's own image store, which takes 2 MB, and a phone
+     writes two to five: the picture is fitted to that before it is sent, the same way the profile
+     photo is, rather than refused and the whole achievement lost with it. A file that is not an
+     image keeps the server's older 300 KB, and this browser's own store keeps its 1.8 million
+     characters. All three are counted in characters of base64, which is the form the bytes travel
+     in. */
+  var MEDIA_MAX_CHARS = 2800000;      /* 2 MB of bytes, base64-expanded */
+  var SERVER_FILE_CHARS_MAX = 420000; /* what the server keeps of a file that is not an image */
+  var IMAGE_MAX_DIM = 1600;
+  var IMAGE_QUALITY = 0.85;
 
   /* The issuers whose certificate pages can be recognised from the URL alone. `page` is what
      the card calls the address in its sentence, so the sentence stays true if the list grows. */
@@ -239,7 +249,9 @@
       ended_on: row.ended_on || '',
       hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
       link: row.evidence_url || '',
-      file: row.file ? { name: row.file.name, type: row.file.type || '', size: Number(row.file.size) || 0, kept: !!row.file.kept, data: row.file.data || '' } : null,
+      /* An image the account keeps has an address (file.url); a file kept in this browser, or one
+         kept before the account had an image store, carries its bytes (file.data). */
+      file: row.file ? { name: row.file.name, type: row.file.type || '', size: Number(row.file.size) || 0, kept: !!row.file.kept, url: row.file.url || '', data: row.file.data || '' } : null,
       createdAt: row.created_at || null
     };
   }
@@ -345,6 +357,39 @@
     }
   }
 
+  function isImage(meta) {
+    return !!meta && /^image\//i.test(String(meta.type || ''));
+  }
+
+  /* The address of a kept file: the account's URL when there is one, this browser's copy
+     otherwise. Both go straight into an <img src>. */
+  function fileSrc(file) {
+    return String((file && (file.url || file.data)) || '');
+  }
+
+  /* An image, fitted to the account's store: 1600px on the long side as a JPEG. A 4 MB phone
+     photo lands around 300 KB, and a picture that was already small is left alone - the result is
+     only used when it is smaller than what came in. */
+  function fitImage(dataUrl) {
+    return new Promise(function (resolve) {
+      var img = new window.Image();
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, IMAGE_MAX_DIM / Math.max(img.width, img.height));
+          var w = Math.max(1, Math.round(img.width * scale));
+          var h2 = Math.max(1, Math.round(img.height * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h2;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h2);
+          resolve(canvas.toDataURL('image/jpeg', IMAGE_QUALITY));
+        } catch (err) { resolve(''); }
+      };
+      img.onerror = function () { resolve(''); };
+      img.src = dataUrl;
+    });
+  }
+
   function readFile(file) {
     return new Promise(function (resolve) {
       if (!file) return resolve('');
@@ -396,14 +441,35 @@
         notes.push('The file could not be read, so only its name and date are saved.');
         return finish();
       }
-      if (dataUrl.length > MAX_FILE_CHARS) {
+      if (!onAccount() || !isImage(meta)) return keep(meta, dataUrl);
+      return fitImage(dataUrl).then(function (fitted) {
+        if (fitted && fitted.length && fitted.length < dataUrl.length) {
+          dataUrl = fitted;
+          meta.type = 'image/jpeg';
+          meta.size = Math.round((fitted.length - String(fitted).indexOf(',') - 1) * 3 / 4);
+        }
+        return keep(meta, dataUrl);
+      });
+    });
+
+    /* What the store can hold, said in the unit the reader chose the file in. A file over the cap
+       is not kept and the record says so: the achievement itself still saves, with its name, its
+       dates and its link. */
+    function keep(meta, dataUrl) {
+      var account = onAccount();
+      var image = isImage(meta);
+      var cap = account ? (image ? MEDIA_MAX_CHARS : SERVER_FILE_CHARS_MAX) : MAX_FILE_CHARS;
+      if (dataUrl.length > cap) {
         record.file = Object.assign(meta, { kept: false, why: 'too-large' });
-        notes.push('The file is ' + bytes(meta.size) + ', too large to keep in this browser, so only its name and date are saved.');
+        notes.push(account
+          ? 'The file is ' + bytes(meta.size) + ', over the ' + (image ? '2 MB an image can be' : '300 KB a file can be')
+            + ', so only its name and date are saved.'
+          : 'The file is ' + bytes(meta.size) + ', too large to keep in this browser, so only its name and date are saved.');
         return finish();
       }
       record.file = Object.assign(meta, { kept: true, data: dataUrl });
       return finish();
-    });
+    }
 
     function finish() {
       if (onAccount()) return saveToAccount(record, notes);
@@ -785,7 +851,17 @@
       var action = kind === 'file'
         ? '<button type="button" class="ach-gallery-open" data-open="' + esc(r.id) + '">Open the certificate</button>'
         : '<a class="ach-gallery-open" href="' + esc(r.link) + '" target="_blank" rel="noopener noreferrer">Open the link</a>';
-      return '<li class="ach-gallery-item" data-kind="' + kind + '">' +
+      /* The certificate itself, when it is a picture. A name, a size and a button is not the thing
+         the student uploaded, and a picture of a certificate is the one piece of evidence a reader
+         can check at a glance. A button rather than a link because a copy this browser holds is a
+         data: URL, which no browser will navigate to from a link; openFile() knows both cases. */
+      var src = kind === 'file' ? fileSrc(r.file) : '';
+      var picture = kind === 'file' && src && (/^image\//i.test(String(r.file.type || '')) || /^data:image\//i.test(src));
+      var shot = picture
+        ? '<button type="button" class="ach-gallery-shot" data-open="' + esc(r.id) + '">'
+          + '<img src="' + esc(src) + '" alt="' + esc(r.title) + ' certificate" loading="lazy" decoding="async" /></button>'
+        : '';
+      return '<li class="ach-gallery-item" data-kind="' + kind + '">' + shot +
           '<p class="ach-gallery-title">' + esc(r.title) + '</p>' +
           (r.issuer ? '<p class="ach-gallery-meta">' + esc(r.issuer) + '</p>' : '') +
           '<p class="ach-gallery-file">' + line + '</p>' +
@@ -870,7 +946,13 @@
      see it - the file opens in a tab, and nothing about it left the machine. */
   function openFile(id) {
     var record = list().filter(function (r) { return r.id === id; })[0];
-    if (!record || !record.file || !record.file.kept || !record.file.data) return;
+    if (!record || !record.file || !record.file.kept) return;
+    /* An image the account keeps has an address of its own and opens as it is. */
+    if (record.file.url) {
+      var openedUrl = window.open(record.file.url, '_blank', 'noopener');
+      if (openedUrl) return;
+    }
+    if (!record.file.data) return;
     var parts = String(record.file.data).split(',');
     var meta = /^data:([^;,]*)/.exec(parts[0]);
     var type = (meta && meta[1]) || record.file.type || 'application/octet-stream';

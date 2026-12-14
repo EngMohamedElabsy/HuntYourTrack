@@ -55,6 +55,14 @@ async function storeMedia({ accountId = null, kind = 'avatar', mime, bytes }) {
   return id;
 }
 
+/** Remove one stored image, so deleting the row that pointed at it does not leave it behind. */
+async function deleteMedia(id) {
+  const clean = String(id || '').trim();
+  if (!/^[A-Za-z0-9_-]{22}$/.test(clean)) return false;
+  const out = await query('DELETE FROM account_media WHERE id = ?', [clean]);
+  return Boolean(out && out.affectedRows);
+}
+
 /** The bytes for one id, or null. */
 async function readMedia(id) {
   const clean = String(id || '').trim();
@@ -64,4 +72,4 @@ async function readMedia(id) {
   return { mime: row.mime, byteSize: Number(row.byte_size), bytes: row.bytes };
 }
 
-module.exports = { parseDataUrl, isDataUrl, newMediaId, mediaUrl, storeMedia, readMedia, MAX_MEDIA_BYTES, ALLOWED_MIME };
+module.exports = { parseDataUrl, isDataUrl, newMediaId, mediaUrl, storeMedia, readMedia, deleteMedia, MAX_MEDIA_BYTES, ALLOWED_MIME };

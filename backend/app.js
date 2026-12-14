@@ -196,6 +196,15 @@ function createApp(options = {}) {
   app.use((req, res, next) => cors(corsOptionsFor(req))(req, res, next));
   app.options('*', (req, res, next) => cors(corsOptionsFor(req))(req, res, next));
   app.use(compression());
+  /* A certificate image arrives as a base64 data URL of up to 2 MB, and it is the one request on
+   * this API that carries a picture. The global 1 MB below is right for every other route and it
+   * answered 413 to a photograph of a certificate; the bytes go to account_media
+   * (backend/lib/media.js) and the row keeps the id, so this limit is the upload, not the storage.
+   * Mounted before the global parser because the first one to read the body decides. */
+  app.use('/api/v1/achievements', express.json({
+    limit: '4mb',
+    verify: (req, res, buf) => { req.rawBody = buf && buf.length ? buf.toString('utf8') : ''; },
+  }));
   // The original modular routers (routes/*.routes.js) take the body as a raw
   // JSON string, so keep a copy while parsing.
   app.use(express.json({
