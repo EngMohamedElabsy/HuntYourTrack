@@ -391,6 +391,12 @@
                     window.HYT_TOPBAR_ACCOUNT.signOut();
                     return;
                 }
+                /* api.js is on every page, and it is the one routine that also ends the session on
+                   the server and removes the state this browser kept for the account. The four
+                   keys below are the fallback for a page that loads this file without it. */
+                if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+                    try { window.HYT_API.logout(); } catch (err) { /* the keys below still go */ }
+                }
                 try {
                     ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
                         window.sessionStorage.removeItem(k);

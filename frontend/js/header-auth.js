@@ -46,6 +46,11 @@
   }
 
   function signOut() {
+    /* One sign-out, whichever control was pressed: the API layer ends the session on the server
+       and removes the state this browser kept for the account (js/api.js, purgeUserState). */
+    if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+      try { window.HYT_API.logout(); } catch (e) { /* the keys below still go */ }
+    }
     try {
       ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
         window.sessionStorage.removeItem(k);
