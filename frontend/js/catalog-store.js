@@ -3492,18 +3492,24 @@
     function personLine(p) {
         const role = String((p && p.role) || 'student').toLowerCase();
         const label = role === 'employer' ? 'Employer' : role === 'provider' ? 'Provider' : 'Student';
+        /* The faculty is stored as the slug the catalogue keys its tracks by ('computers-ai'). A
+           reader who is told a person studies in "computers-ai" is reading the database, so the
+           words come from the same label map every other surface prints. */
+        const faculty = p && p.faculty
+            ? (window.HYT_LABELS && window.HYT_LABELS.facultyLabel ? window.HYT_LABELS.facultyLabel(p.faculty) : p.faculty)
+            : '';
         const detail = role === 'provider'
             ? (p.provider || '')
             : role === 'employer'
                 ? (p.department || '')
-                : [p.faculty, p.department].filter(Boolean).join(' \u00b7 ');
+                : [faculty, p && p.department].filter(Boolean).join(' \u00b7 ');
         return detail ? label + ' \u00b7 ' + detail : label;
     }
 
     /* Where one person's page is. A name in a search result used to be the end of the road: the
        card had no link and no handler, so finding somebody and then having anything to do with
        them were two different products. The id is the account uuid the search answered with, and
-       the page reads the same six fields back from /people/:id.
+       the page reads the same fields back from /people/:id.
        The path is built the way every other link in this file is (getAssetPrefix), so the same
        card works from the root page and from a page under pages/. */
     function personHref(p) {
@@ -3524,6 +3530,9 @@
        was truncated on the way in. */
     const PERSON_PHOTO_DATA = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/i;
     function isPersonPhoto(value) {
+        /* The one rule for a picture, from the file every page loads first: it knows the server's
+           media path, which is what a saved photo is addressed by now. */
+        if (window.HYT_MEDIA && typeof window.HYT_MEDIA.isImage === 'function') return window.HYT_MEDIA.isImage(value);
         const data = PERSON_PHOTO_DATA.exec(value);
         if (data) return data[2].length % 4 === 0;
         return /^https:\/\/[^\s]+$/i.test(value);
@@ -3531,6 +3540,9 @@
     function personAvatar(p, compact) {
         const raw = String((p && p.avatar) || '');
         const photo = isPersonPhoto(raw) ? raw : '';
+        /* The address to load it from: a data image and a link are already absolute, and the
+           server's own media path is made absolute against the API base. */
+        const src = photo && window.HYT_MEDIA && typeof window.HYT_MEDIA.src === 'function' ? window.HYT_MEDIA.src(photo) : photo;
         const name = String((p && p.name) || '').trim();
         const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
             .map((word) => word.charAt(0)).join('').toUpperCase() || '?';
@@ -3542,8 +3554,8 @@
            decides the rest. */
         const size = compact ? 26 : 36;
         return '<span class="' + cls + '">'
-            + (photo
-                ? '<img src="' + escapeHtml(photo) + '" alt="" width="' + size + '" height="' + size + '">'
+            + (src
+                ? '<img src="' + escapeHtml(src) + '" alt="" width="' + size + '" height="' + size + '">'
                 : escapeHtml(initials))
             + '</span>';
     }
