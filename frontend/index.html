@@ -940,6 +940,9 @@
     <script src="js/home-rows.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
+    <!-- Before js/auth-overlay.js: the track cards' Enroll action takes its own click, so a
+         signed-in student is not shown the sign-in card by the overlay's link handler. -->
+    <script src="js/track-enroll.js"></script>
     <script src="js/mobile-nav.js"></script>
     <script>
         // Verified Courses Catalog (US34 & US53: Show More & Shimmer Skeletons)

@@ -352,6 +352,14 @@
         getSession: getSessionUser,
         reconcileSession,
 
+        /* One authenticated call, for a surface that needs an endpoint no named method covers
+         * (the track cards' enrolment). It goes through apiRequest, so it carries the same token,
+         * asks the cookie for one when storage has none, and retries once after a 401 exactly as
+         * every other account call does. */
+        async request(path, options = {}) {
+            return apiRequest(path, Object.assign({}, options, { auth: true }));
+        },
+
         /**
          * Sign in and persist the server-issued or resilient local session
          * @param {string} email
