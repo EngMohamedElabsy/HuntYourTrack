@@ -274,17 +274,24 @@
         }
         if (!log || !emptyBox || !F) return;
 
-        F.empty(emptyBox, {
-          title: 'Nothing checked yet',
-          text: 'Drop a CV above, use the built-in sample, or paste the text of one. Each stage of the check appears here as it runs, with what it found and how long it took.',
-          action: {
-            label: 'Use the built-in sample CV',
-            onClick: function () {
-              var sample = document.getElementById('cvm-sample-btn');
-              if (sample) sample.click();
-            }
-          }
-        });
+        /* No run yet means no box: a dashed frame holding one sentence and a button is the shape
+           he keeps sending back. The button is the whole of the empty state, and the sentence it
+           used to carry is gone - the page title, the drop zone and the figures already say what
+           the page does. A run puts rows in this panel, and then it earns its frame. */
+        function drawEmpty() {
+          emptyBox.innerHTML = '';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn btn-primary btn-sm';
+          b.textContent = 'Use the built-in sample CV';
+          b.addEventListener('click', function () {
+            var sample = document.getElementById('cvm-sample-btn');
+            if (sample) sample.click();
+          });
+          emptyBox.appendChild(b);
+          emptyBox.hidden = false;
+        }
+        drawEmpty();
 
         /* The account may already hold a check: the figures row above reads that record, and on
            the full seat it prints a name, a date and a score while this box said "Nothing checked
@@ -295,24 +302,6 @@
         function esc(v) {
           return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-          });
-        }
-        function stored(cv) {
-          if (!cv || !cv.fileName || log.children.length) return;
-          var when = '';
-          if (cv.checkedAt && window.HYT_TIME && typeof window.HYT_TIME.day === 'function') {
-            when = window.HYT_TIME.day(cv.checkedAt, 'cv checkedAt') || '';
-          }
-          F.empty(emptyBox, {
-            title: 'Your last check is on your account',
-            text: esc(cv.fileName) + (when ? ', read ' + esc(when) : '') + '. Its score, the skills it found and the postings it ranked are in the row above. Run a check here to see its postings and the gaps it left again.',
-            action: {
-              label: 'Use the built-in sample CV',
-              onClick: function () {
-                var sample = document.getElementById('cvm-sample-btn');
-                if (sample) sample.click();
-              }
-            }
           });
         }
         function storedLine(cv) {
@@ -328,9 +317,7 @@
           line.hidden = false;
         }
         document.addEventListener('hyt:cv-record', function (e) {
-          var cv = e && e.detail ? e.detail : null;
-          stored(cv);
-          storedLine(cv);
+          storedLine(e && e.detail ? e.detail : null);
         });
 
         /* the count follows the run: a stage is added when it starts, so the heading is updated
