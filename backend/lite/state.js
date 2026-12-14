@@ -50,6 +50,10 @@ function emptyState() {
     approvalLog: [],
     // one row of catalogue counts per calendar day, written when an admin reads /admin/stats
     countSnapshots: [],
+    // the bytes behind an image an account uploaded, keyed by a 22-character id: the lite twin of
+    // account_media (058). A certificate's picture is stored here once and the achievement row
+    // keeps the id, so a read of the rows is not a read of the pictures.
+    media: [],
     seq: 1,
   };
 }

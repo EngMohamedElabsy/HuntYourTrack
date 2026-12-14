@@ -600,6 +600,16 @@
             a.rel = 'noopener noreferrer nofollow';
             actions.appendChild(a);
         }
+        /* The certificate the student attached, on the row that carries it. A row with a file and
+           no way to open it is a row that says "certificate on file" and then asks to be believed. */
+        if (item.fileUrl) {
+            var file = h('a', 'pf-row-link', 'Open the file');
+            file.href = item.fileUrl;
+            file.target = '_blank';
+            file.rel = 'noopener noreferrer';
+            file.setAttribute('aria-label', 'Open the file for ' + (item.title || 'this row'));
+            actions.appendChild(file);
+        }
         if (state.mode === 'owner' && item.accountId) {
             var edit = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-edit', 'Edit');
             edit.type = 'button';
@@ -616,6 +626,39 @@
         }
         li.appendChild(actions);
         return li;
+    }
+
+    /* The certificates themselves, as pictures.
+     *
+     * The rows are the record: a title, who issued it, and a pill saying what stands behind it. A
+     * reader who wants to see the thing itself had nowhere to look - the image the student
+     * uploaded was kept on the account and drawn nowhere. Only an image has a picture; a PDF keeps
+     * its row and its Open control, because a PDF is not something this grid can show.
+     */
+    function evidenceGallery(rows) {
+        var shots = (rows || []).filter(function (row) {
+            return row && row.fileUrl && /^image\//i.test(String(row.fileType || ''));
+        });
+        if (!shots.length) return null;
+        var wrap = h('div', 'pf-gallery-block');
+        wrap.appendChild(h('p', 'pf-gallery-label', 'The files themselves'));
+        var grid = h('div', 'pf-gallery');
+        shots.forEach(function (row) {
+            var tile = h('a', 'pf-gallery-tile');
+            tile.href = row.fileUrl;
+            tile.target = '_blank';
+            tile.rel = 'noopener noreferrer';
+            var img = h('img', 'pf-gallery-shot');
+            img.src = row.fileUrl;
+            img.alt = (row.title || 'Certificate') + ', the file on the account';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            tile.appendChild(img);
+            tile.appendChild(h('span', 'pf-gallery-caption', row.title || 'Certificate'));
+            grid.appendChild(tile);
+        });
+        wrap.appendChild(grid);
+        return wrap;
     }
 
     function sectionNode(key) {
@@ -641,6 +684,8 @@
             card.appendChild(emptyRow(key));
             return card;
         }
+        var gallery = (key === 'achievements' || key === 'certificates') ? evidenceGallery(rows) : null;
+        if (gallery) card.appendChild(gallery);
         var list = h('ul', 'pf-rows');
         rows.forEach(function (item, index) { list.appendChild(rowNode(key, item, index)); });
         card.appendChild(list);
@@ -1589,6 +1634,11 @@
                the row says so, instead of the page hiding it while /badges counts it. */
             published: Boolean(row.profile_kind),
             fileName: row.file && row.file.name ? String(row.file.name) : '',
+            /* The file itself: the account keeps an image at a URL of its own (backend/lib/media.js)
+               and an older row still carries its bytes, so both are read here. Without this the row
+               said "certificate on file" and then had nothing a reader could press. */
+            fileUrl: row.file && row.file.url ? String(row.file.url) : '',
+            fileType: row.file && row.file.type ? String(row.file.type) : '',
             url: SHARE.safeUrl(row.evidence_url)
         };
     }

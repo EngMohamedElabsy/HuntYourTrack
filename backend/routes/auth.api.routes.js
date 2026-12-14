@@ -732,6 +732,10 @@ router.delete('/account', requireAuth, asyncHandler(async (req, res) => {
        with the key its own writer uses: some rows carry the numeric account id and some the uuid
        string, so both are matched rather than guessed at. */
     const [achievements] = await conn.execute('DELETE FROM student_achievements WHERE account_id = ?', [row.id]);
+    /* The pictures those rows carried, and the account's own photo: an image that outlives its
+       account is still served at its public address, which is the one thing a deletion has to end
+       (account_media, 058). */
+    const [media] = await conn.execute('DELETE FROM account_media WHERE account_id = ?', [row.id]);
     const [completions] = await conn.execute('DELETE FROM course_completions WHERE user_id = ?', [row.id]);
     /* completion_verifications.user_id is BIGINT UNSIGNED (014_verifications_for_app_users.sql) and
        the table also carries account_id (016_accounts.sql). Binding the uuid here raised
