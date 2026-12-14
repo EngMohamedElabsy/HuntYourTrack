@@ -5152,7 +5152,7 @@
                     unknown: 'no connector recorded'
                 };
                 var parts = Object.keys(tally).sort().map(function (k) {
-                    var name = KIND_WORDS[k] || String(k).replace(/[-_]+/g, ' ');
+                    var name = KIND_WORDS[k] || HYT_LABELS.labelCase(k);
                     return name + ': ' + tally[k].toLocaleString();
                 });
                 el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
