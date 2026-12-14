@@ -2488,8 +2488,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     pushUndo();
     /* both fields a stored edge carries, written here rather than left to the reader: an edge that
        reaches the account without them comes back with them, and the row and the plan a file
-       carries would then differ by a field nobody chose */
-    var edge = { id: newEdgeId(), from: from, to: to, rel: rel, chain: isStepId(from) && isStepId(to) };
+       carries would then differ by a field nobody chose.
+
+       chain is false, and written out rather than inferred from the two ends. adopt() reads an
+       arrow between two steps with no chain flag as one the page drew for a ladder, and a seeded
+       ladder hides those, so an arrow a person joins between two numbered boxes was saved, counted
+       in state.edges, and then not drawn at all on the next paint. This is the person's arrow, so
+       it says so - the same rule the Join row's own lines follow a few hundred lines up. */
+    var edge = { id: newEdgeId(), from: from, to: to, rel: rel, chain: false };
     pendingDraw[edge.id] = 1;
     state.edges.push(edge);
     save();
