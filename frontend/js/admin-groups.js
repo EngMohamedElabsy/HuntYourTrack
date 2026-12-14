@@ -323,14 +323,17 @@
     var sec = document.querySelector('[data-ws-section="overview"]');
     if (!sec) return;
     sec.classList.toggle('hyt-attention-only', !!on);
-    if (on) {
-      var bar = sec.querySelector('.hyt-group-bar');
-      bar.querySelectorAll('[data-group-page]').forEach(function (b) {
-        var isAtt = b.getAttribute('data-group-page') === 'attention';
-        b.classList.toggle('is-active', isAtt);
-        b.setAttribute('aria-selected', isAtt ? 'true' : 'false');
-      });
-    }
+    /* The section shows one of its two pages, so the pill for the page on screen is the selected
+       one - in both directions. Setting it only when Attention came on left Attention selected
+       after the reader went back to Overview, which is a tab that says it is somewhere it is not. */
+    var bar = sec.querySelector('.hyt-group-bar');
+    if (!bar) return;
+    bar.querySelectorAll('[data-group-page]').forEach(function (b) {
+      var id = b.getAttribute('data-group-page');
+      var active = on ? id === 'attention' : id === 'overview';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
   }
   /* any other page of the group clears it */
   document.addEventListener('click', function (e) {
