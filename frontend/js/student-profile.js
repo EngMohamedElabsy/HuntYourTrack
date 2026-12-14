@@ -1823,6 +1823,33 @@
         return Promise.all(reads);
     }
 
+    /* The account, from the account.
+     *
+     * The owner's card used to be drawn entirely from the session object this browser cached at
+     * sign-in, so a photo, a name or a line about yourself that changed anywhere else never reached
+     * this page: it said "No photo on your account yet" on an account that has one, which is the
+     * kind of sentence that makes a page look broken to the person who owns it. One read of
+     * /auth/me fills the three fields the card prints - name, photo, bio - and the answer is kept
+     * as the session so the bar's own chip agrees with the card under it. A read that fails leaves
+     * the cached copy alone: a page that cannot reach the server still draws the profile it was
+     * given rather than an empty one. */
+    function refreshAccount() {
+        return accountCall('/auth/me', 'GET').then(function (body) {
+            var user = body && body.user;
+            if (!user || !user.name) return null;
+            state.user = user;
+            try {
+                if (window.HYT_API && typeof window.HYT_API.setSessionUser === 'function') window.HYT_API.setSessionUser(user);
+            } catch (err) { /* the card is the point; the stored copy is a convenience */ }
+            if (state.mode === 'owner') {
+                state.model = modelFromAccount(user, state.record);
+                paintBarAccount();
+                render();
+            }
+            return user;
+        }).catch(function () { return null; });
+    }
+
     function publishCall(method, body) {
         return accountCall('/profile/publish', method, body);
     }
@@ -2161,6 +2188,7 @@
             state.model = modelFromAccount(state.user, state.record);
             render();
             if (serverOn()) {
+                refreshAccount();
                 var submit = document.querySelector('#pf-add-form button[type=submit]');
                 if (submit) submit.disabled = true;
                 loadAccountItems().catch(function () {
