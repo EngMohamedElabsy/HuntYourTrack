@@ -200,7 +200,10 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.25rem;
-      align-items: start;
+      /* The pair ends level. With align-items: start the shorter card stopped 45px above the
+         taller one on the CV section, which is the "one item sitting beside empty space" shape the
+         owner has refused twice; stretching both to the row's height removes the step. */
+      align-items: stretch;
     }
     @media (max-width: 900px) {
       .hyt-two-col { grid-template-columns: minmax(0, 1fr); }
@@ -566,7 +569,7 @@
     <section class="hyt-ws-section" data-ws-section="cv">
       <div class="hyt-section-head">
         <div>
-          <h1>CV, ATS Scoring & Certificates</h1>
+          <h1>CV &amp; ATS Scoring</h1>
         </div>
 
       </div>
@@ -588,8 +591,8 @@
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" hidden />
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
             The full report - the postings this CV fits with the reason for each, and a course for each missing skill the catalogue can close, with a plain answer where it cannot - is on
-            <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and matches it against the
-            catalogue that ships with the site, so it opens here with nothing installed.
+            <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and checks it against
+            the catalogue, so nothing is uploaded and the report opens straight away.
           </p>
           </div>
           <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
@@ -688,20 +691,15 @@
                 <datalist id="ach-level-options"></datalist>
                 <p class="hyt-ach-hint">The level, if the certificate names one.</p>
               </div>
-              <div class="hyt-ach-field">
-                <label for="ach-finished">The day you finished</label>
-                <!-- A real date, with a button that opens the picker: a month is what the certificate
-                     prints, but what a student knows is the day, and a field they cannot open is a
-                     field they leave empty. The input stays a date input, so typing works too. -->
-                <div class="hyt-ach-pick">
-                  <input type="date" id="ach-finished" />
-                  <button type="button" class="btn btn-outline btn-sm" id="ach-finished-btn" aria-controls="ach-finished">Set the date</button>
-                </div>
-              </div>
-              <div class="hyt-ach-field">
-                <label for="ach-hours">Hours spent (optional)</label>
-                <input type="number" id="ach-hours" min="0" step="0.5" inputmode="decimal" placeholder="Leave empty if you do not know" />
-                <p class="hyt-ach-hint" id="ach-hours-note" hidden></p>
+            </div>
+            <p class="hyt-ach-hint">The organisation named on the certificate, and the level if it has one.</p>
+            <div class="hyt-ach-field">
+              <label for="ach-finished">The day you finished</label>
+              <!-- A real date input, the same control the Started and Ended fields use. It had a
+                   second "Set the date" button beside it and no other date field did, which read as
+                   two controls for one answer; the input opens its own picker and typing works. -->
+              <div class="hyt-ach-pick">
+                <input type="date" id="ach-finished" />
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-started">Started (optional)</label>
@@ -1289,7 +1287,11 @@
           /* the row's own id, so the student can act on the application rather than only read it */
           id: a.id,
           title: applicationTitle(a),
-          company: a.job_company || 'Partner',
+          /* The organisation that published what was applied to. The literal 'Partner' used to sit
+             here as the fallback for every employer posting, because the read carried no
+             organisation at all; the route now carries the posting's org, and an empty string
+             keeps the row from printing a word that names nobody. */
+          company: a.job_company || a.posting_org || a.internship_company || a.course_provider || '',
           /* applications.status is NOT NULL DEFAULT 'submitted' on the server. A row without one
              is a fault, and printing "submitted" would report it as safely in. */
           status: a.status || null,
@@ -1644,7 +1646,7 @@
              yet, not an empty account. The retry above is what draws them; until it does, this
              says so. "Nothing saved yet" is now only reachable at a count of zero. */
           else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalogue they are drawn from is still loading.</p>';
-          else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>';
+          else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship or job and it lands here.</p>';
         }
         const othersEl = document.getElementById('student-saved-others');
         if (othersEl) {
@@ -1678,7 +1680,18 @@
                    to take back. */
                 const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted'].includes(String(a.status).toLowerCase());
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
-                  + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div>'
+                  + (function () {
+                      /* The organisation that published the posting, then the state as a word. It
+                         used to print the literal fallback 'Partner' for every application to an
+                         employer posting, because the read carried no organisation at all, and
+                         'Status: submitted' in the raw column spelling. */
+                      const org = a.company || a.posting_org || '';
+                      const rawState = a.status || 'Status not recorded';
+                      const stateWord = (a.status && window.HYT_LABELS && window.HYT_LABELS.statusLabel)
+                        ? window.HYT_LABELS.statusLabel(a.status)
+                        : rawState;
+                      return (org ? escText(org) + ' \u00b7 ' : '') + escText(stateWord);
+                    })() + '</div></div>'
                   + (canWithdraw ? '<button type="button" class="btn btn-outline btn-sm" data-withdraw-id="' + escText(a.id) + '" style="margin-left:auto;">Withdraw</button>' : '')
                   + '</div>';
               }).join('');
@@ -3399,16 +3412,6 @@
   /* A date field on its own looks like a text box on several browsers, and a reader who does not
      know it opens a calendar types nothing. The button says what it does and opens the same
      picker; where the browser has no showPicker, focusing the field is the next best thing. */
-  var finishedField = document.getElementById('ach-finished');
-  var finishedBtn = document.getElementById('ach-finished-btn');
-  if (finishedBtn && finishedField) {
-    finishedBtn.addEventListener('click', function () {
-      try {
-        if (typeof finishedField.showPicker === 'function') { finishedField.showPicker(); return; }
-      } catch (e) { /* a browser that refuses the picker still gets the focus below */ }
-      finishedField.focus();
-    });
-  }
 
   /* The catalogue's own sentence about how long the course takes, beside the hours field. It is
      not parsed into a number and not written into the field: the same field would then mean "what
