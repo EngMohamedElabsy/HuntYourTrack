@@ -99,6 +99,37 @@ test('a bucket that has been idle is dropped by the sweep', () => {
   assert.equal(rateLimit.take('unit-stale', { ...IDENTITY, at: at + 60 * 60 * 1000 }).allowed, true);
 });
 
+/* ── the words the refusal is written in ────────────────────────────────────────────────── */
+
+test('one second reads as one second, and nothing reads as "1 seconds"', () => {
+  /* The refusal the tight bucket produces first is ten seconds, but the address bucket refills at
+     one a second, so "1 second" is a sentence a person really meets - at the moment they are
+     being refused, which is the worst moment to look like a bug. */
+  assert.equal(rateLimit.waitPhrase(1), '1 second');
+  assert.equal(rateLimit.waitPhrase(2), '2 seconds');
+  assert.equal(rateLimit.waitPhrase(6), '6 seconds');
+  assert.equal(rateLimit.waitPhrase(10), '10 seconds');
+  assert.equal(rateLimit.waitPhrase(59), '59 seconds');
+  for (const seconds of [1, 2, 6, 10, 59]) {
+    assert.ok(!/1 seconds/.test(rateLimit.waitPhrase(seconds)), `${seconds} does not say "1 seconds"`);
+  }
+});
+
+test('the counter keeps its manners if it ever reaches minutes', () => {
+  assert.equal(rateLimit.waitPhrase(60), '1 minute');
+  assert.equal(rateLimit.waitPhrase(61), '1 minute 1 second');
+  assert.equal(rateLimit.waitPhrase(90), '1 minute 30 seconds');
+  assert.equal(rateLimit.waitPhrase(120), '2 minutes');
+  assert.equal(rateLimit.waitPhrase(125), '2 minutes 5 seconds');
+  assert.equal(rateLimit.waitPhrase(3600), '60 minutes', 'an hour is still minutes, and still plural-correct');
+});
+
+test('a counter that is not a number still answers a whole second', () => {
+  for (const value of [0, 0.4, -3, undefined, null, 'nonsense']) {
+    assert.equal(rateLimit.waitPhrase(value), '1 second', `${value} is answered as one second`);
+  }
+});
+
 /* ── the wiring ─────────────────────────────────────────────────────────────────────────── */
 
 test('one address is refused with a 429 and a Retry-After once its bucket is spent', async () => {
@@ -124,6 +155,22 @@ test('one client address can attempt twenty identifiers before it is refused', a
   for (let i = 0; i < 21; i += 1) statuses.push((await post('/api/v1/auth/forgot', { email: `walk-${stamp}-${i}@example.com` })).status);
   assert.deepEqual(statuses.slice(0, 20), Array(20).fill(200), `twenty from one address, got ${statuses}`);
   assert.equal(statuses[20], 429, `the twenty-first is refused, got ${statuses}`);
+});
+
+test('the refusal a person actually reads is written in whole words', async () => {
+  /* The address bucket refills at one a second, so this is the refusal that used to read
+     "Try again in 1 seconds" - the one second case, over HTTP, in the sentence the card prints.
+     The buckets are swept first: the walk above spends the same address bucket, and this assertion
+     is about the words, not about how much of the minute the previous test used. */
+  rateLimit.sweep(Date.now() + 60 * 60 * 1000);
+  const stamp = Date.now();
+  let last;
+  for (let i = 0; i < 21; i += 1) last = await post('/api/v1/auth/forgot', { email: `words-${stamp}-${i}@example.com` });
+  assert.equal(last.status, 429);
+  assert.equal(last.body.retryAfter, 1, `the address bucket has one second to wait, got ${last.body.retryAfter}`);
+  assert.equal(last.body.message, 'Too many attempts. Try again in 1 second.');
+  assert.equal(last.body.error, last.body.message, 'the two fields carry the same sentence');
+  assert.ok(!/1 seconds/.test(String(last.body.message)), 'and it does not say "1 seconds"');
 });
 
 test('the seeded demo student cannot be locked out of the demo', async () => {
