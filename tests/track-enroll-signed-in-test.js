@@ -126,11 +126,15 @@ async function run() {
             const enrolls = calls.filter((call) => call.path.includes('/tracks/enroll'));
             assert.equal(enrolls.length, 1, 'a signed-in student pressing Enroll Track asks the server once');
             assert.equal(enrolls[0].method, 'POST');
-            assert.deepEqual(JSON.parse(enrolls[0].body), { track: 'fullstack-web' },
+            /* The first card names its own track in the markup now (data-track), and that name wins
+               over the title map the four cards used to fall back on: the card draws Software
+               Engineering, so the press enrolls software-engineering. The assertion follows the card
+               rather than the old title key. */
+            assert.deepEqual(JSON.parse(enrolls[0].body), { track: 'software-engineering' },
                 'the first card enrolls in the track it draws, and nothing else');
             assert.equal(await page.locator('#hyt-auth-overlay').count(), 0,
                 'a signed-in student is not shown the sign-in card');
-            assert.match(page.url(), /\/pages\/roadmap\.html\?track=fullstack-web(&|$)/, 'the press opens that track\'s roadmap');
+            assert.match(page.url(), /\/pages\/roadmap\.html\?track=software-engineering(&|$)/, 'the press opens that track\'s roadmap');
             await page.close();
         }
 
