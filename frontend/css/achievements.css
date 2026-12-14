@@ -25,9 +25,6 @@
 .hyt-ach-form-grid .hyt-ach-field { margin-bottom: 0; }
 .hyt-ach-form-grid .hyt-ach-hint { margin: var(--space-2) 0 0; }
 .hyt-ach-span-2 { grid-column: 1 / -1; }
-/* The one sentence that belongs to the whole form rather than to a field: it sits below the grid
-   with room above it, so it reads as a note on the form and not as a fourth hint on the last row. */
-.hyt-ach-hint-wide { margin: var(--space-4) 0 var(--space-3); max-width: 78ch; }
 .hyt-ach-field { display: block; margin-bottom: var(--space-3); }
 .hyt-ach-field > label {
     display: block;
@@ -47,19 +44,14 @@
     .hyt-ach-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
 }
 
+/* What is left of the hint is the catalogue's own sentence about a picked course: a fact at
+   body size, not a note about the field. */
 .hyt-ach-hint {
-    margin: calc(var(--space-2) * -1) 0 var(--space-3);
-    font-size: 0.76rem;
-    line-height: 1.45;
-    color: var(--color-muted-foreground);
-}
-.hyt-ach-store {
-    margin: var(--space-3) 0 0;
-    padding: var(--space-2) var(--space-3);
-    border-left: var(--border-w-accent) solid var(--color-border-strong);
-    font-size: 0.76rem;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: var(--text-base);
     line-height: 1.5;
-    color: var(--color-muted-foreground);
+    color: var(--color-foreground);
+}
 }
 .hyt-ach-status { min-height: 1.2rem; margin: var(--space-2) 0 0; font-size: 0.84rem; font-weight: 600; }
 .hyt-ach-status[data-kind="ok"] { color: var(--state-ok); }
@@ -121,10 +113,11 @@
     color: var(--color-foreground);
     overflow-wrap: anywhere;
 }
-.hyt-ach-meta { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--color-muted-foreground); }
-.hyt-ach-why { margin: var(--space-2) 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--color-muted-foreground); }
-.hyt-ach-evidence { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-2); font-size: 0.78rem; }
-.hyt-ach-file { color: var(--color-muted-foreground); overflow-wrap: anywhere; }
+/* The issuer and the day, the hours, the file and its size, the open controls: facts, at body
+   size and in the page's own ink, with nothing small and grey about them. */
+.hyt-ach-meta { margin: var(--space-1) 0 0; font-size: var(--text-base); color: var(--color-foreground); }
+.hyt-ach-evidence { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-2); font-size: var(--text-base); }
+.hyt-ach-file { color: var(--color-foreground); overflow-wrap: anywhere; }
 .hyt-ach-link {
     border: 0;
     padding: 0;
@@ -143,14 +136,14 @@
     padding: 0.1rem 0.5rem;
     border: var(--border-w) solid currentColor;
     border-radius: var(--radius-pill);
-    font-size: 0.7rem;
-    font-weight: 800;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
     letter-spacing: 0.02em;
     white-space: nowrap;
 }
 .hyt-ach-pill[data-state="checked"] { color: var(--state-ok); background: var(--state-ok-soft); }
 .hyt-ach-pill[data-state="attached"] { color: var(--state-info); background: var(--state-info-soft); }
-.hyt-ach-pill[data-state="claimed"] { color: var(--color-muted-foreground); background: transparent; border-style: dashed; }
+.hyt-ach-pill[data-state="claimed"] { color: var(--color-foreground); background: var(--color-muted); }
 
 .hyt-ach-remove {
     align-self: start;
@@ -217,12 +210,12 @@
    where the empty control sits. Without this line the box said "No file chosen" over a
    certificate that was safely stored and listed below. */
 .hyt-ach-kept {
-    margin: calc(var(--space-2) * -1) 0 var(--space-3);
+    margin: var(--space-2) 0 var(--space-3);
     padding: var(--space-2) var(--space-3);
     border-left: var(--border-w-accent) solid var(--state-info);
-    font-size: 0.76rem;
-    line-height: 1.45;
-    color: var(--color-muted-foreground);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--color-foreground);
 }
 .hyt-ach-kept[hidden] { display: none; }
 
@@ -273,4 +266,93 @@
   #student-strip-achievements .hyt-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #student-strip-achievements .hyt-strip-item { min-width: 0; }
   #student-strip-achievements .hyt-strip-item span { min-width: 0; }
+}
+
+/* ── the three views ──────────────────────────────────────────────────────
+   One record read three ways. The bar is the page's existing sub-tab bar, so it looks like the
+   one Settings uses; only the count inside a tab and the three bodies are new. Every value here
+   is a token: style:guard reads this file like any other. */
+
+.hyt-ach-view { margin-top: var(--space-4); }
+.hyt-ach-view[hidden] { display: none; }
+
+/* The count belongs to the tab it counts: no unit, no line under it, and it keeps its place when
+   the number is absent so the three tabs do not jump. */
+.ach-tab-count {
+  margin-inline-start: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semi);
+  opacity: .85;
+}
+.ach-tab-count:empty { display: none; }
+
+.ach-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.ach-search-label { font-size: var(--text-base); color: var(--color-muted-foreground); }
+.ach-search {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: inherit;
+  font: inherit;
+}
+.ach-search:focus-visible { outline: var(--border-w-strong) solid var(--color-primary); outline-offset: 1px; }
+
+/* A completion that came from a plan: the box's own title, and the track and day it belongs to.
+   It has no evidence pill because there is no row behind it - the plan is the record. */
+.ach-row { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--border-w) solid var(--color-border); }
+.ach-row:first-child { border-top: 0; }
+.ach-row-body { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.ach-row-title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.ach-row-meta { margin: 0; font-size: var(--text-base); color: var(--color-foreground); }
+
+.ach-providers { list-style: none; margin: 0; padding: 0; }
+.ach-provider { display: flex; align-items: baseline; gap: var(--space-3); max-width: 44rem; padding: var(--space-3) 0; border-top: var(--border-w) solid var(--color-border); }
+.ach-provider:first-child { border-top: 0; }
+.ach-provider-name { font-size: var(--text-base); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.ach-provider-count { font-size: var(--text-base); font-variant-numeric: tabular-nums; color: var(--color-muted-foreground); }
+
+/* Cards at a readable width that wrap, rather than a grid of equal tracks: two certificates should
+   not be stretched across a third of the page each, and an empty track is a hole with a border
+   around it. */
+.ach-gallery { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.ach-gallery-item {
+  flex: 0 1 22rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  min-width: 0;
+}
+.ach-gallery-title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.ach-gallery-meta { margin: 0; font-size: var(--text-base); color: var(--color-foreground); }
+.ach-gallery-file { margin: 0; font-family: var(--font-mono); font-size: var(--text-base); overflow-wrap: anywhere; }
+.ach-gallery-open { align-self: flex-start; font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--color-primary); background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* A view with no record says one sentence. No box, no border, no dashed outline holding an
+   apology - he has sent that shape back more than once. */
+.ach-empty-line { margin: 0; font-size: var(--text-base); color: var(--color-muted-foreground); }
+
+/* The form is the page's width now, and its second group - the day, the two optional dates, the
+   certificate file and the issuer's link - was one nested column a thousand pixels tall. Two per
+   row, so the card is a form rather than a scroll. */
+@media (min-width: 900px) {
+  #ach-add-card .hyt-ach-field > .hyt-ach-field {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+  }
+  #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field { margin-bottom: 0; }
+  #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field:last-child { grid-column: 1 / -1; }
 }
