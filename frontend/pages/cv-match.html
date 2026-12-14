@@ -66,7 +66,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>CV match</h1>
-          <p>Drop a CV: the skills are read out of it, every posting that lists skills is ranked against them, and each missing skill gets a course from the catalogue that teaches it.</p>
         </div>
       </div>
 
@@ -92,6 +91,11 @@
 
       <section class="hyt-panel-card cvm-card" id="cvm-form">
           <h2>Your CV</h2>
+          <!-- An empty dashed box under the word "Your CV" reads as "I have no CV", whatever the
+               figures above it say, and the figures are the half that tells the truth. This line
+               carries the account's stored record, so one panel says both things a reader needs:
+               there is a CV on the account, and this is where a new one goes. -->
+          <p class="cvm-note cvm-stored" id="cvm-stored" hidden></p>
           <label class="cvm-drop" id="cvm-drop" for="cvm-file">
               <strong>Drop a CV here</strong>
               <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
@@ -113,6 +117,15 @@
           </details>
 
           <p class="cvm-step-detail cvm-error" id="cvm-error" hidden></p>
+      </section>
+
+      <!-- The second half of the page: what the account has confirmed since the file was
+           uploaded. He asked for the difference to be the point, so this sits directly under the
+           uploaded half, names only what the site can confirm on its own, and marks what is new
+           against the CV's own skills. It never replaces the file above it. -->
+      <section class="hyt-panel-card cvm-card" id="cvm-confirmed" hidden>
+          <h2>What your account confirms</h2>
+          <ul class="cvm-confirmed" id="cvm-confirmed-rows"></ul>
       </section>
 
       <section class="hyt-panel-card cvm-card" id="cvm-log-card">
@@ -189,6 +202,7 @@
   <script src="../js/brand-lockup.js"></script>
   <script src="../js/count-up.js"></script>
   <script src="../js/date-format.js"></script>
+  <script src="../js/achievements.js"></script>
   <script src="../js/page-frame.js"></script>
   <script>
     (function () {
@@ -265,16 +279,50 @@
         }
         if (!log || !emptyBox || !F) return;
 
-        F.empty(emptyBox, {
-          title: 'Nothing checked yet',
-          text: 'Drop a CV above, use the built-in sample, or paste the text of one. Each stage of the check appears here as it runs, with what it found and how long it took.',
-          action: {
-            label: 'Use the built-in sample CV',
-            onClick: function () {
-              var sample = document.getElementById('cvm-sample-btn');
-              if (sample) sample.click();
-            }
+        /* No run yet means no box: a dashed frame holding one sentence and a button is the shape
+           he keeps sending back. The button is the whole of the empty state, and the sentence it
+           used to carry is gone - the page title, the drop zone and the figures already say what
+           the page does. A run puts rows in this panel, and then it earns its frame. */
+        function drawEmpty() {
+          emptyBox.innerHTML = '';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn btn-primary btn-sm';
+          b.textContent = 'Use the built-in sample CV';
+          b.addEventListener('click', function () {
+            var sample = document.getElementById('cvm-sample-btn');
+            if (sample) sample.click();
+          });
+          emptyBox.appendChild(b);
+          emptyBox.hidden = false;
+        }
+        drawEmpty();
+
+        /* The account may already hold a check: the figures row above reads that record, and on
+           the full seat it prints a name, a date and a score while this box said "Nothing checked
+           yet" under it. One half of the page was lying, and this is the half: an account with a
+           stored read has been checked, whatever this browser has done since. The record arrives
+           from the same GET /auth/cv the figures use, so the two cannot disagree; with no record
+           the box keeps the honest sentence it opened with. */
+        function esc(v) {
+          return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function storedLine(cv) {
+          var line = document.getElementById('cvm-stored');
+          if (!line) return;
+          if (!cv || !cv.fileName) { line.hidden = true; line.textContent = ''; return; }
+          var when = '';
+          if (cv.checkedAt && window.HYT_TIME && typeof window.HYT_TIME.day === 'function') {
+            when = window.HYT_TIME.day(cv.checkedAt, 'cv checkedAt') || '';
           }
+          var score = (cv.score === null || cv.score === undefined) ? '' : ', scored ' + Math.round(Number(cv.score)) + (cv.max ? ' of ' + cv.max : '');
+          line.textContent = 'On your account: ' + cv.fileName + (when ? ', read ' + when : '') + score + '. Drop a new one below to check it again.';
+          line.hidden = false;
+        }
+        document.addEventListener('hyt:cv-record', function (e) {
+          storedLine(e && e.detail ? e.detail : null);
         });
 
         /* the count follows the run: a stage is added when it starts, so the heading is updated
@@ -293,6 +341,154 @@
         var observer = new MutationObserver(firstLine);
         observer.observe(log, { childList: true });
         firstLine();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+      else start();
+    })();
+  </script>
+  <script>
+    /* The difference between the file he uploaded and what the product has confirmed since.
+     *
+     * Two reads own it and neither invents anything: GET /auth/cv is the uploaded record (its
+     * skills are the "before"), and GET /roadmaps plus GET /roadmap?track= is the plan he has
+     * actually marked, which is the "since". The ladder file turns a finished step id into the
+     * step's own name, so the panel can say what he finished in the ladder's words rather than
+     * printing "step:data-ai:2:1" at a reader.
+     *
+     * Nothing is confirmed and the panel stays hidden when the account holds no marked step, and
+     * a skill is only marked new when it is named by a course of a finished step and the CV's own
+     * list does not carry it. */
+    (function () {
+      'use strict';
+
+      function token() {
+        try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+      }
+      function base() {
+        var b = window.HYT_API_BASE;
+        if (b === undefined || b === null || b === '') b = '/api/v1';
+        return String(b).replace(/\/+$/, '');
+      }
+      function get(url) {
+        return fetch(url, { headers: { Authorization: 'Bearer ' + token() }, credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      }
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function row(label, value, extra) {
+        var li = document.createElement('li');
+        li.className = 'cvm-confirmed-row';
+        li.innerHTML = '<span class="cvm-confirmed-label">' + esc(label) + '</span>'
+          + '<span class="cvm-confirmed-value">' + value + '</span>'
+          + (extra ? '<span class="cvm-confirmed-extra">' + extra + '</span>' : '');
+        return li;
+      }
+
+      function paint(plan, ladders, index, cvSkills) {
+        var host = document.getElementById('cvm-confirmed');
+        var rows = document.getElementById('cvm-confirmed-rows');
+        if (!host || !rows) return;
+        var tracks = (ladders && ladders.tracks) || [];
+        var ladder = tracks.filter(function (t) {
+          return t && (t.id === plan.track || (t.courseTracks || []).indexOf(plan.track) >= 0);
+        })[0] || null;
+        var doneIds = Object.keys((plan.roadmap && plan.roadmap.done) || {});
+        if (!doneIds.length) return;                     /* nothing confirmed: no panel at all */
+
+        var boxes = (plan.roadmap && plan.roadmap.ids) || [];
+        var doneSet = {};
+        doneIds.forEach(function (id) { doneSet[id] = 1; });
+        var steps = [], courseIds = [];
+        var byLayer = {};
+        boxes.forEach(function (id) {
+          var parts = String(id).split(':');
+          if (parts[0] !== 'step') return;
+          var n = Number(parts[2]);
+          byLayer[n] = byLayer[n] || { all: 0, done: 0 };
+          byLayer[n].all += 1;
+          if (doneSet[id]) byLayer[n].done += 1;
+        });
+        doneIds.forEach(function (id) {
+          var parts = String(id).split(':');
+          if (parts[0] !== 'step') return;
+          var n = Number(parts[2]), i = Number(parts[3]);
+          var layer = ladder && ladder.layers ? ladder.layers.filter(function (l) { return Number(l.n) === n; })[0] : null;
+          var node = layer && layer.nodes ? layer.nodes[i - 1] : null;
+          steps.push(node && node.name ? node.name : (layer ? layer.name : id));
+          if (node && node.courses) courseIds = courseIds.concat(node.courses);
+        });
+        /* a layer is finished only when every box in it is marked: one marked box in a layer of
+           three is not a finished layer, and saying so would be the page claiming progress */
+        var layers = {};
+        Object.keys(byLayer).forEach(function (n) {
+          if (byLayer[n].all && byLayer[n].done === byLayer[n].all) layers[n] = 1;
+        });
+
+        var trackName = ladder && ladder.name ? ladder.name : plan.track;
+        var layerList = Object.keys(layers).map(Number).sort(function (a, b) { return a - b; });
+        rows.appendChild(row('Steps finished', esc(doneIds.length + ' of ' + boxes.length) + ' on ' + esc(trackName),
+          layerList.length ? 'layer' + (layerList.length === 1 ? ' ' : 's ') + esc(layerList.join(', ')) + ' finished' : ''));
+        rows.appendChild(row('What they were', steps.map(function (t) { return esc(t); }).join(' &middot; '), ''));
+
+        /* The difference, in a rule a reader can check: a finished step is new to the CV when
+           nothing in the CV's own skill list names it. The CV's skills are the "before" the
+           account's record gave us; the step names are the ladder's own words for the "since".
+           (The shipped catalogue carries no skills per course, so this does not pretend to map a
+           course to a skill list it does not have.) */
+        /* words, not substrings: "Data analysis" is not covered by a CV that lists "Databases",
+           which a substring test claimed because "data" sits inside "databases" */
+        function wordsOf(text) {
+          return String(text || '').toLowerCase().split(/[^a-z0-9]+/)
+            .filter(function (w) { return w.length >= 4; })
+            .map(function (w) { return w.replace(/s$/, ''); });
+        }
+        var cvWords = {};
+        (cvSkills || []).forEach(function (skill) {
+          wordsOf(skill).forEach(function (w) { cvWords[w] = 1; });
+        });
+        function namedByCv(name) {
+          var words = wordsOf(name);
+          if (!words.length) return false;
+          return words.some(function (w) { return !!cvWords[w]; });
+        }
+        var freshSteps = steps.filter(function (name) { return !namedByCv(name); });
+        if (freshSteps.length) {
+          var chips = freshSteps.map(function (s) { return '<span class="cvm-new-chip">' + esc(s) + '<span class="cvm-new-tag">new</span></span>'; }).join('');
+          rows.appendChild(row('New against your CV', chips, ''));
+        }
+        var badges = [];
+        try {
+          var A = window.HYT_ACHIEVEMENTS;
+          var list = A && typeof A.list === 'function' ? A.list() : [];
+          badges = (list || []).map(function (a) { return (a && (a.title || a.name)) || ''; }).filter(Boolean);
+        } catch (e) { badges = []; }
+        if (badges.length) rows.appendChild(row('Badges earned', esc(badges.length) + ' &middot; ' + badges.map(function (b) { return esc(b); }).join(' &middot; '), ''));
+        host.hidden = false;
+      }
+
+      function start() {
+        if (!token() || !document.getElementById('cvm-confirmed')) return;
+        var cvSkills = [];
+        get(base() + '/auth/cv').then(function (body) {
+          cvSkills = (body && body.cv && body.cv.skills) || [];
+          return get(base() + '/roadmaps');
+        }).then(function (list) {
+          var rows = ((list && list.roadmaps) || []).filter(function (r) { return r && !r.empty && r.done > 0; });
+          if (!rows.length) return null;
+          rows.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+          var top = rows[0];
+          return Promise.all([
+            get(base() + '/roadmap?track=' + encodeURIComponent(top.track)),
+            fetch('../data/track-ladders.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+            fetch('../data/cv-index.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+          ]).then(function (res) {
+            if (!res[0] || !res[0].roadmap) return;
+            paint({ track: res[0].track || top.track, roadmap: res[0].roadmap }, res[1], res[2], cvSkills);
+          });
+        }).catch(function () { /* the panel stays hidden rather than claiming anything */ });
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
@@ -357,7 +553,14 @@
             var cv = body && body.cv ? body.cv : null;
             /* an account with no CV has no figures to draw: the row goes away rather than sitting
                at four dashes that will never fill */
-            if (!cv || !cv.fileName) { host.style.display = 'none'; host.innerHTML = ''; return; }
+            if (!cv || !cv.fileName) {
+              host.style.display = 'none'; host.innerHTML = '';
+              document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: null }));
+              return;
+            }
+            /* the same read fills the line inside the drop zone, so one panel never says there is
+               nothing on the account while the figures above it say there is */
+            document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: { fileName: cv.fileName, checkedAt: cv.checkedAt, score: cv.score } }));
             F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
               cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
             F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');
