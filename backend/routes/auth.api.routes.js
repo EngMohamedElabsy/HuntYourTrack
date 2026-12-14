@@ -460,7 +460,14 @@ function cvFromBody(body) {
   if (gaps !== null && (!Number.isInteger(gaps) || gaps < 0 || gaps > 1000)) {
     throw new ApiError(400, 'The gaps count must be a whole number, 0 or more.');
   }
-  return { text, fileName, score, max, skills, postings, gaps, checkedAt: new Date().toISOString() };
+  /* How many skills the check's vocabulary holds. The card says so when a CV's skills are none of
+     them: "we did not recognise yours" and "you have none" are different sentences, and only one of
+     them is true of a marketing CV read by a technical vocabulary. */
+  const vocab = body.vocabSize === undefined || body.vocabSize === null || body.vocabSize === '' ? null : Number(body.vocabSize);
+  if (vocab !== null && (!Number.isInteger(vocab) || vocab < 0 || vocab > 100000)) {
+    throw new ApiError(400, 'The vocabulary size must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, gaps, vocab, checkedAt: new Date().toISOString() };
 }
 
 /** The file in the request, read into text, or null when the body carried the text itself. */
@@ -527,6 +534,7 @@ function publicCv(row) {
     skills: Array.isArray(skills) ? skills : [],
     postings: data.postings === undefined ? 0 : data.postings,
     gaps: data.gaps === undefined ? null : data.gaps,
+    vocabSize: data.vocab === undefined ? null : data.vocab,
     checkedAt: data.checkedAt || null,
     characters: String(data.text || '').length,
     track,
@@ -562,6 +570,9 @@ async function analyseFile(file) {
     max: result.atsScoreMax || 100,
     postings: Number(result.postingsWithSkills) || 0,
     gaps: Array.isArray(result.gaps) ? result.gaps.length : null,
+    /* The size of the vocabulary the skills were matched against, so the record can say "we did not
+       recognise yours" instead of leaving a bare zero on the card. */
+    vocabSize: result.catalogue && Number.isFinite(Number(result.catalogue.skills)) ? Number(result.catalogue.skills) : null,
   };
 }
 
@@ -576,6 +587,7 @@ router.put('/cv', requireAuth, receiveCvFile, asyncHandler(async (req, res) => {
     if (body.max === undefined || body.max === null || body.max === '') body.max = found.max;
     if (body.postings === undefined || body.postings === null || body.postings === '') body.postings = found.postings;
     if (body.gaps === undefined || body.gaps === null || body.gaps === '') body.gaps = found.gaps;
+    if (body.vocabSize === undefined || body.vocabSize === null || body.vocabSize === '') body.vocabSize = found.vocabSize;
   }
   const cv = cvFromBody(file ? Object.assign({}, body, { text: file.text, fileName: body.fileName || file.name }) : body);
 
@@ -595,7 +607,7 @@ router.put('/cv', requireAuth, receiveCvFile, asyncHandler(async (req, res) => {
     ? { name: file.name, mime: file.mime, size: file.size, kind: file.kind }
     : (previous.file && previous.file.name && previous.file.name === cv.fileName ? previous.file : null);
 
-  const data = { text: cv.text, max: cv.max, postings: cv.postings, gaps: cv.gaps, checkedAt: cv.checkedAt };
+  const data = { text: cv.text, max: cv.max, postings: cv.postings, gaps: cv.gaps, vocab: cv.vocab, checkedAt: cv.checkedAt };
   if (keptFile) data.file = keptFile;
   if (track) {
     data.track = { id: track.track, name: track.name, ladder: track.ladder, named: track.named, matched: track.matched, considered: track.considered };

@@ -2960,6 +2960,15 @@
              skills, which reads as though the CV had none. */
           var skillList = document.getElementById('ats-keywords-list');
           var keptSkills = Array.isArray(cv.skills) ? cv.skills.filter(Boolean) : [];
+          /* No skills found is not the same as no skills: the check matches against a vocabulary of
+             the skills the catalogue's courses and postings list, and a CV written in other words
+             reads as empty. The card says which happened rather than printing a bare zero. */
+          if (skillList && !keptSkills.length) {
+            var vocabSize = cv.vocabSize === null || cv.vocabSize === undefined ? null : Number(cv.vocabSize);
+            skillList.textContent = 'None of this CV\u2019s skills are in the vocabulary this check uses'
+              + (vocabSize ? ' (' + vocabSize + ' skills, from the catalogue\u2019s courses and postings)' : '')
+              + '. That is a limit of the vocabulary, not a verdict on the CV.';
+          }
           if (skillList && keptSkills.length) {
             skillList.innerHTML = '';
             var keptPills = document.createElement('div');
@@ -2973,7 +2982,8 @@
             skillList.appendChild(keptPills);
             var keptLine = document.createElement('div');
             keptLine.style.fontSize = '0.85rem';
-            keptLine.textContent = keptSkills.length + ' skill' + (keptSkills.length === 1 ? '' : 's') + ' found in this CV.';
+            keptLine.textContent = keptSkills.length + ' skill' + (keptSkills.length === 1 ? '' : 's') + ' found in this CV'
+              + (cv.vocabSize ? ', matched against the ' + Number(cv.vocabSize) + ' skills the catalogue\u2019s courses and postings list.' : '.');
             skillList.appendChild(keptLine);
           }
           if (window.HYT_STUDENT_CHARTS) window.HYT_STUDENT_CHARTS();
