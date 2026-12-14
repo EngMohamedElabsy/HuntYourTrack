@@ -397,7 +397,7 @@
                     box.setAttribute('data-empty', '1');
                 }
             }, { once: true });
-            img.src = model.photo;
+            img.src = SHARE.mediaSrc(model.photo) || model.photo;
             img.alt = model.name ? model.name + ', profile photo' : 'Profile photo';
             img.loading = 'lazy';
             img.decoding = 'async';
@@ -1039,7 +1039,10 @@
 
     function photoForLink(photo) {
         if (!photo) return Promise.resolve('');
-        return loadImage(photo, true).then(function (img) {
+        /* A photo the server keeps is addressed by a path; the browser needs the address to load it
+           from, which is the same path made absolute against the API base. */
+        var src = SHARE.mediaSrc(photo) || photo;
+        return loadImage(src, true).then(function (img) {
             var smallest = '';
             for (var i = 0; i < THUMB_STEPS.length; i++) {
                 var step = THUMB_STEPS[i];
@@ -1047,10 +1050,12 @@
                 if (smallest.length <= PHOTO_IN_LINK_MAX) return smallest;
             }
             /* Even the smallest step is over the budget: a link to the picture beats a broken
-               payload, and the codec will refuse the payload if it still does not fit. */
-            return /^https:\/\//i.test(photo) ? photo : smallest;
+               payload, and the codec will refuse the payload if it still does not fit. Only an
+               https link travels as itself; a stored photo has no address a stranger's browser can
+               reach, so a link that carries the picture is the only honest answer. */
+            return /^https:\/\//i.test(src) ? src : smallest;
         }).catch(function () {
-            return /^https:\/\//i.test(photo) ? photo : '';
+            return /^https:\/\//i.test(src) ? src : '';
         });
     }
 
@@ -1280,9 +1285,13 @@
         }
         return window.HYT_API.updateProfile({ avatarUrl: value }).then(function (user) {
             state.user = user || state.user;
-            state.model.photo = SHARE.safeImage(state.user.avatarUrl);
-            renderMain();
-            renderSide();
+            state.model = modelFromAccount(state.user, state.record);
+            /* The whole page, not one card: the photo is drawn in the identity card and named in the
+               figures line, and this used to call a renderSide function that has never existed in
+               this file - so a saved photo threw a ReferenceError, the status line printed it, and
+               nothing repainted. Everything is repainted instead, from the account the save
+               answered with. */
+            render();
             setStatus('pf-photo-status', message);
         }).catch(function (err) {
             setStatus('pf-photo-status', String((err && err.message) || 'The photo was not saved.'));
