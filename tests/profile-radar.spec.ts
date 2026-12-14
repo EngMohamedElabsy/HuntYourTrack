@@ -83,8 +83,11 @@ test('a track that records skills draws its shape, and the card names the denomi
 
   await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
   await expect(host.locator('.hyt-fy-radar-labels span')).not.toHaveCount(0);
-  await expect(host).toContainText(/The outline is the share of the [\d,]+ Data Science courses that record a skill/);
-  await expect(host).toContainText(/out of [\d,]+ courses in the track/);
+  /* The caption was rewritten to one sentence that names the track and says how many of its
+     courses record a skill: "The outline is the share of the N <track> courses in the track that
+     record a skill, and M of them do." Asserted in that shape, so it fails if the old wording
+     comes back. */
+  await expect(host).toContainText(/The outline is the share of the [\d,]+ .+ courses in the track that record a skill, and [\d,]+ of them do\./);
   await expect(host).toContainText(/The track is the one your target role reads like/);
   await expect(host).toContainText(/You have evidence of \d+ of these \d+ skills/);
 
