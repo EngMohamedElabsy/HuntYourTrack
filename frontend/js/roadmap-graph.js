@@ -1942,10 +1942,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
-  /* Where a box is drawn. The free canvas reads the position the student set; Layers is
-     computed from the bands every render, so its boxes have no stored position at all. */
+  /* The two ordered views: Layers, which lays the plan out as bands, and the horizontal chain,
+     which lays the same tree out as columns. Neither keeps a stored position for a box - where a
+     box sits there is what the layout computed on this render - so everything that asks "may a
+     hand move this box" or "where is this box" asks this, not the layout's name. */
+  function ordered() { return state.layout === 'layers' || state.layout === 'chain'; }
+
+  /* Where a box is drawn. The free canvas reads the position the student set; an ordered view is
+     computed from its own layout every render, so its boxes have no stored position at all. */
   function posFor(id) {
-    if (state.layout === 'layers' && flowPos[id]) return flowPos[id];
+    if (ordered() && flowPos[id]) return flowPos[id];
     return state.pos[id];
   }
 
@@ -2098,6 +2104,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   var EDGE_GAP = 9;
   var fastEdges = false;
+  /* What the router must go around besides the cards. The chain's column headers are drawn paper,
+     not boxes, so without this an arrow between two shelves crossed a layer's name and its count
+     on the way - measured on the Web Development ladder, the arrow into React ran over LAYER 5. */
+  var flowObstacles = [];
 
   function rectOfId(id) {
     var p = posFor(id) || { x: 0, y: 0 };
@@ -2172,6 +2182,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (c.id === fromId || c.id === toId) return;
       others.push(rectOfId(c.id));
     });
+    flowObstacles.forEach(function (r) { others.push(r); });
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
     var best = null;
     function consider(d, cost, bad) {
@@ -2865,7 +2876,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function wireViewport(cv) {
     cv.addEventListener('pointerdown', function (e) {
-      if (state.layout === 'layers') return;
+      if (ordered()) return;
       if (e.target.closest('.hyt-cnode, .hyt-note')) return;
       if (e.target.closest('.hyt-edge-hit')) return;
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
@@ -2932,7 +2943,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     cv.addEventListener('pointercancel', endPointer);
     cv.addEventListener('lostpointercapture', endPointer);
     cv.addEventListener('wheel', function (e) {
-      if (state.layout === 'layers') return;
+      if (ordered()) return;
       e.preventDefault();
       if (!noteDraw) zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
     }, { passive: false });
@@ -2995,9 +3006,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     node.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.hyt-node-actions')) return;
       if (e.target.closest('.hyt-node-edit') || e.target.closest('select')) return;
-      /* Layers places a box by its layer, not by a hand: there is nothing to drag there, and
-         a drag that fought the bands would put a box where the next render cannot keep it. */
-      if (state.layout === 'layers') return;
+      /* An ordered view places a box by its layer, not by a hand: there is nothing to drag
+         there, and a drag that fought the layout would put a box where the next render cannot
+         keep it. */
+      if (ordered()) return;
       var p = state.pos[id];
       if (!p) return;
       drag = { id: e.pointerId, node: node, sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, moved: false };
@@ -3084,7 +3096,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
     node.addEventListener('keydown', function (e) {
       if (e.target !== node) return;
-      if (state.layout === 'layers' && /^Arrow/.test(e.key)) return;
+      if (ordered() && /^Arrow/.test(e.key)) return;
       var step = e.shiftKey ? 40 : 10;
       var p = state.pos[id];
       var handled = true;
@@ -3300,37 +3312,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!items().length) {
       el.bands.innerHTML = '';
       if (el.bandCta) el.bandCta.innerHTML = '';
-      /* The button sits on the canvas itself, not inside the scaled world, so it is a control at
-         reading size in the middle of an empty board rather than a mark drawn at the plan's zoom. */
-      var hostBox = document.getElementById('hyt-graph');
-      if (hostBox && !hostBox.querySelector('.hyt-empty-cta')) {
-        var wrap = document.createElement('div');
-        wrap.className = 'hyt-empty-cta';
-        var start = document.createElement('button');
-        start.type = 'button';
-        start.className = 'btn btn-primary btn-sm';
-        start.textContent = 'Add your first box';
-        start.addEventListener('click', function () {
-          var surface = document.getElementById('hyt-roadmap-surface');
-          if (surface) surface.classList.add('own-open');
-          var bar = document.querySelector('.hyt-own-bar');
-          if (bar) bar.open = true;
-          var input = document.getElementById('hyt-own-label');
-          if (input) { try { input.focus(); } catch (e) {} }
-        });
-        wrap.appendChild(start);
-        /* on the host, not on the scaled world: the world is the plan's canvas and is clipped to
-           the notice height when the plan is empty, so a control placed in it landed below the
-           visible edge */
-        hostBox.appendChild(wrap);
-      }
+      drawEmptyCta();
       return;
     }
-    var hostStale = document.getElementById('hyt-graph');
-    if (hostStale) {
-      var stale = hostStale.querySelector('.hyt-empty-cta');
-      if (stale) stale.remove();
-    }
+    clearEmptyCta();
     el.bands.innerHTML = '';
     el.bands.setAttribute('width', res.width);
     el.bands.setAttribute('height', res.height);
@@ -3553,6 +3538,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* the bands belong to Layers and to nothing else: a canvas that switched away from it must
      not keep yesterday's paper under its boxes */
   function clearBands() {
+    flowObstacles = [];
     if (el.bands) { el.bands.innerHTML = ''; el.bands.setAttribute('width', '10'); el.bands.setAttribute('height', '10'); }
     if (el.bandCta) el.bandCta.innerHTML = '';
     if (el.world) el.world.style.removeProperty('--hyt-node-w');
@@ -3560,41 +3546,41 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* the tree is laid out from the canvas width, so a phone that rotates, a window that is
      resized, or a dashboard section that becomes visible has to lay it out again */
-  var layersWidth = 0;
+  var orderedWidth = 0;
   /* The canvas changes width without the window changing: a scrollbar arrives, a dock measures
      itself, a section opens, phone browser chrome hides on scroll. This listened to window resize
      alone with a 12px threshold, so a canvas that narrowed kept bands laid out for its old width.
      A ResizeObserver on the canvas follows the surface itself instead of guessing when it settled;
      it re-attaches when the canvas element is rebuilt. */
-  function watchLayersWidth() {
+  function watchOrderedWidth() {
     var cv = el.cv;
     if (!cv) return;
-    if (watchLayersWidth.observed === cv) return;
-    watchLayersWidth.observed = cv;
+    if (watchOrderedWidth.observed === cv) return;
+    watchOrderedWidth.observed = cv;
     if (typeof ResizeObserver === 'function') {
-      if (watchLayersWidth.ro) watchLayersWidth.ro.disconnect();
-      watchLayersWidth.ro = new ResizeObserver(function () {
-        if (state.layout !== 'layers') return;
+      if (watchOrderedWidth.ro) watchOrderedWidth.ro.disconnect();
+      watchOrderedWidth.ro = new ResizeObserver(function () {
+        if (!ordered()) return;
         var w = Math.round(cv.getBoundingClientRect().width);
-        if (!w || Math.abs(w - layersWidth) < 1) return;
-        if (watchLayersWidth.raf) return;
-        watchLayersWidth.raf = window.requestAnimationFrame(function () {
-          watchLayersWidth.raf = 0;
+        if (!w || Math.abs(w - orderedWidth) < 1) return;
+        if (watchOrderedWidth.raf) return;
+        watchOrderedWidth.raf = window.requestAnimationFrame(function () {
+          watchOrderedWidth.raf = 0;
           render();
         });
       });
-      watchLayersWidth.ro.observe(cv);
+      watchOrderedWidth.ro.observe(cv);
       return;
     }
-    if (watchLayersWidth.done) return;
-    watchLayersWidth.done = true;
+    if (watchOrderedWidth.done) return;
+    watchOrderedWidth.done = true;
     var timer = null;
     window.addEventListener('resize', function () {
-      if (state.layout !== 'layers') return;
+      if (!ordered()) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(function () {
         var w = el.cv ? Math.round(el.cv.getBoundingClientRect().width) : 0;
-        if (w && Math.abs(w - layersWidth) > 1) render();
+        if (w && Math.abs(w - orderedWidth) > 1) render();
       }, 180);
     });
   }
@@ -3614,8 +3600,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        band laid out at 340 inside a 298 canvas runs off its own edge - the track family's right-hand
        line cut in half on every phone. The layout gets the canvas it has. */
     var width = Math.max(220, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
-    layersWidth = width;
-    watchLayersWidth();
+    orderedWidth = width;
+    watchOrderedWidth();
     var narrow = width < 520;
     var gutter = narrow ? 24 : 48;
     var pad = narrow ? 10 : 20;
@@ -3637,6 +3623,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     flowPos = res.pos;
     flowBox = { x: 0, y: 0, w: res.width, h: res.height };
+    flowObstacles = [];
     drawBands(res, model);
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
@@ -3662,149 +3649,153 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
-  /* ── the two flow layouts he already had: vertical tree, horizontal chain ── */
-
-  function cardHtml(c) {
-    var current = !c.own && c.track === state.track;
-    return '<article class="hyt-node' + (c.step ? ' step' : '') + (current ? ' current' : '') + (c.own ? ' own' : '') +
-      '" style="--lane-color:' + colorOf(c) + '">' + bodyHtml(c) + '</article>';
-  }
-
   function emptyHtml() {
     return '<div class="hyt-graph-empty"><p>No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.</p></div>';
   }
 
-  function groupTracks(list) {
-    var order = [], groups = {};
-    list.forEach(function (c) {
-      var t = c.track || 'other';
-      if (!groups[t]) { groups[t] = []; order.push(t); }
-      groups[t].push(c);
+  /* The one control an empty plan carries, on the canvas itself rather than inside the scaled
+     world, so it is a control at reading size in the middle of an empty board. Two views draw an
+     empty plan (Layers and the chain) and both draw this, so it is one function. */
+  function drawEmptyCta() {
+    var hostBox = document.getElementById('hyt-graph');
+    if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'hyt-empty-cta';
+    var start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'btn btn-primary btn-sm';
+    start.textContent = 'Add your first box';
+    start.addEventListener('click', function () {
+      var surface = document.getElementById('hyt-roadmap-surface');
+      if (surface) surface.classList.add('own-open');
+      var bar = document.querySelector('.hyt-own-bar');
+      if (bar) bar.open = true;
+      var input = document.getElementById('hyt-own-label');
+      if (input) { try { input.focus(); } catch (e) {} }
     });
-    return { order: order, groups: groups };
+    wrap.appendChild(start);
+    hostBox.appendChild(wrap);
   }
 
-  function treeHtml(list) {
-    var g = groupTracks(list);
-    var rootTrack = g.groups[state.track] ? state.track : g.order[0];
-    var root = g.groups[rootTrack][0];
-    var branches = [];
-    g.groups[rootTrack].slice(1).forEach(function (c) { branches.push({ track: rootTrack, list: [c], current: true }); });
-    g.order.forEach(function (t) {
-      if (t !== rootTrack) branches.push({ track: t, list: g.groups[t], current: t === state.track });
-    });
-    function column(b) {
-      var color = colorFor(b.track, b.current);
-      var head = b.list[0], rest = b.list.slice(1);
-      return '<div class="hyt-tcol" style="--lane-color:' + color + '">' +
-        '<span class="hyt-tdrop" aria-hidden="true"></span>' +
-        '<div class="hyt-tbranch-head">' + cardHtml(head) + '</div>' +
-        rest.map(function (c) {
-          return '<span class="hyt-tlink" aria-hidden="true"></span><div class="hyt-tbranch-child">' + cardHtml(c) + '</div>';
-        }).join('') +
-        '</div>';
-    }
-
-    /* one box is the whole tree: drawing a branch column here repeats the root card,
-       and the root connector would dangle into nothing */
-    if (!branches.length) return '<div class="hyt-tree">' + cardHtml(root) + '</div>';
-
-    return '<div class="hyt-tree">' +
-      '<div class="hyt-troot">' + cardHtml(root) + '</div>' +
-      '<div class="hyt-tbus" aria-hidden="true"></div>' +
-      '<div class="hyt-tbranches' + (branches.length === 1 ? ' is-single' : '') + '">' +
-      branches.map(column).join('') + '</div></div>';
+  function clearEmptyCta() {
+    var hostBox = document.getElementById('hyt-graph');
+    if (!hostBox) return;
+    var stale = hostBox.querySelector('.hyt-empty-cta');
+    if (stale) stale.remove();
   }
 
-  /* The chain is a row per layer, not one row for the whole plan.
-     It used to be a single row, and a card there was allowed to shrink (flex: 1 1 0 with
-     min-width: 0): a fourteen-step ladder in a 1252px panel squeezed every card to 46px, so the
-     titles wrapped to one or two letters and were clipped, the provider logos collided, and the
-     row was wider than the panel with only a thin overlay scrollbar to reach the rest. Measured
-     on 089d7641: 14 cards at 46px, 1326px of row inside 1252px.
-     Now the row breaks where the path breaks - at a layer boundary - the cards keep the width
-     their own words need, and a row that still does not fit scrolls instead of squeezing. */
-  function chainRowKey(c) {
-    if (c.ach) return 'ach';
-    var n = layerOf(c);
-    return n ? 'l' + n : 'x';
-  }
-
-  function chainRows(list) {
-    var rows = [];
-    list.forEach(function (c) {
-      var key = chainRowKey(c);
-      var last = rows[rows.length - 1];
-      if (!last || last.key !== key) {
-        last = { key: key, layer: c.ach ? 0 : (layerOf(c) || 0), list: [] };
-        rows.push(last);
-      }
-      last.list.push(c);
-    });
-    return rows;
-  }
-
-  /* The row says what stage it is, the way a layer band does, so the wrapped chain still reads
-     as a progression and not as a pile of rows. */
-  function chainRowLabel(row, names) {
-    if (row.key === 'ach') return '<span class="hyt-chain-num">Done</span>Achievements you added';
-    if (row.key === 'x') return '<span class="hyt-chain-num">Your picks</span>Courses you added yourself';
-    var name = names[row.layer] || '';
-    return '<span class="hyt-chain-num">Layer ' + row.layer + '</span>' + (name ? esc(name) : '');
-  }
-
-  var CHAIN_HOP = '<svg width="12" height="26" viewBox="0 0 12 26" aria-hidden="true" focusable="false">' +
-    '<path d="M6 0v17" stroke="currentColor" stroke-width="1.6"/>' +
-    '<path d="M1.5 16.5 6 24l4.5-7.5z" fill="currentColor"/></svg>';
-
-  function chainArrow(color) {
-    return '<span class="hyt-link" aria-hidden="true"><svg width="30" height="12" viewBox="0 0 30 12">' +
-      '<path d="M0 6h22" stroke="' + color + '" stroke-width="1.6"/>' +
-      '<path d="M22 1.5 29 6l-7 4.5z" fill="' + color + '"/></svg></span>';
-  }
-
-  function chainHtml(list) {
+  /* ── the horizontal chain: the Layers tree, read left to right ────────────────
+     He said the horizontal view does not read well and asked for it to read the way Layers does,
+     so this is not a third arrangement: it is the same tree on the other axis. The track family
+     comes first, then one column per layer, each carrying the layer's own number, name and count
+     in its header, the boxes of that layer stacked in it in the plan's order, and the trunk
+     running along the top with an arm into every column - the Layers trunk and arms, laid flat.
+     The person's own arrows are drawn by the canvas's router, so an arrow that skips a layer goes
+     around the boxes instead of through them, which the old row-and-glyph chain could not do: it
+     drew an arrow only between two cards that happened to sit next to each other.
+     The columns wrap onto a second shelf rather than squeezing: a card keeps the width its own
+     words need, which is the rule this view already learned once (14 cards at 46px on a 14-step
+     ladder). */
+  function renderChain(host, list) {
+    ensureCanvas(host);
+    host.style.minHeight = '';
     var model = layerModel();
-    var names = {};
-    (model.layers || []).forEach(function (l) { names[l.n] = l.name; });
-    var rows = chainRows(list);
-    var html = '<div class="hyt-chain">';
-    rows.forEach(function (row, ri) {
-      if (ri) html += '<span class="hyt-chain-hop" aria-hidden="true">' + CHAIN_HOP + '</span>';
-      html += '<section class="hyt-chain-row">' +
-        '<p class="hyt-chain-label">' + chainRowLabel(row, names) + '</p>' +
-        '<div class="hyt-chain-track">' + row.list.map(function (c, i) {
-          return (i ? chainArrow(colorOf(c)) : '') + cardHtml(c);
-        }).join('') + '</div></section>';
+    var width = Math.max(220, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
+    orderedWidth = width;
+    watchOrderedWidth();
+    /* one card wide: 232 is where a card's own title and provider fit without the squeeze that
+       made this view unreadable, and a narrow canvas takes the room it has */
+    var nodeW = Math.min(window.HYT_ROADMAP_LAYERS.CHAIN_NODE, Math.max(180, width - 64));
+    /* the cards have to exist before their heights can be measured, and their heights decide how
+       tall each column is. The width is set first, or every card is measured at the width the
+       previous view gave it. */
+    if (el.world) el.world.style.setProperty('--hyt-node-w', nodeW + 'px');
+    syncNodes();
+    var boxes = list.map(function (c) {
+      var m = measure(c.id);
+      return { id: c.id, layer: layerOf(c), h: m.h || 150, step: !!c.step };
     });
-    return html + '</div>';
+    var res = window.HYT_ROADMAP_LAYERS.chainColumns({
+      width: width, nodeW: nodeW, layers: model.layers, boxes: boxes,
+      authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline
+    });
+    flowPos = res.pos;
+    flowBox = { x: 0, y: 0, w: res.width, h: res.height };
+    /* the headers are paper the arrows must not cross: the router avoids cards, and a column's
+       name and count are not cards */
+    flowObstacles = res.columns.map(function (c) { return { x: c.x, y: c.y, w: c.w, h: c.headH + 8 }; });
+    drawColumns(res);
+    list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    syncEdges();
+    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail */
+    el.cv.style.height = Math.round(Math.max(320, Math.min(2800, res.height + 24))) + 'px';
+    /* A page that is still settling can hand this function a width the canvas does not keep, and
+       a card measured at the wrong width makes a column taller or shorter than the one below it.
+       One retry at the width it actually has, never a loop. */
+    var settled = Math.round(el.cv.getBoundingClientRect().width);
+    if (Math.abs(settled - width) > 8 && !renderChain.retried) {
+      renderChain.retried = true;
+      window.requestAnimationFrame(function () { renderChain.retried = false; render(); });
+    }
+    if (el.world) el.world.style.transform = 'translate(0px,0px) scale(1)';
+    lastSavedSnap = planSnapshot();
+    if (el.cv) {
+      el.cv.style.backgroundSize = '22px 22px';
+      el.cv.style.backgroundPosition = '0px 0px';
+    }
   }
 
-  /* Keep the tree's horizontal bus inside the branch span instead of the full panel width. */
-  function tidyTree() {
-    var tree = document.querySelector('.hyt-tree');
-    if (!tree) return;
-    var bus = tree.querySelector('.hyt-tbus');
-    if (!bus) return;
-    var drops = tree.querySelectorAll('.hyt-tdrop');
-    if (!drops.length) { bus.style.width = '0px'; return; }
-    var tb = tree.getBoundingClientRect();
-    var xs = [].map.call(drops, function (d) {
-      var r = d.getBoundingClientRect();
-      return r.left + r.width / 2 - tb.left;
+  /* The columns' paper: the trunk, the arms, each column's face and the words its header prints.
+     The words come from the layout, which sized the header for exactly these lines. */
+  function drawColumns(res) {
+    if (!el.bands) return;
+    if (!items().length) {
+      el.bands.innerHTML = '';
+      if (el.bandCta) el.bandCta.innerHTML = '';
+      drawEmptyCta();
+      return;
+    }
+    clearEmptyCta();
+    el.bands.innerHTML = '';
+    el.bands.setAttribute('width', res.width);
+    el.bands.setAttribute('height', res.height);
+    el.bands.setAttribute('viewBox', '0 0 ' + res.width + ' ' + res.height);
+    if (el.bandCta) el.bandCta.innerHTML = '';
+    var spineX = res.gutter / 2;
+    /* the spine is what makes this a tree and not a row of cards: it holds the shelves together
+       the way Layers' trunk holds its bands together */
+    if (res.shelves.length > 1) {
+      el.bands.appendChild(svgEl('path', {
+        'class': 'hyt-band-trunk',
+        d: 'M' + spineX + ' ' + res.shelves[0].busY + ' V' + res.shelves[res.shelves.length - 1].busY
+      }));
+    }
+    res.shelves.forEach(function (shelf) {
+      el.bands.appendChild(svgEl('path', {
+        'class': 'hyt-band-trunk', d: 'M' + spineX + ' ' + shelf.busY + ' H' + shelf.to
+      }));
+      shelf.arms.forEach(function (armX) {
+        el.bands.appendChild(svgEl('circle', { 'class': 'hyt-band-knot', cx: armX, cy: shelf.busY, r: 4.5 }));
+        el.bands.appendChild(svgEl('path', {
+          'class': 'hyt-band-arm', d: 'M' + armX + ' ' + shelf.busY + ' V' + (shelf.busY + res.bus)
+        }));
+      });
     });
-    var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
-    bus.style.alignSelf = 'flex-start';
-    bus.style.marginLeft = Math.round(lo) + 'px';
-    bus.style.width = Math.max(0, Math.round(hi - lo)) + 'px';
-  }
-
-  function renderFlow(host, list) {
-    el.cv = null;
-    host.style.minHeight = '0px';
-    host.innerHTML = list.length ? (state.layout === 'tree' ? treeHtml(list) : chainHtml(list)) : emptyHtml();
-    wireNodeActions(host);
-    tidyTree();
+    res.columns.forEach(function (c) {
+      var g = svgEl('g', {
+        'class': 'hyt-col hyt-col-' + c.kind + ' hyt-band-' + c.kind,
+        'data-col-kind': c.kind, 'data-col-count': String(c.count)
+      });
+      if (c.n) g.setAttribute('data-col-n', String(c.n));
+      g.appendChild(svgEl('rect', {
+        'class': 'hyt-band-face', x: c.x + 0.5, y: c.y + 0.5,
+        width: Math.max(1, c.w - 1), height: Math.max(1, c.h - 1), rx: 18
+      }));
+      c.lines.forEach(function (line) {
+        g.appendChild(svgText(line.cls, c.x + res.pad, c.y + line.y, line.text));
+      });
+      el.bands.appendChild(g);
+    });
   }
 
   /* ── render ─────────────────────────────────────────────────────────────── */
@@ -3831,8 +3822,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var list = items();
     syncUndrawn(undrawnIds());
     if (state.layout === 'layers') { renderLayers(host, list); syncControls(); return; }
+    if (state.layout === 'chain') { renderChain(host, list); syncControls(); return; }
     clearBands();
-    if (state.layout !== 'canvas') { renderFlow(host, list); syncControls(); return; }
     host.style.minHeight = '';
     if (!list.length && !state.cards.length && !drawNoteArmed) {
       host.innerHTML = emptyHtml();
@@ -4720,7 +4711,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         withMove(function () { save(); render(); });
         if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
         else announce(next === 'layers' ? 'Layers: the plan drawn as its path.'
-          : (next === 'chain' ? 'Horizontal chain layout.' : 'Free canvas.'));
+          : (next === 'chain' ? 'Horizontal chain: the same tree, read left to right.' : 'Free canvas.'));
       });
     });
     var zin = document.getElementById('hyt-zoom-in');
@@ -4780,7 +4771,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { sizeCanvas(); applyView(); tidyTree(); }, 220);
+      resizeTimer = setTimeout(function () { sizeCanvas(); applyView(); }, 220);
     });
   }
 
