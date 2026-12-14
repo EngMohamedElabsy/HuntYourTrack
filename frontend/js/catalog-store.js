@@ -1719,8 +1719,12 @@
            band with the mark and the name and no picture, which collapsed to nothing on the
            Middlesex card and left the card with a hole in it. Such a record now paints its plate
            like any other, with the mark and the name on top of it, so the band always has height. */
+        /* A record with no picture of its own paints its plate in the band; it does not fall through
+           to the clean cover, which is a band with a mark and a name and no picture at all. That is
+           what the seeded "Nile Analytics / Data Analyst Intern" card rendered: no band, no height,
+           a hole at the top of the card. Only a caller that asks for the clean cover gets it. */
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
-            : (opts.coverOnly === true || !thumb);
+            : (opts.coverOnly === true);
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training program or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
@@ -1961,7 +1965,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
-                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role">${isCourse ? 'Provider' : 'Employer'}</span><span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
@@ -1983,7 +1987,8 @@
                         </div>` : ''}
                         ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
+                                : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
