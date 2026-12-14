@@ -120,15 +120,18 @@ test('each card face offers exactly one details control', () => {
   assert.equal(primaries.length, 0, 'no primary button goes to the record page: ' + primaries.map((a) => a.tag).join(' | '));
 });
 
-/* The turn-over control says what it does, and it says it in a word. It used to be a 26px circle
-   with no text on it, which the owner could not find on the card at all; the label is "Flip" now,
-   and it is still not a route to the record page. */
-test('the turn-over control says Flip, and never Details', () => {
+/* The turn-over control is no longer a visible pill. Pressing the card body turns it, which the
+   owner says plainly, and he asked for the pill to go. The control stays in the document as an
+   off-screen stop so a keyboard reader, who has no press, can still turn the card; it says what it
+   does in its label and in its accessible name, and it is never a route to the record page. */
+test('the turn-over control is off screen, still says what it does, and never says Details', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({ id: 'course-2', title: 'Machine Learning', provider: 'IBM' }, 'course');
   const trigger = /<button[^>]*class="hyt-flip-trigger[^"]*"[^>]*>([\s\S]*?)<\/button>/.exec(html);
   assert.ok(trigger, 'the card has a turn-over control: ' + html.slice(0, 300));
-  assert.match(trigger[1], /hyt-flip-label[^>]*>Flip</, 'the control says Flip: ' + trigger[1]);
+  assert.match(trigger[0], /hyt-flip-trigger--sr/, 'it is the off-screen control, not a pill: ' + trigger[0]);
+  assert.ok(!/hyt-flip-trigger--labeled/.test(html), 'no visible Flip pill is rendered');
+  assert.match(trigger[1], /Turn the card over/, 'the control says what it does: ' + trigger[1]);
   assert.ok(!/Details/i.test(trigger[1]), 'and never says Details: ' + trigger[1]);
   assert.match(trigger[0], /aria-label="Turn the card over for the rest of its facts"/);
   assert.match(trigger[0], /title="Turn the card over for the rest of its facts"/);
