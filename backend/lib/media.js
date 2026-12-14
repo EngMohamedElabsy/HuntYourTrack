@@ -63,13 +63,20 @@ async function deleteMedia(id) {
   return Boolean(out && out.affectedRows);
 }
 
-/** The bytes for one id, or null. */
+/** The bytes for one id, or null. The owner and the kind travel with them: a certificate's
+    picture is only public while the row that carries it is on the student's public profile. */
 async function readMedia(id) {
   const clean = String(id || '').trim();
   if (!/^[A-Za-z0-9_-]{22}$/.test(clean)) return null;
-  const row = await one('SELECT mime, byte_size, bytes FROM account_media WHERE id = ?', [clean]);
+  const row = await one('SELECT account_id, kind, mime, byte_size, bytes FROM account_media WHERE id = ?', [clean]);
   if (!row) return null;
-  return { mime: row.mime, byteSize: Number(row.byte_size), bytes: row.bytes };
+  return {
+    accountId: row.account_id === null ? null : String(row.account_id),
+    kind: row.kind || '',
+    mime: row.mime,
+    byteSize: Number(row.byte_size),
+    bytes: row.bytes,
+  };
 }
 
 module.exports = { parseDataUrl, isDataUrl, newMediaId, mediaUrl, storeMedia, readMedia, deleteMedia, MAX_MEDIA_BYTES, ALLOWED_MIME };
