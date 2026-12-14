@@ -715,6 +715,20 @@ body.hyt-ws-body textarea:focus {
   flex-wrap: wrap;
 }
 
+/* With no sentence to carry, the row is the action alone: an inset box around one button is an
+   empty box with a button in it, which is the shape the owner keeps sending back. */
+.sf-cv-reached.is-action-only {
+  margin: 4px 18px 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  justify-content: stretch;
+}
+/* The button takes the row. Right-aligned on its own it read as a button floating in an empty
+   half; full width under the strip it reads as the one thing this card wants you to do. */
+.sf-cv-reached.is-action-only .btn { width: 100%; text-align: center; }
+.sf-cv-reached.is-action-only .sf-cv-reached-text { display: none; }
+
 .sf-cv-reached-text { font-size: 12.5px; line-height: 1.55; color: var(--sf-muted); max-width: 78ch; }
 .sf-cv-reached-text b { color: var(--sf-ink); font-weight: 650; }
 
@@ -884,12 +898,43 @@ body.hyt-ws-body textarea:focus {
   align-items: start;
 }
 
+/* A short table on the overview: a header row, one row per application, one baseline. It replaced
+   two stacked bar charts that described the same single application twice. */
+.sf-table { width: 100%; border-collapse: collapse; }
+.sf-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--sf-line);
+}
+.sf-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sf-line);
+  font-size: 13px;
+  vertical-align: baseline;
+}
+.sf-table tbody tr:last-child td { border-bottom: 0; }
+.sf-table .is-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--sf-muted); }
+.sf-table a { color: var(--sf-ink); font-weight: 650; text-decoration: none; }
+.sf-table a:hover { text-decoration: underline; }
+
 /* One column when the left column holds a single card. On an account with nothing saved the left
    column is the roadmaps card alone beside the badge set, so the rest of that column was empty
    page under it (670px at 1337). With nothing to stack beside the plan, the row becomes one
    column and each card is the row; an account with saves and applications keeps its two columns. */
 @media (min-width: 1021px) {
   .sf-overview-row:has(.sf-overview-left > :only-child) { grid-template-columns: minmax(0, 1fr); }
+  /* And one column when the RIGHT side holds a single card. The badge set is one tall card and
+     nothing else lives beside it, so the left column - a roadmap and an application chart - ended
+     315px above the bottom of the badges and the page carried a hole under it that no amount of
+     balancing could fill: the balancer cannot move the last card out of a column that holds one.
+     Full width, the plaques lay out five to a row instead of two, the badge card is a strip, and
+     the row ends where its content ends. */
+  .sf-overview-row:has(.sf-overview-right > :only-child) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* both columns carry cards: the plan, the saves and the applications down the left, the badge set
@@ -898,9 +943,16 @@ body.hyt-ws-body textarea:focus {
 .sf-overview-right {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
+
+/* One rhythm down a column. The cards carry their own 16px bottom margin as well as the column's
+   gap, so every space between two cards was the gap plus the margin - 34px - while the one card
+   that declares no margin sat 18px from its neighbour. The margin is dropped here, so the gap is
+   the only thing setting the space and every pair of cards is 16px apart. */
+body.hyt-ws-body .sf-overview-left > *,
+body.hyt-ws-body .sf-overview-right > * { margin-bottom: 0; }
 
 @media (max-width: 1020px) { .sf-overview-row { grid-template-columns: 1fr; } }
 
