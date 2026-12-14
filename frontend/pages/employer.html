@@ -381,6 +381,16 @@
     @media (max-width: 700px) {
       .hyt-panel-card.is-status-bars .hyt-hbars { flex: 0 0 auto; justify-content: flex-start; }
     }
+
+    /* Below 900px the applicant board is one card per application, and the shared table cap
+       (.hyt-table-wrap, 62vh) turned that into a 503px window that scrolled on its own while the
+       page stood still - a board that reads as a stuck page on a phone. The cap is right for a
+       table of rows at desktop width and wrong for stacked cards, so it is lifted for this one
+       table and the page's own scroll carries the board. Scoped with :has so no other table on
+       the page inherits it. */
+    @media (max-width: 900px) {
+      .hyt-table-wrap:has(#emp-applicants-table) { max-height: none; overflow: visible; }
+    }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
