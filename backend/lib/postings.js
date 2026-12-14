@@ -15,6 +15,9 @@ const DECISIONS = ['approved_permanent', 'approved_once', 'revoked'];
 const STATUSES = ['pending', ...DECISIONS];
 const isQueueStatus = (s) => s === 'pending' || !STATUSES.includes(String(s));
 const LIVE = ['approved_permanent', 'approved_once'];
+/* On the student board: an approved posting that the employer has not stopped. Two facts, one
+   question, asked in one place so the list, the details page and the apply guard cannot disagree. */
+const onBoard = (row) => !!row && LIVE.includes(row.status) && !row.stopped_at;
 const MAX_TITLE = 255;
 const MAX_TEXT = 4000;
 
@@ -142,7 +145,13 @@ function toApi(row) {
     url: row.apply_url || null,
     description: row.description || '',
     seat: row.seat || null,
-    status: LIVE.includes(row.status) ? 'Active' : row.status === 'revoked' ? 'Revoked' : 'Pending',
+    /* One state per posting, and the order matters: a revoked posting is off the board whatever
+       else is true of it; a stopped one is off the board until the employer puts it back; an
+       approved one is live. */
+    status: row.status === 'revoked' ? 'Revoked'
+      : row.stopped_at ? 'Stopped'
+      : LIVE.includes(row.status) ? 'Active' : 'Pending',
+    stoppedAt: row.stopped_at ? new Date(row.stopped_at).toISOString() : null,
     approval: {
       status: row.status,
       at: row.decided_at ? new Date(row.decided_at).toISOString() : null,
@@ -208,4 +217,4 @@ function toOpportunity(row) {
   };
 }
 
-module.exports = { DECISIONS, STATUSES, LIVE, isQueueStatus, newId, normalize, dateOnly, toApi, toOpportunity };
+module.exports = { DECISIONS, STATUSES, LIVE, isQueueStatus, newId, normalize, dateOnly, toApi, toOpportunity, onBoard };
