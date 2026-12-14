@@ -674,6 +674,12 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 }
 #hyt-roadmap-surface.is-empty-plan .hyt-rm-clear { display: none; }
 
+/* Export writes the plan that is on the canvas. On an empty plan there is no plan, so the button
+   could only ever produce a file with nothing in it - the one control on this page that cannot do
+   what its label says. Import stays in both states: loading a file into an empty plan is exactly
+   what it is for. Same rule as the tools bar, and the button comes back with the first box. */
+#hyt-roadmap-surface.is-empty-plan #hyt-rm-export { display: none; }
+
 /* The empty board holds one control, centred, and nothing else. */
 #hyt-graph { position: relative; }
 #hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
