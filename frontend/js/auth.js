@@ -636,6 +636,12 @@ async function handleSignupSubmit(e) {
            longer asks. The level he picked travels to the first-run flow instead. */
         const user = await api.register({ name, email, password, role });
         await pushPendingOnboarding();
+        /* The CV a student dropped on the wizard before this account existed. The file waited in
+           this browser (js/pending-cv.js) because PUT /auth/cv needs a session; now there is one,
+           so it goes up and the account reads back the file, the skills and the track from the same
+           record the CV page and the profile read. A failed upload puts the file back, so the next
+           visit tries again rather than losing the document. */
+        await pushPendingCv();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
         /* A new account holds nothing, so there is nothing of theirs to add to it. This tells the
@@ -671,6 +677,38 @@ async function handleSignupSubmit(e) {
  * A send that fails keeps the pending copy: student.html retries it on the next visit, and the
  * sign-up itself is never turned into an error by it. */
 const PENDING_ONBOARDING_KEY = 'hyt_onboarding_pending_v1';
+
+/* The pending CV, to the account, once there is one. */
+async function pushPendingCv() {
+    const store = window.HYT_PENDING_CV;
+    if (!store || typeof store.take !== 'function') return null;
+    let token = '';
+    try {
+        token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (error) { token = ''; }
+    if (!token) return null;
+    const pending = await store.take();
+    if (!pending || !pending.blob) return null;
+    try {
+        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        const form = new FormData();
+        form.append('file', pending.blob, pending.name || 'cv');
+        const res = await fetch(base + '/auth/cv', {
+            method: 'PUT',
+            headers: { Authorization: 'Bearer ' + token },
+            body: form
+        });
+        if (!res.ok) {
+            if (typeof store.save === 'function') store.save(pending.blob);
+            return null;
+        }
+        const body = await res.json();
+        return (body && body.cv) || null;
+    } catch (error) {
+        if (typeof store.save === 'function') store.save(pending.blob);
+        return null;
+    }
+}
 
 async function pushPendingOnboarding() {
     let pending = null;
