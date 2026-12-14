@@ -91,6 +91,19 @@
            control that starts a plan. -->
       <div id="hyt-rm-empty" hidden></div>
 
+      <!-- The plan as one file. Export writes the arrangement the canvas holds - boxes, order,
+           text, links, arrows, notes, the view - and nothing about the account that made it;
+           import reads that file back through the same normaliser a stored plan goes through.
+           It sits above the surface because a file is the whole plan, not one tab of it, and it
+           is on this page only: the dashboard's roadmap section keeps the shape it has. -->
+      <section class="hyt-rm-file" id="hyt-rm-file" aria-label="Plan file">
+        <span class="hyt-rm-file-label">Plan file</span>
+        <button type="button" id="hyt-rm-export" class="btn btn-outline btn-sm" title="Save this plan as one .json file you can keep or hand to somebody else">Export plan</button>
+        <button type="button" id="hyt-rm-import" class="btn btn-outline btn-sm" title="Load a plan from a .json file. You can also drop one on this bar or on the canvas">Import plan</button>
+        <input id="hyt-rm-import-file" type="file" accept="application/json,.json" hidden aria-hidden="true" tabindex="-1">
+        <p class="hyt-rm-file-note" id="hyt-rm-file-note">A .json file holding the plan itself: boxes, order, text and links. Drop one here, or on the canvas, to load it.</p>
+      </section>
+
       <!-- the roadmap surface, built by frontend/js/roadmap-surface.js so this page and the
            student dashboard mount one surface rather than two that look alike -->
       <div id="hyt-roadmap-surface"></div>
@@ -111,6 +124,7 @@
   <script src="../js/date-format.js"></script>
   <script src="../js/achievements.js"></script>
   <script src="../js/roadmap-layers.js"></script>
+  <script src="../js/roadmap-file.js"></script>
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-done.js"></script>
   <script src="../js/roadmap-map.js"></script>
