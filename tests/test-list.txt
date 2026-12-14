@@ -160,6 +160,7 @@ tests/roadmap.test.js
 tests/schema-preflight.test.js
 tests/seed-password.test.js
 tests/server-ping.test.js
+tests/session-token-reconcile.test.js
 tests/sign-out-copy.test.js
 tests/signed-in-never-sees-sign-in.test.js
 tests/signin-limiter-spend.test.js
