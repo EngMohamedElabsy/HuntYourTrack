@@ -48,6 +48,17 @@ function loadJSON(url) {
     return t.length > 34 ? t.slice(0, 33).trim() + '…' : t;
   }
 
+  /* The provider's own address, shown as the host a reader recognises ("coursera.org") and
+     linked to the full address, because the row's question is "how do I get there", not "what is
+     the exact URL". A row the file left without a website says so in words. */
+  function websiteCell(url) {
+    var raw = String(url || '').trim();
+    if (!raw) return 'not recorded';
+    var host = raw;
+    try { host = new URL(/^https?:/i.test(raw) ? raw : 'https://' + raw).hostname.replace(/^www\./i, ''); } catch (e) { host = raw; }
+    return '<a href="' + esc(/^https?:/i.test(raw) ? raw : 'https://' + raw) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + '</a>';
+  }
+
   function placeLine(p) {
     var c = cleanField(p.country, p.name), r = cleanField(p.region, p.name);
     var regionOk = r && !/not recorded|other/i.test(r);
@@ -109,9 +120,16 @@ function loadJSON(url) {
         '<h2 class="hyt-prov-name">' + (p.source === 'manual'
           ? esc(p.name)
           : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h2>' +
-        '<span class="hyt-prov-type">' + esc(typeLabel(p.type)) + '</span>' +
         (p.source === 'manual' ? '<span class="hyt-tag-pill hyt-tag-pill--manual" title="Added by ' + esc((p.manual && p.manual.addedBy) || 'an administrator') + '">Added by admin</span>' : '') +
-        (placeLine(p) ? '<span class="hyt-prov-meta">' + esc(placeLine(p)) + '</span>' : '') +
+        /* Three questions, each on its own line with its own label, in the order a reader asks
+           them: what this is, where it is, and how to get to it. Before this the row ran three
+           unlabelled facts together and a reader had to work out which was which. A fact the file
+           does not carry says so in words rather than leaving the line blank. */
+        '<dl class="hyt-prov-facts">' +
+          '<div><dt>What it is</dt><dd>' + esc(typeLabel(p.type) || 'not recorded') + '</dd></div>' +
+          '<div><dt>Where it is</dt><dd>' + esc(placeLine(p) || 'not recorded') + '</dd></div>' +
+          '<div><dt>How it is reached</dt><dd>' + websiteCell(p.website) + '</dd></div>' +
+        '</dl>' +
       '</div>' +
       '<div class="hyt-prov-side">' +
         (n ? '<span class="hyt-prov-badge">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</span>' : '<span class="hyt-prov-badge muted">Directory only</span>') +

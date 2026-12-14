@@ -1167,7 +1167,7 @@
       '<div class="hyt-job-card-body">' +
       '<div class="hyt-job-head"><div class="hyt-job-head-text">' +
       '<span class="hyt-job-field" dir="auto">' + esc(j.country || 'Remote / global') + '</span>' +
-      '<span class="hyt-job-live-tag">Live posting</span>' +
+      '' +
       fitChipHtml(m, 'hyt-fy-job-fit') +
       '</div></div>' +
       /* The why line is drawn on every card, empty when this record has no reason, so the cards
@@ -1782,7 +1782,7 @@
   function tabSource(tab) {
     if (tab === 'courses') return { records: DATA.courses, kind: 'course', noun: 'courses' };
     if (tab === 'internships') return { records: DATA.opps, kind: 'internship', noun: 'internships' };
-    return { records: DATA.jobs, kind: 'job', noun: 'live postings' };
+    return { records: DATA.jobs, kind: 'job', noun: 'postings' };
   }
 
   /* A silent profile has one signal, and it is a filing decision rather than a fit: the courses
