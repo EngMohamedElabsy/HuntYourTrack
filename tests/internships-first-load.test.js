@@ -158,11 +158,6 @@ test('the page says it is still trying instead of leaving the grid empty', () =>
 test('a list that lands after the page has drawn its answer still paints', () => {
   assert.match(PAGE, /addEventListener\('hyt:opportunitiesUpdated'/,
     'the page listens for the list arriving late');
-  /* The list does not paginate any more, so the repaint names no page: the handler reads the grid it
-     owns and draws it again. The subject is unchanged - a list arriving after the page drew its
-     answer still paints - so the assertion moves to the handler body rather than the whole page. */
-  const listener = PAGE.slice(PAGE.indexOf("addEventListener('hyt:opportunitiesUpdated'"));
-  const handler = listener.slice(0, listener.indexOf('});'));
-  assert.match(handler, /paintOppList\(\)/,
-    'and repaints the grid it owns when the list arrives late');
+  assert.match(PAGE, /paintOppList\(currentOppPage\)/,
+    'and repaints the grid it owns, on the page it was showing, when it does');
 });
