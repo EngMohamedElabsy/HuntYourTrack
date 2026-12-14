@@ -140,7 +140,7 @@ LAYERS = {
   L('Python and the maths', 'The language and the maths a model is built from.', [
     N('Python from zero', 'python|programming'),
     N('Linear algebra and calculus', 'linear algebra|calculus|mathemat|math for'),
-    N('Probability', 'probability|statistic')]),
+    N('Probability', 'probability|statistic|statistics|probabilistic')]),
   L('Data before models', 'Cleaning, querying and exploring.', [
     N('Data analysis', 'data analysis|exploratory|pandas'),
     N('SQL and storage', 'sql|database|big data'),
@@ -316,11 +316,11 @@ LAYERS.update({
   L('Finance foundations', 'Interest, risk and valuation before the technology.', [
     N('What finance is', 'finance|financial|introduction to finance'),
     N('Accounting basics', 'accounting|bookkeeping'),
-    N('Economics', 'economics|economy|microeconomic')]),
+    N('Economics', 'economics|economy|microeconomic|macroeconomic')]),
   L('Markets and instruments', 'What actually trades.', [
     N('Financial markets', 'financial market|market|trading'),
     N('Investing and portfolios', 'invest|portfolio|equity|bond'),
-    N('Derivatives and risk', 'derivative|option|risk management')]),
+    N('Derivatives and risk', 'derivative|option|options|risk management')]),
   L('Fintech core', 'Payments, lending, blockchain.', [
     N('Fintech overview', 'fintech|fintech foundations'),
     N('Blockchain and crypto', 'blockchain|crypto|defi'),
