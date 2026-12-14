@@ -14,7 +14,8 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { MAX, profileName } = require('../lib/validate');
-const { setSessionCookie, clearSessionCookie } = require('../lib/session-cookie');
+const { setSessionCookie, clearSessionCookie, readCookie } = require('../lib/session-cookie');
+const { resolveToken } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -213,6 +214,30 @@ router.post('/login', asyncHandler(async (req, res) => {
 
 router.get('/me', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, user: await userWithScopes(req.user.id) });
+}));
+
+/* Hand this browser its own session token back, from the cookie the page gate already reads.
+ *
+ * The cookie carries the same token the API wants in the Authorization header
+ * (lib/session-cookie.js). A browser can hold a live session cookie while the token it stores is
+ * gone: storage blocked or cleared, a "simulated-token-*" left behind by the static build, a second
+ * tab that signed in and overwrote it. That browser opened the page - the gate read the cookie - and
+ * then every call answered 401, which the person reads as "signed in, and told to sign in". This is
+ * the one question the front end cannot answer for itself: is there a live session behind this
+ * cookie, and if so what is its token.
+ *
+ * It grants nothing a cross-site caller does not already hold. The response is a JSON body, which
+ * another origin cannot read, and the cookie is SameSite=Lax, so a cross-site fetch does not carry
+ * it. It changes no state and mints nothing: the token it returns is the one the browser already
+ * has. The API still refuses the cookie for every other endpoint (middleware/auth.js); this is the
+ * only route that reads it, and it is named in tests/page-gate.test.js.
+ */
+router.get('/session-token', asyncHandler(async (req, res) => {
+  const fromCookie = readCookie(req);
+  const user = fromCookie ? await resolveToken(fromCookie, { withScopes: false }) : null;
+  if (!user) throw new ApiError(401, 'No live session behind this browser.');
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, token: fromCookie });
 }));
 
 router.get('/session', requireAuth, asyncHandler(async (req, res) => {

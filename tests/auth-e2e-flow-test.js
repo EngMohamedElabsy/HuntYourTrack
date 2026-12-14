@@ -17,6 +17,7 @@
  *   9. Unauthenticated direct URL access to student/employer/admin redirects to auth
  *  10. Employer registration lands on employer.html; employer blocked from student.html
  *  11. Seeded admin (ADMIN_EMAIL/ADMIN_PASSWORD) can log in and open admin.html
+
  *
  * How to run (from the repository root):
  *   npm install                 # installs Playwright (devDependency)
@@ -460,6 +461,7 @@ async function run() {
             await page.waitForURL('**/student.html**');
             await waitForSession(page, 'student');
             assert.ok(await getSessionToken(page), 'Login must store the server token in sessionStorage');
+
             console.log('  ✓ Student login lands on student.html with a verified session.');
         }
 
