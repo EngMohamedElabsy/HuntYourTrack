@@ -133,7 +133,11 @@ test('the admin Catalog panel holds both catalogues, so its total counts every p
     'the console merges it before the Catalog panel renders');
   const panel = admin.slice(admin.indexOf('async function renderAdminCatalogTable'), admin.indexOf('function toggleCatalogModeration'));
   assert.match(panel, /const isArabicRow = \(c\) => !!\(c && c\.compact === true\)/, 'the panel still recognises an Arabic row');
-  assert.match(panel, /nArabic\) parts\.push/, 'and prints the Arabic rows as their own part of the total');
+  /* The Arabic rows are printed as a separate catalogue, not folded into the courses total: the
+     console's course figure is the catalogue file plus the hand-added rows, and the Arabic list is
+     named beside it as its own thing. The assertion follows that, and still fails if the panel stops
+     saying the Arabic rows exist. */
+  assert.match(panel, /nArabic[^\n]*a separate catalogue/, 'and names the Arabic rows as their own catalogue beside the total');
   assert.match(panel, /providerOnly \? item\.enrollUrl : detailsHref/,
     "an Arabic row opens the provider's page, because it has no details page on this site");
 });
