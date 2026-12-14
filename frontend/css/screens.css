@@ -2357,8 +2357,21 @@ a[data-saved-link].has-saves svg,
 }
 .hyt-prov-hero-head { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1rem; }
 .hyt-prov-hero-head h1 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; }
-.hyt-prov-hero-mark { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.hyt-prov-hero-mark img { max-width: 44px; max-height: 44px; object-fit: contain; }
+/* The slot holds two shapes. A square symbol keeps the icon box: 44px, square, never stretched.
+   A wordmark needs width, so the slot is only as wide as its mark up to 148px - the 150x21 the
+   home marquee already proves legible - and the image is fitted by both maxima rather than clipped
+   by one: auto width and height mean whichever maximum binds, the other side follows the file's
+   own aspect, so a 192x27 wordmark lands at 148x20.8 and a 128x128 symbol stays 44x44. The width
+   is !important because logo-form.js writes an inline width on a wide mark's host (112px at a
+   44px host height); this slot is sized by its image, so that number is not the slot's width. */
+.hyt-prov-hero-mark { min-width: 44px; max-width: 148px; width: auto !important; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.hyt-prov-hero-mark img { width: auto; height: auto; max-width: 148px; max-height: 44px; object-fit: contain; }
+/* On a phone the same 148px took 40% of the card and pushed the line under the name to three; 112px
+   keeps the wordmark legible and that line to two. A square mark is 44px either way. */
+@media (max-width: 620px) {
+  .hyt-prov-hero-mark { max-width: 112px; }
+  .hyt-prov-hero-mark img { max-width: 112px; }
+}
 .hyt-prov-hero-sub { margin: 0.25rem 0 0; color: var(--color-muted-foreground); font-size: 0.92rem; }
 .hyt-prov-facts {
   display: grid;
