@@ -2158,3 +2158,14 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
   .hyt-report-reply-row textarea { flex: 1 1 auto; min-width: 0; width: 100%; }
   .hyt-report-reply-row .btn { align-self: flex-start; }
 }
+
+/* ------------------------------------------------ the catalog's two chip strips at desktop width
+   #admin-cat-bar gave both strips flex: 1 1 0, so they split the row's free space in half instead
+   of sizing to their chips: the first strip was 519 wide holding 576 of chips, and "Providers
+   5,347" was cut at its right edge, reachable only by scrolling a strip that looked like it had
+   nothing more to show. They size to their chips now and still shrink, with their own scroller, in
+   a window genuinely too narrow to hold them. Below 601px the phone rule takes over and they wrap
+   onto as many rows as they need. */
+@media (min-width: 601px) {
+  #admin-cat-bar .hyt-cat-pages { flex: 0 1 auto; }
+}
