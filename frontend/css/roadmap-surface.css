@@ -14,7 +14,14 @@
         .hyt-tidy-btn { display: inline-flex; align-items: center; gap: .35rem; }
         .hyt-tidy-btn svg { flex: 0 0 auto; }
         .hyt-zoom-level { min-width: 72px; text-align: center; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
-        .hyt-save-state { margin-left: auto; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
+        /* Full screen sits at the right end of the strip, with the help chip and the save state
+           after it. It used to sit in among the layout controls, so with the canvas-only controls
+           hidden (the Layers layout hides every one of them) it was the only thing left in that
+           part of the row - a control floating on its own. The auto margin is here, on the button,
+           because a margin travels with it when the strip wraps on a phone: the whole group then
+           lands at the right edge of the row it is on. */
+        .hyt-full-btn { margin-left: auto; }
+        .hyt-save-state { margin-left: .6rem; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
         .hyt-save-state[data-state="server"] { color: var(--success-600); }
         /* One line of this element's own type, reserved whether or not there is a sentence in it. It
            used to reserve 1.15rem (18.4px) and grow to 21px when it printed "Moved ...", and that
