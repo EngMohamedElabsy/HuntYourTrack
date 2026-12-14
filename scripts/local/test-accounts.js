@@ -93,7 +93,13 @@ function seedLite() {
 
   for (const account of TEST_ACCOUNTS) {
     const email = account.email.toLowerCase();
-    if (state.users.some((u) => String(u.email).toLowerCase() === email)) {
+    const existing = state.users.find((u) => String(u.email).toLowerCase() === email);
+    if (existing) {
+      /* The Arabic name is filled on a seat that has none, and never overwritten: the same rule the
+         MySQL seeder applies, so a lite stack and a full one carry the same names. */
+      if (account.full_name_ar && !String(existing.full_name_ar || '').trim()) {
+        existing.full_name_ar = account.full_name_ar;
+      }
       present.push({ email, role: account.role });
       continue;
     }
@@ -106,6 +112,8 @@ function seedLite() {
       uuid: crypto.randomUUID(),
       email,
       full_name: account.full_name,
+      /* The name as the person writes it in Arabic; the search folds it on both sides. */
+      full_name_ar: account.full_name_ar || null,
       password_hash: hash,
       role: account.role,
       faculty: account.faculty || null,
