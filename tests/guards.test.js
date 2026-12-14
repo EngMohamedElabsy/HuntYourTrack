@@ -273,6 +273,7 @@ const PUBLIC_PAGES = {
   'cv-match.html': 'the CV check: reads a CV and ranks it against the published catalogue, no account endpoint',
   'profile.html': 'a student\'s shared profile: the link carries the profile in its fragment, so a reader with no account and no server reads exactly what they were sent',
   'students.html': 'the directory of published profiles: a reader with no account reads the list of students who chose to publish, which is the point of publishing',
+  'person.html': 'one account, opened from a link: a reader with no account reads the profile that account published (GET /people/:id/public) and nothing else, which is the whole point of sending the link',
   'invite.html': 'opened from an invitation link by somebody who has no account yet: the token in the link is the credential, and the two routes it calls (/invitations/open and /invitations/accept) are public reads and a public join, not account endpoints',
 };
 
@@ -310,12 +311,16 @@ test('every page that calls an account endpoint loads the guard', () => {
 
 /* The pages whose whole point is a signed-in account, with the roles the page accepts. Deleting
  * the guard from one of these fails here instead of waiting for someone to open the page signed
- * out and notice it drew a personal shell for a visitor with no account. */
+ * out and notice it drew a personal shell for a visitor with no account.
+ *
+ * person.html is not one of them: it is the page a link is sent to, and the reader of a link has no
+ * account. Its guard sent that reader to the sign-in page, which is the one thing a shared link
+ * cannot do. js/person.js owns the no-account state instead, and reads the published snapshot from
+ * GET /people/:id/public. */
 const ACCOUNT_PAGES = {
   'student.html': 'student',
   'employer.html': 'employer',
   'admin.html': 'admin',
-  'person.html': 'student,employer,admin',
   'provider-settings.html': 'provider',
 };
 
