@@ -2575,7 +2575,6 @@
 
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             const openReports = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
-            const pendingEmployers = usersList.filter(u => u.status === 'pending').length;
             // needs-your-attention rows are rendered here so they always carry live counts
             const serverCounts = window.HYT_ADMIN_SERVER_COUNTS || null;
             const srvCounts = serverCounts || localAccountCounts();
@@ -2591,7 +2590,12 @@
             const approvalsAreCounted = approvalsCounted();
             if (attnRoot) {
                 const attnRows = [
-                    { label: 'Pending employer approvals', value: pendingEmployers, to: 'approvals', perm: 'approve_posts' },
+                    /* One row per question. This list used to carry "Pending employer approvals"
+                       above "Post approvals waiting": the first counted accounts whose status is
+                       'pending', a state nothing in the backend ever writes (every account is
+                       'active'), so it read 0 for ever while the row under it counted the posting
+                       queue correctly. A permanently-zero row beside the real answer reads as
+                       "nothing is waiting" whichever number a reader looks at. */
                     { label: 'Post approvals waiting', value: approvalsAreCounted ? pendingApprovals : null, to: 'approvals', perm: 'approve_posts' },
                     { label: 'Courses awaiting approval', value: flaggedCourses, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
@@ -2684,11 +2688,9 @@
                 if (label) label.textContent = window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts';
             }
 
-            const pe = document.getElementById('pending-employers-count');
             const pc = document.getElementById('pending-courses-count');
             const po = document.getElementById('pending-opps-count');
             const pr = document.getElementById('pending-reports-count');
-            if (pe) pe.textContent = pendingEmployers;
             if (pc) pc.textContent = flagged;
             if (po) po.textContent = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
             if (pr) pr.textContent = openReports;
