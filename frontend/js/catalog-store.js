@@ -5131,6 +5131,53 @@
 })();
 
 
+/* The roadmap's Start Roadmap entry point. A track card offers one action that opens this page
+   for its own track (?track=<id>), so the page has to honour that id instead of opening on an
+   empty canvas and asking the student to choose again. The picker and its change handler belong
+   to the canvas script, which is frozen, so the parameter is applied the way a reader's own
+   choice is: set the picker's value, then fire the same change event. A value the picker does not
+   offer is left alone rather than mapped onto a track it does not name. */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  function wanted() {
+    try { return String(new URL(window.location.href).searchParams.get('track') || '').trim().toLowerCase(); }
+    catch (e) { return ''; }
+  }
+  function apply() {
+    var want = wanted();
+    if (!want) return;
+    var sel = document.getElementById('hyt-rm-track');
+    if (!sel || !sel.options || !sel.options.length) return;
+    if (sel.dataset.hytTrackFromUrl === want) return;
+    var hit = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var v = String(sel.options[i].value || '');
+      if (v && v.toLowerCase() === want) { hit = v; break; }
+    }
+    if (!hit) return;
+    sel.dataset.hytTrackFromUrl = want;
+    if (sel.value === hit) return;
+    sel.value = hit;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function boot() {
+    apply();
+    /* the picker is filled after this script runs, so the id is applied as soon as the options
+       exist rather than once at load */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      apply();
+      var sel = document.getElementById('hyt-rm-track');
+      if (tries > 40 || (sel && sel.dataset.hytTrackFromUrl)) clearInterval(timer);
+    }, 250);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+
 /* The roadmap's Clear button wipes a saved plan in one click. The page's own handler is in
    the frozen canvas script, so the confirmation is installed here, in the capture phase,
    before that handler runs. Canceling stops the click from reaching it. */
