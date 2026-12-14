@@ -160,7 +160,7 @@
         <section class="hyt-filter-toolbar" id="opp-filters" aria-label="Internship Filters">
             <div class="hyt-filter-item">
                 <label for="opp-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
-                <select id="opp-discipline" data-hyt-menu onchange="applyOppFilters()">
+                <select id="opp-discipline" data-hyt-menu onchange="applyOppFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computing">Programming &amp; AI</option>
                     <option value="design">Graphic Design &amp; UI/UX</option>
@@ -175,7 +175,7 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyOppFilters()">
+                <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyOppFilters(1)">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -187,7 +187,7 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Program Type</label>
-                <select id="opp-type" data-hyt-menu onchange="applyOppFilters()">
+                <select id="opp-type" data-hyt-menu onchange="applyOppFilters(1)">
                     <option value="all">All Types</option>
                     <option value="internship">Internship</option>
                     <option value="training">Training / Fellowship</option>
@@ -196,24 +196,24 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
-                <select id="opp-org" data-hyt-menu onchange="applyOppFilters()">
+                <select id="opp-org" data-hyt-menu onchange="applyOppFilters(1)">
                     <option value="all">All Providers</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="opp-deadline-from"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline after</label>
-                <input id="opp-deadline-from" type="date" onchange="applyOppFilters()">
+                <input id="opp-deadline-from" type="date" onchange="applyOppFilters(1)">
             </div>
 
             <div class="hyt-filter-item">
                 <label for="opp-deadline-to"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline before</label>
-                <input id="opp-deadline-to" type="date" onchange="applyOppFilters()">
+                <input id="opp-deadline-to" type="date" onchange="applyOppFilters(1)">
             </div>
 
             <div class="hyt-filter-item">
                 <label for="opp-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
-                <select id="opp-sort" data-hyt-menu onchange="applyOppFilters()">
+                <select id="opp-sort" data-hyt-menu onchange="applyOppFilters(1)">
                     <!-- The order this page receives is the catalogue's own, with approved postings led
                          to the front by the /opportunities handler; the page applies no sort of its own for
                          this option (js/api-data.js asks for no sort parameter). It used to say "Newest /
@@ -269,11 +269,9 @@
 <script src="../js/topbar-account.js"></script>
     <script src="../js/for-you.js"></script>
     <script src="../js/components.js"></script>
-    <script src="../js/continuous-list.js"></script>
     <script>
-        /* How many rows arrive at a time: the eighteen the pages held, so the first screen of every
-           filter is the screen it always was. */
-        const OPP_BATCH = 18;
+        let currentOppPage = 1;
+        const OPP_PAGE_SIZE = 18;
         let filteredOpps = [];
 
         /* Every filter option is built from the rows it filters, so no option can come back empty
@@ -379,7 +377,7 @@
             chip.textContent = on ? String(on) : "";
             chip.hidden = !on;
         }
-        function applyOppFilters(keepPlace) {
+        function applyOppFilters(page = 1) {
             const store = window.HYT_CATALOG;
             if (!store) return;
 
@@ -416,61 +414,39 @@
             });
 
             filteredOpps = list;
-            renderOppPage(keepPlace);
+            currentOppPage = page;
+            renderOppPage();
         }
 
-        /* The list that keeps going, the same module the courses catalogue uses
-           (js/continuous-list.js): eighteen rows at a time, a button at the foot for the next
-           batch, and the scroll presses it. The count line stays this page's own, and it describes
-           the whole filtered list however many of its rows are drawn. */
-        const oppList = window.HYT_CONTINUOUS ? window.HYT_CONTINUOUS.create({
-            grid: document.getElementById('opp-results-grid'),
-            footer: document.getElementById('opp-pagination'),
-            batch: OPP_BATCH,
-            endWords: 'That is every internship and program in this list.',
-            getTotal: () => filteredOpps.length,
-            paint: (from, to) => filteredOpps.slice(from, to)
-                .map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join(''),
-            afterPaint: () => {
-                window.HYT_CARDS.startLiveTimers();
-                paintOppCount();
-                updateOppFilterCount();
-            }
-        }) : null;
-
-        /* The count line, repainted as the list grows. The range is what is drawn; the total is
-           what matched. */
-        function paintOppCount() {
-            const countEl = document.getElementById('opp-results-count');
-            if (!countEl) return;
-            const total = filteredOpps.length;
-            const painted = oppList ? oppList.painted() : 0;
-            /* The list is the catalogue plus the postings an employer submitted, and the two are
-               not the same figure: a page that prints one total without its parts showed 310 in
-               the banner and 311 here on the same boot. Name the parts, in the shape the courses
-               page uses for its own two sets - the catalogue first, then the rows that are not
-               in it. */
-            const posted = filteredOpps.filter((o) => o && o.source === 'employer').length;
-            const fromCatalogue = total - posted;
-            const parts = posted
-                ? ` · ${fromCatalogue.toLocaleString()} catalogue internships + ${posted.toLocaleString()} posted by ${posted === 1 ? 'an employer' : 'employers'}`
-                : '';
-            const range = painted === 0 ? '0' : (painted === 1 ? '1' : `1-${painted.toLocaleString()}`);
-            countEl.textContent = total === 0
-                ? 'No internships or programs match these filters'
-                : `Showing ${range} of ${total} internships & programs${parts}`;
-        }
-
-        /* Draws the list this page just filtered, from its first row. A filter change arrives here
-           too, and the list starts again rather than growing under the old one. */
-        function renderOppPage(keepPlace) {
+        function renderOppPage() {
             const grid = document.getElementById('opp-results-grid');
+            const countEl = document.getElementById('opp-results-count');
+            const pagEl = document.getElementById('opp-pagination');
             if (!grid || !window.HYT_CARDS) return;
-            if (!oppList) return;
 
-            paintOppCount();
+            const total = filteredOpps.length;
+            const totalPages = Math.max(1, Math.ceil(total / OPP_PAGE_SIZE));
+            if (currentOppPage > totalPages) currentOppPage = totalPages;
 
-            if (filteredOpps.length === 0) {
+            const start = (currentOppPage - 1) * OPP_PAGE_SIZE;
+            const slice = filteredOpps.slice(start, start + OPP_PAGE_SIZE);
+
+            if (countEl) {
+                /* The list is the catalogue plus the postings an employer submitted, and the two are
+                   not the same figure: a page that prints one total without its parts showed 310 in
+                   the banner and 311 here on the same boot. Name the parts, the way the courses page
+                   names the catalogue and the hand-added rows. */
+                const posted = filteredOpps.filter((o) => o && o.source === 'employer').length;
+                const fromCatalogue = total - posted;
+                const parts = posted
+                    ? ` · ${fromCatalogue.toLocaleString()} from the catalogue + ${posted.toLocaleString()} posted by ${posted === 1 ? 'an employer' : 'employers'}`
+                    : '';
+                countEl.textContent = total === 0
+                    ? 'No internships or programs match these filters'
+                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} internships & programs${parts}`;
+            }
+
+            if (slice.length === 0) {
                 // an impossible deadline range is a mistake the user can see and fix, so say
                 // that instead of the generic empty state
                 const fromEl = document.getElementById('opp-deadline-from');
@@ -481,12 +457,18 @@
                 const msg = inverted
                     ? 'This deadline range cannot match anything: the "after" date is later than the "before" date. Swap the two dates, or clear one of them.'
                     : 'No internships matched your filters.';
-                oppList.clear();
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
+                if (pagEl) pagEl.innerHTML = '';
                 return;
             }
 
-            oppList.start({ keepPlace: !!keepPlace });
+            grid.innerHTML = slice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('');
+            window.HYT_CARDS.startLiveTimers();
+
+            if (pagEl) {
+                window.HYT_CARDS.renderNumberedPagination(pagEl, total, currentOppPage, OPP_PAGE_SIZE, 'applyOppFilters');
+            }
+            updateOppFilterCount();
         }
 
         /* One query, two controls. The page's own box and the topbar box are the same filter state:
@@ -498,12 +480,12 @@
             if (!source) return;
             const other = source === pageInput ? topbarInput : pageInput;
             if (other && other.value !== source.value) other.value = source.value;
-            applyOppFilters();
+            applyOppFilters(1);
         }
 
         function resetOppFilters() {
             window.hytFilterRail.reset('opp-q', ['q', 'region']);
-            applyOppFilters();
+            applyOppFilters(1);
         }
 
         /* How many rows the grid was last drawn from. A list that lands after the page has already
@@ -526,12 +508,9 @@
             if (count && !count.textContent.trim()) count.textContent = 'Waiting for the list\u2026';
         }
 
-        /* A repaint of the same list - the first draw, or a read that landed after the page had
-           already answered - keeps the reader where they were: the filters did not change, so the
-           rows under them did not either. */
-        function paintOppList() {
+        function paintOppList(page) {
             buildOppFilterOptions();
-            applyOppFilters(true);
+            applyOppFilters(page || 1);
             oppPaintedFrom = oppListLength();
         }
 
@@ -542,7 +521,7 @@
             if (!window.hytOpportunities || !window.HYT_CATALOG) return;
             const now = oppListLength();
             if (!now || now === oppPaintedFrom) return;
-            paintOppList();
+            paintOppList(currentOppPage);
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -629,9 +608,7 @@
                     });
                 }
                 window.hytFilterRail.sync();
-                /* The same list, drawn after the read landed: if the reader is already looking at
-                   it - a return from a card, a read that resolved twice - their place is kept. */
-                applyOppFilters(true);
+                applyOppFilters(1);
                 oppPaintedFrom = oppListLength();
             }
         });
