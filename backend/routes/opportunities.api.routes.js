@@ -58,7 +58,7 @@ router.get('/internships', asyncHandler(async (req, res) => {
   // Same rule here, so the two reads of one list agree.
   let extra = [];
   try {
-    const approved = await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY created_at DESC");
+    const approved = await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') AND stopped_at IS NULL ORDER BY created_at DESC");
     extra = approved.map(postingsLib.toOpportunity);
   } catch (err) {
     extra = [];
@@ -177,7 +177,7 @@ async function resolveTarget(targetType, id) {
       : await one('SELECT id FROM internships WHERE external_id = ?', [String(id)]);
     if (row) return { targetType, column: 'internship_id', value: row.id };
     const posting = await one(
-      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once') AND stopped_at IS NULL",
       [String(id)]
     );
     if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
@@ -193,7 +193,7 @@ async function resolveTarget(targetType, id) {
        and its Job answered "Job not found" while sitting on the jobs board. Same fallback, same
        column, so the application is filed against the posting rather than a catalogue row. */
     const posting = await one(
-      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once') AND stopped_at IS NULL",
       [String(id)]
     );
     if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
@@ -208,7 +208,7 @@ async function resolveTarget(targetType, id) {
      stored value agree, and 'internship'/'job' keep working for the pages that send them today. */
   if (targetType === 'posting') {
     const posting = await one(
-      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once') AND stopped_at IS NULL",
       [String(id)]
     );
     if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
