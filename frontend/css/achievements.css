@@ -52,7 +52,6 @@
     line-height: 1.5;
     color: var(--color-foreground);
 }
-}
 .hyt-ach-status { min-height: 1.2rem; margin: var(--space-2) 0 0; font-size: 0.84rem; font-weight: 600; }
 .hyt-ach-status[data-kind="ok"] { color: var(--state-ok); }
 .hyt-ach-status[data-kind="warn"] { color: var(--state-warn); }
@@ -344,18 +343,10 @@
    apology - he has sent that shape back more than once. */
 .ach-empty-line { margin: 0; font-size: var(--text-base); color: var(--color-muted-foreground); }
 
-/* The form is the page's width now, and its second group - the day, the two optional dates, the
-   certificate file and the issuer's link - was one nested column a thousand pixels tall. Two per
-   row, so the card is a form rather than a scroll. */
-@media (min-width: 900px) {
-  #ach-add-card .hyt-ach-field > .hyt-ach-field {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-4);
-  }
-  #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field { margin-bottom: 0; }
-  #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field:last-child { grid-column: 1 / -1; }
-}
+/* Every field of the form is one cell of .hyt-ach-form-grid, so there is no nested group to
+   re-arrange here. The rule that lived at this spot made a field that CONTAINED other fields a
+   two-column grid, which is why the label and the input of the same field were laid out as two
+   columns of one row: it existed to make the nesting readable instead of removing it. */
 
 /* The certificate itself, when it is a picture: the evidence the row is about, drawn at the size
    the card can hold and opened at full size when it is pressed. A name, a size and a button is
