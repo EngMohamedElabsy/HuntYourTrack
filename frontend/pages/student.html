@@ -321,6 +321,9 @@
       flex-direction: column;
       gap: 0.35rem;
     }
+    .hyt-settings-facts { display: flex; flex-wrap: wrap; gap: .6rem 2rem; }
+    .hyt-settings-facts > div { display: flex; flex-direction: column; gap: .15rem; }
+    .hyt-settings-facts span { font-size: .8rem; color: var(--color-muted-foreground); }
     .hyt-field label {
       font-size: 0.85rem;
       font-weight: 600;
@@ -868,8 +871,8 @@
            control and same order as the employer's and the admin's settings page. -->
       <div class="hyt-subtabs-bar" role="tablist" aria-label="Settings sections" id="stu-settings-tabs">
         <button type="button" class="hyt-subtab-btn active" role="tab" aria-selected="true" data-settings-view="profile">Profile</button>
-        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Sign-in</button>
-        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Appearance</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Accounts &amp; devices</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Themes</button>
       </div>
       <!-- Grouped by what a person came here to change: the account they are, the look of the
            site, what it tells them about, and how they sign in. Each group is a full-width title
@@ -883,7 +886,7 @@
             <div class="hyt-field hyt-avatar-field">
               <label for="settings-avatar-file">Profile Photo (PNG / JPG / WebP)</label>
               <input type="file" id="settings-avatar-file" accept="image/png,image/jpeg,image/webp" />
-              <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">Up to 2 MB. It is scaled down to fit and saved with your account.</p>
+              <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">Up to 2 MB.</p>
               <div id="settings-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:var(--danger-700);"></div>
             </div>
           </div>
@@ -951,16 +954,21 @@
       </div>
       </div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Sign-in</h3>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Accounts &amp; devices</h3>
       <div class="hyt-panel-card" data-settings-group="signin">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">The account</h2>
+        <div class="hyt-settings-facts">
+          <div><span>Email</span><b id="settings-account-email">this account</b></div>
+          <div><span>Sign-in method</span><b>Email and password</b></div>
+        </div>
+      </div>
+
+      <div class="hyt-panel-card" data-settings-group="signin" style="margin-top:1.25rem;">
         <!-- The password change owns its button, and the button sits in the card's own header so it
              cannot be read as the save beside it. The profile form's save writes the profile and
              nothing else; a student who filled these three fields and pressed that one used to get
              silence, because it was never wired to the password at all. -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.9rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-          <h2 style="font-size:1.1rem;margin:0;">Password</h2>
-          <button type="submit" form="student-password-form" class="btn btn-primary" id="change-password-btn">Change Password</button>
-        </div>
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Password</h2>
         <form id="student-password-form" onsubmit="return false">
           <div class="hyt-form-grid">
             <div class="hyt-field">
@@ -976,13 +984,16 @@
               <input type="password" id="settings-confirm-password" autocomplete="new-password" />
             </div>
           </div>
-          <p id="student-password-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;margin-top:0.85rem;"></p>
+          <div class="hyt-inline-actions" style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary" id="change-password-btn">Change password</button>
+            <span id="student-password-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
         </form>
       </div>
 
       <div class="hyt-panel-card" data-settings-group="signin" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Devices</h2>
-        <p class="text-muted" style="margin-bottom:1rem;">Where this account is signed in right now. Signing a device out ends its session on the server, not just in that browser.</p>
+        <p class="text-muted" style="margin-bottom:1rem;">Signing a device out ends its session on the server, not just in that browser.</p>
         <div id="student-devices-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
         <p id="student-devices-status" style="font-size:0.88rem;font-weight:600;margin-top:0.85rem;"></p>
       </div>
@@ -1015,7 +1026,7 @@
            own homes - the face and the sizes, how the page behaves, and the theme and palette -
            and each is titled where it sits, so a reader finds theme, palette and text size without
            reading the whole page first. -->
-      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Appearance</h3>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Themes</h3>
       <!-- The preview is a strip across the top of the group, not a column beside the controls.
            As a column it left a bare band under itself while the palette list scrolled, and pinned
            so it could follow, it sat on top of the cards that scrolled past. A header row has no
@@ -1049,8 +1060,7 @@
       <details class="hyt-fold" data-settings-group="appearance" data-fold="workspace">
         <summary class="hyt-fold-summary">Workspace</summary>
       <div class="hyt-panel-card" style="margin-top:.6rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. The face, the sizes, the theme and the palette are in Appearance &amp; interface above.</p>
+        <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it.</p>
         <div id="stu-pref-rows"></div>
       </div>
       </details>
@@ -2244,6 +2254,8 @@
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
         document.getElementById('settings-name').value = user.name || '';
         document.getElementById('settings-email').value = user.email || '';
+        var acctEmail = document.getElementById('settings-account-email');
+        if (acctEmail) acctEmail.textContent = user.email || 'this account';
         setFacultySelect('settings-faculty', user.faculty);
         loadedFacultyValue = document.getElementById('settings-faculty').value;
         document.getElementById('settings-department').value = user.department || '';
