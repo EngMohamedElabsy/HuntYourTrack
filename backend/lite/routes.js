@@ -650,6 +650,37 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, track, updatedAt });
 }));
 
+/* Enrolling in a track from its card. Same path and same shape as
+   backend/routes/tracks.api.routes.js in full mode, so a card that works on the SQL build works on
+   the demo: the account keeps the track it is on, and the next page reads it back. */
+router.post('/tracks/enroll', requireAuth, asyncHandler(async (req, res) => {
+  const role = String(req.user.role || '').toLowerCase();
+  if (role !== 'student') {
+    /* The same sentence as full mode, and it never asks a signed-in account to sign in: that was
+       the complaint this route answers. */
+    const kind = role
+      ? `${/^[aeiou]/i.test(role) ? 'an' : 'a'} ${role} account`
+      : 'an account that is not a student';
+    throw new ApiError(403, `Enrolling in a track belongs to a student account. This is ${kind}, so nothing was recorded.`);
+  }
+  const body = req.body || {};
+  const track = roadmapTrack(body.track);
+  const previousTrack = String(req.user.career_track || '');
+  req.user.career_track = track;
+  /* The onboarding path is what makes the answers readable at all (lib/shapes.js: onboardingOf
+     answers null without one). The SQL build's column defaults to 'beginner' for the same reason:
+     the wizard's path and the student's track are two answers, and only the track was asked for. */
+  if (!req.user.onboarding_path) req.user.onboarding_path = 'beginner';
+  saveState();
+  res.json({
+    success: true,
+    track,
+    previousTrack,
+    changed: previousTrack !== track,
+    savedAt: new Date().toISOString(),
+  });
+}));
+
 // ------------------------------------------------------------- applications
 // Same paths and same shapes as backend/routes/opportunities.api.routes.js in
 // full mode; the rows live in the same state file as roadmaps and saves, so the
