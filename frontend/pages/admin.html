@@ -1173,6 +1173,12 @@
         let _catRows = [];
         let _catRowHtml = null;
         let _catHidden = [];
+        /* Where this table's "out of the catalogue" marks come from: the API's own answer, read
+           once when the section opens and updated from the answer to each decision. It used to be
+           a list in localStorage under hyt_admin_hidden_items_v1, which was a second answer to a
+           question the course route already answers: a row taken out here was still served to
+           every learner, and a course taken out anywhere else was still drawn here as present. */
+        let _catHiddenRead = 'idle';
         let _catDensity = 'comfortable';
         let _catRowH = 0;
         let _catWindowStart = -1;
@@ -2375,6 +2381,11 @@
         async function renderAdminCatalogTable() {
             const tbody = document.getElementById('admin-catalog-tbody');
             if (!tbody || !window.HYT_CATALOG) return;
+            /* The marks on this table are the catalogue's, not this browser's, so the first draw
+               asks for them. The read re-draws when it lands; until then a row is drawn without a
+               REMOVED mark, which is what the course route would say about a course nobody has
+               taken out. */
+            if (_catHiddenRead === 'idle') readCatalogHidden();
             const field = (id) => {
                 const el = document.getElementById(id);
                 return el ? String(el.value || '') : '';
@@ -2419,11 +2430,13 @@
             if (sortF === 'az') items.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortF === 'track') items.sort((a, b) => String(a.trackRegion || '').localeCompare(String(b.trackRegion || '')));
 
-            const hiddenItems = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
+            /* The rows the course route reports as out of the catalogue, read by
+               readCatalogHidden() and kept up to date by the decisions taken on this table. */
+            const hiddenItems = _catHidden;
             /* Every column the table prints has a filter above it, and all of them narrow the same
                list in place. The status filter reads the two things the Status column is drawn from:
-               the flag this browser recorded (modMap) and the rows this browser set aside
-               (hiddenItems), which is why it is applied here and not in the search string. */
+               the flag this browser recorded (modMap) and the rows the catalogue reports as taken
+               out (hiddenItems), which is why it is applied here and not in the search string. */
             if (statusF !== 'all') {
                 items = items.filter((i) => {
                     const removed = hiddenItems.indexOf(i.id) >= 0;
@@ -2459,6 +2472,9 @@
                    so it is not APPROVED: the badge says UNREVIEWED. */
                 const status = modMap[item.id] || 'unreviewed';
                 const removed = hiddenItems.indexOf(item.id) >= 0;
+                /* the title travels as a JSON string, so an apostrophe or a quote in it cannot end
+                   the attribute or the call it sits in */
+                const titleKey = JSON.stringify(item.title || '').replace(/"/g, '&quot;');
                 const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
                 /* An Arabic-language row has no details page on this site - it is not a catalogue
                    record - so its link goes to the provider's own page, which is what the public
@@ -2482,9 +2498,11 @@
                             <div class="hyt-row-actions">
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="${openTip}" title="${openTip}" href="${openHref}" target="_blank" rel="noopener">Open</a>
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip hyt-tip--end" data-tip="Flags this ${item.kind} in this browser only" title="Flags this ${item.kind} in this browser only. Another admin, another browser or another device will not see it." onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
-                                ${removed
-                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
-                                    : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a service this build does not have yet" title="Remove needs a service this build does not have yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
+                                ${item.kind === 'course'
+                                    ? (removed
+                                        ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts this course back in the catalogue" title="Puts this course back in the catalogue" onclick="setCatalogRowVisibility(${titleKey}, 'visible')">Restore</button>`
+                                        : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" title="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" onclick="setCatalogRowVisibility(${titleKey}, 'hidden')">Remove</button>`)
+                                    : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="An internship or a job has no remove here" title="An internship or a job has no remove here: the platform has no route that retires one, so a row hidden on this screen would still be published everywhere else."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
                             </div>
                         </td>
                     </tr>
@@ -2493,7 +2511,14 @@
             _catRowHtml = catalogRowHtml;
             window.__hytCatalogRowHtml = catalogRowHtml;
             window.__lastCatalogItems = items;
-            adminLocalOnlyNote('admin-catalog-tbody', 'Restore on this table is kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
+            /* What the two controls do, said once under the table, and it has to be true of the
+               build being read: a course's visibility is written through the course route, which
+               on a served build is the column every list reads, and on this build's demo session
+               is this browser's own catalogue. An internship or a job has neither, and the note
+               says so instead of offering a control that would change nothing. */
+            adminLocalOnlyNote('admin-catalog-tbody', (window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'this browser')
+                ? 'Remove and Restore change a course\'s visibility in this browser\'s demo session, which is the only catalogue this build has: the catalogue the site serves is a set of files, so a learner opening the site still sees the course. An internship or a job has no Remove here, because the platform has no route that retires one.'
+                : 'Remove and Restore change a course\'s visibility on the server, which every list and every saved link reads. An internship or a job has no Remove here, because the platform has no route that retires one.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
@@ -2568,19 +2593,93 @@
             renderAdminCatalogTable();
             refreshAdminKpis();
         }
-        function removeCatalogItem(id) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
-            if (list.indexOf(id) < 0) list.push(id);
-            localStorage.setItem('hyt_admin_hidden_items_v1', JSON.stringify(list));
-            renderAdminCatalogTable();
-            refreshAdminKpis();
+        /* One sentence about the last decision, under the bar and above the rows: this table is
+           twelve thousand rows deep, so a confirmation placed after it is a confirmation nobody
+           sees, and a control that reports nothing reads as a control that did nothing. */
+        function catalogActionStatus(text, color) {
+            const scroll = document.getElementById('admin-catalog-scroll');
+            if (!scroll || !scroll.parentNode) return;
+            let line = document.getElementById('admin-catalog-action-status');
+            if (!line) {
+                line = document.createElement('p');
+                line.id = 'admin-catalog-action-status';
+                line.setAttribute('role', 'status');
+                line.style.cssText = 'margin:.45rem 0 0;font-size:.82rem;line-height:1.5;font-weight:600;';
+                scroll.parentNode.insertBefore(line, scroll);
+            }
+            line.textContent = text;
+            line.style.color = color || 'var(--success-600)';
         }
-        function restoreCatalogItem(id) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]').filter((x) => x !== id);
-            localStorage.setItem('hyt_admin_hidden_items_v1', JSON.stringify(list));
-            renderAdminCatalogTable();
-            refreshAdminKpis();
+
+        /* The courses the catalogue reports as out of it, read from the route that owns the
+           answer. A build with no API behind it says it could not read them rather than drawing
+           an empty mark set, which would say every course is in the catalogue. */
+        function readCatalogHidden() {
+            if (_catHiddenRead === 'reading' || _catHiddenRead === 'ok') return Promise.resolve(_catHidden);
+            const S = window.HYT_SERVER;
+            if (!S || typeof S.request !== 'function' || !S.on()) {
+                _catHiddenRead = 'no-api';
+                return Promise.resolve(_catHidden);
+            }
+            _catHiddenRead = 'reading';
+            return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then((out) => {
+                const rows = (out && (out.courses || out.rows)) || [];
+                _catHidden = rows.map((r) => String(r && r.id)).filter(Boolean);
+                _catHiddenRead = 'ok';
+                renderAdminCatalogTable();
+                return _catHidden;
+            }, () => {
+                _catHiddenRead = 'failed';
+                catalogActionStatus('The courses taken out of the catalogue could not be read, so a removed course is not marked on this table. The rows themselves are unaffected.', 'var(--warn-700)');
+                return _catHidden;
+            });
         }
+
+        /* Take a course out of the catalogue, or put it back. One route, the same one the course
+           records table and the reports panel use: PATCH /admin/courses/:id/visibility, which on a
+           served build writes courses.visibility and on this build's demo session writes the
+           demo catalogue. Nothing is deleted: the record and every save that points at it stay. */
+        async function setCatalogRowVisibility(title, visibility) {
+            const name = String(title || '');
+            const rec = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
+                ? window.HYT_CATALOG.getAllCourses().find((c) => String(c.title || '') === name)
+                : null;
+            const id = String((rec && rec.id) || '').trim();
+            if (!id) {
+                catalogActionStatus('This row carries no course id, so nothing was sent and nothing was changed.', 'var(--warn-700)');
+                return false;
+            }
+            if (window.HYT_READ_ONLY) {
+                catalogActionStatus('This page is read-only: no API answered, so a change made here would be this browser only. Nothing was changed.', 'var(--warn-700)');
+                return false;
+            }
+            const S = window.HYT_SERVER;
+            if (!S || typeof S.request !== 'function' || !S.on()) {
+                catalogActionStatus('No API is running, so a course cannot be taken out of the catalogue here. Nothing was changed.', 'var(--warn-700)')
+                return false;
+            }
+            catalogActionStatus(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
+            try {
+                const out = await S.request('PATCH', '/admin/courses/' + encodeURIComponent(id) + '/visibility', { visibility });
+                const stored = String((out && out.course && out.course.visibility) || visibility);
+                _catHidden = stored === 'hidden'
+                    ? _catHidden.filter((x) => x !== id).concat([id])
+                    : _catHidden.filter((x) => x !== id);
+                _catHiddenRead = 'ok';
+                renderAdminCatalogTable();
+                refreshAdminKpis();
+                catalogActionStatus((S.where() === 'this browser'
+                    ? name + (stored === 'hidden' ? ' is out of this browser\'s demo catalogue. The catalogue the site serves is a set of files, so a learner still sees it.' : ' is back in this browser\'s demo catalogue.')
+                    : name + (stored === 'hidden' ? ' is out of the catalogue. Learners no longer see it in any list, and a saved link says why.' : ' is back in the catalogue.')), 'var(--success-600)');
+                return true;
+            } catch (err) {
+                catalogActionStatus('The API did not record that decision, so the row is unchanged: ' + String((err && err.message) || err), 'var(--danger-600)');
+                return false;
+            }
+        }
+        /* Kept for anything that still calls them by the old names: both now go through the route. */
+        function removeCatalogItem(title) { return setCatalogRowVisibility(title, 'hidden'); }
+        function restoreCatalogItem(title) { return setCatalogRowVisibility(title, 'visible'); }
 
         async function handleProvisionAdminSubmit(e) {
             e.preventDefault();
@@ -5338,14 +5437,15 @@
             try { refreshAdminKpis(); } catch (e) {}
         }
 
-        /* There is no "Remove Course" button here any more, and there is no removeReportedCourse().
-           Removing a course from the catalog is not something this console can do: the API has
-           no endpoint for it (backend/routes/admin.api.routes.js has no course delete or status
-           route), and the handler that used to sit here pushed the id into a localStorage list
-           that nothing reads, then resolved the report - which the Resolve button beside it
-           already does. So it resolved a report, claimed on screen that the course was hidden,
-           and the catalog was untouched. A control that cannot do what its label says is worse
-           than no control: a report is decided, and a course is not removed from here. */
+        /* The old removeReportedCourse() is gone and its job belongs to blockReportedCourse()
+           above, which sends the decision to PATCH /admin/courses/:id/visibility and closes the
+           report in the same step. The handler that used to sit here pushed the id into a
+           localStorage list that nothing read and then resolved the report - which the Resolve
+           button beside it already does - so it resolved a report, claimed on screen that the
+           course was hidden, and the catalogue was untouched. A control that cannot do what its
+           label says is worse than no control. (This comment used to say the API had no such
+           route. It has one, and the button above it has been calling it since the route was
+           added; the claim was left behind.) */
 
         /* The count the panel already reads, put where an admin actually looks. Nothing has ever
            rendered a #admin-unread-messages-count element, so the number this console computed
