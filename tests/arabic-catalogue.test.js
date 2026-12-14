@@ -58,34 +58,44 @@ test('the Arabic view states its own count and its own meaning', () => {
   const page = read('frontend/pages/courses.html');
   assert.match(page, /countOf\(total, 'Arabic-language course', 'Arabic-language courses'\)/, 'the count line names the list it counts');
   assert.match(page, /not counted in/, "the line says the Arabic rows are not counted in the catalogue's figure");
-  assert.match(page, /These are not translations of catalogue rows/, 'the note says what the rows are');
   assert.match(page, /href="courses\.html"/, 'the view offers the way back to the catalogue');
   // a card here opens the provider, not a details page that does not exist
   assert.match(page, /Each card opens the provider/, 'the subtitle stops promising a details page');
 });
 
-test('the Arabic view says what its rows hold, and why four facets are missing', () => {
+/* The reader asked for controls instead of paragraphs, so the sentences that explained this list
+ * to itself are gone. What stays is one line per fact a reader cannot get from the screen: where
+ * the rows come from, and that the thin card is the shape of the data. */
+test('the Arabic view says what its rows hold in one line, and explains nothing it does not have to', () => {
   const page = read('frontend/pages/courses.html');
   /* The rows carry nine fields and nothing else: id, title, provider, platform, language, compact,
      enrollmentUrl, source and verifiedAt. No description, level, duration, discipline or region.
-     The thinner card is the honest shape of that data, so the page says so rather than leaving a
-     reader to decide the grid is broken. */
-  assert.match(page, /A row here carries the course title, its provider, its language/,
-    'the page says what a row in this list carries');
-  assert.match(page, /The fuller description is on that page/,
-    'and says where the fuller description is, rather than claiming the providers have none');
-  /* Four facets are not drawn here. Two of them would be empty and the language one would hold a
-     single bucket, so a reader who meets a filter panel with two controls is told which four are
-     missing and why, instead of meeting an absence. */
-  assert.match(page, /Discipline, sub-track, region and language are not filters on this list/,
-    'the four missing facets are explained, not only hidden');
-  assert.match(page, /id="courses-arabic-rows-note" hidden/, 'the row note is for this list, and starts hidden');
-  assert.match(page, /id="courses-arabic-filter-note" hidden/, 'the filter note is for this list, and starts hidden');
+     The thinner card is the honest shape of that data, so one line says what a row carries. */
+  assert.match(page, /a row carries a title, provider, language, the day it was checked and a link/i,
+    'the page says in one line what a row in this list carries');
+  assert.doesNotMatch(page, /courses-arabic-rows-note/,
+    'a separate note about what a row carries is back: the snapshot line carries it');
+  assert.doesNotMatch(page, /courses-arabic-filter-note/,
+    'the paragraph explaining the four missing facets is back');
+  assert.doesNotMatch(page, /Discipline, sub-track, region and language are not filters on this list/,
+    'the explanation of the missing facets is back');
+  assert.doesNotMatch(page, /The fuller description is on that page/,
+    'the long note about what the row does not carry is back');
+  assert.doesNotMatch(page, /These are not translations of catalogue rows/,
+    'a third sentence about what this list is came back: the subtitle and the count line say it');
+  /* The controls that can narrow this list are the answer to a facet that is absent: the search
+     box, and the provider select, which is the only one of the rail's facets that holds more than
+     one bucket here. */
+  assert.match(page, /id="courses-q"/, 'the list has no search box');
+  assert.match(page, /id="filter-provider"/, 'the list has no provider filter');
+  assert.match(page, /'filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language'/,
+    'the facets that would hold one bucket are still hidden in this view');
   /* And the date above the list is the list's own. counts.json's `generated` is the English
      catalogue's harvest run (2026-12-11) while these rows were last checked on 2026-12-07, so
      printing that date here dated 1,757 rows by another list's run. The page derives the most
      recent verifiedAt across the rows it loaded instead, which cannot drift. */
-  assert.match(page, /This list was last checked on /, 'the edition snapshot line carries its own date');
+  assert.match(page, /Snapshot, '/, 'the edition snapshot line carries its own date');
+  assert.match(page, /it means the course was found, not that it is open/, 'the line says what a row means');
   assert.match(page, /row\.verifiedAt/, 'and derives it from the rows the page loads');
   const snapshotScript = page.slice(page.indexOf('courses-snapshot-note'), page.indexOf('</script>', page.indexOf('courses-snapshot-note')));
   assert.match(snapshotScript, /get\('catalog'\) === 'ar'/,
