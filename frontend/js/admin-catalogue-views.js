@@ -12,8 +12,11 @@
  *      and the columns are counted from the same array the table is drawn from, and the date is
  *      the file's own stamp. When a number cannot be read the block says it was not measured
  *      rather than printing a plausible one;
- *   3. the table;
- *   4. the export, which writes exactly the rows the table is showing.
+ *   3. the bar that narrows the table and names the order it is in, then the table itself, which
+ *      carries each row's own actions: Open the record, and the one reversible decision this
+ *      table makes about it;
+ *   4. the export, which writes every row the bar leaves, in the order on screen, and says how
+ *      many that is.
  *
  * The address follows the view (?view=jobs), so Back, a reload and a pasted link all land on the
  * same table.
@@ -22,7 +25,11 @@
     'use strict';
 
     var BASE = /\/pages\//.test(window.location.pathname) ? '../data/' : 'data/';
-    var ROWS_SHOWN = 12;
+    /* Twelve rows with no search and no order is what made a record past the twelfth
+       unreachable, so a screen opens on a page of rows, searches the whole table, and adds a page
+       at a time until the reader has what they asked for. */
+    var ROWS_SHOWN = 25;
+    var MORE_STEP = 25;
 
     /* The five, in the order he named them. `rows` is what the file holds, `columns` is what this
        screen draws from it - every column named here is a field the file really carries. */
@@ -50,13 +57,26 @@
                a column and a filter here, which is what it is: one more fact about a row. */
             filters: [{ key: 'addedBy', label: 'Added by', options: ['All', 'Catalogue', 'Admin'] }],
             figures: [
-                { label: 'Courses', kind: 'rows' },
+                /* The row count is not repeated here. It is on the tab above and on the card at the
+                   head of the section, both drawn from this read, and a strip that printed it a
+                   third time was the number a reader could catch mid-count and read as a second
+                   answer to the same question. */
                 { label: 'Providers behind them', kind: 'distinct', key: 'provider' },
                 /* a country field, so a region name in it is not counted as a country */
                 { label: 'Countries', kind: 'distinct', key: 'region', countries: true },
                 { label: 'Added by admin', kind: 'value', key: 'addedBy', value: 'Admin' }
             ],
-            charts: [{ key: 'region', label: 'By country', countries: true }, { key: 'provider', label: 'By provider' }]
+            charts: [{ key: 'region', label: 'By country', countries: true }, { key: 'provider', label: 'By provider' }],
+            search: { keys: ['title', 'provider', 'region'], placeholder: 'Search a title, a provider or a country' },
+            sorts: [
+                { key: 'title', label: 'Title, A–Z', rule: 'Ordered by title, A–Z.', cmp: byTitle },
+                { key: 'provider', label: 'Provider, A–Z', rule: 'Ordered by provider, then by title.', cmp: byProvider },
+                { key: 'discipline', label: 'Discipline, A–Z', rule: 'Ordered by discipline, then by title.', cmp: byDiscipline }
+            ],
+            /* Where a row goes to be looked at: the site's own record page for that course, the
+               same address every course card on the site opens. */
+            open: function (r) { return r && r.id ? 'details.html?type=course&id=' + encodeURIComponent(r.id) : ''; },
+            remove: { kind: 'course', id: function (r) { return r && r.id; }, away: 'hidden', back: 'visible' }
         },
         {
             key: 'internships', label: 'Internships', file: 'opportunities.json',
@@ -69,11 +89,20 @@
                 { key: 'deadline', label: 'Deadline' }
             ],
             figures: [
-                { label: 'Internships', kind: 'rows' },
                 { label: 'Organisations', kind: 'distinct', key: 'orgName' },
                 { label: 'Regions', kind: 'distinct', key: 'region' }
             ],
-            charts: [{ key: 'region', label: 'By region' }, { key: 'orgName', label: 'By organisation' }]
+            charts: [{ key: 'region', label: 'By region' }, { key: 'orgName', label: 'By organisation' }],
+            search: { keys: ['title', 'orgName', 'region'], placeholder: 'Search a title, an organisation or a country' },
+            sorts: [
+                { key: 'deadline', label: 'Deadline, soonest first', rule: 'Ordered by deadline, soonest first; a row that records no deadline is last.', cmp: byDeadlineSoonest },
+                { key: 'title', label: 'Title, A–Z', rule: 'Ordered by title, A–Z.', cmp: byTitle }
+            ],
+            open: function (r) { return r && r.id ? 'details.html?type=internship&id=' + encodeURIComponent(r.id) : ''; },
+            /* No route retires a posting, and a table that hid one would be recording a decision
+               nothing on the site reads. It says so under the table instead of offering a button
+               that changes nothing anybody else can see. */
+            noRemove: 'An internship has no remove here: the server has no route that retires one, so a row hidden on this screen would still be published everywhere else.'
         },
         {
             key: 'jobs', label: 'Jobs', file: 'jobs-live.json',
@@ -87,11 +116,24 @@
                 { key: 'posted_date', label: 'Posted' }
             ],
             figures: [
-                { label: 'Jobs', kind: 'rows' },
                 { label: 'Employers', kind: 'distinct', key: 'company' },
                 { label: 'Countries', kind: 'distinct', key: 'country', countries: true }
             ],
-            charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'company', label: 'By employer' }]
+            charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'company', label: 'By employer' }],
+            search: { keys: ['title', 'company', 'country'], placeholder: 'Search a title, a company or a country' },
+            sorts: [
+                { key: 'posted', label: 'Posted, newest first', rule: 'Ordered by the date the board posted it, newest first; a row that records no date is last.', cmp: byPostedNewest },
+                { key: 'company', label: 'Company, A–Z', rule: 'Ordered by company, then by title.', cmp: byCompany },
+                { key: 'title', label: 'Title, A–Z', rule: 'Ordered by title, A–Z.', cmp: byTitle }
+            ],
+            /* A job row has no id of its own in the file: the site already identifies one by the
+               address it applies to, and js/job-identity.js is the one place that decides it. */
+            open: function (r) {
+                var J = window.HYT_JOB_IDENTITY;
+                var id = (J && J.jobExternalId) ? J.jobExternalId(r) : '';
+                return id ? 'details.html?type=job&id=' + encodeURIComponent(id) : '';
+            },
+            noRemove: 'A job has no remove here: the server has no route that retires one, so a row hidden on this screen would still be published everywhere else.'
         },
         {
             key: 'providers', label: 'Providers', file: 'providers.json',
@@ -105,15 +147,37 @@
                 { key: 'course_count', label: 'Courses' }
             ],
             figures: [
-                { label: 'Providers', kind: 'rows' },
                 { label: 'With courses', kind: 'nonEmpty', key: 'course_count' },
                 { label: 'Countries', kind: 'distinct', key: 'country', countries: true }
             ],
-            charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'type', label: 'By type', text: true }]
+            charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'type', label: 'By type', text: true }],
+            search: { keys: ['name', 'country', 'website'], placeholder: 'Search a name, a country or a website' },
+            sorts: [
+                { key: 'name', label: 'Name, A–Z', rule: 'Ordered by name, A–Z.', cmp: byName },
+                { key: 'courses', label: 'Courses, most first', rule: 'Ordered by the number of courses the registry records, most first.', cmp: byCourses },
+                { key: 'country', label: 'Country, A–Z', rule: 'Ordered by country, then by name.', cmp: byCountry }
+            ],
+            open: function (r) { return r && r.slug ? 'provider.html?id=' + encodeURIComponent(r.slug) : ''; },
+            /* Blocking is the registry's own removal: the public catalogue already drops a blocked
+               provider's courses with it, and `active` puts them back. */
+            remove: { kind: 'provider', id: function (r) { return r && r.slug; }, away: 'blocked', back: 'active' }
         },
     ];
 
-    var state = { view: 'courses', data: {}, stamps: {}, filters: {} };
+    var state = {
+        view: 'courses',
+        data: {},
+        /* the read in flight, per table: the bar asks for the same table the panel is opening, and
+           two reads of one table can paint two different answers over each other */
+        pending: {},
+        stamps: {},
+        counts: null,
+        filters: {},
+        sort: {},
+        query: {},
+        shown: {},
+        rows: []
+    };
 
     /* A link made tonight says ?table=providers. It is the same question in an older word, so it is
        mapped to the view that answers it rather than landing on a blank screen. */
@@ -164,6 +228,85 @@
 
     function num(n) { return Number(n || 0).toLocaleString(); }
 
+    /* ── the order ────────────────────────────────────────────────────────────
+       Every table prints the rule it is in, and that rule is one of these comparators. Two
+       things hold across all four: a value a row does not record sorts last, because a blank at
+       the top of a table reads as the most important row in it, and every rule falls back to a
+       stable tiebreak, so the same table in the same order twice is the same list twice. */
+    function text(v) { return String(v == null ? '' : v).trim(); }
+
+    /* A title that opens with punctuation sorts where a reader looks for it, not above every
+       letter: "¿Cómo funcionan las marcas?" belongs with the C's. Only punctuation, symbols and
+       spaces are dropped - a letter of any script is a letter, and a rule that stripped the
+       scripts it did not name would sort every Cyrillic title to the top as an empty string. */
+    function sortKey(v) { return text(v).replace(/^[\s\p{P}\p{S}]+/u, ''); }
+
+    function words(a, b) {
+        /* an explicit locale, so "A-Z" means one thing on every machine that opens this table:
+           Latin letters first, then the other scripts, rather than whichever order the reader's
+           own locale happens to put them in */
+        return sortKey(a).localeCompare(sortKey(b), 'en', { sensitivity: 'base', numeric: true });
+    }
+
+    function byField(key, tie) {
+        return function (a, b) {
+            var x = text(a && a[key]);
+            var y = text(b && b[key]);
+            if (!x && y) return 1;
+            if (x && !y) return -1;
+            return words(x, y) || (tie ? tie(a, b) : 0);
+        };
+    }
+
+    /* A course names its provider, an internship its organisation, a job its company; the second
+       word of a title is the first field that names who offers it. */
+    function offerer(row) {
+        return (row && (row.provider || row.orgName || row.company || row.name)) || '';
+    }
+
+    function byTitle(a, b) { return words(a && a.title, b && b.title) || words(offerer(a), offerer(b)); }
+
+    var byProvider = byField('provider', byTitle);
+    var byName = byField('name', byTitle);
+    var byCompany = byField('company', byTitle);
+    var byCountry = byField('country', byName);
+
+    /* The discipline column prints a word, not the stored code, so it is ordered by the word the
+       reader is looking at. */
+    function byDiscipline(a, b) {
+        var label = function (r) {
+            var v = (r && r.faculty) || '';
+            return (window.hytFacultyLabel && window.hytFacultyLabel(v)) || v;
+        };
+        var x = text(label(a));
+        var y = text(label(b));
+        if (!x && y) return 1;
+        if (x && !y) return -1;
+        return words(x, y) || byTitle(a, b);
+    }
+
+    function byCourses(a, b) {
+        return (Number(b && b.course_count) || 0) - (Number(a && a.course_count) || 0) || byName(a, b);
+    }
+
+    /* dir -1 is newest first, dir 1 is soonest first. A row that records no date is last either
+       way: it is not the newest posting and it is not the next deadline. */
+    function byDate(key, dir, tie) {
+        return function (a, b) {
+            var x = Date.parse(text(a && a[key]).slice(0, 10) + 'T12:00:00');
+            var y = Date.parse(text(b && b[key]).slice(0, 10) + 'T12:00:00');
+            var hasX = isFinite(x);
+            var hasY = isFinite(y);
+            if (!hasX && hasY) return 1;
+            if (hasX && !hasY) return -1;
+            if (!hasX && !hasY) return tie ? tie(a, b) : 0;
+            return (x - y) * dir || (tie ? tie(a, b) : 0);
+        };
+    }
+
+    var byPostedNewest = byDate('posted_date', -1, byCompany);
+    var byDeadlineSoonest = byDate('deadline', 1, byTitle);
+
     function day(iso) {
         if (!iso) return '';
         var t = new Date(String(iso).slice(0, 10) + 'T12:00:00');
@@ -207,17 +350,53 @@
     }
 
     /* ── the numbers block, read from the table ─────────────────────────────── */
-    function numbersHtml(v, rows, stamp) {
+    /* The day the export wrote the files this table reads. Three of the four are bare arrays with
+       no stamp of their own, and counts.json is written by the same export that writes them, so
+       the date comes from there and the cell says so on hover. */
+    function stampFor(v) {
+        var c = state.counts || {};
+        if (v.key === 'jobs') return state.stamps.jobs || c.jobsGenerated || c.generated || '';
+        return state.stamps[v.key] || c.generated || '';
+    }
+
+    function exportCounts() {
+        if (state.counts) return Promise.resolve(state.counts);
+        return fetch(BASE + 'counts.json', { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { state.counts = d || null; return state.counts; })
+            .catch(function () { state.counts = null; return null; });
+    }
+
+    /* What the rows were read from, said as it happened. When an API is behind the page,
+       js/api-data.js answers the catalogue file addresses from it, so a line that named the file
+       after the API had replaced it described a read that did not take place - and the order the
+       reader saw was the API's, not the file's. */
+    function sourceText(v) {
+        if (v.approvals) return 'the approvals store';
+        if (v.key === 'jobs') return 'jobs-live.json';
+        var fromApi = false;
+        try { fromApi = document.documentElement.getAttribute('data-catalogue-source') === 'api'; } catch (e) { fromApi = false; }
+        if (!fromApi) return v.source || v.file;
+        var base = '';
+        try { base = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || ''; } catch (e) { base = ''; }
+        var path = { courses: '/courses', internships: '/opportunities', providers: '/providers' }[v.key] || '';
+        var api = (base || '/api/v1').replace(/\/+$/, '') + path;
+        return api + (v.key === 'courses' ? ' + manual-postings.json' : '');
+    }
+
+    function numbersHtml(v, rows) {
         var measured = rows != null;
+        var stamp = stampFor(v);
         return '<div class="hyt-cat-numbers">'
             + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Rows</span>'
             + '<span class="hyt-cat-number-value">' + (measured ? num(rows.length) : 'not measured') + '</span></div>'
             + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Columns</span>'
-            + '<span class="hyt-cat-number-value">' + (measured ? num(v.columns.length) : 'not measured') + '</span></div>'
-            + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Data written</span>'
+            + '<span class="hyt-cat-number-value">' + (measured ? num(v.columns.length + 1) : 'not measured') + '</span></div>'
+            + '<div class="hyt-cat-number" title="' + esc(stamp ? 'counts.json records this as the day the export wrote these files' : 'no file in this set records the day it was written') + '">'
+            + '<span class="hyt-cat-number-label">Data written</span>'
             + '<span class="hyt-cat-number-value">' + (stamp ? esc(day(stamp)) : esc(v.stampMissing || 'not recorded in the file')) + '</span></div>'
             + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Source</span>'
-            + '<span class="hyt-cat-number-value">' + esc(v.approvals ? 'the approvals store' : (v.source || v.file)) + '</span></div>'
+            + '<span class="hyt-cat-number-value">' + esc(sourceText(v)) + '</span></div>'
             + '</div>';
     }
 
@@ -422,12 +601,158 @@
         return out;
     }
 
-    function tableHtml(v, rows) {
+    /* ── the bar above the table, and what a row can do ──────────────────────── */
+    function currentSort(v) {
+        var key = state.sort[v.key];
+        for (var i = 0; i < v.sorts.length; i++) if (v.sorts[i].key === key) return v.sorts[i];
+        return v.sorts[0];
+    }
+
+    function toolbarHtml(v) {
+        var q = state.query[v.key] || '';
+        var sort = currentSort(v);
+        return '<div class="hyt-cat-toolbar">'
+            + '<label class="hyt-cat-toolbar-find"><span>Find a row</span>'
+            + '<input type="search" data-search value="' + esc(q) + '" placeholder="' + esc(v.search.placeholder)
+            + '" aria-label="' + esc(v.search.placeholder) + '"></label>'
+            + '<label class="hyt-cat-view-filter"><span>Order</span>'
+            + '<select data-sort aria-label="The order of the rows">'
+            + v.sorts.map(function (s) {
+                return '<option value="' + esc(s.key) + '"' + (s.key === sort.key ? ' selected' : '') + '>' + esc(s.label) + '</option>';
+            }).join('')
+            + '</select></label>'
+            + '</div>';
+    }
+
+    /* The rule, printed above the table, with the store the rows were actually read from. A table
+       that cannot say what order it is in cannot be checked against the order it claims. */
+    function orderRuleHtml(v, rows) {
+        var out = '<p class="hyt-cat-order-rule">' + esc(currentSort(v).rule)
+            + ' Read from ' + esc(sourceText(v)) + '.';
+        /* the day the export wrote the set, where the set records one, so a reader can tell a
+           stale table from a wrong one without leaving the screen */
+        var stamp = stampFor(v);
+        if (stamp) out += ' Data written ' + esc(day(stamp)) + '.';
+        try {
+            if (window.HYT_MIRROR_PARTIAL && window.HYT_MIRROR_PARTIAL[v.key]) {
+                var loaded = (window.HYT_LOADED_TOTALS && window.HYT_LOADED_TOTALS[v.key]) || 0;
+                var served = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS[v.key]) || 0;
+                out += ' The API answered part of this list: ' + num(loaded) + ' of ' + num(served)
+                    + ' rows, so a row past that is not in this table.';
+            }
+        } catch (e) { /* no totals published: the rule still stands */ }
+        if (v.key === 'courses' && state.hiddenRead === 'failed') {
+            out += ' The courses taken out of the catalogue could not be read, so a hidden course is not among these rows.';
+        }
+        if (v.key === 'courses' && state.hiddenRead === 'no-api') {
+            out += ' No API is running, so the courses taken out of the catalogue cannot be listed here.';
+        }
+        return out + '</p>' + saidLine(v);
+    }
+
+    function saidLine(v) {
+        var said = state.said && state.said.view === v.key ? state.said.text : '';
+        return '<p class="hyt-cat-view-said" id="hyt-cat-view-said" role="status">' + esc(said) + '</p>';
+    }
+
+    function say(v, text) {
+        state.said = { view: v.key, text: text };
+        var line = document.getElementById('hyt-cat-view-said');
+        if (line) line.textContent = text;
+    }
+
+    function searchRows(v, rows) {
+        var q = String(state.query[v.key] || '').trim().toLowerCase();
+        if (!q) return rows;
+        var keys = (v.search && v.search.keys) || [];
+        return rows.filter(function (r) {
+            for (var i = 0; i < keys.length; i++) {
+                var val = r[keys[i]];
+                if (String(val == null ? '' : val).toLowerCase().indexOf(q) >= 0) return true;
+            }
+            return false;
+        });
+    }
+
+    /* What a row's own decision says it is. A course that no decision was made about is visible,
+       which is the column's default; a provider's status is whatever the registry records, and a
+       build whose registry carries no status column says nothing rather than "active". */
+    function rowState(v, row) {
+        if (!v.remove) return '';
+        if (v.remove.kind === 'course') return row && row.__state === 'hidden' ? 'hidden' : 'visible';
+        return String((row && row.status) || '').toLowerCase();
+    }
+
+    /* A row the decision has taken out of the catalogue is still in the table, in the order it
+       belongs in, marked; it is not moved to the bottom and it is not hidden. */
+    function isAway(v, row) {
+        if (!v.remove) return false;
+        return rowState(v, row) === v.remove.away;
+    }
+
+    function actionsHtml(v, row, at) {
+        var st = rowState(v, row);
+        var chip = '';
+        if (v.remove && v.remove.kind === 'course' && st === 'hidden') chip = 'Hidden';
+        if (v.remove && v.remove.kind === 'provider') {
+            if (st === 'blocked') chip = 'Blocked';
+            else if (st === 'paused') chip = 'Paused';
+        }
+        var href = v.open ? v.open(row) : '';
+        var out = '<td class="hyt-cat-view-actions">';
+        if (chip) out += '<span class="hyt-cat-row-state">' + esc(chip) + '</span>';
+        if (href) out += '<a class="hyt-cat-row-act" href="' + esc(href) + '">Open</a>';
+        if (v.remove) {
+            var away = st === v.remove.away;
+            out += '<button type="button" class="hyt-cat-row-act' + (away ? ' is-undo' : '') + '" data-act="'
+                + (away ? 'restore' : 'remove') + '" data-at="' + at + '">' + (away ? 'Restore' : 'Remove') + '</button>';
+        }
+        return out + '</td>';
+    }
+
+    /* Remove and Restore are the console's two existing catalogue decisions, and neither deletes
+       anything: a course goes `hidden` and comes back `visible`, a provider goes `blocked` and
+       comes back `active`. The site already reads both, so the decision is real, and the row
+       stays where it is with the state on it, which is what makes it reversible. */
+    function actOnRow(v, at, act) {
+        var row = state.rows[at];
+        if (!row || !v.remove) return;
+        var id = v.remove.id(row);
+        if (!id) { say(v, 'That row carries no id, so there is nothing to send.'); return; }
+        if (window.HYT_READ_ONLY) {
+            say(v, 'This page is read-only: no API answered, so a change made here would be this browser only.');
+            return;
+        }
+        var S = window.HYT_SERVER;
+        if (!S || typeof S.request !== 'function') {
+            say(v, 'No API is running, so this table cannot be changed.');
+            return;
+        }
+        var restore = act === 'restore';
+        var value = restore ? v.remove.back : v.remove.away;
+        var path = v.remove.kind === 'course'
+            ? '/admin/courses/' + encodeURIComponent(id) + '/visibility'
+            : '/providers/' + encodeURIComponent(id) + '/status';
+        var body = v.remove.kind === 'course' ? { visibility: value } : { status: value };
+        var pressed = document.querySelectorAll('#hyt-cat-view-panel [data-act]');
+        pressed.forEach(function (b) { b.disabled = true; });
+        S.request('PATCH', path, body).then(function () {
+            if (v.remove.kind === 'course') row.__state = value; else row.status = value;
+            say(v, (restore ? 'Put back: ' : 'Taken out of the catalogue: ') + (row.title || row.name || id) + '.');
+            paintPanel(v, state.data[v.key]);
+        }, function (err) {
+            say(v, 'The server refused that change: ' + String((err && err.message) || err));
+            pressed.forEach(function (b) { b.disabled = false; });
+        });
+    }
+
+    function tableHtml(v, rows, shown) {
         if (!rows) return '<p class="hyt-cat-view-note">The file this table reads did not answer, so nothing is claimed about its rows.</p>';
         if (!rows.length) {
-            return '<p class="hyt-cat-view-note">' + (v.key === 'postings'
-                ? 'No posting has been submitted by an employer yet. The zero is the answer, not a fault.'
-                : 'The file holds no rows.') + '</p>';
+            return toolbarHtml(v) + orderRuleHtml(v, rows)
+                + '<p class="hyt-cat-view-note">' + (v.key === 'postings'
+                    ? 'No posting has been submitted by an employer yet. The zero is the answer, not a fault.'
+                    : 'Nothing in this table matches what is asked for above.') + '</p>';
         }
         var head = v.columns.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('');
         /* Twelve months, measured from the data's own stamp rather than from this browser's clock:
@@ -438,8 +763,8 @@
         var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
         var asOf = isFinite(stampDay) ? stampDay : Date.now();
         var yearAgo = asOf - 365 * 24 * 60 * 60 * 1000;
-        var body = rows.slice(0, ROWS_SHOWN).map(function (r) {
-            return '<tr>' + v.columns.map(function (c) {
+        var body = rows.slice(0, shown).map(function (r, at) {
+            return '<tr' + (isAway(v, r) ? ' class="is-away"' : '') + '>' + v.columns.map(function (c) {
                 var val = r[c.key] == null ? '' : String(r[c.key]);
                 /* a stored value is not a label: the site already maps the catalogue's faculty and
                    region codes to the words a reader sees, and this table reads them the same way */
@@ -473,16 +798,29 @@
                     }
                 }
                 return '<td title="' + esc(stored) + '">' + esc(val) + '</td>';
-            }).join('') + '</tr>';
+            }).join('') + actionsHtml(v, r, at) + '</tr>';
         }).join('');
-        return '<div class="hyt-cat-view-scroll"><table class="hyt-cat-view-table">'
-            + '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
-            + '<p class="hyt-cat-view-note">Showing ' + num(Math.min(rows.length, ROWS_SHOWN)) + ' of ' + num(rows.length) + ' rows.</p>';
+        var more = rows.length > shown
+            ? '<button type="button" class="btn btn-secondary btn-sm" data-more>Show ' + num(Math.min(MORE_STEP, rows.length - shown)) + ' more</button>'
+            : '';
+        return toolbarHtml(v)
+            + orderRuleHtml(v, rows)
+            + '<div class="hyt-cat-view-scroll"><table class="hyt-cat-view-table">'
+            + '<thead><tr>' + head + '<th>Actions</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+            + '<p class="hyt-cat-view-note">Showing ' + num(Math.min(shown, rows.length)) + ' of ' + num(rows.length) + ' rows.'
+            + (v.noRemove ? ' ' + esc(v.noRemove) : '')
+            + '</p>'
+            + '<p class="hyt-cat-view-note hyt-cat-scroll-hint" hidden>Scroll the table sideways for the rest of the columns; the row\u2019s actions stay on the right.</p>'
+            + (more ? '<div class="hyt-cat-view-foot">' + more + '</div>' : '');
     }
 
     /* ── one view at a time ─────────────────────────────────────────────────── */
     function read(view) {
         var v = view || defOf(wantedView());
+        /* One read per table, shared while it is in flight. The panel asks for the table it is
+           opening and the bar asks for each table's count; those two used to start two reads of
+           the same file, and each painted its own answer over the other. */
+        if (state.pending[v.key]) return state.pending[v.key];
         if (state.data[v.key] !== undefined) return Promise.resolve(state.data[v.key]);
         var rows;
         if (v.approvals) {
@@ -500,8 +838,11 @@
                     if (!d) return null;
                     /* The stamp is this file's own date, never the jobs file's: a row read from counts.json or
                        providers.json is dated from the `generated` that file carries, and the jobs file's
-                       meta.generated belongs to the page that lists postings (tests/date-fields.test.js). */
-                    state.stamps[v.key] = (d && d.generated) || '';
+                       meta.generated belongs to the page that lists postings (tests/date-fields.test.js).
+                       A file that keeps its stamp one level down is still read here: jobs-live.json carries
+                       it at meta.generated, and reading only the top level printed "not recorded in the
+                       file" over a file that records the day. */
+                    state.stamps[v.key] = (d && (d.generated || (d.meta && d.meta.generated))) || '';
                     var base = (v.pick(d) || []).map(function (r) {
                         if (!v.manual) return r;
                         var copy = {}; for (var k in r) copy[k] = r[k];
@@ -545,8 +886,48 @@
                     })
                     .catch(function () { state.arabic = null; return list; });
             });
+            rows = rows.then(function (list) { return withHidden(list); });
         }
-        return rows.then(function (list) { state.data[v.key] = list; return list; });
+        var pending = rows.then(function (list) {
+            state.data[v.key] = list;
+            state.pending[v.key] = null;
+            return list;
+        }, function (err) {
+            state.pending[v.key] = null;
+            throw err;
+        });
+        state.pending[v.key] = pending;
+        return pending;
+    }
+
+    /* The rows an administrator took out of the catalogue are not in any list the site serves to
+       a learner - that is what taking one out means - so the table asks for that set by name and
+       keeps the row, marked, where a Restore can reach it. A console with no API behind it has no
+       such read, and says so rather than pretending the catalogue holds nothing hidden. */
+    function withHidden(list) {
+        if (!list) return list;
+        var S = window.HYT_SERVER;
+        if (!S || typeof S.request !== 'function') { state.hiddenRead = 'no-api'; return list; }
+        return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then(function (j) {
+            var hidden = (j && (j.courses || j.rows)) || [];
+            state.hiddenRead = 'ok';
+            state.hiddenTotal = Number((j && j.total) || hidden.length) || 0;
+            var seen = {};
+            list.forEach(function (r) { if (r && r.id) seen[String(r.id)] = 1; });
+            var extra = hidden.filter(function (r) { return r && r.id && !seen[String(r.id)]; }).map(function (r) {
+                var copy = {};
+                for (var k in r) copy[k] = r[k];
+                copy.addedBy = 'Catalogue';
+                copy.__state = 'hidden';
+                return copy;
+            });
+            return list.concat(extra);
+        }, function () {
+            /* the read failed: the table still draws, and the line under it says the hidden set
+               was not read, which is a fact about this screen and not about the catalogue */
+            state.hiddenRead = 'failed';
+            return list;
+        });
     }
 
     /* The site's own test for a hand-added row that is still offered, read from the row's own
@@ -574,7 +955,7 @@
             window.history.replaceState({ hytCatView: v.key }, '', url.href);
         } catch (e) { /* no history API: the view still switches */ }
 
-        panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]), state.stamps[v.key])
+        panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]))
             + '<p class="hyt-cat-view-note">Reading the table\u2026</p>';
         read(v).then(function (all) {
             publish(v, all);
@@ -587,15 +968,22 @@
         var panel = document.getElementById('hyt-cat-view-panel');
         if (!panel) return;
         var rows = filtered(v, all);
-        panel.innerHTML = numbersHtml(v, rows, state.stamps[v.key])
+        /* the order and the search are applied to what is on the screen, and the charts, the strip
+           and the numbers keep reading the whole table: a chart of the twelve rows a search left
+           would be a chart of the search, not of the catalogue */
+        var list = searchRows(v, rows).slice().sort(currentSort(v).cmp);
+        state.rows = list;
+        var shown = Math.min(list.length || ROWS_SHOWN, Math.max(ROWS_SHOWN, Number(state.shown[v.key]) || 0));
+        state.shown[v.key] = shown;
+        panel.innerHTML = numbersHtml(v, rows)
             + figuresHtml(v, rows)
             + extraNotesHtml(v, all)
             + chartsHtml(v, rows)
             + filtersHtml(v, all)
-            + tableHtml(v, rows)
-            + (rows && rows.length ? '<div class="hyt-cat-view-foot"><button type="button" class="btn btn-secondary btn-sm" id="hyt-cat-view-export">Export these rows (CSV)</button></div>' : '');
+            + tableHtml(v, list, shown)
+            + (list.length ? '<div class="hyt-cat-view-foot"><button type="button" class="btn btn-secondary btn-sm" id="hyt-cat-view-export">Export all ' + num(list.length) + ' rows (CSV)</button></div>' : '');
         var ex = document.getElementById('hyt-cat-view-export');
-        if (ex) ex.addEventListener('click', function () { exportCsv(v, rows); });
+        if (ex) ex.addEventListener('click', function () { exportCsv(v, list); });
         /* the console's shapes grow from zero when they are armed; a card drawn after the page
            loaded is not armed by the page's own pass, so it is armed here */
         try { if (window.HYT_CHARTS && window.HYT_CHARTS.arm) window.HYT_CHARTS.arm(panel); } catch (e) {}
@@ -605,13 +993,57 @@
             sel.addEventListener('change', function () {
                 state.filters[v.key] = state.filters[v.key] || {};
                 state.filters[v.key][sel.getAttribute('data-filter')] = sel.value;
+                state.shown[v.key] = ROWS_SHOWN;
                 paintPanel(v, all);
+            });
+        });
+        var sortSel = panel.querySelector('[data-sort]');
+        if (sortSel) {
+            sortSel.addEventListener('change', function () {
+                state.sort[v.key] = sortSel.value;
+                state.shown[v.key] = ROWS_SHOWN;
+                paintPanel(v, all);
+            });
+        }
+        /* Typing redraws the table, which replaces the input the reader is typing into. The field
+           is focused again with the caret at the end of what they typed, so a search reads as a
+           search and not as a box that empties itself on the first letter. */
+        var find = panel.querySelector('[data-search]');
+        if (find) {
+            find.addEventListener('input', function () {
+                state.query[v.key] = find.value;
+                state.shown[v.key] = ROWS_SHOWN;
+                paintPanel(v, all);
+                var again = document.querySelector('#hyt-cat-view-panel [data-search]');
+                if (again) {
+                    again.focus();
+                    try { again.setSelectionRange(again.value.length, again.value.length); } catch (e) { /* not a text input */ }
+                }
+            });
+        }
+        var more = panel.querySelector('[data-more]');
+        if (more) {
+            more.addEventListener('click', function () {
+                state.shown[v.key] = shown + MORE_STEP;
+                paintPanel(v, all);
+            });
+        }
+        /* The hint is only true when the table is actually wider than the box it sits in, so it
+           is measured rather than guessed at from the column count. */
+        var wrap = panel.querySelector('.hyt-cat-view-scroll');
+        var hint = panel.querySelector('.hyt-cat-scroll-hint');
+        if (wrap && hint) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 2;
+        panel.querySelectorAll('[data-act]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                actOnRow(v, Number(btn.getAttribute('data-at')), btn.getAttribute('data-act'));
             });
         });
     }
 
-    /* The export writes the rows on the screen, with the columns on the screen: an export that
-       carries more than the table shows is a second, silent answer to the same question. */
+    /* The export writes every row the bar leaves, in the order the table is in, with the columns
+       the table prints: an export that carried a different set, or a different order, would be a
+       second silent answer to the question the table just answered. The button carries the count
+       so the reader knows it is the whole result and not the page of it above them. */
     function exportCsv(v, rows) {
         var cell = function (val) { return '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"'; };
         var lines = [v.columns.map(function (c) { return cell(c.label); }).join(',')];
@@ -641,9 +1073,10 @@
             if (p) p.remove();
         });
         var wanted = wantedView();
-        show(wanted);
-        /* the counts on the bar, each from its own table: a count is only shown once the table it
-           counts has been read, and the dash means "not read yet", not "zero" */
+        /* the export's own date is one small file, and the rule above the table prints it: it is
+           read before the first table is drawn so the first paint is not missing a number the
+           second one would have */
+        exportCounts().then(function () { show(wanted); }, function () { show(wanted); });
         VIEWS.forEach(function (v) {
             if (v.key === wanted) return;
             readFor(v);
