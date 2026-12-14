@@ -26,6 +26,7 @@ const profileRoutes = require('./routes/profiles.api.routes');
 const achievementRoutes = require('./routes/achievements.api.routes');
 const badgeRoutes = require('./routes/badges.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
+const { createSchemaGate } = require('./middleware/schema-gate');
 const { createPageGate } = require('./middleware/page-gate');
 const { resolveToken } = require('./middleware/auth');
 const rateLimit = require('./lib/rate-limit');
@@ -343,6 +344,11 @@ function createApp(options = {}) {
     api.use(require('./lite/routes').router);
   } else {
     api.use(healthRouter);              // /health
+    /* Before every other router: a database that has not applied a migration this build needs
+       answers one sentence naming the file, instead of letting each route fail on its own with a
+       driver error. /health is exempt inside the gate, because it is the endpoint that reports
+       this state. See backend/middleware/schema-gate.js. */
+    api.use(createSchemaGate({ queryAll: require('./db/mysql').queryAll, mode }));
     api.use('/auth', authRoutes);       // /auth/...
     api.use(catalogRoutes);             // /courses, /providers, /tracks, /search, /meta/facets
     api.use(opportunityRoutes);         // /internships, /jobs, /applications
