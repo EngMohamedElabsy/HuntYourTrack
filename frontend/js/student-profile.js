@@ -485,7 +485,13 @@
         if (model.track || model.trackName) {
             var trackChip = h('li');
             var trackWords = 'Track: ' + (model.trackName || trackLabel(model.track));
-            if (model.trackSource === 'cv') trackWords += ' \u00b7 from your CV';
+            /* A track the account got from a CV, when the CV on the account now names none, came from
+               an earlier CV: the chip says so rather than crediting this one. */
+            if (model.trackSource === 'cv') {
+              var cvNow = state.reads.cv;
+              var cvNamesNone = !!(cvNow && cvNow.fileName && !(cvNow.track && cvNow.track.id));
+              trackWords += cvNamesNone ? ' \u00b7 from an earlier CV' : ' \u00b7 from your CV';
+            }
             else if (model.trackSource === 'enrol' || model.trackSource === 'onboarding') trackWords += ' \u00b7 the track you chose';
             trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip', trackWords));
             chips.appendChild(trackChip);
