@@ -169,6 +169,35 @@ async function start() {
         }
     }
 
+    /* The migration ledger, at boot, in the log the person starting the app is already reading.
+     * He runs the site himself, and the first sign of a database one migration behind used to be a
+     * 503 on whichever page happened to read the new column. This line says it before the port
+     * opens, and names the files. It does not stop the process: the gate in front of the API
+     * (backend/middleware/schema-gate.js) refuses with the same sentence, and a person who wants to
+     * look around the parts that still work can. */
+    if (mode === 'full') {
+        try {
+            const { schemaState } = require('./db/schema-state');
+            const { queryAll } = require('./db/mysql');
+            const state = await schemaState(queryAll);
+            const missing = Array.isArray(state.missing) ? state.missing : [];
+            if (state.ok === false) {
+                console.error('');
+                console.error(`[schema] this database is behind this build: ${missing.length} migration${missing.length === 1 ? '' : 's'} not applied`);
+                missing.forEach((file) => console.error(`[schema]   ${file}`));
+                console.error('[schema] run: npm run migrate');
+                console.error('[schema] until then the API answers 503 and names these files.');
+                console.error('');
+            } else if (state.known === false) {
+                console.warn(`[schema] the migration ledger could not be read: ${state.problem || 'no reason given'}`);
+            } else {
+                console.log(`[schema] ${state.applied} of ${state.expected} migrations applied, ledger matches this build`);
+            }
+        } catch (err) {
+            console.warn(`[schema] could not read the migration ledger: ${err && err.message}`);
+        }
+    }
+
     const server = app.listen(env.port, env.host, () => {
         console.log(`[startup] HuntYourTrack listening on http://${env.host}:${env.port} (${env.nodeEnv}, ${mode} mode)`);
         console.log(`[startup] open http://127.0.0.1:${env.port}/ for the site`);
