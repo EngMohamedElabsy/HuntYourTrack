@@ -278,13 +278,6 @@
                         </div>
                         <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                     </div>
-                    <div class="panel-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                            <h3 style="margin:0;">Recent admin activity</h3>
-                            <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
-                        </div>
-                        <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
-                    </div>
                 </div>
             </div>
         </section>
@@ -371,13 +364,12 @@
                              account's name still gets the most room and takes what the fixed
                              columns leave; the rest are sized to what they hold. -->
                         <colgroup>
-                            <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
+                            <col class="hyt-col-user"><col class="hyt-col-when">
                             <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
                             <col class="hyt-col-actions">
                         </colgroup>
                         <thead>
                             <tr>
-                                <th>ID</th>
                                 <th>User</th>
                                 <th>Joined</th>
                                 <th>Role</th>
@@ -908,6 +900,7 @@
             <div class="panel-card">
                 <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Decision record</h3>
                 <p class="text-muted" style="margin:0 0 .85rem;font-size:.86rem;">Every decision is kept with who made it and when.</p>
+                <p id="admin-approvals-note" role="status" aria-live="polite" style="margin:0 0 .85rem;font-size:.9rem;font-weight:600;"></p>
                 <div id="admin-approvals-log" style="display:flex;flex-direction:column;gap:.7rem;"></div>
             </div>
         </section>
@@ -1010,7 +1003,7 @@
                         <textarea id="admin-settings-bio" class="form-control" rows="2" placeholder="Executive Platform Administrator"></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
-                    <div id="admin-settings-status" style="font-size:0.88rem;font-weight:600;"></div>
+                    <div id="admin-settings-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
             </div>
 
@@ -2083,7 +2076,7 @@
                 } else {
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
-                tbody.innerHTML = `<tr><td colspan="7" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
                     + (retry ? ' <button type="button" class="btn btn-secondary btn-sm" style="margin-left:.6rem;" onclick="retryAccountsRead()">'
                         + ((st && st.kind === 'offline') ? 'Reload' : 'Try again') + '</button>' : '')
                     + '</td></tr>';
@@ -2113,7 +2106,6 @@
                 const affil = String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim();
                 return `
                 <tr>
-                    <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
                     <td data-label="User">
                         <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
                         <small class="user-email">${u.email}</small>
@@ -2150,7 +2142,7 @@
                     </td>
                 </tr>
             `;
-            }).join('') || '<tr><td colspan="7" class="text-muted">No matching users.</td></tr>';
+            }).join('') || '<tr><td colspan="6" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
             /* The bar says what it is showing against what exists, in the same line as the
                controls that narrowed it: a filter is only useful if the table tells you what it
@@ -2495,19 +2487,79 @@
                    actually happens: the profile is stored in this browser, and on a build with a
                    server it is stored on the account. Say which one it was. */
                 const onServer = !!window.HYT_ADMIN_SERVER_USERS;
-                st.textContent = onServer
+                /* The line says what happened and when it happened. "Saved" on its own leaves the
+                   person who pressed Save working out whether the press landed, and this is the
+                   one control on the page that changes the account. */
+                const at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                st.textContent = (onServer
                     ? (pendingAdminAvatar
-                        ? 'Admin profile saved to your account, with the new photo.'
-                        : 'Admin profile saved to your account.')
+                        ? 'Admin profile saved to your account, with the new photo, at ' + at + '.'
+                        : 'Admin profile saved to your account, at ' + at + '.')
                     : (pendingAdminAvatar
-                        ? 'Admin profile saved with the new photo, in this browser.'
-                        : 'Admin profile saved, in this browser only.');
+                        ? 'Admin profile saved with the new photo, in this browser, at ' + at + '.'
+                        : 'Admin profile saved, in this browser only, at ' + at + '.'));
                 pendingAdminAvatar = '';
             } catch (err) {
                 st.style.color = 'var(--danger-600)';
                 st.textContent = 'The profile was not saved: ' + String((err && err.message) || err);
             }
         }
+
+        /* One read of the report queue, shared by the three attention rows that count it. 'pending'
+           is not 'zero': while the read is in flight the rows print a dash, and a read that failed
+           prints a dash with the reason under the rows rather than a figure nobody counted. */
+        let _attnReportState = null;
+        let _attnReportLoading = false;
+        function attentionReportCounts() {
+            const served = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live());
+            if (!served) {
+                /* No server behind the page: this browser's copy of the queue is the queue. */
+                let rows = [];
+                try { rows = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]'); } catch (e) { rows = []; }
+                const open = rows.filter((r) => r && r.status !== 'resolved' && r.status !== 'removed');
+                const typeOf = (r) => String(r.targetType || r.target_type || '').toLowerCase();
+                return {
+                    served: false,
+                    kind: 'ok',
+                    value: (k) => (k === 'courses' ? open.filter((r) => typeOf(r) === 'course').length
+                        : k === 'internships' ? open.filter((r) => typeOf(r) === 'internship').length
+                            : open.length)
+                };
+            }
+            const st = _attnReportState;
+            return {
+                served: true,
+                kind: st ? st.kind : 'pending',
+                value: (k) => (st && st.kind === 'ok' ? st[k] : null)
+            };
+        }
+        function loadAttentionReports() {
+            const served = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live());
+            /* Asked once. A failed read is not retried on every repaint: the rows keep their dash and
+               the sentence under them says why, which is a reader's answer rather than a loop. */
+            if (!served || _attnReportLoading || _attnReportState) return;
+            _attnReportLoading = true;
+            _attnReportState = { kind: 'pending' };
+            Promise.resolve(window.HYT_SERVER.request('GET', '/admin/reports'))
+                .then((data) => {
+                    const rows = (data && data.reports) || [];
+                    const closed = ['resolved', 'dismissed', 'actioned', 'removed'];
+                    const open = rows.filter((r) => closed.indexOf(String((r && r.status) || 'open').toLowerCase()) < 0);
+                    const typeOf = (r) => String(r.targetType || r.target_type || '').toLowerCase();
+                    _attnReportState = {
+                        kind: 'ok',
+                        open: open.length,
+                        courses: open.filter((r) => typeOf(r) === 'course').length,
+                        internships: open.filter((r) => typeOf(r) === 'internship').length
+                    };
+                })
+                .catch(() => { _attnReportState = { kind: 'failed' }; })
+                .then(() => {
+                    _attnReportLoading = false;
+                    try { refreshAdminKpis(); } catch (e) { /* the section is not on screen */ }
+                });
+        }
+        window.HYT_ADMIN_REFRESH_ATTENTION = function () { _attnReportState = null; loadAttentionReports(); };
 
         window.HYT_ADMIN_REFRESH = function () { refreshAdminKpis(); };
 
@@ -2581,9 +2633,15 @@
             const srvCounts = serverCounts || localAccountCounts();
             const srcNote = serverCounts ? '' : ' · accounts on this device';
             const attnRoot = document.getElementById('admin-needs-attention');
-            const openReportsNow = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
-            const flaggedCourses = flagged;
-            const flaggedOpps = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
+            /* The last three rows are the report queue counted three ways, and the queue is the
+               server's. Counted from this browser's copy they printed 0 while the server held an
+               open report - the same lie the approvals row above stopped telling. Until the read
+               answers they are a dash, and with no server behind the page this browser IS the
+               queue, so its own copy is the answer. */
+            const attn = attentionReportCounts();
+            const openReportsNow = attn.value('open');
+            const flaggedCourses = attn.value('courses');
+            const flaggedOpps = attn.value('internships');
             const pendingApprovals = window.HYT_APPROVALS ? window.HYT_APPROVALS.counts().pending : 0;
             /* Until the server has answered, the approval row is a dash rather than a zero: a
                figure read from this browser's copy of a queue the server owns is not a count of
@@ -2610,6 +2668,12 @@
                    list carries a per-row demo label, so the sentence claimed a labelling that did
                    not exist. It is gone; what is left says only where these counts came from. */
                 if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
+                /* The report rows say "waiting for the server to answer" while the read is out. If it
+                   came back refused, say so under them: a dash that never resolves reads as a page
+                   that forgot to finish, and the reader can reload. */
+                if (attn.kind === 'failed') attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">The report queue could not be read, so the last three rows are waiting rather than zero. Reloading the page may clear it.</p>');
+                /* The read this render is waiting on, started once per page. */
+                if (attn.kind === 'pending') loadAttentionReports();
             }
             /* The two buttons in the overview's header both need manage_users: provisioning creates
                an account, and Manage Users opens the table that changes them. An account without
@@ -3610,6 +3674,9 @@
                     await loadProviderServerState();
                     renderAdminProviderDirectory();
                     if (typeof renderAdminReports === 'function') renderAdminReports();
+                    /* The flag changed a figure on the overview: drop the cached count and read it again,
+                       so the tile and the queue cannot disagree for the rest of the visit. */
+                    if (typeof window.HYT_ADMIN_REFRESH_ATTENTION === 'function') window.HYT_ADMIN_REFRESH_ATTENTION();
                     if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
                 } catch (err) {
                     adminLocalOnlyNote('admin-providers-table', 'The server refused that flag: ' + String((err && err.message) || err));
@@ -3681,6 +3748,7 @@
                     return false;
                 }
                 if (typeof renderAdminReports === 'function') renderAdminReports();
+                if (typeof window.HYT_ADMIN_REFRESH_ATTENTION === 'function') window.HYT_ADMIN_REFRESH_ATTENTION();
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
                 return true;
             }
@@ -4581,6 +4649,24 @@
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
+        /* A decided row shows the decision it already carries and does not offer to take it again.
+           It used to print the same three buttons on an approved row, so "Approve permanently" on
+           a post that was already approved permanently re-sent the decision and the only thing that
+           changed on screen was the time. The button whose decision the row already carries is
+           disabled with the reason; the others stay, because revoking an approved post or
+           approving a revoked one is a new decision, not a repeat of this one. */
+        function decidedApprovalActions(postId, status) {
+            const now = String(status || '');
+            const soft = 'btn btn-secondary btn-sm';
+            const done = (action, label) => '<button type="button" class="' + soft + '" data-post="' + postId + '" disabled aria-disabled="true" title="This post is already ' + label + '.">' + (action === 'approved_permanent' ? 'Approve permanently' : 'Approve once') + '</button>';
+            const open = (action, cls, label) => '<button type="button" class="' + cls + '" data-appr="' + action + '" data-post="' + postId + '">' + label + '</button>';
+            return (now === 'approved_permanent' ? done('approved_permanent', 'approved permanently') : open('approved_permanent', soft, 'Approve permanently'))
+                + (now === 'approved_once' ? done('approved_once', 'approved once') : open('approved_once', soft, 'Approve once'))
+                + (now === 'revoked'
+                    ? '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-post="' + postId + '" disabled aria-disabled="true" title="This post is already revoked.">Revoke</button>'
+                    : open('revoked', 'btn btn-sm hyt-btn-soft-danger', 'Revoke'));
+        }
+
         function pendingApprovalActions(postId) {
             return '<button type="button" class="btn btn-secondary btn-sm" data-appr="approved_permanent" data-post="' + postId + '" aria-label="Approve posting permanently">Approve</button>'
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '" aria-label="Reject posting">Reject</button>';
@@ -4694,7 +4780,7 @@
                             <div class="hyt-appr-title">${p.title || 'Untitled post'} ${approvalPill(st.status)}</div>
                             <div class="hyt-appr-meta">${A.orgLabel(p)} · ${p.seat || 'Employer seat'} · decided ${A.when(st.at)} by ${st.byName || st.by || 'Admin'}</div>
                         </div>
-                        <div class="hyt-appr-actions">${approvalActions(p.id, true)}</div>
+                        <div class="hyt-appr-actions">${decidedApprovalActions(p.id, st.status)}</div>
                     </div>`;
                 }).join('');
             }
@@ -4713,6 +4799,17 @@
                 // decision is recorded there.
                 Promise.resolve(done).then(() => {
                     renderAdminApprovals();
+                    /* The decision is confirmed in words, the way Revoke always was: a row that
+                       changes its pill and its time is not the same as the console telling you it
+                       recorded what you pressed. */
+                    try {
+                        const note = document.getElementById('admin-approvals-note');
+                        if (note) {
+                            const words = { approved_permanent: 'Approved permanently', approved_once: 'Approved once', revoked: 'Revoked' };
+                            note.style.color = 'var(--brand-600)';
+                            note.textContent = (words[action] || 'Decision recorded') + ', recorded just now' + (who ? ' by ' + who : '') + '.';
+                        }
+                    } catch (e) { /* the panel is not on screen */ }
                     /* The decision moved a figure the overview shows: "Post approvals waiting" on
                        the attention card and the employee seats below it. Drawn once and left, they
                        kept the count from before the decision until something else refreshed them. */
