@@ -356,3 +356,18 @@
   #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field { margin-bottom: 0; }
   #ach-add-card .hyt-ach-field > .hyt-ach-field > .hyt-ach-field:last-child { grid-column: 1 / -1; }
 }
+
+/* The certificate itself, when it is a picture: the evidence the row is about, drawn at the size
+   the card can hold and opened at full size when it is pressed. A name, a size and a button is
+   not the thing the student uploaded. */
+.ach-gallery-shot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.ach-gallery-shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

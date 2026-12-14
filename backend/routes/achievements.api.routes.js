@@ -19,6 +19,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const { evidenceOf } = require('../lib/evidence');
+const { parseDataUrl, storeMedia, deleteMedia, mediaUrl, MAX_MEDIA_BYTES } = require('../lib/media');
 
 const router = express.Router();
 
@@ -27,6 +28,9 @@ const ISSUER_MAX = 80;
 const LINK_MAX = 500;
 const FILE_NAME_MAX = 140;
 const FILE_CHARS_MAX = 420000; // about 315 KB of bytes once base64 is expanded
+/* An image does not go in this row: it goes to account_media (058), the store the account photo
+   already uses, and the row keeps the id. The cap is that store's own (backend/lib/media.js). */
+const IMAGE_MIME = /^data:image\/(png|jpe?g|webp);base64,/i;
 
 /* The row the page draws. Same keys as the lite backend answers with, including the file block,
    so the achievements page does not need to know which backend it is talking to. */
@@ -48,8 +52,12 @@ function achievementOut(row) {
           name: row.file_name,
           type: row.file_type || '',
           size: Number(row.file_size) || 0,
-          kept: !!row.file_data,
-          data: row.file_data || '',
+          kept: !!(row.file_data || row.evidence_media_id),
+          /* An image lives in account_media and this row carries its id (059): the page gets an
+             address it can put in an <img>, not the bytes in every read. A file that is not an
+             image - or one kept before 059 - is still the data URL this row always held. */
+          url: row.evidence_media_id ? mediaUrl(row.evidence_media_id) : '',
+          data: row.evidence_media_id ? '' : (row.file_data || ''),
         }
       : null,
     /* an instant, like every other timestamp the student's reads answer (lib/timestamps.js) */
@@ -110,7 +118,7 @@ function newId() {
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
   const rows = await queryAll(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE account_id = ?'
       + (publicOnly ? ' AND profile_kind IS NOT NULL' : '')
       + ' ORDER BY created_at DESC, id DESC',
@@ -142,29 +150,47 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
 
   const file = body.file && typeof body.file === 'object' ? body.file : null;
   let fileRecord = null;
+  let mediaId = null;
   if (file && file.name) {
     const data = typeof file.data === 'string' ? file.data : '';
-    if (data && data.length > FILE_CHARS_MAX) {
-      throw new ApiError(413, 'That certificate is too large to keep on the account. Use a file under 300 KB.');
+    if (data && IMAGE_MIME.test(data)) {
+      /* A photograph of a certificate is the common case, and the one this row was losing: it is
+         kept once in account_media (up to that store's own 2 MB) and the row keeps the id. */
+      const image = parseDataUrl(data);
+      if (!image) {
+        throw new ApiError(413, 'That image is too large to keep on the account. Keep it as PNG, JPG or WebP, under '
+          + Math.round(MAX_MEDIA_BYTES / (1024 * 1024)) + ' MB.');
+      }
+      mediaId = await storeMedia({ accountId: req.user.id, kind: 'achievement', mime: image.mime, bytes: image.bytes });
+      fileRecord = {
+        file_name: String(file.name).slice(0, FILE_NAME_MAX),
+        file_type: image.mime,
+        file_size: image.bytes.length,
+        file_data: null,
+      };
+    } else {
+      if (data && data.length > FILE_CHARS_MAX) {
+        throw new ApiError(413, 'That certificate is too large to keep on the account. Use an image under 2 MB, or a file under 300 KB.');
+      }
+      if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
+        throw new ApiError(400, 'The certificate has to arrive as a base64 data URL.');
+      }
+      fileRecord = {
+        file_name: String(file.name).slice(0, FILE_NAME_MAX),
+        file_type: String(file.type || '').slice(0, 80),
+        file_size: Number(file.size) || 0,
+        file_data: data || '',
+      };
     }
-    if (data && !/^data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(data)) {
-      throw new ApiError(400, 'The certificate has to arrive as a base64 data URL.');
-    }
-    fileRecord = {
-      file_name: String(file.name).slice(0, FILE_NAME_MAX),
-      file_type: String(file.type || '').slice(0, 80),
-      file_size: Number(file.size) || 0,
-      file_data: data || '',
-    };
   }
 
   const id = newId();
-  const evidenceType = fileRecord && fileRecord.file_data ? 'file' : (link ? 'link' : 'none');
+  const evidenceType = fileRecord && (fileRecord.file_data || mediaId) ? 'file' : (link ? 'link' : 'none');
   await query(
     'INSERT INTO student_achievements '
-      + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, '
+      + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, '
       + 'completed_on, started_on, ended_on, hours) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       id,
       req.user.id,
@@ -174,6 +200,7 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
       kind || null,
       evidenceType,
       link || null,
+      mediaId,
       fileRecord ? fileRecord.file_name : null,
       fileRecord ? fileRecord.file_type : null,
       fileRecord ? fileRecord.file_size : null,
@@ -188,7 +215,7 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   /* Read the row back rather than echoing the request: what the page shows next is what the
      table holds, including the server's own created_at. */
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [id, req.user.id]
   );
@@ -257,7 +284,7 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
   );
   if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [String(req.params.id), req.user.id]
   );
@@ -268,11 +295,18 @@ router.delete('/achievements/:id', requireAuth, asyncHandler(async (req, res) =>
   /* Scoped to the account, so another account's id answers exactly like an id that never
      existed. The achievements page removes a row by this route, and a 404 here is the answer
      "not yours", not a hint that it exists. */
-  const out = await query('DELETE FROM student_achievements WHERE id = ? AND account_id = ?', [
+  const held = await one('SELECT evidence_media_id FROM student_achievements WHERE id = ? AND account_id = ?', [
     String(req.params.id),
     req.user.id,
   ]);
-  if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
+  if (!held) throw new ApiError(404, 'No achievement of yours has that id.');
+  await query('DELETE FROM student_achievements WHERE id = ? AND account_id = ?', [
+    String(req.params.id),
+    req.user.id,
+  ]);
+  /* The picture went with the row that pointed at it. Left behind it would be an image nothing
+     lists, still served at its URL. */
+  if (held.evidence_media_id) await deleteMedia(held.evidence_media_id);
   res.json({ success: true, mode: 'mysql', removed: req.params.id });
 }));
 
