@@ -21,6 +21,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var CURRENT_COLOR = 'var(--success-600)';
 
   var CATALOG = [];
+
+  /* The box the reader clicked, if any. Not part of the plan: it is a view of the board, it is
+     never saved, and it is cleared by clicking the canvas again. */
+  var focusId = '';
   var CATALOG_INDEX = null;
   var LADDERS = null;
   /* achievements with evidence, read from js/achievements.js at boot and on every change */
@@ -810,7 +814,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       announce('Reopened: ' + c.title + ' is a plan again.', 'Undo', undo);
     } else {
       state.done[id] = { at: today(), proof: String(c.url || '').slice(0, 500) };
-      announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
+      var n = layerOf(c);
+      if (n && layerComplete(n)) announce('Marked done: ' + c.title + '. That finishes layer ' + n + ', so the plan marks it done.', 'Undo', undo);
+      else announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
     }
     save();
     render();
@@ -2272,9 +2278,87 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      they ran across the cards - which read as a drawing that had broken rather than as an order.
      So the auto chain is not drawn for a plan the page built; a line a student joined between two
      boxes is still drawn, because that one is theirs and says something the bands cannot. */
+  /* The courses a step is connected to. A ladder the page built has no stored lines - the board
+     draws none, because the bands carry the order - so clicking a box used to show nothing at
+     all, which is what he described at length: no arrows, no connected courses. The ladder's own
+     order is the connection: every box in the layer before this one leads to it, and it leads to
+     every box in the layer after. A line a student joined is theirs and is drawn on top. */
+  function stepNeighbours(id) {
+    var parts = String(id || '').split(':');
+    if (parts[0] !== 'step') return [];
+    var layerN = Number(parts[2]);
+    var L = ladderForTrack(parts[1]);
+    if (!L || !isFinite(layerN)) return [];
+    var out = [];
+    stepBoxes(L).forEach(function (b) {
+      if (b.layer === layerN - 1) out.push({ id: b.id, dir: 'from' });
+      else if (b.layer === layerN + 1) out.push({ id: b.id, dir: 'to' });
+    });
+    return out;
+  }
+
+  function focusEdges() {
+    if (!focusId) return [];
+    var out = [], seen = {};
+    (state.edges || []).forEach(function (e) {
+      if (e.from === focusId || e.to === focusId) { out.push(e); seen[e.from + '>' + e.to] = 1; }
+    });
+    stepNeighbours(focusId).forEach(function (n) {
+      var from = n.dir === 'from' ? n.id : focusId;
+      var to = n.dir === 'from' ? focusId : n.id;
+      var key = from + '>' + to;
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({ id: 'focus:' + key, from: from, to: to, chain: false, focus: true });
+    });
+    return out;
+  }
+
   function edgesToDraw() {
     var built = !!(state.seeded && state.seeded.track === state.track);
-    return (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+    var list = (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+    focusEdges().forEach(function (e) {
+      var dup = list.some(function (x) { return x.from === e.from && x.to === e.to; });
+      if (!dup) list.push(e);
+    });
+    return list;
+  }
+
+  /* Clicking a box is a question about one course: what is it joined to. The rest of the board
+     steps back, the lines to and from it are drawn, and the status line names the courses, so a
+     reader who never finds the Join row still learns how the plan is shaped. */
+  function setFocus(id) {
+    var next = (id && id !== focusId) ? String(id) : '';
+    focusId = next;
+    var links = {};
+    if (focusId) {
+      focusEdges().forEach(function (e) {
+        if (e.from === focusId) links[e.to] = 1;
+        if (e.to === focusId) links[e.from] = 1;
+      });
+    }
+    Object.keys(nodeEls).forEach(function (nid) {
+      var node = nodeEls[nid];
+      if (!node) return;
+      node.classList.toggle('is-focused', !!focusId && nid === focusId);
+      node.classList.toggle('is-linked', !!focusId && !!links[nid]);
+      node.classList.toggle('is-muted', !!focusId && nid !== focusId && !links[nid]);
+    });
+    syncEdges();
+    if (!focusId) { announce(''); return; }
+    var names = Object.keys(links).map(itemFor).filter(Boolean).map(function (c) { return c.title; });
+    if (!names.length) { announce('Nothing is joined to this box yet. Use Join on the Connections tab, or drag its dot onto another box.'); return; }
+    var shown = names.slice(0, 3).join(', ');
+    announce('Joined to ' + names.length + ': ' + shown + (names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '') + '.');
+  }
+
+  /* A sub track is a layer, and it is done when every box in it is marked: nothing to click,
+     nothing to save separately. The band says so in its own header, so the plan shows finished
+     stages without a second list of them. */
+  function layerComplete(n) {
+    var boxes = items().filter(function (c) { return layerOf(c) === Number(n); });
+    if (!boxes.length) return false;
+    return boxes.every(function (c) { return !!state.done[c.id] || !!c.ach; });
   }
 
   function syncEdges() {
@@ -2795,6 +2879,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function wireNode(node) {
     var id = node.getAttribute('data-id');
 
+    /* A click on the card asks what this course is joined to. The title is a link and the action
+       buttons do their own thing, so those are left alone. */
+    node.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, select, input, textarea, label')) return;
+      setFocus(id);
+    });
+
     // Grab the box anywhere except its own action buttons: the title is a link, so
     // a drag from it moves the box and a plain click still opens the course. No
     // pointer capture here: capture would retarget the click and eat that link.
@@ -3256,6 +3347,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            end-anchored on the name's own baseline, so "Defensive operations" and "Nothing here yet"
            were drawn over each other - two texts that never checked each other's width. */
         var tailY = b.y + 66 + Math.max(1, blurbLines.length) * 17;
+        if (b.kind === 'layer' && layerComplete(b.n)) {
+          g.appendChild(svgText('hyt-band-done', b.x + b.w - inset, b.y + 24, 'Done', 'end'));
+          g.setAttribute('data-layer-done', '1');
+        }
         if (b.kind === 'layer') {
           /* A band whose boxes are steps draws no name and no blurb, so its count takes the line
              under the kicker. It used to sit at b.y + 24, which is the kicker's own baseline and its
@@ -4741,6 +4836,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     doneList: doneList,
     layers: function () { return layerModel(); },
     layerOf: layerOf,
+    /* clicking a box is a view of the board, and a test has to be able to ask for it without
+       hunting for the pixel a card's link does not cover */
+    focus: setFocus,
+    focused: function () { return focusId; },
+    layerComplete: layerComplete,
     family: familyLabel,
     /* the words a stored track value is shown under, so a figure beside the canvas cannot print a
        slug where the canvas prints the name: a plan stored under the family id "data-ai" reads
