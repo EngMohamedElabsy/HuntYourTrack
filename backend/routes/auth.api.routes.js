@@ -17,6 +17,9 @@ const reset = require('../lib/reset');
 const { MAX, profileName } = require('../lib/validate');
 const { setSessionCookie, clearSessionCookie, readCookie } = require('../lib/session-cookie');
 const { resolveToken } = require('../middleware/auth');
+const multer = require('multer');
+const cvText = require('../cv/text');
+const cvTrack = require('../lib/cv-track');
 
 const router = express.Router();
 
@@ -52,10 +55,14 @@ async function userWithScopes(userId) {
   if (!row) return null;
   const scopes = (await query('SELECT scope FROM admin_scopes WHERE account_id = ?', [userId])).map((r) => r.scope);
   const profile = await one(
-    'SELECT onboarding_path, career_track, detected_skills_json, ats_score, updated_at AS profile_updated_at FROM student_profiles WHERE account_id = ? LIMIT 1',
+    `SELECT onboarding_path, career_track, detected_skills_json, ats_score, cv_filename, cv_data_json,
+       cv_track, cv_track_name, cv_track_basis_json, career_track_source, updated_at AS profile_updated_at
+     FROM student_profiles WHERE account_id = ? LIMIT 1`,
     [userId]
   );
-  return userOut({ ...row, ...(profile || {}) }, scopes);
+  /* The account answers the CV record in the same shape GET /auth/cv does (publicCv below), so a
+     page that reads only the account still draws the file, the skills and the track. */
+  return userOut({ ...row, ...(profile || {}), cvSummary: profile ? publicCv(profile) : null }, scopes);
 }
 
 const ONBOARDING_PATHS = new Set(['beginner', 'experienced']);
@@ -358,13 +365,13 @@ router.put('/onboarding', requireAuth, asyncHandler(async (req, res) => {
   const existing = await one('SELECT user_id FROM student_profiles WHERE account_id = ? LIMIT 1', [req.user.id]);
   if (existing) {
     await queryAll(
-      'UPDATE student_profiles SET onboarding_path = ?, career_track = ?, detected_skills_json = ? WHERE account_id = ?',
+      "UPDATE student_profiles SET onboarding_path = ?, career_track = ?, detected_skills_json = ?, career_track_source = 'onboarding' WHERE account_id = ?",
       [answers.path, answers.careerTrack, JSON.stringify(answers.skills), req.user.id]
     );
   } else {
     await queryAll(
-      `INSERT INTO student_profiles (user_id, account_id, full_name, onboarding_path, career_track, detected_skills_json)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO student_profiles (user_id, account_id, full_name, onboarding_path, career_track, detected_skills_json, career_track_source)
+       VALUES (?, ?, ?, ?, ?, ?, 'onboarding')`,
       [req.user.uuid, req.user.id, req.user.full_name, answers.path, answers.careerTrack, JSON.stringify(answers.skills)]
     );
   }
@@ -372,19 +379,57 @@ router.put('/onboarding', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, onboarding: answers, user: await userWithScopes(req.user.id) });
 }));
 
-/* The CV a reader checked, kept on the account.
+/* The CV a reader checked, kept on the account: the file itself, the text, the score, the skills,
+ * and the track it points at.
  *
- * The file is still read in the browser (frontend/js/cv-text.js) and only the text, the score and
- * the skills come here, so this stores what the reader was shown rather than a document. It lives
- * in student_profiles, which already carried ats_score, cv_filename, detected_skills_json and
- * cv_data_json for exactly this, and it is written with an upsert because the row is created by
- * the onboarding wizard and may not exist yet.
+ * WHAT WAS KEPT BEFORE, AND WHY IT WAS NOT ENOUGH. The file's NAME, the score and the skills, in
+ * student_profiles. That redrew a figure after a reload, and it is not what a reader means by "my
+ * CV": there was no file to open, and the track the check pointed at was never written, so the
+ * roadmap opened the account's default while the CV page said nothing about a track at all.
+ * Three things live here now:
+ *   - cv_files holds the bytes, once per account, served back only to its owner (GET /cv/file);
+ *   - detected_skills_json and cv_data_json hold what the check found, as before;
+ *   - cv_track, cv_track_name and cv_track_basis_json hold the track and the skills that named it.
  *
- * Why it is stored at all: a check used to live in the tab that ran it. The dashboard's CV
- * readiness card vanished on the next reload and the card asked for the same file again, so
- * "checked" was true for one page load and the product quietly took it back. */
+ * The file can arrive two ways: as JSON with the text already read in the browser, or as the file
+ * itself (multipart), which the server reads with the same extractor the check uses. The second is
+ * what the CV page sends, so the record's text is the server's own read of the same bytes it keeps,
+ * and a browser that cannot decompress a PDF still has a stored CV.
+ *
+ * career_track follows the CV that is on the account, every time a CV is read: the track belongs to
+ * the document the student gave us, not to whichever one arrived first. career_track_source records
+ * that the CV is where it came from, so the profile can say so. A CV that names no track (fewer than
+ * MIN_NAMED_SKILLS of any ladder's skills) leaves the account's track alone rather than clearing it. */
 const CV_MAX_TEXT = 200000;
 const CV_MAX_SKILLS = 80;
+
+/* The same cap the check applies to an upload (backend/cv/text.js). */
+const cvUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: cvText.MAX_BYTES, files: 1 } });
+
+function receiveCvFile(req, res, next) {
+  if (!req.is('multipart/form-data')) return next();
+  return cvUpload.single('file')(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return next(new ApiError(413, 'The file is larger than 5MB. Trim the CV or export a smaller PDF.'));
+    }
+    return next(new ApiError(400, `The upload could not be read (${err.message}).`));
+  });
+}
+
+/* Multipart fields arrive as text: `skills` is a JSON list, and the numbers are strings Number()
+   already reads. A skills field that is not a list is refused rather than stored as nothing. */
+function cvBodyOf(req) {
+  const body = Object.assign({}, req.body || {});
+  if (typeof body.skills === 'string') {
+    try {
+      body.skills = JSON.parse(body.skills);
+    } catch (err) {
+      throw new ApiError(400, 'skills must be a list of names.');
+    }
+  }
+  return body;
+}
 
 function cvFromBody(body) {
   const text = String(body.text === undefined || body.text === null ? '' : body.text);
@@ -409,52 +454,195 @@ function cvFromBody(body) {
   if (!Number.isInteger(postings) || postings < 0 || postings > 100000) {
     throw new ApiError(400, 'The postings count must be a whole number, 0 or more.');
   }
-  return { text, fileName, score, max, skills, postings, checkedAt: new Date().toISOString() };
+  /* How many gaps the check named. The dashboard's stage strip draws "Gaps found" from this, and a
+     stage with nothing behind it must not read as done. */
+  const gaps = body.gaps === undefined || body.gaps === null || body.gaps === '' ? null : Number(body.gaps);
+  if (gaps !== null && (!Number.isInteger(gaps) || gaps < 0 || gaps > 1000)) {
+    throw new ApiError(400, 'The gaps count must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, gaps, checkedAt: new Date().toISOString() };
 }
 
-/* The text stays on the account. No page needs a whole CV to draw a score, and sending it to
- * every surface would put it in more places than the one that shows it. */
-function publicCv(row) {
-  if (!row || !row.cv_filename) return null;
-  const data = row.cv_data_json ? (typeof row.cv_data_json === 'string' ? JSON.parse(row.cv_data_json) : row.cv_data_json) : {};
-  const skills = row.detected_skills_json
-    ? (typeof row.detected_skills_json === 'string' ? JSON.parse(row.detected_skills_json) : row.detected_skills_json)
-    : [];
+/** The file in the request, read into text, or null when the body carried the text itself. */
+async function cvFileFrom(req) {
+  if (!req.file) return null;
+  let read;
+  try {
+    read = await cvText.extract(req.file.buffer, req.file.originalname, req.file.mimetype);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message || 'The file could not be read.');
+  }
   return {
-    fileName: row.cv_filename || '',
-    score: row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score),
-    max: data.max === undefined ? null : data.max,
-    skills: Array.isArray(skills) ? skills : [],
-    postings: data.postings === undefined ? 0 : data.postings,
-    checkedAt: data.checkedAt || null,
-    characters: String(data.text || '').length,
+    name: String(req.file.originalname || 'cv').trim().slice(0, 160) || 'cv',
+    mime: String(req.file.mimetype || 'application/octet-stream').slice(0, 120),
+    size: Number(req.file.size) || req.file.buffer.length,
+    bytes: req.file.buffer,
+    text: read.text,
+    kind: read.kind,
   };
 }
 
-router.put('/cv', requireAuth, asyncHandler(async (req, res) => {
-  const cv = cvFromBody(req.body || {});
-  await queryAll(
-    `INSERT INTO student_profiles (user_id, account_id, full_name, ats_score, cv_filename, detected_skills_json, cv_data_json)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE ats_score = VALUES(ats_score), cv_filename = VALUES(cv_filename),
-       detected_skills_json = VALUES(detected_skills_json), cv_data_json = VALUES(cv_data_json)`,
-    [
-      req.user.uuid, req.user.id, req.user.full_name,
-      cv.score === null ? 0 : cv.score, cv.fileName,
-      JSON.stringify(cv.skills),
-      JSON.stringify({ text: cv.text, max: cv.max, postings: cv.postings, checkedAt: cv.checkedAt }),
-    ]
+function parsedJson(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'object') return value;
+  try {
+    return JSON.parse(value);
+  } catch (err) {
+    return null;
+  }
+}
+
+/* What a page is told about a stored CV. The text stays on the account: no page needs a whole CV to
+ * draw a score, and shipping it to every surface would put it in more places than the one that
+ * shows it. Every surface reads this one shape - GET /auth/cv and the `cv` on /auth/me - so the CV
+ * page, the dashboard and the profile cannot draw three different answers from one record. */
+function publicCv(row) {
+  if (!row || !row.cv_filename) return null;
+  const data = parsedJson(row.cv_data_json) || {};
+  const skills = parsedJson(row.detected_skills_json) || [];
+  const basis = parsedJson(row.cv_track_basis_json) || null;
+  const track = row.cv_track
+    ? {
+      id: String(row.cv_track),
+      name: row.cv_track_name ? String(row.cv_track_name) : String(row.cv_track),
+      ladder: basis && basis.ladder ? String(basis.ladder) : null,
+      named: basis && Array.isArray(basis.named) ? basis.named : [],
+      matched: basis && Number.isFinite(Number(basis.matched)) ? Number(basis.matched) : null,
+      considered: basis && Number.isFinite(Number(basis.considered)) ? Number(basis.considered) : null,
+    }
+    : null;
+  const file = data.file && data.file.name
+    ? {
+      name: String(data.file.name),
+      mime: String(data.file.mime || ''),
+      size: Number(data.file.size) || 0,
+      url: '/api/v1/auth/cv/file',
+    }
+    : null;
+  const score = row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score);
+  return {
+    fileName: row.cv_filename || '',
+    score,
+    max: data.max === undefined ? null : data.max,
+    skills: Array.isArray(skills) ? skills : [],
+    postings: data.postings === undefined ? 0 : data.postings,
+    gaps: data.gaps === undefined ? null : data.gaps,
+    checkedAt: data.checkedAt || null,
+    characters: String(data.text || '').length,
+    track,
+    file,
+    /* The two fields /auth/me has answered since the CV card was added. They are here as well so a
+       page that reads the record and a page that reads the account print the same figure. */
+    atsScore: score,
+    profileUpdatedAt: row.profile_updated_at
+      ? new Date(String(row.profile_updated_at).replace(' ', 'T') + 'Z').toISOString()
+      : null,
+  };
+}
+
+const CV_SELECT = 'SELECT ats_score, cv_filename, detected_skills_json, cv_data_json, cv_track, cv_track_name, cv_track_basis_json, updated_at AS profile_updated_at FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1';
+
+router.put('/cv', requireAuth, receiveCvFile, asyncHandler(async (req, res) => {
+  const file = await cvFileFrom(req);
+  const body = cvBodyOf(req);
+  const cv = cvFromBody(file ? Object.assign({}, body, { text: file.text, fileName: body.fileName || file.name }) : body);
+
+  /* The track the skills point at, by the ladder rule in lib/cv-track.js. It is computed here
+     rather than accepted from the caller: it is a fact about the catalogue, and a client that
+     posted its own answer could store a track no ladder supports. */
+  const track = cvTrack.trackForSkills(cv.skills);
+
+  const existing = await one(
+    'SELECT user_id, account_id, career_track, career_track_source, cv_data_json FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1',
+    [req.user.id, req.user.uuid]
   );
-  await mongo.logEvent('auth.cv.save', { actorId: req.user.id, characters: cv.text.length, score: cv.score });
-  res.json({ success: true, cv: { fileName: cv.fileName, score: cv.score, max: cv.max, skills: cv.skills, postings: cv.postings, checkedAt: cv.checkedAt, characters: cv.text.length } });
+  const previous = parsedJson(existing && existing.cv_data_json) || {};
+  /* A save without the file keeps the one already stored, but only while it is the document this
+     record describes: a record named second-cv.txt must not offer first-cv.pdf to open. */
+  const keptFile = file
+    ? { name: file.name, mime: file.mime, size: file.size, kind: file.kind }
+    : (previous.file && previous.file.name && previous.file.name === cv.fileName ? previous.file : null);
+
+  const data = { text: cv.text, max: cv.max, postings: cv.postings, gaps: cv.gaps, checkedAt: cv.checkedAt };
+  if (keptFile) data.file = keptFile;
+  if (track) {
+    data.track = { id: track.track, name: track.name, ladder: track.ladder, named: track.named, matched: track.matched, considered: track.considered };
+  }
+  const basisJson = track
+    ? JSON.stringify({ ladder: track.ladder, named: track.named, matched: track.matched, considered: track.considered })
+    : null;
+
+  if (existing) {
+    await queryAll(
+      `UPDATE student_profiles SET ats_score = ?, cv_filename = ?, detected_skills_json = ?, cv_data_json = ?,
+         cv_track = ?, cv_track_name = ?, cv_track_basis_json = ?
+       WHERE user_id = ? OR account_id = ?`,
+      [
+        cv.score === null ? 0 : cv.score, cv.fileName,
+        JSON.stringify(cv.skills), JSON.stringify(data),
+        track ? track.track : null, track ? track.name : null, basisJson,
+        existing.user_id, existing.account_id === null || existing.account_id === undefined ? req.user.id : existing.account_id,
+      ]
+    );
+    if (track) {
+      await queryAll(
+        "UPDATE student_profiles SET career_track = ?, career_track_source = 'cv' WHERE user_id = ? OR account_id = ?",
+        [track.track, existing.user_id, existing.account_id === null || existing.account_id === undefined ? req.user.id : existing.account_id]
+      );
+    }
+  } else {
+    await queryAll(
+      `INSERT INTO student_profiles (user_id, account_id, full_name, ats_score, cv_filename, detected_skills_json, cv_data_json,
+         cv_track, cv_track_name, cv_track_basis_json, career_track, career_track_source)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.uuid, req.user.id, req.user.full_name,
+        cv.score === null ? 0 : cv.score, cv.fileName,
+        JSON.stringify(cv.skills), JSON.stringify(data),
+        track ? track.track : null, track ? track.name : null, basisJson,
+        track ? track.track : 'ai-deeplearning', track ? 'cv' : 'default',
+      ]
+    );
+  }
+
+  if (file) {
+    await queryAll(
+      `INSERT INTO cv_files (account_id, filename, mime, byte_size, bytes) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE filename = VALUES(filename), mime = VALUES(mime),
+         byte_size = VALUES(byte_size), bytes = VALUES(bytes), uploaded_at = NOW()`,
+      [req.user.id, file.name, file.mime, file.size, file.bytes]
+    );
+  }
+
+  const row = await one(CV_SELECT, [req.user.id, req.user.uuid]);
+  await mongo.logEvent('auth.cv.save', {
+    actorId: req.user.id,
+    characters: cv.text.length,
+    score: cv.score,
+    file: file ? file.size : 0,
+    track: track ? track.track : null,
+  });
+  res.json({ success: true, cv: publicCv(row) });
 }));
 
 router.get('/cv', requireAuth, asyncHandler(async (req, res) => {
-  const row = await one(
-    'SELECT ats_score, cv_filename, detected_skills_json, cv_data_json FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1',
-    [req.user.id, req.user.uuid]
-  );
+  const row = await one(CV_SELECT, [req.user.id, req.user.uuid]);
   res.json({ success: true, cv: publicCv(row) });
+}));
+
+/* The CV file itself, to its owner and nobody else. A CV carries an address, a phone number and an
+ * employment history, so this is not the public-URL trade the account photo makes: the request has
+ * to carry the owner's session. */
+router.get('/cv/file', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one('SELECT filename, mime, byte_size, bytes FROM cv_files WHERE account_id = ? LIMIT 1', [req.user.id]);
+  if (!row || !row.bytes) throw new ApiError(404, 'No CV file is stored on this account.');
+  const name = String(row.filename || 'cv').replace(/["\\\r\n]/g, '').slice(0, 160) || 'cv';
+  res.set('Content-Type', String(row.mime || 'application/octet-stream'));
+  res.set('Content-Length', String(Number(row.byte_size) || 0));
+  res.set('Content-Disposition', `inline; filename="${name}"`);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'private, no-store');
+  res.send(row.bytes);
 }));
 
 /* Deleting your own account.
@@ -492,6 +680,8 @@ router.delete('/account', requireAuth, asyncHandler(async (req, res) => {
   const keptApplications = await one('SELECT COUNT(*) AS c FROM applications WHERE user_id = ?', [row.id]);
   const removed = await transaction(async (conn) => {
     const [profiles] = await conn.execute('DELETE FROM student_profiles WHERE user_id = ? OR account_id = ?', [row.uuid, row.id]);
+    /* The CV itself: the row above is its metadata and this is the document. */
+    const [cvFiles] = await conn.execute('DELETE FROM cv_files WHERE account_id = ?', [row.id]);
     const [saved] = await conn.execute('DELETE FROM saved_items WHERE user_id = ?', [row.id]);
     const [follows] = await conn.execute('DELETE FROM follows WHERE user_id = ?', [row.id]);
     const [sessions] = await conn.execute('DELETE FROM app_sessions WHERE user_id = ?', [row.id]);
@@ -538,6 +728,7 @@ router.delete('/account', requireAuth, asyncHandler(async (req, res) => {
     await conn.execute("UPDATE accounts SET status = 'deleted', email = ? WHERE id = ?", [tombstone, row.id]);
     return {
       profiles: Number((profiles && profiles.affectedRows) || 0),
+      cvFiles: Number((cvFiles && cvFiles.affectedRows) || 0),
       saved: Number((saved && saved.affectedRows) || 0),
       follows: Number((follows && follows.affectedRows) || 0),
       sessions: Number((sessions && sessions.affectedRows) || 0),

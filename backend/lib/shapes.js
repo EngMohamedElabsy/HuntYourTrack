@@ -189,6 +189,13 @@ function userOut(row, scopes = []) {
       : (row.admin_head_id === null || row.admin_head_id === '' ? null : Number(row.admin_head_id)),
     scopes,
     onboarding: onboardingOf(row),
+    /* The track the account is on, whether or not the wizard was answered: a CV check writes
+       career_track, and an account whose only answer about itself is a CV still has a track for the
+       roadmap to open. onboarding.careerTrack stays the wizard's answer. */
+    careerTrack: row.career_track ? String(row.career_track) : '',
+    /* Who last set that track: 'onboarding', 'enrol', 'cv' or 'default'. The pages print it, because
+       a track the student picked and one inferred from a file they uploaded are different claims. */
+    careerTrackSource: row.career_track_source ? String(row.career_track_source) : '',
     /* The CV read this account holds, or undefined when the caller's row carries no profile at all.
      *
      * student_profiles.ats_score has been stored since the CV check shipped and nothing returned
@@ -196,12 +203,17 @@ function userOut(row, scopes = []) {
      * a student who read their CV yesterday saw 0. The date is the PROFILE ROW's last write and is
      * named for what it is - the table has no per-field timestamp, so a later edit to the profile
      * moves this date too. A true per-score timestamp needs a column, which is a migration. */
-    cv: row.profile_updated_at === undefined
-      ? undefined
-      : {
-          atsScore: row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score),
-          profileUpdatedAt: row.profile_updated_at ? new Date(String(row.profile_updated_at).replace(' ', 'T') + 'Z').toISOString() : null,
-        },
+    cv: row.cvSummary !== undefined
+      /* The CV record in the one shape every surface reads (backend/routes/auth.api.routes.js,
+         publicCv): the file, the score, the skills and the track. A caller that has read the
+         record passes it in; a row that carries no profile answers null, which is "no CV yet". */
+      ? row.cvSummary
+      : (row.profile_updated_at === undefined
+        ? undefined
+        : {
+            atsScore: row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score),
+            profileUpdatedAt: row.profile_updated_at ? new Date(String(row.profile_updated_at).replace(' ', 'T') + 'Z').toISOString() : null,
+          }),
   };
 }
 

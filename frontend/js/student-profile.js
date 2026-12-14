@@ -187,7 +187,12 @@
 
     function accountTrack(user, plan) {
         var onboarding = user && user.onboarding && typeof user.onboarding === 'object' ? user.onboarding : null;
+        /* The account's own column first: the wizard, an enrolment and a CV check all write it, and
+           the CV check is the one that runs on an account that never answered the wizard. */
+        if (user && user.careerTrack) return String(user.careerTrack).slice(0, 80);
         if (onboarding && onboarding.careerTrack) return String(onboarding.careerTrack).slice(0, 80);
+        var cv = state.reads.cv;
+        if (cv && cv.track && cv.track.id) return String(cv.track.id).slice(0, 80);
         /* No answers yet: the newest plan the account holds is the track they are on, and it is
            the student's own choice rather than a guess about them. */
         var read = state.reads.roadmaps;
@@ -240,6 +245,12 @@
     function accountSkills(user) {
         var onboarding = user && user.onboarding && typeof user.onboarding === 'object' ? user.onboarding : null;
         var list = onboarding && Array.isArray(onboarding.skills) ? onboarding.skills : [];
+        /* No wizard answer, but a CV on the account: the skills the check found in it are what the
+           page has to draw. */
+        if (!list.length) {
+            var cv = state.reads.cv;
+            if (cv && Array.isArray(cv.skills)) list = cv.skills;
+        }
         var out = [];
         list.forEach(function (raw) {
             var skill = String(raw === undefined || raw === null ? '' : raw).trim().slice(0, 60);
@@ -254,6 +265,10 @@
         var plan = planProgress(user);
         var totals = planTotals(user);
         var track = accountTrack(user, plan);
+        /* Where that track came from, in the account's own record: the wizard, an enrolment, or the
+           CV that is on it. A track we inferred from a file is not the same claim as one the
+           student chose, and the page says which it is. */
+        var trackSource = user && user.careerTrackSource ? String(user.careerTrackSource) : '';
         var saves = state.reads.saves;
         return {
             id: String(user.id || user.email || ''),
@@ -264,6 +279,7 @@
             country: user.country || '',
             bio: user.bio || '',
             track: track,
+            trackSource: trackSource,
             /* The slug is what the account stores; the label is what a reader can read. */
             trackName: trackLabel(track),
             steps: totals.total,
@@ -468,8 +484,10 @@
         var chips = h('ul', 'pf-chips');
         if (model.track || model.trackName) {
             var trackChip = h('li');
-            trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip',
-                'Track: ' + (model.trackName || trackLabel(model.track))));
+            var trackWords = 'Track: ' + (model.trackName || trackLabel(model.track));
+            if (model.trackSource === 'cv') trackWords += ' \u00b7 from your CV';
+            else if (model.trackSource === 'enrol' || model.trackSource === 'onboarding') trackWords += ' \u00b7 the track you chose';
+            trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip', trackWords));
             chips.appendChild(trackChip);
         }
         (model.skills || []).forEach(function (skill) {
@@ -1651,7 +1669,14 @@
             accountCall('/saves/summary', 'GET').then(function (body) {
                 state.reads.saves = body && typeof body === 'object' ? body : null;
                 redrawOwnerItems();
-            }).catch(function () { /* its own note says nothing */ })
+            }).catch(function () { /* its own note says nothing */ }),
+            /* The CV on the account. Its skills and the track they point at are the page's answer
+               when the wizard was never answered: an account whose only answer about itself is a CV
+               used to draw a profile with no track and no skills at all. */
+            accountCall('/auth/cv', 'GET').then(function (body) {
+                state.reads.cv = body && body.cv ? body.cv : null;
+                redrawOwnerItems();
+            }).catch(function () { /* the wizard's answers, if any, still draw */ })
         ];
         return Promise.all(reads);
     }
