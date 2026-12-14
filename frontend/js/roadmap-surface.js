@@ -395,8 +395,7 @@
        here. Null when the plan holds no box that can be marked, and then it is not printed. */
     var prog = (typeof R.progress === 'function') ? R.progress() : null;
     if (prog) {
-      out.push({ label: 'boxes done', value: prog.done + ' of ' + prog.total,
-        basis: 'marked done on this plan, of the boxes that can be marked' });
+      out.push({ label: 'boxes done', value: prog.done + ' of ' + prog.total, basis: '' });
     }
     /* The track's own name, not its slug: "ai-deeplearning" is a storage key and a student
        reads words. The name comes from the label registry the rest of the page names tracks
@@ -415,11 +414,11 @@
       if (!trackName && window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
         trackName = window.HYT_LABELS.trackLabel(st.track);
       }
-      out.push({ label: 'track', value: trackName || st.track, basis: 'the track this plan was built on' });
+      out.push({ label: 'track', value: trackName || st.track, basis: '' });
     }
     /* the first box is where the plan starts, which is the next thing to do; a box whose label
        cannot be read is left out rather than printed as an empty figure */
-    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: 'the first box on the canvas' });
+    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: '' });
     return out.slice(0, 4);
   }
 
@@ -461,13 +460,17 @@
     (rows || []).forEach(function (r) {
       if (!r || r.empty || !r.track) return;
       var active = r.track === current;
+      /* the folder's name is the plan's own, and a plan he has not named yet shows the track's
+         name rather than nothing, so the list never has a blank row in it */
+      var label = (active && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName())
+        || r.folderName || plansName(r.track);
       html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-plan="' + plansEsc(r.track) + '"'
-        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + plansEsc(plansName(r.track)) + '">'
-        + '<span class="hyt-rm-plan-name">' + plansEsc(plansName(r.track)) + '</span>'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + plansEsc(label) + '">'
+        + '<span class="hyt-rm-plan-name">' + plansEsc(label) + '</span>'
         + '<span class="hyt-rm-plan-count">' + plansEsc(Number(r.done) || 0) + '/' + plansEsc(Number(r.boxes) || 0) + '</span>'
         + '</button>';
     });
-    html += '<button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-rm-plan-new" title="Start another roadmap">New</button>';
+    html += '<button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-rm-plan-new" title="Start another roadmap">New folder</button>';
     host.innerHTML = html;
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-plan]'), function (b) {
@@ -484,12 +487,34 @@
     var fresh = document.getElementById('hyt-rm-plan-new');
     if (fresh) {
       fresh.addEventListener('click', function () {
+        /* A folder is a roadmap he names, and a roadmap is a track's ladder: the name comes first,
+           then the track, and the two together are the plan. */
+        var name = '';
+        try { name = window.prompt('Name this roadmap', '') || ''; } catch (e) { name = ''; }
+        name = String(name).trim().slice(0, 80);
+        if (!name) return;
+        pendingFolder = name;
         var sel = document.getElementById('hyt-rm-track');
         if (sel) { try { sel.focus(); } catch (e) {} }
-        announceOnce('Pick a track in the menu to start another roadmap.');
+        announceOnce('Now pick the track "' + name + '" follows.');
       });
     }
   }
+
+  /* The name is applied to the plan the track menu opens, a beat after it opens it: changeTrack
+     loads the track's own plan, so naming it before the switch would name the plan being left. */
+  var pendingFolder = '';
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'hyt-rm-track' || !pendingFolder) return;
+    var name = pendingFolder;
+    pendingFolder = '';
+    setTimeout(function () {
+      if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.setFolderName === 'function') {
+        window.HYT_ROADMAP.setFolderName(name);
+      }
+      refreshPlans();
+    }, 400);
+  });
 
   function announceOnce(text) {
     var el = document.getElementById('hyt-rm-status');
@@ -507,7 +532,25 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
         var current = window.HYT_ROADMAP && window.HYT_ROADMAP.state ? window.HYT_ROADMAP.state.track : '';
-        paintPlans(body && body.roadmaps ? body.roadmaps : [], current);
+        var rows = (body && body.roadmaps ? body.roadmaps : []).filter(function (r) { return r && !r.empty && r.track; });
+        /* The list row carries the plan's numbers, not its name: the name is inside the plan, so
+           it is read from there. One read per roadmap, and the list is short by nature - a person
+           has as many roadmaps as tracks they are working towards. */
+        return Promise.all(rows.slice(0, 8).map(function (r) {
+          if (r.track === current && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName()) {
+            r.folderName = window.HYT_ROADMAP.folderName();
+            return r;
+          }
+          return fetch(plansBase() + '/roadmap?track=' + encodeURIComponent(r.track), { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (one) {
+              r.folderName = one && one.roadmap && one.roadmap.folderName ? one.roadmap.folderName : '';
+              return r;
+            })
+            .catch(function () { return r; });
+        })).then(function (withNames) {
+          paintPlans(withNames, current);
+        });
       })
       .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
       .then(function () { plansState.busy = false; });
