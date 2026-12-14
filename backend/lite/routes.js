@@ -45,6 +45,8 @@ const pipelineConnections = require('../lib/pipeline-connections');
 const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomUUID(), env.auth.bcryptRounds);
 
 const ApiError = http.ApiError;
+/* The two achievement addresses, from the module the MySQL route uses too. */
+const { cleanRepoUrl, cleanLinkedInUrl } = require('../lib/achievement-links');
 const asyncHandler = http.asyncHandler || ((fn) => fn);
 const paged = http.paged;
 const pagination = http.pagination;
@@ -4037,6 +4039,8 @@ function achievementOut(row) {
     started_on: row.started_on || '',
     ended_on: row.ended_on || '',
     hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
+    repo_url: row.repo_url || '',
+    linkedin_url: row.linkedin_url || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     /* The same three keys the full mode answers with: a kept file says whether the bytes are here
@@ -4114,12 +4118,14 @@ router.post('/achievements', requireAuth, (req, res, next) => {
       };
     }
   }
-  let completedOn, startedOn, endedOn, hours;
+  let completedOn, startedOn, endedOn, hours, repoUrl, linkedinUrl;
   try {
     completedOn = liteCleanDate(body.completed_on, 'The completion date');
     startedOn = liteCleanDate(body.started_on, 'The start date');
     endedOn = liteCleanDate(body.ended_on, 'The end date');
     hours = liteCleanHours(body.hours);
+    repoUrl = cleanRepoUrl(body.repo_url);
+    linkedinUrl = cleanLinkedInUrl(body.linkedin_url);
   } catch (err) { return next(err); }
   const state = loadState();
   if (!Array.isArray(state.achievements)) state.achievements = [];
@@ -4137,6 +4143,8 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     started_on: startedOn === undefined ? '' : startedOn,
     ended_on: endedOn === undefined ? '' : endedOn,
     hours: hours === undefined ? null : hours,
+    repo_url: repoUrl === undefined ? '' : repoUrl,
+    linkedin_url: linkedinUrl === undefined ? '' : linkedinUrl,
     created_at: new Date().toISOString(),
   }, fileRecord || {});
   state.achievements.push(record);
@@ -4155,7 +4163,8 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
   if (body.title === undefined && body.issuer === undefined && body.finished === undefined
       && body.link === undefined && body.profile_kind === undefined
       && body.completed_on === undefined && body.started_on === undefined
-      && body.ended_on === undefined && body.hours === undefined) {
+      && body.ended_on === undefined && body.hours === undefined
+      && body.repo_url === undefined && body.linkedin_url === undefined) {
     return next(new ApiError(400, 'Nothing to change: send a title, issuer, year, link or kind.'));
   }
   if (body.title !== undefined) {
@@ -4187,6 +4196,8 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
       row[field] = liteCleanDate(body[field], label) || '';
     }
     if (body.hours !== undefined) row.hours = liteCleanHours(body.hours);
+    if (body.repo_url !== undefined) row.repo_url = cleanRepoUrl(body.repo_url) || '';
+    if (body.linkedin_url !== undefined) row.linkedin_url = cleanLinkedInUrl(body.linkedin_url) || '';
   } catch (err) { return next(err); }
   state.achievements = rows;
   saveState();
