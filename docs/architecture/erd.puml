@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (46 tables)
+title HuntYourTrack - MySQL schema (48 tables)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -460,6 +460,32 @@ package "Opportunities" {
       created_at : datetime
       updated_at : datetime
       resubmitted_at : datetime
+    + created_by_user_id : bigint
+  }
+  entity "employer_members" as employer_members {
+    * id : bigint
+    + employer_user_id : bigint
+    + member_user_id : bigint
+      role : enum('owner','manager','screener')
+      status : enum('active','removed')
+    + invited_by : bigint
+      joined_at : datetime
+      removed_at : datetime
+    + removed_by : bigint
+      updated_at : datetime
+  }
+  entity "employer_invitations" as employer_invitations {
+    * id : bigint
+    + employer_user_id : bigint
+      email : varchar(255)
+      role : enum('owner','manager','screener')
+      token_hash : char(64)
+    + invited_by : bigint
+      created_at : datetime
+      expires_at : datetime
+      accepted_at : datetime
+    + accepted_by : bigint
+      revoked_at : datetime
   }
   entity "opportunity_applications" as opportunity_applications {
       id : varchar(64)
@@ -491,6 +517,7 @@ package "Learner activity" {
       updated_at : datetime
       posting_id : varchar(64)
       target_key : varchar(80)
+    + decided_by_user_id : bigint
   }
   entity "follows" as follows {
     * id : bigint
@@ -704,6 +731,7 @@ applications }o--|| app_users : user_id
 applications }o--|| courses : course_id
 applications }o--|| internships : internship_id
 applications }o--|| jobs : job_id
+applications }o--|| accounts : decided_by_user_id
 follows }o--|| app_users : user_id
 follows }o--|| providers : provider_id
 saved_items }o--|| app_users : user_id
@@ -723,6 +751,7 @@ moderation_queue }o--|| reports : report_id
 moderation_queue }o--|| app_users : assigned_to
 notifications }o--|| app_users : user_id
 user_roadmaps }o--|| app_users : user_id
+employer_postings }o--|| accounts : created_by_user_id
 provider_connectors }o--|| providers : provider_id
 provider_connector_runs }o--|| provider_connectors : connector_id
 record_verifications }o--|| verification_runs : run_id
@@ -732,5 +761,12 @@ message_reactions }o--|| messages : message_id
 message_reactions }o--|| accounts : reactor_id
 profile_publications }o--|| accounts : account_id
 student_achievements }o--|| accounts : account_id
+employer_members }o--|| accounts : employer_user_id
+employer_members }o--|| accounts : member_user_id
+employer_members }o--|| accounts : invited_by
+employer_members }o--|| accounts : removed_by
+employer_invitations }o--|| accounts : employer_user_id
+employer_invitations }o--|| accounts : invited_by
+employer_invitations }o--|| accounts : accepted_by
 
 @enduml
