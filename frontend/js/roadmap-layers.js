@@ -353,8 +353,196 @@
     };
   }
 
+  /* ── the chain: the same tree, read left to right ────────────────────────────
+     Layers draws the plan as bands stacked down the canvas: a trunk on the left, an arm into
+     each layer, the layer's name and count in the band's header, and the boxes of that layer
+     inside it. The horizontal view draws that same tree on the other axis - the trunk runs
+     along the top, an arm drops into each layer, and each layer is a column instead of a band -
+     so the two views are one picture turned ninety degrees rather than two arrangements that
+     happen to hold the same boxes. Same root, same labels, same counts, same order inside a
+     layer. A person who has read one has read the other.
+
+     The columns wrap: a shelf holds as many as the canvas has room for and the next shelf
+     starts below it, because the alternative is either a card squeezed to a width its own
+     title does not fit (the failure this view already shipped once) or a row that scrolls
+     sideways out of reach. Wrapping keeps every card at reading width and every column visible.
+
+     Arithmetic only, like layout above: given the layers, the boxes and their heights it
+     returns coordinates and the words each column prints, so a test can hold the shape to the
+     ladder without a browser. */
+  var CHAIN_NODE = 232;   /* the width a column's card is drawn at on a desktop canvas */
+  var CHAIN_INSET = 12;   /* the column's face is this much wider than its card on each side */
+
+  function chainColumns(opts) {
+    var o = opts || {};
+    var width = Math.max(220, Math.round(Number(o.width) || 900));
+    var nodeW = Math.max(160, Math.round(Number(o.nodeW) || CHAIN_NODE));
+    var gapX = Math.max(12, Math.round(Number(o.gapX) || 36));
+    var gapY = Math.max(8, Math.round(Number(o.gapY) || 20));
+    var gutter = Math.max(12, Math.round(Number(o.gutter) || 40));
+    var inset = CHAIN_INSET;
+    var pad = inset + 6;
+    var bus = Math.max(14, Math.round(Number(o.bus) || 26));
+    var shelfGap = Math.max(20, Math.round(Number(o.shelfGap) || 48));
+    var topPad = 18;
+    var layers = Array.isArray(o.layers) ? o.layers : [];
+    var boxes = Array.isArray(o.boxes) ? o.boxes : [];
+    var authored = o.authored !== false && layers.length > 0;
+    var faceW = nodeW + inset * 2;
+    var textW = faceW - pad * 2;
+    var L = { wrapLines: wrapLines };
+
+    var byLayer = {};
+    var loose = [];
+    boxes.forEach(function (b) {
+      var n = Number(b && b.layer);
+      if (isFinite(n) && n > 0) {
+        if (!byLayer[n]) byLayer[n] = [];
+        byLayer[n].push(b);
+      } else {
+        loose.push(b);
+      }
+    });
+
+    /* the columns in reading order: the family first, then one per layer the ladder authors,
+       then the boxes no layer holds */
+    var cols = [];
+    cols.push({ kind: 'root', name: String(o.familyName || 'Your plan'), blurb: String(o.familyTagline || ''), boxes: [] });
+    if (authored) {
+      layers.forEach(function (l) {
+        cols.push({ kind: 'layer', n: Number(l.n), name: String(l.name || ('Layer ' + l.n)), blurb: String(l.blurb || ''), boxes: byLayer[l.n] || [] });
+      });
+    } else {
+      cols.push({ kind: 'plan', name: String(o.familyName || 'Your plan'), blurb: String(o.familyTagline || ''), boxes: boxes.slice() });
+    }
+    /* A box a plan holds but no column has claimed is not dropped in silence: a layer the ladder
+       does not author still gets its box drawn, in the column for boxes without a layer, which is
+       what Layers does with them too. */
+    var claimed = {};
+    cols.forEach(function (c) { (c.boxes || []).forEach(function (b) { claimed[b.id] = 1; }); });
+    loose.forEach(function (b) { claimed[b.id] = 1; });
+    boxes.forEach(function (b) { if (!claimed[b.id]) loose.push(b); });
+    if (authored && loose.length) {
+      cols.push({
+        kind: 'loose', name: 'No layer yet',
+        blurb: 'Courses you added by search, and records you finished: the catalog does not put either in a layer, so you pick where a course belongs.',
+        boxes: loose
+      });
+    }
+
+    /* The words a column prints, and how tall that makes its header. One builder for both, so a
+       header is never sized for one line and painted with three. */
+    function columnLines(col) {
+      var lines = [];
+      var hasStep = (col.boxes || []).some(function (b) { return !!b.step; });
+      var n = (col.boxes || []).length;
+      var count = n ? n + (n === 1 ? ' box' : ' boxes') : 'Nothing here yet';
+      var kicker = col.kind === 'root' ? 'TRACK FAMILY'
+        : col.kind === 'loose' ? 'NOT IN A LAYER'
+          : col.kind === 'plan' ? 'YOUR PLAN'
+            : 'LAYER ' + col.n;
+      lines.push({ cls: 'hyt-band-kicker', y: 22, text: kicker });
+      var y = 22;
+      /* a layer whose boxes are steps is already named by the cards below it, the way a Layers
+         band with a step in it draws no name of its own */
+      var showTitle = col.kind !== 'layer' || !hasStep;
+      if (showTitle) {
+        y = 46;
+        L.wrapLines(col.name, textW).forEach(function (text, i) {
+          lines.push({ cls: 'hyt-band-title', y: y + i * 20, text: text });
+        });
+        y += (L.wrapLines(col.name, textW).length - 1) * 20;
+      }
+      if (col.blurb && (col.kind !== 'layer' || !hasStep)) {
+        y += 18;
+        var blurb = L.wrapLines(col.blurb, textW);
+        blurb.forEach(function (text, i) {
+          lines.push({ cls: 'hyt-band-sub', y: y + i * 17, text: text });
+        });
+        y += (blurb.length - 1) * 17;
+      }
+      y += 20;
+      lines.push({ cls: 'hyt-band-count', y: y, text: col.kind === 'root' ? rootNote() : count });
+      if (!n && col.kind !== 'root') {
+        y += 20;
+        var hint = col.kind === 'loose'
+          ? 'Every course box you add by search starts here until you give it a layer.'
+          : EMPTY_HINT;
+        L.wrapLines(hint, textW).forEach(function (text, i) {
+          lines.push({ cls: 'hyt-band-empty', y: y + i * 17, text: text });
+        });
+        y += (L.wrapLines(hint, textW).length - 1) * 17;
+      }
+      return { lines: lines, headH: y + 14 };
+    }
+
+    function rootNote() {
+      return layers.length ? layers.length + ' layers, authored by HuntYourTrack' : 'No authored ladder for this family';
+    }
+
+    /* how many columns the canvas has room for before a shelf has to end */
+    var perShelf = Math.max(1, Math.floor((width - gutter + gapX) / (faceW + gapX)));
+    var shelves = [];
+    for (var i = 0; i < cols.length; i += perShelf) shelves.push(cols.slice(i, i + perShelf));
+    var widest = 0;
+    shelves.forEach(function (s) { widest = Math.max(widest, s.length); });
+
+    var pos = {};
+    var outCols = [];
+    var outShelves = [];
+    var busY = topPad;
+    shelves.forEach(function (shelf) {
+      var colTop = busY + bus;
+      var shelfH = 0;
+      var tops = [];
+      shelf.forEach(function (col, ci) {
+        var x = gutter + ci * (faceW + gapX);
+        var built = columnLines(col);
+        var y = colTop + built.headH;
+        var placed = [];
+        (col.boxes || []).forEach(function (b) {
+          var h = Math.max(60, Math.round(Number(b.h) || 150));
+          pos[b.id] = { x: x + inset, y: y };
+          placed.push({ id: b.id, step: !!b.step, x: x + inset, y: y, w: nodeW, h: h });
+          y += h + gapY;
+        });
+        var h2 = Math.max(built.headH + 24, y - gapY - colTop + 14);
+        if (!(col.boxes || []).length) h2 = built.headH + 14;
+        shelfH = Math.max(shelfH, h2);
+        tops.push(x + 28);
+        outCols.push({
+          kind: col.kind, n: col.n || 0, name: col.name, blurb: col.blurb || '',
+          x: x, y: colTop, w: faceW, h: h2, headH: built.headH,
+          lines: built.lines, count: (col.boxes || []).length, boxes: placed
+        });
+      });
+      outShelves.push({ busY: busY, from: gutter / 2, to: Math.max.apply(null, tops.concat([gutter / 2])), arms: tops });
+      busY = colTop + shelfH + shelfGap;
+    });
+
+    var totalW = gutter + widest * (faceW + gapX) - gapX + inset;
+    var totalH = busY - shelfGap + 14;
+    return {
+      width: Math.min(width, Math.round(totalW)),
+      contentWidth: Math.round(totalW),
+      height: Math.round(Math.max(140, totalH)),
+      pos: pos,
+      columns: outCols,
+      shelves: outShelves,
+      nodeW: nodeW,
+      faceW: faceW,
+      inset: inset,
+      pad: pad,
+      gutter: gutter,
+      bus: bus,
+      perShelf: perShelf,
+      authored: authored
+    };
+  }
+
   return {
     GUTTER: GUTTER, PAD: PAD, BAND_GAP: BAND_GAP, NODE_GAP: NODE_GAP, HEAD: HEAD,
+    CHAIN_NODE: CHAIN_NODE, CHAIN_INSET: CHAIN_INSET,
     planEligible: planEligible,
     ladderFor: ladderFor,
     layersFor: layersFor,
@@ -362,6 +550,7 @@
     layerOfBox: layerOfBox,
     catalogueCarriesLayers: catalogueCarriesLayers,
     layout: layout,
+    chainColumns: chainColumns,
     wrapLines: wrapLines,
     EMPTY_HINT: EMPTY_HINT,
     EMPTY_PLAN: EMPTY_PLAN
