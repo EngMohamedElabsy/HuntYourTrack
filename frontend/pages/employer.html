@@ -276,24 +276,28 @@
        Columns are fixed so a long title cannot push the deadline out of line with its own header. */
     .hyt-table-wrap:has(#emp-postings-table) { max-height: none; }
     #emp-postings-table { table-layout: fixed; width: 100%; }
-    #emp-postings-table .hyt-col-title { width: 24%; }
-    #emp-postings-table .hyt-col-location { width: 12%; }
+    /* The four row actions are the widest thing in the table and the one thing a reader must not
+       have to scroll for, so their column is sized first and the fact columns share the rest. The
+       four buttons are one line: a wrapped action column reads as two different actions. */
+    #emp-postings-table .hyt-col-title { width: 21%; }
+    #emp-postings-table .hyt-col-location { width: 11%; }
     #emp-postings-table .hyt-col-deadline { width: 11%; }
-    #emp-postings-table .hyt-col-posted { width: 11%; }
-    #emp-postings-table .hyt-col-apps { width: 11%; }
+    #emp-postings-table .hyt-col-posted { width: 10%; }
+    #emp-postings-table .hyt-col-apps { width: 10%; }
     #emp-postings-table .hyt-col-status { width: 12%; }
-    #emp-postings-table .hyt-col-actions { width: 19%; }
+    #emp-postings-table .hyt-col-actions { width: 25%; }
     #emp-postings-table th, #emp-postings-table td { white-space: normal; vertical-align: top; padding: .6rem .5rem; }
     #emp-postings-table th:first-child, #emp-postings-table td:first-child { min-width: 0; }
     #emp-postings-table th:nth-child(2), #emp-postings-table td:nth-child(2) { min-width: 0; }
     /* One line of actions per row: the three controls sit in one cell, so they are sized to fit
        that cell rather than to the width of the widest label in the table. */
     #emp-postings-table td.hyt-posting-actions { text-align: right; white-space: nowrap; }
-    #emp-postings-table td.hyt-posting-actions .btn { display: inline-block; padding: .3rem .55rem; font-size: .78rem; margin-left: .25rem; }
+    #emp-postings-table td.hyt-posting-actions .btn { display: inline-block; padding: .3rem .48rem; font-size: .78rem; margin-left: .22rem; }
     #emp-postings-table td.hyt-posting-actions .btn:first-child { margin-left: 0; }
     #emp-postings-table .hyt-badge { white-space: nowrap; }
     .hyt-posting-title { display: block; font-weight: 700; }
-    .hyt-posting-sub { display: block; font-size: .8rem; color: var(--color-muted-foreground); margin-top: .1rem; }
+    /* Body size, muted colour: a second line under a title is information, not small print. */
+    .hyt-posting-sub { display: block; font-size: inherit; color: var(--color-muted-foreground); margin-top: .1rem; }
     .hyt-sort-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
     .hyt-sort-btn:hover { color: var(--brand-600, var(--brand)); }
     /* The sort mark is drawn, not a character: the two-triangle glyph rendered as a colon at this
@@ -309,6 +313,55 @@
     #emp-postings-table th[aria-sort="descending"] .hyt-sort-arrow::before { opacity: .12; }
     .hyt-sort-btn:hover .hyt-sort-arrow::before, .hyt-sort-btn:hover .hyt-sort-arrow::after { opacity: .55; }
     .hyt-posting-foot { font-size: .82rem; color: var(--color-muted-foreground); margin: .7rem 0 0; }
+    /* ── the posting tabs ──────────────────────────────────────────────────────────────
+       One tab per kind, each carrying its own count, and one table under the open tab. This bar
+       exists because the page now holds more than one table. */
+    .hyt-posttabs { display: flex; gap: .2rem; margin: 0 0 .9rem; border-bottom: 1px solid var(--color-border); overflow-x: auto; scrollbar-width: none; }
+    .hyt-posttabs::-webkit-scrollbar { display: none; }
+    .hyt-posttab {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: .45rem;
+      padding: .5rem .85rem .55rem; border: 0; border-bottom: 2px solid transparent; background: none;
+      color: var(--color-muted-foreground); font: inherit; font-size: .88rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .hyt-posttab:hover { color: var(--color-foreground); }
+    .hyt-posttab[aria-selected="true"] { color: var(--color-foreground); border-bottom-color: var(--color-primary); }
+    .hyt-posttab-count {
+      min-width: 1.35rem; padding: .05rem .38rem; border-radius: var(--radius-pill); text-align: center;
+      font-size: .74rem; font-weight: 800; background: var(--color-muted); color: var(--color-foreground);
+    }
+    .hyt-posttab[aria-selected="true"] .hyt-posttab-count { background: var(--color-primary); color: var(--neutral-0); }
+    .hyt-posttab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    /* On the Providers tab the status filter and the postings export do not apply, so they are not
+       on the screen: a control that does nothing is worse than no control. */
+    .hyt-list-toolbar.is-provider .hyt-menu-trigger,
+    .hyt-list-toolbar.is-provider #emp-postings-filter,
+    .hyt-list-toolbar.is-provider #emp-postings-export { display: none !important; }
+    /* The group line inside the table: a band naming what the rows under it are, with the count of
+       them. One table, so the columns stay lined up through it. */
+    #emp-postings-table tr.hyt-postings-group td {
+      background: var(--color-muted);
+      border-bottom: 1px solid var(--color-border);
+      padding: .45rem .6rem;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--color-muted-foreground);
+    }
+    #emp-postings-table tr.hyt-postings-group .hyt-postings-group-count {
+      margin-left: .5rem;
+      padding: .05rem .4rem;
+      border-radius: var(--radius-pill);
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      color: var(--color-foreground);
+      letter-spacing: 0;
+    }
+    .hyt-badge-stopped { background: var(--color-muted); color: var(--color-foreground); border: 1px solid var(--color-border); }
+    .hyt-badge-expired { background: transparent; color: var(--color-muted-foreground); border: 1px dashed var(--color-border); }
+    .hyt-posting-apps { background: none; border: 0; padding: 0; font: inherit; color: var(--color-primary); font-weight: 700; cursor: pointer; }
+    .hyt-posting-apps:hover { text-decoration: underline; }
     /* A phone gets one posting per block, each cell under its own label: the same rule the
        applicant board follows, so the two lists read the same way on the same screen. */
     @media (max-width: 640px) {
@@ -326,62 +379,63 @@
       #emp-postings-table tbody td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--color-muted-foreground); }
       #emp-postings-table td.hyt-posting-actions { padding-top: .5rem; text-align: left; }
     }
-    /* ── the employer's section bar ───────────────────────────────────────────────────────
-       A second level under the top bar: the employer's own sections, in the order a hiring
-       manager works through them. The rail on the left stays where it is - this is the same
-       places named across the top, so the workspace can be read left to right, and it marks
-       where the page is. The admin's bar is not the model: these are the employer's sections
-       and the employer's words, and a section that does not exist yet carries no mark that
-       pretends it does. */
-    .hyt-subbar {
-      position: sticky;
-      top: calc(var(--hyt-topbar-h, 71px) + 0.35rem);
-      z-index: 900;
-      display: flex;
-      align-items: center;
-      gap: .2rem;
-      margin: 0 0 1.15rem;
-      padding: .32rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-      background: var(--color-card);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-xs);
+    /* ── the figures: an icon, the label, then the number underneath ──────────────────────
+       In the order a reader takes them: the icon names the figure before the words do, the label
+       says what is counted, and the number is the answer, in the largest type on the card. It
+       arrives by counting up when its section is opened, which is the only moment it is looked
+       at. The box the digits sit in is reserved and the digits are tabular, so a figure that
+       passes ten does not widen its card or shift the row it is in. */
+    .hyt-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: .7rem; margin: 0 0 .4rem; }
+    .hyt-figcard {
+      display: flex; flex-direction: column; align-items: flex-start; gap: .1rem;
+      padding: .8rem .9rem .85rem;
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      background: var(--color-card); color: inherit; font: inherit; text-align: left;
+      transition: border-color .15s ease;
     }
-    .hyt-subbar::-webkit-scrollbar { display: none; }
-    .hyt-subbar-mark {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      padding: .42rem .9rem;
-      border: 0;
-      border-radius: var(--radius-pill);
-      background: none;
-      color: var(--color-muted-foreground);
-      font: inherit;
-      font-size: .86rem;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      cursor: pointer;
+    button.hyt-figcard { cursor: pointer; }
+    button.hyt-figcard:hover { border-color: var(--color-primary); }
+    button.hyt-figcard:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .hyt-figcard-top { display: inline-flex; align-items: center; gap: .45rem; }
+    .hyt-figcard-icon {
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      width: 1.55rem; height: 1.55rem; border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
     }
-    .hyt-subbar-mark:hover { color: var(--color-foreground); background: var(--color-muted); }
-    .hyt-subbar-mark[aria-current="page"] {
-      color: var(--neutral-0);
-      background: var(--color-primary);
+    .hyt-figcard-icon svg { width: .95rem; height: .95rem; display: block; }
+    /* The label is part of the figure, not a caption under it: body size, so nothing on the card
+       asks the reader to lean in. */
+    .hyt-figcard-label { font-size: .9rem; font-weight: 700; line-height: 1.25; color: var(--color-muted-foreground); }
+    .hyt-figcard-value {
+      min-height: 1.7rem; font-size: 1.5rem; font-weight: 800; line-height: 1.15;
+      letter-spacing: -.01em; font-variant-numeric: tabular-nums;
     }
-    .hyt-subbar-mark:focus-visible { outline: 2px solid var(--color-ring, var(--color-primary)); outline-offset: 2px; }
-    /* A section that is not built yet is named but not pressable, and says why on hover: a mark
-       that opens nothing is worse than no mark, and a bar missing a place the reader expects is
-       worse than both. */
-    .hyt-subbar-mark:disabled { opacity: .42; cursor: default; background: none; color: var(--color-muted-foreground); }
-    .hyt-subbar-sep { flex: 0 0 auto; width: 1px; height: 18px; margin: 0 .3rem; background: var(--color-border); }
-    @media (max-width: 640px) {
-      .hyt-subbar { border-radius: var(--radius-lg); margin-bottom: .9rem; }
-      .hyt-subbar-mark { padding: .38rem .7rem; font-size: .8rem; }
+    .hyt-figcard.is-empty .hyt-figcard-value { font-size: 1rem; font-weight: 700; color: var(--color-muted-foreground); }
+    /* A deadline reads as the time left, under its date. The line is there whether or not it has
+       anything in it yet and the digits are tabular, so the clock cannot widen a cell or push the
+       column beside it while a reader is looking at the table. */
+    /* Body size, not small print: the time left is as much a fact as the date above it, and a line
+       a size below the date reads as an annotation on it rather than as the answer. */
+    .hyt-deadline-left {
+      display: block; margin-top: .1rem; font-size: inherit; font-weight: 600;
+      font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-muted-foreground);
     }
+    /* Nothing in this table sits below the table's own body size, including the line under a title
+       and the count under an application total. */
+    #emp-postings-table .hyt-posting-sub,
+    #emp-deadlines-table .hyt-posting-sub { font-size: inherit; color: var(--color-muted-foreground); }
+    .hyt-deadline-left.is-inline { display: inline; margin: 0; }
+    .hyt-deadline-left.is-soon { color: var(--brand-600, var(--brand)); }
+    .hyt-deadline-left.is-past { font-weight: 600; }
+    /* The four approval cells sit four across in a panel narrower than the stat row above, so their
+       icon is a step smaller and their label keeps the room the words need: at the stat row's icon
+       size "Approved permanently" broke in the middle of the word, which is the kind of thing that
+       reads as a page that was never looked at. */
+    .hyt-appr-cards .hyt-kpi8-icon { width: 26px; height: 26px; border-radius: var(--radius-lg); }
+    .hyt-appr-cards .hyt-kpi8-icon svg { width: 15px; height: 15px; }
+    .hyt-appr-cards .hyt-kpi8-top { gap: .4rem; }
+    .hyt-appr-cards .hyt-kpi8-label { overflow-wrap: normal; word-break: normal; }
     /* ── the overview as a summary ───────────────────────────────────────────────────────
        Each figure and each card is a door into the section it counts, so the overview answers
        "what is going on" and the section answers "show me". A card that opens something says so
@@ -409,6 +463,10 @@
     .hyt-card-open { margin: .85rem 0 0; }
     .hyt-card-open a { font-size: .84rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
     .hyt-card-open a:hover { text-decoration: underline; }
+    /* ── the preview step ────────────────────────────────────────────────────────────── */
+    .hyt-preview-stage { display: flex; justify-content: center; padding: .4rem 0 1rem; }
+    .hyt-preview-stage > * { width: min(100%, 360px); }
+    .hyt-preview-note { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--color-muted-foreground); }
     .hyt-avatar-preview {
       width: 68px;
       height: 68px;
@@ -538,20 +596,6 @@
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="employer">
   <main class="hyt-workspace-main" id="employer-workspace-main">
-    <!-- The employer's sections, in the order they are worked through: what the account is
-         doing, who does it, what is on the board, who applied, what admin decided, what was
-         said, and the settings. Every mark names a section of this page; the bar and the rail
-         are the same seven places, so a reader can move along either one. -->
-    <nav class="hyt-subbar" id="emp-subbar" aria-label="Employer sections">
-      <button type="button" class="hyt-subbar-mark" data-section="overview" aria-current="page">Overview</button>
-      <button type="button" class="hyt-subbar-mark" data-section="team" disabled title="The Team section lands with the team page, which is being built in another lane.">Team</button>
-      <button type="button" class="hyt-subbar-mark" data-section="postings">Postings</button>
-      <button type="button" class="hyt-subbar-mark" data-section="applicants">Applicants</button>
-      <button type="button" class="hyt-subbar-mark" data-section="approvals">Approvals</button>
-      <button type="button" class="hyt-subbar-mark" data-section="messages">Messages</button>
-      <span class="hyt-subbar-sep" aria-hidden="true"></span>
-      <button type="button" class="hyt-subbar-mark" data-section="settings">Settings</button>
-    </nav>
     <!-- Section 1: Overview & Hiring Analytics -->
     <section class="hyt-ws-section active" data-ws-section="overview">
       <div class="hyt-section-head">
@@ -688,7 +732,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Manage Postings</h1>
-          <p class="text-muted">Submitted postings go to admin review before they appear on the board. Edit one and it goes back for review; delete one and it comes off for good.</p>
           <p class="text-muted" id="emp-postings-note" role="status" aria-live="polite" style="margin:.4rem 0 0;font-size:.88rem;font-weight:600;"></p>
         </div>
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
@@ -708,56 +751,28 @@
           <button type="button" class="btn btn-secondary btn-sm" id="emp-postings-clear" disabled>Clear filters</button>
           <button type="button" class="btn btn-outline btn-sm" id="emp-postings-export">Export these postings (CSV)</button>
         </div>
-        <!-- One row per posting, one column per fact, and a header that says which fact. The
-             actions column only carries what a row can still do: a revoked posting cannot be
-             edited into something an admin would see as new. -->
-        <div class="hyt-table-wrap">
-          <div id="emp-manage-postings-list">
-            <table class="hyt-table" id="emp-postings-table">
-              <colgroup>
-                <col class="hyt-col-title" />
-                <col class="hyt-col-location" />
-                <col class="hyt-col-deadline" />
-                <col class="hyt-col-posted" />
-                <col class="hyt-col-apps" />
-                <col class="hyt-col-status" />
-                <col class="hyt-col-actions" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="title">Title<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="location">Location<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="deadline">Deadline<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="posted">Posted<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="applications">Applications<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="status">Status<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
-                  <th scope="col" class="hyt-col-actions">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="emp-postings-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div id="emp-postings-empty" hidden></div>
-        <!-- The count sits at the foot of the table, where the rows end: one number, one place,
-             saying how many of the postings are on the screen and how many the filter hid. -->
+        <!-- One tab per kind of posting, each carrying its own count above its own table. The page
+             holds more than one table now, which is why it carries this bar: the bar appears when a
+             page holds more than one table, and not before. -->
+        <div class="hyt-posttabs" id="emp-postings-tabs" role="tablist" aria-label="Kinds of posting"></div>
+        <div id="emp-manage-postings-list"></div>
         <p class="hyt-posting-foot" id="emp-postings-count" role="status" aria-live="polite"></p>
       </div>
 
-      <!-- The deadlines belong to the postings, so they are drawn here rather than summarised
-           twice on the overview: the overview carries the shape of the fortnight, this carries the
-           rows with their days left. No second link to this section inside it - the reader is
-           already here. -->
-      <div class="hyt-panel-card" style="margin-top:1rem;">
+      <!-- The card as a candidate sees it, for one row of the table above. Drawn by the board's
+           own renderer from the row's own values, so what the employer checks is the card the
+           student gets, not a drawing of one. -->
+      <div class="hyt-panel-card" id="emp-post-view" hidden style="margin-top:1rem;">
         <div class="hyt-card-head">
           <div>
-            <h2>Upcoming deadlines</h2>
-            <p class="hyt-card-sub">Deadlines on the postings you published, soonest first.</p>
+            <h2>The card a candidate sees</h2>
+            <p class="hyt-card-sub" id="emp-post-view-sub"></p>
           </div>
+          <button type="button" class="btn btn-outline btn-sm" id="emp-post-view-close">Close</button>
         </div>
-        <div id="emp-deadlines"></div>
-        <dl class="hyt-mini-row" id="emp-deadline-mini" hidden></dl>
+        <div class="hyt-preview-stage" id="emp-post-view-card"></div>
       </div>
+
     </section>
 
     <!-- Section 3: Post New Opportunity -->
@@ -828,11 +843,30 @@
             <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
           </div>
           <div style="margin-top:1.15rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-            <button type="submit" class="btn btn-primary" id="emp-publish-btn">Publish Opportunity</button>
+            <button type="submit" class="btn btn-primary" id="emp-publish-btn">Preview the posting</button>
             <button type="button" class="btn btn-outline" id="emp-cancel-edit-btn" style="display:none;">Cancel Edit</button>
             <span id="emp-post-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+      </div>
+
+      <!-- Step two: the card, before anything is written. The card is drawn by the same renderer
+           the candidate's board uses, from the values in the form above, so a preview cannot
+           promise a shape the board does not have. Publish writes the posting; Back returns to
+           the form with every field as it was. -->
+      <div class="hyt-panel-card" id="emp-preview-panel" hidden>
+        <div class="hyt-card-head">
+          <div>
+            <h2>This is how a candidate sees it</h2>
+            <p class="hyt-card-sub">Nothing has been published yet.</p>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="emp-preview-back">Back to editing</button>
+            <button type="button" class="btn btn-primary btn-sm" id="emp-preview-publish">Publish this posting</button>
+          </div>
+        </div>
+        <div class="hyt-preview-stage" id="emp-preview-card"></div>
+        <p class="hyt-preview-note" id="emp-preview-note"></p>
       </div>
     </section>
 
@@ -1119,6 +1153,35 @@
          is written when the posting is submitted and admin decides afterwards: a posting approved
          permanently still read "Awaiting review" here, and the strip above it still counted it as
          waiting, while the Approvals page on the same screen already said "Approved permanently". */
+      /* A posting whose deadline day has passed. It stays in the table: what ended is the
+         application window, not the record, and a judge and an employer both need to see what
+         ended. */
+      function isPastDeadline(deadline) {
+        const d = String(deadline || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+        return new Date(d + 'T23:59:59').getTime() < Date.now();
+      }
+
+      /* One state per posting. The strip, the table's status cell and the actions column all read
+         this one function, so a posting is named once and counted once, and two places cannot
+         disagree about what it is. Order of precedence: what an admin decided, then what the
+         employer did, then what the calendar did. */
+      function postingState(p) {
+        if (p.status === 'Revoked') return 'revoked';
+        if (p.status === 'Stopped') return 'stopped';
+        if (p.expired) return 'expired';
+        if (p.status === 'Active') return 'live';
+        return 'awaiting';
+      }
+
+      const POSTING_STATE_LABEL = {
+        live: 'Live',
+        awaiting: 'Awaiting review',
+        stopped: 'Stopped',
+        expired: 'Expired',
+        revoked: 'Revoked'
+      };
+
       function normalizePosting(p) {
         if (!p || typeof p !== 'object') return p;
         const raw = String(p.status || '').trim().toLowerCase();
@@ -1130,10 +1193,12 @@
            is no third state an employer can put a posting in - taking one down is a delete - so a
            stored value that matches neither is read as waiting rather than given a name of its
            own. */
-        const status = (approved || raw === 'active' || raw === 'live') ? 'Active'
-          : (revoked || raw === 'revoked') ? 'Revoked'
+        const stopped = raw === 'stopped' || !!p.stoppedAt;
+        const status = (revoked || raw === 'revoked') ? 'Revoked'
+          : stopped ? 'Stopped'
+          : (approved || raw === 'active' || raw === 'live') ? 'Active'
           : 'Pending review';
-        return Object.assign({}, p, { status });
+        return Object.assign({}, p, { status, expired: isPastDeadline(p.deadline) });
       }
 
       function readPostings() {
@@ -1219,6 +1284,14 @@
          headline's clothes. It says when the figures were read and nothing else; the reasons a
          figure can be wrong belong where the figure is questioned, which is the card's own
          caption. */
+      /* The time alone, in the reader's words. The date is the page's own day and the reader is
+         looking at it; what they cannot see is when the figures were taken. */
+      function stampTime() {
+        const stamp = String(postingsStamp() || '');
+        const parts = stamp.split(',');
+        return parts.length > 1 ? parts[parts.length - 1].trim() : stamp;
+      }
+
       function renderKpiSource() {
         const el = document.getElementById('emp-kpi-source');
         if (!el) return;
@@ -1231,28 +1304,23 @@
           return;
         }
         if (postingsRead.done) {
-          /* One line, and it names both reads: the postings stamp, then where the applications
-             count came from and when. The applications sentence is the one this page carried
-             before the card pass, kept word for word - a figure that cannot say where it was
-             read from is a figure a reader has to trust. */
-          let line = 'Counted from the server at ' + postingsStamp() + '.';
-          if (applicantState.counts && applicantState.readAt) {
-            const iso = applicantState.readAt.toISOString();
-            line += ' The applications to them were read from ' + whereRead() + ' at '
-              + (window.HYT_LABELS && window.HYT_LABELS.dateTime
-                ? window.HYT_LABELS.dateTime(iso)
-                : iso.slice(0, 16).replace('T', ' ')) + '.';
-          }
-          el.textContent = line;
+          el.textContent = 'Updated ' + stampTime();
           return;
         }
         el.textContent = 'Reading from the server\u2026';
       }
 
       /* The same stamp on the postings strip, which counts the same rows as the cards. */
+      /* One short line, and only the stamp: when these figures were read. The long provenance
+         sentence was excess wording - the reasons a figure can be wrong belong on the figure's own
+         caption, and a read that failed still says so in as many words. */
       function renderPostingsStripSource() {
         const el = document.getElementById('emp-strip-postings-src');
         if (!el) return;
+        if (postingsRead.done && !postingsRead.error) {
+          el.textContent = stampTime() ? 'Updated ' + stampTime() : '';
+          return;
+        }
         el.textContent = postingsSourceLine('the postings you published');
       }
 
@@ -1299,7 +1367,14 @@
           deadline: p.deadline,
           url: p.url,
           description: p.description,
-          status: p.status === 'Active' ? 'Active' : (p.status === 'Revoked' ? 'Revoked' : 'Pending review'),
+          /* Every state the server can answer has to survive this mapping, or the page quietly
+             turns a stopped posting back into one awaiting review and the row lies about what the
+             employer just did. */
+          status: p.status === 'Active' ? 'Active'
+            : p.status === 'Revoked' ? 'Revoked'
+            : p.status === 'Stopped' ? 'Stopped'
+            : 'Pending review',
+          stoppedAt: p.stoppedAt || null,
           org: p.org,
           seat: p.seat,
           submittedAt: p.submittedAt,
@@ -1331,6 +1406,28 @@
 
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
+      /* The status cell, from the one state function: one word, one badge, no second opinion. */
+      function statusBadge(p) {
+        const st = postingState(p);
+        const cls = st === 'live' ? 'hyt-badge-active'
+          : st === 'awaiting' ? 'hyt-badge-pending'
+          : st === 'stopped' ? 'hyt-badge-stopped'
+          : st === 'expired' ? 'hyt-badge-expired'
+          : 'hyt-badge-taken-down';
+        return '<span class="hyt-badge ' + cls + '">' + POSTING_STATE_LABEL[st] + '</span>';
+      }
+
+      /* Stop and Restore are one control in one place: a posting on the board can be stopped, a
+         stopped one can be put back, and a revoked one carries neither because an admin owns that
+         decision. */
+      function stopButton(p) {
+        const st = postingState(p);
+        if (st === 'revoked') return '<button type="button" class="btn btn-outline btn-sm" disabled aria-disabled="true" title="An admin revoked this posting, so only an admin can put it back.">Stop</button>';
+        const readOnly = window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Stopping a posting needs an account."' : '';
+        if (st === 'stopped') return '<button type="button" class="btn btn-outline btn-sm" data-action="restore" data-id="' + p.id + '"' + readOnly + '>Restore</button>';
+        return '<button type="button" class="btn btn-outline btn-sm" data-action="stop" data-id="' + p.id + '"' + readOnly + '>Stop</button>';
+      }
+
       function postingStatusLabel(status) {
         if (status === 'Pending review') return 'Awaiting review';
         if (status === 'Active') return 'Live';
@@ -1440,19 +1537,21 @@
            than a second design. "approved permanently" no longer wraps under its own number and
            pushes that cell's figure out of line with its neighbours. */
         const approvalCards = [
-          { label: 'Awaiting admin', value: pendingCount },
-          { label: 'Approved permanently', value: permanentCount },
-          { label: 'Approved once', value: onceCount },
-          { label: 'Revoked', value: revokedCount }
-        ].map((c) => '<article class="hyt-kpi8-card"><div class="hyt-kpi8-top"><span class="hyt-kpi8-label">' + c.label + '</span></div><strong class="hyt-kpi8-value">' + c.value + '</strong></article>').join('');
+          { label: 'Awaiting admin', value: pendingCount, icon: 'awaiting' },
+          { label: 'Approved permanently', value: permanentCount, icon: 'decision' },
+          { label: 'Approved once', value: onceCount, icon: 'decided' },
+          { label: 'Revoked', value: revokedCount, icon: 'revoked' }
+        ].map((c) => '<article class="hyt-kpi8-card"><div class="hyt-kpi8-top">'
+          + '<span class="hyt-kpi8-icon" aria-hidden="true">' + EMP_FIG_ICONS[c.icon] + '</span>'
+          + '<span class="hyt-kpi8-label">' + c.label + '</span></div>'
+          + '<strong class="hyt-kpi8-value">' + c.value + '</strong></article>').join('');
         /* One line at the foot of the panel, and only what a reader needs at zero: nothing is
            waiting, nothing is published. The four paragraphs that stood here explained the panel,
            the counting unit and the approval policy in the middle of a dashboard. */
-        const approvalLine = () => {
-          if (waiting.length) return '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin.</p>';
-          if (!apprTotal) return '<p class="hyt-appr-note">Nothing is waiting and nothing is published.</p>';
-          return '';
-        };
+        /* No line under the four cells. "5 posts still waiting on admin" repeated the cell that
+           says Awaiting admin 5, in smaller grey type - a sentence that existed to justify a
+           number the reader had already read. */
+        const approvalLine = () => '';
         box.innerHTML = apprChart + `
           <div class="hyt-kpi8 hyt-appr-cards">${approvalCards}</div>
           ${approvalLine()}`;
@@ -1586,10 +1685,9 @@
           title: 'Where your postings stand',
           sub: 'Every posting this seat published, by the state it is in now.',
           body: donut + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
-          source: 'the ' + list.length + ' posting' + (list.length === 1 ? '' : 's')
-            + ' this seat published' + when
-            + '. A posting an admin revoked stays on this list, marked Revoked, and comes off the board.'
-            + ' A posting you delete leaves this list and the board for good.'
+          /* No footnote. The card's own line above already says what is plotted, and the sentence
+             that stood here repeated it and then explained the approval model under a chart. */
+          source: ''
         });
 
         /* Fourteen days from today, one bar a day, so the shape answers when the work falls due
@@ -1660,7 +1758,9 @@
                 + '</dl>'
               : ''))
             + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
-          source: 'the deadline each of your postings carries' + when + '. A posting with no deadline set is not drawn.'
+          /* Same rule: the card's own line names the deadlines it plots, so there is nothing
+             left for a footnote to add. */
+          source: ''
         });
 
         host.innerHTML = statusCard + deadlineCard;
@@ -1673,6 +1773,90 @@
       /* The rows as they are on the screen, in the order they are on the screen: the export writes
          this array, so the file cannot disagree with the table it was taken from. */
       let postingsShown = [];
+
+      /* The three kinds of posting this seat publishes, in the order the tabs run. A provider is an
+         account role with a page of its own and its records come from the provider registry, not a
+         kind of posting, so there is no fourth tab: one that could only ever be empty is not a
+         destination. */
+      const POSTING_KINDS = [
+        { kind: 'course', label: 'Courses', one: 'course' },
+        { kind: 'internship', label: 'Internships', one: 'internship' },
+        { kind: 'job', label: 'Jobs', one: 'job' }
+      ];
+      /* The fourth tab is not a kind of posting. It names itself for what it holds: the providers
+         behind the catalogue, and how many courses each carries. A posting has no course reference,
+         so "my postings from providers" cannot be answered without inventing one. */
+      /* Deadlines are not a kind of posting either: they are one fact about every posting that has
+         one, and they are the question an employer opens this page with - what finishes next. A card
+         at the foot of a long page is not an answer, because nobody scrolls to find out whether
+         something has run out. So they are a tab, a real table, and they sit before the providers. */
+      const DEADLINE_TAB = { kind: 'deadline', label: 'Deadlines', one: 'deadline' };
+      const PROVIDER_TAB = { kind: 'provider', label: 'Providers', one: 'provider' };
+      const providerState = { loaded: false, loading: false, error: '', rows: [] };
+      const providerSort = { key: 'courses', dir: 'desc' };
+
+      async function loadProviders() {
+        if (providerState.loaded || providerState.loading) return;
+        providerState.loading = true;
+        renderPostings();
+        try {
+          const [courses, providers] = await Promise.all([
+            fetch('../data/provider-courses.json').then((r) => (r.ok ? r.json() : null)),
+            fetch('../data/providers.json').then((r) => (r.ok ? r.json() : null))
+          ]);
+          const bySlug = new Map();
+          (providers || []).forEach((p) => { if (p && p.slug) bySlug.set(String(p.slug), p); });
+          providerState.rows = Object.entries(courses || {}).map(([slug, ids]) => {
+            const p = bySlug.get(slug) || {};
+            return {
+              slug,
+              name: p.name || slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+              courses: Array.isArray(ids) ? ids.length : 0,
+              type: p.type || '',
+              country: p.country || ''
+            };
+          }).filter((r) => r.courses > 0);
+          providerState.loaded = true;
+        } catch (err) {
+          providerState.error = String((err && err.message) || err);
+        }
+        providerState.loading = false;
+        renderPostings();
+      }
+
+      function providersTableHead() {
+        const col = (key, label) => {
+          const on = providerSort.key === key;
+          const state = on ? (providerSort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+          return '<th scope="col" aria-sort="' + state + '"><button type="button" class="hyt-sort-btn" data-sort-provider="'
+            + key + '">' + label + '<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>';
+        };
+        return '<thead><tr>' + col('name', 'Provider') + col('courses', 'Courses') + col('type', 'Type')
+          + col('country', 'Country') + '<th scope="col" class="hyt-col-actions">Actions</th></tr></thead>';
+      }
+      /* Which tab is open. It survives a re-render, so pressing Stop on a row does not throw the
+         reader back to the first tab. */
+      let postingTab = 'internship';
+
+      const POSTINGS_COLGROUP = '<colgroup>'
+        + '<col class="hyt-col-title" /><col class="hyt-col-location" /><col class="hyt-col-deadline" />'
+        + '<col class="hyt-col-posted" /><col class="hyt-col-apps" /><col class="hyt-col-status" />'
+        + '<col class="hyt-col-actions" /></colgroup>';
+
+      /* The header says which column the list is sorted by, and which way, in the one place a screen
+         reader and an eye both look for it. The mark itself is drawn in CSS. */
+      function postingsTableHead() {
+        const col = (key, label) => {
+          const on = postingSort.key === key;
+          const state = on ? (postingSort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+          return '<th scope="col" aria-sort="' + state + '"><button type="button" class="hyt-sort-btn" data-sort="'
+            + key + '">' + label + '<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>';
+        };
+        return '<thead><tr>'
+          + col('title', 'Title') + col('location', 'Location') + col('deadline', 'Deadline')
+          + col('posted', 'Posted') + col('applications', 'Applications') + col('status', 'Status')
+          + '<th scope="col" class="hyt-col-actions">Actions</th></tr></thead>';
+      }
 
       function renderPostings() {
         const list = readPostings();
@@ -1715,18 +1899,20 @@
             ? '<span class="text-muted" title="Your applications were not read on this visit, so this cell is not a zero.">&#8212;</span>'
             : apps.length === 0
               ? '<span class="text-muted">None yet</span>'
-              : '<b>' + apps.length + '</b>' + (waiting ? '<span class="hyt-posting-sub">' + waiting + ' waiting on you</span>' : '');
+              : '<button type="button" class="hyt-posting-apps" data-jump="applicants" data-id="' + p.id + '" data-title="' + escHtml(p.title || 'This posting') + '" title="Open the applicants to this posting"><b>' + apps.length + '</b></button>'
+                + (waiting ? '<span class="hyt-posting-sub">' + waiting + ' new</span>' : '');
           return `
           <tr data-posting-id="${p.id}">
             <td data-label="Title"><span class="hyt-posting-title">${escHtml(p.title || 'Untitled posting')}</span>${p.faculty ? '<span class="hyt-posting-sub">' + escHtml(p.faculty) + '</span>' : ''}</td>
             <td data-label="Location">${p.location ? escHtml(p.location) : '<span class="text-muted">Not stated</span>'}</td>
-            <td data-label="Deadline">${p.deadline ? escHtml(dateLabel(p.deadline)) : '<span class="text-muted">No deadline set</span>'}</td>
+            <td data-label="Deadline">${p.deadline ? '<span class="hyt-deadline-date">' + escHtml(dateLabel(p.deadline)) + '</span>' + deadlineLeftHtml(p.deadline) : '<span class="text-muted">No deadline set</span>'}</td>
             <td data-label="Posted">${p.submittedAt ? escHtml(dateLabel(p.submittedAt)) : '<span class="text-muted">Not recorded</span>'}</td>
             <td data-label="Applications">${appsCell}</td>
-            <td data-label="Status"><span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')}">${postingStatusLabel(p.status)}</span></td>
+            <td data-label="Status">${statusBadge(p)}</td>
             <td class="hyt-posting-actions" data-label="Actions">
-              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}" data-title="${escHtml(p.title || 'This posting')}">Applicants${apps && apps.length ? ' (' + apps.length + ')' : ''}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="view" data-id="${p.id}">View</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
+              ${stopButton(p)}
               <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
             </td>
           </tr>
@@ -1752,7 +1938,7 @@
           if (sortKey === 'applications') return row.apps ? row.apps.length : -1;
           if (sortKey === 'deadline') return p.deadline ? (Date.parse(p.deadline) || 0) : 0;
           if (sortKey === 'posted') return p.submittedAt ? (Date.parse(p.submittedAt) || 0) : 0;
-          if (sortKey === 'status') return postingStatusLabel(p.status);
+          if (sortKey === 'status') return POSTING_STATE_LABEL[postingState(p)];
           return String(p[sortKey] == null ? '' : p[sortKey]);
         };
         const shown = rows.slice().sort((a, b) => {
@@ -1761,52 +1947,152 @@
           if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
           return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: 'base' }) * sortDir;
         });
-        postingsShown = shown;
 
         const unreadState = unread && !window.HYT_READ_ONLY;
-        const tbody = document.getElementById('emp-postings-tbody');
-        const table = document.getElementById('emp-postings-table');
-        const emptyEl = document.getElementById('emp-postings-empty');
-        if (tbody) tbody.innerHTML = shown.map((row) => rowHtml(row)).join('');
-        if (table) table.hidden = !!unreadState || !shown.length;
-        if (emptyEl) {
-          if (shown.length) {
-            emptyEl.hidden = true;
-            emptyEl.innerHTML = '';
+        const kindOf = (row) => String(row.p.kind || 'internship');
+        const buckets = POSTING_KINDS.map((k) => Object.assign({}, k, { rows: shown.filter((r) => kindOf(r) === k.kind) }));
+        /* The open tab stays open while it holds rows. If a filter empties it, the first tab that
+           still has rows opens, so the page never shows an empty table over rows it holds. */
+        const isSideTab = (kind) => kind === PROVIDER_TAB.kind || kind === DEADLINE_TAB.kind;
+        let active = isSideTab(postingTab)
+          ? { kind: postingTab, label: postingTab === DEADLINE_TAB.kind ? DEADLINE_TAB.label : PROVIDER_TAB.label, one: 'posting', rows: [] }
+          : buckets.filter((b) => b.kind === postingTab)[0];
+        if (!active || (!active.rows.length && buckets.some((b) => b.rows.length) && !isSideTab(active.kind))) {
+          active = buckets.filter((b) => b.rows.length)[0] || active || buckets[0];
+        }
+        postingTab = active.kind;
+        postingsShown = active.rows;
+
+        /* Every posting with a deadline, nearest first: what is about to run out at the top, what
+           has already ended below it. One reader, deadlineLeft(), so the time left here and the
+           Expired badge on the postings table cannot tell two stories about one row. */
+        const deadlineRows = shown
+          .filter((r) => r.p.deadline && postingState(r.p) !== 'revoked')
+          .slice()
+          .sort((a, b) => {
+            const A = deadlineLeft(a.p.deadline);
+            const B = deadlineLeft(b.p.deadline);
+            if (!A || !B) return 0;
+            if (A.past !== B.past) return A.past ? 1 : -1;
+            return A.past ? B.ms - A.ms : A.ms - B.ms;
+          });
+        const deadlineTab = {
+          kind: DEADLINE_TAB.kind,
+          label: DEADLINE_TAB.label,
+          one: DEADLINE_TAB.one,
+          count: deadlineRows.length
+        };
+
+        const providerTab = {
+          kind: PROVIDER_TAB.kind,
+          label: PROVIDER_TAB.label,
+          one: PROVIDER_TAB.one,
+          count: providerState.loaded ? providerState.rows.filter((r) => !term || r.name.toLowerCase().indexOf(term) >= 0).length : null
+        };
+        /* The Providers tab is not a list of postings, so the status filter and the postings export
+           stand down on it rather than sitting there doing nothing. */
+        const toolbar = document.querySelector('[data-ws-section="postings"] .hyt-list-toolbar');
+        if (toolbar) toolbar.classList.toggle('is-provider', active.kind === PROVIDER_TAB.kind);
+
+        const tabsEl = document.getElementById('emp-postings-tabs');
+        if (tabsEl) {
+          /* A tab carries its count once that count is known. The Providers tab is read when it is
+             opened, so before then it shows no badge at all rather than a placeholder: dots beside a
+             label read as a count that failed, and a tab that says what it holds and promises a
+             number is honest about both. */
+          const tabBtn = (b, count) => '<button type="button" role="tab" class="hyt-posttab" data-tab="' + b.kind + '"'
+            + ' aria-selected="' + (b.kind === active.kind) + '" aria-controls="emp-postings-panel"'
+            + (b.kind === PROVIDER_TAB.kind ? ' title="The providers behind the catalogue, with how many courses each carries. Its count is read when the tab opens."' : '') + '>'
+            + '<span class="hyt-posttab-label">' + b.label + '</span>'
+            + (count == null ? '' : '<span class="hyt-posttab-count">' + Number(count).toLocaleString('en-US') + '</span>') + '</button>';
+          tabsEl.innerHTML = buckets.map((b) => tabBtn(b, b.rows.length)).join('')
+            + tabBtn(deadlineTab, deadlineTab.count) + tabBtn(providerTab, providerTab.count);
+        }
+
+        const panel = document.getElementById('emp-manage-postings-list');
+        if (panel && active.kind === DEADLINE_TAB.kind) {
+          postingsShown = [];
+          if (unreadState) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>';
+          } else if (!deadlineRows.length) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>No deadlines yet</h3><p>A posting carries its own deadline once you publish one.</p></div></div>';
           } else {
-            emptyEl.hidden = false;
-            emptyEl.innerHTML = unreadState
-              ? '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>'
-              : '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>';
+            panel.innerHTML = '<div class="hyt-table-wrap"><table class="hyt-table" id="emp-deadlines-table" aria-label="Deadlines">'
+              + '<colgroup><col style="width:54%" /><col style="width:23%" /><col style="width:23%" /></colgroup>'
+              + '<thead><tr><th scope="col">Posting</th><th scope="col">Time left</th><th scope="col">Deadline</th></tr></thead>'
+              + '<tbody>' + deadlineRows.map((row) => {
+                const p = row.p;
+                return '<tr data-posting-id="' + escHtml(p.id) + '">'
+                  + '<td data-label="Posting"><span class="hyt-posting-title">' + escHtml(p.title || 'Untitled posting') + '</span>'
+                  + (p.faculty ? '<span class="hyt-posting-sub">' + escHtml(p.faculty) + '</span>' : '') + '</td>'
+                  + '<td data-label="Time left">' + deadlineLeftHtml(p.deadline) + '</td>'
+                  + '<td data-label="Deadline">' + escHtml(dateLabel(p.deadline)) + '</td>'
+                  + '</tr>';
+              }).join('') + '</tbody></table></div>';
+          }
+        } else if (panel && active.kind === PROVIDER_TAB.kind) {
+          if (!providerState.loaded && !providerState.loading) loadProviders();
+          if (providerState.error) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>The providers could not be read</h3><p>' + escHtml(providerState.error) + '</p></div></div>';
+          } else if (!providerState.loaded) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>Reading the providers</h3><p>The list is read the first time this tab is opened.</p></div></div>';
+          } else {
+            const list2 = providerState.rows
+              .filter((r) => !term || r.name.toLowerCase().indexOf(term) >= 0)
+              .sort((a, b) => {
+                const k = providerSort.key;
+                const dir = providerSort.dir === 'asc' ? 1 : -1;
+                const va = k === 'courses' ? a.courses : String(a[k] || '');
+                const vb = k === 'courses' ? b.courses : String(b[k] || '');
+                if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+                return String(va).localeCompare(String(vb), undefined, { sensitivity: 'base' }) * dir;
+              });
+            postingsShown = [];
+            panel.innerHTML = '<div class="hyt-table-wrap"><table class="hyt-table" aria-label="Providers">'
+              + '<colgroup><col style="width:44%" /><col style="width:14%" /><col style="width:22%" /><col style="width:20%" /></colgroup>'
+              + providersTableHead()
+              + '<tbody>' + list2.map((r) => '<tr data-provider-slug="' + escHtml(r.slug) + '">'
+                + '<td data-label="Provider"><span class="hyt-posting-title">' + escHtml(r.name) + '</span></td>'
+                + '<td data-label="Courses">' + r.courses.toLocaleString('en-US') + '</td>'
+                + '<td data-label="Type">' + (r.type ? escHtml(r.type) : '<span class="text-muted">Not stated</span>') + '</td>'
+                + '<td data-label="Country">' + (r.country ? escHtml(r.country) : '<span class="text-muted">Not stated</span>') + '</td>'
+                + '<td class="hyt-posting-actions" data-label="Actions"><a class="btn btn-outline btn-sm" href="provider.html?slug=' + encodeURIComponent(r.slug) + '">View</a></td>'
+                + '</tr>').join('') + '</tbody></table></div>';
+            const foot = document.getElementById('emp-postings-count');
+            if (foot) foot.textContent = 'Showing ' + list2.length.toLocaleString('en-US') + ' of ' + providerState.rows.length.toLocaleString('en-US') + ' providers.';
+          }
+        } else if (panel) {
+          if (unreadState) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>';
+          } else if (!active.rows.length) {
+            panel.innerHTML = '<div class="hyt-empty"><div><h3>' + (list.length ? 'No ' + active.one + ' matches that filter' : 'No ' + active.one + ' yet') + '</h3><p>'
+              + (list.length ? 'Clear the search or switch the status filter to see the rest.' : 'Post an internship or a free course. It waits here until an admin approves it.')
+              + '</p></div></div>';
+          } else {
+            panel.innerHTML = '<div class="hyt-table-wrap"><table class="hyt-table" id="emp-postings-table" aria-label="' + active.label + '">'
+              + POSTINGS_COLGROUP + postingsTableHead() + '<tbody>' + active.rows.map((row) => rowHtml(row)).join('') + '</tbody></table></div>';
           }
         }
 
-        /* The foot of the table: how many postings are on the screen out of how many this seat
-           published, and, when a filter is on, how many it is hiding. A list this visit has not
-           read says nothing rather than "0 of 0". */
-        const countEl = document.getElementById('emp-postings-count');
-        if (countEl) {
-          const hidden = list.length - shown.length;
+        /* The foot of the table: how many of this tab are on the screen out of how many this seat
+           published of that kind. One number, in the place the rows end. */
+        const countEl = active.kind === PROVIDER_TAB.kind ? null : document.getElementById('emp-postings-count');
+        if (countEl && active.kind === DEADLINE_TAB.kind) {
+          const dated = list.filter((p) => p.deadline && postingState(p) !== 'revoked').length;
           countEl.textContent = unreadState ? ''
-            : 'Showing ' + shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's')
-              + (hidden > 0 ? ', ' + hidden + ' hidden by the search and status filter' : '') + '.';
+            : 'Showing ' + deadlineRows.length + ' of ' + dated + ' deadline' + (dated === 1 ? '' : 's') + '.';
+        } else if (countEl) {
+          const allOfKind = list.filter((p) => String(p.kind || 'internship') === active.kind).length;
+          countEl.textContent = unreadState ? ''
+            : 'Showing ' + active.rows.length + ' of ' + allOfKind + ' ' + active.one + (allOfKind === 1 ? '' : 's') + '.';
         }
-
-        /* The header says which column the list is sorted by, and which way, in the one place a
-           screen reader and an eye both look for it. The mark itself is drawn in CSS, so this only
-           moves the state onto the header. */
-        document.querySelectorAll('#emp-postings-table th[aria-sort]').forEach((th) => {
-          const btn = th.querySelector('button[data-sort]');
-          const on = !!btn && btn.getAttribute('data-sort') === postingSort.key;
-          th.setAttribute('aria-sort', on ? (postingSort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
-        });
 
         /* A control that cannot do anything is not offered: Clear filters is off until a filter is
            on, and the export is off when no row is on the screen to write. */
         const clearBtn = document.getElementById('emp-postings-clear');
         if (clearBtn) clearBtn.disabled = !(term || f !== 'all');
         const exportBtn = document.getElementById('emp-postings-export');
-        if (exportBtn) exportBtn.disabled = !shown.length;
+        if (exportBtn) exportBtn.disabled = !active.rows.length || active.kind === DEADLINE_TAB.kind;
       }
 
       /* The export writes the rows on the screen, in the order they are on the screen, with the
@@ -2144,7 +2430,7 @@
           } else {
             filterNote.hidden = false;
             filterNote.textContent = 'Showing ' + rows.length + ' of ' + total + ' application' + (total === 1 ? '' : 's')
-              + ' for ' + filterTitle + '. The figures above count every application to your postings.';
+              + ' for ' + filterTitle + '.';
           }
         }
         renderEmployerExecutiveOverview();
@@ -2159,24 +2445,139 @@
          this employer's postings, the applications the applicant read returned, the decisions the
          approval history drew. No request is made for a strip, so a strip cannot disagree with the
          list under it. A strip with nothing live in it is not drawn at all. */
+      /* The icons the figures wear. One stroke set, the same weight as the rest of the page, and a
+         shape that says what is counted before the label is read: a tick for what is live, a clock
+         for what waits, a pause for what is stopped, a calendar for what ran out. */
+      const EMP_FIG_ICONS = {
+        live: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.5 2.6 4.5-5.2"/></svg>',
+        awaiting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3.2 1.9"/></svg>',
+        stopped: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>',
+        expired: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10.5h18"/><path d="M9.6 14.6l4.8 4M14.4 14.6l-4.8 4"/></svg>',
+        revoked: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
+        inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5h4.5l1.6 2.6h5.8l1.6-2.6H21"/><path d="M5.4 4.5h13.2l2.4 8v5.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V12.5z"/></svg>',
+        decided: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg>',
+        withdrawn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5L4 9.5l5-5"/><path d="M4 9.5h10a6 6 0 0 1 0 12h-3"/></svg>',
+        decision: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 3v5.9c0 4.1-3 7.5-7 9.2-4-1.7-7-5.1-7-9.2V6.2z"/><path d="M9 12.2l2.1 2.1 4-4.2"/></svg>',
+        dot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/></svg>'
+      };
+
+      /* The figures on this page, in one shape: an icon, the label, then the number underneath.
+         The same card for every strip, so the postings figures and the applicants figures are read
+         the same way rather than one strip putting its number on top and the next putting it under.
+         A figure with nothing behind it prints the words in `empty` instead of a zero, and the
+         number carries the mark that makes it count again when its section is opened. */
+      function empFigures(items) {
+        items = (items || []).filter(Boolean);
+        const absent = (it) => {
+          if (it.value == null || it.value === '') return true;
+          return it.zero ? false : Number(it.value) === 0;
+        };
+        if (!items.length || (!items.some((it) => !absent(it)) && !items.always)) return '';
+        return '<div class="hyt-figs">' + items.map((it) => {
+          const zero = absent(it);
+          const big = zero ? (it.empty || 'None yet') : String(it.value);
+          /* One of a thing is not "1 applications": the singular comes from `one` and only an
+             exact 1 uses it. */
+          const label = (!zero && String(it.value) === '1' && it.one) ? it.one : it.label;
+          const tag = it.goto ? 'button' : 'div';
+          const attrs = it.goto ? ' type="button" data-goto="' + escHtml(it.goto) + '"' : '';
+          return '<' + tag + ' class="hyt-figcard' + (zero ? ' is-empty' : '') + '"' + attrs + '>'
+            + '<span class="hyt-figcard-top">'
+            + '<span class="hyt-figcard-icon" aria-hidden="true">' + (EMP_FIG_ICONS[it.icon] || EMP_FIG_ICONS.dot) + '</span>'
+            + '<span class="hyt-figcard-label">' + escHtml(label) + '</span></span>'
+            + '<strong class="hyt-figcard-value"' + (zero ? '' : ' data-count-replay') + '>' + escHtml(big) + '</strong>'
+            /* No line under the figure. A scope a number needs belongs in its label, at the
+               label's size; anything else was a sentence existing to justify a number. */
+            + '</' + tag + '>';
+        }).join('') + '</div>';
+      }
+
+      /* A figure that names rows is a door into them, the same as the strip it replaced. */
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest && e.target.closest('.hyt-figcard[data-goto]');
+        if (!card) return;
+        const el = document.getElementById(card.getAttribute('data-goto'));
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      /* What is left on a deadline, and what has already passed. A deadline is a day, so it holds
+         until the end of that day - the same boundary isPastDeadline draws, so a row cannot read
+         "Expired" beside a timer that still counts. Every edge is written out rather than rounded
+         away: a deadline today reads in hours, one that has just gone says so, and one months away
+         reads in days. */
+      function deadlineLeft(deadline, now) {
+        const d = String(deadline || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+        const end = new Date(d + 'T23:59:59').getTime();
+        if (isNaN(end)) return null;
+        const ms = end - (now == null ? Date.now() : now);
+        const past = ms < 0;
+        const left = Math.abs(ms);
+        const mins = Math.floor(left / 60000);
+        const hours = Math.floor(left / 3600000);
+        const days = Math.floor(left / 86400000);
+        /* Plain words, one unit: minutes inside the hour, hours inside the day, days after that.
+           "220 days" beside the date says everything "220 days left" did, and it reads as a product
+           rather than a log line. A deadline that has gone says so in words, so a row can never be
+           read as still running. */
+        let text;
+        if (mins < 1) {
+          text = past ? 'Ended just now' : 'Closes today';
+        } else if (hours < 1) {
+          text = past ? 'Ended ' + mins + ' min ago' : mins + ' min';
+        } else if (days < 1) {
+          text = past ? 'Ended ' + hours + (hours === 1 ? ' hour ago' : ' hours ago') : hours + (hours === 1 ? ' hour' : ' hours');
+        } else {
+          text = past ? 'Ended ' + days + (days === 1 ? ' day ago' : ' days ago') : days + (days === 1 ? ' day' : ' days');
+        }
+        return { text, past, soon: !past && ms <= 2 * 86400000, days, ms };
+      }
+
+      function deadlineLeftHtml(deadline, inline) {
+        const l = deadlineLeft(deadline);
+        if (!l) return '';
+        return '<span class="hyt-deadline-left' + (inline ? ' is-inline' : '') + (l.past ? ' is-past' : (l.soon ? ' is-soon' : ''))
+          + '" data-deadline="' + escHtml(String(deadline).slice(0, 10)) + '">' + escHtml(l.text) + '</span>';
+      }
+
+      /* One timer for the page. It rewrites the words in the cells it already drew and never
+         redraws a table, so a row cannot lose its place, its sort or its focus while the clock
+         moves; it writes only when the words have changed, and it does nothing at all while the
+         tab is in the background. */
+      function startDeadlineTicker() {
+        const tick = () => {
+          if (document.visibilityState === 'hidden') return;
+          document.querySelectorAll('[data-deadline]').forEach((el) => {
+            const l = deadlineLeft(el.getAttribute('data-deadline'));
+            if (!l) return;
+            if (el.textContent !== l.text) el.textContent = l.text;
+            el.classList.toggle('is-past', l.past);
+            el.classList.toggle('is-soon', l.soon);
+          });
+        };
+        tick();
+        window.setInterval(tick, 30000);
+        document.addEventListener('visibilitychange', tick);
+      }
+
       function renderEmployerStrips() {
-        const C = window.HYT_CHARTS;
-        if (!C || typeof C.strip !== 'function') return;
-        const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
+        const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = empFigures(items); };
 
         const postings = readPostings();
-        const byStatus = (st) => postings.filter((p) => p.status === st).length;
-        /* The three cells have to account for every posting this seat published, or the strip
-           says "of 3 you published" over cells that add to 2: a revoked posting is off the board
-           and belongs in the cell that says so. */
         /* Every cell prints a numeral, including zero: the row read "1 live posting" beside "None
            waiting" and "None revoked", which is two systems of notation in one strip, and a reader
            cannot compare a word with a number. `zero: true` is the same flag the applicants strip
            already uses for its fourth cell. */
+        /* One cell per state, so every posting is in exactly one of them and the cells add up to
+           the number they sit under. postingState is the same function the table's status cell
+           reads, which is what keeps the two from telling different stories about one row. */
+        const byState = (st) => postings.filter((p) => postingState(p) === st).length;
         fill('emp-strip-postings', postingsRead.done ? [
-          { value: byStatus('Active'), label: 'live postings', one: 'live posting', basis: 'of ' + postings.length + ' you published', goto: 'emp-postings-table', zero: true },
-          { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-postings-table', zero: true },
-          { value: byStatus('Revoked'), label: 'revoked', basis: 'taken down by an admin', goto: 'emp-postings-table', zero: true }
+          { value: byState('live'), label: 'Live', icon: 'live', goto: 'emp-postings-tabs', zero: true },
+          { value: byState('awaiting'), label: 'Awaiting review', icon: 'awaiting', goto: 'emp-postings-tabs', zero: true },
+          { value: byState('stopped'), label: 'Stopped', icon: 'stopped', goto: 'emp-postings-tabs', zero: true },
+          { value: byState('expired'), label: 'Expired', icon: 'expired', goto: 'emp-postings-tabs', zero: true },
+          { value: byState('revoked'), label: 'Revoked', icon: 'revoked', goto: 'emp-postings-tabs', zero: true }
         ] : []);
 
         const rows = applicantState.rows || [];
@@ -2193,10 +2594,10 @@
            strip follows. */
         const withdrawn = rows.filter((r) => String(r.status || '') === 'withdrawn').length;
         fill('emp-strip-applicants', [
-          { value: rows.length, label: 'applications', one: 'application', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
-          { value: waiting, label: 'waiting on you', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
-          { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' },
-          { value: withdrawn, label: 'withdrawn', basis: 'taken back by the student', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
+          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', goto: 'emp-applicants-table', empty: 'Nothing yet' },
+          { value: waiting, label: 'Waiting on you', icon: 'awaiting', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
+          { value: decided, label: 'Decided', icon: 'decided', goto: 'emp-applicants-table', empty: 'Nothing decided' },
+          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
         ]);
 
         /* Decisions are counted from the record the history is drawn from, not from the nodes
@@ -2207,7 +2608,7 @@
           ? approvalRecord.rows.filter((p) => { const A = window.HYT_APPROVALS; return A ? A.stateOf(p).status !== 'pending' : false; }).length
           : null;
         fill('emp-strip-approvals', decidedCount == null ? [] : [
-          { value: decidedCount, label: 'decisions recorded', one: 'decision recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
+          { value: decidedCount, label: 'Decisions recorded', one: 'Decision recorded', icon: 'decision', goto: 'emp-approval-history', empty: 'No decisions yet' }
         ]);
 
         renderPostingsStripSource();
@@ -2279,16 +2680,15 @@
         /* Three states, the same three the postings strip has, and only the first is a number: a
            count with the rule it was counted by, a read that failed, and no server to ask. */
         if (followerState.count === null) {
-          line.textContent = followerState.error
-            ? 'Followers: no number to print - ' + followerState.error + '.'
-            : 'Reading the follower count...';
+          line.textContent = followerState.error ? 'No follower count right now.' : 'Reading followers...';
           line.hidden = false;
           return;
         }
-        const rule = followerState.rule ? followerState.rule.charAt(0).toUpperCase() + followerState.rule.slice(1) : '';
-        line.innerHTML = '<b>' + followerState.count + '</b> ' + (followerState.count === 1 ? 'person follows' : 'people follow')
-          + ' your organisation' + (rule ? ' &middot; ' + escHtml(rule) : '') + '.';
-        line.hidden = false;
+        /* One plain sentence. The rule it was counted by was a footnote in the hero, which is the
+           first thing a reader sees: the number is the answer, and how it was counted is not. */
+        line.innerHTML = followerState.count === 0
+          ? 'No one follows your organisation yet.'
+          : '<b>' + followerState.count + '</b> ' + (followerState.count === 1 ? 'person follows' : 'people follow') + ' your organisation.';
       }
 
       async function loadFollowers() {
@@ -2385,47 +2785,6 @@
               + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')) + '">' + postingStatusLabel(p.status) + '</span>' + pill + '</div></div>';
           }).join('') + '</div>'
             : '<p class="text-muted" style="margin:0;font-size:.88rem;">Nothing posted yet. Publish an internship or a course and its approval state shows here.</p>';
-        }
-
-        const dlEl = document.getElementById('emp-deadlines');
-        if (dlEl) {
-          const dated = postings.filter((p) => p.deadline && p.status !== 'Revoked').slice()
-            .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
-          dlEl.innerHTML = dated.length ? dated.slice(0, 4).map((p) => {
-            const days = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
-            const tone = isNaN(days) ? '' : days < 0 ? 'is-past' : days <= 30 ? 'is-soon' : '';
-            const when = isNaN(days) ? '' : days < 0 ? 'deadline passed' : days + ' day' + (days === 1 ? '' : 's') + ' left';
-            /* Two postings can share a title and a deadline; the track is what tells them apart
-               without opening either one. */
-            const track = p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + (window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty) + '</span>' : '';
-            return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + track + '</span>'
-              + '<span class="hyt-deadline-date">' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) + ' · ' + when + '</span></div>';
-          }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
-          /* Four rows is as many as this card draws. A fifth dated posting used to disappear with
-             nothing saying so, which reads as a posting with no deadline rather than a list that
-             stopped. The card says how many it is not showing. */
-          if (dated.length > 4) {
-            dlEl.innerHTML += '<p class="text-muted" style="margin:.55rem 0 0;font-size:.8rem;">and '
-              + (dated.length - 4) + ' more with a later deadline.</p>';
-          }
-
-          /* The two figures at the card's foot. A posting whose deadline has already passed is not
-             "closing in 7 days", so the count starts at today; with no dated posting the row is not
-             drawn at all rather than printed as two zeros over the sentence above it. */
-          const mini = document.getElementById('emp-deadline-mini');
-          if (mini) {
-            const within = (days) => dated.filter((p) => {
-              const d = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
-              return !isNaN(d) && d >= 0 && d <= days;
-            }).length;
-            const seven = within(7);
-            const fourteen = within(14);
-            mini.innerHTML = dated.length
-              ? '<div><dt>Inside a week</dt><dd>' + seven + '</dd></div>'
-                + '<div><dt>Inside a fortnight</dt><dd>' + fourteen + '</dd></div>'
-              : '';
-            mini.hidden = !dated.length;
-          }
         }
 
         const actEl = document.getElementById('emp-recent-activity');
@@ -2810,8 +3169,26 @@
         /* Sorting is a header press, one control per column: pressing the column the list is
            already sorted by turns it round, and pressing a new one starts at the end of it a reader
            wants first - newest, soonest, most applications. */
-        const postTable = document.getElementById('emp-postings-table');
+        /* Both live on containers that are never replaced: the table itself is re-rendered on every
+           change, so a listener on it would be lost with the first repaint. */
+        const postTabs = document.getElementById('emp-postings-tabs');
+        if (postTabs) postTabs.addEventListener('click', (e) => {
+          const tab = e.target.closest('[data-tab]');
+          if (!tab) return;
+          postingTab = tab.getAttribute('data-tab');
+          renderPostings();
+        });
+
+        const postTable = document.getElementById('emp-manage-postings-list');
         if (postTable) postTable.addEventListener('click', (e) => {
+          const pbtn = e.target.closest('button[data-sort-provider]');
+          if (pbtn) {
+            const key = pbtn.getAttribute('data-sort-provider');
+            if (providerSort.key === key) providerSort.dir = providerSort.dir === 'asc' ? 'desc' : 'asc';
+            else { providerSort.key = key; providerSort.dir = key === 'courses' ? 'desc' : 'asc'; }
+            renderPostings();
+            return;
+          }
           const btn = e.target.closest('button[data-sort]');
           if (!btn) return;
           const key = btn.getAttribute('data-sort');
@@ -2870,6 +3247,67 @@
           if (idx === -1) return;
           const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
           const row = list[idx];
+
+          if (action === 'view') {
+            /* The row's own values into the board's own renderer: the card a student gets, for this
+               posting, without leaving the table. */
+            const C = window.HYT_CARDS;
+            const panel = document.getElementById('emp-post-view');
+            const stage = document.getElementById('emp-post-view-card');
+            const sub = document.getElementById('emp-post-view-sub');
+            if (!C || !panel || !stage) return;
+            const isCourse = String(row.kind || '') === 'course';
+            stage.innerHTML = C.renderUnifiedCard({
+              id: row.id,
+              title: row.title,
+              orgName: row.org || (currentUser && currentUser.name) || 'Partner Organization',
+              kind: row.kind || 'internship',
+              faculty: row.faculty,
+              location: row.location,
+              deadline: row.deadline,
+              description: row.description,
+              applyUrl: row.url,
+              apply_url: row.url,
+              source: 'employer'
+            }, isCourse ? 'course' : 'internship', { inPages: true, noFollow: true });
+            if (sub) {
+              const st = postingState(row);
+              sub.textContent = POSTING_STATE_LABEL[st]
+                + (st === 'live' ? ' - on the board now.' : st === 'stopped' ? ' - off the board until you restore it.' : st === 'expired' ? ' - its deadline has passed, so the board is not taking applications to it.' : st === 'awaiting' ? ' - it reaches the board once an admin approves it.' : ' - an admin took it down.');
+            }
+            panel.hidden = false;
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+
+          if (action === 'stop' || action === 'restore') {
+            /* Stopping is the take-down that can be undone: the row, its text and the admin's
+               decision stay, and the posting leaves the board until it is restored. */
+            btn.disabled = true;
+            if (serverMode) {
+              try {
+                if (action === 'stop') await window.HYT_SERVER.opportunities.stop(id);
+                else await window.HYT_SERVER.opportunities.restore(id);
+              } catch (err) {
+                btn.disabled = false;
+                postingsSay('Not ' + (action === 'stop' ? 'stopped' : 'restored') + ': ' + String((err && err.message) || err), true);
+                return;
+              }
+            }
+            const approved = !!(row.approval && (row.approval.status === 'approved_permanent' || row.approval.status === 'approved_once'));
+            writePostings(readPostings().map((p) => String(p.id) === String(id)
+              ? Object.assign({}, p, {
+                status: action === 'stop' ? 'Stopped' : (approved ? 'Active' : 'Pending review'),
+                stoppedAt: action === 'stop' ? new Date().toISOString() : null
+              })
+              : p));
+            if (serverMode) await syncPostingsFromServer();
+            renderPostings();
+            postingsSay(action === 'stop'
+              ? 'Stopped. It is off the board and stays in this table; Restore puts it back.'
+              : 'Back on the board.');
+            return;
+          }
 
           if (action === 'delete') {
             // The row has to go from the server and from the card. A delete that only clears
@@ -3031,8 +3469,108 @@
         }, true);
       })();
 
+      /* ---- step two: the card, before anything is written -------------------------------- */
+      /* The form's own button shows the posting as a candidate will see it. Nothing is written
+         until the reader has looked at that card and pressed Publish on it, which is the flow he
+         described: write, see it as a card, then publish. */
+      let empPublishing = false;
+
+      function empPreviewValues() {
+        const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+        return {
+          title: val('post-title'),
+          org: val('post-org'),
+          kind: val('post-kind') || 'internship',
+          faculty: val('post-faculty'),
+          location: val('post-location'),
+          deadline: val('post-deadline'),
+          url: val('post-url'),
+          description: val('post-description')
+        };
+      }
+
+      function hidePostingPreview() {
+        const panel = document.getElementById('emp-preview-panel');
+        const form = document.getElementById('emp-post-form');
+        const formCard = form ? form.closest('.hyt-panel-card') : null;
+        if (panel) panel.hidden = true;
+        if (formCard) formCard.hidden = false;
+      }
+
+      function showPostingPreview() {
+        const C = window.HYT_CARDS;
+        const stage = document.getElementById('emp-preview-card');
+        const panel = document.getElementById('emp-preview-panel');
+        const note = document.getElementById('emp-preview-note');
+        const form = document.getElementById('emp-post-form');
+        if (!stage || !panel || !form || !C || typeof C.renderUnifiedCard !== 'function') return false;
+        const v = empPreviewValues();
+        if (!v.title || !v.org) {
+          postingsSay('A posting needs a title and the organisation it is for before it can be shown as a card.', true);
+          return false;
+        }
+        const isCourse = v.kind === 'course';
+        /* The card's own renderer, from the form's values and nothing else. The id only seeds the
+           designed cover; the published row gets its id from the server, so that cover can differ,
+           and the note under the card says so rather than promising a picture this step cannot
+           choose. */
+        const item = {
+          id: 'preview:' + (v.title + '|' + v.org).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          title: v.title,
+          orgName: v.org,
+          kind: v.kind,
+          faculty: v.faculty,
+          location: v.location,
+          deadline: v.deadline,
+          description: v.description,
+          applyUrl: v.url,
+          apply_url: v.url,
+          source: 'employer'
+        };
+        stage.innerHTML = C.renderUnifiedCard(item, isCourse ? 'course' : 'internship', { inPages: true, noFollow: true });
+        if (note) {
+          note.textContent = 'No course linked, so the card has no cover.';
+        }
+        const formCard = form.closest('.hyt-panel-card');
+        if (formCard) formCard.hidden = true;
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+
+      const viewClose = document.getElementById('emp-post-view-close');
+      if (viewClose) viewClose.addEventListener('click', () => {
+        const panel = document.getElementById('emp-post-view');
+        if (panel) panel.hidden = true;
+      });
+
+      const previewBack = document.getElementById('emp-preview-back');
+      if (previewBack) previewBack.addEventListener('click', () => {
+        hidePostingPreview();
+        const title = document.getElementById('post-title');
+        if (title) title.focus();
+        const form = document.getElementById('emp-post-form');
+        const formCard = form ? form.closest('.hyt-panel-card') : null;
+        if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      const previewPublish = document.getElementById('emp-preview-publish');
+      if (previewPublish) previewPublish.addEventListener('click', () => {
+        empPublishing = true;
+        const form = document.getElementById('emp-post-form');
+        if (form) form.requestSubmit();
+      });
+
       document.getElementById('emp-post-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          /* Step one: show the card. The publish path below runs only when the reader pressed
+             Publish on the preview, so a form submission can never write a posting nobody saw. */
+          if (!empPublishing) {
+            showPostingPreview();
+            return;
+          }
+          empPublishing = false;
+          hidePostingPreview();
           if (window.HYT_READ_ONLY) {
             const ds = document.getElementById('emp-post-status');
             if (ds) { ds.textContent = 'Not sent: publishing needs an account.'; ds.style.color = 'var(--danger-600)'; }
@@ -3161,6 +3699,10 @@
         // Server mode: the postings this seat submitted live on the server, and the server is
         // the copy that counts. With the server off this does nothing.
         syncPostingsFromServer();
+
+        /* The deadline timers start once, here. One timer walks the cells already on the page and
+           rewrites only their words, so the table is never redrawn to move a clock. */
+        startDeadlineTicker();
 
         // The overview's approval card and the Approval History section draw from the same
         // rows. When the server answers, they redraw from it, or a posting deleted a second
@@ -3580,104 +4122,37 @@
   <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 <script src="../js/count-up.js"></script>
-  <!-- The section bar: it moves the workspace with the same select() the rail uses, and it reads
-       its own position back from whichever section is active, so the bar and the rail can never
-       disagree about where the page is. It also keeps the bar parked under the top bar, whose
-       height is measured rather than assumed - the capsule grows a line on a narrow window. -->
+  <!-- Figures count when their section is opened, not while it is off the screen. A strip is
+       drawn the moment its rows are read, which for eight of the nine sections is while the
+       section is still hidden, so a count started on load would finish where nobody could see it.
+       This scans a section's figures at the moment the section becomes the one on the screen. A
+       reader who has turned motion down gets the final number at once, from the count-up itself. -->
   <script>
   (function () {
-    var bar = document.getElementById('emp-subbar');
-    if (!bar) return;
     var main = document.getElementById('employer-workspace-main');
-
-    function measureTopbar() {
-      var top = document.querySelector('.hyt-ws-topbar');
-      if (!top) return;
-      /* The bar is sticky with its own offset from the top of the window, so what the section bar
-         has to clear is that offset plus the bar's height - not the height alone. */
-      var offset = parseFloat(getComputedStyle(top).top) || 0;
-      var h = Math.round(top.getBoundingClientRect().height + offset);
-      if (h > 0) document.documentElement.style.setProperty('--hyt-topbar-h', h + 'px');
-    }
-    measureTopbar();
-    window.addEventListener('resize', measureTopbar);
-    window.addEventListener('load', measureTopbar);
-    setTimeout(measureTopbar, 400);
-    setTimeout(measureTopbar, 1500);
-    /* The top bar is injected by the shared shell after this script runs, so its size is watched
-       rather than guessed once. */
-    if (typeof ResizeObserver !== 'undefined') {
-      var watched = null;
-      var watchTop = function () {
-        var top = document.querySelector('.hyt-ws-topbar');
-        if (!top || top === watched) return;
-        watched = top;
-        new ResizeObserver(measureTopbar).observe(top);
-        measureTopbar();
-      };
-      watchTop();
-      setTimeout(watchTop, 600);
-    }
-
-    var marks = Array.prototype.slice.call(bar.querySelectorAll('[data-section]'));
-
-    /* A mark exists for every place the bar names. A place this page does not have yet stays
-       named and not pressable, and the moment its section lands on the page the mark becomes a
-       real destination with no further change. */
-    function enableWhatExists() {
-      marks.forEach(function (m) {
-        var id = m.getAttribute('data-section');
-        var section = document.querySelector('.hyt-ws-section[data-ws-section="' + id + '"]');
-        if (section) {
-          m.disabled = false;
-          m.removeAttribute('title');
-        }
+    if (!main || !window.HYT_COUNT) return;
+    function count(section) {
+      if (!section) return;
+      Array.prototype.forEach.call(section.querySelectorAll('[data-count-replay]'), function (el) {
+        /* replay, not animate: the figure already counted once when its rows were read, so the
+           record of that has to be cleared for it to count again in front of the reader. */
+        if (typeof window.HYT_COUNT.replay === 'function') window.HYT_COUNT.replay(el);
+        else window.HYT_COUNT.animate(el);
       });
     }
-
-    function activeSection() {
-      var sec = document.querySelector('.hyt-ws-section.active[data-ws-section]');
-      return sec ? sec.getAttribute('data-ws-section') : 'overview';
-    }
-
-    function sync() {
-      var id = activeSection();
-      marks.forEach(function (m) {
-        if (m.getAttribute('data-section') === id) m.setAttribute('aria-current', 'page');
-        else m.removeAttribute('aria-current');
+    var current = main.querySelector('.hyt-ws-section.active');
+    count(current);
+    if (!('MutationObserver' in window)) return;
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        var on = main.querySelector('.hyt-ws-section.active');
+        if (on && on !== current) { current = on; count(on); }
       });
-      var on = bar.querySelector('[aria-current="page"]');
-      if (on && on.scrollIntoView) {
-        var r = on.getBoundingClientRect();
-        if (r.left < 0 || r.right > window.innerWidth) on.scrollIntoView({ block: 'nearest', inline: 'center' });
-      }
-    }
-
-    bar.addEventListener('click', function (e) {
-      var m = e.target.closest('[data-section]');
-      if (!m || m.disabled) return;
-      var id = m.getAttribute('data-section');
-      if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
-        window.HYT_WORKSPACE.select(id);
-      } else {
-        window.location.hash = id;
-      }
-      sync();
-    });
-
-    window.addEventListener('hashchange', function () { enableWhatExists(); sync(); });
-    /* The rail, the bar and a button inside a section all change the same class on the same
-       element, so one observer keeps the bar honest however the section was reached. */
-    if (main && typeof MutationObserver !== 'undefined') {
-      var queued = false;
-      new MutationObserver(function () {
-        if (queued) return;
-        queued = true;
-        window.requestAnimationFrame(function () { queued = false; enableWhatExists(); sync(); });
-      }).observe(main, { subtree: true, attributes: true, attributeFilter: ['class'] });
-    }
-    enableWhatExists();
-    sync();
+    }).observe(main, { subtree: true, attributes: true, attributeFilter: ['class'] });
   })();
   </script>
 </body>
