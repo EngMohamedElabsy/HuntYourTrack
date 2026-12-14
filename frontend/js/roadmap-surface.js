@@ -82,10 +82,14 @@
             <p id="hyt-join-why" class="hyt-join-why" role="status"></p>
         </section>
 
+        <!-- Both of these open by default. Closed, they were two titles with nothing under them,
+             and the owner read them twice as empty bars with nothing to offer. A panel that holds
+             one switch or one form shows the switch or the form; collapsing it is the reader's
+             choice, not the page's. -->
         <!-- The plan's settings live in one panel so the next setting has somewhere to go. It
              holds one real setting today - whether the cards carry their numbers - rather than a
              row of switches nobody asked for. -->
-        <details class="hyt-settings-bar" aria-label="Plan settings">
+        <details class="hyt-settings-bar" aria-label="Plan settings" open>
             <summary class="hyt-settings-summary">Plan settings</summary>
             <div class="hyt-settings-body">
                 <label class="hyt-settings-switch">
@@ -96,7 +100,7 @@
             </div>
         </details>
 
-        <details class="hyt-own-bar" aria-label="Your own boxes">
+        <details class="hyt-own-bar" aria-label="Your own boxes" open>
             <summary class="hyt-own-summary">Your own box</summary>
             <p class="hyt-own-hint">Something you did that is not in the catalogue: a workshop, a competition, a project, a job. It is your record, and the site does not check it.</p>
             <div class="hyt-own-row">
