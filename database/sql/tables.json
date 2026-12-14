@@ -8,6 +8,7 @@
   ],
   "tables": {
     "core": [
+      "account_media",
       "accounts",
       "app_password_resets",
       "app_sessions",
