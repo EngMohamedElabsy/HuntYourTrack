@@ -301,15 +301,51 @@
     if (!anchor || !anchor.parentNode) return;
     anchor.parentNode.insertBefore(cv, anchor);
 
+    /* Two columns, both of them carrying content: the plan, what was saved and the applications
+       down the left; the badge set down the right, at whatever height its entries need. The row
+       used to be one grid row holding the plan beside the badges, so its height was the badges'
+       height and the plan's short card left four hundred pixels of empty page under it. */
     var row = el('div', 'sf-overview-row');
     row.id = 'sf-overview-extras';
     row.innerHTML =
-      '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + roadmapHeading(state) + '</span></h2>'
+      '<div class="sf-overview-left" id="sf-overview-left">'
+        + '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + roadmapHeading(state) + '</span></h2>'
         + roadmapRows(state) + '</section>'
-      + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
+      + '</div>'
+      + '<div class="sf-overview-right">'
+        + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
         + badgeEarned(state) + ' of ' + badgeTotal(state) + '</span></h2>'
-        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>';
+        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>'
+      + '</div>';
     cv.parentNode.insertBefore(row, cv.nextSibling);
+    try { overviewColumnCards(); } catch (e) {}
+  }
+
+  /* The two chart cards that belong under the plan: what was saved, and the applications by
+     status. They are the page's own nodes, drawn by its own renderer, so this moves the cards
+     rather than redrawing them - every chart, handler and id inside them stays as it was born.
+   *
+   * The page can redraw that grid after a save, which would leave a stale copy in this column and
+   * a fresh one back in the grid. So the move is written to be repeatable: it is run again when the
+   * grid's children change, and the fresh card replaces the copy that was here. */
+  function overviewColumnCards() {
+    var charts = document.getElementById('student-charts');
+    var left = document.getElementById('sf-overview-left');
+    if (!charts || !left) return;
+    var TITLES = ['What you saved', 'Applications by status'];
+    TITLES.forEach(function (title) {
+      var fresh = [].slice.call(charts.querySelectorAll('.hyt-panel-card')).filter(function (card) {
+        var head = card.querySelector('h2,h3');
+        return head && String(head.textContent || '').trim().indexOf(title) === 0;
+      })[0];
+      if (!fresh) return;
+      [].slice.call(left.querySelectorAll('.hyt-panel-card')).forEach(function (card) {
+        var head = card.querySelector('h2,h3');
+        if (card !== fresh && head && String(head.textContent || '').trim().indexOf(title) === 0) card.remove();
+      });
+      if (fresh.parentNode !== left) left.appendChild(fresh);
+    });
+    balanceOverviewColumns();
   }
 
 
@@ -676,9 +712,51 @@
     if (h > 0) root.style.setProperty('--hyt-dock-space', h + 'px');
   }
 
+  /* The page redraws its chart grid after a save; the two cards this column carries are moved
+     back into it when that happens, so the column is refilled rather than left short. */
+  function watchOverviewColumns() {
+    var charts = document.getElementById('student-charts');
+    if (!charts || charts.dataset.sfWatched || !window.MutationObserver) return;
+    charts.dataset.sfWatched = '1';
+    new MutationObserver(function () { try { overviewColumnCards(); } catch (e) {} })
+      .observe(charts, { childList: true });
+  }
+
+  /* Both columns end on the same line, at whatever width the window is.
+   *
+   * Which cards go on which side is a fixed rule, but the heights are not: the same cards are much
+   * taller in a narrow column than in a wide one, so a split that balances at 1440 leaves the right
+   * column half empty at 1337. Rather than tune two sets of columns for two widths, the taller
+   * column hands its last card to the shorter one until the two ends are within a card's line of
+   * each other. Nothing is invented and nothing is stretched - a card moves whole, with its own
+   * content and handlers - and the plan stays where it is, because the plan is the column's anchor. */
+  function balanceOverviewColumns() {
+    var left = document.getElementById('sf-overview-left');
+    var right = document.getElementById('sf-overview-right') || document.querySelector('.sf-overview-right');
+    if (!left || !right || window.innerWidth < 1021) return;
+    for (var i = 0; i < 4; i++) {
+      var lh = left.getBoundingClientRect().height;
+      var rh = right.getBoundingClientRect().height;
+      if (Math.abs(lh - rh) <= 120) break;
+      var from = lh > rh ? left : right;
+      var to = lh > rh ? right : left;
+      var kids = [].slice.call(from.children);
+      var last = kids[kids.length - 1];
+      if (!last || kids.length <= 1) break;
+      var head = last.querySelector('h2,h3');
+      if (head && /^Your roadmaps/.test(String(head.textContent || '').trim())) break;
+      to.appendChild(last);
+    }
+  }
+
   /* ------------------------------------------------------------------- start */
   function run() {
     try { measureDockSpace(); } catch (e) {}
+    try { watchOverviewColumns(); } catch (e) {}
+    window.addEventListener('resize', function () { try { balanceOverviewColumns(); } catch (e) {} });
+    /* the page draws its chart cards after its own reads answer, which is after this runs: balance
+       again once they are there, and once more after a beat, rather than trusting one moment */
+    [600, 1600, 3200].forEach(function (ms) { setTimeout(function () { try { balanceOverviewColumns(); } catch (e) {} }, ms); });
     window.addEventListener('resize', function () { try { measureDockSpace(); } catch (e) {} });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { measureDockSpace(); } catch (e) {} }, 250); });
     try { figureRow(); } catch (e) {}
