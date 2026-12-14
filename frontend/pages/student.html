@@ -468,7 +468,7 @@
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-verified-count">0</div>
+          <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
           <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
           <div class="hyt-kpi-caption" id="kpi-verified-caption" hidden></div>
           <!-- Visually hidden and read aloud; its text is copied onto the card as its tooltip, so
@@ -477,7 +477,7 @@
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-ats-score">0</div>
+          <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
           <!-- Short enough to sit on one line: it was the only label in the row that wrapped to
                two lines of capitals, and the caveat under the row says what it is measuring. -->
           <div class="hyt-kpi-label">CV overlap</div>
@@ -870,11 +870,15 @@
            and each is titled where it sits, so a reader finds theme, palette and text size without
            reading the whole page first. -->
       <h3 class="hyt-appear-group-title hyt-settings-group-title">Appearance &amp; interface</h3>
-      <div class="sf-appearance-split">
-      <div class="sf-appearance-preview-col">
+      <!-- The preview is a strip across the top of the group, not a column beside the controls.
+           As a column it left a bare band under itself while the palette list scrolled, and pinned
+           so it could follow, it sat on top of the cards that scrolled past. A header row has no
+           lane to be empty and nothing to pin. -->
+      <div class="sf-appearance-preview-row">
       <h4 class="hyt-settings-subtitle sf-appearance-heading">What you will see</h4>
       <div class="sf-appearance-preview" id="sf-appearance-preview" aria-hidden="true"></div>
       </div>
+      <div class="sf-appearance-split">
       <div class="sf-appearance-controls">
       <h4 class="hyt-settings-subtitle">Theme and palette</h4>
       <div id="hyt-design" class="hyt-panel-card hyt-appearance"></div>
@@ -1867,9 +1871,13 @@
           host.innerHTML = html;
         };
         try {
-          const favs = (window.HYT_CATALOG && window.HYT_CATALOG.getFavorites) ? window.HYT_CATALOG.getFavorites() : null;
-          const courses = ((favs && favs.courses) || []).length;
-          const opps = ((favs && favs.opportunities) || []).length;
+          /* One store on one card: the number above this strip is serverLists.saves.length, so the
+             split is counted from the same rows. It used to read the browser's own favourites, so a
+             student who saved on another device read "3 saved items" over a split of one course and
+             one internship - two stores disagreeing inside one card. */
+          const rows = Array.isArray(serverLists.saves) ? serverLists.saves : [];
+          const courses = rows.filter((r) => String(r.item_type || '') === 'course').length;
+          const opps = rows.filter((r) => { const k = String(r.item_type || ''); return k === 'internship' || k === 'job'; }).length;
           /* Each kind gets its own hue from the categorical palette. The chart ramp mixes toward
              the card colour, so a second segment came out grey - which is a colour that says
              "no data" sitting next to one that says "courses". */
