@@ -1,0 +1,83 @@
+import { test, expect } from '@playwright/test';
+
+/* An internship card now says how long the internship runs and when the application closes.
+
+   The job card beside it printed Posted, and the internship card printed neither: a reader
+   choosing between two internships could not tell a two-month summer placement from a twelve-month
+   one, or that one of them closes on 31 March. Both facts are the record's own fields - `term`
+   ("8 - 16 weeks") and `deadline` - so both print where the record states them, and a record that
+   states neither prints no line at all rather than an invented one.
+
+   The card is drawn by renderUnifiedCard, which the page exposes, so this drives the real renderer
+   with a record of each kind rather than hunting the catalogue for a row that happens to carry
+   both fields. */
+
+const record = (extra: Record<string, unknown>) => ({
+  id: 'spec-internship-1',
+  title: 'Global Health Internship Programme',
+  orgName: 'World Health Organization',
+  type: 'internship',
+  desc: 'Practical experience in public health, epidemiology and health policy.',
+  region: 'North America',
+  applyUrl: 'https://example.org/apply',
+  language: '',
+  ...extra
+});
+
+test.describe('an internship card states its duration and its closing date', () => {
+  test('a record with a term and a deadline prints both, and one with neither prints neither', async ({ page }) => {
+    await page.goto('/pages/internships.html');
+    await expect(page.locator('#opps-grid, #opportunities-grid, main').first()).toBeVisible({ timeout: 20000 });
+
+    const result = await page.evaluate(() => {
+      const cards = (window as any).HYT_CARDS;
+      if (!cards || typeof cards.renderUnifiedCard !== 'function') return { missing: true };
+      const text = (html: string) => {
+        const host = document.createElement('div');
+        host.innerHTML = html;
+        return (host.textContent || '').replace(/\s+/g, ' ');
+      };
+      const full = cards.renderUnifiedCard(
+        { id: 'spec-1', title: 'Global Health Internship Programme', orgName: 'World Health Organization',
+          type: 'internship', desc: 'Practical experience in public health.', region: 'North America',
+          applyUrl: 'https://example.org/apply', language: '', term: '8 - 16 weeks',
+          deadline: '2027-03-31', location: 'Geneva, Switzerland' }, 'internship', { noFollow: true });
+      const bare = cards.renderUnifiedCard(
+        { id: 'spec-2', title: 'Global Health Internship Programme', orgName: 'World Health Organization',
+          type: 'internship', desc: 'Practical experience in public health.', region: 'North America',
+          applyUrl: 'https://example.org/apply', language: '' }, 'internship', { noFollow: true });
+      return { full: text(full), bare: text(bare) };
+    });
+
+    expect((result as any).missing).toBeFalsy();
+    expect((result as any).full).toContain('Duration: 8 - 16 weeks');
+    expect((result as any).full).toContain('Apply by: 31 Mar 2027');
+    expect((result as any).full).toContain('Where: Geneva');
+    /* the record states neither, so the card claims neither */
+    expect((result as any).bare).not.toContain('Duration:');
+    expect((result as any).bare).not.toContain('Apply by:');
+  });
+
+  test('every card on the internships page prints exactly the facts its own record carries', async ({ page }) => {
+    await page.goto('/pages/internships.html');
+    await page.waitForSelector('article.hyt-unified-card', { timeout: 20000 });
+    await page.waitForTimeout(3000);
+    const offenders = await page.evaluate(async () => {
+      const rows = await fetch('/data/opportunities.json').then((r) => r.json()).catch(() => []);
+      const byId = new Map<string, any>((rows || []).map((r: any) => [String(r.id), r]));
+      const out: string[] = [];
+      document.querySelectorAll('article.hyt-unified-card').forEach((card) => {
+        const id = card.getAttribute('data-id') || '';
+        const row: any = byId.get(id);
+        if (!row) return;
+        const text = (card.textContent || '').replace(/\s+/g, ' ');
+        const term = String(row.term || row.termEn || '').trim();
+        const closes = row.deadline || row.endDate;
+        if (/Duration:/.test(text) !== Boolean(term)) out.push(id + ' duration');
+        if (/Apply by:/.test(text) !== Boolean(closes)) out.push(id + ' deadline');
+      });
+      return out;
+    });
+    expect(offenders).toEqual([]);
+  });
+});
