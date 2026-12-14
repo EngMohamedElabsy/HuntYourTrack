@@ -162,6 +162,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!window.HYT_MANUAL) return 'Added by an administrator';
     return window.HYT_MANUAL.note(j) || 'Added by an administrator';
   }
+  /* The day the file was written. A row cannot be older than the file that carries it, and this
+     page already prints that date, so the age of a posting is measured against it rather than
+     against whatever clock the reader's machine happens to have. */
+  var AS_OF = NaN;
+  function oldPosting(j) {
+    if (!j.posted_date) return false;
+    var t = Date.parse(String(j.posted_date).slice(0, 10) + 'T12:00:00');
+    if (!isFinite(t)) return false;
+    var asOf = isFinite(AS_OF) ? AS_OF : Date.now();
+    return t < asOf - 365 * 24 * 60 * 60 * 1000;
+  }
+
   function postedOf(j) {
     if (!j.posted_date) return '';
     var d = new Date(j.posted_date);
@@ -441,9 +453,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
+      /* The badge used to read "Live posting" on every collected row. A row from 2016 under a
+         badge that says LIVE is the one claim this list cannot support - it is a snapshot read
+         from the employers' feeds, and the page says so in its own count line. So the collected
+         rows carry no badge, the hand-added ones still say they were added by hand, and the age
+         of an old posting is stated on the Posted fact below. */
       + (j.source === 'manual'
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
-          : '<span class="hyt-job-live-tag">Live posting</span>') + '</div></div>'
+          : '') + '</div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
@@ -453,7 +470,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div><dt>Type</dt><dd>' + esc(typeText(j.employment_type)) + '</dd></div>'
       + '<div><dt>Workplace</dt><dd>' + esc(workplaceOf(j)) + '</dd></div>'
       + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
-      + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j)) + '</dd></div>' : '')
+      + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j))
+          + (oldPosting(j) ? ' <span class="hyt-job-old">over a year old</span>' : '') + '</dd></div>' : '')
       + '</dl>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
@@ -687,7 +705,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        way - "matched on ..." - so a reader who has seen one recognises the other. */
     var asked = (els.q && els.q.value || '').trim();
     return 'Showing ' + drawnCount().toLocaleString() + ' of ' + total.toLocaleString()
-      + ' live ' + (total === 1 ? 'posting' : 'postings')
+      + (total === 1 ? ' posting' : ' postings')
       + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections')
       + (asked ? ', matched on title, company, location and skills' : '')
       + (postingsDated ? ' \u00b7 dated ' + postingsDated : ' \u00b7 the file records no date');
@@ -914,6 +932,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var handCount = ALL.filter(function (j) { return j.source === 'manual'; }).length;
         /* the status line above the list dates itself from the same field: the count a reader sees
            first is the one furthest from the sentence that explains the date */
+        AS_OF = data.meta.generated ? Date.parse(data.meta.generated + 'T12:00:00') : NaN;
         postingsDated = data.meta.generated
           ? new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
           : '';
@@ -927,7 +946,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? ': ' + byFeed.toLocaleString() + ' from the feed, ' + byPage.toLocaleString()
             + (byPage === 1 ? ' opened and checked on its own page.' : ' opened and checked on their own pages.')
           : '.';
-        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' live postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
           + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
