@@ -37,6 +37,8 @@
       "skill_index"
     ],
     "employer": [
+      "employer_invitations",
+      "employer_members",
       "employer_postings",
       "internship_skills",
       "internships",
