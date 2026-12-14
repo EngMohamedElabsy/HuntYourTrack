@@ -4298,7 +4298,7 @@
         };
 
         function kpiCard(o) {
-            return '<article class="hyt-kpi8-card"' + (o.title ? ' title="' + o.title + '"' : '') + ' style="--kpi-accent:' + o.accent + '">'
+            return '<article class="hyt-kpi8-card"' + (o.id ? ' data-kpi="' + o.id + '"' : '') + (o.title ? ' title="' + o.title + '"' : '') + ' style="--kpi-accent:' + o.accent + '">'
                 + '<div class="hyt-kpi8-top">'
                 + '<span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (KPI_ICONS[o.icon] || KPI_ICONS.marks) + '</svg></span>'
                 + '<span class="hyt-kpi8-label">' + o.label + '</span>'
@@ -4536,7 +4536,11 @@
                     return { courses: collected + handRows, arabic: arabicRows };
                 } catch (e) { return null; }
             })();
-            const courses = liveCatalogue ? liveCatalogue.courses : (c.courses != null ? c.courses : (d.catalog || []).length);
+            /* One answer, or none. counts.json was computed on another day, so when the file's own
+               row count has not landed this card shows no course figure at all rather than the
+               stale one - a missing number is honest, and two numbers for one catalogue on one
+               page is the defect this whole pass is about. */
+            const courses = liveCatalogue ? liveCatalogue.courses : null;
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
             const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
@@ -4552,12 +4556,12 @@
                 { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'every registered account this console can count, split by the role it holds' },
-                { from: liveCatalogue ? 'export' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses', label: 'Courses',
+                { id: 'kpi-courses', from: 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses',
                     /* The value is the catalogue's own count; the front door prints the browsable
                        total, which adds the rows an administrator typed in. The basis names both
                        sets the value leaves out, so the two numbers reconcile. */
-                    value: n(courses), title: 'Courses are counted from courses-catalog.json plus the hand-added rows that are still live. The ' + n(arabic) + ' Arabic-language rows are a separate catalogue and are not in this total.',
-                    basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list' },
+                    value: courses == null ? '\u2014' : n(courses), title: 'Courses are counted from courses-catalog.json plus the hand-added rows that are still live. The ' + n(arabic) + ' Arabic-language rows are a separate catalogue and are not in this total.',
+                    basis: (liveCatalogue ? n(Number(window.__HYT_CATALOG_FILE_ROWS) || 0) + ' in the export, ' + n(liveCatalogue.courses - (Number(window.__HYT_CATALOG_FILE_ROWS) || 0)) + ' added by hand' : 'not counted yet') + ' · ' + n(arabic) + ' Arabic-language rows are their own list' },
                 { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
