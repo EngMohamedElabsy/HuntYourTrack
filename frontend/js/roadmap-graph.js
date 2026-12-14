@@ -231,6 +231,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.layout = raw.layout === 'tree' ? 'layers'
       : (['layers', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas');
     s.track = typeof raw.track === 'string' ? raw.track : '';
+    /* The name he gave this roadmap. It lives in the plan itself, so a folder is the plan and not
+       a label kept somewhere else that could disagree with what the plan holds. */
+    s.folderName = typeof raw.folderName === 'string' ? raw.folderName.slice(0, 80) : '';
     s.updatedAt = Number(raw.updatedAt) || 0;
     /* The marker that says this plan is the ladder the page drew, not the person's work. It was
        dropped here, so the guard that keeps a ladder from being written over an account's plan
@@ -295,7 +298,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.cardText,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k]]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName]);
   }
 
   var lastSavedSnap = null;
@@ -482,6 +485,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function isUntouchedSeed() {
+    /* A plan he has named is his from that moment, even before a box is marked: the name is the
+       folder, and a folder that exists only in this browser is not a folder. Without this, naming
+       a new roadmap and leaving it pushed nothing, so the list the account answers with never held
+       the roadmap he had just made. */
+    if (state.folderName) return false;
     if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
@@ -799,6 +807,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var m = d.getMonth() + 1;
     var day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  /* The name of this roadmap, which is the folder it lives in. Renaming is a change like any
+     other: it goes through save(), so it lands on the account the same way a marked box does. */
+  function setFolderName(name) {
+    var next = String(name == null ? '' : name).trim().slice(0, 80);
+    state.folderName = next;
+    save();
+    render();
+    if (next) announce('This roadmap is called "' + next + '".');
   }
 
   function toggleDone(id) {
@@ -4842,6 +4860,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* clicking a box is a view of the board, and a test has to be able to ask for it without
        hunting for the pixel a card's link does not cover */
     focus: setFocus,
+    /* the folder name is the plan's own field, set through save() like any other change */
+    setFolderName: setFolderName,
+    folderName: function () { return state.folderName || ''; },
     /* the plan chips switch plans with the same path the track menu uses */
     openTrack: changeTrack,
     focused: function () { return focusId; },

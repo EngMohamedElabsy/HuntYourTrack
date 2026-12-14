@@ -634,3 +634,24 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
    the three tabs: the row is the page's control bar, and the chips are the account's plans at its
    end, with the export lane's "Plan file" group beside them. */
 body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
+
+/* An empty plan has nothing to lay out, zoom, join, tidy, note, reset, full-screen or number, so
+   every control that can change nothing is hidden and the page keeps the tabs, the track chooser,
+   the search field and the way to start. This is the clearest case of the rule he states about
+   the product: a control that cannot change anything should not be on the page. */
+#hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
+#hyt-roadmap-surface.is-empty-plan .hyt-join-bar,
+#hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
+
+/* The empty page's one sentence, and the control under it. No border, no frame. */
+.hyt-rm-empty-line { margin: 0 0 .5rem; color: var(--color-muted-foreground); }
+
+/* The figures carry a label and a value. A caption under them that repeats what the label says is
+   small grey print he asked to have stripped, so an empty caption takes no row at all. */
+body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
+
+/* On an empty plan the board holds one notice and one control, so it does not need to be a
+   thousand pixels of dotted nothing: it shrinks to the notice, and the page ends there instead of
+   running on past an empty canvas. "Clear roadmap" is hidden too: there is nothing to clear. */
+#hyt-roadmap-surface.is-empty-plan #hyt-graph { max-height: 320px; overflow: hidden; }
+#hyt-roadmap-surface.is-empty-plan .hyt-rm-clear { display: none; }
