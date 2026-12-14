@@ -693,6 +693,16 @@
   background: var(--color-muted);
 }
 
+/* The band a record with no cover keeps so its row agrees on one card shape: the same box a cover
+   occupies, filled with the card's own muted surface and nothing else. No shimmer, no initials, no
+   colour of its own - an empty band that looks deliberate. */
+.hyt-card-media.is-empty-band {
+  animation: none;
+  background: var(--color-muted);
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+}
+
 /* The cover is a target. A thumb goes for the picture, and the picture had no anchor, so the
    card's largest surface did nothing. The anchor covers the plate - a photographed cover and a
    designed one alike - and it sits out of the tab order with the title as the card's one route,
