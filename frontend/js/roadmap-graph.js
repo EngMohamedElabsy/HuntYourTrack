@@ -330,12 +330,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return true;
   }
 
+  /* Where the plan is, in the page's own words. It had two states, so every load of a
+     signed-in student's page said "Saved in this browser" until an edit pushed - which reads
+     as "this plan is not on your account", on the one page where the plan is the point. The
+     label now says what is true: on the account, on its way there, not there yet, or nothing
+     saved at all. "Saved in this browser" is kept for the case it describes - a visitor with
+     no session, whose plan really does live in this browser. */
   function setSaveState(kind) {
-    remote = kind === 'server' ? 'server' : 'local';
+    remote = kind === 'server' ? 'server' : (kind === 'pending' ? 'pending' : (kind === 'none' ? 'none' : 'local'));
     var badge = document.getElementById('hyt-save-state');
     if (!badge) return;
-    badge.textContent = remote === 'server' ? 'Saved to your account' : 'Saved in this browser';
+    var label = remote === 'server' ? 'Saved to your account'
+      : remote === 'pending' ? 'Saving to your account\u2026'
+        : remote === 'none' ? 'Nothing saved yet'
+          : (hasToken() ? 'Not saved to your account yet' : 'Saved in this browser');
+    if (badge.textContent !== label) badge.textContent = label;
     badge.setAttribute('data-state', remote);
+  }
+
+  /* What the badge should say for the plan as it stands. */
+  function paintSaveState() {
+    if (planSource === 'account') { setSaveState('server'); return; }
+    var holdsSomething = state.ids.length
+      || Object.keys(state.custom || {}).length
+      || (state.cards || []).length
+      || Object.keys(state.notes || {}).length;
+    if (!holdsSomething) { setSaveState('none'); return; }
+    setSaveState('local');
   }
 
   /* ── API: used when the server answers, localStorage is the floor ────────── */
@@ -427,9 +448,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function queueApiPush() {
-    if (!apiBase()) return;
+    if (!apiBase() || !hasToken()) return;
     if (apiTimer) clearTimeout(apiTimer);
-    apiTimer = setTimeout(apiPush, 900);
+    /* An edit is pushed as it happens. The 900ms debounce existed to coalesce edits, and the
+       cost was a plan stranded in one browser: a reload inside the window cancelled the timer,
+       and a load never writes. A seed has nothing to send and says nothing.
+       The badge follows: on its way, or on the account, never left on "Saving". */
+    if (!isUntouchedSeed()) setSaveState('pending');
+    apiTimer = setTimeout(apiPush, 0);
   }
 
   /* What the page drew for a track, taken after the layout has run, so a reconcile can tell a
@@ -489,8 +515,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       method: 'PUT', headers: headers, body: body, keepalive: true
     }).then(function (res) {
       var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
-      if (res.ok && type.indexOf('json') >= 0) setSaveState('server');
-    }).catch(function () { /* stays local */ });
+      if (res.ok && type.indexOf('json') >= 0) { planSource = 'account'; setSaveState('server'); }
+      else paintSaveState();
+    }).catch(function () { paintSaveState(); /* it did not reach the account, and the badge says so */ });
   }
 
   /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -537,10 +564,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function ladderForTrack(track) {
     if (!LADDERS || !Array.isArray(LADDERS.tracks)) return null;
+    var t = String(track == null ? '' : track).trim();
+    if (!t) return null;
     for (var i = 0; i < LADDERS.tracks.length; i++) {
-      if ((LADDERS.tracks[i].courseTracks || []).indexOf(track) >= 0) return LADDERS.tracks[i];
+      if ((LADDERS.tracks[i].courseTracks || []).indexOf(t) >= 0) return LADDERS.tracks[i];
+    }
+    /* A stored plan can name the family itself ("data-ai") rather than one of the course tracks
+       that family covers ("ai-deeplearning", "bioinformatics"): the family id is what the
+       first-run flow hands over and what the profile card prints, and the row keeps whatever
+       track it was written under. The scan above only knew course tracks, so a plan stored under
+       the family id resolved to no ladder at all: the account held it, the profile card read
+       "40% 2 of 5 steps done", and the roadmap page told the student their own saved plan was not
+       in the catalog and drew nothing. The family's ladder is the right answer for its own id. */
+    for (var j = 0; j < LADDERS.tracks.length; j++) {
+      if (String(LADDERS.tracks[j].id || '').trim() === t) return LADDERS.tracks[j];
     }
     return null;
+  }
+
+  /* The words a stored track value is shown under. A family id is not a slug the labels file
+     knows, so it printed as "Data Ai"; the ladder carries the name people see on the card. */
+  function labelForTrack(track) {
+    var L = ladderById(String(track == null ? '' : track).trim());
+    if (L && L.name) return L.name;
+    return window.HYT_LABELS ? window.HYT_LABELS.trackLabel(track) : String(track == null ? '' : track);
   }
 
   /* the courses the authored ladder places in one layer: the step's own courses when the ladder
@@ -1990,15 +2037,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function edgeLabel(edge) { return relationOf(edge).short; }
 
+  /* A ladder the page built does not need lines to say what order it is in: the layer bands
+     already say it. Its chain edges were drawn as curves that left a box, looped out over the
+     canvas and crossed other boxes and their text - at 1440 they swept the whole board and at 375
+     they ran across the cards - which read as a drawing that had broken rather than as an order.
+     So the auto chain is not drawn for a plan the page built; a line a student joined between two
+     boxes is still drawn, because that one is theirs and says something the bands cannot. */
+  function edgesToDraw() {
+    var built = !!(state.seeded && state.seeded.track === state.track);
+    return (state.edges || []).filter(function (e) { return !(built && e.chain === true); });
+  }
+
   function syncEdges() {
     var seen = {};
     /* how many lines arrive at each card, and which of them this one is: three cards pointing at
        one card get three different landing points on it, so the fan-in reads as three lines and
        the card does not look like it has a single connection */
     var arrivals = {};
-    state.edges.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
+    var drawn = edgesToDraw();
+    drawn.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
     var arrivalAt = {};
-    state.edges.forEach(function (edge) {
+    drawn.forEach(function (edge) {
       var from = itemFor(edge.from), to = itemFor(edge.to);
       if (!from || !to) return;
       var into = arrivals[edge.to] || 1;
@@ -3530,7 +3589,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var placeholder = '<option value=""' + (state.track ? '' : ' selected') + '>Choose a track</option>';
     sel.innerHTML = placeholder + tracks.map(function (t) {
       /* the option's value stays the stored track so the filter still matches it; only the words change */
-      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(t) : t) + '</option>';
+      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(labelForTrack(t)) + '</option>';
     }).join('');
     sel.value = state.track || '';
   }
@@ -4214,7 +4273,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          applies - and the page falls back to the track it remembered. */
       var asked = '';
       try { asked = String(new URLSearchParams(window.location.search).get('track') || '').trim(); } catch (e) { asked = ''; }
-      var askedIsATrack = !!asked && CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; });
+      /* A link may name a course track the catalogue carries, or the family id a stored plan can
+         be under - the first-run flow hands over whichever the plan it just made was written
+         under, and a family id used to be ignored as unknown, so ?track=data-ai opened the empty
+         canvas instead of the plan. */
+      var askedIsATrack = !!asked && (CATALOG.some(function (c) { return String((c && c.track) || '').trim() === asked; })
+        || !!ladderForTrack(asked));
       /* What the page opens on: the track the address names, the one this browser remembers for
          this account, or nothing at all. The catalogue's first track used to be the fallback, so a
          plain load opened with a track selected that nobody had chosen and drew that family's
@@ -4298,7 +4362,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       wireDrop();
       wireOwn();
       wireFull();
-      setSaveState('local');
+      paintSaveState();
       var sel = document.getElementById('hyt-rm-track');
       if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
       var clear = document.getElementById('hyt-rm-clear');
@@ -4402,12 +4466,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
           if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
           if (latest.track === state.track && (state.ids.length || state.cards.length)) return;
-          /* the named track has to be one this page can open: a stored row can outlive its track in
-             the catalogue, and opening that id would draw a plan under a track nobody can select */
-          var known = CATALOG.some(function (c) { return c && c.track === latest.track; });
+          /* A stored plan always draws. This gate used to require the stored track to be a course
+             track the catalogue carries, and on anything else it announced "which the catalog no
+             longer lists" and drew nothing - which told a student that the plan their account
+             holds, and the profile card still counts, was not theirs to see. A family id is a
+             track this page can open now (ladderForTrack resolves it), and a key that resolves to
+             nothing at all is still the student's own plan: it is adopted and drawn as it was
+             saved, and the sentence names what is missing - the step ladder - and points at the
+             track menu, instead of saying the plan is not in the catalogue. */
+          var known = CATALOG.some(function (c) { return c && c.track === latest.track; }) || !!ladderForTrack(latest.track);
           if (!known) {
-            announce('Your newest saved plan is on "' + latest.track + '", which the catalog no longer lists. Showing ' + (state.track || 'the first track') + ' instead.');
-            return;
+            announce('Your saved plan is open here, as it was saved. Its track is "' + labelForTrack(latest.track) + '", which this page has no step ladder for, so no steps are listed. Pick a track from the menu to see one.');
           }
           var incoming = adopt(latest.roadmap, blank());
           rememberRecordedWidth(incoming);
@@ -4442,6 +4511,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     layers: function () { return layerModel(); },
     layerOf: layerOf,
     family: familyLabel,
+    /* the words a stored track value is shown under, so a figure beside the canvas cannot print a
+       slug where the canvas prints the name: a plan stored under the family id "data-ai" reads
+       "Data Science and AI" here and "Data AI" from the label registry alone */
+    trackLabel: function (v) { return labelForTrack(v); },
     coverage: ladderCoverage,
     /* read-only: the kinds of line a pair of boxes can carry, so a test can hold the Join row
        to the data instead of to a hard-coded list */
