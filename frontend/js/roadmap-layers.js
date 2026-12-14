@@ -39,10 +39,18 @@
      same way it wins in the canvas. */
   function ladderFor(data, track) {
     var all = list(data);
-    var want = String(track || '');
+    var want = String(track || '').trim();
     if (!want) return null;
     for (var i = 0; i < all.length; i++) {
       if ((all[i].courseTracks || []).indexOf(want) >= 0) return all[i];
+    }
+    /* A plan can be stored under the family's own id ("data-ai") instead of one of the course
+       tracks it covers, and then the canvas drew that family's authored ladder while this lookup
+       answered "no ladder": the band above the boxes read "Data Ai" and "This track family has no
+       authored path on file, so this roadmap is what you put in it", directly over fourteen boxes
+       the ladder had just placed. The family id is a name for this ladder too. */
+    for (var j = 0; j < all.length; j++) {
+      if (String(all[j].id || '').trim() === want) return all[j];
     }
     return null;
   }
