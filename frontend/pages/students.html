@@ -103,9 +103,22 @@
             <h1 class="pf-title" id="pf-title">Students who published a profile</h1>
             <p class="pf-lede" id="sd-lede">Only students who chose to publish appear here.</p>
         </header>
-        <div class="sd-search-wrap">
-            <input id="sd-search" class="sd-search" type="search" autocomplete="off"
-                   placeholder="Search by name" aria-label="Search published profiles by name" />
+        <!-- The controls, not a paragraph about them: a name box, then the two things a reader
+             narrows a directory of people by - where they are and what they study. A filter whose
+             rows hold one value is not drawn: an option list with one option reads as a choice. -->
+        <div class="sd-controls" id="sd-controls">
+            <div class="sd-search-wrap">
+                <input id="sd-search" class="sd-search" type="search" autocomplete="off"
+                       placeholder="Search by name" aria-label="Search published profiles by name" />
+            </div>
+            <label class="sd-filter" id="sd-region-wrap" hidden>
+                <span class="sd-filter-label">Region</span>
+                <select id="sd-region" class="sd-select" aria-label="Narrow the directory by region"></select>
+            </label>
+            <label class="sd-filter" id="sd-type-wrap" hidden>
+                <span class="sd-filter-label">Type</span>
+                <select id="sd-type" class="sd-select" aria-label="Narrow the directory by field of study"></select>
+            </label>
         </div>
         <p class="sd-count" id="sd-count" role="status">Reading the directory…</p>
         <div class="sd-list" id="sd-list"></div>
@@ -120,10 +133,22 @@
       /* The second door: a name search over the same list, so a company that was never sent a
          link can still find the student. It filters what the page already read; it never asks the
          server for anything the directory would not have shown. */
-      .sd-search-wrap { margin: 0 0 var(--space-3); }
+      .sd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+      .sd-search-wrap { margin: 0; flex: 0 1 340px; }
       .sd-search { width: 100%; max-width: 420px; padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-md); color: var(--text); background: var(--surface); border: var(--border-w) solid var(--border); border-radius: var(--radius-md); }
       .sd-search:focus { border-color: var(--brand); outline: none; }
-      .sd-count { margin: 0 0 var(--space-4); font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--text-muted); }
+      /* The two narrowing controls sit on the search line at 1280 and take the full width at 390,
+         where a 130px select beside a 200px box is two controls too narrow to read. */
+      .sd-filter { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+      .sd-filter[hidden] { display: none; }
+      .sd-select { padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-md); color: var(--text); background: var(--surface); border: var(--border-w) solid var(--border); border-radius: var(--radius-md); max-width: 240px; }
+      .sd-select:focus { border-color: var(--brand); outline: none; }
+      @media (max-width: 620px) {
+        .sd-search-wrap { flex: 1 1 100%; }
+        .sd-search { max-width: none; }
+        .sd-filter { flex: 1 1 100%; justify-content: space-between; }
+        .sd-select { flex: 1 1 auto; max-width: none; }
+      }      .sd-count { margin: 0 0 var(--space-4); font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--text-muted); }
       .sd-list { display: grid; gap: var(--space-3); }
       @media (min-width: 900px) { .sd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       .sd-row { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4); text-decoration: none; color: inherit; }
