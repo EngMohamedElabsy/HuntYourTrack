@@ -414,7 +414,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
    */
   var OWN_COURSE_PAGE_SIZE = 18;
 
+  /* The provider's messages. The panel is the one the student, employer and admin workspaces draw;
+     this page mounts it with viewer 'provider', so a thread the route filed as provider_admin is
+     the thread this seat reads, and its composer writes provider_admin back. A visitor never sees
+     the section: it is unhidden only here, where an account has already been resolved as a provider
+     seat. */
+  function mountProviderMessages() {
+    var section = document.getElementById('hyt-provider-messages');
+    var host = document.getElementById('hyt-provider-messages-panel');
+    var count = document.getElementById('hyt-provider-messages-count');
+    if (!section || !host) return;
+    if (!window.HYT_MESSAGES || typeof window.HYT_MESSAGES.mount !== 'function') return;
+    section.hidden = false;
+    window.HYT_MESSAGES.mount(host, {
+      viewer: 'provider',
+      name: (window.HYT_PROVIDER_USER && window.HYT_PROVIDER_USER.name) || 'Provider',
+      email: (window.HYT_PROVIDER_USER && window.HYT_PROVIDER_USER.email) || '',
+      org: (window.HYT_PROVIDER_USER && window.HYT_PROVIDER_USER.name) || '',
+      onUpdate: function () {
+        if (!count) return;
+        var n = window.HYT_MESSAGES.unreadMessages ? window.HYT_MESSAGES.unreadMessages('provider') : 0;
+        count.textContent = n ? (n + ' waiting') : '';
+      }
+    }).then(function () {
+      if (count && window.HYT_MESSAGES.unreadMessages) {
+        var n = window.HYT_MESSAGES.unreadMessages('provider');
+        count.textContent = n ? (n + ' waiting') : '';
+      }
+    });
+  }
+
   function renderOwnPage(account, askedId) {
+    window.HYT_PROVIDER_USER = (account && account.user) || null;
+    mountProviderMessages();
     var band = document.getElementById('hyt-provider-account');
     var hero = document.getElementById('hyt-provider-hero');
     var facts = document.getElementById('hyt-provider-facts');
@@ -461,7 +493,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     band.hidden = false;
     band.innerHTML = who()
       + '<span class="hyt-prov-account-what">' + esc(p.name) + ' · provider account · read-only</span>'
-      + (elsewhere ? '<span class="hyt-prov-account-what">· this address asks for ' + esc(asked) + '</span>' : '');
+      + (elsewhere ? '<span class="hyt-prov-account-what">· this address asks for ' + esc(asked) + '</span>' : '')
+      /* The one way from this page to the settings surface: the seat has no workspace, so its own
+         page is where the door has to be. */
+      + '<a class="btn btn-outline btn-sm" href="provider-settings.html">Settings</a>';
 
     /* The address names a provider that is not this account's. The page says so where the reader
        is looking - in place of the hero - rather than drawing this account's provider under a link

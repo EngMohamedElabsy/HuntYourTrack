@@ -316,6 +316,7 @@ const ACCOUNT_PAGES = {
   'employer.html': 'employer',
   'admin.html': 'admin',
   'person.html': 'student,employer,admin',
+  'provider-settings.html': 'provider',
 };
 
 test('every account surface loads the guard, with the roles it accepts', () => {

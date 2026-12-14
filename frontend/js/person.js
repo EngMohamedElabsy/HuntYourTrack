@@ -137,11 +137,23 @@
       own.href = 'profile.html';
       actions.appendChild(own);
     } else {
-      var message = node('button', 'btn btn-primary person-message', 'Message');
-      message.type = 'button';
-      message.setAttribute('data-person-message', person.id || '');
-      message.addEventListener('click', function () { openChat(person, message); });
-      actions.appendChild(message);
+      /* What this conversation is, decided by the two roles rather than by the page.
+       *
+       * The button used to write category 'student_peer' whatever the reader's role, so an employer
+       * or an admin messaging somebody was filed as a student-to-student conversation and drawn as
+       * one in the panel - a row that said something the conversation was not. The category is the
+       * pair: the four roles that have a legitimate conversation between them are listed here, and
+       * a pair with none gets no button rather than a button that files a lie. */
+      var category = chatCategory(viewerRole(), String(person.role || 'student').toLowerCase());
+      if (category) {
+        var message = node('button', 'btn btn-primary person-message', 'Message');
+        message.type = 'button';
+        message.setAttribute('data-person-message', person.id || '');
+        message.addEventListener('click', function () { openChat(person, message, category); });
+        actions.appendChild(message);
+      } else {
+        actions.appendChild(node('span', 'person-note', 'Messages are not available between these two account types.'));
+      }
     }
     /* The action lives in the same row as the name, at its right edge: a button under the name
        reads as a second heading, and on a phone the row stacks and the button goes full width. */
@@ -239,11 +251,46 @@
     return card;
   }
 
+  /* Which role the reader is. The session object is the account the page signed in with; a page
+     with no session has no Message button anyway. */
+  function viewerRole() {
+    var me = session() || {};
+    return String(me.role || 'student').toLowerCase();
+  }
+
+  /* The conversation the pair can legitimately have, or '' when there is none.
+   *
+   *   student <-> student   student_peer     two classmates
+   *   student <-> employer  student_employer an application or a question about a posting
+   *   student <-> admin     student_admin    the support thread
+   *   employer <-> admin    employer_admin
+   *   provider <-> admin    provider_admin
+   *   admin  -> anyone      support          the platform writing to an account
+   *
+   * employer <-> employer, employer <-> provider, student <-> provider, provider <-> provider and
+   * admin <-> admin have no category in message_threads, and are refused here rather than filed
+   * under the nearest one. */
+  var CHAT_CATEGORY = {
+    'student:student': 'student_peer',
+    'student:employer': 'student_employer',
+    'employer:student': 'student_employer',
+    'student:admin': 'student_admin',
+    'admin:student': 'support',
+    'employer:admin': 'employer_admin',
+    'admin:employer': 'support',
+    'provider:admin': 'provider_admin',
+    'admin:provider': 'support'
+  };
+
+  function chatCategory(viewer, other) {
+    return CHAT_CATEGORY[String(viewer) + ':' + String(other)] || '';
+  }
+
   /* ── the conversation ───────────────────────────────────────────────────── */
 
   /* One thread per pair of accounts, created by the same route the support chat uses. The button
      says what it is doing while it does it, and a failure is printed where the reader pressed. */
-  function openChat(person, button) {
+  function openChat(person, button, category) {
     var card = host('person-chat');
     if (!card) return;
     var me = session() || {};
@@ -251,7 +298,7 @@
     button.textContent = 'Opening…';
     send('POST', '/threads', {
       participantId: person.id,
-      category: 'student_peer',
+      category: category || 'student_peer',
       subject: 'Direct message'
     }).then(function (out) {
       var thread = (out && out.thread) || null;
