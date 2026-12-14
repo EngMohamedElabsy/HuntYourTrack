@@ -44,7 +44,7 @@ test('the employer names where its postings were read from', () => {
   assert.match(EMPLOYER, /'Counted ' \+ from \+ ' at '/, 'the source line still composes from the read it has');
   assert.match(EMPLOYER, /' from ' \+ whereRead\(\) \+ '\.\.\.'/, 'the reading state names the place too');
   assert.match(EMPLOYER, /the read from ' \+ whereRead\(\) \+ ' failed/, 'and so does the failure');
-  assert.match(EMPLOYER, /The applications to them were read from ' \+ whereRead\(\) \+ ' at '/, 'the applications line as well');
+  assert.match(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the applications note as well');
   assert.match(EMPLOYER, /Decision saved on ' \+ whereRead\(\) \+ '\.'/, 'and the decision confirmation');
 });
 
