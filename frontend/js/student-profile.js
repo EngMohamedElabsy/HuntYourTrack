@@ -617,7 +617,13 @@
         /* The certificate the student attached, on the row that carries it. A row with a file and
            no way to open it is a row that says "certificate on file" and then asks to be believed. */
         if (item.ownerFileUrl || item.fileUrl || item.file) {
-            var file = h(item.ownerFileUrl ? 'button' : 'a', 'pf-row-link', 'Open the file');
+            /* The owner's controls are the card's own action buttons - the same class Edit and
+               Remove carry - so this one reads as one of them instead of arriving as the only
+               boxed, light-filled control on a dark page. A visitor's row keeps the link shape,
+               because on that page the actions are links. */
+            var file = h(item.ownerFileUrl ? 'button' : 'a',
+                item.ownerFileUrl ? 'sys-btn sys-btn--ghost sys-btn--sm pf-row-file' : 'pf-row-link',
+                'Open the file');
             if (item.ownerFileUrl) {
                 file.type = 'button';
                 file.addEventListener('click', function () { openOwnerFile(item.ownerFileUrl); });
