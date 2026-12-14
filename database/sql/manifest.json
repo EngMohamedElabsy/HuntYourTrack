@@ -304,6 +304,11 @@
       "seq": 57,
       "folder": "employer",
       "file": "057_employer_posting_stopped.sql"
+    },
+    {
+      "seq": 58,
+      "folder": "core",
+      "file": "058_account_media.sql"
     }
   ]
 }
