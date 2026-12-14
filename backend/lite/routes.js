@@ -3508,7 +3508,7 @@ router.get('/moderation', adminOnly, adminScope('moderate_reports'), notInLite('
 // backend/routes/postings.api.routes.js.
 function approvedPostings() {
   const s = loadState();
-  return (s.postings || []).filter((p) => postingsLib.LIVE.includes(p.status)).map(postingsLib.toOpportunity);
+  return (s.postings || []).filter((p) => postingsLib.onBoard(p)).map(postingsLib.toOpportunity);
 }
 
 router.post('/opportunities', requireAuth, (req, res, next) => {
@@ -3595,6 +3595,27 @@ router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
   }
   saveState();
   res.json({ success: true, mode: 'lite', backToReview, posting: postingsLib.toApi(found.row) });
+});
+
+/* Stop and restore, the lite twin of the two routes in backend/routes/postings.api.routes.js:
+ * stopped_at leaves the row and the admin's decision alone, and the board filter above reads it. */
+router.post('/opportunities/:id/stop', requireAuth, (req, res, next) => {
+  const found = ownPosting(req, res, next);
+  if (!found) return;
+  if (found.row.status === 'revoked') {
+    return next(new ApiError(409, 'An admin revoked this posting, so stopping it would change nothing. Ask an admin to restore it.'));
+  }
+  found.row.stopped_at = new Date().toISOString();
+  saveState();
+  res.json({ success: true, mode: 'lite', posting: postingsLib.toApi(found.row) });
+});
+
+router.post('/opportunities/:id/restore', requireAuth, (req, res, next) => {
+  const found = ownPosting(req, res, next);
+  if (!found) return;
+  found.row.stopped_at = null;
+  saveState();
+  res.json({ success: true, mode: 'lite', posting: postingsLib.toApi(found.row) });
 });
 
 router.delete('/opportunities/:id', requireAuth, (req, res, next) => {

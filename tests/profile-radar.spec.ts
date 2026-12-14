@@ -114,13 +114,25 @@ test('a track whose courses record no skills says which thing is missing', async
   await expect(host.locator('.hyt-fy-radar-box')).toHaveCount(0);
 });
 
-test('a profile with nothing yet says what to do instead of drawing an empty chart', async ({ page }) => {
+test('a profile with nothing yet draws no chart, and no sentence about the chart it did not draw', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
   await signUp(page);
   const host = await withProfile(page, { targetRole: '', skills: [] });
 
-  await expect(host).toContainText(/Name the role you are aiming at and the skills you have/);
+  /* The heading and the sentence under it used to stand in for the chart: a title, then one line
+     explaining what the chart would have shown. Both are gone - the block is not drawn when there
+     is nothing to plot - so the assertion is that neither exists, not that the old words do. */
+  await expect(host.locator('.hyt-fy-radar-head')).toHaveCount(0);
   await expect(host.locator('.hyt-fy-radar-box')).toHaveCount(0);
+
+  /* And the other half, in the same test: the same page, once the profile names a role and skills,
+     draws the block and its marks. Without this half a regression that stopped the radar drawing
+     at all would leave this test green. */
+  const drawn = await withProfile(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python', 'Excel', 'Power BI'] });
+  await expect(drawn.locator('.hyt-fy-radar-head')).toHaveCount(1);
+  await expect(drawn.locator('.hyt-fy-radar-box')).toBeVisible();
+  expect(await drawn.locator('.hyt-fy-radar-mark').count(), 'the marks are drawn once the profile can be plotted')
+    .toBeGreaterThan(0);
 });
 
 test('the radar counts the same saved courses the dashboard counts', async ({ page }) => {

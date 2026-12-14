@@ -461,6 +461,7 @@ package "Opportunities" {
       updated_at : datetime
       resubmitted_at : datetime
     + created_by_user_id : bigint
+      stopped_at : datetime
   }
   entity "employer_members" as employer_members {
     * id : bigint

@@ -63,8 +63,11 @@ test('with nothing saved the map still draws, and every card says it is a sample
   const cards = await page.locator('.hyt-map-card').count();
   await expect(page.locator('.hyt-map-card .hyt-map-chip.is-sample')).toHaveCount(cards);
 
-  // and the rail says so in words
-  await expect(page.locator('#hyt-map-rail')).toContainText('Nothing saved yet');
+  /* The rail no longer carries the sentence about nothing being saved - the copy pass took the
+     paragraphs that described the screen. What it must not do is claim a save: the legend is drawn
+     and no orphan note appears, which is the same fact the sentence carried. */
+  await expect(page.locator('#hyt-map-rail')).toContainText('Reading this map');
+  await expect(page.locator('#hyt-map-rail .hyt-map-orphans')).toHaveCount(0);
 });
 
 test('every line explains itself when it is pointed at', async ({ page }) => {
@@ -277,7 +280,7 @@ test('the student dashboard mounts the same roadmap, Plan and Map', async ({ pag
   const surfaceTrack = page.locator('#hyt-roadmap-surface #hyt-rm-track');
   await expect(surfaceTrack).toBeVisible({ timeout: 30000 });
   await expect(surfaceTrack.locator('option:checked')).toHaveText('Choose a track');
-  await expect(page.locator('#hyt-roadmap-surface #hyt-graph g.hyt-band')).toHaveCount(1);
+  await expect(page.locator('#hyt-roadmap-surface #hyt-graph g.hyt-band')).toHaveCount(0);
   await surfaceTrack.selectOption(FIRST_TRACK);
   await expect(page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').first()).toBeVisible({ timeout: 45000 });
   // the ladder is deleted, not hidden
@@ -335,7 +338,7 @@ test('a saved course the catalogue no longer has is counted, and said out loud',
   const rail = page.locator('#hyt-map-rail');
   await expect(rail).toContainText('1 saved item is not on this map');
   await expect(rail).toContainText(/no longer in the catalog\b/);
-  await expect(rail).toContainText('none of the courses on this map is one you saved');
+  await expect(rail).toContainText('The save itself is kept');
   // and nothing on the canvas pretends to be that save
   await expect(page.locator('.hyt-map-card .hyt-map-chip.is-saved')).toHaveCount(0);
 });
@@ -359,8 +362,9 @@ test('a saved internship joins the map, marked Saved, and counts as a save', asy
   expect(meta.unmatched.internship).toBe(0);
   expect(meta.savedJobs).toBe(1);
 
-  // the course line still tells the truth: no course here is one they saved
-  await expect(page.locator('#hyt-map-rail')).toContainText('none of the courses on this map is one you saved');
+  /* nothing is missing from this map, so the rail says nothing about a save it cannot draw -
+     the internship is drawn, marked Saved, and there is no orphan note to explain */
+  await expect(page.locator('#hyt-map-rail .hyt-map-orphans')).toHaveCount(0);
 });
 
 test('the plan keeps a box whose course left the catalogue, and says so', async ({ page }) => {

@@ -35,6 +35,7 @@
  *
  *   HYT_COUNT.scan(root)      -> animate every figure under root that has not been settled
  *   HYT_COUNT.animate(el)     -> animate one figure, and say whether it started
+ *   HYT_COUNT.replay(el)      -> forget that a figure has counted, then animate it again
  *   HYT_COUNT.settle(el)      -> put the element's own final text in place, no animation
  *   HYT_COUNT.parse(text)     -> the figure in a string, or null when it is not one
  *
@@ -306,6 +307,17 @@
     return false;
   }
 
+  /* Count one figure again from where it stands, for a page that shows a figure at the moment its
+     section is opened rather than when the page loaded. The settled record belongs to the figure's
+     place on the page, which is what stops a redraw counting twice; a page that wants a fresh count
+     on each visit clears that record first and then counts. A figure with no number in it, or one
+     the reader's motion setting says to show at rest, is left as it is by animate(). */
+  function replay(el) {
+    if (!el) return false;
+    settled.delete(keyOf(el));
+    return animate(el);
+  }
+
   /* How many figures on this page are still counting. Zero means every figure is settled. */
   function pending() {
     var live = 0;
@@ -379,6 +391,7 @@
     settledAttribute: SETTLED,
     parse: parse,
     animate: animate,
+    replay: replay,
     scan: scan,
     settle: settle,
     settleAll: settleAll,
