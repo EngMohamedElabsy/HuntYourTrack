@@ -189,6 +189,19 @@ function userOut(row, scopes = []) {
       : (row.admin_head_id === null || row.admin_head_id === '' ? null : Number(row.admin_head_id)),
     scopes,
     onboarding: onboardingOf(row),
+    /* The CV read this account holds, or undefined when the caller's row carries no profile at all.
+     *
+     * student_profiles.ats_score has been stored since the CV check shipped and nothing returned
+     * it, so the overview's CV card could only ever show the score this browser session computed:
+     * a student who read their CV yesterday saw 0. The date is the PROFILE ROW's last write and is
+     * named for what it is - the table has no per-field timestamp, so a later edit to the profile
+     * moves this date too. A true per-score timestamp needs a column, which is a migration. */
+    cv: row.profile_updated_at === undefined
+      ? undefined
+      : {
+          atsScore: row.ats_score === null || row.ats_score === undefined ? null : Number(row.ats_score),
+          profileUpdatedAt: row.profile_updated_at ? new Date(String(row.profile_updated_at).replace(' ', 'T') + 'Z').toISOString() : null,
+        },
   };
 }
 
