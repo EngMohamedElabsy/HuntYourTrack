@@ -761,21 +761,6 @@
     gap: 0.5rem;
 }
 
-.track-enrol-link {
-    display: inline-block;
-    margin-top: 0.55rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--color-muted-foreground);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.track-enrol-link:hover,
-.track-enrol-link:focus-visible {
-    color: var(--color-foreground);
-}
-
 .track-duration {
     font-size: 0.82rem;
     color: var(--color-muted-foreground);
