@@ -658,41 +658,50 @@
         </div>
       </div>
       <div id="student-strip-achievements"></div>
+      <!-- One arrangement, not two columns: the form and the rows are full-width cards, one under
+           the other, the way Saved and the CV section are. Side by side, the form ran a thousand
+           pixels down a 400px column while the rows ended a third of the way beside it, so most of
+           the row was empty space. The form's own fields sit in the page's standard two-column
+           grid, so it is the same width as every other form here and a third of the height. -->
       <div class="hyt-ach-layout">
         <div class="hyt-panel-card" id="ach-add-card">
           <h2 style="font-size:1.1rem;">Add an achievement</h2>
           <form id="ach-form" novalidate>
-            <div class="hyt-ach-field">
-              <label for="ach-title">What you finished</label>
-              <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
-              <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
-            </div>
-            <p class="hyt-ach-hint">As the certificate writes it. Two letters pick a course the catalogue holds.</p>
-            <p class="hyt-ach-hint" id="ach-course" hidden></p>
-            <div class="hyt-ach-pair">
+            <div class="hyt-form-grid hyt-ach-form-grid">
+              <div class="hyt-ach-field hyt-ach-span-2">
+                <label for="ach-title">What you finished</label>
+                <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
+                <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
+                <p class="hyt-ach-hint">As the certificate writes it. Two letters pick a course the catalogue holds.</p>
+                <p class="hyt-ach-hint" id="ach-course" hidden></p>
+              </div>
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
                 <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" list="ach-issuer-options" placeholder="Any provider" />
                 <datalist id="ach-issuer-options"></datalist>
+                <p class="hyt-ach-hint">The organisation named on the certificate.</p>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-level">Level (optional)</label>
                 <input type="text" id="ach-level" maxlength="60" autocomplete="off" list="ach-level-options" placeholder="Beginner, Graduate..." />
                 <datalist id="ach-level-options"></datalist>
+                <p class="hyt-ach-hint">The level, if the certificate names one.</p>
               </div>
-            </div>
-            <p class="hyt-ach-hint">The organisation named on the certificate, and the level if it has one.</p>
-            <div class="hyt-ach-field">
-              <label for="ach-finished">The day you finished</label>
-              <!-- A real date, with a button that opens the picker: a month is what the certificate
-                   prints, but what a student knows is the day, and a field they cannot open is a
-                   field they leave empty. The input stays a date input, so typing works too. -->
-              <div class="hyt-ach-pick">
-                <input type="date" id="ach-finished" />
-                <button type="button" class="btn btn-outline btn-sm" id="ach-finished-btn" aria-controls="ach-finished">Set the date</button>
+              <div class="hyt-ach-field">
+                <label for="ach-finished">The day you finished</label>
+                <!-- A real date, with a button that opens the picker: a month is what the certificate
+                     prints, but what a student knows is the day, and a field they cannot open is a
+                     field they leave empty. The input stays a date input, so typing works too. -->
+                <div class="hyt-ach-pick">
+                  <input type="date" id="ach-finished" />
+                  <button type="button" class="btn btn-outline btn-sm" id="ach-finished-btn" aria-controls="ach-finished">Set the date</button>
+                </div>
               </div>
-            </div>
-            <div class="hyt-ach-pair">
+              <div class="hyt-ach-field">
+                <label for="ach-hours">Hours spent (optional)</label>
+                <input type="number" id="ach-hours" min="0" step="0.5" inputmode="decimal" placeholder="Leave empty if you do not know" />
+                <p class="hyt-ach-hint" id="ach-hours-note" hidden></p>
+              </div>
               <div class="hyt-ach-field">
                 <label for="ach-started">Started (optional)</label>
                 <input type="date" id="ach-started" />
@@ -701,34 +710,29 @@
                 <label for="ach-ended">Ended (optional)</label>
                 <input type="date" id="ach-ended" />
               </div>
-            </div>
-            <div class="hyt-ach-field">
-              <label for="ach-hours">Hours spent (optional)</label>
-              <input type="number" id="ach-hours" min="0" step="0.5" inputmode="decimal" placeholder="Leave empty if you do not know" />
-              <p class="hyt-ach-hint" id="ach-hours-note" hidden></p>
-            </div>
-            <p class="hyt-ach-hint">Dates and hours are yours to give or leave empty. When a catalogue course is picked, its own duration sentence appears beside the hours field: it is what the course says it takes, not a number we put in for you.</p>
-            <div class="hyt-ach-field">
-              <label for="ach-file">Certificate file (optional)</label>
-              <!-- One styled button instead of the browser's own "Choose File / No file chosen"
-                   pair, which is the same control the CV card already replaced: it ignores the
-                   page's buttons and reads like a different site next to them. The input stays,
-                   hidden, because the chooser and its change event are what the flow is built on. -->
-              <div class="hyt-ach-pick">
-                <button type="button" class="btn btn-outline btn-sm" id="ach-choose-btn" aria-controls="ach-file">Choose a certificate file</button>
-                <span class="text-muted" id="ach-file-name" style="font-size:.85rem;">No file chosen yet</span>
+              <div class="hyt-ach-field">
+                <label for="ach-file">Certificate file (optional)</label>
+                <!-- One styled button instead of the browser's own "Choose File / No file chosen"
+                     pair, which is the same control the CV card already replaced: it ignores the
+                     page's buttons and reads like a different site next to them. The input stays,
+                     hidden, because the chooser and its change event are what the flow is built on. -->
+                <div class="hyt-ach-pick">
+                  <button type="button" class="btn btn-outline btn-sm" id="ach-choose-btn" aria-controls="ach-file">Choose a certificate file</button>
+                  <span class="text-muted" id="ach-file-name" style="font-size:.85rem;">No file chosen yet</span>
+                </div>
+                <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
+                <p class="hyt-ach-hint">PDF or photo. Turns "not proven" into "certificate on file".</p>
+                <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
+                     leaving an empty control to be read as "your file is gone". -->
+                <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
               </div>
-              <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
+              <div class="hyt-ach-field">
+                <label for="ach-link">Or the issuer's verification link</label>
+                <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
+                <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
+              </div>
             </div>
-            <p class="hyt-ach-hint">PDF or photo. Turns "not proven" into "certificate on file".</p>
-            <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
-                 leaving an empty control to be read as "your file is gone". -->
-            <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
-            <div class="hyt-ach-field">
-              <label for="ach-link">Or the issuer's verification link</label>
-              <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
-            </div>
-            <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
+            <p class="hyt-ach-hint hyt-ach-hint-wide">Dates and hours are yours to give or leave empty. When a catalogue course is picked, its own duration sentence appears beside the hours field: it is what the course says it takes, not a number we put in for you.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
@@ -1947,6 +1951,48 @@
         if (el.__hytMenu && typeof el.__hytMenu.sync === 'function') el.__hytMenu.sync();
       }
 
+      /* Two figures that used to be this browser's own counters, painted from the reads that
+       actually hold the answer.
+       *
+       * Completed Certificates was incremented by 1 when a verify succeeded and went back to 0 on
+       * reload - it told a student they held a certificate they could not find anywhere. It is the
+       * length of GET /api/v1/completions now, and a dash when that read does not answer.
+       *
+       * CV overlap was window.HYT_LAST_ATS, this session's value, so a student who read their CV
+       * yesterday saw 0. It is user.cv.atsScore from /auth/me, and a dash when the account has no
+       * profile row or the read fails.
+       *
+       * The card's words matter as much as the number: profileUpdatedAt is the profile row's
+       * updated_at, not the moment the score was computed, so the card says the score and, as a
+       * separate fact, when the profile last changed - date only, because the legacy write path
+       * stores some timestamps two hours ahead and a time would read as the future. */
+      function paintAccountFigures(user) {
+        var cv = user && user.cv ? user.cv : null;
+        var ats = cv && cv.atsScore !== null && cv.atsScore !== undefined ? Number(cv.atsScore) : null;
+        var cvEl = document.getElementById('kpi-ats-score');
+        /* Only when the account read carries the score: the stored-CV read (GET /auth/cv) paints
+           the same figure from the same check, and a missing field here must not overwrite a real
+           number with a dash. */
+        if (cvEl && ats !== null) cvEl.textContent = Math.round(ats) + '%';
+        var day = cv && cv.profileUpdatedAt ? String(cv.profileUpdatedAt).slice(0, 10) : '';
+        var basis = 'Score from your last CV check.'
+          + (day ? ' Your profile was last changed on ' + day + '.' : ' The profile has not recorded a change.');
+        window.HYT_CV_BASIS = basis;
+        ['cv-ats-basis', 'cv-ats-note'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = basis;
+        });
+        var verEl = document.getElementById('kpi-verified-count');
+        if (!verEl) return;
+        var token = null;
+        try { token = localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token'); } catch (e) {}
+        if (!token) { verEl.textContent = '\u2014'; return; }
+        fetch('/api/v1/completions', { headers: { Authorization: 'Bearer ' + token } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { verEl.textContent = j && typeof j.count === 'number' ? String(j.count) : '\u2014'; })
+          .catch(function () { verEl.textContent = '\u2014'; });
+      }
+
       /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
        * when the wizard has never been answered, and that is drawn as its own state with the way
        * back to it - an empty block would read as a page that lost the answers. Built as nodes
@@ -2526,6 +2572,7 @@
         }
         if (currentUser) {
           syncSettingsForm(currentUser);
+          try { paintAccountFigures(currentUser); } catch (e) {}
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
@@ -2642,7 +2689,9 @@
           window.HYT_LAST_ATS = {
             score: Number(cv.score),
             max: max,
-            basis: 'Saved with your account' + (when ? ' on ' + when : '') + ': the average overlap of the postings the last check ranked highest.',
+            /* the card says the score, and separately when the profile last changed - never that
+               the profile's updated_at is the date of the check */
+            basis: window.HYT_CV_BASIS || ('Score from your last CV check.' + (when ? ' Saved with your account on ' + String(cv.checkedAt).slice(0, 10) + '.' : '')),
             skills: (cv.skills || []).length,
             postings: Number(cv.postings) || 0,
             saved: true
