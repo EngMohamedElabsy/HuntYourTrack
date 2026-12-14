@@ -382,7 +382,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           grid.innerHTML = note + (drawn.length
             ? drawn.join('')
             : '<p class="hyt-rm-none" style="grid-column:1/-1;">The catalogue holds '
-              + courses.length.toLocaleString() + ' course' + (courses.length === 1 ? '' : 's')
+              + total.toLocaleString() + ' course' + (total === 1 ? '' : 's')
               + ' of ' + esc(p.name) + '\u2019s, and none of the rows on this page could be drawn as a card'
               + (missed ? ' (' + missed.toLocaleString() + ' tried)' : '') + '. Search the catalogue for '
               + esc(p.name) + ' to see them in its own list.</p>');
