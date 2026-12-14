@@ -135,9 +135,19 @@
            page opened the catalogue while the same control one click inside opened the saved
            list, so one bookmark meant two things. Which page draws it no longer decides. */
         const savedIsSavedList = !savedRole || savedRole === 'student';
+        /* A workspace bar can stand on a page that is not the role's dashboard - the roadmap page
+           and the CV page are their own documents. Those pages carry no sections, so a "#saved"
+           or a "#overview" written by this bar is an address with nothing behind it: the control
+           reads as working and does nothing. On such a page the same rows point at the section
+           on the dashboard, which is where the section actually is. On the dashboard itself the
+           hash is still the right answer, and every other page is unchanged. */
+        const pageFile = (function () {
+            try { return String(window.location.pathname || '').split('/').pop() || ''; } catch (e) { return ''; }
+        })();
+        const onOwnWorkspace = !pageFile || pageFile === 'student.html' || pageFile === 'employer.html' || pageFile === 'admin.html';
         const savedHref = publicMode
             ? (savedIsSavedList ? navPrefix + 'student.html#saved' : navPrefix + 'courses.html')
-            : (savedIsSavedList ? '#saved' : 'courses.html');
+            : (savedIsSavedList ? (onOwnWorkspace ? '#saved' : 'student.html#saved') : 'courses.html');
         /* The workspace page for this role, so the dashboard and settings rows have somewhere to
            go from a page that does not carry those sections. */
         /* The page's own config knows the role on a workspace page; on a public page it does not, so
@@ -147,8 +157,8 @@
         try { sessionRole = String((JSON.parse(localStorage.getItem('hyt_session_user') || '{}') || {}).role || '').toLowerCase(); } catch (e) { sessionRole = ''; }
         const effectiveRole = sessionRole || role;
         const rolePage = effectiveRole === 'admin' ? 'admin.html' : (effectiveRole === 'employer' ? 'employer.html' : 'student.html');
-        const dashHref = publicMode ? navPrefix + rolePage + '#overview' : '#overview';
-        const settingsHref = publicMode ? navPrefix + rolePage + '#settings' : '#settings';
+        const dashHref = publicMode ? navPrefix + rolePage + '#overview' : (onOwnWorkspace ? '#overview' : rolePage + '#overview');
+        const settingsHref = publicMode ? navPrefix + rolePage + '#settings' : (onOwnWorkspace ? '#settings' : rolePage + '#settings');
         const navHref = (page) => navPrefix + page;
         /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
            Signed in it is the account menu's handle, like the workspace chip, so the marker
