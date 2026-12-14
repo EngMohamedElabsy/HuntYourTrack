@@ -2110,3 +2110,32 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
   .hyt-group-bar .hyt-cat-switch { padding-inline: 0.25rem; }
   .hyt-group-bar .hyt-cat-tab { padding-inline: 0.45rem; }
 }
+
+/* ------------------------------------------- the catalog page at phone width: its bar and its card
+   The catalog's bar carries eight chips in two strips plus Full screen, and at 375 the row it was
+   pinned to could not wrap: the strips were squeezed to 95px and 104px with their chips running
+   from x=30 to x=605, so Internships sat on Health, Health on Full screen, and Providers and
+   Connectors were off the right edge of a page that does not scroll sideways. Wrapping onto as
+   many rows as the chips need is the only layout that keeps every one of them reachable. */
+@media (max-width: 600px) {
+  #admin-cat-bar { flex-wrap: wrap; align-items: stretch; row-gap: 0.4rem; }
+  #admin-cat-bar .hyt-cat-views-bar,
+  #admin-cat-bar .hyt-cat-pages--extra {
+    flex: 1 1 100%; width: 100%; min-width: 0;
+    flex-wrap: wrap; overflow-x: visible; gap: 0.3rem;
+  }
+  #admin-cat-bar .hyt-cat-view-tab { flex: 0 1 auto; max-width: 100%; }
+  #admin-cat-bar .hyt-full-btn { flex: 1 1 100%; margin-left: 0; }
+}
+
+/* The three side cells of the figures card were three columns of 38px at 375, so "Courses in the
+   table" broke to a character a line and the numbers stacked under it: unreadable, not tight. On
+   a phone they are one column, each cell a row with its label on the left and its number on the
+   right, which is the shape they already have on the wide screen. */
+@media (max-width: 600px) {
+  .hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
+  .hyt-cat-fig-side { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .hyt-cat-fig-cell { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+  .hyt-cat-fig-cell span { white-space: normal; }
+  .hyt-cat-fig-cell strong { white-space: nowrap; overflow: visible; text-overflow: clip; }
+}
