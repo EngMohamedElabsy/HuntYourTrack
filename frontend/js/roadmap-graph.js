@@ -1871,6 +1871,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return node;
   }
 
+  /* A note belongs to the free canvas. The ordered views are the plan's own shape - a band per
+     layer, a column per layer - and a note has no place in that order; the comment above the note
+     code has said so since notes shipped. Nothing removed them when the page switched views, so a
+     note stayed drawn on top of the Layers bands and, once the chain became a canvas view too, on
+     top of its columns: measured on the merged main at 1280, two notes covered LAYER 3 and LAYER 4.
+     The notes are not deleted, and they are back the moment the canvas is. */
+  function clearNotes() {
+    Object.keys(noteNodes).forEach(function (id) {
+      noteNodes[id].remove();
+      delete noteNodes[id];
+    });
+  }
+
   function syncNotes() {
     if (!el.nodes) return;
     var cards = state.cards || [];
@@ -3588,6 +3601,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function renderLayers(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
+    clearNotes();
     var model = layerModel();
     /* the cards must exist before their heights can be measured, and their heights decide
        how tall each band is */
@@ -3699,6 +3713,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function renderChain(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
+    clearNotes();
     var model = layerModel();
     var width = Math.max(220, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
     orderedWidth = width;
