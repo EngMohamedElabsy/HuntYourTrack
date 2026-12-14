@@ -1648,7 +1648,7 @@
                 + '</div></section>';
         }
         host.innerHTML = '<div class="hyt-appear-head"><h2>Interface</h2>'
-            + '<p>These follow you from page to page.</p></div>'
+            + '<p>Saved in this browser only: another browser or device opens with the defaults.</p></div>'
             + '<div class="hyt-appear-groups">' + groups + '</div>';
         }
         var panels = split ? splitHosts : [host];
