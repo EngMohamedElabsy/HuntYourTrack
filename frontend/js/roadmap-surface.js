@@ -223,9 +223,79 @@
         }
       } catch (e) { /* file:// */ }
     }
+    /* The Connections tab is a map, and a map is read by looking at it: on that tab the page gives
+       the viewport to the canvas and puts the caption above it away (see
+       body.hyt-rm-on-map in roadmap-surface.css). The room is measured here rather than written in
+       a stylesheet, because the two things it depends on - the bar's height and the phone's dock -
+       are measured by the shell that draws them, and a literal would be wrong on the first screen
+       whose bar wrapped. */
+    /* The page that IS the roadmap gives the map the viewport. The dashboard mounts this same
+       surface inside its Roadmap section, where the map is one block among others and the section
+       head belongs to the dashboard, not to this page: there the tab changes what is drawn and
+       nothing else. The public page says which it is with data-rm-page on its body. */
+    var ownPage = !!(document.body && document.body.hasAttribute('data-rm-page'));
+    if (document.body && ownPage) document.body.classList.toggle('hyt-rm-on-map', key === 'map');
+    if (key === 'map' && ownPage) sizeMap(); else releaseMap();
     /* the map module builds on this and on nothing else, so a surface mounted somewhere with no
        map module (or one that has not loaded yet) is still a working set of tabs */
     document.dispatchEvent(new CustomEvent('hyt:roadmap-tab', { detail: { tab: state.tab } }));
+  }
+
+  /* How much room the map has, measured from the page it is on.
+     The panel starts under the tab row and has to end above the phone's dock, so the number is
+     viewport - tabs.bottom - dock - inset - a small gap. A map that stopped 380px short of the
+     bottom of a 1337-wide screen (the old clamp) is the wasted band this replaces; a map taller
+     than the viewport is the same waste at the other end. */
+  function sizeMap() {
+    var panel = document.getElementById('hyt-map-panel');
+    if (!panel || panel.hidden) return;
+    var tabs = document.querySelector('.hyt-rm-tabs');
+    var vv = window.visualViewport;
+    var viewH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+    var top = tabs ? Math.round(tabs.getBoundingClientRect().bottom) : 0;
+    var css = window.getComputedStyle(document.documentElement);
+    var dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 0;
+    var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 0;
+    /* the dock is a phone's; on a wide screen it is a rail on the left and reserves nothing at
+       the bottom, so the room is the whole remaining height */
+    var reserve = window.matchMedia && window.matchMedia('(max-width: 860px)').matches
+      ? dockH + dockInset + 24
+      : 8;
+    var room = Math.round(viewH - top - reserve);
+    panel.style.setProperty('--hyt-map-h', Math.max(280, room) + 'px');
+    /* the canvas just changed size, so the view that was fitted to the old box is re-fitted */
+    /* The canvas just changed size, so a view fitted to the old box is re-fitted. On a phone it is
+       not: fitting every card into 375px drew the whole map at 30% with the words inside the cards
+       cut off, which is a map you cannot read rather than one that fills the screen. There the
+       canvas keeps the view the map module chose, and the zoom controls are how a thumb moves. */
+    var map = window.HYT_ROADMAP_MAP;
+    if (map && typeof map.fit === 'function' && window.innerWidth >= 720) map.fit();
+  }
+
+  function releaseMap() {
+    var panel = document.getElementById('hyt-map-panel');
+    if (panel) panel.style.removeProperty('--hyt-map-h');
+  }
+
+  /* Measured again whenever the room can change: a resize, a rotation, the phone's keyboard, and
+     the dock being drawn a moment after the page. */
+  var mapWatch = false;
+  function watchMapRoom() {
+    if (mapWatch) return;
+    mapWatch = true;
+    var run = function () {
+      if (!document.body || !document.body.classList.contains('hyt-rm-on-map')) return;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(sizeMap); else sizeMap();
+    };
+    window.addEventListener('resize', run);
+    window.addEventListener('scroll', run, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', run);
+      window.visualViewport.addEventListener('scroll', run);
+    }
+    /* the dock and the bar are measured by the shell a moment after the page, so the room is taken
+       again once they have a height rather than trusting the first read */
+    [80, 400, 1200].forEach(function (ms) { window.setTimeout(run, ms); });
   }
 
   function wireTabs() {
@@ -253,6 +323,7 @@
      modules behind it boot on DOMContentLoaded and look their ids up by name: the ids have to
      exist before they run. */
   function mount(root) {
+    watchMapRoom();
     var host = root || document.getElementById('hyt-roadmap-surface');
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
