@@ -50,31 +50,47 @@
 .pf-figures { margin-top: var(--space-4); }
 .pf-figures[hidden] { display: none; }
 
-/* ── the two columns ────────────────────────────────────────────────────── */
+/* ── the controls, then the record ──────────────────────────────────────── */
 
+/* One arrangement, read top to bottom: the controls in a row under the figures, then the record at
+   the page's own width. It was two columns, and the add form at the foot of the controls column
+   ended 642px below the record's last card - one card standing alone with the whole left side empty
+   beside it. The controls are a row now, so nothing is beside anything that could leave it. */
 .pf-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.pf-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
-  margin-top: var(--space-4);
 }
-.pf-col-main,
-.pf-col-side { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.pf-col-side:empty { display: none; }
 
-/* A visitor has no controls to show, so the side column collapses and the cards take the whole
-   width. They used to be capped at 820px and centred, which made the page a wide row of figures
-   followed by a narrow column: the cards now share the figure row's left and right edges. */
-body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0; }
-body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
-
+/* Each control card is the page's width, and inside it the sentence that explains it sits in one
+   column with the thing you press in the other. Three cards in a row gave each one a third of the
+   page: the link box ran out of room and the send card's buttons were crowded. */
+.pf-card-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+.pf-card-explain,
+.pf-card-controls { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 @media (min-width: 1000px) {
-  body[data-pf-mode="owner"] .pf-layout {
-    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
-  }
-  body[data-pf-mode="owner"] .pf-col-side { position: sticky; top: var(--space-4); }
+  .pf-card-split { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); }
 }
+/* A visitor has no controls at all, so the row is not there rather than an empty band. */
+.pf-controls:empty { display: none; }
+.pf-col-main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* A visitor's cards take the whole width, as the figures above them do: they used to be capped at
+   820px and centred, which made the page a wide row of figures over a narrow column. */
+body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0; }
+
 
 /* ── the profile card ───────────────────────────────────────────────────── */
 
@@ -224,6 +240,34 @@ body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
 .pf-status { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text); }
 .pf-status:empty { display: none; }
 
+/* "This link is live. It was made a minute ago." is the state of the link, not another instruction:
+   it sits under a hairline, in the muted voice, so it reads as a line about the thing above it. */
+.pf-card-controls .pf-status {
+  padding-top: var(--space-2);
+  border-top: var(--border-w) solid var(--border);
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+/* The line about what a link carries is a fact about the link, on its own line under the buttons. */
+.pf-carries-line { margin: 0; }
+
+/* The two ways to set a photo, side by side: each is a label, a field and the one button that
+   uses it, so neither is a column of controls with nothing under it. */
+.pf-photo-methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+.pf-photo-method { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+/* The upload field's own top margin was for the card's one-column stack; side by side with the link
+   field it made the two labels sit on different lines. */
+.pf-photo-method .pf-upload-field { margin-top: 0; }
+@media (min-width: 1000px) {
+  .pf-photo-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* The field and its picker are the shared file rule in system.css now; this only says a file
    field may not run past its column. */
 .pf-form input[type="file"] { max-width: 100%; }
@@ -236,7 +280,9 @@ body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
    rather than running off the card. */
 .pf-short-link {
   width: 100%;
-  margin: var(--space-2) 0;
+  max-height: 7.5em;
+  overflow: auto;
+  margin: 0;
   padding: var(--space-2) var(--space-3);
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius-lg);
@@ -244,6 +290,7 @@ body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
   overflow-wrap: anywhere;
 }
 .pf-short-link[hidden] { display: none; }
@@ -258,7 +305,7 @@ body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
    sections - findable only by someone who already knew it was there. display: contents lets the
    two containers' children take part in one order without moving a single element in the markup. */
 @media (max-width: 999px) {
-  .pf-col-main, .pf-col-side { display: contents; }
+  .pf-col-main, .pf-controls { display: contents; }
   /* align-items: stretch, because the desktop rule sets `start` for a grid, where it means the
      block axis. In a column flex container the same value sizes every item to its content, so an
      empty section - "Nothing listed here." - drew 226px wide under a 335px profile card. */
@@ -286,7 +333,7 @@ body:not([data-pf-mode="owner"]) .pf-col-main { max-width: none; }
 /* ── printing a profile to hand to somebody ─────────────────────────────── */
 
 @media print {
-  .hyt-ws-topbar, .hyt-mobile-dock, .hyt-dock, .pf-col-side { display: none !important; }
+  .hyt-ws-topbar, .hyt-mobile-dock, .hyt-dock, .pf-controls { display: none !important; }
   .pf-shell { max-width: none; padding: 0; }
   body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; }
   .hyt-panel-card, .sys-card, .sys-empty { box-shadow: none; border-color: var(--border-strong); }
