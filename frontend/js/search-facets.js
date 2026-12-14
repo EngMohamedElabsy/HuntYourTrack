@@ -11,7 +11,11 @@
    filters would promise rows the page then refuses to show. */
 (function (window, document) {
     'use strict';
-    const keys = ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort'];
+    /* 'skills' is a filter without a list of its own: the catalogue holds thousands of distinct
+       skill strings, so a checkbox per skill would be a wall. It arrives from a track card
+       (?skills=a|b), narrows the results the same way every other facet does, and shows what it is
+       doing as a chip the reader can clear. */
+    const keys = ['discipline', 'subtrack', 'region', 'language', 'provider', 'skills', 'sort'];
     const multiKeys = keys.filter(key => key !== 'sort');
     const storageKey = 'hyt_search_facets_v1';
     const text = value => String(value == null ? '' : value).trim();
@@ -24,6 +28,9 @@
         region: row => region(row.region || row.country),
         language: row => labels.language ? labels.language(row.language) : text(row.language),
         provider: row => text(row.provider || row.orgName || row.orgNameEn || row.company || row.name),
+        /* a row carries many skills, so this source answers with a list; every other source answers
+           with one value and matches() treats both the same way */
+        skills: row => (Array.isArray(row.skills) ? row.skills : []).map(text).filter(Boolean),
     };
     const format = (key, value) => key === 'discipline' && window.hytFacultyLabel
         ? window.hytFacultyLabel(value) : key === 'subtrack' ? display(value) : value;
@@ -41,7 +48,7 @@
        thrown away by this change. */
     const asList = (value) => {
         if (Array.isArray(value)) return value.filter(Boolean);
-        return text(value) ? String(value).split(',').map(text).filter(Boolean) : [];
+        return text(value) ? String(value).split(/[|,]/).map(text).filter(Boolean) : [];
     };
     const state = Object.fromEntries(keys.map(key => {
         if (params.has(key)) return [key, key === 'sort' ? text(params.get(key)) : asList(params.getAll(key).join(','))];
@@ -65,7 +72,10 @@
         } catch (_) {}
     }
 
-    const matches = (row, key, value) => sources[key](row) === value;
+    const matches = (row, key, value) => {
+        const held = sources[key](row);
+        return Array.isArray(held) ? held.indexOf(value) !== -1 : held === value;
+    };
     const passes = (row, skipKey) => multiKeys.every(key => {
         if (key === skipKey) return true;
         const chosen = state[key];
@@ -73,9 +83,10 @@
     });
 
     function options(rows) {
+        renderSkillChips();
         for (const key of multiKeys) {
             const list = lists[key];
-            if (!list) continue;
+            if (!list || key === 'skills') continue;
             const counts = new Map();
             for (const row of rows) {
                 if (!passes(row, key)) continue;
@@ -115,6 +126,28 @@
         if (window.hytFilterRail) window.hytFilterRail.sync();
     }
 
+    /* The skills a card brought in, as chips. Each one can be cleared on its own, and clearing the
+       last one leaves the rail exactly as it was before the card was pressed. */
+    function renderSkillChips() {
+        const host = lists.skills;
+        if (!host) return;
+        const chosen = state.skills || [];
+        const item = host.closest('.hyt-filter-item');
+        if (item) item.style.display = chosen.length ? '' : 'none';
+        const signature = chosen.join('|');
+        if (host.dataset.chips === signature) return;
+        host.dataset.chips = signature;
+        host.replaceChildren(...chosen.map(value => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'opp-filter-chip';
+            chip.setAttribute('data-skill-remove', value);
+            chip.setAttribute('aria-label', 'Remove the skill filter ' + value);
+            chip.textContent = value + ' \u00d7';
+            return chip;
+        }));
+    }
+
     function apply(rows, ignored = []) {
         return sort(rows.filter(row => multiKeys.every(key => {
             if (ignored.includes(key)) return true;
@@ -144,6 +177,14 @@
         const chosen = new Set(state[key]);
         if (event.target.checked) chosen.add(event.target.value); else chosen.delete(event.target.value);
         state[key] = [...chosen];
+        window.runUnifiedSearch();
+    });
+
+    rail.addEventListener('click', function (event) {
+        const chip = event.target && event.target.closest ? event.target.closest('[data-skill-remove]') : null;
+        if (!chip) return;
+        const value = chip.getAttribute('data-skill-remove');
+        state.skills = (state.skills || []).filter(v => v !== value);
         window.runUnifiedSearch();
     });
 
