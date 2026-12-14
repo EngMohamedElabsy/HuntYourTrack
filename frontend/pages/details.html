@@ -865,11 +865,11 @@
                     item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
                 ]
                 : isCourse
-                ? [
-                    item.platform ? `Platform: ${item.platform}` : '',
-                    LBL.cost(item) ? `Cost: ${LBL.cost(item)}` : '',
-                    item.certificate ? `Certificate: ${LBL.text(item.certificate)}` : ''
-                ]
+                /* A course prints its platform, its cost and its certificate as fact tiles in the
+                   block above, so this list carried the same three facts a second time in the
+                   panel. It is empty for a course and keeps its place for a posting, whose facts
+                   block prints neither pay nor term. */
+                ? []
                 : [
                     (item.stipendEn || item.stipend) ? `Pay: ${item.stipendEn || item.stipend}` : '',
                     (item.termEn || item.term) ? `Term: ${item.termEn || item.term}` : '',
@@ -885,17 +885,26 @@
             const factsBlock = (factTiles.length || factProse) ? `
                     <section class="details-section-card ms-fade-up">
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? (hasDesc ? 'About This Course &amp; Outcomes' : 'At a Glance') : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
-                        ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
-                            ${isCourse
-                                ? `${taughtSentence}Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.` : '')}`
-                                : `${item.desc || item.descEn || ''}`}
-                        </p>` : ''}
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
+                        ${/* The facts come first, the prose after them: this block opened with a
+                              paragraph, so a course with no description led with a licence notice and a
+                              course with one led with its own summary, and the two read as different
+                              pages. The facts are what a reader came for; the sentence naming who
+                              publishes it follows, and the licence it is reused under is one quiet line
+                              under that. */ ''}
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
                             ${factTiles.map(t => `<div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
                                 <small style="color: var(--color-muted-foreground);">${t[0]}</small>
                                 <strong>${t[1]}</strong>
                             </div>`).join('')}
                         </div>
+                        ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0;">
+                            ${isCourse
+                                ? `${taughtSentence}Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.`
+                                : `${item.desc || item.descEn || ''}`}
+                        </p>` : ''}
+                        ${isCourse && (item.attribution || item.license) ? `<p class="details-attribution">${item.attribution
+                            ? `${item.attribution}${item.licenseUrl ? ` (<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license || item.licenseUrl}</a>)` : (item.license ? ` (${item.license})` : '')}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}`
+                            : `Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.`}</p>` : ''}
                     </section>
 ` : '';
 
@@ -1054,7 +1063,10 @@
                             : (isCourse
                                 ? LBL.cost(item)
                                 : (item.stipendEn || item.stipend || ''));
-                        return priceLine
+                        /* A course prints its price as a fact tile above, so the panel's second copy
+                           was the same number twice in two type sizes. A posting has no facts block
+                           carrying its salary or stipend, so the panel keeps that one. */
+                        return (priceLine && !isCourse)
                             ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
                             : '';
                     })()}
@@ -1068,7 +1080,7 @@
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            : 'Course details from ' + (item.platform || provider) + '. The catalogue is a snapshot: a row says the collector found that course on the provider\'s site, not that it is still open for enrollment.' + creditsAgeSentence)
+                            : 'Course details from ' + (item.platform || provider) + '. A snapshot of the catalogue, not a promise that the course is still open.' + creditsAgeSentence)
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
