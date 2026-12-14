@@ -305,7 +305,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         // otherwise their headings sit over empty grids
         KIND_COUNTS.courses = 0;
         paintKinds();
-        renderProviderOpportunities(p, ids);
+        renderProviderOpportunities(p, 0);
         renderProviderJobs(p);
         return;
       }
@@ -400,7 +400,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         };
         showCoursePage(coursePageFromUrl());
       });
-      renderProviderOpportunities(p, ids);
+      renderProviderOpportunities(p, ids.length);
       renderProviderJobs(p);
     }).catch(function (err) {
       var timedOut = /did not answer/.test(String(err && err.message));
@@ -604,11 +604,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading your courses…</p>';
       window.HYT_PROVIDER_CALL('/provider/courses?page=' + page + '&limit=' + OWN_COURSE_PAGE_SIZE).then(function (r) {
         if (r.status !== 200 || !r.body || !Array.isArray(r.body.courses)) {
+          /* A read that failed says so, in the section, where the reader is looking. The section is
+             kept visible with no rows for this, and the count line is emptied: the fact strip above
+             may still record the provider's courses, but this page must not print a number over a
+             box it could not fill. */
           grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">'
             + esc((r.body && (r.body.error || r.body.message)) || 'The server did not answer with your courses.')
             + '</p>';
+          countEl.textContent = '';
+          KIND_COUNTS.courses = 0;
+          KIND_TROUBLE.courses = true;
+          paintKinds();
           return;
         }
+        KIND_TROUBLE.courses = false;
         var rows = r.body.courses;
         var counted = Number(r.body.total || total);
         countEl.textContent = counted.toLocaleString() + (counted === 1 ? ' course' : ' courses');
@@ -641,7 +650,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
 
     showOwnCoursePage(ownPageFromUrl());
-    renderProviderOpportunities(p, []);
+    /* the courses the page has, not an empty list: the internships group's sentence says what this
+       provider publishes, and an empty list made it claim "neither courses nor internships" for a
+       provider with 337 courses. It is hidden while it has no internships, which is exactly why the
+       wrong sentence could sit there unseen. */
+    renderProviderOpportunities(p, total);
   }
 
   /* ---------------------------------------------------------------- what this provider has
@@ -654,6 +667,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
    * disagree; both are counted from the rows that are drawn.
    */
   var KIND_COUNTS = { courses: 0, internships: 0, jobs: 0 };
+  /* A kind whose read failed is not an empty kind. The section still has something to say - that
+     the read failed - and hiding it hides the failure, which is how a seat whose courses could not
+     be read was shown a fact strip and then nothing at all. paintKinds() keeps these visible with
+     no rows, and the bar never offers them, because a filter to a failure is not a choice. */
+  var KIND_TROUBLE = {};
   var KIND_LABEL = { courses: 'Courses', internships: 'Internships', jobs: 'Jobs' };
   var KIND_UNIT = { courses: 'course', internships: 'internship', jobs: 'job' };
 
@@ -705,7 +723,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var own = section.getAttribute('data-prov-kind');
       /* a group with no rows is not shown at all: an empty heading over an empty grid, or a
          sentence explaining the absence, is the page talking about itself instead of the provider */
-      var filled = (KIND_COUNTS[own] || 0) > 0;
+      var filled = (KIND_COUNTS[own] || 0) > 0 || KIND_TROUBLE[own] === true;
       section.hidden = !filled || !(kind === 'all' || own === kind);
     });
     /* only a press writes the address. The bar is painted again as each kind is counted, and a
@@ -723,7 +741,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   // the provider page is the payoff when someone clicks a name: everything that provider carries
-  function renderProviderOpportunities(provider, courseIds) {
+  function renderProviderOpportunities(provider, courseCount) {
     var root = document.getElementById('hyt-provider-opps');
     var title = document.getElementById('hyt-provider-opps-title');
     var count = document.getElementById('hyt-provider-opps-count');
@@ -749,7 +767,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
         root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
-          (courseIds && courseIds.length ? 'It publishes ' + courseIds.length.toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
+          (Number(courseCount || 0) > 0 ? 'It publishes ' + Number(courseCount).toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
         return;
       }
       root.innerHTML = mine.slice(0, 60).map(function (o) {
