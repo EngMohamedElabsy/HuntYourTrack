@@ -341,6 +341,23 @@ function createApp(options = {}) {
     // No MySQL, no MongoDB. Every route comes from the dataset in frontend/data.
     api.use(createCvRouter({ mode }));  // /cv/* (works without a database)
     api.use(require('./lite/routes').router);
+    /* Read-only health, in lite as well. A deployment that cannot say whether its own process is
+       alive is a deployment nobody can operate, and the console's System health panel had nothing
+       to ask in this mode.
+       The same router as full mode - no new endpoint, no changed body - mounted behind the admin
+       session guard and refused for anything but GET. The filter passes every path that is not
+       /health through untouched, so whatever answered 404 in this mode before still answers 404;
+       in particular /stats stays unmounted here, because it reads MySQL and would have turned a
+       404 into a 500. */
+    const liteGuards = require('./lite/routes');
+    const liteHealth = express.Router();
+    liteHealth.use((req, res, next) => {
+      if (!/^\/health(\/|$)/.test(req.path)) return next();
+      if (req.method !== 'GET') return next(new ApiError(405, 'The health routes are read-only.'));
+      return liteGuards.adminOnly(req, res, next);
+    });
+    liteHealth.use(healthRouter);
+    api.use(liteHealth);
   } else {
     api.use(healthRouter);              // /health
     api.use('/auth', authRoutes);       // /auth/...

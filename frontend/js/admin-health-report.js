@@ -170,11 +170,32 @@
     return modePromise;
   }
 
+  /* A reader is owed the fact that the figure is not measured here, not the name of the build it
+     would have needed. "This server runs in lite mode ... the block needs the full stack" is
+     vocabulary for whoever runs the build; it belongs in the log with the rest of it. The button
+     that asks for the measurement is turned off in the same breath: a control that fires nothing
+     is worse than a sentence that says why. */
   function notMeasured(mode) {
     if (ROOT) {
-      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This server runs in ' + esc(mode) + ' mode, which has no health report to read, so nothing here can be measured. The block needs the full stack.</div>';
+      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This figure is not measured here: the health report needs the full version of the site.</div>';
     }
-    if (STAMP) STAMP.textContent = 'not measured on this server';
+    if (STAMP) STAMP.textContent = 'not measured here';
+    try { console.warn('[admin] health report: not measured, this build runs in ' + mode + ' mode'); } catch (e) { /* no console */ }
+    setCheckButton(false);
+  }
+
+  /* The button that asks for a measurement, and the one state in which asking cannot do anything. */
+  function setCheckButton(canMeasure) {
+    var btn = document.getElementById('admin-health-refresh');
+    if (!btn) return;
+    btn.disabled = !canMeasure;
+    if (canMeasure) {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('title');
+    } else {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.title = 'This figure is not measured here: the health report needs the full version of the site.';
+    }
   }
 
   /* quiet: a refresh nobody asked for. It keeps the numbers current without putting the block back
@@ -189,6 +210,7 @@
     if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) {
       ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This browser is not keeping a session, so there is nothing to measure. Every figure here needs an account on the full version of the site.</div>';
       if (STAMP) STAMP.textContent = 'not measured: no server on this page';
+      setCheckButton(false);
       ROOT.removeAttribute('aria-busy');
       ROOT.removeAttribute('data-loading');
       return Promise.resolve();
@@ -220,6 +242,7 @@
         .then(function (report) {
           if (!report || !Array.isArray(report.components)) throw new Error('the report carried no components');
           paint(report);
+          setCheckButton(true);
         })
         .catch(fail)
         .finally(function () {

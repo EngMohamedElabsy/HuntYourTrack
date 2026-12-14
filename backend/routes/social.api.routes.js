@@ -4,7 +4,6 @@
  */
 const express = require('express');
 const { queryAll, one } = require('../db/mysql');
-const { normaliseArabicName } = require('../lib/arabic-names');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
@@ -127,33 +126,24 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
   // one letter is not a search: it is a directory dump with extra steps
   if (term.length < 2) return res.json({ success: true, people: [] });
   const like = '%' + term.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
-  /* Two name columns, because an account can carry the Latin name and the Arabic one. The Arabic
-     comparison is made on the folded form the database derives (lib/arabic-names.js folds the
-     term the same way), so سلمى finds a record stored as سلمي and the reverse. A term in Arabic
-     cannot match a Latin name and a Latin term cannot match an Arabic one, so there is no
-     cross-script fallback to give back a row nobody typed. */
-  const arabicLike = '%' + normaliseArabicName(term).replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const rows = await queryAll(
-    `SELECT u.uuid, u.full_name, u.full_name_ar, u.role, u.faculty, u.department, u.provider_slug, u.avatar_url,
+    `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug, u.avatar_url,
             p.name AS provider_name
        FROM app_users u
        LEFT JOIN providers p ON p.slug = u.provider_slug
       WHERE u.role <> 'admin'
         AND u.status = 'active'
         AND u.uuid <> ?
-        AND (u.full_name LIKE ? OR u.full_name_ar_norm LIKE ?)
+        AND u.full_name LIKE ?
       ORDER BY (u.full_name = ?) DESC, (u.full_name LIKE ?) DESC, u.full_name ASC
       LIMIT 10`,
-    [req.user.uuid, like, arabicLike, term, term + '%']
+    [req.user.uuid, like, term, term + '%']
   );
   res.json({
     success: true,
     people: rows.map((r) => ({
       id: r.uuid,
       name: r.full_name,
-      /* The name as the person writes it in Arabic, empty when nobody has filled it. Additive: a
-         page that does not know the field draws exactly what it drew before. */
-      nameAr: r.full_name_ar || '',
       role: r.role || 'student',
       faculty: r.faculty || '',
       department: r.department || '',

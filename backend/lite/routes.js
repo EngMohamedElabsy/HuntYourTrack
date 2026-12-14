@@ -9,7 +9,6 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { mintToken } = require('../lib/token');
-const { normaliseArabicName } = require('../lib/arabic-names');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const env = require('../config/env');
@@ -1863,12 +1862,6 @@ router.get('/people', requireAuth, (req, res) => {
   const term = String(req.query.q || '').trim();
   if (term.length < 2) return res.json({ success: true, people: [] });
   const needle = term.toLowerCase();
-  /* The Arabic name is matched on its folded form, the same folding the full stack applies in SQL
-     (lib/arabic-names.js, and the generated column behind it). A build where the same box answers
-     Arabic on one data layer and not on the other is a bug report with no answer, so both layers
-     fold the term the same way. A term in one script cannot match a name in the other: an Arabic
-     query answers Arabic names or nothing, never a Latin row standing in for a match. */
-  const arabicNeedle = normaliseArabicName(term);
   const me = String(req.user.id);
   const providers = store().providers || [];
   const providerName = (slug) => {
@@ -1881,8 +1874,7 @@ router.get('/people', requireAuth, (req, res) => {
     .filter((u) => String(u.role || 'student').toLowerCase() !== 'admin')
     .filter((u) => String(u.status || 'active') === 'active')
     .filter((u) => String(u.id) !== me)
-    .filter((u) => String(u.full_name || '').toLowerCase().indexOf(needle) !== -1
-      || (arabicNeedle !== '' && normaliseArabicName(u.full_name_ar).indexOf(arabicNeedle) !== -1))
+    .filter((u) => String(u.full_name || '').toLowerCase().indexOf(needle) !== -1)
     .sort((a, b) => {
       const an = String(a.full_name || '').toLowerCase();
       const bn = String(b.full_name || '').toLowerCase();
@@ -1893,9 +1885,6 @@ router.get('/people', requireAuth, (req, res) => {
     .map((u) => ({
       id: String(u.id),
       name: u.full_name,
-      /* The name as the person writes it in Arabic, empty when nobody has filled it. Additive, the
-         same field the full stack returns. */
-      nameAr: u.full_name_ar || '',
       role: u.role || 'student',
       faculty: u.faculty || '',
       department: u.department || '',
@@ -4045,4 +4034,4 @@ router.get('/badges', requireAuth, (req, res) => {
   });
 });
 
-module.exports = { router, roleForToken };
+module.exports = { router, roleForToken, adminOnly, requireAuth };

@@ -228,13 +228,15 @@
     <main class="hyt-workspace-main">
         <!-- 1. Dashboard Overview -->
         <section class="hyt-ws-section" data-ws-section="overview">
-<div class="hyt-ws-header">
-                <div>
-                    <span class="hyt-ws-kicker">Admin console</span>
-                    <h1>Platform Executive Overview</h1>
-                    <p>Monitor live catalogue health, user accounts, and moderation tasks across HuntYourTrack.</p>
-                </div>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+<!-- No page title: the rail already names this section, and a heading repeating the rail's
+                 own word is the redundancy being removed here. What is left is one muted line and the
+                 two actions, on the same row every other section starts with. -->
+            <div class="hyt-sec-top is-actions-only">
+                <!-- The sentence that stood here - "Live catalogue health, accounts and moderation,
+                     read on each load" - is gone: the cards below are the page, and a line above
+                     them saying what they are is the chatter he has asked to have removed. The two
+                     actions stay; they are controls, not copy. -->
+                <div class="hyt-sec-actions">
                     <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
                     <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
                 </div>
@@ -265,7 +267,7 @@
                     <div class="panel-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                             <h3 style="margin:0;">Needs your attention</h3>
-                            <button type="button" class="btn btn-secondary btn-sm" id="admin-review-btn" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="admin-review-btn" onclick="window.HYT_WORKSPACE.select('posts')">Review →</button>
                         </div>
                         <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
                     </div>
@@ -296,36 +298,37 @@
              overview; this page is the same numbers as pictures, which is a different question
              from "what needs doing today" and used to sit between a reader and that answer. -->
         <section class="hyt-ws-section" data-ws-section="charts">
-            <div class="hyt-ws-header">
-                <div>
-                    <h1 class="hyt-ws-title">Catalog Charts</h1>
-                    <p class="hyt-ws-sub">The export, drawn: every chart says what it counted, over what, and the day it was counted.</p>
-                </div>
-            </div>
             <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
         </section>
 
         <section class="hyt-ws-section" data-ws-section="people">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>People &amp; Access</h2>
-                    <p>Who can act on this platform: the admin team and the scopes each one holds, the employer and employee seats that can publish, and the form that provisions a new admin. Three destinations used to answer this question separately, and two of them were mostly empty.</p>
-                </div>
-            </div>
-            <div id="admin-people-strip"></div>
-            <!-- Which list the strip above counted, and when it was read. Two sources can answer
-                 this question - the server's account list and this browser's demo seats - and the
-                 numbers look identical either way, so the line says which one answered. -->
-            <p class="hyt-figure-source" id="admin-people-source" role="note"></p>
+            <!-- Nothing stands between the main bar and this one: no sentence, no strip of stat
+                 cards. The four counts are in the bar's own labels - Accounts 17, Permissions 7,
+                 Admin team 5, Seats 2 - and a strip above the bar that repeated them was the bar
+                 saying the same thing twice. The read time is one muted line inside the Accounts
+                 destination, where a reader looking for it will be. -->
+            <div id="admin-people-strip" hidden></div>
+            <!-- The four destinations of this section, in the order a person needs them: the
+                 accounts themselves, then what an account may do, then who heads whom among the
+                 administrators, then the seats an employer holds. Same bar, same behaviour as Posts:
+                 one panel shown, the rest kept as they were, so a half-typed search survives a look
+                 at another destination. -->
+            <nav class="hyt-posts-tabs" role="tablist" aria-label="Accounts & access">
+                <button type="button" class="hyt-posts-tab is-active" role="tab" aria-selected="true" data-people-tab="accounts">Accounts <span id="people-tab-accounts">—</span></button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-people-tab="permissions">Permissions <span id="people-tab-perms">7</span></button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-people-tab="team">Admin team <span id="people-tab-team">—</span></button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-people-tab="seats">Seats <span id="people-tab-seats">—</span></button>
+            </nav>
+            <div class="hyt-posts-panel" data-people-panel="accounts">
             <div class="hyt-people-block" id="users">
-            <div class="hyt-ws-header">
-                <div>
-                    <h3>Admin team &amp; access</h3>
-                    <p>Each account, its permission scopes, and whether its access is active. Student and employer accounts sit in the same table, labeled by role.</p>
-                </div>
-            </div>
-
             <div class="panel-card">
+                <!-- Which list these rows came from, and when it was read. Two sources can answer
+                     this question - the server's account list and this browser's demo seats - and
+                     the numbers look identical either way, so one muted line says which answered. -->
+                <p class="hyt-figure-source" id="admin-people-source" role="note" style="margin:0 0 .6rem;"></p>
+                <!-- The numbers he asked for: a small dashboard above the table, after the bar.
+                     Counted from the same list the table draws. -->
+                <div class="hyt-acc-strip" id="admin-accounts-strip"></div>
                 <!-- One bar, divided and in a stated order: the two controls that narrow by text
                      and by order on the left, then the two groups that narrow by a value, each
                      under the name of what it narrows, and the row count at the end of the same
@@ -363,7 +366,11 @@
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
-                <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
+                <!-- No vertical clip. The table already pages eight rows at a time, and a scroll box
+                     inside a page that also scrolls hid the last two rows of every page while the
+                     counter above and the bar below both said eight: two numbers and a picture that
+                     disagreed about the same list. The page scrolls; the table shows what it counts. -->
+                <div class="table-responsive hyt-users-table-wrap" style="overflow-x:auto;overflow-y:visible;">
                     <table class="data-table hyt-users-table">
                         <!-- Widths, not guesses. Measured at 1440 before this: the User column took
                              460px of a 1,257px table while Actions had 100px - enough for the row
@@ -394,33 +401,35 @@
                 <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
             </div>
 
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-people-panel="permissions" hidden>
             <div class="panel-card" style="margin-top:1.15rem;">
                 <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                <!-- Three roles, three columns divided by a rule. They were three outlined boxes
+                     inside a card, which is the box-inside-a-box this pass removes. -->
+                <div class="hyt-role-cols">
+                    <div class="hyt-role-col">
                         <strong style="color:var(--brand-600);">Admin</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
                     </div>
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                    <div class="hyt-role-col">
                         <strong style="color:var(--brand-500);">Student</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
                     </div>
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                    <div class="hyt-role-col">
                         <strong style="color:var(--brand-600);">Employer</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
                     </div>
                 </div>
             </div>
 
+            <div class="panel-card" style="margin-top:1.15rem;">
+                <div id="admin-perms-list"></div>
             </div>
+            </div>
+            <div class="hyt-posts-panel" data-people-panel="team" hidden>
             <div class="hyt-people-block" id="provision">
-            <div class="hyt-ws-header">
-                <div>
-                    <h3>Provision a new admin</h3>
-                    <p>Strict RBAC: Public registration only allows Students and Employers. New Admins can only be provisioned here.</p>
-                </div>
-            </div>
-
             <!-- The form used to be a 560px card alone in a 1,304px row: 744px of empty page
                  beside it, which is the same defect as a card stretched to a neighbour's height,
                  only sideways. It takes the row now and lays its fields in two columns, so the
@@ -441,7 +450,11 @@
                         <input id="prov-admin-password" type="password" class="form-control" minlength="8" placeholder="••••••••" required>
                     </div>
                     <div class="form-group hyt-provision-wide">
-                        <label>Permission scopes</label>
+                        <!-- The rule that decides what a section opens for, as a tooltip on the
+                             label: it is the answer to "I gave him access and the console did
+                             nothing", and it belongs beside the checkboxes rather than in a
+                             paragraph under the form. -->
+                        <label title="A section opens only for an account holding its permission. Message routing follows the same scopes. An administrator with nothing ticked cannot open a single section.">Permission scopes</label>
                         <div id="prov-admin-perms" class="hyt-perm-picker">
                             <label class="hyt-perm-option"><input type="checkbox" value="approve_posts"><span>Approve posts</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="moderate_reports"><span>Moderate reports</span></label>
@@ -451,32 +464,29 @@
                             <label class="hyt-perm-option"><input type="checkbox" value="view_numbers"><span>View numbers</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="manage_settings"><span>Manage settings</span></label>
                         </div>
-                        <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">A section opens only for an account holding its permission. Message routing follows the same set: support threads need Answer support, reported items need Moderate reports, employer approvals need Approve posts.</p>
+
                     </div>
                     <button type="submit" id="prov-admin-submit" class="btn btn-primary hyt-provision-wide">Provision Admin Account →</button>
                     <div id="prov-admin-status" class="hyt-provision-wide" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
             </div>
             </div>
-            <div class="hyt-people-block" id="employees">
-            <div class="hyt-ws-header">
-                <div>
-                    <h3>Employees</h3>
-                    <p>Employer and employee seats that can publish, with what each one has posted and where those posts stand.</p>
-                </div>
+            <div class="panel-card" style="margin-top:1.15rem;">
+                <div id="admin-team-list"></div>
             </div>
+            </div>
+            <div class="hyt-posts-panel" data-people-panel="seats" hidden>
+            <div class="hyt-people-block" id="employees">
+            <!-- The block's header is gone entirely: with a .hyt-ws-header still in the section the
+                 rail writes the group name above the content as an eyebrow ("People & access"), and
+                 that eyebrow is the kicker he has asked to have removed. No header, no eyebrow. -->
             <div class="panel-card"><div id="admin-employees"></div></div>
+            </div>
+            </div>
         </section>
 
         <!-- 4. Unified Catalog, Providers & Sync Health -->
         <section class="hyt-ws-section" data-ws-section="catalog">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Catalog &amp; Providers</h2>
-                    <p>Audit the courses and internships in the catalogue, manage the provider registry, and watch the catalogue sync.</p>
-                </div>
-            </div>
-
             <!-- Three tables, one page, one bar. The catalogue, the course records and the provider
                  registry answer one question - which rows the catalogue holds - and each used to be
                  a destination of its own. They sit behind this bar now: it names the table on
@@ -505,8 +515,7 @@
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-items" role="tabpanel" aria-labelledby="hyt-cat-tab-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
-                    <h3 style="margin:0;font-size:1.02rem;">Catalog items</h3>
-                    <span style="display:flex;align-items:center;gap:.75rem;">
+                                        <span style="display:flex;align-items:center;gap:.75rem;">
                         <span class="text-muted" id="admin-catalog-block-count" style="font-size:.84rem;"></span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminCatalogue()">Export this filtered view (CSV)</button>
                     </span>
@@ -559,6 +568,9 @@
                     </div>
                     <span class="hyt-flag-local">Flag is kept in this browser only; another admin will not see it.</span>
                 </div>
+                <!-- What the search box was asked, and what came back. Hidden until the header field
+                     has been used, because an empty line above a table is its own kind of noise. -->
+                <p id="admin-search-echo" class="hyt-search-echo" hidden></p>
                 <div class="table-responsive hyt-cat-table-wrap" id="admin-catalog-scroll" data-density="comfortable" style="overflow:auto;max-height:62vh;">
                     <table class="data-table hyt-cat-table">
                         <thead>
@@ -583,11 +595,10 @@
                  its own dock mark. -->
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-courses" role="tabpanel" aria-labelledby="hyt-cat-tab-courses" style="margin-top:1rem;" hidden>
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.85rem;">
-                    <h3 style="margin:0;font-size:1.02rem;">Course records</h3>
-                    <span class="text-muted" id="admin-course-count" style="font-size:.84rem;"></span>
+                                        <span class="text-muted" id="admin-course-count" style="font-size:.84rem;"></span>
                 </div>
-                <p class="text-muted" id="admin-courses-subtitle" style="margin:0 0 .85rem;font-size:.86rem;">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
-                <div class="hyt-list-toolbar" role="search" aria-label="Filter the course records">
+                <!-- Empty until the read is partial: then it says how much of the catalogue is here. -->
+                                <div class="hyt-list-toolbar" role="search" aria-label="Filter the course records">
                     <input type="search" id="admin-course-q" placeholder="Search courses by title, provider or track" aria-label="Search courses" />
                     <select data-hyt-menu id="admin-course-source" aria-label="Filter courses by source file">
                         <option value="all">All courses</option>
@@ -601,8 +612,7 @@
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-providers" role="tabpanel" aria-labelledby="hyt-cat-tab-providers" style="margin-top:1rem;" hidden>
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
-                    <h3 style="margin:0;font-size:1.02rem;">Providers registry</h3>
-                    <span style="display:flex;align-items:center;gap:.75rem;">
+                                        <span style="display:flex;align-items:center;gap:.75rem;">
                         <span class="text-muted" id="admin-provider-block-count" style="font-size:.84rem;"></span>
                         <button type="button" class="btn btn-secondary btn-sm" id="admin-provider-export" onclick="exportAdminProviders()">Export this filtered view (CSV)</button>
                     </span>
@@ -632,128 +642,6 @@
                 <div id="admin-providers-pagination" class="hyt-pagination-bar"></div>
             </div>
 
-            <div class="panel-card" id="admin-manual-panel" style="margin-top:1rem;">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-                    <div>
-                        <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
-                            They ship with the app, are marked on every card, and are not part of the counts above.
-                            Listed by kind, then by title.
-                            Add, edit or remove them through the local admin screen, on the machine that holds the checkout.
-                        </p>
-                    </div>
-                    <span class="text-muted" id="admin-manual-count" style="font-size:0.84rem;"></span>
-                </div>
-                <div class="table-responsive" style="overflow:auto;max-height:40vh;">
-                    <table class="data-table">
-                        <thead>
-                            <tr><th>Kind</th><th>Title</th><th>Provider</th><th>Link</th><th>Added by</th><th>Facts read from</th><th>Link check</th></tr>
-                        </thead>
-                        <tbody id="admin-manual-tbody">
-                            <tr><td colspan="7" class="text-muted">Reading the hand-added rows…</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="panel-card" id="admin-connectors-panel" style="margin-top:1rem;">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-                    <div>
-                        <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Every provider with its type, how it is reached, the board it runs on or the site it is read from, whether a credential is registered
-                            (by name only, never a value), and what the last check said. Built from the same provider registry the rest of this console reads.
-                        </p>
-                    </div>
-                    <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
-                </div>
-                <p class="text-muted" id="admin-connectors-tally" style="margin:0;font-size:0.84rem;">Reading the connector file…</p>
-            </div>
-
-            <div class="panel-card" id="admin-catalog-subpanel-connectors" style="margin-top:1rem;">
-                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
-                    <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
-                    <span style="display:flex;align-items:center;gap:.75rem;">
-                        <select data-hyt-menu id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
-                            <option value="all">All sources</option>
-                            <option value="platform-partner">Platform partner</option>
-                            <option value="site-crawl">Their own site</option>
-                            <option value="both">Both routes (platform + own site)</option>
-                            <option value="ats">ATS board only</option>
-                            <option value="unknown">Unknown</option>
-                        </select>
-                        <label class="text-muted" style="font-size:.84rem;display:flex;align-items:center;gap:.35rem;white-space:nowrap;">
-                            <input type="checkbox" id="admin-connector-boards" onchange="renderAdminConnectors()"> boards only
-                        </label>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
-                    </span>
-                </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the copy that ships with the site above. One row per connector, with the ATS board it also runs on that row: a provider reached two ways has two rows, so this list can hold more rows than the directory holds providers. A connector holds the <em>name</em> of a secret, never the key: no credential is stored anywhere on the platform.</p>
-                <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
-                <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
-                <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
-                <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);">
-                    <p class="text-muted" style="margin:0;font-size:.86rem;">Reading the last check…</p>
-                </div>
-                <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
-                <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
-            </div>
-
-            <div class="panel-card" id="admin-catalog-subpanel-system-health" style="margin-top:1rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
-                    <div>
-                        <h3 style="margin:0;">System health</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Measured by the server on every read: a real query against the catalogue database, with the tables it holds and how fast it answered; a ping and a document count against the document store; the running service itself; the last ingestion run with its timestamp and row count; the connector count; and the last verification run with its ok/mismatch split. A component that cannot be reached says so, with the error it produced.</p>
-                    </div>
-                    <span style="display:flex;align-items:center;gap:0.5rem;">
-                        <span id="admin-health-read" class="text-muted" style="font-size:0.8rem;">not read yet</span>
-                        <button type="button" class="btn btn-secondary btn-sm" id="admin-health-refresh">Check now</button>
-                    </span>
-                </div>
-                <!-- every value below comes from GET /health/report for this read; nothing is typed in or defaulted -->
-                <div id="admin-system-health" aria-live="polite">
-                    <div class="hyt-sync-msg">Asking the server…</div>
-                </div>
-            </div>
-
-            <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
-                    <div>
-                        <h3 style="margin:0;">Catalog sync</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalogue: what it added, updated, marked stale, and where a source failed.</p>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm btn-commit" id="admin-run-sync-btn">Sync now</button>
-                </div>
-                <!-- every figure below is the server's own sync log; nothing here is typed in or defaulted to zero -->
-                <div id="admin-sync-health" aria-live="polite">
-                    <div class="hyt-sync-msg">Reading the sync log…</div>
-                </div>
-            </div>
-
-            <!-- Service controls: whether MySQL and MongoDB answer, and what this server may do about it.
-                 Its own fetch, its own state. Drawn only when the API answers: when the API is down this
-                 block is absent, not red, and it says nothing rather than claiming the services are fine. -->
-            <div class="panel-card" id="admin-services-block" hidden style="margin-top:1rem;">
-                <div style="margin-bottom:1rem;">
-                    <h3 style="margin:0;">Service controls</h3>
-                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Whether each service answers right now, when it last answered, and what this server may do about it. A control acts only on a service this server started; anything else is named as out of reach rather than offered.</p>
-                </div>
-                <div id="admin-services-health" aria-live="polite"></div>
-                <style>
-                    .hyt-svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem}
-                    .hyt-svc-card{border:1px solid var(--neutral-200);border-radius:var(--radius-lg);padding:.75rem;background:var(--neutral-0)}
-                    .hyt-svc-card.is-down{border-color:var(--danger-700);background:var(--danger-50)}
-                    .hyt-svc-card.is-down .hyt-svc-state{color:var(--danger-700);font-weight:600}
-                    .hyt-svc-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
-                    .hyt-svc-head strong{text-transform:capitalize}
-                    .hyt-svc-when{font-size:.8rem;color:var(--neutral-600);margin-top:.2rem}
-                    .hyt-svc-meta{font-size:.8rem;color:var(--neutral-600);margin-top:.3rem}
-                    .hyt-svc-controls{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap;align-items:center}
-                    .hyt-svc-note{font-size:.8rem;color:var(--neutral-600)}
-                    .hyt-svc-stop{border-color:var(--danger-700);color:var(--danger-700)}
-                </style>
-            </div>
         </section>
 
         <!-- The nightly catalogue run, as the pipeline itself records it: every stage in the order
@@ -762,13 +650,6 @@
              files (backend/lib/data-pipeline.js); a stage that leaves no record says so, and the two
              checks that leave nothing behind are run on demand from here. -->
         <section class="hyt-ws-section" data-ws-section="pipeline">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Data pipeline</h2>
-                    <p>The nightly run, step by step. Every number on this page is read from the file that step wrote, and each step can be run here or on GitHub without the other.</p>
-                </div>
-            </div>
-
             <style>
                 /* Scoped to this section by the hyt-pl- prefix. The tones are the same three the rest
                    of the console uses for a verdict, and every one of them is a word as well as a
@@ -878,61 +759,224 @@
                 .hyt-pl-source-host{margin-top:.4rem}
             </style>
 
+            <!-- Data Pipeline opens with the bar, the way every other section does. Three
+                 destinations: the nightly run as the pipeline records it, the sources it reads, and
+                 the health of the things it depends on. The blocks in the last two panels used to sit
+                 under the catalogue table, where they were not about the catalogue at all - they
+                 answer "where does this data come from and is it working", which is this section. -->
+            <nav class="hyt-posts-tabs" role="tablist" aria-label="Data Pipeline">
+                <button type="button" class="hyt-posts-tab is-active" role="tab" aria-selected="true" data-pipeline-tab="run">The run</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-pipeline-tab="sources">Sources</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-pipeline-tab="health">Health</button>
+            </nav>
+            <div class="hyt-posts-panel" data-pipeline-panel="run">
             <div id="admin-pipeline-root">
                 <div class="hyt-sync-msg">Reading the pipeline…</div>
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-pipeline-panel="sources" hidden>
+
+            <div class="panel-card" id="admin-connectors-panel" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                    <div>
+                        <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
+                </div>
+                <p class="text-muted" id="admin-connectors-tally" style="margin:0;font-size:0.84rem;">Reading the connector file…</p>
+            </div>
+
+            <div class="panel-card" id="admin-catalog-subpanel-connectors" style="margin-top:1rem;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
+                    <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
+                    <span style="display:flex;align-items:center;gap:.75rem;">
+                        <select data-hyt-menu id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
+                            <option value="all">All sources</option>
+                            <option value="platform-partner">Platform partner</option>
+                            <option value="site-crawl">Their own site</option>
+                            <option value="both">Both routes (platform + own site)</option>
+                            <option value="ats">ATS board only</option>
+                            <option value="unknown">Unknown</option>
+                        </select>
+                        <label class="text-muted" style="font-size:.84rem;display:flex;align-items:center;gap:.35rem;white-space:nowrap;">
+                            <input type="checkbox" id="admin-connector-boards" onchange="renderAdminConnectors()"> boards only
+                        </label>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
+                    </span>
+                </div>
+                <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
+                <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
+                <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
+                <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);">
+                    <p class="text-muted" style="margin:0;font-size:.86rem;">Reading the last check…</p>
+                </div>
+                <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
+                <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
+            </div>
+
+            </div>
+            <div class="hyt-posts-panel" data-pipeline-panel="health" hidden>
+            <div class="panel-card" id="admin-catalog-subpanel-system-health" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <div>
+                        <h3 style="margin:0;">System health</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Measured by the server on every read: a live query per service, never a cached status.</p>
+                    </div>
+                    <span style="display:flex;align-items:center;gap:0.5rem;">
+                        <span id="admin-health-read" class="text-muted" style="font-size:0.8rem;">not read yet</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-health-refresh">Check now</button>
+                    </span>
+                </div>
+                <!-- every value below comes from GET /health/report for this read; nothing is typed in or defaulted -->
+                <div id="admin-system-health" aria-live="polite">
+                    <div class="hyt-sync-msg">Asking the server…</div>
+                </div>
+            </div>
+
+            <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <div>
+                        <h3 style="margin:0;">Catalog sync</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Added, updated, marked stale, and where a source failed.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm btn-commit" id="admin-run-sync-btn">Sync now</button>
+                </div>
+                <!-- every figure below is the server's own sync log; nothing here is typed in or defaulted to zero -->
+                <div id="admin-sync-health" aria-live="polite">
+                    <div class="hyt-sync-msg">Reading the sync log…</div>
+                </div>
+            </div>
+
+            <!-- Service controls: whether MySQL and MongoDB answer, and what this server may do about it.
+                 Its own fetch, its own state. Drawn only when the API answers: when the API is down this
+                 block is absent, not red, and it says nothing rather than claiming the services are fine. -->
+            <div class="panel-card" id="admin-services-block" hidden style="margin-top:1rem;">
+                <div style="margin-bottom:1rem;">
+                    <h3 style="margin:0;">Service controls</h3>
+                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">A control acts only on a service this server started; anything else is named as out of reach.</p>
+                </div>
+                <div id="admin-services-health" aria-live="polite"></div>
+                <style>
+                    .hyt-svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem}
+                    .hyt-svc-card{border:1px solid var(--neutral-200);border-radius:var(--radius-lg);padding:.75rem;background:var(--neutral-0)}
+                    .hyt-svc-card.is-down{border-color:var(--danger-700);background:var(--danger-50)}
+                    .hyt-svc-card.is-down .hyt-svc-state{color:var(--danger-700);font-weight:600}
+                    .hyt-svc-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+                    .hyt-svc-head strong{text-transform:capitalize}
+                    .hyt-svc-when{font-size:.8rem;color:var(--neutral-600);margin-top:.2rem}
+                    .hyt-svc-meta{font-size:.8rem;color:var(--neutral-600);margin-top:.3rem}
+                    .hyt-svc-controls{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap;align-items:center}
+                    .hyt-svc-note{font-size:.8rem;color:var(--neutral-600)}
+                    .hyt-svc-stop{border-color:var(--danger-700);color:var(--danger-700)}
+                </style>
+            </div>
             </div>
         </section>
 
         <!-- 6. Reported Courses Moderation Queue -->
 
         <!-- 6. Post approvals: every employer post waits for an admin decision -->
-        <section class="hyt-ws-section" data-ws-section="approvals">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Post Approvals</h2>
-                    <p>Every employer post waits here before it goes live. Approve it permanently, approve it once, or revoke it.</p>
-                </div>
-            </div>
-            <div class="hyt-appr-strip" style="margin-bottom:1rem;">
+        <!-- Posts is its own destination now, not a corner of Catalog & Providers: everything an
+             employer publishes, everything waiting for a decision, what was decided, and what has
+             been reported. One section, one sub bar of figures, one queue. -->
+        <section class="hyt-ws-section" data-ws-section="posts">
+            <!-- Four destinations inside Posts, so the queue, the numbers, the poster accounts and
+                 the full list do not run into each other in one column. -->
+            <nav class="hyt-posts-tabs" role="tablist" aria-label="Posts">
+                <button type="button" class="hyt-posts-tab is-active" role="tab" aria-selected="true" data-posts-tab="dashboard">Dashboard</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-posts-tab="queue">Needs a decision <span id="posts-tab-waiting">0</span></button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-posts-tab="poster">Adding a poster</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-posts-tab="all">All postings <span id="posts-tab-total">0</span></button>
+            </nav>
+            <div class="hyt-posts-panel" data-posts-panel="dashboard">
+            <!-- The four-cell strip that stood here counted the same queue the bar's own label
+                 counts ("Needs a decision") and the split the right-hand card draws. One number in
+                 one place: the bar carries the queue, the cards carry the split. The read line
+                 stays, as one muted line inside the section rather than above the bar. -->
+            <div class="hyt-appr-strip" style="margin:0 0 .8rem;">
                 <div><strong id="appr-kpi-pending">&mdash;</strong><span>Awaiting review</span></div>
                 <div><strong id="appr-kpi-perm">&mdash;</strong><span>Approved permanently</span></div>
                 <div><strong id="appr-kpi-once">&mdash;</strong><span>Approved once</span></div>
                 <div><strong id="appr-kpi-revoked">&mdash;</strong><span>Revoked</span></div>
             </div>
-            <p id="admin-approvals-source" class="text-muted" style="margin:-.5rem 0 1rem;font-size:.8rem;"></p>
+            <p id="admin-approvals-source" class="text-muted" style="margin:0 0 .8rem;font-size:.8rem;"></p>
+            <!-- Two shapes and nothing invented: decisions by day, and how the decisions went.
+                 Both read the decision record this console already holds, and each card says in
+                 its own sub-line what it is counting, so no heading above them is needed. -->
+            <div class="hyt-posts-charts" id="admin-posts-charts"></div>
+            </div>
+            <div class="hyt-posts-panel" data-posts-panel="queue" hidden>
             <div class="panel-card" style="margin-bottom:1rem;">
-                <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Queue</h3>
-                <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Approved once covers this posting until it is edited; approved permanently covers it until it is revoked.</p>
+                <!-- One muted line: the rule a reader needs to read a decision, and nothing else. -->
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.82rem;">Approved once covers this posting until it is edited; approved permanently covers it until it is revoked.</p>
                 <div id="admin-approvals-queue" style="display:flex;flex-direction:column;gap:.85rem;"></div>
             </div>
             <div class="panel-card">
-                <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Decision record</h3>
-                <p class="text-muted" style="margin:0 0 .85rem;font-size:.86rem;">Every decision is kept with who made it and when.</p>
+                <p id="admin-approvals-note" role="status" aria-live="polite" style="margin:0 0 .85rem;font-size:.9rem;font-weight:600;"></p>
                 <div id="admin-approvals-log" style="display:flex;flex-direction:column;gap:.7rem;"></div>
             </div>
-        </section>
-
-        <section class="hyt-ws-section" data-ws-section="reports">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Reported Courses Moderation</h2>
-                    <p>Review flagged courses, verify external link health, and decide each report: resolve it, dismiss it, or take the course out of the catalogue. Blocking is a state, not a delete: the record and everyone's saves stay, and the course stops appearing to learners.</p>
-                </div>
-            </div>
             <div class="panel-card">
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.82rem;">Resolve it, dismiss it, or take it out of the catalogue.</p>
                 <p id="admin-report-status-note" class="text-muted" role="status" aria-live="polite" style="margin:0 0 .6rem;font-size:.84rem;"></p>
                 <div id="admin-reports-list" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-posts-panel="poster" hidden>
+                <div class="panel-card">
+                    <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Adding a poster</h3>
+                    <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">An account that can publish, and what this console can give it.</p>
+                    <!-- What the console can actually do here, said plainly. There is no
+                         publish-without-review permission anywhere in the data model: the account
+                         scopes are the seven the provisioning form lists, and every employer post
+                         goes through the queue whatever account published it. Offering a switch
+                         for a permission that does not exist would be the worst thing on this
+                         page, so the panel says what exists and links to it. -->
+                    <div class="hyt-poster-options">
+                        <div class="hyt-poster-option">
+                            <b>Create a poster account</b>
+                            <span>An employer or employee seat, created with the same form that provisions an administrator. It publishes into the queue above, like every other poster.</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Open Accounts &amp; access</button>
+                        </div>
+                        <div class="hyt-poster-option">
+                            <b>Publish without review</b>
+                            <span>Not available: the platform has no such permission. The seven account scopes do not include one that skips the queue, and every post lands in it whatever account published it. A switch here would be a control that does nothing.</span>
+                            <span class="hyt-poster-note">Said here rather than offered as a button.</span>
+                        </div>
+                    </div>
+                </div>
+            <div class="panel-card" id="admin-manual-panel" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                    <div>
+                        <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
+                            Typed in by hand for providers no collector reaches. Edited with <code>npm run admin:manual</code>.
+                        </p>
+                    </div>
+                    <span class="text-muted" id="admin-manual-count" style="font-size:0.84rem;"></span>
+                </div>
+                <div class="table-responsive" style="overflow:auto;max-height:40vh;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Kind</th><th>Title</th><th>Provider</th><th>Link</th><th>Added by</th><th>Facts read from</th><th>Link check</th></tr>
+                        </thead>
+                        <tbody id="admin-manual-tbody">
+                            <tr><td colspan="7" class="text-muted">Reading the hand-added rows…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-posts-panel="all" hidden>
+                <div class="panel-card">
+                    <h3 style="margin:0 0 .35rem;font-size:1.02rem;">All postings</h3>
+                    <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Every posting this console holds, whatever its state.</p>
+                    <div id="admin-posts-all"></div>
+                </div>
             </div>
         </section>
 
         <!-- 7. Support Messages / Chat -->
         <section class="hyt-ws-section" data-ws-section="messages">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Support Messages &amp; Chat</h2>
-                    <p>One conversation per account, with the reply arrow on any message to answer that message.</p>
-                </div>
-            </div>
             <div class="panel-card">
                 <div id="admin-support-chats-list"></div>
             </div>
@@ -980,18 +1024,21 @@
         </section>
 
         <section class="hyt-ws-section" data-ws-section="settings">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Admin Profile &amp; System Settings</h2>
-                    <p>Changes persist across sign-out and sign-in via your permanent account profile.</p>
-                </div>
-            </div>
 
-            <!-- Grouped by what a person came here to change: the admin they are, the look of the
-                 console, and what it tells them about. Each group is a full-width title and the
-                 cards under it, so a reader can skip a group without reading it. -->
-            <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
-            <div class="panel-card" style="max-width: 620px;">
+            <!-- Settings is five destinations behind one bar, the profile first: the account's own
+                 thing at the top, then what signs it in, then how the console looks, then the rail,
+                 then what it tells you about. Same bar, same behaviour as Posts, Accounts & access
+                 and the pipeline: one panel shown, the rest kept exactly as they were, so a
+                 half-typed profile survives a look at another tab. Nothing moved changes what a
+                 control does - the same elements, the same ids, the same saved values. -->
+            <nav class="hyt-posts-tabs" role="tablist" aria-label="Settings">
+                <button type="button" class="hyt-posts-tab is-active" role="tab" aria-selected="true" data-settings-tab="profile"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6.2 7.5-6.2s7.5 2.6 7.5 6.2"/></svg>Profile</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-settings-tab="signin"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Sign-in</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-settings-tab="appearance"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>Appearance</button>
+                <button type="button" class="hyt-posts-tab" role="tab" aria-selected="false" data-settings-tab="notifications"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</button>
+            </nav>
+            <div class="hyt-posts-panel" data-settings-panel="profile">
+            <div class="panel-card" >
                 <form id="admin-settings-form" onsubmit="handleAdminSettingsSave(event)" style="display:flex;flex-direction:column;gap:1rem;">
                     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
                         <span class="hyt-ws-avatar-img" id="admin-settings-avatar-preview" style="width:64px;height:64px;font-size:1.35rem;">A</span>
@@ -1009,27 +1056,56 @@
                         <label for="admin-settings-bio">Role Bio / Notes</label>
                         <textarea id="admin-settings-bio" class="form-control" rows="2" placeholder="Executive Platform Administrator"></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
-                    <div id="admin-settings-status" style="font-size:0.88rem;font-weight:600;"></div>
+                    <div class="hyt-settings-save-row">
+                        <div id="admin-settings-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
+                        <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
+                    </div>
                 </form>
             </div>
-
-            <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
-            <div id="hyt-appearance-slot"></div>
-
-            <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
-              <div id="adm-pref-rows"></div>
             </div>
-
-            <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
-            <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
+            <div class="hyt-posts-panel" data-settings-panel="signin" hidden>
+                    <div class="panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
+                <div id="admin-session-card"></div>
+                <h3 class="hyt-appear-group-title hyt-settings-group-title"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7a5 5 0 1 0-4.6 5L9 13.4V16H6.4v2.6H4v2.4"/><path d="M18 9.5v.01"/></svg><span>Password</span></h3>
+                <div class="panel-card" style="margin-top:1rem;">
+                    <form id="admin-password-form" onsubmit="handleAdminPasswordChange(event)">
+                        <div class="hyt-settings-3col">
+                            <div class="form-group">
+                                <label for="admin-password-current">Current password</label>
+                                <input id="admin-password-current" type="password" class="form-control" autocomplete="current-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-password-new">New password</label>
+                                <input id="admin-password-new" type="password" class="form-control" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-password-confirm">Repeat new password</label>
+                                <input id="admin-password-confirm" type="password" class="form-control" autocomplete="new-password" minlength="8" required>
+                            </div>
+                        </div>
+                        <p class="text-muted" style="margin:.55rem 0 0;font-size:.8rem;">Eight characters or more. The old password is checked by the server before the new one is saved.</p>
+                        <div class="hyt-settings-save-row">
+                            <div id="admin-password-status" role="status" aria-live="polite" style="font-size:.88rem;font-weight:600;"></div>
+                            <button type="submit" class="btn btn-primary">Change password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-settings-panel="appearance" hidden>
+            <div id="hyt-appearance-slot"></div>
+                <h3 class="hyt-appear-group-title hyt-settings-group-title"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Workspace</span></h3>
+                <div class="panel-card" style="margin-top:1rem;">
+                  <div id="adm-pref-rows"></div>
+            </div>
+            </div>
+            <div class="hyt-posts-panel" data-settings-panel="notifications" hidden>
+            <div class="panel-card" style="margin-top:1rem;">
+              <p class="text-muted" style="margin:0 0 .6rem;">What this account is told about. These three switches are kept in this browser, not on the account.</p>
               <div id="adm-notify-rows"></div>
             </div>
-
+            </div>
             <script>
               document.addEventListener('DOMContentLoaded', function () {
                 if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
@@ -1040,12 +1116,6 @@
               });
             </script>
 
-            <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
-                    <div class="panel-card" style="margin-top:1rem;">
-                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
-                <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>
-                <div id="admin-session-card"></div>
-            </div>
 </section>
     </main>
 
@@ -1097,13 +1167,16 @@
         let _providersPage = 1;
         let _activityCleared = false;
 
-        function renderPaginationBar(rootId, total, page, pageSize, fnName) {
+        function renderPaginationBar(rootId, total, page, pageSize, fnName, startGiven, endGiven) {
             const root = document.getElementById(rootId);
             if (!root) return;
             const totalPages = Math.max(1, Math.ceil(total / pageSize));
             const safePage = Math.min(Math.max(1, page), totalPages);
-            const start = total === 0 ? 0 : (safePage - 1) * pageSize + 1;
-            const end = Math.min(total, safePage * pageSize);
+            /* A caller that has already worked the range out passes it in, so the line above the
+               table and the line below it are the same two numbers rather than two sums that
+               happen to agree today. */
+            const start = total === 0 ? 0 : (startGiven != null ? startGiven : (safePage - 1) * pageSize + 1);
+            const end = endGiven != null ? endGiven : Math.min(total, safePage * pageSize);
 
             /* A table's own paging, in the table's own words. It used to print where it was as a
                run of numbered buttons ("1 2 … 839"), which reads as if the console were 839 pages
@@ -1865,6 +1938,65 @@
         /* Suspend, activate, change role, remove: each one is the server's decision, and the
            table is redrawn from what the server answered. This used to write a badge into this
            browser and leave the account able to sign in. */
+        /* Making an account an administrator and choosing what it may open are one step. They used
+           to be two: the row said "Set Role: Admin", the role changed on the server, and the
+           account was handed an administrator console it could not open a single section of -
+           a padlock on Overview, three unlabelled icons in the dock, and the student's bar. The
+           permissions editor was somewhere else and nobody had been told to visit it.
+           Nothing is preselected here: a default set is power nobody chose. The confirm stays
+           disabled until at least one box is ticked, so an administrator cannot exist with
+           nothing to open, and nobody got power by default. */
+        function openGrantAdminDialog(rowKey, email, name) {
+            const old = document.getElementById('hyt-grant-modal');
+            if (old) old.remove();
+            const perms = (window.HYT_PERMS && window.HYT_PERMS.PERMS) || [];
+            const who = hytAdminEscape(name || email || rowKey);
+            const wrap = document.createElement('div');
+            wrap.className = 'hyt-perm-modal';
+            wrap.id = 'hyt-grant-modal';
+            wrap.innerHTML = '<div class="hyt-perm-modal-card" role="dialog" aria-modal="true" aria-label="Make this account an administrator">'
+                + '<h3>Make ' + who + ' an administrator</h3>'
+                + '<p class="hyt-perm-modal-sub">' + hytAdminEscape(email || rowKey)
+                + ' · tick what this account may open. Nothing is granted until you tick it, and an administrator with nothing ticked cannot open a single section.</p>'
+                + '<div class="hyt-perm-modal-list">'
+                + perms.map((p) => '<label class="hyt-perm-option"><input type="checkbox" value="' + p.key + '"><span>' + p.label + '</span></label>').join('')
+                + '</div>'
+                + '<div class="hyt-perm-modal-actions">'
+                + '<button type="button" class="btn btn-secondary btn-sm" data-grant-cancel>Cancel</button>'
+                + '<button type="button" class="btn btn-primary btn-sm" data-grant-confirm disabled title="Tick at least one permission first.">Make administrator</button>'
+                + '</div></div>';
+            document.body.appendChild(wrap);
+            const confirm = wrap.querySelector('[data-grant-confirm]');
+            const boxes = Array.prototype.slice.call(wrap.querySelectorAll('input[type="checkbox"]'));
+            const sync = function () {
+                const any = boxes.some((b) => b.checked);
+                confirm.disabled = !any;
+                confirm.title = any ? '' : 'Tick at least one permission first.';
+            };
+            boxes.forEach((b) => b.addEventListener('change', sync));
+            const close = function () { wrap.remove(); document.removeEventListener('keydown', esc); };
+            const esc = function (e) { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+            wrap.querySelector('[data-grant-cancel]').addEventListener('click', close);
+            wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
+            document.addEventListener('keydown', esc);
+            const card = wrap.querySelector('.hyt-perm-modal-card');
+            if (card) { card.setAttribute('tabindex', '-1'); try { card.focus(); } catch (e) { /* Tab still reaches the boxes */ } }
+            confirm.addEventListener('click', async () => {
+                const picked = boxes.filter((b) => b.checked).map((b) => b.value);
+                if (!picked.length) return;
+                confirm.disabled = true;
+                confirm.textContent = 'Making administrator…';
+                await updateAdminUserState(rowKey, { role: 'admin' });
+                /* The scopes go on in the same breath as the role, so the account is never left
+                   holding an administrator console with nothing open. */
+                if (typeof window.HYT_ADMIN_SAVE_SCOPES === 'function') {
+                    await window.HYT_ADMIN_SAVE_SCOPES(email || rowKey, picked);
+                }
+                close();
+            });
+        }
+        window.openGrantAdminDialog = openGrantAdminDialog;
+
         async function updateAdminUserState(rowKey, patch) {
             const key = String(rowKey || '').toLowerCase();
             const row = getAdminUsersList().find((u) => u.key === key || u.email === key) || null;
@@ -2083,7 +2215,7 @@
                 } else {
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
-                tbody.innerHTML = `<tr><td colspan="7" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
                     + (retry ? ' <button type="button" class="btn btn-secondary btn-sm" style="margin-left:.6rem;" onclick="retryAccountsRead()">'
                         + ((st && st.kind === 'offline') ? 'Reload' : 'Try again') + '</button>' : '')
                     + '</td></tr>';
@@ -2110,12 +2242,31 @@
                 /* A row that did not come from the server mapping - a demo seat, or a registration
                    this browser remembers - still carries whatever affiliation it has under the
                    field names it was stored with, so the column reads from those too. */
-                const affil = String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim();
+                /* An employer row prints an organisation or nothing. u.affiliation is filled from
+                   the faculty on the way in, so for an employer it is a discipline: Adel Mansour, an
+                   employer, read "Programming, AI & Cybersecurity" in a column headed Affiliation /
+                   Organization. The provider the account is bound to is the only organisation the row
+                   has, so an employer shows that or "Not stated". A subject is never an organisation. */
+                const affil = String((u.role === 'employer' || u.role === 'provider')
+                    ? (u.providerSlug || '')
+                    : (u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '')).trim();
                 return `
                 <tr>
                     <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
                     <td data-label="User">
-                        <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
+                        ${(() => {
+                            /* The console was the one place a student could not be opened: search and the
+                               header menu both reach the person page, but this table drew a name and stopped
+                               there. One href, on the id this row already holds (serverId is the account's
+                               own id from /admin/users) - the page is not rebuilt or copied here. A seat
+                               that is not on the server has no id, so it stays plain text rather than
+                               linking somewhere that cannot answer. */
+                            const personId = String(u.serverId || '').trim();
+                            const nameHtml = `${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}`;
+                            return personId
+                                ? `<a class="user-name hyt-person-link" href="person.html?id=${encodeURIComponent(personId)}" style="font-weight:700;">${nameHtml}</a>`
+                                : `<div class="user-name" style="font-weight:700;">${nameHtml}</div>`;
+                        })()}
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
@@ -2138,7 +2289,7 @@
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'employer' })">Set Role: Employer</button>
                                     ${u.role === 'admin' ? '' : (window.HYT_ADMIN_IS_HEAD === false
                                         ? `<div class="hyt-kebab-note">Only the primary administrator can make an account an administrator${window.HYT_ADMIN_HEAD_NAME ? ': ' + hytAdminEscape(window.HYT_ADMIN_HEAD_NAME) : ''}. Ask them, and it is one press for them.</div>`
-                                        : `<button type="button" onclick="updateAdminUserState('${u.key}', { role: 'admin' })">Set Role: Admin</button>`)}
+                                        : `<button type="button" onclick="openGrantAdminDialog('${u.key}', '${hytAdminEscape(u.email)}', '${hytAdminEscape(u.name || u.email)}')">Make administrator…</button>`)}
                                     ${u.role === 'admin' ? `<button type="button" onclick="openAdminPermEditor('${u.email}')">Edit permissions</button>` : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
                                     ${u.isYou
@@ -2150,18 +2301,22 @@
                     </td>
                 </tr>
             `;
-            }).join('') || '<tr><td colspan="7" class="text-muted">No matching users.</td></tr>';
-            renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
+            }).join('') || '<tr><td colspan="6" class="text-muted">No matching users.</td></tr>';
+            /* One range, written once, used by both counters. Two lines that each work the range
+               out for themselves is how a header and a footer end up describing different lists. */
+            const rangeFrom = users.length ? ((_usersPage - 1) * pageSize + 1) : 0;
+            const rangeTo = Math.min(_usersPage * pageSize, users.length);
+            renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage', rangeFrom, rangeTo);
+            try { updatePeopleTabCounts(); } catch (e) { /* the section is not on this page */ }
+            try { renderAccountsStrip(users); } catch (e) { /* the section is not on this page */ }
             /* The bar says what it is showing against what exists, in the same line as the
                controls that narrowed it: a filter is only useful if the table tells you what it
                did. "Accounts" here, because every row is one. */
             const usersCount = document.getElementById('admin-users-count');
             if (usersCount) {
-                const from = users.length ? ((_usersPage - 1) * pageSize + 1) : 0;
-                const to = Math.min(_usersPage * pageSize, users.length);
                 const all = getAdminUsersList().filter((u) => !u.deleted).length;
                 usersCount.textContent = users.length
-                    ? 'Showing ' + from + '\u2013' + to + ' of ' + users.length.toLocaleString()
+                    ? 'Showing ' + rangeFrom + '\u2013' + rangeTo + ' of ' + users.length.toLocaleString()
                       + (users.length !== all ? ' of ' + all.toLocaleString() : '')
                     : 'None of ' + all.toLocaleString();
             }
@@ -2303,7 +2458,7 @@
             _catRowHtml = catalogRowHtml;
             window.__hytCatalogRowHtml = catalogRowHtml;
             window.__lastCatalogItems = items;
-            adminLocalOnlyNote('admin-catalog-tbody', 'Restore on this table is kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
+            adminLocalOnlyNote('admin-catalog-tbody', 'Restore is kept in this browser only; the server does not store that decision yet.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
@@ -2336,11 +2491,32 @@
                     const pool = window.HYT_CATALOG.getAllCourses();
                     const nArabic = pool.filter((c) => c && c.compact === true).length;
                     const nHand = pool.filter((c) => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
-                    const nCatalogue = pool.length - nArabic - nHand;
+                    /* The collected half is courses-catalog.json's own row count, read once by
+                       loadAdminData() from the file itself - the same number the Overview prints,
+                       from the same place. Taking it as "the pool minus Arabic minus hand-added"
+                       counted the generated payload this build serves instead of the file, so this
+                       panel printed 10,076 collected and a 10,518 total while the card one section
+                       away printed 10,505. One number, one source. */
+                    const nCatalogue = Number(window.__HYT_CATALOG_FILE_ROWS) || (pool.length - nArabic - nHand);
                     const noun = (k, one, many) => k.toLocaleString() + ' ' + (k === 1 ? one : many);
-                    const parts = [nCatalogue.toLocaleString() + ' catalogue courses'];
-                    if (nHand) parts.push(nHand.toLocaleString() + ' added by hand');
-                    if (nArabic) parts.push(nArabic.toLocaleString() + ' Arabic-language courses');
+                    /* One word, one number: "courses" is the collected rows plus the hand-added
+                       rows that are still live, and nothing else. The Arabic catalogue is its own
+                       catalogue, not a translation set, so it is never added to that total; where it
+                       is shown it says what it is. This line used to add all three and print a total
+                       no other screen had. */
+                    const liveHand = window.HYT_CATALOG && typeof window.HYT_CATALOG.liveHandCount === 'function'
+                        ? window.HYT_CATALOG.liveHandCount() : null;
+                    const handShown = (liveHand == null) ? nHand : liveHand;
+                    const coursesTotal = nCatalogue + handShown;
+                    /* The hand-added rows are named as a part of the total, never printed as a
+                       second total beside it: "10,505 courses (442 added by hand)". */
+                    const parts = [];
+                    if (handShown) parts.push(handShown.toLocaleString() + ' added by hand');
+                    /* The rows this table can list: every row in the pool (the collected catalogue,
+                       the hand-added rows and the Arabic catalogue) plus the internships. It is not
+                       the "courses" figure - that is the file plus the hand-added rows, 10,505, and
+                       the Arabic catalogue is not part of it. Comparing the two was how this line
+                       came to read "12,585 matching rows of 10,815". */
                     const poolRows = pool.length + heldOpps;
                     /* A filtered table prints a filtered row count. The pool sentence underneath is
                        the pool, and says so - it used to sit in brackets after the matching rows,
@@ -2353,7 +2529,8 @@
                             + (heldOpps ? ', ' + noun(heldOpps, 'internship', 'internships') : '');
                     } else {
                         blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
-                            + ' · ' + (nCourses ? noun(nCourses, 'course', 'courses') + ' (' + parts.join(' + ') + ')' : 'no courses')
+                            + ' · ' + (coursesTotal ? noun(coursesTotal, 'course', 'courses') + (parts.length ? ' (' + parts.join(' + ') + ')' : '') : 'no courses')
+                            + (nArabic ? ' · ' + noun(nArabic, 'Arabic-language row', 'Arabic-language rows') + ', a separate catalogue' : '')
                             + (nOpps ? ', ' + noun(nOpps, 'internship', 'internships') : '');
                     }
                 }
@@ -2495,19 +2672,79 @@
                    actually happens: the profile is stored in this browser, and on a build with a
                    server it is stored on the account. Say which one it was. */
                 const onServer = !!window.HYT_ADMIN_SERVER_USERS;
-                st.textContent = onServer
+                /* The line says what happened and when it happened. "Saved" on its own leaves the
+                   person who pressed Save working out whether the press landed, and this is the
+                   one control on the page that changes the account. */
+                const at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                st.textContent = (onServer
                     ? (pendingAdminAvatar
-                        ? 'Admin profile saved to your account, with the new photo.'
-                        : 'Admin profile saved to your account.')
+                        ? 'Admin profile saved to your account, with the new photo, at ' + at + '.'
+                        : 'Admin profile saved to your account, at ' + at + '.')
                     : (pendingAdminAvatar
-                        ? 'Admin profile saved with the new photo, in this browser.'
-                        : 'Admin profile saved, in this browser only.');
+                        ? 'Admin profile saved with the new photo, in this browser, at ' + at + '.'
+                        : 'Admin profile saved, in this browser only, at ' + at + '.'));
                 pendingAdminAvatar = '';
             } catch (err) {
                 st.style.color = 'var(--danger-600)';
                 st.textContent = 'The profile was not saved: ' + String((err && err.message) || err);
             }
         }
+
+        /* One read of the report queue, shared by the three attention rows that count it. 'pending'
+           is not 'zero': while the read is in flight the rows print a dash, and a read that failed
+           prints a dash with the reason under the rows rather than a figure nobody counted. */
+        let _attnReportState = null;
+        let _attnReportLoading = false;
+        function attentionReportCounts() {
+            const served = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live());
+            if (!served) {
+                /* No server behind the page: this browser's copy of the queue is the queue. */
+                let rows = [];
+                try { rows = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]'); } catch (e) { rows = []; }
+                const open = rows.filter((r) => r && r.status !== 'resolved' && r.status !== 'removed');
+                const typeOf = (r) => String(r.targetType || r.target_type || '').toLowerCase();
+                return {
+                    served: false,
+                    kind: 'ok',
+                    value: (k) => (k === 'courses' ? open.filter((r) => typeOf(r) === 'course').length
+                        : k === 'internships' ? open.filter((r) => typeOf(r) === 'internship').length
+                            : open.length)
+                };
+            }
+            const st = _attnReportState;
+            return {
+                served: true,
+                kind: st ? st.kind : 'pending',
+                value: (k) => (st && st.kind === 'ok' ? st[k] : null)
+            };
+        }
+        function loadAttentionReports() {
+            const served = !!(window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live());
+            /* Asked once. A failed read is not retried on every repaint: the rows keep their dash and
+               the sentence under them says why, which is a reader's answer rather than a loop. */
+            if (!served || _attnReportLoading || _attnReportState) return;
+            _attnReportLoading = true;
+            _attnReportState = { kind: 'pending' };
+            Promise.resolve(window.HYT_SERVER.request('GET', '/admin/reports'))
+                .then((data) => {
+                    const rows = (data && data.reports) || [];
+                    const closed = ['resolved', 'dismissed', 'actioned', 'removed'];
+                    const open = rows.filter((r) => closed.indexOf(String((r && r.status) || 'open').toLowerCase()) < 0);
+                    const typeOf = (r) => String(r.targetType || r.target_type || '').toLowerCase();
+                    _attnReportState = {
+                        kind: 'ok',
+                        open: open.length,
+                        courses: open.filter((r) => typeOf(r) === 'course').length,
+                        internships: open.filter((r) => typeOf(r) === 'internship').length
+                    };
+                })
+                .catch(() => { _attnReportState = { kind: 'failed' }; })
+                .then(() => {
+                    _attnReportLoading = false;
+                    try { refreshAdminKpis(); } catch (e) { /* the section is not on screen */ }
+                });
+        }
+        window.HYT_ADMIN_REFRESH_ATTENTION = function () { _attnReportState = null; loadAttentionReports(); };
 
         window.HYT_ADMIN_REFRESH = function () { refreshAdminKpis(); };
 
@@ -2581,9 +2818,15 @@
             const srvCounts = serverCounts || localAccountCounts();
             const srcNote = serverCounts ? '' : ' · accounts on this device';
             const attnRoot = document.getElementById('admin-needs-attention');
-            const openReportsNow = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
-            const flaggedCourses = flagged;
-            const flaggedOpps = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
+            /* The last three rows are the report queue counted three ways, and the queue is the
+               server's. Counted from this browser's copy they printed 0 while the server held an
+               open report - the same lie the approvals row above stopped telling. Until the read
+               answers they are a dash, and with no server behind the page this browser IS the
+               queue, so its own copy is the answer. */
+            const attn = attentionReportCounts();
+            const openReportsNow = attn.value('open');
+            const flaggedCourses = attn.value('courses');
+            const flaggedOpps = attn.value('internships');
             const pendingApprovals = window.HYT_APPROVALS ? window.HYT_APPROVALS.counts().pending : 0;
             /* Until the server has answered, the approval row is a dash rather than a zero: a
                figure read from this browser's copy of a queue the server owns is not a count of
@@ -2597,19 +2840,26 @@
                        'active'), so it read 0 for ever while the row under it counted the posting
                        queue correctly. A permanently-zero row beside the real answer reads as
                        "nothing is waiting" whichever number a reader looks at. */
-                    { label: 'Post approvals waiting', value: approvalsAreCounted ? pendingApprovals : null, to: 'approvals', perm: 'approve_posts' },
+                    { label: 'Post approvals waiting', value: approvalsAreCounted ? pendingApprovals : null, to: 'posts', perm: 'approve_posts' },
                     { label: 'Courses awaiting approval', value: flaggedCourses, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
-                    { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
+                    { label: 'Reported items', value: openReportsNow, to: 'posts', perm: 'moderate_reports' }
                 ].filter(r => window.HYT_PERMS.can(r.perm));
                 attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
-                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">${r.value === null ? 'waiting for the server to answer' : (r.value > 0 ? 'routed to ' + window.HYT_PERMS.recipientsLabel(r.perm) + (window.HYT_PERMS.recipientsSource ? ' \u00b7 ' + window.HYT_PERMS.recipientsSource() : '') : 'nothing waiting')}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value === null ? ADMIN_UNKNOWN : r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
+                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">${r.value === null ? 'waiting for the server' : (r.value > 0 ? '' : 'nothing waiting')}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value === null ? ADMIN_UNKNOWN : r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
                 /* This line used to end by saying the seeded posts, reports and support threads
                    were invented demo records "labeled as such". There is no seeder for posts,
                    reports or support threads in this frontend or in the lite server, and neither
                    list carries a per-row demo label, so the sentence claimed a labelling that did
                    not exist. It is gone; what is left says only where these counts came from. */
                 if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
+                /* The report rows say "waiting for the server to answer" while the read is out. If it
+                   came back refused, say so under them: a dash that never resolves reads as a page
+                   that forgot to finish, and the reader can reload. */
+                if (attn.kind === 'failed') attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">The report queue could not be read, so the last three rows are waiting rather than zero. Reloading the page may clear it.</p>');
+                /* The read this render is waiting on, started once per page. */
+                if (attn.kind === 'pending') loadAttentionReports();
+                paintAttentionBadge();
             }
             /* The two buttons in the overview's header both need manage_users: provisioning creates
                an account, and Manage Users opens the table that changes them. An account without
@@ -3168,13 +3418,29 @@
                Access showing this browser's demo seats over an empty table on a served build. */
             const accountsRead = loadServerAccounts().catch(() => false);
             const initialHash = window.location.hash;
+            /* Where an administrator lands is the first section their own scopes open, not the
+               console's first section. A student made an administrator holds no scopes until
+               somebody grants them, and Overview needs view_numbers: landing there put a padlock
+               and "You do not have access to this section" on the whole console, with the rest of
+               the page blank and no hint of what could be opened. An address that names a section
+               they can open still wins, so a bookmark keeps working. */
+            const openSections = window.HYT_DOCK_MODEL.items('admin')
+                .map((it) => it.id)
+                .filter((id) => window.HYT_PERMS.canSection(id));
+            const wantedOnLoad = String(initialHash || '').replace(/^#/, '');
+            const landing = (wantedOnLoad && window.HYT_PERMS.canSection(wantedOnLoad))
+                ? wantedOnLoad
+                : (openSections[0] || 'overview');
             window.HYT_SHARED_SHELL.mount({
                 role: 'admin',
                 roleLabel: 'Admin',
-                defaultSection: 'overview',
+                defaultSection: landing,
                 items: window.HYT_DOCK_MODEL.items('admin').filter((it) => window.HYT_PERMS.canSection(it.id)),
                 onSelect: (sec) => {
-                    if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); checkAdminSystemHealth(); }
+                    if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); }
+                    /* The pipeline blocks left the catalogue face: they are Data Pipeline's own now,
+                       and they are drawn when that section opens rather than when the catalogue does. */
+                    if (sec === 'pipeline') { renderPipelineExtras(); checkAdminSystemHealth(); }
                     /* Courses has its own section and its own directory below; this used to bounce
                        to Catalog & Providers, so the twelfth dock mark opened the eleventh page and
                        the courses icon never took the active state. */
@@ -3182,14 +3448,14 @@
                        so any entry path that skipped that render showed a header over an empty
                        table. It re-renders on entry like the rest now. */
                     if (sec === 'users') renderAdminUsersTable();
-                    if (sec === 'approvals') renderAdminApprovals();
+                    if (sec === 'posts') { renderAdminApprovals(); renderAdminPostsCharts(); renderAdminReports(); showPostsPanel('dashboard'); }
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'courses') renderAdminCourseDirectory();
                     if (sec === 'overview') renderAdminNumbers();
                     /* the board lives on its own destination now, and it draws from the same pass
                        that fills the KPI row - one reader, two pages, so the numbers cannot differ */
                     if (sec === 'charts') renderAdminNumbers();
-                    if (sec === 'reports') renderAdminReports();
+
                     if (sec === 'messages') renderAdminSupportChats();
                 }
             });
@@ -3212,6 +3478,9 @@
                bar. An old link lands on the page that holds the content, on the right table,
                rather than on a tombstone that explains the page is gone. */
             function adminRetiredRoute(id) {
+                /* Approvals and reported courses are two blocks of one destination now. An old
+                   link to either lands on Posts, which is where both of them are. */
+                if (id === 'approvals' || id === 'reports') { window.HYT_WORKSPACE.select('posts', { replace: true }); return true; }
                 if (id === 'numbers') { window.HYT_WORKSPACE.select('overview', { replace: true }); return true; }
                 if (id === 'providers') { window.HYT_WORKSPACE.select('catalog', { replace: true }); setCatalogTable('providers', { replace: true }); return true; }
                 if (id === 'courses') { window.HYT_WORKSPACE.select('catalog', { replace: true }); setCatalogTable('courses', { replace: true }); return true; }
@@ -3225,7 +3494,11 @@
             (function () {
                 const wanted = String(window.location.hash || '').replace(/^#/, '');
                 if (adminRetiredRoute(wanted)) return;
-                if (wanted && !window.HYT_PERMS.canSection(wanted)) window.HYT_PERMS.showDenied(wanted);
+                /* An account that holds no scope at all has no section to land on, and that is the
+                   one case where the padlock is the honest screen: it names what is missing and
+                   says who can grant it. Any other account has already been landed on a section it
+                   can open, above. */
+                if (!openSections.length) window.HYT_PERMS.showDenied(wanted || 'overview');
             })();
 
             const cq = document.getElementById('admin-course-q');
@@ -3357,13 +3630,41 @@
             const load = (f) => (window.HYT_FETCH_JSON
                 ? window.HYT_FETCH_JSON('../data/' + f).catch(() => null)
                 : fetch('../data/' + f).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+            /* courses-catalog.json is read from the file, not through fetch. This build answers a
+               fetch for that path from a generated payload (js/local-api.js), and that payload is
+               not the file: it carried 10,076 rows against the file's 10,063, with ids cut at 50
+               characters, 1,621 of the file's rows missing and 13 rows the file does not hold. A
+               console that counts it prints a number about a dataset the site does not serve.
+               XMLHttpRequest is not intercepted, so this is the one read that reaches the file.
+               Every catalogue figure on this page is counted from what comes back here. */
+            const loadRaw = (f) => new Promise((resolve) => {
+                try {
+                    const x = new XMLHttpRequest();
+                    x.open('GET', '../data/' + f + '?file=' + Date.now());
+                    x.onload = () => { try { resolve(JSON.parse(x.responseText)); } catch (e) { resolve(null); } };
+                    x.onerror = () => resolve(null);
+                    x.send();
+                } catch (e) { resolve(null); }
+            });
             ADMIN_DATA.cache = Promise.all([
-                load('providers.json'), load('provider-courses.json'), load('courses-catalog.json'),
+                load('providers.json'), load('provider-courses.json'), loadRaw('courses-catalog.json'),
                 load('courses-arabic.json'), load('opportunities.json'), load('tracks-hierarchy.json')
-            ]).then(([providers, providerCourses, catalog, arabic, opportunities, tracks]) => ({
-                providers: providers || [], providerCourses: providerCourses || {}, catalog: catalog || [],
-                arabic: arabic || [], opportunities: opportunities || [], tracks: tracks || []
-            }));
+            ]).then(([providers, providerCourses, catalog, arabic, opportunities, tracks]) => {
+                /* The row count of the file itself, for every figure that says "courses". Set
+                   before anything reads it, and left on window because renderAdminKpis() is
+                   called again from other places (a decision, a refresh) without this promise. */
+                window.__HYT_CATALOG_FILE_ROWS = Array.isArray(catalog) ? catalog.length : 0;
+                /* The catalogue table can be drawn before this read lands, and then its "courses"
+                   figure falls back to the pool this build serves instead of the file. Now that the
+                   file's row count is known, the table is drawn again from it - one number, one
+                   source, whichever order the two reads finish in. */
+                try { if (typeof renderAdminCatalogTable === 'function') renderAdminCatalogTable(); } catch (e) { /* not on this page */ }
+                try { if (typeof refreshAdminKpis === 'function') refreshAdminKpis(); } catch (e) { /* the cards draw from the same read */ }
+                return {
+                    providers: providers || [], providerCourses: providerCourses || {}, catalog: catalog || [],
+                    arabic: arabic || [], opportunities: opportunities || [], tracks: tracks || []
+                };
+            });
             return ADMIN_DATA.cache;
         }
         const adminEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -3393,7 +3694,7 @@
                             <p>A seat appears here as soon as an employer account publishes a post from its workspace, with how many posts it holds, how many are live, how many still wait for review and how many were revoked.</p>
                         </div>
                         <div class="hyt-empty-actions">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('posts')">Post approvals</button>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
                         </div>
                     </div>`;
@@ -3401,14 +3702,12 @@
             }
             const totals = rows.reduce((t, r) => ({ total: t.total + r.total, live: t.live + r.live, waiting: t.waiting + r.waiting, revoked: t.revoked + r.revoked }), { total: 0, live: 0, waiting: 0, revoked: 0 });
             const seatWord = rows.length === 1 ? 'seat' : 'seats';
-            root.innerHTML = `<div class="hyt-stat-strip">
-                <div><span>Seats posting</span><strong>${rows.length}</strong></div>
-                <div><span>Posts</span><strong>${totals.total}</strong></div>
-                <div><span>Live</span><strong>${totals.live}</strong></div>
-                <div><span>Awaiting review</span><strong>${totals.waiting}</strong></div>
-                <div><span>Revoked</span><strong>${totals.revoked}</strong></div>
-            </div>
-            <p class="text-muted" style="margin:.85rem 0 .75rem;font-size:.84rem;">${rows.length} ${seatWord} with at least one post, counted from the posts stored on this device.</p>
+            /* The five-card strip that stood here is gone: two of its cells said the same number
+               twice (Seats posting and Posts), and a strip above a table that repeats the table's
+               own columns is the thing he asked to have removed. What a reader needs before the
+               table is one line: how many seats, and where the figures come from. The table's
+               columns carry the rest. */
+            root.innerHTML = `<p class="text-muted" style="margin:0 0 .75rem;font-size:.82rem;">${rows.length} ${seatWord} with at least one post, counted from the posts stored on this device.</p>
             <div class="hyt-table-wrap"><table class="hyt-table">
                 <thead><tr><th>Seat</th><th>Type</th><th>Posts</th><th>Live</th><th>Awaiting review</th><th>Revoked</th></tr></thead>
                 <tbody>${rows.map((r) => `<tr>
@@ -3609,6 +3908,9 @@
                     await loadProviderServerState();
                     renderAdminProviderDirectory();
                     if (typeof renderAdminReports === 'function') renderAdminReports();
+                    /* The flag changed a figure on the overview: drop the cached count and read it again,
+                       so the tile and the queue cannot disagree for the rest of the visit. */
+                    if (typeof window.HYT_ADMIN_REFRESH_ATTENTION === 'function') window.HYT_ADMIN_REFRESH_ATTENTION();
                     if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
                 } catch (err) {
                     adminLocalOnlyNote('admin-providers-table', 'The server refused that flag: ' + String((err && err.message) || err));
@@ -3680,6 +3982,7 @@
                     return false;
                 }
                 if (typeof renderAdminReports === 'function') renderAdminReports();
+                if (typeof window.HYT_ADMIN_REFRESH_ATTENTION === 'function') window.HYT_ADMIN_REFRESH_ATTENTION();
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
                 return true;
             }
@@ -3878,9 +4181,14 @@
                     if (window.__hytCourseNoteMQ.addEventListener) window.__hytCourseNoteMQ.addEventListener('change', reflow);
                 }
                 const subEl = document.getElementById('admin-courses-subtitle');
-                if (subEl) subEl.textContent = (mirrorPartial && !phone)
-                    ? 'Catalog courses with their provider and track. ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
-                    : (mirrorPartial ? 'Catalogue courses with their provider and track.' : 'Every catalogue course with its provider and track.');
+                /* The heading says what this is; the line is only here for the one case the heading
+                   cannot carry - a partial read, where the reader is owed how much is missing. */
+                if (subEl) {
+                    subEl.textContent = (mirrorPartial && !phone)
+                        ? d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
+                        : (mirrorPartial ? 'A part of the catalogue is loaded here.' : '');
+                    subEl.style.marginBottom = subEl.textContent ? '.85rem' : '0';
+                }
                 const pageSize = 25;
                 const totalPages = Math.max(1, Math.ceil(hits.length / pageSize));
                 if (_coursePage > totalPages) _coursePage = totalPages;
@@ -3943,14 +4251,16 @@
         };
 
         function kpiCard(o) {
-            return '<article class="hyt-kpi8-card" style="--kpi-accent:' + o.accent + '">'
+            return '<article class="hyt-kpi8-card"' + (o.title ? ' title="' + o.title + '"' : '') + ' style="--kpi-accent:' + o.accent + '">'
                 + '<div class="hyt-kpi8-top">'
                 + '<span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (KPI_ICONS[o.icon] || KPI_ICONS.marks) + '</svg></span>'
                 + '<span class="hyt-kpi8-label">' + o.label + '</span>'
                 + (o.spark ? '<span class="hyt-kpi8-spark">' + o.spark + '</span>' : '')
                 + '</div>'
                 + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + (o.static ? ' data-count-static' : '') + '>' + o.value + '</strong>'
-                + (o.basis ? '<span class="hyt-kpi8-basis">' + o.basis + '</span>' : '')
+                /* A figure card carries a figure and the two or three words that name it. The
+                   paragraph under it is gone: where the number came from and how old it is belongs
+                   once, under the strip, not repeated eight times. */
                 + '</article>';
         }
 
@@ -3980,7 +4290,25 @@
                element says nothing. Kept in the document and cleared rather than deleted: the
                sentence it used to hold was also the only place that said a figure was still
                arriving, and that belongs on the card too. */
-            el.textContent = '';
+            /* One line for the whole strip: where these figures come from and how old they are.
+               This is the sentence that used to be repeated under every card, and the honesty is
+               the same - it is said once, where a reader looking for it will look. */
+            const day = (counts && counts.generated && window.HYT_LABELS && window.HYT_LABELS.date)
+                ? (window.HYT_LABELS.date(counts.generated) || counts.generated)
+                : '';
+            /* One line, and it names both sources and the one place the two disagree, because a
+               reader comparing this page with the Courses screen deserves to know why the totals
+               differ before concluding one of them is wrong: the Courses screen counts the rows in
+               courses-catalog.json, which include the hand-added and Arabic-language rows, and the
+               catalogue figure here is the catalogue's own count without them. */
+            /* ONE LINE. He has asked twice for long explanatory text off the top of a section, and
+               this was two lines of small print doing the work of a footnote. What stays is the part
+               nobody can look up: which files these figures came from and what day the export was
+               computed on. The rest - the hand-added rows, the Arabic catalogue being separate - is
+               on the Courses tile's own tooltip, where a reader who wants it will find it. */
+            el.textContent = (day
+                ? 'Counted from the catalogue export computed ' + day + ' and its counts file.'
+                : 'Counted from the catalogue export this build ships and its counts file.');
             return;
             const c = counts || {};
             const total = cards.length;
@@ -4005,6 +4333,123 @@
             el.textContent = bits.join('; ') + '.';
         }
 
+        /* The rail badge is the same read as the attention rows, summed. It used to count the
+           approval queue alone while the card beside it counted four different queues, so the icon
+           said 1 and the card said 2 on the same screen. Whatever the rows say, the badge says. */
+        /* ---- the console's search field -------------------------------------------------------
+           The header field is the shell's. In the console, Enter on it opened the student results
+           page: a page with no admin data on it, and no line anywhere saying what had been
+           searched, so an administrator who mistyped a word got an empty page and no way to see
+           why. In the console the field searches the catalogue an administrator moderates, the
+           answer is the catalogue's own filtered rows, and the line above them says the query
+           back. Nothing new is read: it drives the search input the catalogue already has. */
+        function adminSearchEcho(query, count) {
+            const line = document.getElementById('admin-search-echo');
+            if (!line) return;
+            if (!query) { line.hidden = true; line.textContent = ''; return; }
+            line.hidden = false;
+            line.textContent = '';
+            const said = document.createElement('span');
+            said.textContent = count == null
+                ? 'Searched the catalogue for \u201c' + query + '\u201d.'
+                : (count === 0
+                    ? 'Nothing in the catalogue matches \u201c' + query + '\u201d.'
+                    : count.toLocaleString() + (count === 1 ? ' row matches \u201c' : ' rows match \u201c') + query + '\u201d.');
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'hyt-search-echo-clear';
+            clear.textContent = 'Clear the search';
+            clear.onclick = function () {
+                const field = document.getElementById('admin-catalog-search');
+                if (field) field.value = '';
+                adminSearchEcho('', null);
+                if (typeof renderAdminCatalogTable === 'function') renderAdminCatalogTable();
+            };
+            line.appendChild(said);
+            line.appendChild(clear);
+        }
+
+        function adminSearchCatalogue(query) {
+            const q = String(query || '').trim();
+            if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+                window.HYT_WORKSPACE.select('catalog');
+            }
+            const apply = function () {
+                const field = document.getElementById('admin-catalog-search');
+                if (!field) return;
+                field.value = q;
+                if (typeof renderAdminCatalogTable === 'function') renderAdminCatalogTable();
+                /* The catalogue filters on a later tick: the section was only just selected, and
+                   the table draws itself from the store. Read the count after it has drawn, so the
+                   number beside the query is the number of rows under it. */
+                setTimeout(function () {
+                    const body = document.getElementById('admin-catalog-tbody');
+                    const rows = body ? Array.from(body.querySelectorAll('tr')).filter(function (tr) {
+                        return !tr.querySelector('td[colspan]');
+                    }).length : null;
+                    adminSearchEcho(q, rows);
+                }, 450);
+            };
+            setTimeout(apply, 60);
+        }
+
+        (function wireAdminSearch() {
+            /* The header is drawn by the shell, which runs after this page's scripts, so the field
+               does not exist yet on the first pass. Retry until it does; bind once. */
+            let tries = 0;
+            const begin = function () {
+                const form = document.getElementById('hyt-ws-search-form');
+                const input = document.getElementById('hyt-ws-search-input');
+                if (!form || !input) {
+                    if (tries++ < 60) setTimeout(begin, 250);
+                    return;
+                }
+                if (input.__adminSearchBound) return;
+                input.__adminSearchBound = true;
+                const isAdmin = () => String(document.body.getAttribute('data-hyt-role') || '') === 'admin';
+                const takeIt = function (event) {
+                    if (!isAdmin()) return;
+                    const q = String(input.value || '').trim();
+                    if (!q) return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    adminSearchCatalogue(q);
+                };
+                /* Enter is read by the shell's search module on the input, before any submit
+                   happens, so the key is taken here in the capture phase. */
+                input.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.keyCode === 13) takeIt(event);
+                }, true);
+                form.addEventListener('submit', takeIt, true);
+                /* And the door it leaves by: the shell navigates with HYT_NAV.go. */
+                const installNavGuard = function () {
+                    if (!window.HYT_NAV || typeof window.HYT_NAV.go !== 'function' || window.HYT_NAV.__adminSearchWrapped) return;
+                    const original = window.HYT_NAV.go.bind(window.HYT_NAV);
+                    window.HYT_NAV.go = function (target) {
+                        const q = String(input.value || '').trim();
+                        if (isAdmin() && q && /(^|\/)search\.html/.test(String(target || ''))) { adminSearchCatalogue(q); return; }
+                        return original(target);
+                    };
+                    window.HYT_NAV.__adminSearchWrapped = true;
+                };
+                installNavGuard();
+                input.addEventListener('focus', installNavGuard);
+            };
+            begin();
+        })();
+
+        function paintAttentionBadge() {
+            const badge = document.getElementById('pending-employers-count');
+            const root = document.getElementById('admin-needs-attention');
+            if (!badge || !root) return;
+            const figures = Array.from(root.querySelectorAll('.hyt-pending-row strong'));
+            if (!figures.length) return;
+            const unknown = figures.some((el) => el.textContent.trim() === String(ADMIN_UNKNOWN));
+            const total = figures.reduce((t, el) => t + (Number(String(el.textContent).replace(/[^0-9]/g, '')) || 0), 0);
+            badge.textContent = unknown ? ADMIN_UNKNOWN : String(total);
+            badge.hidden = !unknown && total === 0;
+        }
+
         function renderAdminKpis(d, counts, postingsByDay, partial) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
@@ -4023,7 +4468,28 @@
             const mapped = Object.values(d.providerCourses || {}).reduce((t, ids) => t + (ids ? ids.length : 0), 0);
             const countries = new Set(providers.map((p) => p.country).filter(Boolean));
             const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
-            const courses = c.courses != null ? c.courses : (d.catalog || []).length;
+            /* "Courses" is one number on every screen: the rows a collector fetched plus the
+               hand-added rows that are still live, counted from the catalogue the console has
+               loaded, not from a counts file that was computed on another day. counts.json is only
+               the fallback for a load that has not finished. The Arabic catalogue is its own list
+               and is never added to this total. */
+            const liveCatalogue = (function () {
+                try {
+                    if (!window.HYT_CATALOG || typeof window.HYT_CATALOG.getAllCourses !== 'function') return null;
+                    const pool = window.HYT_CATALOG.getAllCourses() || [];
+                    const arabicRows = pool.filter((row) => row && row.compact === true).length;
+                    const handRows = pool.filter((row) => row && (row.source === 'manual' || (row.manual && typeof row.manual === 'object'))).length;
+                    /* The collected half is the file's own row count, read by loadAdminData()
+                       from courses-catalog.json itself. It used to be the pool minus the Arabic
+                       and hand-added rows, which made this card count a generated payload
+                       (10,076) rather than the file (10,063) - so the same catalogue read as two
+                       different numbers on two screens. */
+                    const collected = Number(window.__HYT_CATALOG_FILE_ROWS) || 0;
+                    if (!collected) return null;
+                    return { courses: collected + handRows, arabic: arabicRows };
+                } catch (e) { return null; }
+            })();
+            const courses = liveCatalogue ? liveCatalogue.courses : (c.courses != null ? c.courses : (d.catalog || []).length);
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
             const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
@@ -4039,24 +4505,28 @@
                 { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—', basis: 'every registered account this console can count, split by the role it holds' },
-                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
+                { from: liveCatalogue ? 'export' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses', label: 'Courses',
                     /* The value is the catalogue's own count; the front door prints the browsable
                        total, which adds the rows an administrator typed in. The basis names both
                        sets the value leaves out, so the two numbers reconcile. */
-                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' },
+                    value: n(courses), title: 'Courses are counted from courses-catalog.json plus the hand-added rows that are still live. The ' + n(arabic) + ' Arabic-language rows are a separate catalogue and are not in this total.',
+                    basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list' },
                 { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses), basis: partial
                         ? 'carry at least one course, of the ' + n(c.providers != null ? c.providers : providers.length) + ' providers in the registry'
                         : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') },
-                { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
-                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark },
+                /* "Live postings" was a claim the set cannot support: five of these rows are from
+                   2016 on the source's own board. The label says what the console holds and lets the
+                   dates speak for themselves. */
+                { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Postings held',
+                    value: n(postings), basis: 'postings in the catalogue, by the date each was posted; the oldest are from 2016', spark: spark },
                 { from: c.internships != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
                     value: n(opps), basis: 'listed in the opportunities catalogue' },
                 /* this one is counted in the browser from the provider records, and falls back to
                    counts.json only when the export carries no provider countries at all */
-                { from: countries.size ? 'export' : (c.countries != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
+                { from: countries.size ? 'export' : (c.countries != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'countries', label: 'Countries across providers',
                     value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' },
                 { from: c.logos != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
                     value: n(marks), basis: 'distinct provider marks on file' }
@@ -4496,8 +4966,10 @@
                once, spanning the board's twelve columns. */
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
-                + '<h2 class="hyt-board-title">The export, charted</h2>'
-                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures on the overview are counted from. Every card says what it counted, over what, and the day it was counted.</p>'
+                /* No title and no sub-line. Two layers of chatter stood before the first chart -
+                   a sentence in the section and a heading over the board - and a chart that names
+                   the file and the field it plots does not need either. The date line below stays:
+                   it is the one thing a reader cannot look up. */
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
@@ -4586,6 +5058,24 @@
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
+        /* A decided row shows the decision it already carries and does not offer to take it again.
+           It used to print the same three buttons on an approved row, so "Approve permanently" on
+           a post that was already approved permanently re-sent the decision and the only thing that
+           changed on screen was the time. The button whose decision the row already carries is
+           disabled with the reason; the others stay, because revoking an approved post or
+           approving a revoked one is a new decision, not a repeat of this one. */
+        function decidedApprovalActions(postId, status) {
+            const now = String(status || '');
+            const soft = 'btn btn-secondary btn-sm';
+            const done = (action, label) => '<button type="button" class="' + soft + '" data-post="' + postId + '" disabled aria-disabled="true" title="This post is already ' + label + '.">' + (action === 'approved_permanent' ? 'Approve permanently' : 'Approve once') + '</button>';
+            const open = (action, cls, label) => '<button type="button" class="' + cls + '" data-appr="' + action + '" data-post="' + postId + '">' + label + '</button>';
+            return (now === 'approved_permanent' ? done('approved_permanent', 'approved permanently') : open('approved_permanent', soft, 'Approve permanently'))
+                + (now === 'approved_once' ? done('approved_once', 'approved once') : open('approved_once', soft, 'Approve once'))
+                + (now === 'revoked'
+                    ? '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-post="' + postId + '" disabled aria-disabled="true" title="This post is already revoked.">Revoke</button>'
+                    : open('revoked', 'btn btn-sm hyt-btn-soft-danger', 'Revoke'));
+        }
+
         function pendingApprovalActions(postId) {
             return '<button type="button" class="btn btn-secondary btn-sm" data-appr="approved_permanent" data-post="' + postId + '" aria-label="Approve posting permanently">Approve</button>'
                 + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '" aria-label="Reject posting">Reject</button>';
@@ -4640,8 +5130,17 @@
             set('appr-kpi-perm', counted ? (c.approved_permanent || 0) : ADMIN_UNKNOWN);
             set('appr-kpi-once', counted ? (c.approved_once || 0) : ADMIN_UNKNOWN);
             set('appr-kpi-revoked', counted ? (c.revoked || 0) : ADMIN_UNKNOWN);
-            const badge = document.getElementById('pending-employers-count');
-            if (badge) badge.textContent = counted ? String(c.pending || 0) : ADMIN_UNKNOWN;
+            /* The dashboard's two cards are drawn from this same read, right after it, so the strip
+               and the cards can never describe two different moments of the queue. */
+            try { if (typeof renderAdminPostsCharts === 'function') renderAdminPostsCharts(); } catch (e) { /* the dashboard is not on screen */ }
+            /* The two numbers on the sub bar are the same numbers the panels count, so a tab
+               cannot claim a queue the page underneath says is empty. */
+            const tabWaiting = document.getElementById('posts-tab-waiting');
+            if (tabWaiting) tabWaiting.textContent = counted ? String(c.pending || 0) : ADMIN_UNKNOWN;
+            const tabTotal = document.getElementById('posts-tab-total');
+            if (tabTotal) tabTotal.textContent = counted ? String(c.total || 0) : ADMIN_UNKNOWN;
+            /* the rail badge is painted from the attention rows, not from this one queue */
+            paintAttentionBadge();
 
             const waiting = A.pending();
             if (!counted) {
@@ -4658,8 +5157,8 @@
                         <div>
                             <h3>Nothing is waiting for a decision</h3>
                             <p>${(window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'the server')
-                                ? 'A post lands here the moment an employer publishes one from its workspace.'
-                                : 'A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server.'} Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
+                                ? 'A post lands here the moment an employer publishes it.'
+                                : 'A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server.'}</p>
                         </div>
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>Approve permanently</b><span>The post stays live and does not come back for review.</span></div>
@@ -4699,12 +5198,433 @@
                             <div class="hyt-appr-title">${p.title || 'Untitled post'} ${approvalPill(st.status)}</div>
                             <div class="hyt-appr-meta">${A.orgLabel(p)} · ${p.seat || 'Employer seat'} · decided ${A.when(st.at)} by ${st.byName || st.by || 'Admin'}</div>
                         </div>
-                        <div class="hyt-appr-actions">${approvalActions(p.id, true)}</div>
+                        <div class="hyt-appr-actions">${decidedApprovalActions(p.id, st.status)}</div>
                     </div>`;
                 }).join('');
             }
             queue.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
             logBox.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
+        }
+
+        /* ---- Post activity --------------------------------------------------------------------
+           Two charts, from the decision record and nothing else. A chart that has to invent a
+           trend to look like a dashboard is worse than a number: so decisions are counted by the
+           day they were decided on, and when the record holds a single day the card says that in
+           words instead of drawing a line through one point. */
+        /* The four destinations of Posts. One attribute on the section, one panel shown, the rest
+           hidden: nothing is rebuilt when a tab is pressed, so a half-typed reply or a scrolled
+           table survives a look at another tab. */
+        function showPostsPanel(which) {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="posts"]');
+            if (!sec) return;
+            const name = String(which || 'dashboard');
+            sec.querySelectorAll('.hyt-posts-tab').forEach((b) => {
+                const on = b.getAttribute('data-posts-tab') === name;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            sec.querySelectorAll('.hyt-posts-panel').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-posts-panel') !== name;
+            });
+            if (name === 'all') renderAdminAllPostings();
+        }
+        (function wirePostsTabs() {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="posts"]');
+            if (!sec || sec.__postsTabsWired) return;
+            sec.__postsTabsWired = true;
+            sec.querySelectorAll('.hyt-posts-tab').forEach((b) => {
+                b.addEventListener('click', () => showPostsPanel(b.getAttribute('data-posts-tab')));
+            });
+        })();
+
+        /* Data Pipeline's three destinations: the nightly run as the pipeline records it, the
+           sources it reads, and the health of what it depends on. The same bar and the same
+           behaviour as Posts and Accounts & access - one panel shown, the rest kept as they were.
+           The two blocks behind the last two tabs used to sit under the catalogue table; they are
+           drawn here on entry instead, and their own renderers are unchanged. */
+        function showPipelinePanel(which) {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="pipeline"]');
+            if (!sec) return;
+            const name = String(which || 'run');
+            sec.querySelectorAll('[data-pipeline-tab]').forEach((b) => {
+                const on = b.getAttribute('data-pipeline-tab') === name;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            sec.querySelectorAll('[data-pipeline-panel]').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-pipeline-panel') !== name;
+            });
+            if (name === 'sources' || name === 'health') renderPipelineExtras();
+            if (name === 'health') { try { checkAdminSystemHealth(); } catch (e) {} }
+        }
+        function renderPipelineExtras() {
+            try { if (typeof renderAdminConnectors === 'function') renderAdminConnectors(); } catch (e) {}
+            try { if (typeof renderAdminVerification === 'function') renderAdminVerification(); } catch (e) {}
+            try { if (typeof window.HYT_SYNC_HEALTH && window.HYT_SYNC_HEALTH.refresh) window.HYT_SYNC_HEALTH.refresh(); } catch (e) {}
+            try { if (typeof window.HYT_ADMIN_SERVICES && window.HYT_ADMIN_SERVICES.render) window.HYT_ADMIN_SERVICES.render(); } catch (e) {}
+        }
+        (function wirePipelineTabs() {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="pipeline"]');
+            if (!sec || sec.__pipelineTabsWired) return;
+            sec.__pipelineTabsWired = true;
+            sec.querySelectorAll('[data-pipeline-tab]').forEach((b) => {
+                b.addEventListener('click', () => showPipelinePanel(b.getAttribute('data-pipeline-tab')));
+            });
+        })();
+        window.showPipelinePanel = showPipelinePanel;
+
+        /* Settings' five destinations, the profile first. The same bar and the same behaviour as the
+           three sections above: one panel shown, the rest kept as they were, so a half-typed name in
+           the profile survives a look at the palette grid. Every control keeps its id and its writer;
+           this is a move, not a rebuild. */
+        function showSettingsPanel(which) {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="settings"]');
+            if (!sec) return;
+            const name = String(which || 'profile');
+            sec.querySelectorAll('[data-settings-tab]').forEach((b) => {
+                const on = b.getAttribute('data-settings-tab') === name;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            sec.querySelectorAll('[data-settings-panel]').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-settings-panel') !== name;
+            });
+        }
+        (function wireSettingsTabs() {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="settings"]');
+            if (!sec || sec.__settingsTabsWired) return;
+            sec.__settingsTabsWired = true;
+            sec.querySelectorAll('[data-settings-tab]').forEach((b) => {
+                b.addEventListener('click', () => showSettingsPanel(b.getAttribute('data-settings-tab')));
+            });
+        })();
+        window.showSettingsPanel = showSettingsPanel;
+
+        /* Changing the admin's own password: the old one is required, and the server is the one that
+           checks it - POST /auth/password takes currentPassword and newPassword in both modes. The
+           repeat field never leaves the page; it only stops a typo becoming a lockout. */
+        function handleAdminPasswordChange(e) {
+            e.preventDefault();
+            const cur = document.getElementById('admin-password-current');
+            const nw = document.getElementById('admin-password-new');
+            const cf = document.getElementById('admin-password-confirm');
+            const st = document.getElementById('admin-password-status');
+            const say = (msg, bad) => { if (st) { st.textContent = msg; st.style.color = bad ? 'var(--danger-600)' : 'var(--success-600)'; } };
+            if (!cur || !nw || !cf) return;
+            const current = cur.value, next = nw.value, confirm = cf.value;
+            if (!current) return say('Enter your current password.', true);
+            if (next.length < 8) return say('A new password needs eight characters or more.', true);
+            if (next !== confirm) return say('The two new passwords do not match.', true);
+            let token = '';
+            try { token = localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token') || ''; } catch (err) { token = ''; }
+            const cfg = window.HYT_API_CONFIG || {};
+            const base = cfg.baseUrl || '/api/v1';
+            say('Changing…', false);
+            fetch(base + '/auth/password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + token },
+                credentials: 'omit',
+                body: JSON.stringify({ currentPassword: current, newPassword: next })
+            }).then((r) => r.json().then((b) => ({ ok: r.ok, b: b })).catch(() => ({ ok: r.ok, b: null })))
+                .then(({ ok, b }) => {
+                    if (ok) { e.target.reset(); say('Password changed.', false); return; }
+                    say((b && (b.message || b.error)) || 'The server refused the change.', true);
+                })
+                .catch(() => say('The server did not answer.', true));
+        }
+
+        /* The four destinations of Accounts & access: the accounts themselves, what an account may
+           do, who heads whom among the administrators, and the seats an employer holds. The same bar
+           as Posts and the same behaviour - one panel shown, the rest kept exactly as they were, so
+           a half-typed search survives a look at another destination. */
+        function showPeoplePanel(which) {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="people"]');
+            if (!sec) return;
+            const name = String(which || 'accounts');
+            sec.querySelectorAll('[data-people-tab]').forEach((b) => {
+                const on = b.getAttribute('data-people-tab') === name;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            sec.querySelectorAll('[data-people-panel]').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-people-panel') !== name;
+            });
+            if (name === 'permissions') renderAdminPermissionsList();
+            if (name === 'team') renderAdminTeamList();
+            if (name === 'seats') renderAdminEmployees();
+        }
+        (function wirePeopleTabs() {
+            const sec = document.querySelector('.hyt-ws-section[data-ws-section="people"]');
+            if (!sec || sec.__peopleTabsWired) return;
+            sec.__peopleTabsWired = true;
+            sec.querySelectorAll('[data-people-tab]').forEach((b) => {
+                b.addEventListener('click', () => showPeoplePanel(b.getAttribute('data-people-tab')));
+            });
+        })();
+
+        /* Every administrator and the scopes the server holds for it. The Accounts table carries the
+           same information per row; this is the view that is about permissions rather than about
+           people: one line per administrator, the scope words, and the editor on the row. */
+        /* The numbers beside the four destinations, from the same list the panels draw. A tab that
+           says 0 while its panel lists three rows is the kind of contradiction this section has
+           already been caught on once. */
+        function updatePeopleTabCounts() {
+            const list = (typeof getAdminUsersList === 'function' ? getAdminUsersList() : []) || [];
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('people-tab-accounts', list.length || '0');
+            set('people-tab-team', list.filter((u) => u && u.role === 'admin').length || '0');
+            /* Seats are the organisations the employer accounts publish under - the same grouping
+               the Employees panel draws, counted once so the tab and the panel cannot disagree. */
+            let seats = 0;
+            try {
+                const A = window.HYT_APPROVALS || window.HYT_APPROVALS;
+                const posts = (A && typeof A.readPosts === 'function') ? (A.readPosts() || []) : [];
+                const orgs = {};
+                posts.forEach((p) => { const k = p.org || 'Unassigned seat'; orgs[k] = 1; });
+                seats = Object.keys(orgs).length;
+            } catch (e) { seats = 0; }
+            set('people-tab-seats', seats || '0');
+        }
+
+        /* The numbers above the Accounts table: who can sign in, split by the role each holds.
+           Read from the same list the table draws, in the same pass, so the two cannot disagree. */
+        function renderAccountsStrip(users) {
+            const root = document.getElementById('admin-accounts-strip');
+            if (!root) return;
+            const list = Array.isArray(users) ? users : [];
+            const by = (role) => list.filter((u) => u && u.role === role).length;
+            const suspended = list.filter((u) => u && u.status === 'suspended').length;
+            /* One of a thing takes the singular: "1 provider", not "1 providers". Every label in
+               this row goes through the same rule, so a count of one never reads as a count of
+               many. */
+            const word = (n, one, many) => (n === 1 ? one : many);
+            const cells = [
+                { n: list.length, l: word(list.length, 'account', 'accounts') },
+                { n: by('admin'), l: word(by('admin'), 'admin', 'admins') },
+                { n: by('student'), l: word(by('student'), 'student', 'students') },
+                { n: by('employer'), l: word(by('employer'), 'employer', 'employers') },
+                { n: by('provider'), l: word(by('provider'), 'provider', 'providers') },
+                { n: suspended, l: word(suspended, 'suspended', 'suspended') }
+            ];
+            root.innerHTML = cells.map((c) => '<div><strong>' + c.n + '</strong><span>' + c.l + '</span></div>').join('');
+        }
+
+        function renderAdminPermissionsList() {
+            const root = document.getElementById('admin-perms-list');
+            if (!root) return;
+            const list = (typeof getAdminUsersList === 'function' ? getAdminUsersList() : []) || [];
+            const admins = list.filter((u) => u && u.role === 'admin');
+            const labels = (window.HYT_PERMS && window.HYT_PERMS.LABEL) || {};
+            const canEditScopes = !!(window.HYT_PERMS && typeof window.HYT_PERMS.can === 'function'
+                && window.HYT_PERMS.can('manage_users')
+                && (window.HYT_ADMIN_IS_HEAD !== false));
+            if (!admins.length) {
+                root.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">This console holds no administrator accounts, so there is no scope to list.</p>';
+                return;
+            }
+            root.innerHTML = '<div class="hyt-posts-table-wrap"><table class="data-table hyt-posts-table"><thead><tr>'
+                + '<th>Administrator</th><th>Scopes the server holds</th><th></th></tr></thead><tbody>'
+                + admins.map((u) => {
+                    /* permsForUser() is the one place that answers this: the server's scopes for a
+                       server account, then this browser's record, then the row's own copy. Reading
+                       u.perms directly printed "None" under every administrator, including the head
+                       that holds all seven. */
+                    const scopes = (typeof permsForUser === 'function') ? permsForUser(u) : (Array.isArray(u.perms) ? u.perms : []);
+                    const words = scopes.length
+                        ? scopes.map((k) => hytAdminEscape(labels[k] || k)).join(' · ')
+                        : '<span class="text-muted">None: this account cannot open a section</span>';
+                    return '<tr><td>' + hytAdminEscape(u.name || u.email) + '<br><span class="text-muted" style="font-size:.82rem;">' + hytAdminEscape(u.email) + '</span></td>'
+                        + '<td>' + words + '</td>'
+                        /* Edit is offered only where the server will accept it: changing a set
+                           needs Manage users on the caller, and only the head can change another
+                           administrator's. A sub-admin who is shown an Edit button that the server
+                           then refuses has been shown a control that lies. */
+                        + '<td style="text-align:right;">' + (window.HYT_READ_ONLY || !canEditScopes ? '' : '<button type="button" class="btn btn-secondary btn-sm" data-perm-email="' + hytAdminEscape(u.email) + '">Edit permissions</button>') + '</td></tr>';
+                }).join('')
+                + '</tbody></table></div>';
+            root.querySelectorAll('[data-perm-email]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (typeof openAdminPermEditor === 'function') openAdminPermEditor(btn.getAttribute('data-perm-email'));
+                });
+            });
+        }
+
+        /* Who heads whom: the head administrator, then every administrator under the head it answers
+           to. The Accounts table says the same thing in its own column; this is the shape of the
+           team in one place, which is what the destination is for. */
+        function renderAdminTeamList() {
+            const root = document.getElementById('admin-team-list');
+            if (!root) return;
+            const list = (typeof getAdminUsersList === 'function' ? getAdminUsersList() : []) || [];
+            const admins = list.filter((u) => u && u.role === 'admin');
+            if (!admins.length) {
+                root.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">This console holds no administrator accounts.</p>';
+                return;
+            }
+            const head = admins.find((u) => !u.headName && !u.headId) || admins[0];
+            const rows = admins.map((u) => {
+                const isHead = head && u.key === head.key;
+                const above = u.headName ? u.headName : (isHead ? 'Heads the team' : 'No head recorded');
+                return '<tr><td>' + hytAdminEscape(u.name || u.email) + '<br><span class="text-muted" style="font-size:.82rem;">' + hytAdminEscape(u.email) + '</span></td>'
+                    + '<td>' + (isHead ? '<strong>Head administrator</strong>' : hytAdminEscape(above)) + '</td>'
+                    + '<td>' + ((typeof permsForUser === 'function' ? permsForUser(u) : (u.perms || [])).length) + ' of ' + ((window.HYT_PERMS && window.HYT_PERMS.ALL) ? window.HYT_PERMS.ALL.length : 7) + ' scopes</td></tr>';
+            }).join('');
+            root.innerHTML = '<div class="hyt-posts-table-wrap"><table class="data-table hyt-posts-table"><thead><tr>'
+                + '<th>Administrator</th><th>Answers to</th><th>Holds</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        }
+        window.showPeoplePanel = showPeoplePanel;
+
+        /* Every posting the console holds, in one table. The rows are the approval store's own
+           posts - the same objects the queue and the decision record read - so a row cannot say a
+           posting is live while the queue above says it is waiting. */
+        function renderAdminAllPostings() {
+            const root = document.getElementById('admin-posts-all');
+            if (!root) return;
+            const A = window.HYT_APPROVALS;
+            if (!A || typeof A.readPosts !== 'function') { root.innerHTML = ''; return; }
+            const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const posts = A.readPosts() || [];
+            if (!posts.length) {
+                root.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">This console holds no postings, so there is no table to draw.</p>';
+                return;
+            }
+            const rows = posts.slice().sort((a, b) => String((A.stateOf(b) || {}).at || '').localeCompare(String((A.stateOf(a) || {}).at || '')));
+            const state = (p) => {
+                const st = A.stateOf(p) || {};
+                const s = String(st.status || 'pending');
+                return { s: s, label: (A.label ? A.label(s) : s), at: st.at ? A.when(st.at) : '', by: st.byName || st.by || '' };
+            };
+            root.innerHTML = '<div class="hyt-posts-table-wrap"><table class="data-table hyt-posts-table"><thead><tr>'
+                + '<th>Posting</th><th>Organization</th><th>Seat</th><th>State</th><th>Decided</th><th>By</th>'
+                + '</tr></thead><tbody>'
+                + rows.map((p) => {
+                    const st = state(p);
+                    return '<tr>'
+                        + '<td>' + esc(p.title || 'Untitled post') + '</td>'
+                        + '<td>' + esc(A.orgLabel ? A.orgLabel(p) : (p.org || '')) + '</td>'
+                        + '<td>' + esc(p.seat || 'Employer seat') + '</td>'
+                        + '<td><span class="hyt-posts-state is-' + esc(st.s) + '">' + esc(st.label) + '</span></td>'
+                        + '<td>' + esc(st.at || 'Not decided') + '</td>'
+                        + '<td>' + esc(st.by || '—') + '</td>'
+                        + '</tr>';
+                }).join('')
+                + '</tbody></table></div>';
+        }
+
+        function renderAdminPostsCharts() {
+            const root = document.getElementById('admin-posts-charts');
+            if (!root) return;
+            const A = window.HYT_APPROVALS;
+            const C = window.HYT_CHARTS;
+            if (!A || !C) { root.innerHTML = ''; return; }
+            /* The same counts the strip above draws, read the same way and at the same moment. The
+               cards used to be drawn from whatever the store held when the section opened, which was
+               before the queue answered: the strip read "Revoked 2" over a card that read "Nothing
+               decided yet". They are redrawn from the strip's own read (see the end of
+               renderAdminApprovals), and until that read answers they say they are waiting rather
+               than printing a zero. */
+            const counts = (typeof A.counts === 'function' ? A.counts() : {}) || {};
+            const countedHere = (typeof approvalsCounted === 'function') ? approvalsCounted() : true;
+            const decided = (typeof A.decided === 'function' ? A.decided() : []) || [];
+            const log = (typeof A.readLog === 'function' ? A.readLog() : []) || [];
+
+            /* Every decided post carries the time it was decided. That is the only time axis the
+               console owns, so it is the one the chart uses. */
+            const byDay = {};
+            decided.forEach((p) => {
+                const st = A.stateOf(p) || {};
+                if (!st.at) return;
+                const t = new Date(st.at);
+                if (isNaN(t.getTime())) return;
+                const key = t.toISOString().slice(0, 10);
+                byDay[key] = (byDay[key] || 0) + 1;
+            });
+            const days = Object.keys(byDay).sort();
+            const dayLabel = (key) => {
+                const t = new Date(key + 'T00:00:00');
+                return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            };
+            const dayRows = days.map((k) => ({ label: dayLabel(k), value: byDay[k], tip: dayLabel(k) + ': ' + byDay[k] + (byDay[k] === 1 ? ' decision' : ' decisions') }));
+
+            /* A column with its count above it and its day under it, standing on a rule. The
+               library's own column chart draws the bar and leaves the rest to a caption, which is
+               fine for a row of fifteen and reads as a coloured block for a row of one. Same
+               markup for one day and for thirty; only the row count changes. */
+            const postsBars = (rows) => {
+                if (!rows.length) return '';
+                const max = rows.reduce((m, r) => Math.max(m, Number(r.value) || 0), 0) || 1;
+                return '<div class="hyt-posts-bars" role="img" aria-label="'
+                    + rows.map((r) => r.label + ': ' + r.value).join('; ') + '">'
+                    + rows.map((r) => '<div class="hyt-posts-bar" title="' + r.tip + '">'
+                        + '<b>' + r.value + '</b>'
+                        + '<i style="--h:' + ((Number(r.value) || 0) / max * 100).toFixed(1) + '%"></i>'
+                        + '<span>' + r.label + '</span>'
+                        + '</div>').join('')
+                    + '</div>';
+            };
+
+            /* The strip above these cards counts the server's queue; these cards count the
+               decisions this console recorded, with the day each was made. They are different
+               questions and the screen used to answer both without saying so: the strip read
+               "Revoked 2" while the card underneath read "Nothing decided yet" and "No decision has
+               been recorded". Both were true and a reader believes neither. So the card says which
+               set it is counting whenever the two differ, and names the number that is elsewhere. */
+            const outcomes = [
+                { label: 'Approved permanently', value: Number(counts.approved_permanent) || 0 },
+                { label: 'Approved once', value: Number(counts.approved_once) || 0 },
+                { label: 'Revoked', value: Number(counts.revoked) || 0 }
+            ];
+            const decidedTotal = outcomes.reduce((t, o) => t + o.value, 0);
+            /* The split card counts the same decisions the strip counts, so it agrees with it. The
+               day card can only draw the decisions this console recorded, because a day needs a
+               time and the server's queue does not hand one over. When the two sets differ, the day
+               card says so in its own words and names the number that is elsewhere - that is the
+               only honest way to put a 0 under a 2. */
+            const elsewhere = decidedTotal > decided.length ? decidedTotal - decided.length : 0;
+            const elsewhereLine = 'The ' + elsewhere + ' decision' + (elsewhere === 1 ? '' : 's')
+                + ' in the strip above ' + (elsewhere === 1 ? 'has' : 'have')
+                + ' no decision time in this console’s record, so ' + (elsewhere === 1 ? 'it is' : 'they are')
+                + ' not on this chart.';
+
+            const perDay = dayRows.length
+                ? C.card({
+                    title: 'Decisions by day',
+                    sub: dayRows.length === 1
+                        ? 'One day of decisions so far, so this is one column and not a trend.'
+                        : dayRows.length + ' days with a decision on them.',
+                    body: postsBars(dayRows),
+                    source: 'the decision times in this console’s approval record'
+                })
+                : C.card({
+                    title: 'Decisions by day',
+                    sub: !countedHere ? 'Waiting for the queue.' : (elsewhere ? 'No day recorded for the decisions above.' : 'Nothing decided yet.'),
+                    body: C.empty(!countedHere
+                        ? 'The queue has not answered yet, so nothing is counted here and nothing is drawn.'
+                        : (elsewhere
+                            ? 'There is no day to draw: ' + elsewhereLine
+                            : 'No decision has been recorded, so there is no day to draw.'))
+                });
+
+            const split = decidedTotal
+                ? C.card({
+                    title: 'How the decisions went',
+                    sub: decidedTotal + (decidedTotal === 1 ? ' decision so far.' : ' decisions so far.'),
+                    body: C.donut(outcomes, { big: decidedTotal, small: 'decided' }),
+                    source: 'the approval queue’s own counts'
+                })
+                : C.card({
+                    title: 'How the decisions went',
+                    sub: countedHere ? 'Nothing decided yet.' : 'Waiting for the queue.',
+                    body: C.empty(countedHere
+                        ? 'No decision has been recorded, so there is no split to draw.'
+                        : 'The queue has not answered yet, so nothing is counted here and nothing is drawn.')
+                });
+
+            root.innerHTML = perDay + split;
+            if (C.arm) C.arm(root);
+            if (log.length && !decided.length) {
+                root.insertAdjacentHTML('beforeend', '<p class="hyt-chart-empty">The activity log holds ' + log.length + ' entr' + (log.length === 1 ? 'y' : 'ies') + ', but none of them is attached to a post still in the record, so no shape is drawn from them.</p>');
+            }
         }
 
         function onApprovalClick(e) {
@@ -4718,6 +5638,17 @@
                 // decision is recorded there.
                 Promise.resolve(done).then(() => {
                     renderAdminApprovals();
+                    /* The decision is confirmed in words, the way Revoke always was: a row that
+                       changes its pill and its time is not the same as the console telling you it
+                       recorded what you pressed. */
+                    try {
+                        const note = document.getElementById('admin-approvals-note');
+                        if (note) {
+                            const words = { approved_permanent: 'Approved permanently', approved_once: 'Approved once', revoked: 'Revoked' };
+                            note.style.color = 'var(--brand-600)';
+                            note.textContent = (words[action] || 'Decision recorded') + ', recorded just now' + (who ? ' by ' + who : '') + '.';
+                        }
+                    } catch (e) { /* the panel is not on screen */ }
                     /* The decision moved a figure the overview shows: "Post approvals waiting" on
                        the attention card and the employee seats below it. Drawn once and left, they
                        kept the count from before the decision until something else refreshed them. */
@@ -4728,7 +5659,7 @@
                     const note = document.createElement('p');
                     note.className = 'text-muted';
                     note.style.cssText = 'margin:0 0 .6rem;color:var(--danger-600);';
-                    note.textContent = 'The server did not record that decision: ' + String((err && err.message) || err);
+                    note.textContent = 'The decision was not recorded, so this row is unchanged. Try again; if it fails twice, the server is not answering.';
                     if (box) box.insertBefore(note, box.firstChild);
                 });
             };
@@ -4832,7 +5763,7 @@
                                 ? 'No API is running, so this list is what this browser holds.'
                                 : (window.HYT_ADMIN_SERVER_MODE === 'demo'
                                     ? 'This is this browser\'s report queue: a report filed from a course page on this build appears here, and nothing leaves the browser.'
-                                    : 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.')} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
+                                    : 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.')}</p>
                         </div>
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
@@ -4847,14 +5778,20 @@
                 return;
             }
             root.innerHTML = shown.map((r) => {
-                const label = r.targetLabel || r.courseTitle || r.targetId || 'a record';
+                /* A queue that prints a stored identifier reads as a bug in the product. When the
+                   row carries no title of its own, say what the thing is in words; the identifier
+                   stays in the details line under it, where an identifier belongs. */
+                const typeLabel = String(r.targetType || r.kind || 'record');
+                const rawLabel = String(r.targetLabel || r.courseTitle || '').trim();
+                const targetId = String(r.targetId || '').trim();
+                const looksLikeId = !!rawLabel && (/^[a-z0-9]+([-_:][a-z0-9]+)+$/i.test(rawLabel) || rawLabel === targetId);
+                const label = (rawLabel && !looksLikeId) ? rawLabel : 'Untitled ' + typeLabel.toLowerCase();
                 const status = String(r.status || 'open');
                 const who = r.reporter || r.reporterEmail || 'an account that is no longer listed';
                 const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : (r.at ? new Date(r.at).toLocaleString() : '');
                 const href = r.targetHref || null;
-                const typeLabel = String(r.targetType || r.kind || 'record');
                 return `
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);">
+                <div class="hyt-report-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;">
                     <div style="min-width:0;flex:1 1 320px;">
                         <div style="font-weight:700;">${adminEsc(label)}
                             <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>
@@ -4866,8 +5803,15 @@
                             : ''}
                         <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
-                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-left:auto;">
+                    <div class="hyt-report-actions" style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-left:auto;align-items:center;justify-content:flex-end;">
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
+                            ? `<button type="button" class="btn btn-danger btn-sm" id="report-block-${r.id}" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
+                            : ''}
+                        ${String(typeLabel).toLowerCase() === 'course' && status !== 'open' && String(r.resolution || '') === 'blocked'
+                            ? `<button type="button" class="btn btn-secondary btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
+                            : ''}
+                        <span id="report-decide-${r.id}">${reportDecideControls(r.id, status)}</span>
                         <details class="hyt-report-reply" style="flex-basis:100%;">
                             <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
                             <div style="display:flex;gap:.45rem;margin-top:.5rem;align-items:flex-start;">
@@ -4876,13 +5820,6 @@
                             </div>
                             <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
                         </details>
-                        ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
-                            ? `<button type="button" class="btn btn-danger btn-sm" id="report-block-${r.id}" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
-                            : ''}
-                        ${String(typeLabel).toLowerCase() === 'course' && status !== 'open' && String(r.resolution || '') === 'blocked'
-                            ? `<button type="button" class="btn btn-secondary btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
-                            : ''}
-                        <span id="report-decide-${r.id}">${reportDecideControls(r.id, status)}</span>
                         <p id="report-decision-note-${r.id}" role="status" aria-live="polite" style="flex-basis:100%;margin:.15rem 0 0;font-size:.8rem;"></p>
                     </div>
                 </div>`;

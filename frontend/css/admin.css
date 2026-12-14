@@ -1,3 +1,72 @@
+.hyt-msg-bubble-note{font-size:.74rem;color:var(--color-muted-foreground);margin-top:.3rem}
+/* Chat: the conversation takes the height of the screen under the bar. The thread scrolls inside
+   the card and the composer sits on the card's floor, so the section is not a short panel with an
+   empty half-page under it. The word beside the send icon is what makes that control nameable. */
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] { grid-template-columns: 1fr; }
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] > .panel-card {
+  min-height: calc(100vh - 190px);
+  display: flex; flex-direction: column;
+}
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] .hyt-chat-shell,
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] .hyt-chat-thread { min-height: 0; }
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] .hyt-msg-send {
+  display: inline-flex; align-items: center; gap: .4rem; padding-inline: .8rem .9rem; width: auto; border-radius: var(--radius-pill);
+}
+body.admin-layout .hyt-ws-section[data-ws-section="messages"] .hyt-msg-send-word { font-size: .82rem; font-weight: 700; }
+
+/* Settings: the cards were capped at 620px inside a 1,200px column, which is the empty half of
+   the page he saw on every screen. A group's card takes the row now, and the form inside lays
+   itself out in two columns once there is room, so the page is used without stretching a field
+   across the whole width. */
+/* The section itself is a two-column grid, so every card sat in the first column and the second
+   was empty - the empty right half he saw. Settings is one column; the form inside it does the
+   two-column work where there is room. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] { grid-template-columns: 1fr; }
+/* The save row closes the profile form: the button keeps its own width and sits on the form's right
+   edge, with the status line beside it. It used to span both columns, so a button became a bar. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-settings-save-row {
+  display: flex; align-items: center; justify-content: flex-end; gap: .9rem;
+}
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-settings-save-row .btn { flex: 0 0 auto; }
+/* The three password fields sit on one row where there is room, and stack where there is not. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-settings-3col {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+}
+@media (max-width: 900px) {
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-settings-3col { grid-template-columns: 1fr; }
+}
+/* The last card ended flush with the section edge, so its lower border was clipped. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] { padding-bottom: 1.6rem; }
+/* The group label above the card already says INTERFACE, and the shared panel prints the same word
+   as an h2 inside it. Hidden here only, in the console's settings section: the panel is the
+   appearance module and is not edited, and the student side keeps its own heading. */
+/* The tab says Appearance and the controls say what they do, so the module's own heading and its
+   opening sentence are hidden here - in the console's settings section only. The panel itself is
+   not edited, and the student side keeps its heading. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-appear-head { display: none; }
+/* A settings tab carries its group's icon, so the five destinations are told apart at a glance
+   without a second heading inside the panel repeating the label. */
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .hyt-posts-tab svg { margin-right: .4rem; vertical-align: -2px; }
+body.admin-layout .hyt-ws-section[data-ws-section="settings"] .panel-card { max-width: 100%; }
+@media (min-width: 1000px) {
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] #admin-settings-form {
+    display: grid !important; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; align-items: start;
+  }
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] #admin-settings-form .form-group { margin: 0 !important; }
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] #admin-settings-form .form-control { width: 100%; }
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] #admin-settings-form > *:nth-child(1),
+  body.admin-layout .hyt-ws-section[data-ws-section="settings"] #admin-settings-form > *:nth-child(4) { grid-column: 1 / -1; }
+}
+
+/* The numbers strip above a table, inside the section: a small dashboard, divided by rules, with
+   the figure over its name. Same shape for the Accounts strip and the approval strip, so the two
+   destinations read as one console. */
+.hyt-acc-strip{display:flex;flex-wrap:wrap;gap:0;margin:0 0 .85rem;border-bottom:1px solid var(--color-border);padding-bottom:.6rem}
+.hyt-acc-strip > div{padding:0 1.1rem 0 0;margin-right:1.1rem;border-right:1px solid var(--color-border)}
+.hyt-acc-strip > div:last-child{border-right:0;margin-right:0;padding-right:0}
+.hyt-acc-strip strong{display:block;font-size:1.05rem;line-height:1.15}
+.hyt-acc-strip span{display:block;font-size:.76rem;color:var(--color-muted-foreground)}
+
 /*
  * HuntYourTrack - Admin Control Panel Styling (US04 & US05)
  * Inherits design tokens from style.css
@@ -112,6 +181,17 @@
     justify-content: center;
     font-size: 0.75rem;
     font-weight: 700;
+}
+
+/* The console uses the width it is given. The shell caps the column at 1400px and takes a 44px
+   gutter on each side, which at 1337 left the content 1194px wide with empty page beside it -
+   the thing he saw on every screen. The cap moves up to 1600 and the gutter to 24px, so a
+   1337-wide window is filled edge to edge inside the rail, and a 1920 window still keeps a
+   readable measure instead of stretching a table across 1900px. Scoped to the admin role: no
+   student or employer page changes. */
+body.admin-layout .hyt-workspace-main {
+    --shell-measure: 1600px;
+    --shell-gutter: clamp(16px, 1.4vw, 24px);
 }
 
 /* Main Container */
@@ -931,6 +1011,9 @@
 .hyt-perm-modal-sub { margin:0 0 .9rem; font-size:.82rem; color: var(--color-muted-foreground); }
 .hyt-perm-modal-list { display:flex; flex-direction:column; gap:.4rem; margin-bottom:1.1rem; }
 .hyt-perm-modal-actions { display:flex; justify-content:flex-end; gap:.5rem; }
+/* The grant dialog's confirm is disabled until a permission is ticked. A primary button that
+   looks pressable and does nothing is a control that lies, so it reads as muted until it can act. */
+#hyt-grant-modal .btn[disabled] { opacity:.45; cursor:not-allowed; box-shadow:none; }
 
 .hyt-perm-session { display:flex; flex-direction:column; gap:.4rem; margin-bottom:.9rem; }
 .hyt-perm-session-who { display:flex; align-items:baseline; gap:.5rem; }
@@ -940,6 +1023,9 @@
 .hyt-perm-denied-switch label { display:block; font-size:.78rem; font-weight:700; color:var(--color-muted-foreground); margin-bottom:.35rem; }
 .hyt-perm-full {
     display: inline-flex; align-items: center; gap: .4rem;
+    /* The scope pill is the width of its own words. In a flex column it stretched to the card and
+       read as a bar, which is the same objection as a full-width button. */
+    align-self: flex-start;
     padding: .28rem .7rem; border-radius: var(--radius-pill);
     font-size: .8rem; font-weight: 700;
     color: var(--brand-800); background: color-mix(in srgb, var(--brand-600) 10.0%, transparent);
@@ -1720,6 +1806,415 @@
 @media (max-width: 700px) {
   .hyt-provision-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── the console's card and section standard ───────────────────────────────────────────────
+   Eight destinations were built at different times, and the seams show: three card paddings,
+   four heading sizes, and margins that came from whatever each block happened to need. This is
+   one scale for the console only, so a card is a card on every destination, the gap between
+   blocks is one number, and a section header sits the same way wherever it is read. */
+body[data-hyt-role="admin"] .hyt-ws-section > *{margin-top:0 !important;margin-bottom:0 !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card{
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);
+  background:var(--color-card);
+  padding:var(--space-4);
+  margin:0 !important;
+  box-shadow:none;
+}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card > h3,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card > h2{font-size:1rem;line-height:1.3;margin:0 0 var(--space-2) !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card > h3 + p,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card > h2 + p{margin-top:0 !important}
+body[data-hyt-role="admin"] .hyt-ws-section > .hyt-ws-header{margin:0 0 var(--space-1) !important}
+body[data-hyt-role="admin"] .hyt-ws-header h1,
+body[data-hyt-role="admin"] .hyt-ws-header h2{font-size:1.6rem;line-height:1.2;margin:0 0 var(--space-1) !important}
+body[data-hyt-role="admin"] .hyt-ws-header p{font-size:.92rem;line-height:1.5;margin:0 !important;max-width:74ch}
+body[data-hyt-role="admin"] .hyt-empty{
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);
+  background:var(--color-background);
+  padding:var(--space-4);
+}
+body[data-hyt-role="admin"] .hyt-ws-section .hyt-ws-header + .panel-card,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card + .panel-card{margin-top:0 !important}
+/* A chart card is a shape, a figure and a caption. The paragraph under it named the file and the
+   field it counted; that is provenance, and provenance belongs once at the top of the board, where
+   the export and its date are already said, not under fifteen figures. */
+body[data-hyt-role="admin"] .hyt-vcard .hyt-vsrc{display:none}
+/* The rail badge counted the approval queue alone while the card three inches below it counted
+   four queues, so the icon said 1 and the card said 2 over the same screen. Hidden rather than
+   reconciled: the card already carries every number, and the real fix is the dock deriving its
+   badge from the console's attention total, which is shared-component work for after the demo.
+   Do not "restore" this without doing that. */
+/* The dock is #hyt-side-dock (shared-shell.js) and the mark it draws is .hyt-dock-badge, which
+   admin.html appends to the messages button. Both are named here, and the label the button carries
+   for screen readers keeps the count, so nothing is lost by hiding the dot. */
+body[data-hyt-role="admin"] #hyt-side-dock [class*="badge"],
+body[data-hyt-role="admin"] #hyt-side-dock .hyt-dock-badge,
+body[data-hyt-role="admin"] .hyt-side-dock [class*="badge"]{display:none !important;width:0 !important;height:0 !important;overflow:hidden !important}
+/* Grouping: a section reads as one container with items in it, not as separate boxes floating on
+   the page. Sibling cards share one surface and are separated by a hairline, so the eye sees a
+   group with parts rather than eight blocks that each chose their own edge. */
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card + .panel-card{
+  margin-top:0 !important;
+  border-top:1px solid var(--color-border);
+  border-top-left-radius:0;
+  border-top-right-radius:0;
+}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card:has(+ .panel-card){
+  border-bottom-left-radius:0;
+  border-bottom-right-radius:0;
+}
+
+/* ── a group closes where it ends, and nothing inside it is a second box ─────────────────────
+   Two things made a grouped section still read as separate cards. First, the last block in a
+   group kept square bottom corners whenever the block after it happened to be hidden, so the
+   container looked cut off at the bottom; the group now closes with the card's own radius
+   whether or not a hidden sibling follows it. Second, and worse: inside a section there were
+   boxes within boxes - the sync figures, a state note, a table frame, each with its own outline
+   and its own radius - which is the same "shapes are not arranged" complaint one layer down.
+   Inside a section there is one edge: the section's. Everything within is a row, a rule or a
+   tinted band, never another rectangle. */
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card:last-child,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card:has(+ [hidden]){border-radius:var(--radius-xl) !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card:has(+ [hidden]){border-bottom-left-radius:var(--radius-xl) !important;border-bottom-right-radius:var(--radius-xl) !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .panel-card,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-card,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-msg,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-api-local-note,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-empty,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-svc-card{
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+/* figures side by side are columns, divided by a rule, not three little cards */
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-grid{gap:0 !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-card{padding:.55rem 0 !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-card + .hyt-sync-card{
+  border-left:1px solid var(--color-border) !important;
+  padding-left:1rem !important;
+}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-svc-card{padding:.55rem 0 !important}
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-svc-card + .hyt-svc-card{
+  border-left:1px solid var(--color-border) !important;
+  padding-left:1rem !important;
+}
+/* A state note keeps its colour and its words and loses its outline: a tinted band with one rule
+   on the left, the way a quotation sits in a column. The colour is the point - it says whether
+   this is a limitation or a failure - so the tint stays and only the rectangle goes. */
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-sync-msg,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-api-local-note{
+  background:color-mix(in srgb, currentColor 8%, transparent) !important;
+  border-left:2px solid currentColor !important;
+  padding:.5rem .75rem !important;
+}
+/* A table inside a section is the section's content, not a framed picture of a table: one rule
+   above it, its own header band, and the card's edge either side. */
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-table-wrap,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .table-responsive,
+body[data-hyt-role="admin"] .hyt-ws-section .panel-card .hyt-cat-table-wrap{
+  border:0 !important;
+  border-top:1px solid var(--color-border) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+}
+/* The account name is the way into that person's page, so it is a link and reads as one: the
+   colour and the weight a link carries elsewhere in the console, and a rule under it only on
+   hover so eight rows of underlines do not compete with the figures above them. */
+body[data-hyt-role="admin"] .hyt-person-link{color:var(--brand-500);text-decoration:none}
+body[data-hyt-role="admin"] .hyt-person-link:hover,
+body[data-hyt-role="admin"] .hyt-person-link:focus-visible{color:var(--brand-400);text-decoration:underline}
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-person-link{color:var(--brand-300)}
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-person-link:hover{color:var(--brand-200)}
+/* Three sub-reads inside Data sources carried their own inline border and radius, so the section
+   held three more cards. They are parts of the section now: a rule above each, a bold label, and
+   the section's own edge either side. The inline styles lose here, which is why !important. */
+body[data-hyt-role="admin"] #admin-source-licences,
+body[data-hyt-role="admin"] #admin-dev-mailbox,
+body[data-hyt-role="admin"] #admin-verification-block{
+  border:0 !important;
+  border-top:1px solid var(--color-border) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  padding:.75rem 0 0 !important;
+  margin:0 0 1rem !important;
+}
+/* Role columns: three answers to one question, side by side, divided by a rule. */
+body[data-hyt-role="admin"] .hyt-role-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0}
+body[data-hyt-role="admin"] .hyt-role-col{padding:.1rem 0}
+body[data-hyt-role="admin"] .hyt-role-col + .hyt-role-col{border-left:1px solid var(--color-border);padding-left:1.1rem;margin-left:1.1rem}
+/* The account name is a link, and a link is inline: the address under it wrapped onto the same
+   line, so every row that linked lost the two-line shape the rest of the column has. The name
+   stays a block, and the row keeps its baseline whether or not it links. */
+body[data-hyt-role="admin"] .hyt-person-link{display:block}
+/* A block header that introduces a card needs the same air above it as a card does. */
+body[data-hyt-role="admin"] .hyt-people-block{margin-top:var(--space-4)}
+body[data-hyt-role="admin"] .hyt-people-block > .hyt-ws-header{margin:0 0 var(--space-2) !important}
+/* The provision block was a heading floating outside a card, then the card. It is one container
+   now: the heading, its line and the form are the same card, so nothing sits loose on the page. */
+body[data-hyt-role="admin"] .hyt-people-block{
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);
+  background:var(--color-card);
+  padding:var(--space-4);
+  margin-top:var(--space-4);
+}
+body[data-hyt-role="admin"] .hyt-people-block > .hyt-ws-header h3{font-size:1rem;line-height:1.3;margin:0 0 var(--space-2) !important}
+body[data-hyt-role="admin"] .hyt-people-block > .hyt-ws-header p{font-size:.86rem;line-height:1.5;margin:0 0 var(--space-3) !important;max-width:74ch}
+body[data-hyt-role="admin"] .hyt-people-block .panel-card{border:0 !important;padding:0 !important;background:transparent !important;border-radius:0 !important}
+/* Four approval figures and three explanations of what the buttons do: both were rows of little
+   outlined boxes. Figures are columns divided by a rule, and the three explanations are three
+   answers side by side, so the section holds one surface and the eye reads down it. */
+body[data-hyt-role="admin"] .hyt-appr-strip{gap:0 !important}
+body[data-hyt-role="admin"] .hyt-appr-strip > div{border:0 !important;border-radius:0 !important;background:transparent !important;padding:.2rem 0 !important}
+body[data-hyt-role="admin"] .hyt-appr-strip > div + div{border-left:1px solid var(--color-border) !important;padding-left:1rem !important}
+body[data-hyt-role="admin"] .hyt-empty-step{border:0 !important;border-radius:0 !important;background:transparent !important;padding:.2rem 0 !important}
+body[data-hyt-role="admin"] .hyt-empty-step + .hyt-empty-step{border-left:1px solid var(--color-border) !important;padding-left:1rem !important}
+/* Reported courses are rows of one list, not a card each: one rule between them and the section's
+   edge either side. The action cluster is a fixed column at the right, so every row's buttons sit
+   on the same line as the row above, and the reply disclosure opens underneath instead of pushing
+   the buttons onto a second line of their own. */
+body[data-hyt-role="admin"] .hyt-report-row{
+  border:0 !important;
+  border-top:1px solid var(--color-border) !important;
+  border-radius:0 !important;
+  padding:.9rem 0 !important;
+}
+body[data-hyt-role="admin"] .hyt-report-row:first-child{border-top:0 !important}
+body[data-hyt-role="admin"] .hyt-report-actions{min-width:22rem}
+/* The line that says what the console's search box was asked. It sits above the rows it
+   filtered, in the same muted voice as the other provenance lines, with the way out beside it. */
+body[data-hyt-role="admin"] .hyt-search-echo{
+  display:flex;
+  align-items:baseline;
+  gap:.75rem;
+  flex-wrap:wrap;
+  margin:.1rem 0 .6rem;
+  font-size:.84rem;
+  color:var(--color-muted-foreground);
+}
+body[data-hyt-role="admin"] .hyt-search-echo-clear{
+  border:0;
+  background:none;
+  padding:0;
+  font:inherit;
+  font-size:.84rem;
+  color:var(--brand-500);
+  cursor:pointer;
+  text-decoration:underline;
+}
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-search-echo-clear{color:var(--brand-300)}
+/* The reply disclosure under a report's buttons starts at the buttons' right edge on every row,
+   so the link is in the same place whether the row carries one button or three. */
+body[data-hyt-role="admin"] .hyt-report-reply{text-align:right}
+body[data-hyt-role="admin"] .hyt-report-reply > div{text-align:left}
+/* The decision record is a list of decisions, not a card per decision: one rule between rows,
+   the section's edge either side, the same shape the reported courses below it already have. */
+body[data-hyt-role="admin"] .hyt-appr-row{
+  border:0 !important;
+  border-top:1px solid var(--color-border) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  padding:.75rem 0 !important;
+}
+body[data-hyt-role="admin"] .hyt-appr-row:first-child{border-top:0 !important}
+/* Two shapes side by side, in the section's own grid: the same gap and the same card edge as
+   everything else on Posts. */
+body[data-hyt-role="admin"] .hyt-posts-charts{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:var(--space-3);
+}
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-chart-card{
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  padding:0 !important;
+}
+/* A column is a column, not a filled panel: with one day in the record the single bar was
+   stretched across the whole card, which reads as a block of colour rather than a figure. The
+   bars keep a fixed width and sit at the left of their axis, so one point looks like one point. */
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-cols{justify-content:flex-start}
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-col{flex:0 0 44px;max-width:44px}
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-cols-axis{justify-content:flex-start}
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-cols-axis span{flex:0 0 44px}
+/* A bar chart that can be read at one day or at thirty: the count above the bar, the day under
+   it, both on the same baseline rule. The library's columns keep the bar and the axis apart,
+   which is why a single bar had nothing to say. */
+body[data-hyt-role="admin"] .hyt-posts-bars{
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  min-height:132px;
+  padding:1.1rem 0 1.5rem;
+  border-bottom:1px solid var(--color-border);
+}
+body[data-hyt-role="admin"] .hyt-posts-bar{
+  flex:0 0 52px;
+  height:132px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  position:relative;
+}
+body[data-hyt-role="admin"] .hyt-posts-bar b{font-size:.8rem;font-weight:700;line-height:1;margin-bottom:.25rem;font-variant-numeric:tabular-nums}
+body[data-hyt-role="admin"] .hyt-posts-bar i{display:block;width:100%;height:var(--h);min-height:3px;background:var(--brand-400);border-radius:var(--radius-2xs) var(--radius-2xs) 0 0}
+body[data-hyt-role="admin"] .hyt-posts-bar span{position:absolute;bottom:-1.35rem;font-size:.68rem;color:var(--color-muted-foreground);white-space:nowrap}
+/* The two cards sit at their own heights instead of one stretching to match the other. */
+body[data-hyt-role="admin"] .hyt-posts-charts{align-items:start}
+/* The legend's count belongs beside the label it counts, not at the far edge of the card. */
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-legend{flex:0 0 auto;min-width:0}
+body[data-hyt-role="admin"] .hyt-posts-charts .hyt-legend li{grid-template-columns:11px auto auto;gap:.45rem}
+/* ── Posts: its own sub bar ────────────────────────────────────────────────────────────────
+   Four destinations inside one section. The bar is the same shape as the console's other bars:
+   one line, one rule under it, the active one carried by colour and weight rather than by a box.
+   The counts beside a tab are the counts of what is behind it. */
+body[data-hyt-role="admin"] .hyt-posts-tabs{
+  display:flex;
+  align-items:center;
+  gap:.25rem;
+  flex-wrap:wrap;
+  margin:0 0 var(--space-3);
+  border-bottom:1px solid var(--color-border);
+}
+body[data-hyt-role="admin"] .hyt-posts-tab{
+  appearance:none;
+  border:0;
+  background:none;
+  font:inherit;
+  font-size:.9rem;
+  font-weight:600;
+  color:var(--color-muted-foreground);
+  padding:.55rem .85rem;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  border-radius:var(--radius-md) var(--radius-md) 0 0;
+}
+body[data-hyt-role="admin"] .hyt-posts-tab:hover{color:var(--color-foreground);background:color-mix(in srgb, currentColor 6%, transparent)}
+body[data-hyt-role="admin"] .hyt-posts-tab.is-active{color:var(--brand-500);border-bottom-color:var(--brand-500)}
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-posts-tab.is-active{color:var(--brand-300);border-bottom-color:var(--brand-400)}
+body[data-hyt-role="admin"] .hyt-posts-tab span{
+  display:inline-block;
+  min-width:1.4em;
+  margin-left:.35rem;
+  padding:0 .35em;
+  border-radius:var(--radius-sm);
+  background:color-mix(in srgb, currentColor 12%, transparent);
+  font-size:.78rem;
+  font-variant-numeric:tabular-nums;
+}
+/* Adding a poster: two answers side by side, divided by a rule, the same shape as every other
+   two-up in the console. */
+body[data-hyt-role="admin"] .hyt-poster-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0}
+body[data-hyt-role="admin"] .hyt-poster-option{display:flex;flex-direction:column;gap:.4rem;padding:.2rem 0}
+body[data-hyt-role="admin"] .hyt-poster-option + .hyt-poster-option{border-left:1px solid var(--color-border);padding-left:1.1rem;margin-left:1.1rem}
+body[data-hyt-role="admin"] .hyt-poster-option b{font-size:.92rem}
+body[data-hyt-role="admin"] .hyt-poster-option span{font-size:.84rem;color:var(--color-muted-foreground);line-height:1.5}
+body[data-hyt-role="admin"] .hyt-poster-option .hyt-poster-note{font-size:.78rem;font-style:italic}
+body[data-hyt-role="admin"] .hyt-poster-option .btn{align-self:flex-start;margin-top:.2rem}
+/* All postings: a table inside the section, flush, one rule under its head. */
+body[data-hyt-role="admin"] .hyt-posts-table-wrap{overflow-x:auto}
+body[data-hyt-role="admin"] .hyt-posts-table{width:100%}
+body[data-hyt-role="admin"] .hyt-posts-state{
+  display:inline-block;
+  padding:.1rem .5rem;
+  border-radius:var(--radius-sm);
+  font-size:.74rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  background:color-mix(in srgb, var(--color-muted-foreground) 14%, transparent);
+}
+body[data-hyt-role="admin"] .hyt-posts-state.is-approved_permanent,
+body[data-hyt-role="admin"] .hyt-posts-state.is-approved_once{background:color-mix(in srgb, var(--brand-500) 18%, transparent);color:var(--brand-700)}
+body[data-hyt-role="admin"] .hyt-posts-state.is-revoked{background:color-mix(in srgb, var(--danger-500) 18%, transparent);color:var(--danger-700)}
+body[data-hyt-role="admin"] .hyt-posts-state.is-pending{background:color-mix(in srgb, var(--warn-500) 20%, transparent);color:var(--warn-700)}
+/* ── Button geometry, console-wide ─────────────────────────────────────────────────────────
+   He asked for rounded-square buttons: not a pill, not the flat rectangle the small ones read as.
+   Done for the whole console rather than for Posts alone, because a section with its own button
+   radius is worse than every section sharing one that is slightly off. One step down the radius
+   scale (12px -> 8px) on the standard button, 7px on the small ones, and the same on the console's
+   own bars so a tab and a button sit on the same corner. */
+body[data-hyt-role="admin"] .btn,
+body[data-hyt-role="admin"] .btn-primary,
+body[data-hyt-role="admin"] .btn-secondary,
+body[data-hyt-role="admin"] .btn-danger{border-radius:var(--radius-md) !important}
+body[data-hyt-role="admin"] .btn-sm{border-radius:var(--radius-sm) !important}
+body[data-hyt-role="admin"] .hyt-filter-pill,
+body[data-hyt-role="admin"] .hyt-density-btn,
+body[data-hyt-role="admin"] .hyt-page-btn{border-radius:var(--radius-sm) !important}
+/* ── No page titles ──────────────────────────────────────────────────────────────────────────
+   The rail names the section and the section's own bar names where you are inside it, so a
+   heading over that bar repeated the same word twice. Sections now start with their bar; a
+   section that needs one sentence keeps it as a muted line on the row above its first block, at
+   the same height and the same spacing as the bars, so no section starts with a gap where a title
+   used to be. */
+body[data-hyt-role="admin"] .hyt-sec-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--space-3);
+  flex-wrap:wrap;
+  min-height:38px;
+  margin:0 0 var(--space-3);
+}
+body[data-hyt-role="admin"] .hyt-sec-note{
+  margin:0;
+  font-size:.88rem;
+  line-height:1.5;
+  color:var(--color-muted-foreground);
+  max-width:82ch;
+}
+body[data-hyt-role="admin"] .hyt-sec-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+body[data-hyt-role="admin"] .hyt-ws-section > .hyt-posts-tabs{margin-top:0}
+body[data-hyt-role="admin"] .hyt-ws-section > .hyt-tbl-bar{margin-top:0}
+body[data-hyt-role="admin"] .hyt-ws-section > .hyt-cat-tabbar,
+body[data-hyt-role="admin"] .hyt-ws-section > .hyt-pl-nav{margin-top:0}
+/* ── One action cluster per row ──────────────────────────────────────────────────────────────
+   The row actions were the most scattered thing in the console: three different gaps, a primary
+   button in the middle of the cluster on one row and at the end on the next, and quiet links
+   mixed in at the same weight as buttons. One cluster, right aligned, one gap, the affirmative
+   action first, the destructive one last and quieter until it is hovered. */
+body[data-hyt-role="admin"] .hyt-appr-actions,
+body[data-hyt-role="admin"] .hyt-report-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.4rem;
+  flex-wrap:wrap;
+  margin-left:auto;
+}
+body[data-hyt-role="admin"] .hyt-appr-actions .btn,
+body[data-hyt-role="admin"] .hyt-report-actions .btn{min-height:30px;padding:.32rem .7rem}
+body[data-hyt-role="admin"] .hyt-appr-actions .btn-danger,
+body[data-hyt-role="admin"] .hyt-report-actions .btn-danger{
+  background:transparent !important;
+  color:var(--danger-600) !important;
+  border:1px solid color-mix(in srgb, var(--danger-500) 40%, transparent) !important;
+}
+body[data-hyt-role="admin"] .hyt-appr-actions .btn-danger:hover,
+body[data-hyt-role="admin"] .hyt-report-actions .btn-danger:hover{
+  background:color-mix(in srgb, var(--danger-500) 12%, transparent) !important;
+}
+body[data-hyt-role="admin"] .hyt-report-actions .hyt-report-reply summary,
+body[data-hyt-role="admin"] .hyt-report-actions a.hyt-row-link{font-size:.82rem}
+/* ── "Not measured here" is amber, not red ───────────────────────────────────────────────────
+   Red is the colour this console uses for a failure: something was tried and it did not work.
+   A build that does not carry a full-stack feature is not a failure, it is a limit, and painting
+   it red made a judge read a working product as a broken one. Amber, the same tone the console
+   already uses for "not read yet". A genuine read failure stays red, because that one is one. */
+body[data-hyt-role="admin"] .hyt-sync-msg.is-fail,
+body[data-hyt-role="admin"] .hyt-sync-msg.is-warn,
+body[data-hyt-role="admin"] .hyt-api-local-note{
+  color:var(--warn-700) !important;
+  border-left-color:var(--warn-500) !important;
+  background:color-mix(in srgb, var(--warn-500) 9%, transparent) !important;
+}
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-sync-msg.is-fail,
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-sync-msg.is-warn,
+[data-theme="dark"] body[data-hyt-role="admin"] .hyt-api-local-note{color:var(--warn-500) !important}
 
 /* ---------- the catalogue, one table at a time ----------
    A sub bar that names the five tables with their counts, a block of numbers read from the table

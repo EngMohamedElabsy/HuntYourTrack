@@ -289,11 +289,6 @@
       "seq": 54,
       "folder": "core",
       "file": "054_thread_peer_category.sql"
-    },
-    {
-      "seq": 55,
-      "folder": "core",
-      "file": "055_accounts_full_name_ar.sql"
     }
   ]
 }

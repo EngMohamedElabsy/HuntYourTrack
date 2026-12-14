@@ -590,7 +590,7 @@
     return '<form class="hyt-msg-composer is-new" data-composer="new" data-new="1">'
       + '<div class="hyt-msg-composer-row">'
       + '<textarea data-composer-input rows="1" placeholder="Message the HuntYourTrack team" aria-label="Message"></textarea>'
-      + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
+      + '<button type="submit" class="hyt-msg-send" aria-label="Send message" title="Send message"><span class="hyt-msg-send-word">Send</span>' + SEND_SVG + '</button>'
       + '</div>'
       + (serverOn() ? '' : '<p class="text-muted" data-preview-note style="font-size:.82rem;margin:0;">' + esc(previewNote()) + '</p>')
       + '<span class="text-muted" data-status style="font-size:.82rem;"></span>'
@@ -610,7 +610,12 @@
 
   function clip(s, n) {
     s = String(s == null ? '' : s);
-    return s.length > n ? s.slice(0, n - 1).replace(/\s+$/, '') + '…' : s;
+    if (s.length <= n) return s;
+    /* Cut on a word, not inside one: a preview that ends "Student & Su…" reads like a bug. */
+    var cut = s.slice(0, n - 1);
+    var space = cut.lastIndexOf(' ');
+    if (space > n * 0.5) cut = cut.slice(0, space);
+    return cut.replace(/[\s,;:.&-]+$/, '') + '…';
   }
 
   /* The reaction this reader has on this message, if any. The server answers `mine`; the local
@@ -674,7 +679,11 @@
     return '<div class="hyt-msg-bubble' + (own ? ' is-own' : '') + '" data-msg="' + esc(m.id) + '" data-mine="' + esc(myReaction(m, who)) + '" tabindex="0">'
       + quote
       + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
-      + '<div class="hyt-msg-bubble-text">' + linkify(m.text) + '</div>'
+      + (function () {
+        var said = sentenceOf(m.text);
+        return '<div class="hyt-msg-bubble-text">' + linkify(said.main) + '</div>'
+          + (said.note ? '<div class="hyt-msg-bubble-note">' + esc(said.note) + '</div>' : '');
+      })()
       + chipsHtml(m, who)
       + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
       + '</div>';
@@ -693,7 +702,7 @@
       + '</div>'
       + '<div class="hyt-msg-composer-row">'
       + '<textarea data-composer-input rows="1" placeholder="' + (viewer === 'admin' ? 'Reply to ' + esc(t.name || 'this account') : 'Message') + '" aria-label="Message"></textarea>'
-      + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
+      + '<button type="submit" class="hyt-msg-send" aria-label="Send message" title="Send message"><span class="hyt-msg-send-word">Send</span>' + SEND_SVG + '</button>'
       + '</div>'
       + '<span class="text-muted" data-status style="font-size:.82rem;"></span>'
       + '</form>';
@@ -734,11 +743,41 @@
   /* Who a row is about. The admin's list is a list of ACCOUNTS, so the account names the row and
      the subject sits under it; a student has one counterpart (the platform), so there the subject
      names the row and the counterpart is the line under it. */
+  /* The console files a report into a thread as a machine string: "flagged-by-admin: <title> ·
+     <org> — flagged from the admin console". In a chat bubble that is a key: value pair with a
+     slug in it. This turns it back into the sentence a person would have written, and keeps the
+     provenance as a separate muted line where the bubble shows one. */
+  function sentenceOf(text) {
+    var s = String(text == null ? '' : text);
+    var m = /^flagged-by-admin:\s*([\s\S]+)$/i.exec(s);
+    if (m) {
+      var parts = m[1].split('·');
+      var title = String(parts[0] || '').trim().replace(/\s*[—–-]\s*flagged from the admin console\.?$/i, '').trim();
+      return { main: 'Reported: ' + title + (title.slice(-1) === '.' ? '' : '.'), note: 'Filed from the admin console.' };
+    }
+    return { main: s, note: '' };
+  }
+  window.HYT_MESSAGE_SENTENCE = sentenceOf;
+
   function rowTitle(t, viewer) {
     return viewer === 'admin' ? (t.name || 'Account') : t.subject;
   }
   function rowSub(t, viewer) {
-    if (viewer === 'admin') return t.subject;
+    if (viewer === 'admin') {
+      /* Two reports filed by the same administrator gave two rows with the same name and a slug
+         under each. The line under the name says what the conversation is about, in words: the
+         posting the report names, taken from the message itself. */
+      var subj = String(t.subject || '');
+      if (/^Report:\s*/i.test(subj)) {
+        var last = lastMessageOf(t);
+        var said = last ? sentenceOf(last.text) : null;
+        /* Cut on a word inside the row's own width, so the browser's ellipsis never lands mid-word
+           ("Student & Su..."). */
+        if (said && /^Reported:\s*/i.test(said.main)) return clip(said.main, 36);
+        return 'A report about a posting';
+      }
+      return subj;
+    }
     /* A conversation with another account names that account. Everything else is a conversation
        with the platform, which is what this line said before peer threads existed. */
     return t.peer ? ('Chat with ' + t.peer) : 'HuntYourTrack team';
@@ -750,7 +789,14 @@
       var waiting = waitingIn(t, viewer);
       var unread = viewer === 'admin' ? !t.readByAdmin : !t.readByUser;
       var active = String(t.id) === String(openId);
-      var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(last.text, 90) : 'No messages yet';
+      /* The preview is the same sentence the bubble shows, not the machine string the console
+         filed: "flagged-by-admin: ..." in a list row is the slug problem one line lower. */
+      var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(sentenceOf(last.text).main, 40) : 'No messages yet';
+      /* Where the line under the name already IS that sentence, the row does not say it twice: the
+         second line carries the provenance instead. */
+      if (viewer === 'admin' && /^Report:\s*/i.test(String(t.subject || '')) && last) {
+        preview = sentenceOf(last.text).note || preview;
+      }
       return '<li><button type="button" class="hyt-chat-row' + (active ? ' is-active' : '') + (unread ? ' is-unread' : '')
         + '" data-open="' + esc(t.id) + '"' + (active ? ' aria-current="true"' : '') + '>'
         + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(t.peer || (viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer)))) + '</span>'

@@ -18,6 +18,11 @@
   const SECTION_PERM = {
     overview: 'view_numbers',
     numbers: 'view_numbers',
+    /* The chart board draws the same figures the overview does, from the same read, so it needs
+       the same permission. It was absent from this map, and an absent section is allowed by
+       canSection(), so a sub-admin without view_numbers was offered a Charts destination in the
+       dock that could only refuse them - a destination that exists to say no. */
+    charts: 'view_numbers',
     users: 'manage_users',
     provision: 'manage_users',
     employees: 'manage_users',
@@ -25,6 +30,7 @@
     pipeline: 'manage_catalogue',
     courses: 'manage_catalogue',
     providers: 'manage_catalogue',
+    posts: 'approve_posts',
     approvals: 'approve_posts',
     reports: 'moderate_reports',
     messages: 'answer_support',
@@ -93,13 +99,35 @@
      provisioned admin with two scopes read "Full access — all 7 scopes". */
   function current() {
     const list = accounts();
+    /* The session decides who is signed in. A seat picked in this browser is a preview for a build
+       with no session, and it used to win even when a server session existed: the Settings card
+       then printed "Omar Haddad" beside youssef.kamal@example.com while the top bar of the same
+       screen printed Youssef Kamal. Two places on one screen naming two people as signed in is the
+       worst thing a permissions screen can do, so the session is read first and the preview seat
+       only answers when there is no session at all. */
+    const me = sessionUser();
+    if (me && me.email) {
+      const email = String(me.email).toLowerCase();
+      /* A demo seat can carry the same address as a real account - the shipped preview list has
+         one with youssef.kamal@example.com on it - and matching by address alone returned that
+         seat, with its own name and its own full scope list. The session's record wins; a
+         stored seat is only consulted when it is not a preview seat. */
+      const byEmail = list.find(a => String(a.email).toLowerCase() === email && !a.demo);
+      if (byEmail) return byEmail;
+      return {
+        id: 'srv-' + email,
+        name: me.name || me.email,
+        email: email,
+        perms: Array.isArray(me.scopes) ? me.scopes.slice() : [],
+        server: true
+      };
+    }
     const picked = currentId();
     if (picked) {
       const byId = list.find(a => a.id === picked);
       if (byId) return byId;
     }
-    const me = sessionUser();
-    if (me && me.email) {
+    if (false) {
       const email = String(me.email).toLowerCase();
       const byEmail = list.find(a => String(a.email).toLowerCase() === email);
       if (byEmail) return byEmail;
@@ -341,7 +369,7 @@
           <span class="hyt-perm-session-email">${me.email}</span>
         </div>
         ${permsOf(me).length === ALL.length
-            ? `<div class="hyt-perm-full">Full access — all ${ALL.length} scopes</div>`
+            ? `<div class="hyt-perm-full" title="Sections, rail items and message routing follow the signed-in account's permission scopes.">Full access — all ${ALL.length} scopes</div>`
             : `<div class="hyt-perm-chips">${chips(permsOf(me))}</div>`}
       </div>
       ${signedIn()

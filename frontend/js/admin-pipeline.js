@@ -820,16 +820,20 @@
         '</span>' +
       '</div>' +
       '<div class="hyt-pl-stamp ' + (SOURCE === 'live' ? 'is-live' : 'is-shipped') + '">' +
+        /* One line: what this page is read from and when. The paragraph that followed it explained
+           the page to the reader instead of telling them anything they could act on. */
         (SOURCE === 'live'
-          ? 'Read from the server at ' + esc(when(s.readAt)) + '. The workflow holds ' + esc(summary.stages || 0) + ' stages, placed in ' + esc(summary.steps || 0) + ' steps.'
-          : 'This is the record shipped with the site, written by the last run at ' + esc(when(s.readAt)) + '. The steps, their stages and their numbers are the ones that run wrote; the two runners need the local server.') +
+          ? 'Read from the server at ' + esc(when(s.readAt)) + '.'
+          : 'The record shipped with the site, written ' + esc(when(s.readAt)) + '.') +
       '</div>' +
       '<div class="hyt-pl-figures" style="margin-bottom:1rem;">' +
+        /* A tile is a number and the two or three words that name it. The sentence that used to sit
+           under each one explained the counting to a reader who only wants the count. */
         figureTile({ label: 'steps', value: summary.steps }) +
-        figureTile({ label: 'with a record', value: summary.withARecord, note: 'a stage in the step recorded a run or a write' }) +
-        figureTile({ label: 'ran, no verdict', value: summary.ranNoVerdict, note: 'a file was written; nothing recorded a verdict' }) +
-        figureTile({ label: 'with no record', value: summary.withoutARecord, note: 'nothing on disk says these ran' }) +
-        figureTile({ label: 'stages', value: summary.stages, note: (summary.unplacedStages ? summary.unplacedStages + ' in no step' : 'all placed in a step') }) +
+        figureTile({ label: 'with a record', value: summary.withARecord }) +
+        figureTile({ label: 'ran, no verdict', value: summary.ranNoVerdict }) +
+        figureTile({ label: 'with no record', value: summary.withoutARecord }) +
+        figureTile({ label: 'stages', value: summary.stages }) +
       '</div>' +
       '<div id="admin-pl-strip">' + strip() + '</div>' +
       '<div id="admin-pl-panel"></div>';

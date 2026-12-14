@@ -60,28 +60,28 @@ const STUDENT = 'student@huntyourtrack.local';
  * permissions, or promoting itself (backend/lib/admin-hierarchy.js and the guards in both route
  * layers). */
 const TEST_ACCOUNTS = [
-  { email: ROOT, full_name: 'Youssef Kamal', full_name_ar: 'يوسف كمال', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
+  { email: ROOT, full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
   /* The address the demo fixtures publish used to be seeded here as a second administrator holding
      every scope while answering to the head, which is exactly the state the hierarchy exists to
      prevent: it passed the scope check and was then refused by the head check, so the console offered
      a control the server would not honour. It is a student seat now; the head above is the one
      administrator the demo signs in as. */
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', full_name_ar: 'عمر حداد', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
-  { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', full_name_ar: 'مريم عادل', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
-  { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', full_name_ar: 'طارق صالح', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
-  { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', full_name_ar: 'دينا فاروق', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
+  { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
+  { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
   /* Five students, for the search work and for talking to each other: names that read like people
      rather than fixtures, so one can be signed in as and looked up by another. */
-  { email: 'salma.ibrahim@example.com', full_name: 'Salma Ibrahim', full_name_ar: 'سلمى إبراهيم', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
-  { email: 'yara.mostafa@example.com', full_name: 'Yara Mostafa', full_name_ar: 'يارا مصطفى', role: 'student', faculty: 'engineering', department: 'Software Engineering', country: 'Egypt' },
-  { email: 'ziad.ashraf@example.com', full_name: 'Ziad Ashraf', full_name_ar: 'زياد أشرف', role: 'student', faculty: 'computers-ai', department: 'Data Science', country: 'Egypt' },
-  { email: 'nour.hassan@example.com', full_name: 'Nour Hassan', full_name_ar: 'نور حسن', role: 'student', faculty: 'business', department: 'Business Analytics', country: 'Egypt' },
-  { email: 'omar.fathi@example.com', full_name: 'Omar Fathi', full_name_ar: 'عمر فتحي', role: 'student', faculty: 'engineering', department: 'Mechatronics', country: 'Egypt' },
+  { email: 'salma.ibrahim@example.com', full_name: 'Salma Ibrahim', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+  { email: 'yara.mostafa@example.com', full_name: 'Yara Mostafa', role: 'student', faculty: 'engineering', department: 'Software Engineering', country: 'Egypt' },
+  { email: 'ziad.ashraf@example.com', full_name: 'Ziad Ashraf', role: 'student', faculty: 'computers-ai', department: 'Data Science', country: 'Egypt' },
+  { email: 'nour.hassan@example.com', full_name: 'Nour Hassan', role: 'student', faculty: 'business', department: 'Business Analytics', country: 'Egypt' },
+  { email: 'omar.fathi@example.com', full_name: 'Omar Fathi', role: 'student', faculty: 'engineering', department: 'Mechatronics', country: 'Egypt' },
   /* Four employers: the seats that publish postings and read applicants. */
-  { email: 'hana.fathy@example.com', full_name: 'Hana Fathy', full_name_ar: 'هناء فتحي', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
-  { email: 'karim.shawky@example.com', full_name: 'Karim Shawky', full_name_ar: 'كريم شوقي', role: 'employer', faculty: 'engineering', department: 'Hiring', country: 'Egypt' },
-  { email: 'rana.habib@example.com', full_name: 'Rana Habib', full_name_ar: 'رنا حبيب', role: 'employer', faculty: 'business', department: 'People Operations', country: 'Egypt' },
-  { email: 'adel.mansour@example.com', full_name: 'Adel Mansour', full_name_ar: 'عادل منصور', role: 'employer', faculty: 'computers-ai', department: 'Recruiting', country: 'Egypt' },
+  { email: 'hana.fathy@example.com', full_name: 'Hana Fathy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+  { email: 'karim.shawky@example.com', full_name: 'Karim Shawky', role: 'employer', faculty: 'engineering', department: 'Hiring', country: 'Egypt' },
+  { email: 'rana.habib@example.com', full_name: 'Rana Habib', role: 'employer', faculty: 'business', department: 'People Operations', country: 'Egypt' },
+  { email: 'adel.mansour@example.com', full_name: 'Adel Mansour', role: 'employer', faculty: 'computers-ai', department: 'Recruiting', country: 'Egypt' },
 ];
 
 /* Thirteen seats in total: one head administrator, three sub-admins, five students, four
@@ -122,20 +122,13 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
   /* The head first: every sub-admin points at its row, so it has to exist before them. */
   for (const account of TEST_ACCOUNTS) {
     const email = account.email.toLowerCase();
-    const existing = await one('SELECT id, role, admin_head_id, full_name_ar FROM app_users WHERE email = ?', [email]);
+    const existing = await one('SELECT id, role, admin_head_id FROM app_users WHERE email = ?', [email]);
     if (existing) {
       /* The head administrator is one of these seats, and it is the one people sign in as: a
          database seeded before a password changed kept the old hash forever, so the documented
          password failed as if it had been typed wrong. Outside an explicit non-production NODE_ENV
          the seat is put back on the resolved password; in production nothing is written, and the
          production guard above refuses the run before reaching here at all. */
-      /* The Arabic name is filled on a seat that has none, and never overwritten: another lane
-         fills these by hand on the demo database, and their spelling is the one to keep. The
-         comparison form is generated from it by the database, so there is nothing else to fill. */
-      if (account.full_name_ar && !String(existing.full_name_ar || '').trim()) {
-        await queryAll('UPDATE app_users SET full_name_ar = ? WHERE id = ?', [account.full_name_ar, existing.id]);
-        out.arabicNamed = (out.arabicNamed || []).concat([{ email, name: account.full_name_ar }]);
-      }
       if (TEST_PASSWORD_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(password, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
@@ -153,10 +146,10 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
     }
     const id = await transaction(async (conn) => {
       const [res] = await conn.execute(
-        `INSERT INTO app_users (uuid, username, email, password_hash, full_name, full_name_ar, role, faculty, department, country, admin_head_id, email_verified)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, admin_head_id, email_verified)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
         [
-          crypto.randomUUID(), await uniqueUsername(email), email, hash, account.full_name, account.full_name_ar || null, account.role,
+          crypto.randomUUID(), await uniqueUsername(email), email, hash, account.full_name, account.role,
           account.faculty || null, account.department || null, account.country || null,
           /* Only an administrator has a place in the hierarchy. A student or an employer row that
              carries a head id is not answering to anybody - it just makes a promotion look like it

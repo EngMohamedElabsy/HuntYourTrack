@@ -8,7 +8,6 @@ const express = require('express');
 const path = require('path');
 const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
-const { normaliseArabicName } = require('../lib/arabic-names');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
 const hierarchy = require('../lib/admin-hierarchy');
@@ -128,11 +127,8 @@ router.get('/admin/users', ...adminScope('manage_users'), asyncHandler(async (re
   const params = [];
   if (req.query.q) {
     const like = likeTerm(req.query.q);
-    /* The Arabic name is searched on its folded form (lib/arabic-names.js), the Latin one as it is
-       stored. A term in one script cannot match a name in the other, so an Arabic query answers
-       Arabic names or nothing. */
-    where.push('(u.email LIKE ? OR u.full_name LIKE ? OR u.full_name_ar_norm LIKE ?)');
-    params.push(like, like, likeTerm(normaliseArabicName(req.query.q)));
+    where.push('(u.email LIKE ? OR u.full_name LIKE ?)');
+    params.push(like, like);
   }
   if (req.query.role && req.query.role !== 'all') { where.push('u.role = ?'); params.push(req.query.role); }
   /* A removed account drops out of the list, and the list can be filtered by status the way the
@@ -282,6 +278,15 @@ router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandle
         if (refused) throw new ApiError(refused.status, refused.message);
       }
       await conn.execute('UPDATE accounts SET role = ? WHERE id = ?', [role, target.id]);
+      /* An account that stops being an administrator stops holding its scopes. They were inert
+         while it was a student, and that is the problem: inert data that becomes live again on a
+         later action is how a permission model rots - re-promoting the account would have handed
+         it back exactly what it held before, without anybody choosing it. The grant now writes the
+         set explicitly, so the demote clears it. */
+      if (target.role === 'admin') {
+        await conn.execute('DELETE FROM admin_scopes WHERE account_id = ?', [target.id]);
+        await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [target.id]);
+      }
     }
     return target;
   });

@@ -1009,7 +1009,14 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   align-content: start;
-  align-items: start;
+  align-items: stretch;
+}
+
+/* One card in a column fills the row, so a column that carries fewer cards does not end above the
+   other one and leave a hole beside it. The cards are the same cards: nothing is moved between
+   columns and no card is invented to fill the space. */
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols > .hyt-exec-col > .panel-card:last-child {
+  flex: 1;
 }
 
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-cols > .hyt-exec-col {
