@@ -1,0 +1,208 @@
+/* HuntYourTrack · the person page
+   ---------------------------------------------------------------------------
+   One account, the profile it chose to publish, and the conversation you can start with it.
+   Three cards, stacked: who they are, what they show, and the chat. Every colour and radius here
+   is a token from system.css, so this page follows the theme like every other page does.
+   =========================================================================== */
+
+.person-card {
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.2rem;
+}
+
+/* Who they are, in one row: the face, the name, the one line that says what kind of account this
+   is, and the action on the right. It wraps on a phone rather than squeezing the name. */
+.person-id {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.person-id-text {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.person-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The name in the card is the page's h1, so it is reset here rather than inheriting a browser's
+   heading size: it is a card title, and the card is what sets its scale. */
+h1.person-name {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.person-line {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--color-muted-foreground);
+}
+
+.person-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.person-message {
+  min-width: 7.5rem;
+}
+
+.person-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--color-muted-foreground);
+}
+
+.person-section-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.person-subtitle {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.person-facts {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.person-bio {
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.person-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+}
+
+.person-chip {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+
+/* A list of what they show: one row per course, achievement, certificate or link. The title is
+   the thing, the line under it is where it came from. */
+.person-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.person-row {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.person-row:last-child { border-bottom: 0; }
+
+.person-row-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+a.person-row-title:hover { text-decoration: underline; }
+
+.person-row-from {
+  font-size: 0.78rem;
+  color: var(--color-muted-foreground);
+}
+
+.person-empty {
+  font-size: 0.85rem;
+  color: var(--color-muted-foreground);
+  padding: 0.3rem 0;
+}
+
+.person-more {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.person-more:hover { text-decoration: underline; }
+
+/* The send row: what the reader can put in the conversation - one of their saved courses, or their
+   roadmap - and the button that puts it there. */
+.person-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.person-share h3 {
+  width: 100%;
+  margin: 0 0 0.1rem;
+}
+
+.person-share-select {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-size: 0.88rem;
+}
+
+.person-share-status {
+  margin: 0;
+  flex: 1 1 100%;
+}
+
+/* The chat panel is the site's own message surface, so this only gives it room. */
+.person-chat-panel {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .person-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .person-message { width: 100%; }
+}
+
+/* The section head is a flex row, and a flex display beats the `hidden` attribute: a page that
+   puts the head away after reading the person still drew it, with the placeholder words in it,
+   above the card that already says the same name. This is the rule that makes hidden mean hidden
+   for this block only. */
+#person-head[hidden] {
+  display: none;
+}
