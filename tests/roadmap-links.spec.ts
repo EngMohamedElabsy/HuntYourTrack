@@ -236,7 +236,8 @@ test('nothing animates when motion is off', async ({ page }) => {
   await openPlan(page);
 
   // a card joining the plan is placed, not animated
-  await page.locator('.hyt-own-summary').click();
+  const ownBar = page.locator('details.hyt-own-bar');
+  if (!(await ownBar.evaluate((d: any) => d.open))) await page.locator('.hyt-own-summary').click();
   await page.locator('#hyt-own-label').fill('Learn Figma basics');
   await page.locator('#hyt-own-add').click();
   await expect.poll(async () => page.locator('#hyt-join-from option').count(), { timeout: 15000 }).toBe(STEPS.length + 1);
