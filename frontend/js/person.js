@@ -1,0 +1,466 @@
+/* HuntYourTrack · one person, opened from a search result
+   ---------------------------------------------------------------------------
+   Searching for somebody used to be the end of the road: the result card carried a name and no
+   way to go anywhere with it. There was no route that reads one account, no page that draws one,
+   and no control that starts a conversation - so "find a classmate and send them a course" was
+   three missing things, not a broken one.
+
+   This module draws the page that closes that gap, and it does three jobs in this order:
+
+     1. read the person from GET /people/:id - the same six fields the search answered with, from
+        the same query, with the same two exclusions. Nothing here asks the server for an email,
+        and the page cannot draw one: the route never sends one.
+
+     2. draw what they chose to publish, when they published anything. That is their own profile
+        snapshot (js/profile-share.js is the codec), which is already public at profile.html?p=...
+        - so this page connects the account to the profile they switched on, and adds nothing to
+        it. An account with no published profile shows the person and no made-up summary.
+
+     3. start the conversation. The Message button opens the thread that already exists between
+        the two accounts (POST /threads answers the existing one rather than making a second), and
+        the panel below is the site's one message surface - the same one the student dashboard
+        mounts - so what is said here is what they find there.
+
+   Sending a course or a roadmap into that conversation is a message with a link in it, because
+   that is what the thread stores today: messages.body. A richer share (a card the receiver can
+   open without leaving the chat, an item attached to the thread) needs a column of its own and a
+   renderer for it, and that is a bigger change than this page is.
+
+   The page is honest about its states: not signed in, no such person, a server that did not
+   answer, and a person with nothing published are four different sentences, because they are
+   four different facts.
+   =========================================================================== */
+(function () {
+  'use strict';
+
+  var SHARE = window.HYT_PROFILE_SHARE;
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function node(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function host(id) { return document.getElementById(id); }
+
+  function setHead(title, lede) {
+    var t = host('person-title');
+    var l = host('person-lede');
+    if (t) t.textContent = title;
+    if (l) l.textContent = lede;
+  }
+
+  /* The id in the address. A person's page is addressed by the account uuid a search result
+     carries, so a link can be sent to somebody and opens the same person for them. */
+  function personId() {
+    try { return String(new URLSearchParams(window.location.search).get('id') || '').trim(); }
+    catch (err) { return ''; }
+  }
+
+  function session() {
+    try { return (window.HYT_API && window.HYT_API.getSession && window.HYT_API.getSession()) || null; }
+    catch (err) { return null; }
+  }
+
+  function signedIn() {
+    try { return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token')); }
+    catch (err) { return false; }
+  }
+
+  function send(method, path, body) {
+    if (!window.HYT_SERVER || typeof window.HYT_SERVER.request !== 'function') {
+      var off = new Error('This page needs the full version of the site.');
+      off.status = 501;
+      throw off;
+    }
+    return window.HYT_SERVER.request(method, path, body);
+  }
+
+  /* An address that survives being pasted into a chat: relative to this page, absolute in the
+     message. */
+  function absolute(href) {
+    try { return new URL(href, window.location.href).href; }
+    catch (err) { return href; }
+  }
+
+  function detailsHref(externalId) {
+    return 'details.html?type=course&id=' + encodeURIComponent(String(externalId || ''));
+  }
+
+  function profileHref(linkId) {
+    return 'profile.html?p=' + encodeURIComponent(String(linkId || ''));
+  }
+
+  /* The avatar and the one-line description come from the catalogue store, which owns the people
+     card: the same initials, the same photo rules, the same words. A second copy here would drift
+     the moment one of them changed. */
+  function personAvatar(person) {
+    if (window.HYT_PEOPLE && typeof window.HYT_PEOPLE.avatar === 'function') return window.HYT_PEOPLE.avatar(person);
+    return '<span class="hyt-person-avatar">' + esc(String(person.name || '?').charAt(0)) + '</span>';
+  }
+
+  function personLine(person) {
+    if (window.HYT_PEOPLE && typeof window.HYT_PEOPLE.line === 'function') return window.HYT_PEOPLE.line(person);
+    return String(person.role || 'student');
+  }
+
+  /* ── the person ─────────────────────────────────────────────────────────── */
+
+  function identityCard(person, me) {
+    var card = node('section', 'panel person-card');
+    var row = node('div', 'person-id');
+    row.innerHTML = personAvatar(person);
+    var text = node('div', 'person-id-text');
+    /* The card's name IS the page's heading. The section head above it used to print the same
+       name in the same words, so the first screen of a new page said one fact twice; the head is
+       hidden once a person has been read, and this is the h1 that replaces it. */
+    var name = node('h1', 'person-name', person.name || 'Account');
+    var line = node('p', 'person-line', personLine(person));
+    text.appendChild(name);
+    text.appendChild(line);
+    row.appendChild(text);
+
+    var actions = node('div', 'person-actions');
+    var mine = !!(me && me.id && String(me.id) === String(person.id));
+    if (mine) {
+      /* Your own page is not somebody to message. It says so, and points at the page that holds
+         your own profile controls. */
+      actions.appendChild(node('span', 'person-note', 'This is your page.'));
+      var own = node('a', 'btn btn-secondary', 'Your profile');
+      own.href = 'profile.html';
+      actions.appendChild(own);
+    } else {
+      var message = node('button', 'btn btn-primary person-message', 'Message');
+      message.type = 'button';
+      message.setAttribute('data-person-message', person.id || '');
+      message.addEventListener('click', function () { openChat(person, message); });
+      actions.appendChild(message);
+    }
+    /* The action lives in the same row as the name, at its right edge: a button under the name
+       reads as a second heading, and on a phone the row stacks and the button goes full width. */
+    row.appendChild(actions);
+    card.appendChild(row);
+    return card;
+  }
+
+  function count(n, one, many) {
+    return n + ' ' + (n === 1 ? one : many);
+  }
+
+  function rows(list, emptyText) {
+    var wrap = node('ul', 'person-list');
+    if (!list || !list.length) {
+      wrap.appendChild(node('li', 'person-empty', emptyText));
+      return wrap;
+    }
+    list.forEach(function (item) {
+      var li = node('li', 'person-row');
+      var title = String(item.title || '');
+      var url = String(item.url || '');
+      if (url && SHARE && SHARE.safeUrl(url) === url) {
+        var a = node('a', 'person-row-title', title || url);
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        li.appendChild(a);
+      } else {
+        li.appendChild(node('span', 'person-row-title', title));
+      }
+      var from = [item.from, item.year].filter(Boolean).join(' · ');
+      if (from) li.appendChild(node('span', 'person-row-from', from));
+      wrap.appendChild(li);
+    });
+    return wrap;
+  }
+
+  function publishedCard(published, person) {
+    var decoded = SHARE && published && published.payload ? SHARE.decode(published.payload) : null;
+    var card = node('section', 'panel person-card');
+    if (!decoded || !decoded.ok || !decoded.profile) {
+      /* The person exists and has published nothing, or published something this build cannot
+         read. Either way the page says what it knows and nothing else. */
+      card.appendChild(node('h2', 'person-section-title', 'What ' + (person.name || 'they') + ' shows'));
+      card.appendChild(node('p', 'person-note',
+        'Nothing published yet. This account has not switched on a profile, so there is no list of '
+        + 'courses or roadmap to show here - only what a search result carries.'));
+      return card;
+    }
+    var profile = decoded.profile;
+    card.appendChild(node('h2', 'person-section-title', 'What ' + (person.name || 'they') + ' chose to publish'));
+
+    var facts = node('p', 'person-facts');
+    var bits = [];
+    if (profile.track) bits.push(profile.track);
+    if (profile.steps) bits.push(profile.steps + ' steps in the roadmap' + (profile.done ? ' · ' + profile.done + ' done' : ''));
+    if (profile.courses.length) bits.push(count(profile.courses.length, 'course', 'courses'));
+    if (profile.achievements.length) bits.push(count(profile.achievements.length, 'achievement', 'achievements'));
+    if (profile.certificates.length) bits.push(count(profile.certificates.length, 'certificate', 'certificates'));
+    facts.textContent = bits.length ? bits.join(' · ') : 'A profile, with no list in it yet.';
+    card.appendChild(facts);
+
+    if (profile.bio) card.appendChild(node('p', 'person-bio', profile.bio));
+
+    if (profile.skills && profile.skills.length) {
+      var chips = node('div', 'person-chips');
+      profile.skills.forEach(function (skill) { chips.appendChild(node('span', 'person-chip', skill)); });
+      card.appendChild(chips);
+    }
+
+    if (profile.courses.length) {
+      card.appendChild(node('h3', 'person-subtitle', 'Courses'));
+      card.appendChild(rows(profile.courses, 'No courses on the profile.'));
+    }
+    if (profile.achievements.length) {
+      card.appendChild(node('h3', 'person-subtitle', 'Achievements'));
+      card.appendChild(rows(profile.achievements, 'No achievements on the profile.'));
+    }
+    if (profile.certificates.length) {
+      card.appendChild(node('h3', 'person-subtitle', 'Certificates'));
+      card.appendChild(rows(profile.certificates, 'No certificates on the profile.'));
+    }
+    if (profile.links && profile.links.length) {
+      card.appendChild(node('h3', 'person-subtitle', 'Links'));
+      card.appendChild(rows(profile.links, 'No links on the profile.'));
+    }
+
+    /* The full profile, drawn by the page that already knows how to draw one. */
+    if (published.id) {
+      var full = node('a', 'person-more', 'Open the full profile');
+      full.href = profileHref(published.id);
+      card.appendChild(full);
+    }
+    return card;
+  }
+
+  /* ── the conversation ───────────────────────────────────────────────────── */
+
+  /* One thread per pair of accounts, created by the same route the support chat uses. The button
+     says what it is doing while it does it, and a failure is printed where the reader pressed. */
+  function openChat(person, button) {
+    var card = host('person-chat');
+    if (!card) return;
+    var me = session() || {};
+    button.disabled = true;
+    button.textContent = 'Opening…';
+    send('POST', '/threads', {
+      participantId: person.id,
+      category: 'student_peer',
+      subject: 'Direct message'
+    }).then(function (out) {
+      var thread = (out && out.thread) || null;
+      if (!thread || !thread.id) throw new Error('The conversation did not open.');
+      card.hidden = false;
+      card.textContent = '';
+      var title = node('h2', 'person-section-title', 'Your conversation');
+      var note = node('p', 'person-note',
+        'One conversation per pair of accounts. What you write here is the same thread you find under '
+        + 'Support messages on your dashboard.');
+      card.appendChild(title);
+      card.appendChild(note);
+      card.appendChild(shareRow(thread.id));
+      var panel = node('div', 'person-chat-panel');
+      card.appendChild(panel);
+      /* The panel opens the conversation it was given rather than the newest one: this page is
+         about one person, and landing the reader in a different chat would be a different page. */
+      panel.__hytOpen = String(thread.id);
+      if (!window.HYT_MESSAGES || typeof window.HYT_MESSAGES.mount !== 'function') {
+        panel.appendChild(node('p', 'person-note', 'The message panel could not be loaded. Reload the page and try again.'));
+        return;
+      }
+      return window.HYT_MESSAGES.mount(panel, {
+        viewer: 'student',
+        name: me.name || 'Student',
+        email: me.email || '',
+        org: ''
+      }).then(function () {
+        button.textContent = 'Message';
+        button.disabled = false;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }).catch(function (err) {
+      button.disabled = false;
+      button.textContent = 'Message';
+      card.hidden = false;
+      card.textContent = '';
+      card.appendChild(node('h2', 'person-section-title', 'The conversation did not open'));
+      card.appendChild(node('p', 'person-note', reason(err)));
+    });
+  }
+
+  /* The reader's own account, which the message panel needs: it names the side of a conversation
+     that is not the other person, and a panel that does not know the address it is signed in with
+     cannot say who it is talking to. The stored session answers when it carries an address; the
+     server answers otherwise, once. */
+  function readMe() {
+    var cached = session();
+    if (cached && cached.email) return Promise.resolve(cached);
+    if (!window.HYT_API || typeof window.HYT_API.me !== 'function') return Promise.resolve(cached || {});
+    return window.HYT_API.me().catch(function () { return cached || {}; });
+  }
+
+  function reason(err) {
+    var status = err && err.status;
+    if (status === 401) return 'Sign in first: a conversation belongs to an account.';
+    if (status === 501) return 'This needs the full version of the site.';
+    if (status === 404) return 'That account no longer exists.';
+    if (status === 0 || status === undefined) return 'The server could not be reached. Check your connection and try again.';
+    return (err && err.message) || 'The conversation could not be opened.';
+  }
+
+  /* What the person has that is worth sending: one of their saved courses, or their roadmap as it
+     stands on their published profile. Both are read from the account's own rows, so the list is
+     the reader's, not a demo's. */
+  function shareRow(threadId) {
+    var wrap = node('div', 'person-share');
+    wrap.appendChild(node('h3', 'person-subtitle', 'Send a course or your roadmap'));
+    var select = node('select', 'person-share-select');
+    select.setAttribute('aria-label', 'What to send');
+    var button = node('button', 'btn btn-secondary person-share-send', 'Send');
+    button.type = 'button';
+    button.disabled = true;
+    var status = node('span', 'person-note person-share-status', 'Reading what you can send…');
+    wrap.appendChild(select);
+    wrap.appendChild(button);
+    wrap.appendChild(status);
+
+    Promise.all([
+      send('GET', '/saves').catch(function () { return null; }),
+      send('GET', '/profile/publish').catch(function () { return null; })
+    ]).then(function (out) {
+      var saves = (out[0] && out[0].saved) || [];
+      var link = out[1] && out[1].id ? out[1].id : '';
+      var options = [];
+      saves.forEach(function (row) {
+        if (String(row.item_type) !== 'course') return;
+        var external = row.course_external || '';
+        if (!external) return;
+        options.push({
+          value: 'course:' + external,
+          label: row.course_title || external,
+          text: (row.course_title || 'A course') + ' — ' + absolute(detailsHref(external))
+        });
+      });
+      if (!link) return options;
+      /* The reader's own published profile carries the roadmap - its track and how many steps it
+         has - and the payload is what says so. One read, and the option is built from it. */
+      return readPayloadFor(link).then(function (payload) {
+        var decoded = SHARE && payload ? SHARE.decode(payload) : null;
+        var track = decoded && decoded.ok ? decoded.profile.track : '';
+        var steps = decoded && decoded.ok ? decoded.profile.steps : 0;
+        options.push({
+          value: 'roadmap',
+          label: 'My roadmap' + (track ? ' · ' + track : '') + (steps ? ' · ' + steps + ' steps' : ''),
+          text: 'My roadmap' + (track ? ': ' + track : '') + (steps ? ' (' + steps + ' steps)' : '')
+            + ' — ' + absolute(profileHref(link))
+        });
+        return options;
+      });
+    }).then(function (options) {
+      select.textContent = '';
+      if (!options.length) {
+        status.textContent = 'Nothing to send yet: save a course, or publish your profile so your '
+          + 'roadmap has an address, and it appears here.';
+        return;
+      }
+      options.forEach(function (option) {
+        var o = node('option', '', option.label);
+        o.value = option.value;
+        select.appendChild(o);
+      });
+      select.__hytOptions = options;
+      button.disabled = false;
+      status.textContent = '';
+      button.addEventListener('click', function () {
+        var picked = (select.__hytOptions || []).filter(function (option) { return option.value === select.value; })[0];
+        if (!picked) return;
+        button.disabled = true;
+        status.textContent = 'Sending…';
+        send('POST', '/messages', { threadId: threadId, text: picked.text }).then(function () {
+          status.textContent = 'Sent.';
+          button.disabled = false;
+          var panel = document.querySelector('.person-chat-panel');
+          if (panel && typeof panel.__hytRerender === 'function') panel.__hytRerender();
+        }).catch(function (err) {
+          button.disabled = false;
+          status.textContent = 'Not sent: ' + reason(err);
+        });
+      });
+    });
+    return wrap;
+  }
+
+  /* The payload behind a published link, so the roadmap line can name the track and the number of
+     steps. GET /profiles/:id is the public read that needs no session; it answers the payload this
+     page has no other way to see. Read once per link and kept, because the send row can be drawn
+     again without the payload changing. */
+  var payloadCache = {};
+  function readPayloadFor(linkId) {
+    if (!linkId) return Promise.resolve('');
+    if (Object.prototype.hasOwnProperty.call(payloadCache, linkId)) return Promise.resolve(payloadCache[linkId]);
+    return send('GET', '/profiles/' + encodeURIComponent(linkId))
+      .then(function (json) {
+        payloadCache[linkId] = (json && json.payload) || '';
+        return payloadCache[linkId];
+      })
+      .catch(function () { return ''; });
+  }
+
+  /* ── boot ───────────────────────────────────────────────────────────────── */
+
+  function boot() {
+    var id = personId();
+    var identity = host('person-identity');
+    var published = host('person-published');
+    if (!identity) return;
+
+    if (!id) {
+      setHead('No person chosen', 'This page opens one account. Search for a name, then open the result.');
+      identity.appendChild(node('p', 'person-note', 'Open a person from a search result to see this page.'));
+      return;
+    }
+
+    if (!signedIn()) {
+      setHead('Sign in to open a person', 'A person page belongs to the accounts on the site, so it needs a session.');
+      var signIn = node('a', 'btn btn-primary', 'Sign in');
+      signIn.href = 'auth.html?next=' + encodeURIComponent('person.html?id=' + id);
+      identity.appendChild(signIn);
+      return;
+    }
+
+    readMe().then(function (me) {
+      return send('GET', '/people/' + encodeURIComponent(id)).then(function (out) { return { me: me, out: out }; });
+    }).then(function (read) {
+      var me = read.me;
+      var out = read.out;
+      var person = (out && out.person) || null;
+      if (!person) throw Object.assign(new Error('No such person.'), { status: 404 });
+      /* One heading on the page: the card's. The head block stays in the markup for the states
+         that have no person to draw (no id, no session, a person that could not be read), and is
+         put away as soon as there is a card to read instead. */
+      var head = host('person-head');
+      if (head) head.hidden = true;
+      document.title = 'HuntYourTrack · ' + (person.name || 'A person');
+      identity.textContent = '';
+      identity.appendChild(identityCard(person, me));
+      published.textContent = '';
+      published.appendChild(publishedCard(out.published, person));
+    }).catch(function (err) {
+      setHead('That person could not be opened', reason(err));
+      identity.textContent = '';
+      published.textContent = '';
+      var back = node('a', 'btn btn-secondary', 'Back to search');
+      back.href = 'search.html';
+      identity.appendChild(back);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

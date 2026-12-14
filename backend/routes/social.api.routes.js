@@ -158,6 +158,63 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
+/* One person, opened from a search result.
+ *
+ * A search result that cannot be opened is a name with nothing behind it: the reader sees who
+ * exists and can do nothing about it. This is the row the card opens, and it is the SAME row
+ * /people answers with - the same six fields, read from the same columns, with the same two
+ * exclusions in the WHERE clause (never an administrator, never a suspended account). There is no
+ * email here, and no column that could carry one by accident.
+ *
+ * What the person has chosen to show travels beside it, not inside it: their published profile,
+ * when they have one. That payload is the snapshot they built and switched on themselves, and it
+ * is already public - GET /profiles/:id answers it with no session at all. This route adds the
+ * connection between the account they are found by and the profile they published; it does not
+ * widen what the profile says. An account that never published has `published: null`, and the page
+ * then shows the person and nothing they did not put there.
+ *
+ * The viewer's own row is a result here, unlike in /people: a person who follows a link to their
+ * own page is looking at their own account, and refusing it would be a 404 in their own face. */
+router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
+  const id = String(req.params.id || '').trim();
+  if (!id) throw new ApiError(404, 'No such person.');
+  const row = await one(
+    `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug, u.avatar_url,
+            p.name AS provider_name
+       FROM app_users u
+       LEFT JOIN providers p ON p.slug = u.provider_slug
+      WHERE u.uuid = ?
+        AND u.role <> 'admin'
+        AND u.status = 'active'
+      LIMIT 1`,
+    [id]
+  );
+  /* The same sentence for an administrator, a suspended account and an id that never existed: a
+     refusal that told them apart would let anyone test which ids are administrators. */
+  if (!row) throw new ApiError(404, 'No such person.');
+  const published = await one(
+    'SELECT id, payload, published_at FROM profile_publications WHERE account_id = (SELECT id FROM app_users WHERE uuid = ?) AND revoked_at IS NULL LIMIT 1',
+    [id]
+  );
+  res.json({
+    success: true,
+    person: {
+      id: row.uuid,
+      name: row.full_name,
+      role: row.role || 'student',
+      faculty: row.faculty || '',
+      department: row.department || '',
+      provider: row.provider_name || '',
+      avatar: row.avatar_url || '',
+    },
+    /* The link id and the payload the person published, or nothing. The payload is the string
+       their own profile page wrote; the page that opens it is frontend/js/profile-share.js. */
+    published: published
+      ? { id: published.id, payload: published.payload, publishedAt: isoAt(published.published_at) }
+      : null,
+  });
+}));
+
 router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
   const rows = await queryAll(
     `SELECT f.*, p.name AS provider_name, p.slug AS provider_slug, p.logo_url, p.type AS provider_type,

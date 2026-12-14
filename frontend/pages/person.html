@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-role="student">
+<head>
+    <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/dock.css">
+    <link rel="stylesheet" href="../css/boot-loader.css">
+    <script src="../js/boot-loader.js"></script>
+    <meta charset="UTF-8">
+    <meta name="author" content="Mohamed Elabsy">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      /* The theme before first paint: the same script every page carries. */
+      (function () {
+        try {
+          var t = localStorage.getItem('hyt_theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>HuntYourTrack · A person</title>
+    <meta name="description" content="One account on HuntYourTrack: who they are, what they chose to publish, and the conversation you can start with them.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HuntYourTrack">
+    <meta property="og:title" content="HuntYourTrack · A person">
+    <meta property="og:description" content="One account on HuntYourTrack: who they are, what they chose to publish, and the conversation you can start with them.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <script src="../js/appearance-boot.js"></script>
+    <link rel="stylesheet" href="../css/fonts.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/screens.css">
+    <link rel="stylesheet" href="../css/workspace-dock.css">
+    <link rel="stylesheet" href="../css/mobile-shell.css">
+    <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
+    <link rel="stylesheet" href="../css/profile.css">
+    <link rel="stylesheet" href="../css/student-frame.css">
+    <!-- This page only: the person card, the published-profile card and the conversation card. -->
+    <link rel="stylesheet" href="../css/person.css">
+</head>
+<body class="hyt-ws-body" data-hyt-role="student">
+    <!-- The site's one top bar, drawn by the same builder the workspace pages use. -->
+    <div id="hyt-person-topbar"></div>
+
+    <main class="pf-shell" id="person-shell">
+        <section class="hyt-ws-section active">
+            <div class="hyt-section-head" id="person-head">
+                <div class="pf-head-text">
+                    <!-- The page fills these three from the person it read. Until it has, they say
+                         what the page is for rather than who it is about. -->
+                    <h1 id="person-title">A person</h1>
+                    <p class="pf-lede" id="person-lede">Opening this account…</p>
+                </div>
+            </div>
+
+            <!-- Who they are: the same six fields a search result carries, drawn from the same
+                 route that answers the search. -->
+            <div id="person-identity"></div>
+
+            <!-- What they chose to publish, when they published anything. Nothing here is read
+                 from a private row: it is the profile they built and switched on themselves. -->
+            <div id="person-published"></div>
+
+            <!-- The conversation. Hidden until Message is pressed, because a page that shows an
+                 empty chat box before anybody asked for one is a page that looks broken. -->
+            <div id="person-chat" hidden></div>
+
+            <noscript>
+                <p class="pf-note">This page reads one account from the server, so it needs JavaScript turned on.</p>
+            </noscript>
+        </section>
+    </main>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/local-api.js"></script>
+    <script src="../js/api-required.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/guard.js" data-allowed-roles="student,employer,admin" data-surface="A person's page" data-static-render="true"></script>
+    <script src="../js/labels.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/theme-reveal.js"></script>
+    <script src="../js/topbar-account.js"></script>
+    <script src="../js/header-auth.js"></script>
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/motion-pref.js"></script>
+    <script src="../js/popover-menu.js"></script>
+    <script src="../js/auth-overlay.js"></script>
+    <script src="../js/profile-share.js"></script>
+    <script src="../js/date-format.js"></script>
+    <script src="../js/shared-shell.js"></script>
+    <!-- The catalogue store owns the people card: the avatar, the one-line description and the
+         address of a person's page. This page draws the same three from the same place rather than
+         writing a second version of them. -->
+    <script src="../js/data-cache.js"></script>
+    <script src="../js/job-identity.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script src="../js/opportunity-label.js"></script>
+    <script src="../js/server-mode.js"></script>
+    <!-- The one message surface: the same panel the student dashboard mounts, so a conversation
+         started here is the conversation they find there. -->
+    <script src="../js/messages.js"></script>
+    <script>
+      /* The bar, before the page's own module runs, so the top of the page is the bar. */
+      (function () {
+        var host = document.getElementById('hyt-person-topbar');
+        if (!host || !window.HYT_TOPBAR) return;
+        var signedIn = false;
+        try { signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')); } catch (e) {}
+        window.HYT_TOPBAR.mount(host, 'student', 'Student', {
+          public: true,
+          homeHref: '../index.html',
+          navPrefix: '',
+          assetPrefix: '../',
+          accountHref: 'auth.html',
+          accountName: signedIn ? 'Account' : 'Sign in',
+          accountInitial: 'A',
+          guest: !signedIn
+        });
+      })();
+    </script>
+    <script src="../js/person.js"></script>
+    <script src="../js/dock-model.js"></script>
+    <script src="../js/dock.js"></script>
+    <script src="../js/brand-lockup.js"></script>
+    <script src="../js/count-up.js"></script>
+</body>
+</html>
