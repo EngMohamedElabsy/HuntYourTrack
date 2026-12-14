@@ -9,24 +9,10 @@
   "steps": "Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.",
   "gaps": [
    {
-    "family": "cloud-devops",
-    "layer": 1,
-    "layerName": "Systems and networks",
-    "node": "Scripting",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
     "family": "web",
     "layer": 1,
     "layerName": "The page",
     "node": "Accessibility and the browser",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "mobile",
-    "layer": 2,
-    "layerName": "Build a screen",
-    "node": "Android and Compose",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -59,13 +45,6 @@
    },
    {
     "family": "design",
-    "layer": 4,
-    "layerName": "Interface",
-    "node": "Layout and typography",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "design",
     "layer": 5,
     "layerName": "Show the work",
     "node": "Handoff to engineers",
@@ -83,20 +62,6 @@
     "layer": 2,
     "layerName": "Visual craft",
     "node": "Typography and colour",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "science",
-    "layer": 2,
-    "layerName": "Mathematics",
-    "node": "Statistics",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "engineering",
-    "layer": 2,
-    "layerName": "Design and drawing",
-    "node": "CAD and modelling",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -146,13 +111,6 @@
     "layer": 4,
     "layerName": "Network security",
     "node": "Firewalls and segmentation",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "mechanical-engineering",
-    "layer": 4,
-    "layerName": "Model it",
-    "node": "Simulation and FEA",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -213,13 +171,6 @@
    },
    {
     "family": "electrical-engineering",
-    "layer": 4,
-    "layerName": "Embedded hardware",
-    "node": "Hardware description",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "electrical-engineering",
     "layer": 5,
     "layerName": "Build and measure",
     "node": "Prototype project",
@@ -265,13 +216,6 @@
     "layer": 2,
     "layerName": "Find and test an idea",
     "node": "Validation",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "entrepreneurship",
-    "layer": 2,
-    "layerName": "Find and test an idea",
-    "node": "Competitive analysis",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -353,13 +297,6 @@
    },
    {
     "family": "english-communication",
-    "layer": 4,
-    "layerName": "Speaking and listening",
-    "node": "Listening",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "english-communication",
     "layer": 5,
     "layerName": "Prove the level",
     "node": "IELTS",
@@ -426,13 +363,6 @@
     "layer": 4,
     "layerName": "Infrastructure",
     "node": "Transport",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "civil-engineering",
-    "layer": 4,
-    "layerName": "Infrastructure",
-    "node": "Geotechnical",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -3365,6 +3295,18 @@
         "coursera-24LXldnhEfG7gxL__EX9LQ",
         "course-amazon-web-services-068dfa"
        ]
+      },
+      {
+       "name": "Scripting",
+       "match": [
+        "bash",
+        "shell",
+        "scripting",
+        "powershell"
+       ],
+       "courses": [
+        "coursera-TsULrmmiEfCNmBLKjrx-sw"
+       ]
       }
      ],
      "steps": [
@@ -3390,6 +3332,12 @@
        "course": "course-amazon-web-services-068dfa",
        "title": "AWS Network Connectivity Options",
        "provider": "Amazon Web Services",
+       "free": false
+      },
+      {
+       "course": "coursera-TsULrmmiEfCNmBLKjrx-sw",
+       "title": "Practical Windows PowerShell Scripting: Building PowerShell Tools",
+       "provider": "Pearson",
        "free": false
       }
      ]
@@ -4780,6 +4728,17 @@
        ]
       },
       {
+       "name": "Android and Compose",
+       "match": [
+        "android",
+        "compose",
+        "jetpack"
+       ],
+       "courses": [
+        "coursera-XsJx2AxYEe2inQ7Ty0HBww"
+       ]
+      },
+      {
        "name": "Cross-platform UI",
        "match": [
         "flutter",
@@ -4796,6 +4755,12 @@
       {
        "course": "course-meta-f44500",
        "title": "Create the User Interface with SwiftUI",
+       "provider": "Meta",
+       "free": false
+      },
+      {
+       "course": "coursera-XsJx2AxYEe2inQ7Ty0HBww",
+       "title": "Working with Data in Android",
        "provider": "Meta",
        "free": false
       },
@@ -5164,6 +5129,7 @@
      "match": {
       "any": [
        "layout",
+       "layouts",
        "typograph",
        "grid",
        "colou?r",
@@ -5175,6 +5141,18 @@
       ]
      },
      "nodes": [
+      {
+       "name": "Layout and typography",
+       "match": [
+        "layout",
+        "layouts",
+        "typograph",
+        "grid"
+       ],
+       "courses": [
+        "coursera-fSXblNYMEfCe_RJCPtJsIQ"
+       ]
+      },
       {
        "name": "Colour and brand",
        "match": [
@@ -5200,6 +5178,12 @@
      ],
      "steps": [
       {
+       "course": "coursera-fSXblNYMEfCe_RJCPtJsIQ",
+       "title": "Web Dev: Page Layout and Complex Style Rules",
+       "provider": "Logical Operations",
+       "free": false
+      },
+      {
        "course": "coursera-XWFjzIpsEfCBmxLFtIxrsQ",
        "title": "Advanced Branding in Canva",
        "provider": "Coursera",
@@ -5211,6 +5195,9 @@
        "provider": "Packt",
        "free": false
       }
+     ],
+     "drawsOn": [
+      "web-development"
      ]
     },
     {
@@ -6311,6 +6298,16 @@
         "coursera-JxyCduf4Ee-ccQr_xjRSew",
         "edx-delft-university-of-technology-linear-algebra-ii-matrices-and-linear-transformations"
        ]
+      },
+      {
+       "name": "Statistics",
+       "match": [
+        "statistic",
+        "probability"
+       ],
+       "courses": [
+        "coursera-2kbz9luhEe--cA6V9nAp5Q"
+       ]
       }
      ],
      "steps": [
@@ -6337,7 +6334,16 @@
        "title": "Linear Algebra II: Matrices and Linear Transformations",
        "provider": "Delft University of Technology",
        "free": false
+      },
+      {
+       "course": "coursera-2kbz9luhEe--cA6V9nAp5Q",
+       "title": "Foundations of Probability and Random Variables",
+       "provider": "Johns Hopkins University",
+       "free": false
       }
+     ],
+     "drawsOn": [
+      "data-science"
      ]
     },
     {
@@ -6774,6 +6780,18 @@
        ]
       },
       {
+       "name": "CAD and modelling",
+       "match": [
+        "\\bcad\\b",
+        "solidworks",
+        "autocad",
+        "3d model"
+       ],
+       "courses": [
+        "course-national-taiwan-universi-cf7e52"
+       ]
+      },
+      {
        "name": "Manufacturing",
        "match": [
         "manufactur",
@@ -6798,6 +6816,12 @@
        "course": "edx-delft-university-of-technology-engineering-design-for-a-circular-economy",
        "title": "Engineering Design for a Circular Economy",
        "provider": "Delft University of Technology",
+       "free": false
+      },
+      {
+       "course": "course-national-taiwan-universi-cf7e52",
+       "title": "3D CAD Fundamental",
+       "provider": "National Taiwan University",
        "free": false
       },
       {
@@ -10216,6 +10240,17 @@
        "courses": [
         "course-national-taiwan-universi-cf7e52"
        ]
+      },
+      {
+       "name": "Simulation and FEA",
+       "match": [
+        "finite element",
+        "\bfea\b",
+        "simulation of"
+       ],
+       "courses": [
+        "course-massachusetts-institute--19cc82"
+       ]
       }
      ],
      "steps": [
@@ -10224,9 +10259,17 @@
        "title": "3D CAD Fundamental",
        "provider": "National Taiwan University",
        "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--19cc82",
+       "title": "Finite Element Analysis of Solids and Fluids I",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       }
      ],
+     "fork": true,
      "drawsOn": [
+      "design",
       "engineering"
      ]
     },
@@ -10730,6 +10773,7 @@
        "fourier",
        "spectrum",
        "filter",
+       "filtering",
        "digital signal",
        "sampling",
        "control",
@@ -10876,6 +10920,18 @@
        ]
       },
       {
+       "name": "Hardware description",
+       "match": [
+        "verilog",
+        "vhdl",
+        "\\bfpga\\b",
+        "asic"
+       ],
+       "courses": [
+        "coursera--nHVR6XDEeiCoxKpzipawg"
+       ]
+      },
+      {
        "name": "Sensors and MEMS",
        "match": [
         "sensor",
@@ -10891,6 +10947,12 @@
       {
        "course": "coursera-APP6hYtvEeizIxKXmUKATg",
        "title": "Real-Time Embedded Systems Theory and Analysis",
+       "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "coursera--nHVR6XDEeiCoxKpzipawg",
+       "title": "Hardware Description Languages for FPGA Design",
        "provider": "University of Colorado Boulder",
        "free": false
       },
@@ -11410,6 +11472,17 @@
        "courses": [
         "coursera-ULWwYQj1EfGRuRI3dERAEQ"
        ]
+      },
+      {
+       "name": "Competitive analysis",
+       "match": [
+        "competitive",
+        "positioning",
+        "differentiat"
+       ],
+       "courses": [
+        "coursera-yfiAKELGEfGuHAr_wKA_Uw"
+       ]
       }
      ],
      "steps": [
@@ -11418,7 +11491,16 @@
        "title": "Startups Market Study & Competitive Analysis",
        "provider": "Creo Incubator",
        "free": false
+      },
+      {
+       "course": "coursera-yfiAKELGEfGuHAr_wKA_Uw",
+       "title": "Craft Targeted Positioning Statements",
+       "provider": "Coursera",
+       "free": false
       }
+     ],
+     "drawsOn": [
+      "digital-marketing"
      ]
     },
     {
@@ -11545,6 +11627,7 @@
      "match": {
       "any": [
        "scal",
+       "scaling",
        "growth",
        "expansion",
        "negotiat",
@@ -12049,6 +12132,16 @@
        ]
       },
       {
+       "name": "Listening",
+       "match": [
+        "listening",
+        "comprehension"
+       ],
+       "courses": [
+        "coursera-lf_8aEyaEe6t5QqZGaqvvw"
+       ]
+      },
+      {
        "name": "Grammar",
        "match": [
         "grammar",
@@ -12068,6 +12161,12 @@
        "free": false
       },
       {
+       "course": "coursera-lf_8aEyaEe6t5QqZGaqvvw",
+       "title": "Active Listening: Enhancing Communication Skills",
+       "provider": "Coursera",
+       "free": false
+      },
+      {
        "course": "coursera-3Rm7wSxHEeanqw4SNWFJ8Q",
        "title": "Teaching Tips for Tricky English Grammar",
        "provider": "University of California, Irvine",
@@ -12075,6 +12174,7 @@
       }
      ],
      "drawsOn": [
+      "business",
       "global-languages"
      ]
     },
@@ -12609,6 +12709,17 @@
        "courses": [
         "course-massachusetts-institute--c03a72"
        ]
+      },
+      {
+       "name": "Geotechnical",
+       "match": [
+        "geotech",
+        "foundation",
+        "soil mechanic"
+       ],
+       "courses": [
+        "coursera-kPVg0fKPEe-lDA7RWcxbZw"
+       ]
       }
      ],
      "steps": [
@@ -12617,10 +12728,18 @@
        "title": "Water and Wastewater Treatment Engineering",
        "provider": "Massachusetts Institute of Technology",
        "free": true
+      },
+      {
+       "course": "coursera-kPVg0fKPEe-lDA7RWcxbZw",
+       "title": "Analysis of Shallow Foundation",
+       "provider": "L&T EduTech",
+       "free": false
       }
      ],
+     "fork": true,
      "drawsOn": [
-      "engineering"
+      "engineering",
+      "science"
      ]
     },
     {
