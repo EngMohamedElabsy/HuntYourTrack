@@ -2800,6 +2800,14 @@
               ? 'You have not published a posting yet, so nobody can apply to you. A posting you publish appears on the internships page once an administrator approves it, and every application to it lands here.'
               : 'Nobody has applied to one of your postings yet. A student application lands here with the posting it is for.')) + '</td></tr>';
         } else {
+          /* The faculty cell prints what the postings table prints for the same posting, read from
+             the same mirror that table draws (readPostings), so one posting cannot be "Computing & AI"
+             on Postings and "Computers AI" on the applicant board. The applicant read carries the
+             stored token (computers-ai) rather than a display string, so the token is only the
+             fallback, for a posting this visit has not read. */
+          const facultyById = new Map(readPostings().map((p) => [String(p.id), p.faculty || '']));
+          const facultyOf = (a) => facultyById.get(String(a.postingId))
+            || (a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set');
           tbody.innerHTML = rows.map((a) => {
             const label = APPLICANT_STATUS_LABEL[a.status] || a.status;
             const decided = (s) => (a.status === APPLICANT_DECISION_STATUS[s] ? ' disabled aria-disabled="true"' : '');
@@ -2817,7 +2825,7 @@
                  own words were on the server and not on the screen. */
               + (a.coverNote ? '<div class="hyt-applicant-note" style="font-size:.8rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:46ch;">' + escHtml(a.coverNote) + '</div>' : '')
               + '</td>'
-              + '<td data-label="Track">' + escHtml(a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set') + '</td>'
+              + '<td data-label="Track">' + escHtml(facultyOf(a)) + '</td>'
               + '<td data-label="Status"><span class="hyt-applicant-status is-' + escHtml(String(a.status || 'submitted').replace(/_/g, '-')) + '">' + escHtml(label) + '</span></td>'
               /* A withdrawn application is a record, not a queue item: the student took it back, so
                  the row stays (the employer did receive it) and the decision controls come off. The
