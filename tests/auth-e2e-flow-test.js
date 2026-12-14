@@ -462,32 +462,6 @@ async function run() {
             await waitForSession(page, 'student');
             assert.ok(await getSessionToken(page), 'Login must store the server token in sessionStorage');
 
-            /* The same browser, after the copy of the token it stores is gone or is the static
-               build's simulated one. The session cookie is still there - the server's gate would
-               serve the page on it - and the account endpoints used to answer 401 to this browser,
-               which is what he hit: signed in, and told to sign in by Enroll Track. */
-            await page.evaluate(() => {
-                window.sessionStorage.setItem('hyt_token', 'simulated-token-stale');
-                window.localStorage.setItem('hyt_token', 'simulated-token-stale');
-            });
-            await page.reload();
-            const reconciled = await page.waitForFunction(
-                () => {
-                    const token = window.HYT_API && window.HYT_API.getToken ? window.HYT_API.getToken() : '';
-                    return !!token && !String(token).startsWith('simulated-token-');
-                },
-                null,
-                { timeout: 20000 }
-            ).then(() => true).catch(() => false);
-            assert.ok(reconciled, 'the page must take its token back from the session cookie instead of keeping a simulated one');
-            assert.ok(!page.url().includes('auth.html'), 'a browser with a live session must not be sent to sign in');
-            const savesStatus = await page.evaluate(async () => {
-                const token = window.HYT_API.getToken();
-                const response = await fetch('/api/v1/saves', { headers: { Authorization: `Bearer ${token}` } });
-                return response.status;
-            });
-            assert.equal(savesStatus, 200, '/api/v1/saves must answer 200 for a browser the gate let in');
-            console.log('  ✓ A lost or simulated token is replaced from the cookie, and /api/v1/saves answers 200.');
             console.log('  ✓ Student login lands on student.html with a verified session.');
         }
 

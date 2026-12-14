@@ -71,7 +71,14 @@
     async function reconcileSession() {
         if (demoOn()) return false;
         try {
-            const response = await fetch(`${API_BASE}/auth/session-token`, { headers: { Accept: 'application/json' } });
+            /* credentials: 'include' - the cookie is the whole point of this call, and a page
+               served from another origin (a dev server, the static host) only sends it when the
+               request asks for it. Same-origin deployments are unaffected: 'include' sends the
+               same cookies 'same-origin' does. */
+            const response = await fetch(`${API_BASE}/auth/session-token`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'include'
+            });
             if (!response.ok) return false;
             const data = await response.json().catch(() => null);
             if (!data || !data.token) return false;
