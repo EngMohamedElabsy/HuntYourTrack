@@ -5146,7 +5146,15 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
+  /* One name per track. The canvas draws the figure above this picker with the track's ladder name
+     ("DevOps and Cloud"), and this relabeller used to title-case the slug instead ("Cloud DevOps"),
+     so one screen showed two names for one track. The canvas answers the ladder name through
+     HYT_ROADMAP.trackLabel; the title-cased slug is the fallback for a surface without the ladders. */
   var pretty = function (v) {
+    var named = window.HYT_ROADMAP && typeof window.HYT_ROADMAP.trackLabel === 'function'
+      ? window.HYT_ROADMAP.trackLabel(v)
+      : '';
+    if (named && named !== String(v == null ? '' : v)) return named;
     if (window.hytLabelCase) return window.hytLabelCase(v);
     return String(v == null ? '' : v);
   };
