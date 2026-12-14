@@ -387,6 +387,16 @@
         var box = h('div', 'pf-photo');
         if (model.photo) {
             var img = document.createElement('img');
+            /* A saved address can stop working later. When it does, the circle draws the initials
+               rather than a broken-image icon, and the card's "no photo" line is what the reader
+               is left with - the same fallback the top bar's avatar has. */
+            img.addEventListener('error', function () {
+                if (img.parentNode === box) {
+                    box.textContent = '';
+                    box.appendChild(h('span', 'pf-initials', initials(model.name)));
+                    box.setAttribute('data-empty', '1');
+                }
+            }, { once: true });
             img.src = model.photo;
             img.alt = model.name ? model.name + ', profile photo' : 'Profile photo';
             img.loading = 'lazy';
@@ -520,7 +530,7 @@
             visitor: 'No courses listed.'
         },
         links: {
-            owner: 'No links yet. Add a portfolio, a repository or a profile address with the form on this page.',
+            owner: 'None added yet. Add a portfolio, a repository or a profile address with the form above.',
             visitor: 'No links listed.'
         }
     };
@@ -546,6 +556,11 @@
         if (meta.length) main.appendChild(h('p', 'pf-row-meta', meta.join(' · ')));
         /* What stands behind the row, on the row itself: an account row says which of the three
            kinds of evidence it carries, and the row's own sentence says what that means. */
+        if (state.mode === 'owner' && item.published === false) {
+            var off = h('span', 'sf-pill sf-pill--warn pf-row-evidence', 'Not on your public profile');
+            off.title = 'This row is on your record and counted by your badges, but a shared link does not carry it.';
+            main.appendChild(off);
+        }
         if (item.evidence) {
             /* An account row says which of the three kinds of evidence it carries - on the owner's
                own page and in a shared link alike, because the row that travels carries it. */
@@ -588,6 +603,12 @@
     function sectionNode(key) {
         var meta = KINDS[key];
         var rows = state.model[key];
+        /* A list with nothing in it is not a card. "Courses taken" was a full-width card holding a
+           dashed box and a sentence apologising for being empty; the form that adds a course is
+           directly above it, so the card appears only when there is a course to show. The other two
+           lists keep their empty card: they are the page's own content, and their empty sentence is
+           the one that says how a row gets there. */
+        if (key === 'courses' && !rows.length) return null;
         var card = h('section', 'hyt-panel-card pf-section');
         var head = h('div', 'hyt-section-head');
         head.appendChild(h('h2', 'pf-section-title', meta.heading));
@@ -620,7 +641,10 @@
         { key: 'roadmap', label: 'Roadmap', icon: 'roadmaps' },
         { key: 'achievements', label: 'Achievements', icon: 'badge' },
         { key: 'certificates', label: 'Certificates', icon: 'cv' },
-        { key: 'links', label: 'Links', icon: 'saved' }
+        /* "Links" read as the link this page makes, so the row said "No links yet" directly above a
+           card showing a live one. This figure counts the link rows a student added to the record,
+           and its label now says so. */
+        { key: 'links', label: 'Links added', icon: 'saved' }
     ];
 
     var FIGURE_ICON = {
@@ -655,7 +679,7 @@
         var caption = '';
         if (key === 'achievements') caption = rows.length ? 'Finished, with their evidence' : 'Nothing finished yet';
         if (key === 'certificates') caption = rows.length ? 'Issued, with their evidence' : 'No certificates yet';
-        if (key === 'links') caption = rows.length ? 'Added by the student' : 'No links yet';
+        if (key === 'links') caption = rows.length ? 'Added by the student' : 'None added yet';
         return { value: String(rows.length), caption: caption };
     }
 
@@ -868,17 +892,42 @@
         lede.textContent = 'Shared with you from HuntYourTrack.';
     }
 
+    /* What the link will carry, counted the way the link itself counts.
+     *
+     * This sentence is a promise about a payload, so it must read the same rows payloadForShare
+     * sends - the published ones. It counted every row on the record, including the rows the panel
+     * above has just marked "Not on your public profile", so it promised 3 achievements for a link
+     * that carried 2. One filter, two readers: publishedOnly() is what both call. */
     function shareSummary() {
         var model = state.model;
         var bits = [];
         [['achievements', 'achievement'], ['certificates', 'certificate'], ['courses', 'course'], ['links', 'link']]
             .forEach(function (pair) {
-                var n = model[pair[0]].length;
+                var rows = model[pair[0]] || [];
+                var n = (pair[0] === 'achievements' || pair[0] === 'certificates')
+                    ? publishedOnly(rows).length
+                    : rows.length;
                 if (!n) return;
                 bits.push(n + ' ' + pair[1] + (n === 1 ? '' : 's'));
             });
         if (!bits.length) {
-            return 'Nothing added yet, so the link carries your name, your track and your plan.';
+            /* Not "nothing added yet": a student can hold rows that are on their record and not on
+               their public profile, and the sentence has to be true about the link.
+               It also has to be true about this account. The line used to promise "your name, your
+               track and your plan" to every account, and the empty seat has neither a track nor a
+               plan: a sentence about a payload that names things the payload does not hold is the
+               same defect as a figure that has not been read. */
+            var held = (model.achievements || []).length + (model.certificates || []).length;
+            var carries = ['your name'];
+            if (model.photo) carries.push('your photo');
+            if (model.track) carries.push('your track');
+            if (model.steps) carries.push('your plan');
+            if ((model.skills || []).length) carries.push('your skills');
+            var what = carries.length > 1
+                ? carries.slice(0, -1).join(', ') + ' and ' + carries[carries.length - 1]
+                : carries[0];
+            return (held ? 'Nothing on your public profile yet' : 'Nothing added yet')
+                + ', so the link carries ' + what + '.';
         }
         var list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] : bits[0];
         return 'The link will carry ' + list + '.';
@@ -908,7 +957,13 @@
             if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             identity.appendChild(profileCard(state.model));
         }
-        LIST_KEYS.forEach(function (key) { host.appendChild(sectionNode(key)); });
+        /* The add form is the record's own first card: full width, directly above the lists it
+           writes into, so what a student adds and what they already have are the same block. */
+        if (state.mode === 'owner') host.appendChild(addCard());
+        LIST_KEYS.forEach(function (key) {
+            var node = sectionNode(key);
+            if (node) host.appendChild(node);
+        });
         var summary = document.getElementById('pf-share-summary');
         if (summary) summary.textContent = shareSummary();
         if (state.mode === 'owner') {
@@ -1009,10 +1064,19 @@
     function shareCard() {
         var card = h('section', 'sys-card pf-side-card');
         card.appendChild(h('h2', 'sys-card__title', 'Send this profile'));
-        card.appendChild(h('p', 'pf-side-body',
+        /* Two columns, like the card above: what sending it means on the left, the two buttons and
+           what the link will carry on the right. At a third of the page the buttons were crowded and
+           the sentence about the link ran straight into the line about what it carries. */
+        var split = h('div', 'pf-card-split');
+        var explain = h('div', 'pf-card-explain');
+        var controls = h('div', 'pf-card-controls');
+        explain.appendChild(h('p', 'pf-side-body',
             'The link carries this profile inside it, so it opens on a phone or a laptop that has never '
             + 'seen this site. Anyone you send it to can read it, and a link you have already sent keeps '
             + 'the copy it was made from.'));
+        split.appendChild(explain);
+        split.appendChild(controls);
+        card.appendChild(split);
 
         var actions = h('div', 'pf-side-actions');
         var copy = h('button', 'sys-btn sys-btn--primary', 'Copy link');
@@ -1023,18 +1087,20 @@
         open.id = 'pf-open-link';
         actions.appendChild(copy);
         actions.appendChild(open);
-        card.appendChild(actions);
+        controls.appendChild(actions);
 
         /* What the link will carry, counted from what is on the page: the honest answer to
-           "what am I sending", and it is why this card is never an empty promise. */
-        var summary = h('p', 'pf-note', shareSummary());
+           "what am I sending", and it is why this card is never an empty promise. It has its own
+           line under the buttons now, so it is a fact about the link rather than the end of the
+           sentence about it. */
+        var summary = h('p', 'pf-note pf-carries-line', shareSummary());
         summary.id = 'pf-share-summary';
-        card.appendChild(summary);
+        controls.appendChild(summary);
 
         var status = h('p', 'pf-status', '');
         status.id = 'pf-share-status';
         status.setAttribute('role', 'status');
-        card.appendChild(status);
+        controls.appendChild(status);
 
         var fallback = h('div', 'pf-copy-fallback');
         fallback.id = 'pf-copy-fallback';
@@ -1047,7 +1113,7 @@
         field.setAttribute('aria-label', 'Your profile link');
         fallback.appendChild(field);
         fallback.appendChild(h('p', 'pf-note', 'This browser would not copy for you. Select the link above and copy it by hand.'));
-        card.appendChild(fallback);
+        controls.appendChild(fallback);
 
         copy.addEventListener('click', function () { makeLink(true); });
         open.addEventListener('click', function () { makeLink(false); });
@@ -1102,6 +1168,15 @@
         var current = state.model.photo ? 'Your photo is set.' : 'No photo yet, so your profile shows your initials.';
         card.appendChild(h('p', 'pf-side-body', current));
 
+        /* The two ways to set a photo sit side by side across the card: a link to an image, or a file
+           from this device. Stacked in one narrow column they left half the card holding nothing. */
+        var methods = h('div', 'pf-photo-methods');
+        var linkMethod = h('div', 'pf-photo-method');
+        var fileMethod = h('div', 'pf-photo-method');
+        methods.appendChild(linkMethod);
+        methods.appendChild(fileMethod);
+        card.appendChild(methods);
+
         var form = h('form', 'pf-form');
         form.id = 'pf-photo-form';
         form.setAttribute('novalidate', 'novalidate');
@@ -1124,10 +1199,10 @@
         useLink.type = 'submit';
         actions.appendChild(useLink);
         form.appendChild(actions);
-        card.appendChild(form);
+        linkMethod.appendChild(form);
 
         var uploadField = h('div', 'sys-field pf-upload-field');
-        var uploadLabel = h('label', 'sys-label', 'Or upload a file');
+        var uploadLabel = h('label', 'sys-label', 'Upload a file');
         uploadLabel.setAttribute('for', 'pf-photo-file');
         uploadField.appendChild(uploadLabel);
         var file = document.createElement('input');
@@ -1136,7 +1211,7 @@
         file.accept = 'image/png,image/jpeg,image/webp';
         uploadField.appendChild(file);
         uploadField.appendChild(h('p', 'pf-note', 'Up to 2 MB. The file is shrunk in this browser and saved with your account; the link carries a 96px copy of it.'));
-        card.appendChild(uploadField);
+        fileMethod.appendChild(uploadField);
 
         var status = h('p', 'pf-status', '');
         status.id = 'pf-photo-status';
@@ -1146,8 +1221,10 @@
         if (state.model.photo) {
             var remove = h('button', 'sys-btn sys-btn--ghost sys-btn--sm', 'Remove photo');
             remove.type = 'button';
+            var removeRow = h('div', 'pf-side-actions');
+            removeRow.appendChild(remove);
             remove.addEventListener('click', function () { applyPhoto('', 'Photo removed.'); });
-            card.appendChild(remove);
+            card.appendChild(removeRow);
         }
 
         form.addEventListener('submit', function (event) {
@@ -1155,10 +1232,24 @@
             var value = String(input.value || '').trim();
             var safe = SHARE.safeImage(value);
             if (!safe || !/^https:\/\//i.test(safe)) {
-                setStatus('pf-photo-status', 'A photo link has to start with https:// and point at an image.');
+                setStatus('pf-photo-status', 'A photo link has to start with https://.');
                 return;
             }
-            applyPhoto(safe, 'Saved. Your profile uses it now.');
+            /* "and point at an image" was a promise this form did not keep: the codec only checks
+               that a string is shaped like an https address, so a link to a web page was accepted,
+               saved, and then drew a broken image in the circle. The address is fetched here, once,
+               on the press - the same thing the browser will do when it draws it - and only an
+               address that decodes is saved. */
+            setStatus('pf-photo-status', 'Checking that address…');
+            /* A plain preload - onload/onerror on an Image(), no crossOrigin and no fetch. That is
+               the check that matches what the browser will do when it draws the photo: it works for
+               any host, including the many that send no CORS headers. Asking for the anonymous
+               cross-origin mode here would fail on those hosts and refuse a photo that is fine. */
+            loadImage(safe).then(function () {
+                applyPhoto(safe, 'Saved. Your profile uses it now.');
+            }).catch(function () {
+                setStatus('pf-photo-status', 'That address did not load as an image. A link to a page will not work here; use a direct link to a picture.');
+            });
         });
 
         file.addEventListener('change', function (event) {
@@ -1201,7 +1292,9 @@
     function addCard() {
         var card = h('section', 'sys-card pf-side-card');
         card.appendChild(h('h2', 'sys-card__title', 'Add to your profile'));
-        card.appendChild(h('p', 'pf-side-body', 'Type it in by hand. A title is required; the year and the link are yours to leave out.'));
+        var help = h('p', 'pf-side-body', 'A title is required; the year and the link are yours to leave out.');
+        help.id = 'pf-add-help';
+        card.appendChild(help);
 
         var form = h('form', 'pf-form');
         form.id = 'pf-add-form';
@@ -1292,6 +1385,16 @@
 
         function syncLabels() {
             var kind = KINDS[select.value] || KINDS.achievements;
+            /* The line above the form said "a title is required; the year and the link are yours to
+               leave out" for every kind - and for a link row the address is required, which the
+               form refuses without. The sentence now says what the form will do for the kind the
+               select is on. */
+            var help = document.getElementById('pf-add-help');
+            if (help) {
+                help.textContent = select.value === 'links'
+                    ? 'An address is required for a link row; the name is yours to leave out.'
+                    : 'A title is required; the year and the link are yours to leave out.';
+            }
             titleLabel.textContent = kind.title;
             fromLabel.textContent = kind.from;
             var isLink = select.value === 'links';
@@ -1454,6 +1557,10 @@
             year: row.finished,
             hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
             evidence: row.evidence_type || 'none',
+            /* Whether this row is on the public profile. A row with no profile_kind is on the
+               student's record but not on the page a visitor opens; the owner sees it here and
+               the row says so, instead of the page hiding it while /badges counts it. */
+            published: Boolean(row.profile_kind),
             fileName: row.file && row.file.name ? String(row.file.name) : '',
             url: SHARE.safeUrl(row.evidence_url)
         };
@@ -1484,7 +1591,10 @@
         if (url) url.value = item.url || '';
         var submit = form.querySelector('button[type="submit"]');
         if (submit) submit.textContent = 'Save changes';
-        setStatus('pf-add-status', 'Editing this row. Save changes, or add a new one instead by clearing the title.');
+        /* The old line told the reader to clear the title to add a new row instead. Clearing it did
+           not leave the edit: the next press still saved over the same row and was refused for a
+           missing title. The sentence now says only what the form does. */
+        setStatus('pf-add-status', 'Editing this row. Save changes to replace it, or press Remove on the row and add a new one.');
         form.scrollIntoView({ block: 'center' });
         if (title) title.focus();
     }
@@ -1496,13 +1606,22 @@
     /* The rows the profile shows: the ones the student put on their public profile. A row with no
        profile_kind is on their own record but not on this page, which is the boundary the API's
        ?profile=1 keeps, and this page is the public view of that record. */
+    /* The owner's read is the account's whole record - the same rows GET /achievements answers and
+       the same rows /badges counts - so the figure on this page cannot say "nothing finished" while
+       the badges panel beside it says one thing was. It used to ask for ?profile=1, which is the
+       visitor's slice: a row stored without a profile_kind (the achievements card's older shape, a
+       seeded row) is on the record and counted by /badges, and the profile hid it. The row is drawn
+       here and marked as not on the public profile, and payloadForShare sends only the published
+       ones, so the boundary a link keeps is exactly what it was. */
     function loadAccountItems() {
-        return profileItemsCall('GET', '?profile=1').then(function (body) {
+        return profileItemsCall('GET', '').then(function (body) {
             if (!Array.isArray(body.achievements)) throw new Error('The account did not return a list.');
             var items = { achievements: [], certificates: [] };
             body.achievements.forEach(function (row) {
-                if (row.profile_kind === 'achievement') items.achievements.push(accountItem(row));
-                if (row.profile_kind === 'certificate') items.certificates.push(accountItem(row));
+                var item = accountItem(row);
+                /* No profile_kind is the achievements card's own default kind, not a fourth thing. */
+                if (row.profile_kind === 'certificate') items.certificates.push(item);
+                else items.achievements.push(item);
             });
             state.accountItems = items;
             state.reads.items = { count: body.achievements.length };
@@ -1559,6 +1678,10 @@
     /* One place that turns the page into a payload, used by both kinds of link: the fragment one
        that carries the profile and the short one that points at it. Two builders would be two
        shapes, and the second would eventually show something the first would not. */
+    function publishedOnly(rows) {
+        return (rows || []).filter(function (row) { return row && row.published !== false; });
+    }
+
     function payloadForShare() {
         var model = state.model;
         return photoForLink(model.photo).then(function (photo) {
@@ -1574,8 +1697,10 @@
                 skills: model.skills,
                 steps: model.steps,
                 done: model.done,
-                achievements: model.achievements,
-                certificates: model.certificates,
+                /* A link carries what the student put on their public profile, not the rows their
+                   record holds privately. */
+                achievements: publishedOnly(model.achievements),
+                certificates: publishedOnly(model.certificates),
                 courses: model.courses,
                 links: model.links,
                 photo: photo
@@ -1587,8 +1712,19 @@
         var card = h('section', 'sys-card pf-side-card');
         card.appendChild(h('h2', 'sys-card__title', 'A link that works anywhere'));
 
+        /* The card is the page's width now, and it is read in two columns: what the link is on the
+           left, the link itself and the two things you can do to it on the right. In one narrow
+           column the address ran into the paragraph above it and the live line under it read as the
+           last line of the link. */
+        var split = h('div', 'pf-card-split');
+        var explain = h('div', 'pf-card-explain');
+        var controls = h('div', 'pf-card-controls');
+        split.appendChild(explain);
+        split.appendChild(controls);
+        card.appendChild(split);
+
         if (!serverOn()) {
-            card.appendChild(h('p', 'pf-side-body',
+            explain.appendChild(h('p', 'pf-side-body',
                 'A short link that opens from any device needs the app running on a server, and this is '
                 + 'the static copy of the site: there is nothing here to keep a published profile. Use '
                 + 'Copy link above instead. The link it makes carries the profile inside itself, so it '
@@ -1596,12 +1732,12 @@
             return card;
         }
 
-        card.appendChild(h('p', 'pf-side-body',
+        explain.appendChild(h('p', 'pf-side-body',
             'This makes a short link that the server answers, so it opens on any device and you can '
             + 'switch it off here. It shows what this page shows now: your name, your photo, your track '
-            + 'and how far along it you are, your achievements, certificates, courses and the links you '
-            + 'added. Not your email, not your phone, not your saved items, and nothing you have not put '
-            + 'on this page.'));
+            + 'and how far along it you are, the achievements and certificates that are on your public '
+            + 'profile, the courses and the links you added. Not your email, not your phone, not your '
+            + 'saved items, and nothing you have not put on this page.'));
 
         /* A paragraph, not an input: an input scrolls a long URL out of sight, and a link a student
            cannot read is a link they cannot check before they send it. This one wraps, and Copy is
@@ -1610,7 +1746,7 @@
         field.id = 'pf-short-link';
         field.hidden = true;
         field.setAttribute('aria-label', 'Your short profile link');
-        card.appendChild(field);
+        controls.appendChild(field);
 
         var actions = h('div', 'pf-side-actions');
         var make = h('button', 'sys-btn sys-btn--primary', 'Create the link');
@@ -1622,12 +1758,12 @@
         stop.hidden = true;
         actions.appendChild(make);
         actions.appendChild(stop);
-        card.appendChild(actions);
+        controls.appendChild(actions);
 
         var status = h('p', 'pf-status', '');
         status.id = 'pf-publish-status';
         status.setAttribute('role', 'status');
-        card.appendChild(status);
+        controls.appendChild(status);
 
         function showLink(id, publishedAt) {
             field.textContent = shortLinkFor(id);
@@ -1688,21 +1824,23 @@
         return card;
     }
 
-    function renderSide() {
-        var host = document.getElementById('pf-col-side');
+    /* The row under the figures: the three things a student does to a profile they already have.
+       The add form used to be the fourth card in this column, and it is what made the column 642px
+       longer than the record beside it. It now sits at the top of the record, full width. */
+    function renderControls() {
+        var host = document.getElementById('pf-controls');
         host.textContent = '';
         if (state.mode !== 'owner') return;
         host.appendChild(linkCard());
         host.appendChild(shareCard());
         host.appendChild(photoCard());
-        host.appendChild(addCard());
     }
 
     function render() {
         renderHead();
         renderMain();
         renderFigures();
-        renderSide();
+        renderControls();
         document.body.setAttribute('data-pf-mode', state.mode);
     }
 
