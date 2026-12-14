@@ -35,7 +35,12 @@ test('the track chip is the course\'s own track and opens that track, not a sear
   /* this row used to carry five related searches beside the chip; the block is deleted, so the
      section is the chip and nothing else */
   await expect(page.locator('#related-searches')).toHaveCount(0);
-  await expect(page.locator('.details-section-card a')).toHaveCount(1);
+  /* The section is the chip and, since US1400, the roadmap link when the course sits on a shipped
+     ladder. Nothing else: no related searches, no second chip. #course-track still holds the chip
+     alone, so the roadmap control cannot be mistaken for a second track. */
+  await expect(page.locator('#course-track a')).toHaveCount(1);
+  await expect(page.locator('.details-section-card a')).toHaveCount(2);
+  await expect(page.locator('.details-section-card a[href*="roadmap.html?track="]')).toHaveCount(1);
   const arrows = await page.locator('.details-section-card a').evaluateAll((els) => els.filter((e) => (e.textContent || '').indexOf('\u2192') >= 0).length);
   expect(arrows).toBe(0);
 
