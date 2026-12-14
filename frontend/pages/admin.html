@@ -228,16 +228,13 @@
     <main class="hyt-workspace-main">
         <!-- 1. Dashboard Overview -->
         <section class="hyt-ws-section" data-ws-section="overview">
-<div class="hyt-ws-header">
-                <div>
-                    <span class="hyt-ws-kicker">Admin console</span>
-                    <h1>Platform Executive Overview</h1>
-                    <p>Monitor live catalogue health, user accounts, and moderation tasks across HuntYourTrack.</p>
-                </div>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
-                </div>
+            <!-- The section's own top bar, the same object as the catalog's: the section's name on
+                 the left, what it can do from here on the right. No paragraph under it. -->
+            <!-- The page's actions. The group bar names the page; these two are what it can do
+                 from here, and they sit in that bar rather than in a second header of their own. -->
+            <div class="hyt-page-actions" id="admin-overview-actions">
+                <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('people')">+ Provision Admin</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
             </div>
 
             <!-- The eight figures. The four-card grid that lived here was hidden with an inline
@@ -245,7 +242,7 @@
                  were flattened into a divided band by aae6b109. Both are gone: the owner asked for
                  the eight cards back on 2026-12-11, and this is the row of cards the console opens
                  with. Every figure is filled by renderAdminKpis() from the export. -->
-            <div class="hyt-kpi8 hyt-vocab" id="admin-kpis" aria-label="Headline figures"></div>
+            <div class="hyt-kpi8 hyt-vocab hyt-fig-card" id="admin-kpis" aria-label="Headline figures"></div>
             <!-- Which source answered these eight figures, once for the panel rather than a stamp
                  on every tile: some come from data/counts.json and the rest from the export in
                  this browser, and the accounts tile from the server's account list. -->
@@ -278,7 +275,7 @@
                         </div>
                         <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                     </div>
-                    <div class="panel-card">
+                    <div class="panel-card" id="admin-activity-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                             <h3 style="margin:0;">Recent admin activity</h3>
                             <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
@@ -470,12 +467,15 @@
 
         <!-- 4. Unified Catalog, Providers & Sync Health -->
         <section class="hyt-ws-section" data-ws-section="catalog">
-            <div class="hyt-ws-header">
-                <div>
+            <!-- The section's own top bar. Every admin section carries one and each one is built
+                 from what that section does, so a reader always knows which part of the console
+                 they are in and what they can do from here: this one switches between the four
+                 tables the catalogue answers for, and opens the table on screen full width. -->
+            <div class="hyt-cat-bar" id="admin-cat-bar">
+                <div class="hyt-cat-bar-title">
                     <h2>Catalog &amp; Providers</h2>
-                    <p>Audit the courses and internships in the catalogue, manage the provider registry, and watch the catalogue sync.</p>
+                    <span class="hyt-cat-bar-sub" id="hyt-cat-switch-now" aria-live="polite">Catalog items</span>
                 </div>
-            </div>
 
             <!-- Three tables, one page, one bar. The catalogue, the course records and the provider
                  registry answer one question - which rows the catalogue holds - and each used to be
@@ -484,18 +484,25 @@
                  every width. The chosen table is in the address (?table=providers) beside the
                  section's own #catalog, so Back, a reload and a bookmark land on the table that was
                  on screen, and an old #courses link lands on the course records. -->
-            <div class="hyt-cat-switch" role="tablist" aria-label="Which table on this page">
-                <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-items" role="tab"
-                        aria-selected="true" aria-controls="admin-catalog-subpanel-items" tabindex="0"
-                        data-cat-table="items" onclick="setCatalogTable('items')">Catalog items</button>
-                <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-courses" role="tab"
-                        aria-selected="false" aria-controls="admin-catalog-subpanel-courses" tabindex="-1"
-                        data-cat-table="courses" onclick="setCatalogTable('courses')">Course records</button>
-                <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-providers" role="tab"
-                        aria-selected="false" aria-controls="admin-catalog-subpanel-providers" tabindex="-1"
-                        data-cat-table="providers" onclick="setCatalogTable('providers')">Providers registry</button>
-                <span class="hyt-cat-switch-now" id="hyt-cat-switch-now" aria-live="polite">Showing: Catalog items</span>
+                <div class="hyt-cat-switch" role="tablist" aria-label="Which table on this page">
+                    <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-items" role="tab"
+                            aria-selected="true" aria-controls="admin-catalog-subpanel-items" tabindex="0"
+                            data-cat-table="items" onclick="setCatalogTable('items')">Catalog items</button>
+                    <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-courses" role="tab"
+                            aria-selected="false" aria-controls="admin-catalog-subpanel-courses" tabindex="-1"
+                            data-cat-table="courses" onclick="setCatalogTable('courses')">Course records</button>
+                    <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-providers" role="tab"
+                            aria-selected="false" aria-controls="admin-catalog-subpanel-providers" tabindex="-1"
+                            data-cat-table="providers" onclick="setCatalogTable('providers')">Providers registry</button>
+                </div>
             </div>
+
+            <!-- The figures card comes first, full width, and it is the page's own numbers drawn
+                 rather than a row of grey tiles: what the catalogue holds, split by kind, with the
+                 share each kind takes of the whole. -->
+            <section class="hyt-cat-figures" id="admin-cat-figures" aria-label="What the catalogue holds">
+                <div class="hyt-cat-fig-skeleton">Reading the catalogue…</div>
+            </section>
 
             <!-- One search per table, and it is the table's own. There used to be a page-wide box
                  here whose only job was to write its value into the three tables' own search
@@ -991,7 +998,7 @@
                  console, and what it tells them about. Each group is a full-width title and the
                  cards under it, so a reader can skip a group without reading it. -->
             <h3 class="hyt-appear-group-title hyt-settings-group-title">Your account</h3>
-            <div class="panel-card" style="max-width: 620px;">
+            <div class="panel-card">
                 <form id="admin-settings-form" onsubmit="handleAdminSettingsSave(event)" style="display:flex;flex-direction:column;gap:1rem;">
                     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
                         <span class="hyt-ws-avatar-img" id="admin-settings-avatar-preview" style="width:64px;height:64px;font-size:1.35rem;">A</span>
@@ -1023,24 +1030,47 @@
               <div id="adm-pref-rows"></div>
             </div>
 
-            <h3 class="hyt-appear-group-title hyt-settings-group-title">Notifications</h3>
-            <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
-              <div id="adm-notify-rows"></div>
-            </div>
-
+            <!-- The Notifications card stood here with three switches. They wrote notifyFollows,
+                 notifyOpps and notifyMessages to the settings store and nothing in the product read
+                 any of the three, so every one of them was a switch that changed nothing - and two
+                 of them described notifications nothing sends. The student page dropped the same
+                 card for the same reason; this was the last copy of it. Removed rather than kept as
+                 a promise the code does not keep. The workspace rows stay: those do change the rail
+                 and the glass. -->
             <script>
               document.addEventListener('DOMContentLoaded', function () {
                 if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
-                  rowsHost: 'adm-pref-rows',
-                  notifyHost: 'adm-notify-rows',
-                  notify: [["notifyFollows", "New follower and provider events", "A provider follows, unfollows, or changes hands."], ["notifyOpps", "Catalog and internship reviews", "A posting is waiting for a review decision."], ["notifyMessages", "Support chat messages", "A student or employer writes to the support inbox."]]
+                  rowsHost: 'adm-pref-rows'
                 });
               });
             </script>
 
             <h3 class="hyt-appear-group-title hyt-settings-group-title">Sign-in and security</h3>
+            <!-- An admin could change everyone's password but not their own: the only password
+                 field on this page was the temporary one for provisioning another admin. Same
+                 route as the student and employer pages, POST /auth/password, so one answer to
+                 "how do I change my password" across the three roles. -->
+            <div class="panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Change your password</h3>
+                <p class="text-muted" style="margin:0 0 .8rem;font-size:.85rem;">The password you sign in with. Changing it ends nothing: this session stays signed in.</p>
+                <form id="admin-password-form" onsubmit="handleAdminPasswordChange(event)">
+                    <div class="form-group">
+                        <label for="admin-current-password">Current password</label>
+                        <input type="password" id="admin-current-password" class="form-control" autocomplete="current-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-new-password">New password (8+ characters)</label>
+                        <input type="password" id="admin-new-password" class="form-control" autocomplete="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-confirm-password">Confirm new password</label>
+                        <input type="password" id="admin-confirm-password" class="form-control" autocomplete="new-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Change password</button>
+                    <div id="admin-password-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
+                </form>
+            </div>
+
                     <div class="panel-card" style="margin-top:1rem;">
                 <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
                 <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>
@@ -1275,6 +1305,96 @@
             return null;
         }
 
+        /* The figures card at the head of the Catalog section: the catalogue's own numbers, drawn
+           from the tables the section draws. The three kinds share a single bar so the split is a
+           shape rather than three numbers a reader has to compare. A figure with no read behind it
+           stays a dash, never a zero. */
+        var _catFigureSig = '';
+        function renderCatalogFigures() {
+            var host = document.getElementById('admin-cat-figures');
+            if (!host) return;
+            var n = function (v) { return v == null || !isFinite(Number(v)) ? '\u2014' : Number(v).toLocaleString('en-US'); };
+            var show = function () {
+                /* The rows the four tables hold, counted by the tables themselves. The courses
+                   table is the collected catalogue plus the rows an administrator typed, and
+                   counts.json only knows the collected half - so the card reads the same arrays
+                   the tables are drawn from, and the total here and the counts on the bar under it
+                   are one read rather than two answers to one question. A table that has not been
+                   read yet is a dash, never a zero. */
+                var t = window.__hytCatTableRows || {};
+                var courses = t.courses != null ? Number(t.courses) : null;
+                var hand = t.coursesAdmin != null ? Number(t.coursesAdmin) : null;
+                var interns = t.internships != null ? Number(t.internships) : null;
+                var jobs = t.jobs != null ? Number(t.jobs) : null;
+                var providers = t.providers != null ? Number(t.providers) : null;
+                var collected = (courses != null && hand != null) ? courses - hand : null;
+                var total = (courses != null && interns != null && jobs != null) ? courses + interns + jobs : null;
+                var kinds = [
+                    { label: 'courses', value: courses, tone: 'a' },
+                    { label: 'internships', value: interns, tone: 'b' },
+                    { label: 'jobs', value: jobs, tone: 'c' }
+                ].filter(function (x) { return x.value != null; });
+                var bar = total
+                    ? kinds.map(function (x) {
+                        var pct = Math.round((x.value / total) * 1000) / 10;
+                        return '<span class="hyt-cat-fig-seg hyt-cat-fig-seg--' + x.tone + '" style="width:' + pct + '%" title="' + x.label + ': ' + n(x.value) + '"></span>';
+                    }).join('')
+                    : '';
+                /* Where the difference goes: the collected catalogue and the hand-typed rows are
+                   both courses, so they share the courses colour and the reader can add them. */
+                var keys = [
+                    collected != null ? { text: n(collected) + ' from the catalogue export', tone: 'a' } : null,
+                    hand != null ? { text: n(hand) + ' added by hand', tone: 'a' } : null,
+                    interns != null ? { text: n(interns) + ' internships', tone: 'b' } : null,
+                    jobs != null ? { text: n(jobs) + ' jobs', tone: 'c' } : null
+                ].filter(function (k) { return k; }).map(function (k) {
+                    return '<span class="hyt-cat-fig-key hyt-cat-fig-key--' + k.tone + '">' + k.text + '</span>';
+                }).join('');
+                var sig = [courses, hand, interns, jobs, providers].join('|');
+                if (sig === _catFigureSig) return;
+                _catFigureSig = sig;
+                host.innerHTML = ''
+                    + '<div class="hyt-cat-fig-big">'
+                    +   '<span class="hyt-cat-fig-label">Rows the catalogue holds</span>'
+                    +   '<strong class="hyt-cat-fig-value">' + n(total) + '</strong>'
+                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Catalogue rows by kind">' + bar + '</div>' : '')
+                    +   (keys ? '<div class="hyt-cat-fig-keys">' + keys + '</div>' : '')
+                    + '</div>'
+                    + '<div class="hyt-cat-fig-side">'
+                    +   '<div class="hyt-cat-fig-cell"><span>Courses in the table</span><strong>' + n(courses) + '</strong></div>'
+                    +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
+                    +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
+                    + '</div>';
+            };
+            show();
+        }
+        /* the catalogue's tables publish their row counts when they have read their files, and the
+           card above them is repainted from that read rather than from a second one */
+        document.addEventListener('hyt:catrows', function () { try { renderCatalogFigures(); } catch (e) {} });
+
+        /* Full screen: the table on screen takes the viewport and the page behind it stops
+           scrolling. Escape, the same button, or choosing another table gives the page back. */
+        function toggleCatalogFullScreen(on) {
+            var sec = document.querySelector('[data-ws-section="catalog"]');
+            var btn = document.getElementById('admin-cat-full-btn');
+            if (!sec) return;
+            var next = typeof on === 'boolean' ? on : !sec.classList.contains('hyt-cat-full');
+            sec.classList.toggle('hyt-cat-full', next);
+            document.documentElement.classList.toggle('hyt-cat-full-lock', next);
+            if (btn) {
+                btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+                btn.textContent = next ? 'Exit full screen' : 'Full screen';
+            }
+            if (next) {
+                var panel = document.getElementById('admin-catalog-subpanel-' + _catTable);
+                var box = panel && panel.querySelector('.hyt-cat-table-wrap');
+                if (box) box.scrollTop = 0;
+            }
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') toggleCatalogFullScreen(false);
+        });
+
         function setCatalogTable(which, opts) {
             const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'items';
             _catTable = next;
@@ -1290,7 +1410,9 @@
                 if (panel) panel.hidden = !on;
             });
             const now = document.getElementById('hyt-cat-switch-now');
-            if (now) now.textContent = 'Showing: ' + (CAT_TABLE_LABEL[next] || 'Catalog items');
+            if (now) now.textContent = CAT_TABLE_LABEL[next] || 'Catalog items';
+            /* a page carries one table: leaving full screen when the table changes keeps that true */
+            if (document.querySelector('[data-ws-section="catalog"].hyt-cat-full')) toggleCatalogFullScreen(false);
             try { localStorage.setItem(CAT_TABLE_KEY, next); } catch (e) { /* private mode */ }
             if (!opts || opts.updateUrl !== false) {
                 try {
@@ -1303,6 +1425,7 @@
             }
             /* A table drawn while its panel was hidden measured nothing, so the one that has just
                come on screen is drawn again from the same read. */
+            if (next === 'items') { try { renderCatalogFigures(); } catch (e) { /* not on this page */ } }
             if (next === 'providers') { try { renderAdminProviderDirectory(); } catch (e) { /* not on this page */ } }
             if (next === 'courses') { try { renderAdminCourseDirectory(); } catch (e) { /* not on this page */ } }
         }
@@ -1444,8 +1567,10 @@
                An empty log answered "Activity log cleared.", which is a confirmation for
                something that did not happen. It says what happened instead. */
             const actRoot = document.getElementById('admin-recent-activity');
-            if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">'
-                + (emptied ? 'Activity log cleared.' : 'There was nothing recorded to clear.') + '</div>';
+            if (actRoot) actRoot.innerHTML = '';
+            const actCard = document.getElementById('admin-activity-card');
+            if (actCard) actCard.hidden = true;
+            if (emptied && actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
         }
 
         // The scopes recorded for this account: the permissions record first, then whatever
@@ -2471,6 +2596,43 @@
             }
         }
 
+        /* The admin's own password, through the same route the other two roles use. The checks
+           run before the request leaves the page: a mistyped new password would lock the account
+           out of the door it just changed, and an empty current password would be a wasted trip. */
+        async function handleAdminPasswordChange(e) {
+            e.preventDefault();
+            const status = document.getElementById('admin-password-status');
+            const say = (text, ok) => {
+                if (!status) return;
+                status.textContent = text;
+                status.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
+            };
+            const currentEl = document.getElementById('admin-current-password');
+            const nextEl = document.getElementById('admin-new-password');
+            const againEl = document.getElementById('admin-confirm-password');
+            const current = currentEl ? currentEl.value : '';
+            const next = nextEl ? nextEl.value : '';
+            const again = againEl ? againEl.value : '';
+            if (window.HYT_READ_ONLY) { say('Not changed: this build has no server behind it.', false); return; }
+            if (!current) { say('Not changed: your current password is required.', false); return; }
+            if (String(next).length < 8) { say('Not changed: the new password must be at least 8 characters.', false); return; }
+            if (again !== next) { say('Not changed: the two new passwords do not match.', false); return; }
+            if (!window.HYT_API || typeof window.HYT_API.changePassword !== 'function') {
+                say('Not changed: this page cannot reach the password route.', false);
+                return;
+            }
+            try {
+                await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
+            } catch (error) {
+                say('Not changed: ' + String((error && error.message) || error), false);
+                return;
+            }
+            if (currentEl) currentEl.value = '';
+            if (nextEl) nextEl.value = '';
+            if (againEl) againEl.value = '';
+            say('Password changed. Use the new one the next time you sign in.', true);
+        }
+
         async function handleAdminSettingsSave(e) {
             e.preventDefault();
             const st = document.getElementById('admin-settings-status');
@@ -2609,7 +2771,8 @@
                    reports or support threads in this frontend or in the lite server, and neither
                    list carries a per-row demo label, so the sentence claimed a labelling that did
                    not exist. It is gone; what is left says only where these counts came from. */
-                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '.</p>');
+                /* No line under the list: the rows say what they count, and a sentence justifying
+                   the numbers is what he asked to strip from the console. */
             }
             /* The two buttons in the overview's header both need manage_users: provisioning creates
                an account, and Manage Users opens the table that changes them. An account without
@@ -2759,7 +2922,7 @@
                     + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-top:.15rem;padding-top:.6rem;border-top:1px solid var(--color-border);font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;">'
                     + '<span>Accounts in all</span><span>' + (Number(srv.total) || 0).toLocaleString() + '</span>'
                     + '</div>';
-                if (srcNote) rolesRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.55rem 0 0;font-size:.76rem;">Counted from the accounts stored on this device' + srcNote + '</p>');
+                /* No line under the bars. */
                 }
             }
 
@@ -2790,9 +2953,13 @@
                     ? 'Nothing has been recorded on this device yet, so there is nothing to clear.'
                     : 'Remove the recorded entries from this browser.';
             }
+            /* An empty log drew a bordered card holding one sentence and a disabled Clear button.
+               With nothing recorded the card is not drawn at all. */
+            const actCard = document.getElementById('admin-activity-card');
+            if (actCard) actCard.hidden = logged.length === 0;
             if (actRoot && !_activityCleared) {
                 if (!logged.length) {
-                    actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
+                    actRoot.innerHTML = '';
                 } else {
                     actRoot.innerHTML = logged.slice(0, 8).map(i => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
@@ -3950,7 +4117,8 @@
                 + (o.spark ? '<span class="hyt-kpi8-spark">' + o.spark + '</span>' : '')
                 + '</div>'
                 + '<strong class="hyt-kpi8-value"' + (o.id ? ' id="' + o.id + '"' : '') + (o.static ? ' data-count-static' : '') + '>' + o.value + '</strong>'
-                + (o.basis ? '<span class="hyt-kpi8-basis">' + o.basis + '</span>' : '')
+                /* No line under the figure: a figure is named by its label, and a paragraph that
+                   justifies it belongs in the panel the number opens. */
                 + '</article>';
         }
 
@@ -4038,28 +4206,25 @@
                    below are quantities that may arrive. See the note in js/count-up.js. */
                 { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
-                    value: '—', basis: 'every registered account this console can count, split by the role it holds' },
-                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses in the catalogue',
-                    /* The value is the catalogue's own count; the front door prints the browsable
-                       total, which adds the rows an administrator typed in. The basis names both
-                       sets the value leaves out, so the two numbers reconcile. */
-                    value: n(courses), basis: 'the catalogue\u2019s own count: ' + n(arabic) + ' Arabic-language rows are their own list, and rows an administrator added by hand are browsable on the site but not in this number' },
+                    value: '—' },
+                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses collected',
+                    /* the catalogue's own count. The front door prints the browsable total, which
+                       adds the rows an administrator typed in; the label says which one this is. */
+                    value: n(courses) },
                 { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
-                    value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' },
+                    value: n(c.providers != null ? c.providers : providers.length) },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
-                    value: n(withCourses), basis: partial
-                        ? 'carry at least one course, of the ' + n(c.providers != null ? c.providers : providers.length) + ' providers in the registry'
-                        : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') },
+                    value: n(withCourses) },
                 { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
-                    value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark },
+                    value: n(postings) },
                 { from: c.internships != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
-                    value: n(opps), basis: 'listed in the opportunities catalogue' },
+                    value: n(opps) },
                 /* this one is counted in the browser from the provider records, and falls back to
                    counts.json only when the export carries no provider countries at all */
                 { from: countries.size ? 'export' : (c.countries != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'countries', label: 'Countries and regions',
-                    value: n(countries.size || c.countries || 0), basis: 'countries and regions represented across provider records' },
+                    value: n(countries.size || c.countries || 0) },
                 { from: c.logos != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'marks', label: 'Provider marks on file',
-                    value: n(marks), basis: 'distinct provider marks on file' }
+                    value: n(marks) }
             ];
             /* A figure counted from the export now names the day that export was computed on its
                own card, beside the number, where whoever reads the number is already looking.
@@ -4497,7 +4662,9 @@
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
                 + '<h2 class="hyt-board-title">The export, charted</h2>'
-                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures on the overview are counted from. Every card says what it counted, over what, and the day it was counted.</p>'
+                /* the count is the cards this board is about to draw, not a word typed beside them:
+                   a sixteenth panel used to make the sentence wrong and nothing could see it */
+                + '<p class="hyt-board-sub">' + n(panels.length) + ' readings from the same export the figures on the overview are counted from. Every card says what it counted, over what, and the day it was counted.</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
@@ -4800,7 +4967,7 @@
                 const line = refused
                     ? 'The report queue is kept on the server, so it needs an admin session there: sign in as an admin on the local server, then reload.'
                     : 'The report queue could not be read just now. Reloading the page may clear it.';
-                root.innerHTML = `<div class="hyt-empty"><div>
+                root.innerHTML = `<div class="hyt-empty" data-unread="1"><div>
                     <h3>The report queue could not be read</h3>
                     <p>${adminEsc(line)} Nothing is listed rather than a queue that may be out of date, and nothing has been changed or lost.</p>
                 </div></div>`;
@@ -5471,5 +5638,7 @@
   <script src="../js/brand-lockup.js"></script>
 <script src="../js/count-up.js"></script>
     <script src="../js/admin-catalogue-views.js"></script>
+    <script src="../js/admin-cat-pages.js"></script>
+    <script src="../js/admin-groups.js"></script>
 </body>
 </html>

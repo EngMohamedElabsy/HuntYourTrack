@@ -28,7 +28,9 @@ const asPage = (iso: string) => {
   return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
 };
 const READ_ONLY_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
-const ADMIN_PREVIEW_LINE = 'Preview: shipped data. Admin provisioning is off in this demo.';
+/* The admin console states this in its own header beside the figures, not in the strip at the
+   top of the page: the strip said the same sentence twice on one screen and was removed there. */
+const ADMIN_PREVIEW_LINE = 'This is preview data, so admin provisioning is off in the demo.';
 const n = (value: number) => value.toLocaleString('en-US');
 
 test('the student dashboard renders the shipped catalogue and disables its writes', async ({ page }) => {
@@ -77,7 +79,9 @@ test('the student dashboard renders the shipped catalogue and disables its write
 
 test('the admin console counts the export and labels the seats it lists', async ({ page }) => {
   await page.goto('/pages/admin.html');
-  await expect(page.locator('#hyt-readonly-bar')).toHaveText(ADMIN_PREVIEW_LINE);
+  // no strip on the console; the header's own line is the statement, and it is on screen
+  await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
+  await expect(page.locator('.hyt-readonly-reason').first()).toHaveText(ADMIN_PREVIEW_LINE);
 
   // The numbers on the overview are the export's own counts, read once every figure has counted
   // up to its value: js/count-up.js animates them from zero when the board opens, so the read
@@ -92,14 +96,28 @@ test('the admin console counts the export and labels the seats it lists', async 
      tests/sprint13-us71-qa.spec.js, which no runner executed: it was a .spec.js, and the Playwright
      config matches .spec.ts only, so it was kept as a record rather than a suite. The assertion
      moves here rather than disappearing with the file. */
+  /* The console is destinations now: the overview draws the figures, and the attention queue is a
+     page of its own inside the same section. The assertion reaches it the way a person does - press
+     the tab - and then reads what is on screen, rather than reading the section's text, which skips
+     the display:none subtree the overview leaves behind. */
   const overview = await page.locator('[data-ws-section="overview"]').innerText();
-  expect(overview).toContain('Needs your attention');
-  expect(overview).toContain('Recent admin activity');
+  expect(overview).toContain('Accounts on this device');
+  await page.locator('[data-group-page="attention"]').first().click();
+  await expect(page.locator('#admin-review-btn')).toBeVisible();
+  const attention = await page.locator('[data-ws-section="overview"]').innerText();
+  expect(attention).toContain('Needs your attention');
+  /* The activity card is not drawn while nothing has been recorded on this device: a bordered box
+     holding one sentence and a disabled Clear button was a panel with nothing in it. It comes back
+     with the first entry, so the assertion is that it is absent on a fresh console, not that the
+     heading is somewhere in the text. */
+  await expect(page.locator('#admin-activity-card')).toBeHidden();
 
-  // The user list is this browser's seats, and the line that says so is above the table. It lives
-  // on the People & Access page now: the users, seats and provisioning blocks that used to be
-  // three destinations are one section, and 'users' is no longer a section id.
+  /* The user list lives on the People page, reached the way a person reaches it: select the
+     section, then press its page tab. The note above the table says the two accounts on screen are
+     this browser's demo seats and that the full list needs the local server - it is the only thing
+     on the page that says so, so it is asserted, not skipped. */
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
+  await page.locator('[data-group-page="people"]').first().click();
   const note = page.locator('#admin-users-tbody-source-note');
   await expect(note).toBeVisible();
   await expect(note).toHaveText("These are this browser's demo seats. The full account list needs the local server running.");
