@@ -16,7 +16,10 @@ const { threadBody, replyBody, reactionBody } = require('../lib/message-body');
 
 const router = express.Router();
 
-const CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support']);
+/* The categories the thread route accepts, which is the same list the enum in 001_schema.sql
+   carries plus the one 054_thread_peer_category.sql adds: a conversation between two accounts,
+   where neither side is the platform. */
+const CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support', 'student_peer']);
 
 function routeFor(category) {
   // Admin triage for anything involving an employer, a provider or the platform itself.
