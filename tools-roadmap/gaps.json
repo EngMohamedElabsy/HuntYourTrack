@@ -1,23 +1,9 @@
 [
  {
-  "family": "cloud-devops",
-  "layer": 1,
-  "layerName": "Systems and networks",
-  "node": "Scripting",
-  "why": "the catalogue holds no course for this step"
- },
- {
   "family": "web",
   "layer": 1,
   "layerName": "The page",
   "node": "Accessibility and the browser",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "mobile",
-  "layer": 2,
-  "layerName": "Build a screen",
-  "node": "Android and Compose",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -50,13 +36,6 @@
  },
  {
   "family": "design",
-  "layer": 4,
-  "layerName": "Interface",
-  "node": "Layout and typography",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "design",
   "layer": 5,
   "layerName": "Show the work",
   "node": "Handoff to engineers",
@@ -74,20 +53,6 @@
   "layer": 2,
   "layerName": "Visual craft",
   "node": "Typography and colour",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "science",
-  "layer": 2,
-  "layerName": "Mathematics",
-  "node": "Statistics",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "engineering",
-  "layer": 2,
-  "layerName": "Design and drawing",
-  "node": "CAD and modelling",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -137,13 +102,6 @@
   "layer": 4,
   "layerName": "Network security",
   "node": "Firewalls and segmentation",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "mechanical-engineering",
-  "layer": 4,
-  "layerName": "Model it",
-  "node": "Simulation and FEA",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -204,13 +162,6 @@
  },
  {
   "family": "electrical-engineering",
-  "layer": 4,
-  "layerName": "Embedded hardware",
-  "node": "Hardware description",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "electrical-engineering",
   "layer": 5,
   "layerName": "Build and measure",
   "node": "Prototype project",
@@ -256,13 +207,6 @@
   "layer": 2,
   "layerName": "Find and test an idea",
   "node": "Validation",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "entrepreneurship",
-  "layer": 2,
-  "layerName": "Find and test an idea",
-  "node": "Competitive analysis",
   "why": "the catalogue holds no course for this step"
  },
  {
@@ -344,13 +288,6 @@
  },
  {
   "family": "english-communication",
-  "layer": 4,
-  "layerName": "Speaking and listening",
-  "node": "Listening",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "english-communication",
   "layer": 5,
   "layerName": "Prove the level",
   "node": "IELTS",
@@ -417,13 +354,6 @@
   "layer": 4,
   "layerName": "Infrastructure",
   "node": "Transport",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "civil-engineering",
-  "layer": 4,
-  "layerName": "Infrastructure",
-  "node": "Geotechnical",
   "why": "the catalogue holds no course for this step"
  },
  {
