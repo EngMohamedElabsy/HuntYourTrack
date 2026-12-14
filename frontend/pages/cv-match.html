@@ -91,6 +91,11 @@
 
       <section class="hyt-panel-card cvm-card" id="cvm-form">
           <h2>Your CV</h2>
+          <!-- An empty dashed box under the word "Your CV" reads as "I have no CV", whatever the
+               figures above it say, and the figures are the half that tells the truth. This line
+               carries the account's stored record, so one panel says both things a reader needs:
+               there is a CV on the account, and this is where a new one goes. -->
+          <p class="cvm-note cvm-stored" id="cvm-stored" hidden></p>
           <label class="cvm-drop" id="cvm-drop" for="cvm-file">
               <strong>Drop a CV here</strong>
               <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
@@ -548,7 +553,14 @@
             var cv = body && body.cv ? body.cv : null;
             /* an account with no CV has no figures to draw: the row goes away rather than sitting
                at four dashes that will never fill */
-            if (!cv || !cv.fileName) { host.style.display = 'none'; host.innerHTML = ''; return; }
+            if (!cv || !cv.fileName) {
+              host.style.display = 'none'; host.innerHTML = '';
+              document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: null }));
+              return;
+            }
+            /* the same read fills the line inside the drop zone, so one panel never says there is
+               nothing on the account while the figures above it say there is */
+            document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: { fileName: cv.fileName, checkedAt: cv.checkedAt, score: cv.score } }));
             F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
               cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
             F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');
