@@ -271,33 +271,20 @@
           /* the frame gives this row display:grid by id, which out-ranks [hidden]: the row is
              taken out of the flow inline, so an empty plan really has no figure row */
           host.style.display = 'none';
-          if (emptyBox) {
-            if (!track) {
-              /* nothing chosen: the page says what a roadmap is and offers the one control that
-                 starts one, instead of a row of dashes above an empty canvas */
-              F.empty(emptyBox, {
-                title: 'No roadmap yet',
-                text: 'A roadmap is a short list of real courses in the order you take them. Choose the track you are working towards below, and the first box is one search away.',
-                action: {
-                  label: 'Choose a track',
-                  onClick: function () {
-                    var sel = document.getElementById('hyt-rm-track');
-                    if (sel) { sel.focus(); sel.scrollIntoView({ block: 'center' }); }
-                  }
-                }
-              });
-            } else {
-              /* a track chosen and nothing saved: the boxes below are the ladder's offer, and the
-                 page says so before the student mistakes it for their own plan */
-              F.empty(emptyBox, {
-                title: 'Nothing on this plan yet',
-                text: 'The boxes below are the ladder HuntYourTrack wrote for this track, not your plan. Add the first one and it is kept on your account; until then there is nothing here to count.',
-              });
-            }
-          }
+          /* Nothing at all above the board. The board itself carries the one notice and the one
+             control ("Add your first box"), the track chooser sits directly above it, and a second
+             sentence here would be the second way in he asked to have removed. */
+          if (emptyBox) F.clear(emptyBox);
+          /* Nothing to lay out, zoom, join or number: every control that cannot change anything
+             is hidden while the plan is empty. What is left is the tabs, the track chooser, the
+             search field and the way to start. */
+          var surfaceRoot = document.getElementById('hyt-roadmap-surface');
+          if (surfaceRoot) surfaceRoot.classList.toggle('is-empty-plan', noPlan);
         } else {
           if (emptyBox) F.clear(emptyBox);
           host.style.display = '';
+          var root = document.getElementById('hyt-roadmap-surface');
+          if (root) root.classList.remove('is-empty-plan');
         }
 
         if (!painted) { F.figures(host, CARDS); painted = true; }
@@ -317,7 +304,7 @@
           rows.track ? rows.track.basis : 'the track this plan was built on');
         F.set(host, 'next', rows['next step'] ? rows['next step'].value : null,
           'the first box on the canvas');
-        F.set(host, 'kept', keptValue(), keptCaption());
+        F.set(host, 'kept', keptValue(), '');
 
         if (note) {
           var unread = (typeof R.source === 'function') && R.source() === 'unread';
