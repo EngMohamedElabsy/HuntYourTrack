@@ -111,7 +111,7 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
      cards themselves, whichever group holds them. */
   await expect(page.locator('[data-ws-section="saved"] [data-saved-type]')).toHaveCount(2);
   await expect(page.locator('#student-applications-list')).toContainText(oppTitle);
-  await expect(page.locator('#student-applications-list')).toContainText('submitted');
+  await expect(page.locator('#student-applications-list')).toContainText('Submitted');
 
   // Sign out: the session ends. A browser that has had an account and signed out is not a
   // first-time visitor, so it gets the signed-out card - one card, the two ways back in, and no

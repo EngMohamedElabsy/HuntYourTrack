@@ -382,6 +382,7 @@
                not a read that failed. Without this flag an id that is genuinely not in the
                catalogue was reported as "could not be loaded", which tells a reader to reload for
                a record that will never appear - tests/details-empty-state.spec.ts caught it. */
+            let ladderRead = null;
             let catalogueRead = { ok: true, value: null, attempted: false };
             let opportunityRead = { ok: true, value: null, attempted: false };
             try {
@@ -397,6 +398,14 @@
                           onAttempt: paintDetailsRetrying })
                         .then(function (r) { catalogueRead = r; catalogueRead.attempted = true; }));
                 }
+                /* The ladders are what say where a course sits on a shipped roadmap. Read them
+                   beside the catalogue rather than after it, and treat a failed read as "no
+                   position": the page still renders, and the track chip does not depend on them. */
+                waiting.push((function () {
+                    return fetch('../data/track-ladders.json').then(function (r) {
+                        return r.ok ? r.json() : null;
+                    }).then(function (v) { ladderRead = v; }).catch(function () { ladderRead = null; });
+                })());
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     waiting.push(readWithRetry(function () { return window.hytOpportunities.syncFromBackend(); },
                         { label: 'opportunities.json', attempts: 3, attemptTimeoutMs: 8000,
@@ -962,6 +971,43 @@
                         const skillRow = pills.length
                             ? `<div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">${pills.map(s => `<span class="skill-pill">${s}</span>`).join('')}</div>`
                             : '';
+                        /* Where the course sits on a shipped roadmap, when one of the authored
+                           ladders holds it. Only 534 of the 10,063 courses are placed on a ladder,
+                           so the absent case is the common one and it says so plainly instead of
+                           claiming a position the data does not hold. */
+                        const ladderPosition = (function () {
+                            if (!isCourse || !ladderRead || !Array.isArray(ladderRead.tracks) || !track) return null;
+                            const slug = String(item.track || '').trim().toLowerCase();
+                            const owns = (t) => (t.courseTracks || []).map(function (v) { return String(v).toLowerCase(); }).indexOf(slug) !== -1;
+                            for (const tr of ladderRead.tracks) {
+                                if (!owns(tr)) continue;
+                                const layers = Array.isArray(tr.layers) ? tr.layers : [];
+                                for (let li = 0; li < layers.length; li++) {
+                                    const nodes = Array.isArray(layers[li].nodes) ? layers[li].nodes : [];
+                                    for (let ni = 0; ni < nodes.length; ni++) {
+                                        if ((nodes[ni].courses || []).indexOf(item.id) !== -1) {
+                                            return { trackId: tr.id, trackName: tr.name, layerN: layers[li].n || (li + 1),
+                                                     layerTotal: layers.length, layerName: layers[li].name || '',
+                                                     step: ni + 1, stepsInLayer: nodes.length };
+                                        }
+                                    }
+                                }
+                                return { trackId: tr.id, trackName: tr.name, layerN: 0, layerTotal: layers.length };
+                            }
+                            return null;
+                        })();
+                        const ladderLine = ladderPosition
+                            ? (ladderPosition.layerN
+                                ? `${ladderPosition.layerName ? ladderPosition.layerName + ' - ' : ''}layer ${ladderPosition.layerN} of ${ladderPosition.layerTotal}, step ${ladderPosition.step} of ${ladderPosition.stepsInLayer}`
+                                : `No shipped roadmap places this course yet (${ladderPosition.layerTotal} layers, none holding it).`)
+                            : '';
+                        const ladderBlock = ladderPosition
+                            ? `<div style="margin-top: 0.7rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem;">
+                                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase; letter-spacing: 0.04em;">Roadmap</span>
+                                <span style="font-size: 0.92rem;">${ladderLine}</span>
+                                <a class="btn btn-secondary btn-sm" href="roadmap.html?track=${encodeURIComponent(ladderPosition.trackId)}">Open the ${ladderPosition.trackName} roadmap</a>
+                            </div>`
+                            : '';
                         const trackBlock = track
                             ? `<div id="course-track"${pills.length ? ' style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;"' : ''}>
                             ${subLabel('Track')}
@@ -972,6 +1018,7 @@
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${heading}</h2>
                         ${skillRow}
                         ${trackBlock}
+                        ${ladderBlock}
                     </section>`;
                     })()}
                 </div>
