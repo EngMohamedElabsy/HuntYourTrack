@@ -26,7 +26,6 @@
     "test:backend": "node tests/backend-modular-api.test.js",
     "test:lite": "node --test tests/lite.test.js",
     "test:auth": "node tests/frontend-smoke-test.js",
-    "verify:cli": "node tests/cli-interactive-verify.js",
     "demo:visual": "node tests/visual-live-browser-demo.js",
     "start:lite": "DATABASE_MODE=lite node backend/server.js",
     "start:full": "DATABASE_MODE=full node backend/server.js",
