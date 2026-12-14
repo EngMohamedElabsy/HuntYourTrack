@@ -4184,6 +4184,29 @@ router.patch('/achievements/:id', requireAuth, (req, res, next) => {
   res.json({ success: true, mode: 'lite', achievement: achievementOut(row) });
 });
 
+/* The file itself, for the account that owns it - the same route and the same answer as the SQL
+   router's, so a page that draws a blob draws it the same way in both modes. */
+router.get('/achievements/:id/file', requireAuth, (req, res, next) => {
+  const state = loadState();
+  const row = (Array.isArray(state.achievements) ? state.achievements : [])
+    .find((r) => String(r.id) === String(req.params.id) && String(r.user_id) === String(req.user.id));
+  if (!row) return next(new ApiError(404, 'No achievement of yours has that id.'));
+  if (row.evidence_media_id) {
+    const media = (Array.isArray(state.media) ? state.media : []).find((m) => m.id === row.evidence_media_id);
+    if (!media) return next(new ApiError(404, 'That file is no longer on the account.'));
+    res.set('Content-Type', media.mime || 'application/octet-stream');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, max-age=60');
+    return res.send(Buffer.from(String(media.data || ''), 'base64'));
+  }
+  const match = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,(.+)$/i.exec(String(row.file_data || ''));
+  if (!match) return next(new ApiError(404, 'That row has no file on the account.'));
+  res.set('Content-Type', row.file_type || match[1]);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'private, max-age=60');
+  res.send(Buffer.from(match[2], 'base64'));
+});
+
 router.delete('/achievements/:id', requireAuth, (req, res, next) => {
   const state = loadState();
   const rows = Array.isArray(state.achievements) ? state.achievements : [];
@@ -4206,6 +4229,14 @@ router.get('/media/:id', (req, res, next) => {
   const state = loadState();
   const row = (Array.isArray(state.media) ? state.media : []).find((m) => m.id === String(req.params.id));
   if (!row) return next(new ApiError(404, 'No such image.'));
+  /* Public only while the row that carries it is on the student's public profile: a shared link
+     keeps its copy of this address, so unpublishing or deleting has to end what it answers. The
+     owner's own page reads /achievements/:id/file with its session. */
+  if (row.kind === 'achievement') {
+    const owner = (Array.isArray(state.achievements) ? state.achievements : [])
+      .find((a) => a.evidence_media_id === row.id);
+    if (!owner || !owner.profile_kind) return next(new ApiError(404, 'No such image.'));
+  }
   const bytes = Buffer.from(String(row.data || ''), 'base64');
   res.set('Content-Type', row.mime || 'application/octet-stream');
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
