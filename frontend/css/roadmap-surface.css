@@ -180,6 +180,66 @@
         .hyt-rm-tab.is-active { background: var(--color-primary); color: var(--color-card-solid); }
         .hyt-rm-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
+        /* ── Connections takes the viewport ──────────────────────────────────────
+           The map is read by looking at it, so on this tab the page stops being a document with a
+           map in it: the caption above the surface (the heading and the sentence under it, and the
+           plan's own figures) is put away, the tab row closes up to the bar, and the panel takes
+           every pixel between that row and the bottom of the screen. The height itself is
+           measured by roadmap-surface.js (--hyt-map-h), because the bar and the phone's dock are
+           measured by the shell that draws them. */
+        /* body.hyt-ws-body in the selector: student-frame.css draws the section head with a flex
+           display and is loaded after this sheet, so the same weight here would lose and the
+           heading would stay on the screen this rule exists to clear. */
+        body.hyt-ws-body.hyt-rm-on-map .hyt-section-head,
+        body.hyt-rm-on-map #sf-figures,
+        body.hyt-rm-on-map #hyt-rm-plan-note,
+        body.hyt-rm-on-map #hyt-rm-empty { display: none; }
+
+        body.hyt-rm-on-map .hyt-rm-tabs { margin: 0 0 .5rem; }
+
+        body.hyt-rm-on-map #hyt-map-panel {
+            display: flex;
+            flex-direction: column;
+            height: var(--hyt-map-h, auto);
+            min-height: 0;
+        }
+
+        body.hyt-rm-on-map .hyt-map-layout {
+            flex: 1 1 auto;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        body.hyt-rm-on-map .hyt-map-canvas { height: 100%; min-height: 0; }
+
+        body.hyt-rm-on-map .hyt-map-rail { max-height: none; }
+
+        body.hyt-rm-on-map #hyt-map-status { margin: .4rem 0 0; }
+        /* a status line with nothing in it is a band with nothing in it, and the standing sentence
+           about where the map came from is the caption this tab is meant to be rid of; a failure
+           still prints */
+        body.hyt-rm-on-map #hyt-map-status:empty,
+        body.hyt-rm-on-map #hyt-map-status[data-caption] { display: none; }
+
+        /* The page's own gutter is the document's, and this tab is not a document: the measured
+           height already ends at the bottom of the screen, so the 96px the shell reserves for the
+           dock would put a scrollbar under a map that fits. */
+        body.hyt-ws-body.hyt-rm-on-map .hyt-workspace-main { padding-block: 8px 0; }
+        body.hyt-ws-body.hyt-rm-on-map .hyt-ws-section[data-ws-section="roadmap"] { padding-top: 0; }
+
+        /* A phone has no room for a rail under a map that fills the screen, and it does not need
+           one: pressing a card opens the sheet, which is the same block pinned to the bottom. */
+        @media (max-width: 720px) {
+            body.hyt-rm-on-map .hyt-map-rail { display: none; }
+            /* One row of controls on a phone. Wrapped, the bar took 92px of a 812px screen before
+               the map started, which is the band this tab is meant to be rid of. */
+            body.hyt-rm-on-map .hyt-map-bar { flex-wrap: nowrap; gap: .3rem; margin-bottom: .4rem; }
+            body.hyt-rm-on-map .hyt-map-bar .hyt-tool-btn { padding: .3rem .45rem; }
+            body.hyt-rm-on-map .hyt-map-bar .hyt-zoom-level { font-size: .72rem; }
+            body.hyt-rm-on-map #hyt-map-add-saved { font-size: .72rem; padding: .3rem .5rem; white-space: nowrap; }
+            body.hyt-rm-on-map .hyt-rm-tabs { margin-bottom: .35rem; }
+        }
+
         .hyt-map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
         .hyt-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 1rem; align-items: start; }
         @media (max-width: 1024px) { .hyt-map-layout { grid-template-columns: minmax(0, 1fr); } }
@@ -231,14 +291,24 @@
 
         .hyt-map-rail { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); padding: .9rem 1rem 1rem; max-height: clamp(460px, calc(100vh - 380px), 720px); overflow: auto; }
         .hyt-map-rail-title { margin: 0 0 .6rem; font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--color-muted-foreground); }
-        .hyt-map-steps { list-style: none; counter-reset: hyt-map-step; margin: 0; padding: 0; display: grid; gap: .5rem; }
-        .hyt-map-steps li { counter-increment: hyt-map-step; position: relative; padding-left: 2.1rem; display: grid; gap: .06rem; }
-        .hyt-map-steps li::before { content: counter(hyt-map-step); position: absolute; left: 0; top: .05rem; width: 1.45rem; height: 1.45rem; display: grid; place-items: center; border-radius: var(--radius-circle); background: var(--color-muted); color: var(--color-foreground); font-size: .7rem; font-weight: 800; }
-        .hyt-map-step-n { font-size: .95rem; font-weight: 800; line-height: 1.1; color: var(--color-foreground); font-variant-numeric: tabular-nums; }
-        .hyt-map-step-name { font-size: .76rem; font-weight: 700; color: var(--color-foreground); }
-        .hyt-map-step-why { font-size: .71rem; line-height: 1.4; color: var(--color-muted-foreground); }
+        /* The legend is content, not small grey print: one row per kind of thing on the map, each
+           with the colour that kind is drawn in on the canvas, the count at body size and the label
+           beside it at body size. No sentence, no ornament, nothing grey. */
+        .hyt-map-steps { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .3rem; }
+        .hyt-map-steps li {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .38rem .55rem; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+            background: var(--color-card);
+        }
+        .hyt-map-step-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--color-muted-foreground); }
+        .hyt-map-steps li.is-course .hyt-map-step-dot { background: var(--brand-500); }
+        .hyt-map-steps li.is-provider .hyt-map-step-dot { background: var(--neutral-400); }
+        .hyt-map-steps li.is-skill .hyt-map-step-dot { background: var(--success-600); }
+        .hyt-map-steps li.is-job .hyt-map-step-dot { background: var(--brand-900); }
+        .hyt-map-steps li.is-lines .hyt-map-step-dot { background: var(--color-primary); }
+        .hyt-map-step-n { font-size: .95rem; font-weight: 800; line-height: 1.1; color: var(--color-foreground); font-variant-numeric: tabular-nums; min-width: 1.5rem; }
+        .hyt-map-step-name { font-size: .86rem; font-weight: 600; line-height: 1.2; color: var(--color-foreground); }
         .hyt-map-note { margin: .8rem 0 0; padding: .55rem .65rem; border-radius: var(--radius-md); background: var(--color-muted); font-size: .73rem; line-height: 1.45; color: var(--color-foreground); }
-        .hyt-map-thin { margin: .6rem 0 0; font-size: .68rem; line-height: 1.4; color: var(--color-muted-foreground); }
         .hyt-map-focus { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--color-border); }
         .hyt-map-focus h3 { margin: 0 0 .5rem; font-size: .84rem; }
         .hyt-map-why { list-style: none; counter-reset: hyt-why; margin: 0; padding: 0; display: grid; gap: .45rem; }
