@@ -3044,6 +3044,11 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    vanishes. */
 .hyt-3d-inner { content-visibility: visible; contain: none; }
 .hyt-3d-card.is-flipped .hyt-3d-inner { transform: rotateY(180deg); }
+/* The dashboard's own grid is a dozen cards, not a catalogue page, and it is the one a reader
+   screenshots whole. Skipping the paint of the ones below the fold left nine of the twelve as empty
+   boxes in a full-page capture and in a fast scroll, so this grid opts out of the optimisation that
+   is worth it on the catalogue pages (hundreds of cards) and reads as a broken page here. */
+.hyt-unified-grid .hyt-3d-inner { content-visibility: visible; }
 /* A will-change hint on a layer that also carries a 3D perspective changes the box the browser
    reports and paints: measured on an internship card at 390, 300x466 at rest and 304.1x468.8 once
    flipped, so the card visibly grew as it turned over. The transition gets its own layer anyway,
