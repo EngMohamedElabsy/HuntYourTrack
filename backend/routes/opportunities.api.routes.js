@@ -63,6 +63,17 @@ router.get('/internships', asyncHandler(async (req, res) => {
   } catch (err) {
     extra = [];
   }
+  /* A search term filters the postings as well. They are merged in before the window, so while
+     they went in unfiltered every query answered at least one row that did not match what was
+     typed, and the total counted it: `?q=zzzznomatch` answered the demo posting. The comparison
+     here is the same substring test the LIKE above applies to the catalogue, over the fields the
+     posting card shows, so one term searches the whole list the way it searches the catalogue. */
+  if (req.query.q) {
+    const term = String(req.query.q).trim().toLowerCase();
+    extra = extra.filter((posting) => [posting.title, posting.orgName, posting.desc, posting.location]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(term)));
+  }
   /* The window over the merged list. `offset` counts from the first posting, so a page that starts
      inside the postings takes the rest of them and fills up from the top of the catalogue; a page
      past them is a catalogue page shifted by how many there are. */

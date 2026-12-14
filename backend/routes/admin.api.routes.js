@@ -8,6 +8,7 @@ const express = require('express');
 const path = require('path');
 const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
+const { normaliseArabicName } = require('../lib/arabic-names');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
 const hierarchy = require('../lib/admin-hierarchy');
@@ -127,8 +128,11 @@ router.get('/admin/users', ...adminScope('manage_users'), asyncHandler(async (re
   const params = [];
   if (req.query.q) {
     const like = likeTerm(req.query.q);
-    where.push('(u.email LIKE ? OR u.full_name LIKE ?)');
-    params.push(like, like);
+    /* The Arabic name is searched on its folded form (lib/arabic-names.js), the Latin one as it is
+       stored. A term in one script cannot match a name in the other, so an Arabic query answers
+       Arabic names or nothing. */
+    where.push('(u.email LIKE ? OR u.full_name LIKE ? OR u.full_name_ar_norm LIKE ?)');
+    params.push(like, like, likeTerm(normaliseArabicName(req.query.q)));
   }
   if (req.query.role && req.query.role !== 'all') { where.push('u.role = ?'); params.push(req.query.role); }
   /* A removed account drops out of the list, and the list can be filtered by status the way the
