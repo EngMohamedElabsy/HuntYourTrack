@@ -145,6 +145,11 @@
     var err = $('cvm-error');
     if (err) { err.hidden = true; err.textContent = ''; }
 
+    /* the text the run was given: kept so the result can be written to the account, which is
+       where every surface that shows a CV number reads it from */
+    var sentText = form && typeof form.get === 'function' ? String(form.get('text') || '') : '';
+    var sentFile = form && typeof form.get === 'function' ? form.get('file') : null;
+
     startStep('read', 'Uploading the file and reading the text out of it');
     var readRow = steps.read;
     if (readRow && meta && meta.label) {
@@ -164,6 +169,15 @@
     }).then(function (result) {
       if (!result) return;
       render(result, meta);
+      /* stored through the same route the dashboard writes, so the CV panel and this page's
+         figures show the number the account holds rather than a number made in this tab */
+      var name = (meta && meta.name) || (sentFile && sentFile.name) || 'cv.txt';
+      if (sentText) storeOnAccount(sentText, result, name);
+      else if (sentFile) {
+        Promise.resolve().then(function () { return textFromFile(sentFile); })
+          .then(function (read) { storeOnAccount(typeof read === 'string' ? read : (read && read.text), result, name); })
+          .catch(function () { /* the file could not be read twice: the run stays in this tab */ });
+      }
     }).catch(function (failure) {
       var row = steps.read || startStep('read', 'The check');
       if (row) {
@@ -672,6 +686,10 @@
         readMs: readMs,
       }).then(function (result) {
         render(result, meta);
+        /* the run is kept on the account, because the dashboard's CV panel and this page's
+           figures read the stored record and nothing else: a check that lived only in this tab
+           showed one number here and another there, and was gone on the next load */
+        storeOnAccount(text, result, (meta && meta.name) || (read && read.name) || 'cv.txt');
       });
     }).catch(function (failure) {
       var row = steps.read || startStep('read', 'The check');
@@ -687,6 +705,33 @@
     }).then(function () {
       setBusy(false);
     });
+  }
+
+  /* ---- the run, kept on the account ------------------------------------ */
+
+  /* Same route the dashboard writes, with the same fields: PUT /auth/cv keeps the text, the
+   * score, the scale and the skills, and every surface that shows a CV number reads it back
+   * from there. A run that is not stored is a number in one tab. */
+  function storeOnAccount(text, result, fileName) {
+    var token = '';
+    try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return; }
+    if (!token || !result || !text) return;
+    var payload = {
+      text: String(text),
+      fileName: String(fileName || 'cv.txt').slice(0, 160),
+      score: typeof result.atsScore === 'number' ? result.atsScore : null,
+      max: 100,
+      skills: Array.isArray(result.skills) ? result.skills : [],
+      postings: Number(result.postingsWithSkills) || 0,
+    };
+    fetch(apiBase() + '/auth/cv', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(function (res) {
+      if (!res.ok) return;
+      document.dispatchEvent(new CustomEvent('hyt:cv-stored'));
+    }).catch(function () { /* stays in this tab, and the page says nothing it did not do */ });
   }
 
   /* ---- the page's own states ------------------------------------------- */
