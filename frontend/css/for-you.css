@@ -240,6 +240,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* The clamp cut the second line mid-word ("...retail data with") with nothing to say a word was
+     missing, which reads as a rendering fault rather than as a shortened title. The ellipsis is
+     the only thing that says the title goes on. */
+  text-overflow: ellipsis;
   min-height: 2.7em;
 }
 
@@ -269,6 +273,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: ellipsis;
   min-height: 2.7em;
 }
 
