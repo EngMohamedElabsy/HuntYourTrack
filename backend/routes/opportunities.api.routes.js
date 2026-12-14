@@ -268,7 +268,8 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
     `SELECT a.*, c.external_id AS course_external, c.title AS course_title,
             i.external_id AS internship_external, i.title AS internship_title,
             j.external_id AS job_external, j.title AS job_title,
-            a.posting_id AS posting_external, p.title AS posting_title
+            a.posting_id AS posting_external, p.title AS posting_title,
+            p.org AS posting_org, p.employer_name AS posting_employer
        FROM applications a
        LEFT JOIN courses c ON c.id = a.course_id
        LEFT JOIN internships i ON i.id = a.internship_id

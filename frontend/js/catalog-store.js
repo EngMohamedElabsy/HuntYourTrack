@@ -1917,9 +1917,15 @@
             .replace(/\s*&\s*/g, ', ')
             .replace(/\s*\/\s*/g, ', ')
             .replace(/\s+/g, ' ').trim();
+        /* A record's own answer first; where it has none, the line authored for its track, which
+           says who the track serves rather than inventing anything about this row. A row whose
+           track has no line keeps the block off the card. */
+        const trackLine = window.HYT_LABELS && window.HYT_LABELS.trackAudience
+            ? window.HYT_LABELS.trackAudience(item.faculty || item.discipline || item.track || '')
+            : '';
         const forLine = isCourse
-            ? stageLabel.replace(/\s*&\s*/g, ' and ')
-            : (window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || ''));
+            ? (stageLabel.replace(/\s*&\s*/g, ' and ') || trackLine)
+            : ((window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) || trackLine);
         const givesLine = isCourse ? String(item.certificate || '').trim() : String(item.stipend || item.stipendEn || '').trim();
         // "General" is the catalog's way of saying it filed the row nowhere, so it is not
         // printed as a field: a student learns nothing from it, and the same word fills 3,783 rows.
@@ -1959,7 +1965,16 @@
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
         backFacts.push(['Type', isCourse ? 'Course' : (isJob ? 'Job' : 'Internship')]);
 
-        const mediaBand = !hasVisual ? '' : isBannerOrLogoThumb ? `
+        /* A record with no cover used to print no band at all, so its card started 190px higher than
+           the card beside it: in one For you row two titles sat at 2167 and the third at 2357, and the
+           row read as broken rather than as a course with no picture. US94 closed the band so a card
+           would not hold an empty block; that was written when the alternative was a blank box with a
+           shimmer on it. The band is back for this case, at the height a cover occupies, and it carries
+           nothing: no plate, no initials, no invented colour - only the card's own muted surface, so a
+           missing picture reads as deliberate. aria-hidden keeps it out of a screen reader's way. */
+        const emptyBand = !hasVisual ? `
+            <div class="hyt-card-media is-empty-band" aria-hidden="true"></div>` : '';
+        const mediaBand = !hasVisual ? emptyBand : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>

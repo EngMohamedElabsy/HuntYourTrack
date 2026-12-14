@@ -160,6 +160,35 @@
     return labelCase(k);
   }
 
+  /* ── who a track is for ───────────────────────────────────────────────────
+     One sentence per track, authored once for the track and never per record: the catalog is thin
+     (of 10,243 courses 2,584 state an academic level and 1,717 sit on an authored roadmap), so a
+     card that had to answer "who is this for" from the row itself answered nothing on most rows.
+     Each sentence repeats only what that track's own course descriptions say. A track with no
+     line here prints nothing: a guess is worse than a blank, and agriculture holds three rows that
+     are not agriculture at all. */
+  var TRACK_AUDIENCE = {
+    'computers-ai': 'For people building a technical career: programming from first principles, web and app development, artificial intelligence, data and security.',
+    business: 'For people running or joining a business: finance, marketing, operations, brand and project work.',
+    design: 'For people who shape how things look and work: graphics, 3D modelling, interior and product design.',
+    engineering: 'For engineers working on machines, materials and systems, from mechanics and robotics to manufacturing.',
+    data: 'For people who work with numbers and evidence: statistics, analysis and handling data that is incomplete or messy.',
+    science: 'For people studying the physical and natural world: astronomy, biology, chemistry and the environment.',
+    health: 'For people working in health and care: public health, mental health, clinical skills and how care is paid for.',
+    medicine: 'For clinicians and researchers: the body, disease, clinical practice and medical research methods.',
+    law: 'For people working with rules and agreements: copyright, contract drafting, regulation and public policy.',
+    languages: 'For people learning a language, from first characters in Chinese or Korean to English for study and work.',
+    commerce: 'For people starting to sell online: digital marketing, e-commerce and the workplace skills around them.',
+    general: 'For learners picking up study skills, teaching practice or personal development rather than a job skill.'
+  };
+
+  /* The line for the track a row sits in, or '' when the track has none. Only a value this file
+     already knows as a track can match, so hand-typed words never pull a sentence off the map. */
+  function trackAudience(v) {
+    var k = discipline(v);
+    return (k && TRACK_AUDIENCE[k]) ? TRACK_AUDIENCE[k] : '';
+  }
+
   /* Is this value a discipline the catalogue keeps, or words a person typed?
      A track or faculty is a slug from a list this file already names, so it can be checked.
      A row an administrator added by hand carries whatever was on the page it was read from -
@@ -409,6 +438,7 @@
     trackLabel: trackLabel,
     facultyLabel: facultyLabel,
     discipline: discipline,
+    trackAudience: trackAudience,
     jobType: jobType,
     jobTypeGroup: jobTypeGroup,
     jobTypeLabel: jobTypeLabel,
