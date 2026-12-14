@@ -155,6 +155,14 @@ function requireAuth(req, res, next) {
   next();
 }
 
+/* A route that answers signed in or signed out. Taking an invitation up is both: an account that
+   already exists joins its company, and a person with no account sets one up from the same link. */
+function optionalAuth(req, res, next) {
+  const user = currentUser(req);
+  if (user) req.user = user;
+  next();
+}
+
 function adminOnly(req, res, next) {
   const user = currentUser(req);
   if (!user) return next(new ApiError(401, 'Authentication required.'));
@@ -444,6 +452,9 @@ function ensureDemoEmployerPostings() {
     s.postings.push({
       posting_id: seat.postingId,
       employer_user_id: employer.id,
+      /* The demo posting is written by the account that owns it, and says so: a row with no author
+         would print 0 beside the only person on the team while the strip counted the posting. */
+      created_by_user_id: employer.id,
       employer_name: employer.full_name || null,
       ...clean,
       status: 'approved_permanent',
@@ -3505,6 +3516,11 @@ router.post('/opportunities', requireAuth, (req, res, next) => {
   if (user.role !== 'employer' && user.role !== 'admin') {
     return next(new ApiError(403, 'An employer or administrator account is required to post an opportunity.'));
   }
+  /* What a seat may do is the role table's answer, not the page's: a screener reads the queue and
+     decides applications, and publishing is refused here rather than hidden on the screen. */
+  const seat = seatOf(user);
+  const refused = seatRefusal(seat, 'postings.manage');
+  if (refused) return next(refused);
   let clean;
   try {
     clean = postingsLib.normalize(req.body);
@@ -3514,8 +3530,11 @@ router.post('/opportunities', requireAuth, (req, res, next) => {
   const s = loadState();
   const row = {
     posting_id: postingsLib.newId(),
-    employer_user_id: user.id,
-    employer_name: user.name || null,
+    /* The posting belongs to the company, and records which seat wrote it. A second person on the
+       same account publishes into the same list; the row still says who wrote it. */
+    employer_user_id: seat.companyId,
+    created_by_user_id: user.id,
+    employer_name: user.name || user.full_name || null,
     ...clean,
     status: 'pending',
     decided_by: null,
@@ -3529,7 +3548,8 @@ router.post('/opportunities', requireAuth, (req, res, next) => {
 
 router.get('/opportunities/mine', requireAuth, (req, res) => {
   const s = loadState();
-  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
+  const company = companyIdOf(req.user);
+  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(company));
   res.json({ success: true, mode: 'lite', count: mine.length, postings: mine.map(postingsLib.toApi) });
 });
 
@@ -3545,14 +3565,16 @@ function ownPosting(req, res, next) {
     next(new ApiError(404, 'No posting with that id.'));
     return null;
   }
-  if (String(row.employer_user_id) !== String(req.user.id) && req.user.role !== 'admin') {
-    next(new ApiError(403, 'That posting belongs to another employer.'));
+  if (String(row.employer_user_id) !== String(companyIdOf(req.user)) && req.user.role !== 'admin') {
+    next(new ApiError(403, 'That posting belongs to another company.'));
     return null;
   }
   return { s, row };
 }
 
 router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
+  const refusedEdit = seatRefusal(seatOf(req.user), 'postings.manage');
+  if (refusedEdit) return next(refusedEdit);
   const found = ownPosting(req, res, next);
   if (!found) return;
   let clean;
@@ -3576,6 +3598,8 @@ router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
 });
 
 router.delete('/opportunities/:id', requireAuth, (req, res, next) => {
+  const refusedDelete = seatRefusal(seatOf(req.user), 'postings.manage');
+  if (refusedDelete) return next(refusedDelete);
   const found = ownPosting(req, res, next);
   if (!found) return;
   const at = found.s.postings.indexOf(found.row);
@@ -3626,7 +3650,8 @@ router.get('/employer/approvals', requireAuth, (req, res, next) => {
 
 function employerApprovals(req, res) {
   const s = loadState();
-  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
+  const company = companyIdOf(req.user);
+  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(company));
   const api = mine.map(postingsLib.toApi);
   /* The decision names the admin who made it, not just an id: "who approved what" is the question
      this page exists to answer. */
@@ -3671,7 +3696,8 @@ const APPLICANT_STATUSES = applicantsLib.STATUSES;
 const EMPLOYER_DECISIONS = applicantsLib.DECISIONS;
 
 function employerApplicantRows(s, user) {
-  const mine = (s.postings || []).filter((p) => String(p.employer_user_id) === String(user.id));
+  const company = companyIdOf(user);
+  const mine = (s.postings || []).filter((p) => String(p.employer_user_id) === String(company));
   const byPosting = new Map(mine.map((p) => [String(p.posting_id), p]));
   /* A posting application is stored here as target_type 'internship' with the posting id in
      target_id, because this layer accepts any id; 'posting' is the type the MySQL layer stores
@@ -3716,6 +3742,9 @@ router.patch('/employer/applicants/:id', requireAuth, (req, res, next) => {
   if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
     return next(new ApiError(403, 'Requires role: employer or admin'));
   }
+  const seat = seatOf(req.user);
+  const refused = seatRefusal(seat, 'applicants.decide');
+  if (refused) return next(refused);
   const status = String((req.body || {}).status || '').trim();
   if (!EMPLOYER_DECISIONS.includes(status)) {
     return next(new ApiError(400, `status must be one of ${EMPLOYER_DECISIONS.join(', ')}`));
@@ -4042,6 +4071,414 @@ router.get('/badges', requireAuth, (req, res) => {
     total: badges.length,
     badges,
     computedAt: new Date().toISOString(),
+  });
+});
+
+/* ---------------------------------------------------------------- employer seats (lite)
+ *
+ * The twin of backend/routes/employers.api.routes.js and migration 056. Same paths, same bodies,
+ * same refusals, and the same role table: what a role may do is read from
+ * backend/lib/employer-membership.js here too, so the browser walk and the MySQL stack cannot
+ * disagree about what a screener is allowed to do.
+ *
+ * The rows live in the lite state file the way the MySQL rows live in employer_members and
+ * employer_invitations: one row per seat (member_user_id is unique, one company per account) and
+ * one row per invitation, keyed by the hash of its token.
+ */
+const EMPLOYER_SEATS = require('../lib/employer-membership');
+const SEAT_INVITE_DAYS = 7;
+const seatHash = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+
+/* Which company this account works for. An employer account with no seat row is its own company
+   and its own owner, which is what the SQL resolver answers for an account created since 056. */
+function seatOf(user) {
+  if (!user) return null;
+  const s = loadState();
+  const any = (s.members || []).find((m) => String(m.member_user_id) === String(user.id));
+  const row = any && any.status === 'active' ? any : null;
+  if (row) return { companyId: row.employer_user_id, role: row.role, permissions: EMPLOYER_SEATS.permissionsOf(row.role) };
+  /* A seat that was removed is the answer, and the answer is no company: the same rule as
+     backend/lib/employer-membership.js, so the two layers cannot disagree about a removed person. */
+  if (any) return null;
+  if (user.role === 'employer') return { companyId: user.id, role: 'owner', permissions: EMPLOYER_SEATS.permissionsOf('owner') };
+  if (user.role === 'admin') {
+    return { companyId: user.id, role: 'admin', permissions: EMPLOYER_SEATS.ROLE_NAMES.flatMap((n) => EMPLOYER_SEATS.permissionsOf(n)) };
+  }
+  return null;
+}
+
+function seatRefusal(seat, permission) {
+  if (seat && seat.permissions.includes(permission)) return null;
+  const label = (EMPLOYER_SEATS.ROLES[seat && seat.role] || {}).label || 'Seat';
+  return new ApiError(403, `A ${String(label).toLowerCase()} seat cannot do this: ${EMPLOYER_SEATS.PERMISSION_WORDS[permission] || permission}.`);
+}
+
+/* The company's display name: the organisation the account publishes under, newest posting first.
+   The account's full_name is the person who registered it, and printing that as the company told an
+   invitee they were joining a human being. Null when the account has published nothing - the page
+   then leaves the company row out instead of inventing one. */
+function companyNameFor(companyId) {
+  const posts = (loadState().postings || [])
+    .filter((p) => String(p.employer_user_id) === String(companyId) && String(p.org || '').trim())
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  return posts.length ? String(posts[0].org).trim() : null;
+}
+
+function inviterNameFor(accountId) {
+  if (!accountId) return null;
+  const row = loadState().users.find((u) => String(u.id) === String(accountId));
+  return row ? (row.full_name || null) : null;
+}
+
+/* The company the employer queries below act for. Defined here and used by the posting and
+   applicant handlers above: one answer to "whose rows are these", never the caller's own id. */
+function companyIdOf(user) {
+  const seat = seatOf(user);
+  return seat ? seat.companyId : user.id;
+}
+
+function liteSeatCounts(companyId) {
+  const s = loadState();
+  const members = (s.members || []).filter((m) => String(m.employer_user_id) === String(companyId) && m.status === 'active');
+  const openInvites = (s.invitations || []).filter((i) => String(i.employer_user_id) === String(companyId)
+    && !i.accepted_at && !i.revoked_at && new Date(i.expires_at).getTime() > Date.now());
+  const postings = (s.postings || []).filter((p) => String(p.employer_user_id) === String(companyId));
+  const postingIds = new Set(postings.map((p) => String(p.posting_id)));
+  const waiting = (s.applications || []).filter((a) => postingIds.has(String(a.target_id)) && (a.status === 'submitted' || a.status === 'in_review'));
+  return {
+    members: members.length,
+    invitations: openInvites.length,
+    postings: postings.length,
+    waiting: waiting.length,
+    sources: {
+      members: 'employer_members, active rows for this company',
+      invitations: 'employer_invitations, open and unexpired',
+      postings: 'employer_postings, rows owned by this company',
+      waiting: 'applications joined to this company\'s postings, status submitted or in_review',
+    },
+    countedAt: new Date().toISOString(),
+  };
+}
+
+function liteSeatPayload(seat) {
+  const role = EMPLOYER_SEATS.ROLES[seat.role] || null;
+  return {
+    company: { id: seat.companyId, name: companyNameFor(seat.companyId) },
+    role: seat.role,
+    roleLabel: role ? role.label : seat.role,
+    summary: role ? role.summary : null,
+    permissions: seat.permissions,
+    permissionsInWords: seat.permissions.map((p) => EMPLOYER_SEATS.PERMISSION_WORDS[p] || p),
+    roles: EMPLOYER_SEATS.roleCatalogue(),
+  };
+}
+
+router.get('/employers/me', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  res.json({ success: true, mode: 'lite', ...liteSeatPayload(seat), counts: liteSeatCounts(seat.companyId) });
+});
+
+router.get('/employers/team', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  const refused = seatRefusal(seat, 'company.read');
+  if (refused) return next(refused);
+  const s = loadState();
+  s.members = s.members || [];
+  /* The account that owns the company is an owner seat even before a row was written for it: the
+     same fallback seatOf() applies, made visible in the list so the screen never shows a team of
+     one empty table. */
+  const owner = s.users.find((u) => String(u.id) === String(seat.companyId));
+  const hasOwnerRow = s.members.some((m) => String(m.employer_user_id) === String(seat.companyId) && String(m.member_user_id) === String(seat.companyId));
+  if (owner && !hasOwnerRow) {
+    s.members.push({
+      id: nextId(), employer_user_id: seat.companyId, member_user_id: seat.companyId, role: 'owner',
+      status: 'active', invited_by: null, joined_at: owner.created_at || new Date().toISOString(),
+      removed_at: null, removed_by: null,
+    });
+    saveState();
+  }
+  const rows = s.members.filter((m) => String(m.employer_user_id) === String(seat.companyId));
+  const members = rows.map((m) => {
+    const account = s.users.find((u) => String(u.id) === String(m.member_user_id)) || {};
+    const postings = (s.postings || []).filter((p) => String(p.employer_user_id) === String(seat.companyId) && String(p.created_by_user_id) === String(m.member_user_id)).length;
+    const decisions = (s.applications || []).filter((a) => String(a.decided_by) === String(m.member_user_id)
+      && (s.postings || []).some((p) => String(p.posting_id) === String(a.target_id) && String(p.employer_user_id) === String(seat.companyId))).length;
+    return {
+      id: m.id,
+      accountId: m.member_user_id,
+      name: account.full_name || null,
+      email: account.email || null,
+      role: m.role,
+      roleLabel: (EMPLOYER_SEATS.ROLES[m.role] || {}).label || m.role,
+      status: m.status,
+      joinedAt: m.joined_at,
+      removedAt: m.removed_at || null,
+      postings,
+      decisions,
+      isYou: String(m.member_user_id) === String(req.user.id),
+    };
+  }).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : String(a.joinedAt).localeCompare(String(b.joinedAt))));
+  const invitations = (s.invitations || [])
+    .filter((i) => String(i.employer_user_id) === String(seat.companyId))
+    .map((i) => ({
+      id: i.id,
+      email: i.email,
+      role: i.role,
+      roleLabel: (EMPLOYER_SEATS.ROLES[i.role] || {}).label || i.role,
+      createdAt: i.created_at,
+      expiresAt: i.expires_at,
+      state: i.accepted_at ? 'accepted' : (i.revoked_at ? 'revoked' : (new Date(i.expires_at).getTime() < Date.now() ? 'expired' : 'open')),
+    }))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  res.json({
+    success: true,
+    mode: 'lite',
+    ...liteSeatPayload(seat),
+    counts: liteSeatCounts(seat.companyId),
+    members,
+    invitations,
+  });
+});
+
+router.post('/employers/invitations', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  const refused = seatRefusal(seat, 'team.manage');
+  if (refused) return next(refused);
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+  const role = String(body.role || 'screener').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return next(new ApiError(400, 'A valid email address is required.'));
+  if (!EMPLOYER_SEATS.isRole(role)) return next(new ApiError(400, `role must be one of ${EMPLOYER_SEATS.ROLE_NAMES.join(', ')}`));
+  const s = loadState();
+  const seated = (s.members || []).some((m) => String(m.employer_user_id) === String(seat.companyId) && m.status === 'active'
+    && String(((s.users.find((u) => String(u.id) === String(m.member_user_id)) || {}).email || '')).toLowerCase() === email);
+  if (seated) return next(new ApiError(409, 'That address already has a seat on this account.'));
+  s.invitations = s.invitations || [];
+  s.invitations.forEach((i) => {
+    if (String(i.employer_user_id) === String(seat.companyId) && String(i.email).toLowerCase() === email && !i.accepted_at && !i.revoked_at) {
+      i.revoked_at = new Date().toISOString();
+    }
+  });
+  const token = crypto.randomBytes(24).toString('hex');
+  const row = {
+    id: nextId(),
+    employer_user_id: seat.companyId,
+    email,
+    role,
+    token_hash: seatHash(token),
+    invited_by: req.user.id,
+    created_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + SEAT_INVITE_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    accepted_at: null,
+    accepted_by: null,
+    revoked_at: null,
+  };
+  s.invitations.push(row);
+  saveState();
+  res.status(201).json({
+    success: true,
+    mode: 'lite',
+    invitation: { id: row.id, email, role, roleLabel: (EMPLOYER_SEATS.ROLES[role] || {}).label || role, expiresAt: row.expires_at },
+    acceptUrl: `/pages/invite.html?token=${token}`,
+    note: 'This link is shown once. Send it to the person; it works once and expires in 7 days.',
+  });
+});
+
+/* The same read as the MySQL route: who invited this link, for which address, and why it cannot be
+   used when it cannot. Nothing here changes state. */
+router.get('/invitations/open', (req, res, next) => {
+  const token = String((req.query || {}).token || '').trim();
+  if (!token) return next(new ApiError(400, 'An invitation token is required.'));
+  const s = loadState();
+  const row = (s.invitations || []).find((i) => i.token_hash === seatHash(token));
+  if (!row) return next(new ApiError(404, 'No invitation matches this link. Ask the company to send you a new one.'));
+  if (row.accepted_at) return next(new ApiError(410, 'This invitation has already been used. If that was you, sign in; if it was not, ask the company for a new link.'));
+  if (row.revoked_at) return next(new ApiError(410, 'The company cancelled this invitation. Ask them to send you a new one.'));
+  if (new Date(row.expires_at).getTime() < Date.now()) return next(new ApiError(410, 'This invitation has expired. Ask the company to send you a new one.'));
+  const company = companyNameFor(row.employer_user_id);
+  res.json({
+    success: true,
+    mode: 'lite',
+    invitation: {
+      email: row.email,
+      role: row.role,
+      roleLabel: (EMPLOYER_SEATS.ROLES[row.role] || {}).label || row.role,
+      summary: (EMPLOYER_SEATS.ROLES[row.role] || {}).summary || null,
+      expiresAt: row.expires_at,
+      company: company ? { id: row.employer_user_id, name: company } : null,
+      invitedBy: inviterNameFor(row.invited_by),
+    },
+  });
+});
+
+router.post('/invitations/accept', optionalAuth, (req, res, next) => {
+  const body = req.body || {};
+  const token = String(body.token || '').trim();
+  if (!token) return next(new ApiError(400, 'An invitation token is required.'));
+  const s = loadState();
+  s.invitations = s.invitations || [];
+  const invitation = s.invitations.find((i) => i.token_hash === seatHash(token)
+    && !i.accepted_at && !i.revoked_at && new Date(i.expires_at).getTime() > Date.now());
+  if (!invitation) {
+    return next(new ApiError(404, 'This invitation is not open: it was used, revoked or has expired. Ask the company for a new one.'));
+  }
+  const email = String(invitation.email).trim().toLowerCase();
+  let accountId = null;
+  let created = false;
+  if (req.user) {
+    const mine = String(req.user.email || '').trim().toLowerCase();
+    if (mine !== email) {
+      return next(new ApiError(403, `This invitation is for ${email}. Sign in as that account, or open the link in a browser where you are not signed in to set that account up.`));
+    }
+    accountId = req.user.id;
+  } else {
+    const name = String(body.name || '').trim();
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!name) return next(new ApiError(400, 'Your name is required.'));
+    if (password.length < 8) return next(new ApiError(400, 'Password must be at least 8 characters.'));
+    const existing = s.users.find((u) => String(u.email || '').toLowerCase() === email);
+    if (existing) return next(new ApiError(409, 'An account with this email already exists. Sign in and open the link again.'));
+    accountId = nextId();
+    s.users.push({
+      id: accountId,
+      uuid: crypto.randomUUID(),
+      email,
+      full_name: name,
+      password_hash: bcrypt.hashSync(password, 10),
+      role: 'employer',
+      faculty: null,
+      department: null,
+      country: body.country || null,
+      avatar_url: null,
+      bio: null,
+      email_verified: 1,
+      scopes: [],
+      status: 'active',
+      created_at: new Date().toISOString(),
+      last_login_at: null,
+    });
+    created = true;
+  }
+  s.members = s.members || [];
+  const held = s.members.find((m) => String(m.member_user_id) === String(accountId));
+  if (held && held.status === 'active' && String(held.employer_user_id) !== String(invitation.employer_user_id)) {
+    return next(new ApiError(409, 'This account already works for another company. One account belongs to one company.'));
+  }
+  if (held && held.status === 'active') {
+    invitation.accepted_at = new Date().toISOString();
+    invitation.accepted_by = accountId;
+    saveState();
+    const sameCompany = companyNameFor(invitation.employer_user_id);
+    return res.json({ success: true, mode: 'lite', joined: true, alreadyMember: true, company: sameCompany ? { id: invitation.employer_user_id, name: sameCompany } : null, invitedBy: inviterNameFor(invitation.invited_by), role: held.role, created: false });
+  }
+  if (held) {
+    held.status = 'active';
+    held.role = invitation.role;
+    held.employer_user_id = invitation.employer_user_id;
+    held.joined_at = new Date().toISOString();
+    held.removed_at = null;
+    held.removed_by = null;
+    held.invited_by = invitation.invited_by;
+  } else {
+    s.members.push({
+      id: nextId(),
+      employer_user_id: invitation.employer_user_id,
+      member_user_id: accountId,
+      role: invitation.role,
+      status: 'active',
+      invited_by: invitation.invited_by,
+      joined_at: new Date().toISOString(),
+      removed_at: null,
+      removed_by: null,
+    });
+  }
+  invitation.accepted_at = new Date().toISOString();
+  invitation.accepted_by = accountId;
+  saveState();
+  const joinedCompany = companyNameFor(invitation.employer_user_id);
+  res.status(created ? 201 : 200).json({
+    success: true,
+    mode: 'lite',
+    joined: true,
+    created,
+    company: joinedCompany ? { id: invitation.employer_user_id, name: joinedCompany } : null,
+    invitedBy: inviterNameFor(invitation.invited_by),
+    role: invitation.role,
+    roleLabel: (EMPLOYER_SEATS.ROLES[invitation.role] || {}).label || invitation.role,
+    signInRequired: created,
+  });
+});
+
+router.delete('/employers/invitations/:id', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  const refused = seatRefusal(seat, 'team.manage');
+  if (refused) return next(refused);
+  const s = loadState();
+  const row = (s.invitations || []).find((i) => String(i.id) === String(req.params.id) && String(i.employer_user_id) === String(seat.companyId));
+  if (!row) return next(new ApiError(404, 'No invitation with that id.'));
+  if (row.accepted_at) return next(new ApiError(409, 'That invitation was already taken up. Remove the seat instead.'));
+  row.revoked_at = row.revoked_at || new Date().toISOString();
+  saveState();
+  res.json({ success: true, mode: 'lite', revoked: row.id });
+});
+
+router.patch('/employers/team/:id', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  const refused = seatRefusal(seat, 'team.manage');
+  if (refused) return next(refused);
+  const role = String((req.body || {}).role || '').trim().toLowerCase();
+  if (!EMPLOYER_SEATS.isRole(role)) return next(new ApiError(400, `role must be one of ${EMPLOYER_SEATS.ROLE_NAMES.join(', ')}`));
+  const s = loadState();
+  const member = (s.members || []).find((m) => String(m.id) === String(req.params.id)
+    && String(m.employer_user_id) === String(seat.companyId) && m.status === 'active');
+  if (!member) return next(new ApiError(404, 'No seat with that id on this account.'));
+  if (member.role === role) {
+    return res.json({ success: true, mode: 'lite', unchanged: true, member: { id: member.id, role } });
+  }
+  const owners = s.members.filter((m) => String(m.employer_user_id) === String(seat.companyId) && m.status === 'active' && m.role === 'owner');
+  if (member.role === 'owner' && role !== 'owner' && owners.length <= 1) {
+    return next(new ApiError(409, 'This is the only owner. Give someone else the owner role first.'));
+  }
+  member.role = role;
+  member.updated_at = new Date().toISOString();
+  saveState();
+  res.json({ success: true, mode: 'lite', member: { id: member.id, role, roleLabel: (EMPLOYER_SEATS.ROLES[role] || {}).label || role } });
+});
+
+router.delete('/employers/team/:id', requireAuth, (req, res, next) => {
+  const seat = seatOf(req.user);
+  if (!seat) return next(new ApiError(403, 'This account does not work for a company.'));
+  const refused = seatRefusal(seat, 'team.manage');
+  if (refused) return next(refused);
+  const s = loadState();
+  const member = (s.members || []).find((m) => String(m.id) === String(req.params.id)
+    && String(m.employer_user_id) === String(seat.companyId) && m.status === 'active');
+  if (!member) return next(new ApiError(404, 'No seat with that id on this account.'));
+  if (String(member.member_user_id) === String(req.user.id)) {
+    return next(new ApiError(409, 'You cannot remove your own seat. Ask another owner to do it.'));
+  }
+  const owners = s.members.filter((m) => String(m.employer_user_id) === String(seat.companyId) && m.status === 'active' && m.role === 'owner');
+  if (member.role === 'owner' && owners.length <= 1) {
+    return next(new ApiError(409, 'This is the only owner. Give someone else the owner role first.'));
+  }
+  const keptPostings = (s.postings || []).filter((p) => String(p.employer_user_id) === String(seat.companyId) && String(p.created_by_user_id) === String(member.member_user_id)).length;
+  const keptDecisions = (s.applications || []).filter((a) => String(a.decided_by) === String(member.member_user_id)
+    && (s.postings || []).some((p) => String(p.posting_id) === String(a.target_id) && String(p.employer_user_id) === String(seat.companyId))).length;
+  member.status = 'removed';
+  member.removed_at = new Date().toISOString();
+  member.removed_by = req.user.id;
+  saveState();
+  res.json({
+    success: true,
+    mode: 'lite',
+    removed: member.id,
+    kept: { postings: keptPostings, decisions: keptDecisions },
+    note: 'Their postings and decisions stay with the account. The seat stops working immediately; the rows keep their name.',
   });
 });
 
