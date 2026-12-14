@@ -176,8 +176,21 @@
     return { checked: true, issuer: hit.name, page: hit.page };
   }
 
+  /* What a row proves. The account's rows arrive with the answer already in them: the backend
+     decides issuer_checked once, in SQL, and the demo store answers with the same block, so this
+     function reads it rather than testing the URL a second time. A second copy of that rule is
+     exactly how the strip and a badge come to count the same account differently.
+     A row with no evidence block is one from the browser-only store, written when nobody was
+     signed in; there is no server behind it, so the browser is the only thing that can read it and
+     checkLink is still the rule for that store alone. */
   function stateOf(record) {
     if (!record) return 'claimed';
+    var ev = record.evidence;
+    if (ev && typeof ev === 'object') {
+      if (ev.issuer_checked) return 'checked';
+      if (ev.present && (ev.kind === 'file' || ev.kind === 'both')) return 'attached';
+      return 'claimed';
+    }
     if (record.link && checkLink(record.link, record.issuer).checked) return 'checked';
     if (record.file && record.file.kept) return 'attached';
     return 'claimed';
@@ -187,12 +200,29 @@
      and does not prove - a badge nobody can read is a badge nobody can trust. */
   function whyOf(record) {
     var state = stateOf(record);
+    var ev = record.evidence && typeof record.evidence === 'object' ? record.evidence : null;
     if (state === 'checked') {
+      /* the page the backend recognised, in the backend's own phrase */
+      if (ev && ev.issuer_page) return 'The link is ' + ev.issuer_page + '. We checked the address, not that you finished.';
       var hit = checkLink(record.link, record.issuer);
       return 'The link is ' + hit.page + '. We checked the address, not that you finished.';
     }
     if (state === 'attached') {
       return 'The certificate is kept ' + whereKept() + '. Nobody has checked it.';
+    }
+    if (ev) {
+      /* the account's own answer, in the backend's own words: a link it read and did not
+         recognise, or one that belongs to an issuer other than the one named. */
+      if (ev.issuer_page && ev.issuer && !ev.issuer_checked) {
+        return 'The link is ' + ev.issuer_page + ', which belongs to ' + ev.issuer + ', not ' + record.issuer + '.';
+      }
+      if (record.link) return 'The link is not on an issuer verification page we know, so it stays a claim.';
+      if (record.file && record.file.kept === false) {
+        return record.file.why === 'too-large'
+          ? 'The file was too large to keep here, so only its name and date are saved. Add a link or a smaller file.'
+          : 'This browser had no room for the file, so only its name and date are saved.';
+      }
+      return 'Your word only. Add the certificate or the issuer link and this stops being a claim.';
     }
     if (record.link) {
       var miss = checkLink(record.link, record.issuer);
@@ -301,16 +331,34 @@
       });
   }
 
+  /* Which store is answering, in the three cases there are. A served build keeps the rows on the
+     account, so they follow the student to another device. The static build answers through the
+     same transport but the rows are in this browser, so the sentence must not promise a device it
+     cannot reach - it said "these follow you to any device you sign in on" over rows that would
+     be gone on another machine. With nobody signed in, the browser-only store answers. */
+  function storeWhere() {
+    if (!onAccount()) return 'browser';
+    try {
+      if (window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live()) return 'server';
+    } catch (err) { /* a page without the transport is the browser case */ }
+    return 'demo';
+  }
+
   function storeLine() {
-    return onAccount()
-      ? 'Saved to your account: these follow you to any device you sign in on, and a certificate you attach is kept with them.'
-      : 'Saved in this browser only: nothing here reaches your account or another device, and clearing this site\'s data deletes it.';
+    var where = storeWhere();
+    if (where === 'server') {
+      return 'Saved to your account: these follow you to any device you sign in on, and a certificate you attach is kept with them.';
+    }
+    if (where === 'demo') {
+      return 'Saved to this browser\'s demo account: it stays in this browser, nothing reaches another device, and clearing this site\'s data deletes it.';
+    }
+    return 'Saved in this browser only: nothing here reaches your account or another device, and clearing this site\'s data deletes it.';
   }
 
   /* Every sentence that says where a certificate is kept reads this, so the card cannot say
      "in this browser" while the row is on the account. */
   function whereKept() {
-    return onAccount() ? 'with your account' : 'in this browser';
+    return storeWhere() === 'server' ? 'with your account' : 'in this browser';
   }
 
   function list() {
@@ -621,11 +669,18 @@
     var C = window.HYT_CHARTS;
     var host = document.getElementById('student-strip-achievements');
     if (!host || !C || typeof C.strip !== 'function') return;
-    host.innerHTML = C.strip([
-      { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', basis: 'the address is the issuer\'s own', goto: 'ach-list', empty: 'None checked' },
-      { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept ' + whereKept() + ', not checked', goto: 'ach-list', empty: 'No certificate files' },
-      { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No bare claims' }
-    ]);
+    /* The three figures are counts over rows the account has just answered with, and a zero is
+       said in words: "None checked at the issuer" is the same reading as 0 and is the voice the
+       badges panel beside it uses ("No verified course yet"). `always` asks the strip component to
+       draw the band even when all three are absent - on an empty account this band is the answer,
+       not an absence, and a band that vanishes leaves the page a different shape per seat. */
+    var items = [
+      { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', basis: 'the address is the issuer\'s own', goto: 'ach-list', empty: 'None checked at the issuer' },
+      { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept ' + whereKept() + ', not checked', goto: 'ach-list', empty: 'No certificates on file' },
+      { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No claims with nothing behind them' }
+    ];
+    items.always = true;
+    host.innerHTML = C.strip(items);
   }
 
   /* A certificate is a data URL in this browser's storage. Chrome will not navigate to a data:
