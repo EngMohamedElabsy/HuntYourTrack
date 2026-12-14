@@ -509,7 +509,7 @@
        postings the caller already holds, so this never fetches anything. */
     function migrateLegacyJobSaves(rows) {
         if (!Array.isArray(rows) || !rows.length) return 0;
-        const stored = safeReadJson('hyt_job_saved_v1', []);
+        const stored = safeReadJson(getUserScopedKey('hyt_job_saved_v1'), []);
         if (!Array.isArray(stored) || !stored.length) return 0;
         const byLegacy = new Map();
         rows.forEach((j) => {
@@ -524,7 +524,7 @@
             changed++;
             return mapped;
         })));
-        if (changed) safeWriteJson('hyt_job_saved_v1', next);
+        if (changed) safeWriteJson(getUserScopedKey('hyt_job_saved_v1'), next);
         return changed;
     }
 
@@ -991,7 +991,10 @@
             const mirror = safeReadJson(GUEST_FAVORITES_KEY, null);
             const courses = (mirror && Array.isArray(mirror.courses)) ? mirror.courses.filter(Boolean) : [];
             const internships = (mirror && Array.isArray(mirror.opportunities)) ? mirror.opportunities.filter(Boolean) : [];
-            const jobs = safeReadJson('hyt_job_saved_v1', []);
+            /* The guest list, whichever account is signed in: this card offers what the reader
+               saved in this browser before there was an account, so it reads the browser's list
+               and not the account's (`_guest` is what names it - see js/api.js). */
+            const jobs = safeReadJson('hyt_job_saved_v1_guest', []);
             return {
                 courses,
                 internships,
@@ -1109,7 +1112,7 @@
                 if (!(await send('job', id))) left.jobs.push(id);
             }
             safeWriteJson(GUEST_FAVORITES_KEY, { courses: left.courses, opportunities: left.internships });
-            safeWriteJson('hyt_job_saved_v1', left.jobs);
+            safeWriteJson('hyt_job_saved_v1_guest', left.jobs);
             return left;
         },
 
@@ -1328,7 +1331,7 @@
         },
 
         getNotifications() {
-            const readIds = safeReadJson(NOTIF_READ_KEY, []);
+            const readIds = safeReadJson(getUserScopedKey(NOTIF_READ_KEY), []);
             const opps = this.getAllOpportunities();
             const items = [
                 {
@@ -1366,7 +1369,7 @@
 
         markAllNotificationsRead() {
             const ids = this.getNotifications().map(n => n.id);
-            safeWriteJson(NOTIF_READ_KEY, ids);
+            safeWriteJson(getUserScopedKey(NOTIF_READ_KEY), ids);
         },
 
         /* The account area of a content page's bar. It is the same menu the public page and the
@@ -4411,7 +4414,7 @@
 
     window.HYT_FOLLOWS = {
         getAll() {
-            return safeReadJson(FOLLOWS_KEY, []);
+            return safeReadJson(getUserScopedKey(FOLLOWS_KEY), []);
         },
         /* The shape a follow has on either data layer: the full API names the provider, the lite
            one keeps the name it was given. */
@@ -4446,7 +4449,7 @@
                         if (!n.target) return;
                         list.unshift({ userEmail: email, userName, target: n.target, targetType: n.targetType, serverId: n.serverId, at: row.created_at || row.createdAt || new Date().toISOString() });
                     });
-                    safeWriteJson(FOLLOWS_KEY, list);
+                    safeWriteJson(getUserScopedKey(FOLLOWS_KEY), list);
                     this.repaint();
                     return true;
                 })
@@ -4578,7 +4581,7 @@
                         });
                     }
                 }
-                safeWriteJson(FOLLOWS_KEY, list);
+                safeWriteJson(getUserScopedKey(FOLLOWS_KEY), list);
                 paint();
                 this.repaint();
                 if (window.HYT_FOLLOW_FEED && typeof window.HYT_FOLLOW_FEED.sync === 'function') {
@@ -4613,7 +4616,7 @@
 
     window.HYT_NOTIFICATIONS = {
         getAll() {
-            return safeReadJson(NOTIFS_KEY, []);
+            return safeReadJson(getUserScopedKey(NOTIFS_KEY), []);
         },
         /* Rows an administrator sent from the console live on the server, not in this browser: the
            bell reads them back through GET /notifications, so they survive a refresh, a restart and a
@@ -4654,7 +4657,7 @@
                         });
                         added += 1;
                     });
-                    if (added) safeWriteJson(NOTIFS_KEY, list.slice(0, 120));
+                    if (added) safeWriteJson(getUserScopedKey(NOTIFS_KEY), list.slice(0, 120));
                     self.refreshBadges();
                     return added;
                 })
@@ -4700,7 +4703,7 @@
                 read: false,
                 createdAt: new Date().toISOString()
             });
-            safeWriteJson(NOTIFS_KEY, list.slice(0, 120));
+            safeWriteJson(getUserScopedKey(NOTIFS_KEY), list.slice(0, 120));
             this.refreshBadges();
         },
         markAllRead() {
@@ -4715,7 +4718,7 @@
                 list.forEach(n => {
                     if (!n.targetRole || n.targetRole === role) n.read = true;
                 });
-                safeWriteJson(NOTIFS_KEY, list);
+                safeWriteJson(getUserScopedKey(NOTIFS_KEY), list);
                 this.refreshBadges();
             };
             // Rows this browser built itself have no server row to update; server rows do, and
@@ -4959,7 +4962,7 @@
             const [provs, pcourses, opps, catalog] = await Promise.all([
                 load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('courses-catalog.json')
             ]);
-            const seen = safeReadJson(FOLLOW_FEED_KEY, {});
+            const seen = safeReadJson(getUserScopedKey(FOLLOW_FEED_KEY), {});
             const titleById = new Map();
             (catalog || []).forEach(c => titleById.set(c.id, c.title));
             const byName = new Map();
@@ -4995,7 +4998,7 @@
                     body: body
                 });
             }
-            if (changed) safeWriteJson(FOLLOW_FEED_KEY, seen);
+            if (changed) safeWriteJson(getUserScopedKey(FOLLOW_FEED_KEY), seen);
             window.HYT_NOTIFICATIONS.refreshBadges();
         }
     };
