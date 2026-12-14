@@ -7,7 +7,16 @@
 
 function fromLite() {
   const store = require('../lite/store').store();
-  const courses = store.courses.map((c) => ({
+  /* The same rule the SQL read applies: a course the catalogue does not show cannot be offered as
+     the course that closes a gap. The shipped rows carry no visibility column today, so this filter
+     passes everything as it stands - it is here so the static build and the server cannot disagree
+     the day a row does carry one, and so this file states the rule in one place. */
+  const visible = (c) => {
+    const visibility = c.visibility === undefined || c.visibility === null ? 'visible' : String(c.visibility).toLowerCase();
+    const stale = c.stale === undefined || c.stale === null ? 0 : Number(c.stale);
+    return visibility === 'visible' && stale === 0;
+  };
+  const courses = store.courses.filter(visible).map((c) => ({
     /* The catalogue's own id, which is what the courses table stores as external_id,
        so a course named here can be looked up in either mode with the same value. */
     id: String(c.external_id || c.id),
@@ -55,14 +64,20 @@ function fromLite() {
 async function fromMysql() {
   const { queryAll } = require('../db/mysql');
   const [courseRows, jobRows, jobSkillRows, internRows, internSkillRows] = await Promise.all([
-    queryAll('SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count, description, language FROM courses'),
-    queryAll('SELECT id, external_id, title, company, location, apply_url FROM jobs WHERE stale = 0'),
-    queryAll('SELECT job_id, skill FROM job_skills'),
-    queryAll('SELECT id, external_id, title, org_name, location, apply_url FROM internships WHERE stale = 0'),
-    queryAll('SELECT internship_id, skill FROM internship_skills'),
+    /* The catalogue's own rule: a course the console hid is not in the catalogue, so it cannot be
+       the course that closes a gap. Read the same way the public catalogue reads it
+       (backend/routes/catalog.api.routes.js: c.visibility = 'visible' AND c.stale = 0), so the CV
+       check and the pages a student browses cannot disagree about which courses exist.
+       ORDER BY id because the score is an average over a ranked list: an unordered read leaves the
+       order of tied postings to the storage engine, and this number is quoted on a card. */
+    queryAll("SELECT id, external_id, title, provider_name, platform, enrollment_url, rating, enrolled_count, description, language FROM courses WHERE visibility = 'visible' AND stale = 0 ORDER BY id"),
+    queryAll('SELECT id, external_id, title, company, location, apply_url FROM jobs WHERE stale = 0 ORDER BY id'),
+    queryAll('SELECT job_id, skill FROM job_skills ORDER BY job_id, skill'),
+    queryAll('SELECT id, external_id, title, org_name, location, apply_url FROM internships WHERE stale = 0 ORDER BY id'),
+    queryAll('SELECT internship_id, skill FROM internship_skills ORDER BY internship_id, skill'),
   ]);
 
-  const courseSkills = await queryAll('SELECT course_id, skill FROM course_skills');
+  const courseSkills = await queryAll('SELECT course_id, skill FROM course_skills ORDER BY course_id, skill');
   const skillsByCourse = new Map();
   for (const row of courseSkills) {
     if (!skillsByCourse.has(row.course_id)) skillsByCourse.set(row.course_id, []);
