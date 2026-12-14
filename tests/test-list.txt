@@ -108,6 +108,7 @@ tests/lite.test.js
 tests/local-api-approval-org.test.js
 tests/local-api-employer-form-roundtrip.test.js
 tests/local-api-profile-name.test.js
+tests/mail-status.test.js
 tests/manual-postings.test.js
 tests/media-url.test.js
 tests/menu-parity.test.js

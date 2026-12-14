@@ -439,6 +439,34 @@ function redirectAfterAuth(role) {
  * the same way for every address, so this sentence is the whole answer and it never says
  * whether the account exists. The link itself is opened on pages/reset.html, standalone,
  * because a link arriving by email has no card around it. */
+
+/* The sentence above the field, and it has to be true of the build it is running in. A build with
+ * a mail transport emails the link; a build without one cannot send anything at all. The page
+ * ships a sentence that is true of both and this replaces it with the exact one once the server
+ * has said which build this is, so a reader who never gets that answer still reads something
+ * true. The old sentence named "the full site", which told the person standing on this site that
+ * this site would not send a link - and it was wrong wherever a transport was configured. */
+var forgotMailStatus; /* undefined: not asked yet, null: asked and unanswered, else {configured} */
+
+function applyForgotLede(status) {
+    var lede = document.getElementById('forgot-lede');
+    if (!lede || !status || typeof status.configured !== 'boolean') return;
+    lede.textContent = status.configured
+        ? 'Enter the address you signed up with. If it has an account, we email it a link that lets you set a new password.'
+        : 'Enter the address you signed up with. Email is not configured in this build, so no message will be sent.';
+}
+
+async function readForgotLede() {
+    if (forgotMailStatus) { applyForgotLede(forgotMailStatus); return; }
+    var api = window.HYT_API;
+    if (!api || typeof api.mailStatus !== 'function') return;
+    var status = await api.mailStatus();
+    /* Only a real answer is kept: a read that failed is asked again the next time the panel opens
+       rather than frozen into the wrong sentence for the rest of the visit. */
+    if (status) forgotMailStatus = status;
+    applyForgotLede(status);
+}
+
 function showForgotPanel() {
     const panel = document.getElementById('forgot-panel');
     if (!panel) return;
@@ -452,6 +480,7 @@ function showForgotPanel() {
     if (forgotEmail && emailInput && !forgotEmail.value) forgotEmail.value = emailInput.value || '';
     panel.hidden = false;
     setForgotStatus('', '');
+    readForgotLede();
     if (forgotEmail) { try { forgotEmail.focus(); } catch (err) {} }
 }
 

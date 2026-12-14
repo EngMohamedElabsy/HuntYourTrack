@@ -94,6 +94,7 @@ sentence so a demo can be debugged.
 | GET | `/auth/sessions` | session | — | 200 `{sessions:[{id, current, ip, signedInAt, expiresAt, browser, os, device}]}` |
 | POST | `/auth/sessions/revoke` | session | `id` | 200 `{revoked:id}`. Another account's id is 404; the current session is 400. |
 | POST | `/auth/password` | session | `currentPassword, newPassword (8+)` | 200 `{changed:true}` |
+| GET | `/auth/mail-status` | — | — | 200 `{configured, transport}` — whether a message can leave this build at all (`transport` is `http` or `development`). Names no account, address or message: the sign-in card reads it to write a sentence about the reset that is true of the build it is running. |
 | POST | `/auth/forgot` | — | `email` | 200 `{sent:true}` whether or not the address exists, or 429 once the account or client limit is reached (§6). |
 | POST | `/auth/reset` | — | `token, newPassword (8+)` | 200 `{reset:true}`; every session of that account ends. |
 | GET | `/auth/dev-mailbox` | admin + `manage_settings` | — | 200 `{transport, messages}` — the development outbox, which holds reset links. |
