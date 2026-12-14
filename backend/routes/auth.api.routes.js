@@ -869,6 +869,15 @@ router.post('/reset', asyncHandler(async (req, res) => {
   res.json({ success: true, reset: true });
 }));
 
+/* Whether a message can leave this build at all, for the one sentence the sign-in page writes
+ * above the address field. Public on purpose: the page that needs it is the page a stranger is
+ * standing on, and the answer names no account, no address and no message - only which transport
+ * this process is running. The transport's own name ('log') stays with the admin console. */
+router.get('/mail-status', asyncHandler(async (req, res) => {
+  const configured = mail.mode() === 'http';
+  res.json({ success: true, configured, transport: configured ? 'http' : 'development' });
+}));
+
 /* What the mail transport did, for the admin console. With the development transport this is
  * where the link can be read and the flow demonstrated without an inbox. */
 /* The development outbox holds every password-reset link that has been minted, so the role is not
