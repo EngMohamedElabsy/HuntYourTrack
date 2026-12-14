@@ -83,8 +83,25 @@ test('the admin console counts the export and labels the seats it lists', async 
   // up to its value: js/count-up.js animates them from zero when the board opens, so the read
   // waits for the board to settle rather than catching a number part way.
   await waitForFiguresSettled(page, '#admin-kpis');
+  /* One number for courses, from one place: the card reads the settled catalogue total - the
+     export's 10,063 rows plus the 442 hand-added rows still live, 10,505 - and the export's own
+     count is not printed as the course figure anywhere on this page. Where the live catalogue
+     object is present the card is cross-checked against its two parts; in a preview build it is
+     checked against the shipped total, which is those same two parts. */
+  const coursesCard = page.locator('[data-kpi="kpi-courses"]');
+  await expect(coursesCard).toHaveCount(1);
+  const cardText = (await coursesCard.innerText()).replace(/\s+/g, ' ');
+  const shippedTotal = 10063 + 442;
+  const settled = await page.evaluate(() => (window as any).__HYT_CATALOG_COUNT || null);
+  const shown = cardText.match(/([\d,]+)/);
+  expect(shown, 'the course card prints a number: ' + cardText).not.toBeNull();
+  const shownNumber = Number((shown as RegExpMatchArray)[1].replace(/,/g, ''));
+  expect(shownNumber).toBe(settled && settled.settled ? settled.total : shippedTotal);
+  expect(shownNumber).not.toBe(counts.courses);
+  if (settled && settled.settled) {
+    expect(settled.total).toBe(settled.fileRows + settled.hand);
+  }
   const body = await page.evaluate(() => document.body.innerText);
-  expect(body).toContain(n(counts.courses));
   expect(body).toContain(n(counts.providers));
   expect(body).toContain(n(counts.internships));
 
