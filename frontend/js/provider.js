@@ -386,9 +386,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderProviderJobs(p);
     }).catch(function (err) {
       var timedOut = /did not answer/.test(String(err && err.message));
-      document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">'
-        + (timedOut ? 'The directory did not answer. Reload the page to try again.' : 'Open this page from the site itself, not from the file system.')
-        + '</p></div></div>';
+      /* A page that cannot read the directory says that, and gives the directory as the way back. It
+         used to blame the reader - "Open this page from the site itself, not from the file system" -
+         which is wrong for everyone who arrived from the directory's own cards, and told them
+         nothing about where to go next. */
+      document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>This provider page could not be loaded</h1><p class="hyt-prov-hero-sub">'
+        + (timedOut
+          ? 'The provider directory did not answer in time, so there is nothing to show for this page. Reload to try again, or pick the provider from the directory.'
+          : 'The provider directory could not be read, so there is nothing to show for this page. Pick the provider from the directory, or reload to try again.')
+        + '</p></div></div>'
+        + '<div class="hyt-prov-hero-actions"><a class="btn btn-primary" href="providers.html">Browse the provider directory</a></div>';
       /* One statement, not a heading over nothing: with no rows and no way to know why, the two
          sections say nothing at all rather than announce an empty list under a title. */
       ['hyt-provider-courses-title', 'hyt-provider-courses-note', 'hyt-provider-opps-title', 'hyt-provider-opps-note'].forEach(function (id) {
