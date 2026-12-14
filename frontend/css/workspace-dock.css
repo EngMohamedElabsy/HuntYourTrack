@@ -1599,6 +1599,17 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child { display: none; }
 }
 
+/* A phone bar is the brand, the theme switch, the bell and the avatar. The capsule's name and role
+   go at 768, not at 359: the wide-capsule rule above re-shows both with an id+class selector, so
+   topbar.css's own hide at 768 lost the tie and a 375 bar carried a two-letter stub of the name
+   and a role word running off the right edge. Two classes plus the id settle it at every phone
+   width, whatever order the sheets load in. */
+@media (max-width: 768px) {
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip #hyt-ws-user-name,
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child { display: none; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip { padding-inline: .3rem; }
+}
+
 /* The account menu under the avatar: the phone bar holds the brand, the theme switch, the bell and
    the avatar, and everything that used to be a separate button (saved items, sign out) lives here.
    It is a real menu - links with real focus states, Escape and a click outside close it, focus goes
