@@ -221,6 +221,35 @@
         { key: 'kept', icon: 'kept', label: 'Saved' }
       ];
 
+      /* The CV record, read once for the caption below. It answers the one case the account row
+         cannot: the account's track came from a CV, but the CV on the account now names no track -
+         so the track is from an EARLIER CV, and saying "from your CV" beside a marketing CV that
+         named nothing would credit it with a choice it did not make. */
+      var cvRecord = null;
+      var cvRead = false;
+
+      function readCvRecord() {
+        var token = '';
+        try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return; }
+        if (!token) { cvRead = true; return; }
+        var b = window.HYT_API_BASE;
+        if (b === undefined || b === null || b === '') b = '/api/v1';
+        fetch(String(b).replace(/\/+$/, '') + '/auth/cv', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (body) {
+            cvRecord = body && body.cv ? body.cv : null;
+            cvRead = true;
+            /* the figures are drawn by the canvas, so it is asked to draw them again now that the
+               caption can be right */
+            if (cvRecord && !(cvRecord.track && cvRecord.track.id)) {
+              document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+            }
+          })
+          .catch(function () { cvRead = true; });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', readCvRecord, { once: true });
+      else readCvRecord();
+
       /* 'from your CV' or 'the track you chose', from the account row the session carries. '' when
          nothing has set it, so a default track makes no claim about who chose it. */
       function trackSourceLine() {
@@ -233,7 +262,12 @@
         try {
           var u = JSON.parse(raw);
           var source = u && u.careerTrackSource ? String(u.careerTrackSource) : '';
-          if (source === 'cv') return 'from your CV';
+          if (source === 'cv') {
+            /* the account's track came from a CV; if the CV on the account names no track, it came
+               from an earlier one */
+            if (cvRead && cvRecord && !(cvRecord.track && cvRecord.track.id)) return 'from an earlier CV';
+            return 'from your CV';
+          }
           if (source === 'enrol' || source === 'onboarding') return 'the track you chose';
           return '';
         } catch (e) { return ''; }
