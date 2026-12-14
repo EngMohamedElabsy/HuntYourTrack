@@ -1965,7 +1965,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
-                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role">${isCourse ? 'Provider' : 'Employer'}</span><span class="hyt-card-credit"><strong title="${escapeHtml(credit.full || creditLabel)}"${credit.author ? '' : ' hidden'}>${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : '')}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role" title="${escapeHtml(isCourse ? 'The provider that publishes this course' : 'The employer hiring for this role')}">${isCourse ? 'Provider' : 'Employer'}${provider ? ` &middot; ${escapeHtml(provider)}` : ''}</span><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
@@ -1987,15 +1987,19 @@
                         </div>` : ''}
                         ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
+                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
+                            <!-- the info control sits beside the action it belongs to, not at the far edge of
+                                 the row, and the bookmark takes the edge on its own -->
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
-                        <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            <button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
-                                <span class="hyt-flip-label">Flip</span>
+                        <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
+                             control is for a keyboard reader, who has no press: it is off screen, it is the
+                             first stop on the face, and it does the same thing. -->
+                        <div class="hyt-card-org-row hyt-card-org-row--actions hyt-flip-only">
+                            <button type="button" class="hyt-flip-trigger hyt-flip-trigger--sr" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <span class="hyt-flip-label">Turn the card over</span>
                             </button>
                         </div>
                     </div>
