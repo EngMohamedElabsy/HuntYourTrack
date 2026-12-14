@@ -296,7 +296,8 @@
     #emp-postings-table td.hyt-posting-actions .btn:first-child { margin-left: 0; }
     #emp-postings-table .hyt-badge { white-space: nowrap; }
     .hyt-posting-title { display: block; font-weight: 700; }
-    .hyt-posting-sub { display: block; font-size: .8rem; color: var(--color-muted-foreground); margin-top: .1rem; }
+    /* Body size, muted colour: a second line under a title is information, not small print. */
+    .hyt-posting-sub { display: block; font-size: inherit; color: var(--color-muted-foreground); margin-top: .1rem; }
     .hyt-sort-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
     .hyt-sort-btn:hover { color: var(--brand-600, var(--brand)); }
     /* The sort mark is drawn, not a character: the two-triangle glyph rendered as a colon at this
@@ -403,13 +404,14 @@
       color: var(--color-primary);
     }
     .hyt-figcard-icon svg { width: .95rem; height: .95rem; display: block; }
-    .hyt-figcard-label { font-size: .8rem; font-weight: 700; color: var(--color-muted-foreground); }
+    /* The label is part of the figure, not a caption under it: body size, so nothing on the card
+       asks the reader to lean in. */
+    .hyt-figcard-label { font-size: .9rem; font-weight: 700; line-height: 1.25; color: var(--color-muted-foreground); }
     .hyt-figcard-value {
       min-height: 1.7rem; font-size: 1.5rem; font-weight: 800; line-height: 1.15;
       letter-spacing: -.01em; font-variant-numeric: tabular-nums;
     }
     .hyt-figcard.is-empty .hyt-figcard-value { font-size: 1rem; font-weight: 700; color: var(--color-muted-foreground); }
-    .hyt-figcard-basis { font-size: .75rem; line-height: 1.35; color: var(--color-muted-foreground); }
     /* A deadline reads as the time left, under its date. The line is there whether or not it has
        anything in it yet and the digits are tabular, so the clock cannot widen a cell or push the
        column beside it while a reader is looking at the table. */
@@ -1546,11 +1548,10 @@
         /* One line at the foot of the panel, and only what a reader needs at zero: nothing is
            waiting, nothing is published. The four paragraphs that stood here explained the panel,
            the counting unit and the approval policy in the middle of a dashboard. */
-        const approvalLine = () => {
-          if (waiting.length) return '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin.</p>';
-          if (!apprTotal) return '<p class="hyt-appr-note">Nothing is waiting and nothing is published.</p>';
-          return '';
-        };
+        /* No line under the four cells. "5 posts still waiting on admin" repeated the cell that
+           says Awaiting admin 5, in smaller grey type - a sentence that existed to justify a
+           number the reader had already read. */
+        const approvalLine = () => '';
         box.innerHTML = apprChart + `
           <div class="hyt-kpi8 hyt-appr-cards">${approvalCards}</div>
           ${approvalLine()}`;
@@ -2429,7 +2430,7 @@
           } else {
             filterNote.hidden = false;
             filterNote.textContent = 'Showing ' + rows.length + ' of ' + total + ' application' + (total === 1 ? '' : 's')
-              + ' for ' + filterTitle + '. The figures above count every application to your postings.';
+              + ' for ' + filterTitle + '.';
           }
         }
         renderEmployerExecutiveOverview();
@@ -2485,7 +2486,8 @@
             + '<span class="hyt-figcard-icon" aria-hidden="true">' + (EMP_FIG_ICONS[it.icon] || EMP_FIG_ICONS.dot) + '</span>'
             + '<span class="hyt-figcard-label">' + escHtml(label) + '</span></span>'
             + '<strong class="hyt-figcard-value"' + (zero ? '' : ' data-count-replay') + '>' + escHtml(big) + '</strong>'
-            + (it.basis ? '<span class="hyt-figcard-basis">' + escHtml(it.basis) + '</span>' : '')
+            /* No line under the figure. A scope a number needs belongs in its label, at the
+               label's size; anything else was a sentence existing to justify a number. */
             + '</' + tag + '>';
         }).join('') + '</div>';
       }
@@ -2592,10 +2594,10 @@
            strip follows. */
         const withdrawn = rows.filter((r) => String(r.status || '') === 'withdrawn').length;
         fill('emp-strip-applicants', [
-          { value: rows.length, label: 'Applications', one: 'Application', icon: 'inbox', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
-          { value: waiting, label: 'Waiting on you', icon: 'awaiting', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
-          { value: decided, label: 'Decided', icon: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' },
-          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', basis: 'taken back by the student', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
+          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', goto: 'emp-applicants-table', empty: 'Nothing yet' },
+          { value: waiting, label: 'Waiting on you', icon: 'awaiting', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
+          { value: decided, label: 'Decided', icon: 'decided', goto: 'emp-applicants-table', empty: 'Nothing decided' },
+          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
         ]);
 
         /* Decisions are counted from the record the history is drawn from, not from the nodes
@@ -2606,7 +2608,7 @@
           ? approvalRecord.rows.filter((p) => { const A = window.HYT_APPROVALS; return A ? A.stateOf(p).status !== 'pending' : false; }).length
           : null;
         fill('emp-strip-approvals', decidedCount == null ? [] : [
-          { value: decidedCount, label: 'Decisions recorded', one: 'Decision recorded', icon: 'decision', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
+          { value: decidedCount, label: 'Decisions recorded', one: 'Decision recorded', icon: 'decision', goto: 'emp-approval-history', empty: 'No decisions yet' }
         ]);
 
         renderPostingsStripSource();
