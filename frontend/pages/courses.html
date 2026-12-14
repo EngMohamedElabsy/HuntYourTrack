@@ -166,7 +166,7 @@
             <div class="hyt-filter-rest" id="hyt-filter-rest">
             <div class="hyt-filter-item is-primary">
                 <label for="filter-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
-                <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters()">
                     <option value="all">All Disciplines</option>
                     <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
                     <option value="design">Graphic Design, Photoshop &amp; Video</option>
@@ -182,7 +182,7 @@
 
             <div class="hyt-filter-item is-primary">
                 <label for="filter-subtrack"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Sub-Track</label>
-                <select id="filter-subtrack" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-subtrack" data-hyt-menu onchange="applyCoursesFilters()">
                     <option value="all">All Sub-Tracks</option>
                     <option value="ai-deeplearning">AI &amp; Deep Learning</option>
                     <option value="fullstack-web">Full-Stack Web</option>
@@ -211,7 +211,7 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyCoursesFilters(1)">
+                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyCoursesFilters()">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -223,21 +223,21 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-language"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Language</label>
-                <select id="filter-language" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-language" data-hyt-menu onchange="applyCoursesFilters()">
                     <option value="all">All languages</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="filter-provider"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
-                <select id="filter-provider" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-provider" data-hyt-menu onchange="applyCoursesFilters()">
                     <option value="all">All Providers</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
-                <select id="filter-sort" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-sort" data-hyt-menu onchange="applyCoursesFilters()">
                     <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
@@ -313,9 +313,12 @@
 <script src="../js/topbar-account.js"></script>
     <script src="../js/egypt-note.js"></script>
     <script src="../js/for-you.js"></script>
+    <script src="../js/continuous-list.js"></script>
     <script>
-        let currentCoursesPage = 1;
-        const COURSES_PAGE_SIZE = 24;
+        /* How many rows arrive at a time. It is the twenty-four the pages held: that is what the
+           first screen of every filter was, and every count that reads "Showing 1-24 of" still
+           means what it meant. */
+        const COURSES_BATCH = 24;
         let filteredCourses = [];
 
         /* Why Egypt reads what it reads, on the page where its number is filtered to. The words are
@@ -333,7 +336,9 @@
                 if (!c) return;
                 EGYPT_NOTE = window.HYT_EGYPT_NOTE.text(c);
                 const regionEl = document.getElementById('filter-region');
-                if (regionEl && regionEl.value === 'Egypt') renderCoursesPage();
+                // the sentence under the count line, not the list: repainting the list here would
+                // drop the reader back to its first row for a note that arrived late
+                if (regionEl && regionEl.value === 'Egypt') paintCoursesCount();
             }).catch(() => { /* no sentence rather than numbers nobody read */ });
         }
 
@@ -395,7 +400,7 @@
             const rows = Object.keys(doc).map((k) => doc[k]).filter(Boolean);
             const full = [], thin = [];
             rows.forEach((c) => { if ((c.description || c.desc || c.descEn) && (c.duration || c.level)) full.push(c); else thin.push(c); });
-            const slice = mixedOrder(full, thin, seed).slice(0, COURSES_PAGE_SIZE);
+            const slice = mixedOrder(full, thin, seed).slice(0, COURSES_BATCH);
             // a filter or a search typed while the shard was in flight wins over this paint, and so
             // does the full catalogue if it arrived first: this paint is only ever the first one
             if (!slice.length || !defaultViewRequested() || filteredCourses.length) return;
@@ -460,9 +465,13 @@
            pattern, so the two surfaces behave the same way rather than each in its own way.
 
            replaceState, not push: typing and changing a facet are one visit, not one history entry
-           each. The page number travels too - Back from a course has to return to the page of the
-           filtered list the reader was on, and that is the same requirement as the filter itself;
-           a reload landing on that page is the price, and it is the honest one. */
+           each.
+
+           The page number used to travel here, because Back from a course had to return to the page
+           of the list the reader was on. There are no pages now, and a number naming one would be a
+           link to a place that no longer exists, so it is dropped rather than left to be ignored:
+           the reader's place in a list that grows is a scroll offset, and js/continuous-list.js
+           keeps that - with the number of rows that were drawn when it was saved - for the way back. */
         const COURSE_FACETS = ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort'];
 
         /* The filters outlive the visit, not just the page.
@@ -521,7 +530,7 @@
         const pendingFacets = {};
         const intendedFacets = {};
         let courseStateReset = false;
-        function syncStateToUrl(q, page) {
+        function syncStateToUrl(q) {
             if (Object.keys(pendingFacets).length) return;
             try {
                 const url = new URL(window.location.href);
@@ -531,20 +540,21 @@
                     if (value) url.searchParams.set(name, value);
                     else url.searchParams.delete(name);
                 });
-                const n = Number(page) || 1;
-                if (n > 1) url.searchParams.set('page', String(n)); else url.searchParams.delete('page');
+                // a link made when this list had pages still carries the number of one: it names
+                // nothing now, so it is taken off the address rather than left there unanswered
+                url.searchParams.delete('page');
                 window.history.replaceState(null, '', url.toString());
                 saveCourseState();
             } catch (e) {}
         }
 
-        function applyCoursesFilters(page = 1) {
+        function applyCoursesFilters() {
             const store = window.HYT_CATALOG;
             if (!store) return;
 
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             const q = (topbarInput ? topbarInput.value : '').trim();
-            syncStateToUrl(q, page);
+            syncStateToUrl(q);
             const discipline = document.getElementById('filter-discipline').value;
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
@@ -594,7 +604,6 @@
             }
 
             filteredCourses = list;
-            currentCoursesPage = page;
             renderCoursesPage();
         }
 
@@ -640,32 +649,46 @@
             grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">The catalogue did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
         }
 
-        function renderCoursesPage() {
-            const grid = document.getElementById('courses-results-grid');
-            const pagEl = document.getElementById('courses-pagination');
-            if (!grid || !window.HYT_CARDS) return;
-            grid.removeAttribute('aria-busy');
-            // function scope, not the count line's block: the empty-state copy below formats
-            // numbers too, and when the mirror is partial it threw ReferenceError instead
-            const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            /* A count followed by its noun: "1 catalogue course" is a sentence and "1 catalogue
-               courses" is a tell that nobody read the line. */
-            const countOf = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
-            /* A range that covers one row is one number, not two: "Showing 1-1 of 1 record" reads
-               like a mistake even when it is arithmetically right. */
-            const rangeText = (total, start, shown) => {
-                if (!total) return '0';
-                const first = start + 1;
-                const last = Math.min(start + shown, total);
-                return first === last ? fmtN(first) : `${fmtN(first)}-${fmtN(last)}`;
-            };
+        /* The list that keeps going. The rows arrive as the reader reaches them, in the twenty-four
+           the pages held (js/continuous-list.js), so there is no page to name before the row that
+           is wanted is on the screen. This page still decides which rows match, and it still owns
+           the count line, which describes the whole filtered list however many of its rows are
+           drawn: 10,505 is a fact about the catalogue, not about the screen. */
+        const courseList = window.HYT_CONTINUOUS ? window.HYT_CONTINUOUS.create({
+            grid: document.getElementById('courses-results-grid'),
+            footer: document.getElementById('courses-pagination'),
+            batch: COURSES_BATCH,
+            endWords: 'That is every course in this list.',
+            getTotal: () => filteredCourses.length,
+            paint: (from, to) => filteredCourses.slice(from, to)
+                .map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join(''),
+            afterPaint: () => {
+                window.HYT_CARDS.startLiveTimers();
+                paintCoursesCount();
+            }
+        }) : null;
 
+        // function scope, not the count line's block: the empty-state copy below formats
+        // numbers too, and when the mirror is partial it threw ReferenceError instead
+        const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        /* A count followed by its noun: "1 catalogue course" is a sentence and "1 catalogue
+           courses" is a tell that nobody read the line. */
+        const countOf = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
+        /* A range that covers one row is one number, not two: "Showing 1-1 of 1 record" reads
+           like a mistake even when it is arithmetically right. */
+        const rangeText = (total, start, shown) => {
+            if (!total) return '0';
+            const first = start + 1;
+            const last = Math.min(start + shown, total);
+            return first === last ? fmtN(first) : `${fmtN(first)}-${fmtN(last)}`;
+        };
+
+        /* The count line, repainted every time another batch lands. The range is what is drawn;
+           the total is what matched. They are two different facts and the line says both, so a
+           reader who has scrolled to row 240 of 10,505 never reads a total that moved with them. */
+        function paintCoursesCount() {
             const total = filteredCourses.length;
-            const totalPages = Math.max(1, Math.ceil(total / COURSES_PAGE_SIZE));
-            if (currentCoursesPage > totalPages) currentCoursesPage = totalPages;
-
-            const start = (currentCoursesPage - 1) * COURSES_PAGE_SIZE;
-            const slice = filteredCourses.slice(start, start + COURSES_PAGE_SIZE);
+            const painted = courseList ? courseList.painted() : 0;
 
             {
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
@@ -701,10 +724,10 @@
                     const providerPart = `${fmtN(listProviders)} provider${listProviders === 1 ? '' : 's'}`;
                     const cataloguePart = catTotal ? ` the ${countOf(catTotal, 'catalogue course', 'catalogue courses')}` : ' the catalogue';
                     if (total === listTotal) {
-                        publishCatalogueCount( `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
+                        publishCatalogueCount( `Showing ${rangeText(total, 0, painted)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
                             + ` \u00b7 the whole list: ${countOf(listTotal, 'course', 'courses')} from ${providerPart}, its own catalogue and not counted in` + cataloguePart);
                     } else {
-                        publishCatalogueCount( `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'matching Arabic-language course', 'matching Arabic-language courses')}`
+                        publishCatalogueCount( `Showing ${rangeText(total, 0, painted)} of ${countOf(total, 'matching Arabic-language course', 'matching Arabic-language courses')}`
                             + ` \u00b7 out of ${countOf(listTotal, 'course', 'courses')} in this catalogue, which comes from ${providerPart} and is not counted in` + cataloguePart);
                     }
                 } else {
@@ -721,7 +744,7 @@
                     if (shownLocal) recordParts.push(countOf(shownLocal, 'Arabic-language course', 'Arabic-language courses'));
                     if (shownHand) recordParts.push(countOf(shownHand, 'added by admin', 'added by admin'));
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
-                    publishCatalogueCount(`Showing ${rangeText(total, start, slice.length)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`);
+                    publishCatalogueCount(`Showing ${rangeText(total, 0, painted)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${recordPartsLine}`);
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && arabicCatalogue) {
@@ -742,7 +765,17 @@
                 }
             }
 
-            if (slice.length === 0) {
+        }
+
+        /* Draws the list this page just filtered, from its first row. A filter change arrives here
+           too, and the list starts again rather than growing at the bottom of the old one. */
+        function renderCoursesPage() {
+            const grid = document.getElementById('courses-results-grid');
+            if (!grid || !window.HYT_CARDS) return;
+            grid.removeAttribute('aria-busy');
+            if (!courseList) return;
+
+            if (filteredCourses.length === 0) {
                 // a search over the loaded part of the catalog must not answer for the whole of
                 // it: "no courses matched" and "the page never loaded the rest" are two different
                 // answers, and the second one is the truth when the mirror is partial
@@ -752,17 +785,13 @@
                 const emptyCopy = partialNow
                     ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalogue holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
                     : 'No courses matched your filters.';
+                courseList.clear();
+                paintCoursesCount();
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
-                if (pagEl) pagEl.innerHTML = '';
                 return;
             }
 
-            grid.innerHTML = slice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('');
-            window.HYT_CARDS.startLiveTimers();
-
-            if (pagEl) {
-                window.HYT_CARDS.renderNumberedPagination(pagEl, total, currentCoursesPage, COURSES_PAGE_SIZE, 'applyCoursesFilters');
-            }
+            courseList.start();
         }
 
         /* The Arabic catalogue is its own list, so the page says so where a reader looks first:
@@ -875,8 +904,8 @@
                     let tries = 0;
                     const settle = () => {
                         if (courseStateReset) return;
-                        if (applyPending()) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
-                        if (++tries > 40) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
+                        if (applyPending()) { applyCoursesFilters(); return; }
+                        if (++tries > 40) { applyCoursesFilters(); return; }
                         setTimeout(settle, 150);
                     };
                     setTimeout(settle, 150);
