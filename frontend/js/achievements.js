@@ -857,9 +857,14 @@
          data: URL, which no browser will navigate to from a link; openFile() knows both cases. */
       var src = kind === 'file' ? fileSrc(r.file) : '';
       var picture = kind === 'file' && src && (/^image\//i.test(String(r.file.type || '')) || /^data:image\//i.test(src));
+      /* A file the account keeps is read with the session this page already has: the public
+         address of a certificate answers only while its row is on the public profile, and this
+         card is where a student works on rows that may not be published yet. */
+      var own = onAccount() && r.file && r.file.kept ? apiBase() + '/achievements/' + encodeURIComponent(r.id) + '/file' : '';
       var shot = picture
         ? '<button type="button" class="ach-gallery-shot" data-open="' + esc(r.id) + '">'
-          + '<img src="' + esc(src) + '" alt="' + esc(r.title) + ' certificate" loading="lazy" decoding="async" /></button>'
+          + '<img ' + (own ? 'data-own="' + esc(own) + '"' : 'src="' + esc(src) + '"')
+          + ' alt="' + esc(r.title) + ' certificate" loading="lazy" decoding="async" /></button>'
         : '';
       return '<li class="ach-gallery-item" data-kind="' + kind + '">' + shot +
           '<p class="ach-gallery-title">' + esc(r.title) + '</p>' +
@@ -868,6 +873,24 @@
           action +
         '</li>';
     }).join('') + '</ul>';
+  }
+
+  /* The pictures the account holds, filled in from their own bytes with the session this page has:
+     an <img> cannot send it, and a data URL is not an address. */
+  function hydrateOwnShots() {
+    var host = document.getElementById('ach-file-grid');
+    if (!host || !host.querySelectorAll) return;
+    Array.prototype.forEach.call(host.querySelectorAll('img[data-own]'), function (img) {
+      var url = img.getAttribute('data-own');
+      if (!url) return;
+      fetch(url, { headers: { authorization: 'Bearer ' + apiToken() }, credentials: 'omit' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('no file');
+          return res.blob();
+        })
+        .then(function (blob) { img.src = URL.createObjectURL(blob); })
+        .catch(function () { img.removeAttribute('data-own'); });
+    });
   }
 
   function hostOf(url) {
@@ -920,6 +943,7 @@
     }
     renderProviderView();
     renderFileView();
+    hydrateOwnShots();
     setCounts();
   }
 
