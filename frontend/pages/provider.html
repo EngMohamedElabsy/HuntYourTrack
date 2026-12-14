@@ -108,6 +108,20 @@
              shown a claim about who they are. -->
         <div id="hyt-provider-account" class="hyt-prov-account" hidden aria-live="polite"></div>
 
+        <!-- The provider's own messages. The route has filed provider_admin conversations for this
+             seat all along and the seat had no page to read them on; this is the same panel the
+             other three workspaces mount, one more mount, hidden for a visitor because a visitor has
+             no seat to read. -->
+        <section id="hyt-provider-messages" class="hyt-prov-messages" hidden>
+            <div class="hyt-prov-section-head">
+                <h2>Messages</h2>
+                <span id="hyt-provider-messages-count" class="hyt-prov-count"></span>
+            </div>
+            <div class="hyt-panel-card">
+                <div id="hyt-provider-messages-panel"></div>
+            </div>
+        </section>
+
         <header class="hyt-prov-hero" id="hyt-provider-hero">
             <div class="hyt-prov-hero-head">
                 <div class="hyt-prov-hero-mark" id="hyt-provider-mark"></div>
@@ -188,6 +202,7 @@
     <!-- Before provider.js: this resolves the session to a provider account (or to nothing) and
          provider.js decides which page to draw from that answer. -->
     <script src="../js/provider-account.js"></script>
+    <script src="../js/messages.js"></script>
     <script src="../js/provider.js"></script>
     
     <script src="../js/mobile-nav.js"></script>
