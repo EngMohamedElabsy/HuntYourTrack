@@ -1350,20 +1350,19 @@
     return r === 'USA' ? 'United States' : r;
   }
 
-  function studentMarkup() {
+  /* The page's views: the profile that defines the track, then the three kinds of thing the
+     track can hold. One bar switches between them - the same .sf-secbar the Saved and Settings
+     sections carry - so the page is not one long surface with the profile block on top of
+     everything it is meant to filter. */
+  var VIEWS = ['profile'].concat(TABS.map(function (t) { return t.id; }));
+
+  function profileBoxMarkup() {
     return '' +
       '<div class="hyt-fy-box" id="hyt-fy-profile-box">' +
-        '<div class="hyt-fy-profile-head">' +
-          '<div>' +
-            '<span class="hyt-fy-eyebrow">For you</span>' +
-            '<h2 class="hyt-fy-h2">What fits you</h2>' +
-            '<p class="hyt-fy-sub">These three tabs search the same catalog as the public pages and show only what fits this profile. ' +
-            'It is kept in this browser under your account, and nothing in it is uploaded.</p>' +
-            '<div class="hyt-fy-summary" id="hyt-fy-summary"></div>' +
-          '</div>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-edit" aria-expanded="false" aria-controls="hyt-fy-profile-body">Edit my profile</button>' +
-        '</div>' +
-        '<div class="hyt-fy-profile-body" id="hyt-fy-profile-body" hidden>' +
+        /* No summary row and no Edit/Hide toggle: this is the profile's own view, so the fields are
+           the view. Every pill in that row - the role, the skills, the country, "Remote is fine",
+           the CV file name - repeated a field drawn open a few lines under it. */
+        '<div class="hyt-fy-profile-body" id="hyt-fy-profile-body">' +
           '<div class="hyt-fy-grid2">' +
             '<div class="hyt-fy-field">' +
               '<label for="hyt-fy-role">Target role</label>' +
@@ -1386,7 +1385,7 @@
               '<datalist id="hyt-fy-skill-options"></datalist>' +
               '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-skill-add">Add</button>' +
             '</div>' +
-            '<p class="hyt-fy-hint">The list is the catalog\'s own vocabulary, so a skill it never tags cannot be matched.</p>' +
+
           '</div>' +
           '<label class="hyt-fy-check"><input type="checkbox" id="hyt-fy-remote"> Remote work is fine for me</label>' +
           '<div class="hyt-fy-field">' +
@@ -1403,15 +1402,31 @@
             '<span class="hyt-fy-hint" id="hyt-fy-saved"></span>' +
           '</div>' +
         '</div>' +
+      '</div>';
+  }
+
+  function studentMarkup() {
+    return '' +
+      '<div class="hyt-section-head">' +
+        '<div>' +
+          '<h1>My track</h1>' +
+          '<p class="hyt-fy-sub">What you are aiming at, and what fits it.</p>' +
+        '</div>' +
       '</div>' +
-      '<div class="hyt-fy-tabs" role="tablist" aria-label="What fits you">' +
-        TABS.map(function (t, i) {
-          return '<button type="button" class="hyt-fy-tab sys-press" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
-            'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" ' +
-            'tabindex="' + (i === 0 ? '0' : '-1') + '" data-fy-tab="' + t.id + '">' +
-            esc(t.label) + '<span class="hyt-fy-tab-count">\u2014</span></button>';
-        }).join('') +
+      '<div class="sf-secbar" role="tablist" aria-label="My track" data-fy-bar="1">' +
+        '<div class="sf-secbar-tabs">' +
+          '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-profile" data-fy-tab="profile" ' +
+            'aria-controls="hyt-fy-panel-profile" aria-selected="false" tabindex="-1">My profile</button>' +
+          TABS.map(function (t) {
+            return '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
+              'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="false" tabindex="-1" data-fy-tab="' + t.id + '">' +
+              esc(t.label) + '<span class="hyt-fy-tab-count">\u2014</span></button>';
+          }).join('') +
+        '</div>' +
       '</div>' +
+      '<section id="hyt-fy-panel-profile" role="tabpanel" aria-labelledby="hyt-fy-tab-profile" data-fy-panel="profile" hidden>' +
+        profileBoxMarkup() +
+      '</section>' +
       TABS.map(function (t, i) {
         var gridClass = t.id === 'jobs' ? 'hyt-job-grid' : 'hyt-unified-grid';
         return '<section id="hyt-fy-panel-' + t.id + '" role="tabpanel" aria-labelledby="hyt-fy-tab-' + t.id + '" ' +
@@ -1425,39 +1440,8 @@
       }).join('');
   }
 
-  function profilePills(p, counts) {
-    var pills = [];
-    if (p.targetRole) pills.push('<span class="hyt-fy-pill is-key">Target role: ' + esc(p.targetRole) + '</span>');
-    if (p.skills.length) {
-      pills.push('<span class="hyt-fy-pill is-key">' + p.skills.length + ' skill' + (p.skills.length === 1 ? '' : 's') + ': ' +
-        esc(p.skills.slice(0, 4).join(', ')) + (p.skills.length > 4 ? ' +' + (p.skills.length - 4) : '') + '</span>');
-    }
-    if (p.country) pills.push('<span class="hyt-fy-pill">' + esc(p.country) + (p.city ? ' · ' + esc(p.city) : '') + '</span>');
-    if (p.remoteOk) pills.push('<span class="hyt-fy-pill">Remote is fine</span>');
-    if (p.cv && p.cv.fileName) pills.push('<span class="hyt-fy-pill">CV read here: ' + esc(p.cv.fileName) + '</span>');
-    if (!pills.length) {
-      pills.push('<span class="hyt-fy-pill">Nothing set yet: add a target role, a few skills, or a CV</span>');
-    }
-    /* The three fit counts are not repeated here: the My Courses / My Internships / My Jobs tabs
-       directly under this line carry the same three figures with the catalogue total beside each,
-       and a number stated twice on one screen is one place too many. */
-    return pills.join('');
-  }
-
   function renderProfileCard() {
     var p = readProfile();
-    var summary = document.getElementById('hyt-fy-summary');
-    if (!summary) return;
-
-    var counts = null;
-    if (!profileIsEmpty(p) && DATA.loaded) {
-      counts = {
-        courses: scoredPool('courses').length,
-        internships: scoredPool('internships').length,
-        jobs: scoredPool('jobs').length
-      };
-    }
-    summary.innerHTML = profilePills(p, counts);
 
     var roleEl = document.getElementById('hyt-fy-role');
     if (roleEl && document.activeElement !== roleEl) roleEl.value = p.targetRole;
@@ -1477,7 +1461,7 @@
         status.textContent = 'Read ' + p.cv.fileName + ' in this browser: ' + found + ' skill' + (found === 1 ? '' : 's') +
           ' found, nothing uploaded.' + (p.cv.levelHint ? ' Level suggested from it: ' + p.cv.levelHint + '.' : '');
       } else {
-        status.textContent = 'No CV yet. The tabs work from the skills you type as well.';
+        status.textContent = 'No CV yet. The skills you type count as well.';
       }
     }
   }
@@ -1633,20 +1617,15 @@
         return opt(e.value, e.label, e.count, selected);
       }).join('') + '</optgroup>';
     }
-    /* the number beside each choice is that discipline's whole catalogue count, not what fits
+  /* The number beside each choice is that discipline's whole catalogue count, not what fits
        this profile: "General (3,853)" next to a list of 97 read as a contradiction, so the label
        says which question the numbers answer. */
     /* The label says the question, not the provenance: "(catalog totals)" was the console talking
-       about itself, and the one line under the row says what the numbers beside the choices mean. */
+       about itself. The sentence that used to sit under the row to explain the numbers is gone:
+       the row is a set of controls, and a paragraph under a control is the page explaining
+       itself rather than doing its job. */
     return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + '</label>' +
       '<select id="' + id + '" data-fy-filter="' + key + '">' + inner + '</select></div>';
-  }
-
-  /* One sentence under the filter row, in a student's words, so the number beside each choice is
-     not a mystery. It replaces "(catalog totals)" inside four labels. */
-  function facetBasisNote() {
-    return '<p class="hyt-fy-basis">The number beside each choice is how many records the whole '
-      + 'catalogue holds in it, before anything about you is applied.</p>';
   }
 
   function sortSelect(tab, entries) {
@@ -1736,7 +1715,7 @@
       ]);
     }
 
-    host.innerHTML = html + facetBasisNote();
+    host.innerHTML = html;
 
     var search = document.getElementById('hyt-fy-q-' + tab);
     if (search) {
@@ -1915,13 +1894,18 @@
 
   /* ── one tab, painted ─────────────────────────────────────────────────── */
   function emptyProfileHtml(tab) {
-    var noun = tab === 'courses' ? 'courses' : (tab === 'internships' ? 'internships' : 'jobs');
+    void tab;   /* the sentence names no kind: the tab already says which list this is */
     /* The faculty is one of the answers, and it is the one a new account can give without writing
        anything: a sentence that offered only a role, a skill or a CV hid the setting that fills
        this tab on its own. */
-    return '<strong>Nothing can fit yet.</strong>Set a target role, add a few skills, set your faculty in Settings, ' +
-      'or drop a CV into the profile above, and this tab fills with the ' + noun + ' that fit. ' +
-      '<a href="#" data-fy-open-profile="1">Set up my profile</a>';
+    /* One sentence and the way out. It used to be a heading, a sentence listing four settings and a
+       link, all inside a dashed box: the frame and the second sentence are what make an empty view
+       read as a component that failed to load. */
+    /* One sentence, then the way there. The sentence names the four answers because the faculty is
+       the one an account can give without writing anything, and the matcher reads it; the frame the
+       block used to sit in is gone. */
+    return 'Nothing can fit yet. Set a target role, add a few skills, set your faculty in Settings, or drop a CV. ' +
+      '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>';
   }
 
   /* Every number on this page answers one question: how many fit me, with the filters this view
@@ -2127,7 +2111,7 @@
     var ctx = context() || {};
     var pick = radarPickTrack(byTrack, named, ctx.targetTracks || {});
     var parts = [];
-    parts.push('<div class="hyt-fy-radar-head"><strong>Your track, and what you have of it</strong></div>');
+    var head = '<div class="hyt-fy-radar-head"><strong>Your track, and what you have of it</strong></div>';
 
     if (!pick.track) {
       var savedCount = Object.keys(saved).length;
@@ -2143,12 +2127,15 @@
       var roleTotal = roleTrack ? DATA.courses.filter(function (c) {
         return String((c && c.track) || '') === roleTrack;
       }).length : 0;
+      /* Nothing named, nothing saved and no track to name: there is no chart and no fact to state,
+         so the block is not drawn at all. A heading with one sentence under it explaining what the
+         chart would have been is a shape on the page with nothing behind it. */
+      if (!(roleTrack && roleTotal) && !(named.length || savedCount)) return '';
+      parts.push(head);
       parts.push('<p class="hyt-fy-radar-note">' + (roleTrack && roleTotal
         ? 'This track\u2019s courses do not record skills yet: ' + fmtN(roleTotal) + ' ' + esc(trackLabel(roleTrack) || roleTrack) +
           ' courses, and none of them lists a skill. That is a gap in the catalogue, not a reading of you, so there is nothing to plot.'
-        : named.length || savedCount
-          ? 'Your skills do not point at a track the catalogue records skills for yet, so there is nothing to plot here.'
-          : 'Name the role you are aiming at and the skills you have, and this shows that track against what you already carry.') +
+        : 'Your skills do not point at a track the catalogue records skills for yet, so there is nothing to plot here.') +
         '</p>');
       return parts.join('');
     }
@@ -2157,6 +2144,7 @@
     var name = trackLabel(pick.track) || pick.track;
     var total = DATA.courses.filter(function (c) { return String((c && c.track) || '') === pick.track; }).length;
     if (row.courses < 3 || Object.keys(row.skills).length < 3) {
+      parts.push(head);
       parts.push('<p class="hyt-fy-radar-note">This track’s courses do not record skills yet: ' +
         fmtN(total) + ' ' + esc(name) + ' courses, and none of them lists a skill. That is a gap in the catalogue, ' +
         'not a reading of you, so there is nothing to plot.</p>');
@@ -2178,6 +2166,7 @@
     var marks = axes.map(function (s, i) { return have.indexOf(s) >= 0 ? i : -1; })
       .filter(function (i) { return i >= 0; });
 
+    parts.push(head);
     parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500)' }], marks));
     parts.push('<div class="hyt-fy-radar-key">' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
@@ -2207,63 +2196,55 @@
     var langCounts = hasLanguage ? valueCounts(applyFilters(tab, pool, 'language'), languageOf) : {};
     var levelCounts = valueCounts(applyFilters(tab, pool, 'level'), levelOf);
 
-    var parts = [];
-    parts.push('<div class="hyt-fy-reader-row"><strong>What you can read</strong>' +
-      '<span class="hyt-fy-reader-note">' + (languagesDeclared()
-        ? 'Cards in a language you have not picked are left out of this list.'
-        : 'You have not said which languages you can read, so English and Arabic are assumed. ' +
-          '<button type="button" class="hyt-fy-reader-set" data-fy-lang-focus>Set my languages</button>') +
-      '</span></div>');
+    /* One row of controls, in the order a reader narrows: the languages the cards are in, then
+       the level. No heading and no sentence above or below it: the checkboxes carry the languages
+       and their counts, the select carries the level, and "Any language" clears the language
+       filter. A paragraph explaining the controls is the page talking about itself.
 
+       A control that cannot change the list is not drawn: postings record no language and no
+       level, so their panel is the chart alone rather than a card holding one select whose only
+       choice is "Any level (0)". */
+    var parts = [];
+    var controls = [];
     if (hasLanguage) {
       var langs = Object.keys(langCounts).filter(function (k) { return k !== 'not stated'; })
         .sort(function (a, b) { return langCounts[b] - langCounts[a] || a.localeCompare(b); });
-      parts.push('<div class="hyt-fy-reader-langs">' + langs.map(function (lang) {
+      controls.push('<span class="hyt-fy-reader-langs">' + langs.map(function (lang) {
         var on = chosen.some(function (c) { return c.toLowerCase() === lang.toLowerCase(); });
         return '<label class="hyt-fy-reader-box"><input type="checkbox" data-fy-lang="' + esc(lang) + '"' +
           (on ? ' checked' : '') + '> <span>' + esc(lang) + '</span> <b>' + fmtN(langCounts[lang]) + '</b></label>';
       }).join('') +
         (langCounts['not stated']
-          ? '<span class="hyt-fy-reader-note">' + fmtN(langCounts['not stated']) +
-            ' record no language and are kept, and their cards say so</span>'
+          ? '<span class="hyt-fy-reader-note">' + fmtN(langCounts['not stated']) + ' with no language recorded</span>'
           : '') +
-        '</div>' +
-        /* The chip read "Arabic (4)" on a site whose home page advertises 1,757 Arabic-language
-           courses, and a reader can hold both numbers at once. Both are true of different lists:
-           the four are the Arabic rows in this catalogue, and the 1,757 are the separate Arabic
-           catalogue, which this panel does not read. The line says so instead of leaving the two
-           figures to contradict each other. */
-        '<p class="hyt-fy-reader-note">The 1,757 Arabic-language courses are a separate catalogue '
-        + 'with its own page, and are not counted in this list.</p>' +
-        '<div class="hyt-fy-reader-row"><button type="button" class="btn btn-outline btn-sm" data-fy-lang-any' +
-        (chosen.length ? '' : ' aria-pressed="true"') + '>Any language</button>' +
-        '<span class="hyt-fy-reader-note">' + (chosen.length
-          ? 'Reading ' + chosen.join(', ')
-          : 'No language filter: every language is listed') + '</span></div>');
-    } else {
-      parts.push('<div class="hyt-fy-reader-row"><span class="hyt-fy-reader-note">' +
-        'Postings do not record a language, so there is nothing to filter here.</span></div>');
+        '</span>');
+      if (chosen.length) {
+        controls.push('<button type="button" class="btn btn-outline btn-sm" data-fy-lang-any>Any language</button>');
+      }
     }
 
     var levels = Object.keys(levelCounts).filter(function (k) { return k !== 'not stated'; })
       .sort(function (a, b) { return levelCounts[b] - levelCounts[a] || a.localeCompare(b); });
-    var want = String(p.level || '').trim();
-    parts.push('<div class="hyt-fy-reader-row"><label class="hyt-fy-reader-level">Level ' +
-      '<select data-fy-level>' +
-      '<option value="">Any level (' + fmtN(Object.keys(levelCounts).reduce(function (t, k) { return t + levelCounts[k]; }, 0)) + ')</option>' +
-      levels.map(function (lv) {
-        return '<option value="' + esc(lv) + '"' + (want.toLowerCase() === lv.toLowerCase() ? ' selected' : '') + '>' +
-          esc(lv) + ' (' + fmtN(levelCounts[lv]) + ')</option>';
-      }).join('') +
-      (levelCounts['not stated']
-        ? '<option value="not stated"' + (want.toLowerCase() === 'not stated' ? ' selected' : '') + '>Level not stated (' +
-          fmtN(levelCounts['not stated']) + ')</option>'
-        : '') +
-      '</select></label>' +
-      '<span class="hyt-fy-reader-note">Most of the catalogue records no level, so the default is every level.</span></div>');
+    if (levels.length) {
+      var want = String(p.level || '').trim();
+      controls.push('<label class="hyt-fy-reader-level">Level ' +
+        '<select data-fy-level>' +
+        '<option value="">Any level (' + fmtN(Object.keys(levelCounts).reduce(function (t, k) { return t + levelCounts[k]; }, 0)) + ')</option>' +
+        levels.map(function (lv) {
+          return '<option value="' + esc(lv) + '"' + (want.toLowerCase() === lv.toLowerCase() ? ' selected' : '') + '>' +
+            esc(lv) + ' (' + fmtN(levelCounts[lv]) + ')</option>';
+        }).join('') +
+        '</select></label>');
+    }
+    if (controls.length) parts.push('<div class="hyt-fy-reader-row">' + controls.join('') + '</div>');
 
     parts.push(radarCard(p));
-    host.innerHTML = parts.join('');
+    var readerHtml = parts.join('');
+    host.innerHTML = readerHtml;
+    /* The panel is a card, so an empty one is a bordered box with nothing in it. It is taken out
+       of the page rather than left standing: the rule that draws it sets display:flex, which is
+       why this is a style and not the hidden attribute. */
+    host.style.display = readerHtml.trim() ? '' : 'none';
     /* what this panel was drawn from, so a later look can tell whether the profile has moved */
     S.drawnProfileStamp = (p && p.updatedAt) || '';
   }
@@ -2314,7 +2295,7 @@
     if (!ctx || ctx.empty) {
       if (countEl) countEl.textContent = '';
       if (pager) pager.innerHTML = '';
-      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">' + emptyProfileHtml(tab) + '</div>';
+      grid.innerHTML = '<div class="hyt-fy-empty hyt-fy-empty--bare" style="grid-column:1/-1;">' + emptyProfileHtml(tab) + '</div>';
       return;
     }
 
@@ -2338,11 +2319,16 @@
     }
 
     if (!slice.length) {
-      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;"><strong>Nothing here fits yet.</strong>' +
+      /* The action follows the reason. When the filters cut the list down, the way out is clearing
+         them. When nothing in the catalogue fits the profile at all, clearing filters cannot help -
+         the way out is the profile, and the button goes there. */
+      /* One sentence and the action that follows from it, with no frame around them. */
+      grid.innerHTML = '<div class="hyt-fy-empty hyt-fy-empty--bare" style="grid-column:1/-1;">' +
+        'Nothing here fits yet. ' +
         (pool.length
-          ? 'No ' + esc(src.noun) + ' in this view match those filters.'
-          : 'Nothing in the catalog matches this profile yet. Add a skill or a target role and try again.') +
-        ' <button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button></div>';
+          ? '<button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button>'
+          : '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>') +
+        '</div>';
       if (pager) pager.innerHTML = '';
       return;
     }
@@ -2556,20 +2542,22 @@
       });
     }
 
-    var tablist = document.querySelector('.hyt-fy-tabs');
+    var tablist = document.querySelector('[data-fy-bar]');
     function selectTab(id, focus) {
+      if (VIEWS.indexOf(id) < 0) id = 'courses';
       S.tab = id;
-      TABS.forEach(function (t) {
-        var btn = document.getElementById('hyt-fy-tab-' + t.id);
-        var panel = document.getElementById('hyt-fy-panel-' + t.id);
-        var on = t.id === id;
+      VIEWS.forEach(function (v) {
+        var btn = document.getElementById('hyt-fy-tab-' + v);
+        var panel = document.getElementById('hyt-fy-panel-' + v);
+        var on = v === id;
         if (btn) {
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          btn.classList.toggle('is-active', on);
           btn.tabIndex = on ? 0 : -1;
         }
         if (panel) panel.hidden = !on;
       });
-      renderTab(id);
+      if (id !== 'profile') renderTab(id);
       if (focus) {
         var b = document.getElementById('hyt-fy-tab-' + id);
         if (b) b.focus();
@@ -2584,7 +2572,7 @@
         var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
         if (keys.indexOf(e.key) < 0) return;
         e.preventDefault();
-        var ids = TABS.map(function (t) { return t.id; });
+        var ids = VIEWS.slice();
         var idx = ids.indexOf(S.tab);
         if (e.key === 'ArrowRight') idx = (idx + 1) % ids.length;
         else if (e.key === 'ArrowLeft') idx = (idx - 1 + ids.length) % ids.length;
@@ -2610,6 +2598,8 @@
       var open = e.target.closest('[data-fy-open-profile]');
       if (open) {
         e.preventDefault();
+        /* the profile is a view of its own now, so the way to it is the bar */
+        selectTab('profile', false);
         setOpen(true);
         var box = document.getElementById('hyt-fy-profile-body');
         if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2619,7 +2609,11 @@
     TABS.forEach(function (t) { buildToolbar(t.id); });
     renderProfileCard();
     TABS.forEach(function (t) { renderTab(t.id); });
+    /* The page opens on what fits the track, never on a form. A profile with nothing in it
+       opens its own view with the fields already showing, so the first click on My profile does
+       not have to be followed by a second one on Edit. */
     if (profileIsEmpty(readProfile())) setOpen(true);
+    selectTab('courses', false);
   }
 
   /* ── the CV, read here and never sent anywhere ────────────────────────── */
@@ -3150,7 +3144,8 @@
      beside a profile the page had not read yet - and only a press on a filter redrew it. */
   document.addEventListener('hyt:catalogUpdated', function () {
     if (!DATA.loaded) return;
-    try { renderTab(S.tab || 'courses'); } catch (e) { console.error('for-you redraw:', e); }
+    if (!S.tab || S.tab === 'profile') return;
+    try { renderTab(S.tab); } catch (e) { console.error('for-you redraw:', e); }
   });
 
   /* The panel is built once per account, and it is drawn from the profile in this browser at that
@@ -3164,7 +3159,8 @@
     var p = readProfile();
     var stamp = (p && p.updatedAt) || '';
     if (stamp === S.drawnProfileStamp) return;
-    try { renderTab(S.tab || 'courses'); } catch (e) { console.error('for-you redraw:', e); }
+    if (!S.tab || S.tab === 'profile') return;
+    try { renderTab(S.tab); } catch (e) { console.error('for-you redraw:', e); }
   }
   window.addEventListener('hashchange', function () {
     if (String(window.location.hash || '').indexOf('for-you') < 0) return;
