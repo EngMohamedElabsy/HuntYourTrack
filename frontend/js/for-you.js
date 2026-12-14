@@ -672,13 +672,14 @@
    * claiming more than it found: it names the shared word whenever the title does not carry the
    * whole role. */
   function roleOverlapPhrase(ctx, titleTokens, ov, subject) {
-    var whose = subject || 'its title';
-    var shared = ctx.targetTokens.filter(function (t) { return titleTokens.indexOf(t) >= 0; });
-    if (!shared.length) return '';
-    if (ov >= ctx.targetTokens.length) return whose + ' names your target role, ' + ctx.targetRole;
-    var quoted = shared.slice(0, 2).map(function (t) { return '"' + t + '"'; });
-    return whose + ' shares ' + (quoted.length > 1 ? 'the words ' : 'the word ') +
-      quoted.join(' and ') + ' with your target role, ' + ctx.targetRole;
+    if (!ctx.targetTokens.length) return '';
+    /* The rule the matcher applied is not a reason a reader accepts: "its title shares the word
+       "data" with your target role, Data Analyst" tells a student how the scoring works, not why
+       the record is worth their time. The sentence says what it found and no more - a title that
+       carries the whole role matches it, a title that carries one word of it partly matches - and
+       it stays one line, because a card's reason is a caption and not a paragraph. */
+    var whole = ov >= ctx.targetTokens.length;
+    return (whole ? 'Matches' : 'Partly matches') + ' your target role, ' + ctx.targetRole;
   }
 
   function scoreRecord(record, kind, ctx) {
@@ -1437,10 +1438,9 @@
     if (!pills.length) {
       pills.push('<span class="hyt-fy-pill">Nothing set yet: add a target role, a few skills, or a CV</span>');
     }
-    if (counts) {
-      pills.push('<span class="hyt-fy-pill" id="hyt-fy-fit-pill">' + fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) +
-        ' internships · ' + fmtN(counts.jobs) + ' jobs fit you</span>');
-    }
+    /* The three fit counts are not repeated here: the My Courses / My Internships / My Jobs tabs
+       directly under this line carry the same three figures with the catalogue total beside each,
+       and a number stated twice on one screen is one place too many. */
     return pills.join('');
   }
 
@@ -1555,6 +1555,53 @@
     return counts;
   }
 
+  /* ── sub-track: one option per subject, not one per spelling ─────────────
+   * The filter was built from the raw track strings the catalogue carries, so a student met ninety
+   * options: the same subject twice ("Web Development" and "Web development"), two spellings of one
+   * ("Cyber Security" beside "Cybersecurity"), a vendor with and without its programme in the name
+   * ("Cisco" beside "Cisco (digital Journey)"), and entries that are not subjects at all
+   * ("Module One", "Module Two", "Module Three"). Case, punctuation and a bracketed programme name
+   * are collapsed here and the counts are summed, so no course leaves the filter when two spellings
+   * become one choice. Anything that still does not read as a subject is kept, in a trailing group
+   * of its own, rather than deleted. */
+  function subtrackKey(v) {
+    if (v == null || v === '' || v === '__none') return '__none';
+    var s = String(v).toLowerCase()
+      .replace(/\((?:digital\s+)?journey\)/g, ' ')
+      .replace(/[^a-z0-9]+/g, '');
+    return s || '__none';
+  }
+
+  /* A module number is a unit inside a course, not a subject a student picks. */
+  function notASubject(label) {
+    return /^module\s*(one|two|three|four|five|six|seven|eight|nine|ten|\d+)$/i.test(String(label || '').trim());
+  }
+
+  function subtrackEntries(counts, labelFn, noneLabel) {
+    var groups = {};
+    Object.keys(counts).forEach(function (raw) {
+      var key = subtrackKey(raw);
+      var g = groups[key] || (groups[key] = { value: key, count: 0, raw: {} });
+      g.count += counts[raw];
+      g.raw[raw] = (g.raw[raw] || 0) + counts[raw];
+    });
+    var entries = Object.keys(groups).map(function (key) {
+      var g = groups[key];
+      /* the spelling most rows use names the subject: 157 rows say "Web Development" and 8 say
+         "Web development", and the option should read the way the catalogue mostly writes it */
+      var best = Object.keys(g.raw).sort(function (a, b) {
+        return g.raw[b] - g.raw[a] || String(a).localeCompare(String(b));
+      })[0];
+      var label = key === '__none' ? (noneLabel || 'Not recorded') : (labelFn(best) || best);
+      return { value: key, label: label, count: g.count, other: key !== '__none' && notASubject(best) };
+    });
+    var byCount = function (a, b) { return b.count - a.count || String(a.label).localeCompare(String(b.label)); };
+    var none = entries.filter(function (e) { return e.value === '__none'; });
+    var subjects = entries.filter(function (e) { return e.value !== '__none' && !e.other; }).sort(byCount);
+    var other = entries.filter(function (e) { return e.other; }).sort(byCount);
+    return none.concat(subjects).concat(other);
+  }
+
   function entriesFrom(counts, labelFn, noneLabel) {
     return Object.keys(counts)
       .sort(function (a, b) { return counts[b] - counts[a] || String(a).localeCompare(String(b)); })
@@ -1574,14 +1621,32 @@
   }
 
   function facetSelect(id, label, key, entries, allLabel, selected) {
-    var inner = opt('all', allLabel, 0, selected) + entries.map(function (e) {
+    var plain = entries.filter(function (e) { return !e.other; });
+    var other = entries.filter(function (e) { return e.other; });
+    var inner = opt('all', allLabel, 0, selected) + plain.map(function (e) {
       return opt(e.value, e.label, e.count, selected);
     }).join('');
+    /* A string that is not a subject is not thrown away: it keeps its own group at the foot of the
+       list, so the courses behind it stay reachable and the list above it reads as subjects. */
+    if (other.length) {
+      inner += '<optgroup label="Not a subject, kept so no course is lost">' + other.map(function (e) {
+        return opt(e.value, e.label, e.count, selected);
+      }).join('') + '</optgroup>';
+    }
     /* the number beside each choice is that discipline's whole catalogue count, not what fits
        this profile: "General (3,853)" next to a list of 97 read as a contradiction, so the label
        says which question the numbers answer. */
-    return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + ' (catalog totals)</label>' +
+    /* The label says the question, not the provenance: "(catalog totals)" was the console talking
+       about itself, and the one line under the row says what the numbers beside the choices mean. */
+    return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + '</label>' +
       '<select id="' + id + '" data-fy-filter="' + key + '">' + inner + '</select></div>';
+  }
+
+  /* One sentence under the filter row, in a student's words, so the number beside each choice is
+     not a mystery. It replaces "(catalog totals)" inside four labels. */
+  function facetBasisNote() {
+    return '<p class="hyt-fy-basis">The number beside each choice is how many records the whole '
+      + 'catalogue holds in it, before anything about you is applied.</p>';
   }
 
   function sortSelect(tab, entries) {
@@ -1615,9 +1680,12 @@
       html += facetSelect('hyt-fy-f-courses-discipline', 'Discipline', 'courses:discipline',
         entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', S.f.courses.discipline);
       html += facetSelect('hyt-fy-f-courses-subtrack', 'Sub-track', 'courses:subtrack',
-        entriesFrom(tc, trackLabel, 'No sub-track recorded'), 'All sub-tracks', S.f.courses.subtrack);
-      html += facetSelect('hyt-fy-f-courses-language', 'Language', 'courses:language',
-        entriesFrom(lc, function (v) { return v; }), 'All languages', S.f.courses.language);
+        subtrackEntries(tc, trackLabel, 'No sub-track recorded'), 'All sub-tracks', S.f.courses.subtrack);
+      /* No Language facet in this row. The page carried two language filters doing one job: this
+         select, and the eighteen checkboxes under "What you can read", which are the reader's own
+         languages and narrow the same list (languageAllowed, applied to every tab). The checkboxes
+         win because they carry the counts, take more than one answer, and say what is assumed when
+         nothing is picked; a second control for the same question is one too many. */
       html += facetSelect('hyt-fy-f-courses-region', 'Region', 'courses:region',
         entriesFrom(rc, function (v) { return v; }), 'All regions', S.f.courses.region);
       html += sortSelect('courses', [
@@ -1668,7 +1736,7 @@
       ]);
     }
 
-    host.innerHTML = html;
+    host.innerHTML = html + facetBasisNote();
 
     var search = document.getElementById('hyt-fy-q-' + tab);
     if (search) {
@@ -1781,7 +1849,7 @@
       out = out.filter(function (m) {
         var r = m.record;
         if (f.discipline !== 'all' && String(r.faculty || '__none') !== f.discipline) return false;
-        if (f.subtrack !== 'all' && String(r.track || '__none') !== f.subtrack) return false;
+        if (f.subtrack !== 'all' && subtrackKey(r.track || '__none') !== f.subtrack) return false;
         if (f.language !== 'all' && String(r.language || 'Not stated') !== f.language) return false;
         if (f.region !== 'all' && regionName(r.region) !== f.region) return false;
         return true;
@@ -2116,8 +2184,8 @@
       '<span>how much ' + esc(name) + ' leans on each skill</span></span>' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
       '<span>a skill you have evidence for</span></span></div>');
-    parts.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(row.courses) + ' ' + esc(name) +
-      ' courses that record a skill which teach that skill, out of ' + fmtN(total) + ' courses in the track. ' +
+    parts.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(total) + ' ' + esc(name) +
+      ' courses in the track that record a skill, and ' + fmtN(row.courses) + ' of them do. ' +
       'The track is the one ' +
       (pick.reason === 'role' ? 'your target role reads like.'
         : pick.reason === 'skills' ? 'whose courses carry most of the skills you named.'
@@ -2160,6 +2228,13 @@
             ' record no language and are kept, and their cards say so</span>'
           : '') +
         '</div>' +
+        /* The chip read "Arabic (4)" on a site whose home page advertises 1,757 Arabic-language
+           courses, and a reader can hold both numbers at once. Both are true of different lists:
+           the four are the Arabic rows in this catalogue, and the 1,757 are the separate Arabic
+           catalogue, which this panel does not read. The line says so instead of leaving the two
+           figures to contradict each other. */
+        '<p class="hyt-fy-reader-note">The 1,757 Arabic-language courses are a separate catalogue '
+        + 'with its own page, and are not counted in this list.</p>' +
         '<div class="hyt-fy-reader-row"><button type="button" class="btn btn-outline btn-sm" data-fy-lang-any' +
         (chosen.length ? '' : ' aria-pressed="true"') + '>Any language</button>' +
         '<span class="hyt-fy-reader-note">' + (chosen.length
@@ -2749,7 +2824,7 @@
   function courseListFor(f) {
     return DATA.courses.filter(function (c) {
       if (f.discipline !== 'all' && (c.faculty || '__none') !== f.discipline) return false;
-      if (f.subtrack !== 'all' && (c.track || '__none') !== f.subtrack) return false;
+      if (f.subtrack !== 'all' && subtrackKey(c.track || '__none') !== f.subtrack) return false;
       if (f.region !== 'all' && regionName(c.region || c.country) !== f.region) return false;
       if (f.language !== 'all' && (c.language || 'English') !== f.language) return false;
       if (f.provider !== 'all' && (c.provider || '') !== f.provider) return false;

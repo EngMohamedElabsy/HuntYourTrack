@@ -813,7 +813,7 @@
            the share of the page each colour covers, the last one marked as the accent, so the card
            here is that diagram: a bar per colour, its width the share. The shares are measured
            from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
-        { key: 'palette', label: 'Palettes', caption: 'One saturated colour, the rest neutral, and the corners follow the palette. Each strip is the measured share of a rendered page - ground, card, accent, ink - counted at 1440 on the home page and the dashboard, 11 December 2026.',
+        { key: 'palette', label: 'Palettes', caption: 'One saturated colour, the rest neutral, and the corners follow the palette.',
           gallery: true,
           options: [['none', 'Current'], ['northwave', 'NORTHWAVE'],
                     ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
