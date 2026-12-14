@@ -15,7 +15,8 @@
      2. draw what they chose to publish, when they published anything. That is their own profile
         snapshot (js/profile-share.js is the codec), which is already public at profile.html?p=...
         - so this page connects the account to the profile they switched on, and adds nothing to
-        it. An account with no published profile shows the person and no made-up summary.
+        it. An account with no published profile gets no second card at all: the card above is who
+        they are, and one sentence in it says nothing is published yet.
 
      3. start the conversation. The Message button opens the thread that already exists between
         the two accounts (POST /threads answers the existing one rather than making a second), and
@@ -125,7 +126,7 @@
 
   /* ── the person ─────────────────────────────────────────────────────────── */
 
-  function identityCard(person, me) {
+  function identityCard(person, me, published) {
     var card = node('section', 'panel person-card');
     var row = node('div', 'person-id');
     row.innerHTML = personAvatar(person);
@@ -135,13 +136,20 @@
        hidden once a person has been read, and this is the h1 that replaces it. */
     var name = node('h1', 'person-name', person.name || 'Account');
     var line = node('p', 'person-line', personLine(person));
+    var mine = !!(me && me.id && String(me.id) === String(person.id));
     text.appendChild(name);
     text.appendChild(line);
     aboutLines(person).forEach(function (el) { text.appendChild(el); });
+    /* Why there is nothing under this card, said once, in the card, for the reader who came here
+       from a search result: an account that has not switched its profile on has no list of courses
+       or roadmap to show, and a page that is silent about that reads like a page that broke. It is
+       not shown on your own page, which already offers the control that publishes one. */
+    if (!mine && !published) {
+      text.appendChild(node('p', 'person-note', 'This account has not published a profile yet.'));
+    }
     row.appendChild(text);
 
     var actions = node('div', 'person-actions');
-    var mine = !!(me && me.id && String(me.id) === String(person.id));
     if (mine) {
       /* Your own page is not somebody to message. It says so, and points at the page that holds
          your own profile controls. */
@@ -205,18 +213,17 @@
     return wrap;
   }
 
+  /* What the person published, or nothing at all.
+   *
+   * An account that has published nothing gets no card here: it used to get one that said
+   * "Nothing published yet", which is a heading over an empty box on a page a reader opened to see a
+   * person. The card above already says who they are and, in one sentence, that nothing is
+   * published yet. A payload this build cannot read is the same case: nothing to draw, so nothing
+   * drawn. */
   function publishedCard(published, person) {
     var decoded = SHARE && published && published.payload ? SHARE.decode(published.payload) : null;
+    if (!decoded || !decoded.ok || !decoded.profile) return null;
     var card = node('section', 'panel person-card');
-    if (!decoded || !decoded.ok || !decoded.profile) {
-      /* The person exists and has published nothing, or published something this build cannot
-         read. Either way the page says what it knows and nothing else. */
-      card.appendChild(node('h2', 'person-section-title', 'What ' + (person.name || 'they') + ' shows'));
-      card.appendChild(node('p', 'person-note',
-        'Nothing published yet. This account has not switched on a profile, so there is no list of '
-        + 'courses or roadmap to show here - only what a search result carries.'));
-      return card;
-    }
     var profile = decoded.profile;
     card.appendChild(node('h2', 'person-section-title', 'What ' + (person.name || 'they') + ' chose to publish'));
 
@@ -510,9 +517,10 @@
       if (head) head.hidden = true;
       document.title = 'HuntYourTrack · ' + (person.name || 'A person');
       identity.textContent = '';
-      identity.appendChild(identityCard(person, me));
+      identity.appendChild(identityCard(person, me, !!(out && out.published)));
       published.textContent = '';
-      published.appendChild(publishedCard(out.published, person));
+      var card = publishedCard(out.published, person);
+      if (card) published.appendChild(card);
     }).catch(function (err) {
       setHead('That person could not be opened', reason(err));
       identity.textContent = '';
