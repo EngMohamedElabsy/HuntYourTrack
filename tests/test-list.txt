@@ -131,6 +131,7 @@ tests/onboarding-flow.test.js
 tests/onboarding.test.js
 tests/one-deploy.test.js
 tests/opportunities-controller-order.test.js
+tests/opportunities-merge-by-id.test.js
 tests/opportunities-sync-server-branch.test.js
 tests/opportunity-label.test.js
 tests/opportunity-link-health.test.js
