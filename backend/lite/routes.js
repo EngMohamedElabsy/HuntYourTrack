@@ -1866,6 +1866,41 @@ router.get('/people', requireAuth, (req, res) => {
   res.json({ success: true, people });
 });
 
+/* One person, opened from a search result: the lite twin of the full stack's GET /people/:id.
+ * Same six fields as /people, the same two exclusions (no administrator, no suspended account),
+ * no email, and the profile they published beside them rather than inside them. The id search
+ * sends is the account's uuid; the number this store uses internally is accepted too, because
+ * that is what a row written before uuids looks like. */
+router.get('/people/:id', requireAuth, (req, res) => {
+  const id = String(req.params.id || '').trim();
+  const state = loadState();
+  const found = (state.users || []).find((u) => String(u.uuid) === id || String(u.id) === id) || null;
+  const person = found
+    && String(found.role || 'student').toLowerCase() !== 'admin'
+    && String(found.status || 'active') === 'active'
+    ? found
+    : null;
+  /* One sentence for an administrator, a suspended account and an id that never existed. */
+  if (!person) return res.status(404).json({ success: false, error: 'No such person.' });
+  const providers = store().providers || [];
+  const slug = String(person.provider_slug || '').toLowerCase();
+  const provider = slug ? providers.find((p) => String(p.slug || '').toLowerCase() === slug) : null;
+  const live = liveLinkFor(state, String(person.id));
+  res.json({
+    success: true,
+    person: {
+      id: String(person.uuid || person.id),
+      name: person.full_name,
+      role: person.role || 'student',
+      faculty: person.faculty || '',
+      department: person.department || '',
+      provider: provider ? provider.name : '',
+      avatar: person.avatar_url || ''
+    },
+    published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null
+  });
+});
+
 /* The short profile link: the lite twin of backend/routes/profiles.api.routes.js.
  *
  * `state.profiles` is keyed by the link id, not by the account: the id is 22 random characters and
@@ -2160,7 +2195,7 @@ router.post('/reports', requireAuth, (req, res, next) => {
    support panel is one panel in both modes: a student's message is a row the admin reads, on
    another machine and after a reload, and a reply comes back to the student. Everything lives
    in the state file, so a restart keeps the conversation. */
-const THREAD_CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support']);
+const THREAD_CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support', 'student_peer']);
 
 function threadMessages(threadId) {
   return loadState().messages.filter((m) => String(m.threadId) === String(threadId));
