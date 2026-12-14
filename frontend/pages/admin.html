@@ -1328,9 +1328,15 @@
                 var jobs = t.jobs != null ? Number(t.jobs) : null;
                 var providers = t.providers != null ? Number(t.providers) : null;
                 var collected = (courses != null && hand != null) ? courses - hand : null;
-                var total = (courses != null && interns != null && jobs != null) ? courses + interns + jobs : null;
+                /* The rows the export files hold, which is the catalogue the harvest writes: the
+                   collected courses, the internships and the jobs. The hand-typed rows and the
+                   courses taken out are named beside it rather than folded in, because neither
+                   one is a row the export carries. */
+                var total = (collected != null && interns != null && jobs != null) ? collected + interns + jobs : null;
+                var served = t.coursesServed != null ? Number(t.coursesServed) : null;
+                var hidden = t.coursesHidden != null ? Number(t.coursesHidden) : null;
                 var kinds = [
-                    { label: 'courses', value: courses, tone: 'a' },
+                    { label: 'courses', value: collected, tone: 'a' },
                     { label: 'internships', value: interns, tone: 'b' },
                     { label: 'jobs', value: jobs, tone: 'c' }
                 ].filter(function (x) { return x.value != null; });
@@ -1345,23 +1351,29 @@
                 var keys = [
                     collected != null ? { text: n(collected) + ' from the catalogue export', tone: 'a' } : null,
                     hand != null ? { text: n(hand) + ' added by hand', tone: 'a' } : null,
+                    hidden != null && hidden > 0 ? { text: n(hidden) + ' taken out of the catalogue', tone: 'a' } : null,
                     interns != null ? { text: n(interns) + ' internships', tone: 'b' } : null,
                     jobs != null ? { text: n(jobs) + ' jobs', tone: 'c' } : null
                 ].filter(function (k) { return k; }).map(function (k) {
                     return '<span class="hyt-cat-fig-key hyt-cat-fig-key--' + k.tone + '">' + k.text + '</span>';
                 }).join('');
-                var sig = [courses, hand, interns, jobs, providers].join('|');
+                var sig = [courses, hand, interns, jobs, providers, served, hidden].join('|');
                 if (sig === _catFigureSig) return;
                 _catFigureSig = sig;
                 host.innerHTML = ''
                     + '<div class="hyt-cat-fig-big">'
-                    +   '<span class="hyt-cat-fig-label">Rows the catalogue holds</span>'
+                    +   '<span class="hyt-cat-fig-label">Rows the export files hold</span>'
                     +   '<strong class="hyt-cat-fig-value">' + n(total) + '</strong>'
-                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Catalogue rows by kind">' + bar + '</div>' : '')
+                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Rows the export files hold, by kind">' + bar + '</div>' : '')
                     +   (keys ? '<div class="hyt-cat-fig-keys">' + keys + '</div>' : '')
                     + '</div>'
                     + '<div class="hyt-cat-fig-side">'
-                    +   '<div class="hyt-cat-fig-cell"><span>Courses in the table</span><strong>' + n(courses) + '</strong></div>'
+                    +   '<div class="hyt-cat-fig-cell"><span>Courses in this table</span><strong>' + n(courses) + '</strong></div>'
+                    /* The one figure here that is the database's rather than the export's: what
+                       the public catalogue is serving now. It drops by one when a course is taken
+                       out, which is what a reader checks it against. */
+                    +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + (hidden === 1 ? '1 taken out' : n(hidden) + ' taken out') + '</em>' : '') + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
