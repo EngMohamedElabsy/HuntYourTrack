@@ -102,7 +102,7 @@ test('the admin console counts the export and labels the seats it lists', async 
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
   const note = page.locator('#admin-users-tbody-source-note');
   await expect(note).toBeVisible();
-  await expect(note).toHaveText("These are this browser's demo seats. The server account list needs npm start.");
+  await expect(note).toHaveText("These are this browser's demo seats. The full account list needs the local server running.");
   await expect(page.locator('#admin-users-tbody tr').first()).toBeVisible();
   const noteBox = await note.boundingBox();
   const tableBox = await page.locator('.hyt-users-table-wrap').boundingBox();
