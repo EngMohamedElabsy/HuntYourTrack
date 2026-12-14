@@ -390,6 +390,40 @@
             #hyt-plan-panel.is-full .hyt-save-state { display: none; }
         }
 
+/* ── the canvas tools bar ────────────────────────────────────────────────────────
+   Four icons that fix a plan by hand, in one row, directly under the top bar and staying
+   there: the bar is sticky below the 64px site bar while the page scrolls, and in full
+   screen it is the first row of the panel, which is the screen, so it never leaves. The
+   two modes carry a pressed state that reads as pressed, in the same tint the layout
+   buttons use, because a mode nobody can see is a mode that eats a click. */
+.hyt-tools-bar {
+    position: sticky;
+    top: 64px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .25rem;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 0 .6rem;
+    padding: .28rem .3rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-xs);
+}
+.hyt-tool-icon { min-width: 34px; height: 30px; padding: 0 .3rem; border: 1px solid transparent; }
+.hyt-tool-icon:hover { background: var(--brand-100, var(--color-muted)); color: var(--brand-900, var(--color-foreground)); }
+.hyt-tool-icon:active { background: var(--brand-200, var(--color-muted)); }
+.hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: var(--brand-soft); }
+/* the panel is the screen in full screen, so the bar's own offset from the site bar is zero there */
+#hyt-plan-panel.is-full .hyt-tools-bar { top: 0; }
+/* an armed mode says so under the pointer as well as on the button */
+.hyt-cv.erasing, .hyt-cv.erasing .hyt-cnode .hyt-node, .hyt-cv.erasing .hyt-note { cursor: crosshair; }
+.hyt-cv.cutting .hyt-edge-hit { cursor: crosshair; }
+.hyt-cv.cutting .hyt-edge-line { stroke-width: 3; stroke-dasharray: 7 4; }
+
 /* ── a box's own controls ────────────────────────────────────────────────────────────
    The done tick and the delete were two unlabelled glyphs 10px apart, one of them
    destructive: a mis-aim deleted a box. Done now carries the word it stands for, and the
