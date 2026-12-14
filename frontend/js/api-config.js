@@ -141,6 +141,33 @@
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
 
+  /* One rule for "is this a picture a page may draw", and the address to draw it from.
+   *
+   * The account photo used to be a data URL in the row, so `data:image/` and a pasted `https://`
+   * link were the only two shapes any page had to know. The bytes live in account_media now and the
+   * row carries `/api/v1/media/<22 characters>` (backend/lib/media.js, docs of 058_account_media),
+   * and every gate that still asked the old question answered "not a picture" - so a saved photo
+   * was drawn nowhere: not in the bar, not in a search result, not on the profile.
+   *
+   * It lives here because this file is the first script on every page, and because resolving the
+   * path needs the API base, which only this file knows. js/profile-share.js carries the same
+   * allowlist for the codec, which is also a Node module and cannot read a page script. */
+  var IMAGE_VALUE = /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+|\/api\/v1\/media\/[A-Za-z0-9_-]{22})$/i;
+  function isImageValue(value) {
+    var s = value === null || value === undefined ? '' : String(value).trim();
+    return !!s && s.length <= 200000 && IMAGE_VALUE.test(s);
+  }
+  /* The address an <img> can load. Only the media path needs anything done to it: it is relative,
+     and a page pointed at an API on another origin has to ask that origin for the bytes. */
+  function imageSrc(value) {
+    var s = isImageValue(value) ? String(value).trim() : '';
+    if (!s || s.charAt(0) !== '/') return s;
+    var base = baseUrl || '';
+    if (!base) return s;
+    try { return new URL(s, new URL(base, window.location.href).origin).href; } catch (err) { return s; }
+  }
+  window.HYT_MEDIA = { isImage: isImageValue, src: imageSrc };
+
   /* One owner for the API base on a navigation.
    *
    * The base is chosen once per browser - ?api= or the stored key - and every page navigates

@@ -171,10 +171,10 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
 /* One person, opened from a search result.
  *
  * A search result that cannot be opened is a name with nothing behind it: the reader sees who
- * exists and can do nothing about it. This is the row the card opens, and it is the SAME row
- * /people answers with - the same six fields, read from the same columns, with the same two
- * exclusions in the WHERE clause (never an administrator, never a suspended account). There is no
- * email here, and no column that could carry one by accident.
+ * exists and can do nothing about it. This is the row the card opens, and it carries the SAME
+ * fields /people answers with - read from the same columns, with the same two exclusions in the
+ * WHERE clause (never an administrator, never a suspended account) - plus the two the person wrote
+ * about themselves. There is no email here, and no column that could carry one by accident.
  *
  * What the person has chosen to show travels beside it, not inside it: their published profile,
  * when they have one. That payload is the snapshot they built and switched on themselves, and it
@@ -183,6 +183,11 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
  * widen what the profile says. An account that never published has `published: null`, and the page
  * then shows the person and nothing they did not put there.
  *
+ * `bio` and `country` are here and not on /people because this route is one account, opened by the
+ * reader on purpose, and those two are the fields the person filled in about themselves - the same
+ * two their published profile prints to strangers. A name search still answers six fields and no
+ * free text: a list of people with a paragraph each is a directory nobody asked for.
+ *
  * The viewer's own row is a result here, unlike in /people: a person who follows a link to their
  * own page is looking at their own account, and refusing it would be a 404 in their own face. */
 router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
@@ -190,7 +195,7 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
   if (!id) throw new ApiError(404, 'No such person.');
   const row = await one(
     `SELECT u.uuid, u.full_name, u.role, u.faculty, u.department, u.provider_slug, u.avatar_url,
-            p.name AS provider_name
+            u.bio, u.country, p.name AS provider_name
        FROM app_users u
        LEFT JOIN providers p ON p.slug = u.provider_slug
       WHERE u.uuid = ?
@@ -216,6 +221,10 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
       department: row.department || '',
       provider: row.provider_name || '',
       avatar: row.avatar_url || '',
+      /* What the account says about itself, so the page a search result opens is not a name and a
+         Message button. Empty when the person never filled them in. */
+      bio: row.bio || '',
+      country: row.country || '',
     },
     /* The link id and the payload the person published, or nothing. The payload is the string
        their own profile page wrote; the page that opens it is frontend/js/profile-share.js. */

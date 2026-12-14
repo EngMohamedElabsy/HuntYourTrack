@@ -2119,8 +2119,20 @@
        paint, straight into the bar's markup, and the account read that follows. An <img src> is
        not the place to discover that a string was not an address. */
     function isAccountAvatarUrl(value) {
+        /* The one rule for a picture, from the file every page loads first: an https link, a data
+           image, or the server's own media path. The path is what the account row carries now that
+           the bytes live in account_media, and a bar that did not know it drew initials over a
+           photo the account had saved. */
+        if (window.HYT_MEDIA && typeof window.HYT_MEDIA.isImage === 'function') return window.HYT_MEDIA.isImage(value);
         return typeof value === 'string' && value.length <= 200000 &&
             /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(value);
+    }
+
+    /* The address to load it from: the media path is relative, so a page pointed at an API on
+       another origin has to ask that origin for the bytes. */
+    function accountAvatarSrc(value) {
+        if (window.HYT_MEDIA && typeof window.HYT_MEDIA.src === 'function') return window.HYT_MEDIA.src(value);
+        return value;
     }
 
     /* The chip's face at the moment the bar is drawn. The account read has not answered yet, and
@@ -2129,28 +2141,29 @@
        drawn; the read still repaints it afterwards, in case the account changed elsewhere. */
     function firstPaintFace(cachedAvatar, fallbackHtml) {
         return isAccountAvatarUrl(cachedAvatar)
-            ? '<img src="' + escapeHtml(cachedAvatar) + '" alt="">'
+            ? '<img src="' + escapeHtml(accountAvatarSrc(cachedAvatar)) + '" alt="">'
             : fallbackHtml;
     }
 
     function paintAccountAvatar(box, avatarUrl, initial) {
         if (!box) return;
         var fallback = String(initial || 'U').trim().charAt(0).toUpperCase() || 'U';
+        var src = isAccountAvatarUrl(avatarUrl) ? accountAvatarSrc(avatarUrl) : '';
         /* The first paint may already have drawn this exact photo. Redrawing it would take the
            letter back for an instant and decode the image again. Only when that image actually
            decoded: an address that is shaped like an image but is not one has no error handler on
            it yet, and skipping it would leave a blank circle where the letter belongs. */
         var shown = box.querySelector('img');
-        if (shown && shown.getAttribute('src') === avatarUrl && shown.complete && shown.naturalWidth > 0) return;
+        if (shown && shown.getAttribute('src') === src && shown.complete && shown.naturalWidth > 0) return;
         box.textContent = fallback;
-        if (!isAccountAvatarUrl(avatarUrl)) return;
+        if (!src) return;
         var image = document.createElement('img');
         image.alt = '';
         image.addEventListener('error', function () {
             if (image.parentNode === box) box.textContent = fallback;
         }, { once: true });
         box.replaceChildren(image);
-        image.src = avatarUrl;
+        image.src = src;
     }
 
     function updateAccount(o) {
