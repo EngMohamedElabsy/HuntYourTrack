@@ -197,7 +197,18 @@
     window.HYT_DOCK_MODEL = {
         shortOf: function (label) { return SHORT[label] || label; },
         leadFor: function (r) { return (LEAD[r] || []).slice(); },
-        public: PUBLIC,
+        /* The public destinations, with one rule: a visitor with no session is not offered
+           Roadmap. It is a student's page now - opened signed out it leaves for the sign-in card -
+           so a dock entry for it would send the visitor straight back to the page they came from,
+           which is what the phone dock on the sign-in card was doing. The top-bar link stays where
+           it is; only the dock's entry goes, the way the note at the top of this file describes.
+           A session that has not landed yet still counts as no session, which is the safe side:
+           the destination comes back as soon as the role does. */
+        public: function () {
+            return PUBLIC.filter(function (item) {
+                return item.id !== 'roadmap' || !!role();
+            });
+        },
         roles: ROLES,
         rolePage: ROLE_PAGE,
         items: function (r) { return ROLES[r] || []; },
