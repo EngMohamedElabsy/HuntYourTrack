@@ -2181,18 +2181,73 @@ img {
    the same structure. The old card-per-conversation rules (.hyt-msg-thread, .hyt-msg-body) are
    gone with the markup they dressed. */
 .hyt-chat {
-  display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-  height: min(70vh, 660px); min-height: 420px;
+  /* The list's width is the reader's, remembered between visits (--hyt-chat-list-w, written by
+     messages.js). The divider between the two columns is a real column so the drag target is
+     7px wide while the rule it draws stays 1px. */
+  display: grid; grid-template-columns: var(--hyt-chat-list-w, 300px) 7px minmax(0, 1fr);
+  height: var(--hyt-chat-h, min(70vh, 660px)); min-height: 240px;
   /* The room that is actually under the panel, measured by messages.js (--hyt-chat-room). 70vh
      assumes the chat starts near the top of the page; the admin console's section header is taller
      than the student's, so at 1440x900 the composer's bottom sat 72px below the fold and the one
      control this surface is needed a scroll to reach. Unset on a page with room to spare, and on a
      phone, where the height is measured against the dock instead. */
-  max-height: var(--hyt-chat-room, none);
   border: 1px solid var(--color-border); border-radius: var(--radius-xl);
   background: var(--color-card); overflow: hidden;
 }
 .hyt-chat.is-empty { display: block; height: auto; min-height: 0; padding: 1rem; }
+
+/* The Messages section owns the screen: a column whose chat takes what the one-line head and the
+   closed group card leave, sized to the bottom edge by messages.js. Without this the section grew
+   past the fold and the page scrolled under the composer. */
+/* The Messages section IS the panel: a column with a definite height (messages.js measures it to
+   the bottom edge), a header row that holds the title, the count and the group button, and a body
+   the conversation panel fills. Nothing above the chat spends a band of its own. */
+/* The section is also .active when it is on screen, and `.hyt-ws-section.active { display: block }`
+   has the same specificity as a two-class rule and comes later in this file - which is why the
+   panel kept its own height inside a block section. Three classes settle it. */
+.hyt-ws-section.hyt-msg-section.active,
+.hyt-ws-section.hyt-msg-section { display: flex; flex-direction: column; min-height: 0; height: var(--hyt-msg-h, auto); padding-bottom: 0; }
+/* Specific enough to beat .hyt-panel-card wherever it is defined: the shell has to be a column
+   for the body to own the leftover height, and a later single-class rule was winning. */
+.hyt-ws-section.hyt-msg-section > .hyt-panel-card.hyt-msg-shell {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden;
+}
+.hyt-msg-shell-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .9rem; border-bottom: 1px solid var(--color-border); flex: 0 0 auto; }
+.hyt-msg-shell-title { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.hyt-msg-shell-title h1 { margin: 0; font-size: 1.05rem; letter-spacing: -.01em; }
+.hyt-msg-shell-count { font-size: .8rem; color: var(--color-muted-foreground, var(--neutral-500)); font-variant-numeric: tabular-nums; }
+.hyt-msg-shell-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; }
+.hyt-msg-shell-body .hyt-chat { flex: 1 1 auto; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+/* the shell already draws the panel's edge, so the empty state inside it is not a box in a box */
+.hyt-msg-shell-body .hyt-chat.is-empty { border: 0; border-radius: 0; padding: 0; }
+#emp-group-message { flex: 0 0 auto; border-bottom: 1px solid var(--color-border); max-height: 62%; overflow-y: auto; }
+
+/* A control marked hidden is hidden: .btn's own display rule beats the [hidden] attribute, which
+   is how a button for a module that is not on the page still drew itself in the header. */
+.hyt-msg-shell-head [hidden] { display: none; }
+
+/* The empty panel is a state and the composer that ends it: no box around one sentence. */
+.hyt-chat-empty { display: flex; align-items: center; gap: .55rem; padding: 1.1rem 1rem .2rem; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-chat-empty-mark { display: inline-flex; align-items: center; justify-content: center; }
+.hyt-chat-empty-label { font-size: .9rem; font-weight: 600; color: var(--color-foreground); }
+.hyt-chat-pick-label { font-size: .85rem; color: var(--color-muted-foreground, var(--neutral-500)); }
+
+/* The divider the reader pulls: the conversation list keeps the width they give it, the thread
+   takes the rest. It is one column of the grid, so nothing overlaps and nothing has to be
+   repositioned when either side scrolls. */
+.hyt-chat-divider {
+  position: relative; cursor: col-resize; touch-action: none; background: var(--color-card);
+  border-right: 1px solid var(--color-border);
+}
+.hyt-chat-divider::after {
+  content: ''; position: absolute; inset: 35% 2px; border-radius: var(--radius-pill);
+  background: var(--color-border); transition: background .12s ease;
+}
+.hyt-chat-divider:hover::after, .hyt-chat-divider:focus-visible::after, .hyt-chat.is-resizing .hyt-chat-divider::after {
+  background: var(--color-primary);
+}
+.hyt-chat-divider:focus-visible { outline: none; }
+.hyt-chat.is-resizing { user-select: none; cursor: col-resize; }
 
 /* the list */
 .hyt-chat-list { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--color-border); }
@@ -2330,7 +2385,9 @@ img {
 }
 
 @media (max-width: 860px) {
-  .hyt-chat { display: block; height: var(--hyt-chat-h, 58vh); min-height: 300px; }
+  .hyt-chat { display: block; height: var(--hyt-chat-h, 58vh); min-height: 220px; }
+  /* a phone has one pane at a time, so there is no divider to pull */
+  .hyt-chat-divider { display: none; }
   .hyt-chat-list, .hyt-chat-pane { height: 100%; border-right: 0; }
   .hyt-chat[data-view="list"] .hyt-chat-pane { display: none; }
   .hyt-chat[data-view="open"] .hyt-chat-list { display: none; }
