@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (49 tables)
+title HuntYourTrack - MySQL schema (50 tables)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -110,6 +110,10 @@ package "Identity and access" {
       created_at : timestamp
       updated_at : timestamp
     + account_id : bigint
+      cv_track : varchar(120)
+      cv_track_name : varchar(160)
+      cv_track_basis_json : json
+      career_track_source : varchar(20)
   }
   entity "account_media" as account_media {
     * id : char(22)
@@ -119,6 +123,14 @@ package "Identity and access" {
       byte_size : int
       bytes : mediumblob
       created_at : datetime
+  }
+  entity "cv_files" as cv_files {
+    * account_id : bigint
+      filename : varchar(160)
+      mime : varchar(120)
+      byte_size : int
+      bytes : mediumblob
+      uploaded_at : datetime
   }
   entity "profile_publications" as profile_publications {
       id : char(22)
@@ -778,5 +790,6 @@ employer_members }o--|| accounts : removed_by
 employer_invitations }o--|| accounts : employer_user_id
 employer_invitations }o--|| accounts : invited_by
 employer_invitations }o--|| accounts : accepted_by
+cv_files }o--|| accounts : account_id
 
 @enduml

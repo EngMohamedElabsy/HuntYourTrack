@@ -96,6 +96,24 @@
                carries the account's stored record, so one panel says both things a reader needs:
                there is a CV on the account, and this is where a new one goes. -->
           <p class="cvm-note cvm-stored" id="cvm-stored" hidden></p>
+          <!-- The record itself, not a sentence about it: the file that was kept, the skills the
+               check found in it and the track those skills point at. Drawn from GET /auth/cv, which
+               is the same read the figures above and the dashboard draw, so the three surfaces
+               cannot show three different answers about one CV. -->
+          <div class="cvm-kept" id="cvm-kept" hidden>
+              <div class="cvm-kept-row">
+                  <span class="cvm-kept-label">File on your account</span>
+                  <span class="cvm-kept-value" id="cvm-kept-file"></span>
+              </div>
+              <div class="cvm-kept-row">
+                  <span class="cvm-kept-label">Skills found</span>
+                  <span class="cvm-kept-value" id="cvm-kept-skills"></span>
+              </div>
+              <div class="cvm-kept-row">
+                  <span class="cvm-kept-label">Track it points at</span>
+                  <span class="cvm-kept-value" id="cvm-kept-track"></span>
+              </div>
+          </div>
           <label class="cvm-drop" id="cvm-drop" for="cvm-file">
               <strong>Drop a CV here</strong>
               <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB</span>
@@ -322,8 +340,65 @@
           line.hidden = false;
         }
         document.addEventListener('hyt:cv-record', function (e) {
-          storedLine(e && e.detail ? e.detail : null);
+          var cv = e && e.detail ? e.detail : null;
+          storedLine(cv);
+          keptRecord(cv);
         });
+
+        /* The file, the skills and the track the account holds, drawn from the record itself.
+           A row with nothing behind it says so instead of disappearing: a panel that shows three
+           rows on one account and two on another leaves the reader guessing which is missing. */
+        function keptRecord(cv) {
+          var box = document.getElementById('cvm-kept');
+          if (!box) return;
+          if (!cv || !cv.fileName) { box.hidden = true; return; }
+          var fileEl = document.getElementById('cvm-kept-file');
+          if (fileEl) {
+            fileEl.innerHTML = '';
+            var name = document.createElement('span');
+            name.textContent = cv.fileName;
+            fileEl.appendChild(name);
+            if (cv.file && cv.file.url) {
+              if (cv.file.size) {
+                var size = document.createElement('span');
+                size.style.cssText = 'opacity:.7;margin-left:.45rem;';
+                size.textContent = Math.max(1, Math.round(Number(cv.file.size) / 1024)) + ' KB';
+                fileEl.appendChild(size);
+              }
+              var open = document.createElement('a');
+              open.href = cv.file.url;
+              open.target = '_blank';
+              open.rel = 'noopener';
+              open.className = 'cvm-kept-link';
+              open.textContent = 'Open the file';
+              fileEl.appendChild(open);
+            } else {
+              var none = document.createElement('span');
+              none.style.cssText = 'opacity:.7;margin-left:.45rem;';
+              none.textContent = 'the name is kept; this check was run without the file itself';
+              fileEl.appendChild(none);
+            }
+          }
+          var skillsEl = document.getElementById('cvm-kept-skills');
+          if (skillsEl) {
+            var skills = Array.isArray(cv.skills) ? cv.skills.filter(Boolean) : [];
+            skillsEl.textContent = skills.length
+              ? skills.length + ' · ' + skills.slice(0, 18).join(', ') + (skills.length > 18 ? '…' : '')
+              : 'none found';
+          }
+          var trackEl = document.getElementById('cvm-kept-track');
+          if (trackEl) {
+            if (cv.track && cv.track.id) {
+              var why = cv.track.named && cv.track.named.length
+                ? ' · ' + cv.track.named.length + ' of its skills named by that track’s ladder'
+                : '';
+              trackEl.textContent = cv.track.name + why;
+            } else {
+              trackEl.textContent = 'no track: the check named no skills two ladders share';
+            }
+          }
+          box.hidden = false;
+        }
 
         /* the count follows the run: a stage is added when it starts, so the heading is updated
            on every change rather than once */
@@ -560,7 +635,7 @@
             }
             /* the same read fills the line inside the drop zone, so one panel never says there is
                nothing on the account while the figures above it say there is */
-            document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: { fileName: cv.fileName, checkedAt: cv.checkedAt, score: cv.score } }));
+            document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: cv }));
             F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
               cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
             F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');

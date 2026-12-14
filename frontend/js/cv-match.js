@@ -172,12 +172,9 @@
       /* stored through the same route the dashboard writes, so the CV panel and this page's
          figures show the number the account holds rather than a number made in this tab */
       var name = (meta && meta.name) || (sentFile && sentFile.name) || 'cv.txt';
-      if (sentText) storeOnAccount(sentText, result, name);
-      else if (sentFile) {
-        Promise.resolve().then(function () { return textFromFile(sentFile); })
-          .then(function (read) { storeOnAccount(typeof read === 'string' ? read : (read && read.text), result, name); })
-          .catch(function () { /* the file could not be read twice: the run stays in this tab */ });
-      }
+      /* The file goes up with the record; the server reads its own copy for the text, so a browser
+         that cannot decompress this PDF still leaves a CV on the account. */
+      storeOnAccount(sentText, result, name, sentFile || null);
     }).catch(function (failure) {
       var row = steps.read || startStep('read', 'The check');
       if (row) {
@@ -712,23 +709,43 @@
   /* Same route the dashboard writes, with the same fields: PUT /auth/cv keeps the text, the
    * score, the scale and the skills, and every surface that shows a CV number reads it back
    * from there. A run that is not stored is a number in one tab. */
-  function storeOnAccount(text, result, fileName) {
+  /* The file itself goes with the record when this page has it: the server reads the text out of
+     the same bytes it keeps, so the account holds the document the student gave it rather than a
+     name and a number. A page with only text in hand (a pasted CV) still writes the record. */
+  function storeOnAccount(text, result, fileName, file) {
     var token = '';
     try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return; }
-    if (!token || !result || !text) return;
-    var payload = {
-      text: String(text),
-      fileName: String(fileName || 'cv.txt').slice(0, 160),
+    if (!token || !result) return;
+    if (!text && !file) return;
+    var name = String(fileName || (file && file.name) || 'cv.txt').slice(0, 160);
+    var fields = {
+      fileName: name,
       score: typeof result.atsScore === 'number' ? result.atsScore : null,
       max: 100,
       skills: Array.isArray(result.skills) ? result.skills : [],
       postings: Number(result.postingsWithSkills) || 0,
+      gaps: Array.isArray(result.gaps) ? result.gaps.length : null,
     };
-    fetch(apiBase() + '/auth/cv', {
-      method: 'PUT',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }).then(function (res) {
+    var request;
+    if (file && typeof FormData !== 'undefined') {
+      var form = new FormData();
+      form.append('file', file, file.name || name);
+      Object.keys(fields).forEach(function (key) {
+        var value = fields[key];
+        if (value === null || value === undefined) return;
+        form.append(key, key === 'skills' ? JSON.stringify(value) : String(value));
+      });
+      /* No Content-Type: the browser writes it with the boundary the body actually uses. */
+      request = { method: 'PUT', headers: { Authorization: 'Bearer ' + token }, body: form };
+    } else {
+      var payload = Object.assign({ text: String(text || '') }, fields);
+      request = {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      };
+    }
+    fetch(apiBase() + '/auth/cv', request).then(function (res) {
       if (!res.ok) return;
       document.dispatchEvent(new CustomEvent('hyt:cv-stored'));
     }).catch(function () { /* stays in this tab, and the page says nothing it did not do */ });

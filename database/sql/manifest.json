@@ -309,6 +309,11 @@
       "seq": 58,
       "folder": "core",
       "file": "058_account_media.sql"
+    },
+    {
+      "seq": 59,
+      "folder": "student",
+      "file": "059_cv_record.sql"
     }
   ]
 }
