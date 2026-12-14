@@ -1254,3 +1254,16 @@ body.hyt-ws-body .sf-ap-readout {
     padding-bottom: calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 28px) !important;
   }
 }
+
+/* The search field keeps the dashboard's width instead of being the first thing to give way when
+   the window narrows: above the bar's own breakpoint there is room for it, and below it the bar
+   genuinely has none (at 1024 a fixed 300px overflows the row by 50px), so it shrinks there. */
+@media (min-width: 1100px) {
+  body.hyt-ws-body .hyt-ws-search-form { flex: 0 1 360px; min-width: 300px; }
+}
+
+/* The shortcut hint is a label for a binding that exists, not decoration: it appears when the
+   field is in use. Opacity rather than display, so the input keeps its width when the hint comes
+   and goes. */
+body.hyt-ws-body #hyt-ws-search-form .sf-kbd { opacity: 0; transition: opacity .12s ease; }
+body.hyt-ws-body #hyt-ws-search-form:focus-within .sf-kbd { opacity: 1; }
