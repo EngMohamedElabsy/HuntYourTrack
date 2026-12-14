@@ -86,11 +86,11 @@ router.post('/tracks/enroll', requireAuth, asyncHandler(async (req, res) => {
      wizard creates it. The insert names the legacy uuid column, which is the table's primary key
      and has no default, and it carries the same shape the onboarding route writes. */
   if (profile) {
-    await queryAll('UPDATE student_profiles SET career_track = ? WHERE account_id = ?', [track, req.user.id]);
+    await queryAll("UPDATE student_profiles SET career_track = ?, career_track_source = 'enrol' WHERE account_id = ?", [track, req.user.id]);
   } else {
     await queryAll(
-      `INSERT INTO student_profiles (user_id, account_id, full_name, career_track)
-       VALUES (?, ?, ?, ?)`,
+      `INSERT INTO student_profiles (user_id, account_id, full_name, career_track, career_track_source)
+       VALUES (?, ?, ?, ?, 'enrol')`,
       [req.user.uuid, req.user.id, req.user.full_name, track]
     );
   }

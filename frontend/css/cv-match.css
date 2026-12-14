@@ -388,3 +388,28 @@ body.hyt-ws-body #cv-workspace-main .hyt-sec-eyebrow { display: none; }
   .cvm-confirmed-row { grid-template-columns: 1fr; }
   .cvm-confirmed-extra { grid-column: 1; }
 }
+
+/* The record the account keeps, under the drop zone: three labelled rows, because a reader asking
+   "where is my CV" wants the file, the skills and the track - not a sentence about them. */
+.cvm-kept {
+  display: grid;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  padding: .7rem .85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-background);
+}
+.cvm-kept-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) 1fr;
+  gap: .6rem;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+.cvm-kept-label { opacity: .7; }
+.cvm-kept-value { word-break: break-word; }
+.cvm-kept-link { margin-left: .6rem; font-weight: 600; }
+@media (max-width: 640px) {
+  .cvm-kept-row { grid-template-columns: 1fr; gap: .1rem; }
+}

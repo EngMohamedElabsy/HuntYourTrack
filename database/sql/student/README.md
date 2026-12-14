@@ -36,9 +36,10 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 49 | `043_profile_publications_replaced_by.sql` | a replaced link is told apart from a switched-off one, and the database keeps one live link per account |
 | 50 | `044_profile_achievement_kind.sql` | private profile achievements and certificates retain their category |
 | 53 | `045_achievement_dates_and_hours.sql` | when a training ran and how long it took: the completion day, optional start and end, and hours |
+| 59 | `059_cv_record.sql` | the CV record: the uploaded file itself in `cv_files`, and the track the CV points at with the skills that named it |
 
 ## Tables it owns
 
 `student_profiles`, `profile_publications`, `applications`, `opportunity_applications`,
 `saved_items`, `follows`, `user_roadmaps`, `student_course_enrollments`,
-`completion_verifications`, `student_achievements`.
+`completion_verifications`, `student_achievements`, `cv_files`.

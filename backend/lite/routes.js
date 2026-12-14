@@ -12,6 +12,9 @@ const { mintToken } = require('../lib/token');
 const { normaliseArabicName } = require('../lib/arabic-names');
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const multer = require('multer');
+const cvText = require('../cv/text');
+const cvTrack = require('../lib/cv-track');
 const env = require('../config/env');
 const http = require('../lib/http');
 const { checkSort } = require('../lib/sort-param');
@@ -62,9 +65,13 @@ const nextId = () => {
 const TTL = env.auth.ttlSeconds || 60 * 60 * 24 * 7;
 
 function publicUser(row, scopes) {
-  if (Array.isArray(scopes)) return userOut(row, scopes);
+  /* The CV record rides on the account in the same shape GET /auth/cv answers, so a page that
+     reads only /auth/me still draws the file, the skills and the track (the SQL layer does the
+     same in userWithScopes). */
+  const merged = row && row.cv !== undefined ? { ...row, cvSummary: publicCv(row.cv) } : row;
+  if (Array.isArray(scopes)) return userOut(merged, scopes);
   // an account carries its own scopes: they are stored on the row, not passed in by each caller
-  return userOut(row, Array.isArray(row && row.scopes) ? row.scopes : []);
+  return userOut(merged, Array.isArray(row && row.scopes) ? row.scopes : []);
 }
 
 /* The seven scopes the console offers (lib/admin-scopes). Anything else is refused rather
@@ -1143,6 +1150,32 @@ router.put('/auth/onboarding', requireAuth, (req, res, next) => {
 const CV_MAX_TEXT = 200000;
 const CV_MAX_SKILLS = 80;
 
+/* The same cap the check applies to an upload (backend/cv/text.js). */
+const cvUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: cvText.MAX_BYTES, files: 1 } });
+
+function receiveCvFile(req, res, next) {
+  if (!req.is('multipart/form-data')) return next();
+  return cvUpload.single('file')(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return next(new ApiError(413, 'The file is larger than 5MB. Trim the CV or export a smaller PDF.'));
+    }
+    return next(new ApiError(400, `The upload could not be read (${err.message}).`));
+  });
+}
+
+function cvBodyOf(req) {
+  const body = Object.assign({}, req.body || {});
+  if (typeof body.skills === 'string') {
+    try {
+      body.skills = JSON.parse(body.skills);
+    } catch (err) {
+      throw new ApiError(400, 'skills must be a list of names.');
+    }
+  }
+  return body;
+}
+
 function cvFromBody(body) {
   const text = String(body.text === undefined || body.text === null ? '' : body.text);
   if (!text.trim()) throw new ApiError(400, 'A CV needs its text: read the file first.');
@@ -1167,39 +1200,113 @@ function cvFromBody(body) {
   if (!Number.isInteger(postings) || postings < 0 || postings > 100000) {
     throw new ApiError(400, 'The postings count must be a whole number, 0 or more.');
   }
-  return { text, fileName, score, max, skills, postings, checkedAt: new Date().toISOString() };
+  /* How many gaps the check named. The dashboard's stage strip draws "Gaps found" from this, and a
+     stage with nothing behind it must not read as done. */
+  const gaps = body.gaps === undefined || body.gaps === null || body.gaps === '' ? null : Number(body.gaps);
+  if (gaps !== null && (!Number.isInteger(gaps) || gaps < 0 || gaps > 1000)) {
+    throw new ApiError(400, 'The gaps count must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, gaps, checkedAt: new Date().toISOString() };
+}
+
+/* The uploaded file, read into text and kept, or null when the body carried the text itself. In
+   this mode the bytes live in the state file as base64: the same record the SQL layer keeps in
+   cv_files, so a page cannot tell which layer answered it. */
+async function cvFileFrom(req) {
+  if (!req.file) return null;
+  let read;
+  try {
+    read = await cvText.extract(req.file.buffer, req.file.originalname, req.file.mimetype);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message || 'The file could not be read.');
+  }
+  return {
+    name: String(req.file.originalname || 'cv').trim().slice(0, 160) || 'cv',
+    mime: String(req.file.mimetype || 'application/octet-stream').slice(0, 120),
+    size: Number(req.file.size) || req.file.buffer.length,
+    kind: read.kind,
+    base64: req.file.buffer.toString('base64'),
+    text: read.text,
+  };
 }
 
 /* What a page is told about a stored CV. The text stays on the account: no page needs to receive
  * a whole CV to draw a score, and shipping it to every surface would put it in more places than
- * the one that shows it. */
+ * the one that shows it. The shape is the SQL layer's publicCv, field for field. */
 function publicCv(cv) {
   if (!cv || !cv.text) return null;
+  const track = cv.track && cv.track.id
+    ? {
+      id: String(cv.track.id),
+      name: cv.track.name ? String(cv.track.name) : String(cv.track.id),
+      ladder: cv.track.ladder || null,
+      named: Array.isArray(cv.track.named) ? cv.track.named : [],
+      matched: cv.track.matched === undefined ? null : cv.track.matched,
+      considered: cv.track.considered === undefined ? null : cv.track.considered,
+    }
+    : null;
+  const file = cv.file && cv.file.name
+    ? { name: String(cv.file.name), mime: String(cv.file.mime || ''), size: Number(cv.file.size) || 0, url: '/api/v1/auth/cv/file' }
+    : null;
+  const score = cv.score === undefined ? null : cv.score;
   return {
     fileName: cv.fileName || '',
-    score: cv.score === undefined ? null : cv.score,
+    score,
     max: cv.max === undefined ? null : cv.max,
     skills: Array.isArray(cv.skills) ? cv.skills : [],
     postings: cv.postings === undefined ? 0 : cv.postings,
+    gaps: cv.gaps === undefined ? null : cv.gaps,
     checkedAt: cv.checkedAt || null,
     characters: String(cv.text || '').length,
+    track,
+    file,
+    atsScore: score,
+    profileUpdatedAt: cv.checkedAt || null,
   };
 }
 
-router.put('/auth/cv', requireAuth, (req, res, next) => {
+router.put('/auth/cv', requireAuth, receiveCvFile, async (req, res, next) => {
   let cv;
   try {
-    cv = cvFromBody(req.body || {});
+    const file = await cvFileFrom(req);
+    const body = cvBodyOf(req);
+    cv = cvFromBody(file ? Object.assign({}, body, { text: file.text, fileName: body.fileName || file.name }) : body);
+    /* The track the skills point at, by the ladder rule in lib/cv-track.js: computed here, never
+       accepted from the caller. */
+    const track = cvTrack.trackForSkills(cv.skills);
+    if (track) cv.track = { id: track.track, name: track.name, ladder: track.ladder, named: track.named, matched: track.matched, considered: track.considered };
+    if (file) cv.file = { name: file.name, mime: file.mime, size: file.size, kind: file.kind, base64: file.base64 };
+    else if (req.user.cv && req.user.cv.file && req.user.cv.file.name === cv.fileName) cv.file = req.user.cv.file;
   } catch (err) {
     return next(err);
   }
   req.user.cv = cv;
+  /* The account's track follows the CV that is on it, every time: the document the student gave us
+     decides the track, not whichever one arrived first. A CV that names no track leaves it alone. */
+  if (cv.track && cv.track.id) {
+    req.user.career_track = cv.track.id;
+    req.user.career_track_source = 'cv';
+  }
   saveState();
   res.json({ success: true, cv: publicCv(cv) });
 });
 
 router.get('/auth/cv', requireAuth, (req, res) => {
   res.json({ success: true, cv: publicCv(req.user.cv) });
+});
+
+/* The CV file itself, to its owner and nobody else. */
+router.get('/auth/cv/file', requireAuth, (req, res, next) => {
+  const file = req.user.cv && req.user.cv.file;
+  if (!file || !file.base64) return next(new ApiError(404, 'No CV file is stored on this account.'));
+  const bytes = Buffer.from(String(file.base64), 'base64');
+  const name = String(file.name || 'cv').replace(/["\\\r\n]/g, '').slice(0, 160) || 'cv';
+  res.set('Content-Type', String(file.mime || 'application/octet-stream'));
+  res.set('Content-Length', String(bytes.length));
+  res.set('Content-Disposition', `inline; filename="${name}"`);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'private, no-store');
+  res.send(bytes);
 });
 
 /* Deleting your own account, against the JSON store. The same cascade the API router applies, for
