@@ -1,6 +1,7 @@
 tests/account-delete.test.js
 tests/account-truth.test.js
 tests/achievement-form-hours.test.js
+tests/achievement-form-shape.test.js
 tests/achievement-links.test.js
 tests/achievements-account.test.js
 tests/achievements.test.js
