@@ -128,6 +128,9 @@ test('the admin console counts the export and labels the seats it lists', async 
   // Provisioning an admin is a write, so it is disabled with its reason on the page. It sits on
   // the same People & Access page, so the same selection shows it.
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
+  /* Provisioning lives under the Admin team destination now: People & Access is four destinations,
+     and the form is in the third of them, so the tab is opened before the button is read. */
+  await page.locator('[data-people-tab="team"]').click();
   const provision = page.locator('#prov-admin-submit');
   await expect(provision).toBeVisible();
   await expect(provision).toBeDisabled();
