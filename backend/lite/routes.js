@@ -3474,6 +3474,25 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
     },
   });
 });
+/* The administrator's course list, which is the public one plus the rows a decision took out of
+   it. /courses answers visible rows only, so the console's table could hide a course and then have
+   no row left to put back; this answers the same rows with their decision on them, and can be
+   asked for one side of it by name (visibility=hidden). */
+router.get('/admin/courses', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  const s = store();
+  const st = loadState();
+  const q = req.query;
+  const wanted = String(q.visibility || '').toLowerCase();
+  let rows = s.courses.map((c) => ({ row: c, visibility: courseVisibility(st, c) }));
+  if (wanted === 'visible' || wanted === 'hidden') rows = rows.filter((x) => x.visibility === wanted);
+  if (q.q) rows = rows.filter((x) => has(x.row.title, q.q) || has(x.row.provider_name, q.q));
+  if (q.track && q.track !== 'all') rows = rows.filter((x) => lower(x.row.track) === lower(q.track));
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map((x) => Object.assign(courseOut(x.row, x.row.skills, providerFor(x.row)), {
+    visibility: x.visibility,
+  })), rows.length, page, limit, 'courses'));
+});
+
 /* Taking a course out of the catalogue, and putting it back. A state, not a delete: people may
    have saved it, and a record that vanishes takes their saves with it. The decision records who
    made it, when, and which report it answered, and the report is closed in the same step so the

@@ -1811,6 +1811,55 @@
 .hyt-cat-view-old { display: inline-block; margin-left: 0.35rem; font-size: 0.68rem; font-weight: 700;
   color: var(--color-muted-foreground); white-space: nowrap; }
 
+/* ------------------------------------------------------- finding a row, and acting on one
+   The bar above a table: the field that narrows it and the control that says what order it is
+   in, then the sentence that names that order and the store the rows came from. */
+.hyt-cat-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin: 0 0 0.6rem; }
+.hyt-cat-toolbar-find { display: flex; flex-direction: column; gap: 0.3rem; flex: 1 1 16rem; min-width: 0;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-muted-foreground); }
+.hyt-cat-toolbar-find input { font: inherit; font-size: 0.84rem; font-weight: 500; letter-spacing: 0;
+  text-transform: none; padding: 0.45rem 0.65rem; border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); }
+.hyt-cat-toolbar-find input::placeholder { color: var(--color-muted-foreground); }
+.hyt-cat-order-rule { margin: 0 0 0.75rem; font-size: 0.78rem; color: var(--color-muted-foreground); }
+.hyt-cat-view-said { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 600; color: var(--color-foreground); }
+.hyt-cat-view-said:empty { display: none; }
+
+/* The row's own two actions. Open is a link to the record; Remove and Restore are the one
+   decision this table makes, and it is the site's own reversible state. */
+.hyt-cat-view-actions { white-space: nowrap; }
+.hyt-cat-view-actions .hyt-cat-row-act { display: inline-block; margin-right: 0.4rem; padding: 0.2rem 0.55rem;
+  font-size: 0.74rem; font-weight: 700; border-radius: var(--radius-md); cursor: pointer;
+  border: 1px solid var(--color-border); background: var(--color-card);
+  color: var(--color-foreground); text-decoration: none; }
+.hyt-cat-view-actions .hyt-cat-row-act:last-child { margin-right: 0; }
+.hyt-cat-view-actions .hyt-cat-row-act:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.hyt-cat-view-actions .hyt-cat-row-act[disabled] { opacity: 0.55; cursor: progress; }
+.hyt-cat-row-state { display: inline-block; margin-right: 0.4rem; padding: 0.1rem 0.45rem;
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  border-radius: var(--radius-md); border: 1px solid var(--color-border);
+  color: var(--color-muted-foreground); }
+/* A row that is out of the catalogue stays where it is, in the order it belongs in, and says so:
+   taking it off the screen would leave the reader with no way to put it back. */
+.hyt-cat-view-table tr.is-away td { color: var(--color-muted-foreground); }
+.hyt-cat-view-table tr.is-away td:last-child { color: var(--color-foreground); }
+/* A table wider than the panel scrolls sideways, and the row's own actions are the one column a
+   reader must never have to scroll to find: they stay at the right edge, over the columns that
+   pass under them. */
+.hyt-cat-view-table th:last-child,
+.hyt-cat-view-table td:last-child {
+  position: sticky; right: 0; background: var(--color-card);
+  border-left: 1px solid var(--color-border);
+}
+.hyt-cat-view-table th:last-child { z-index: 1; }
+/* On a phone the two actions are the only thing a reader needs from this row, and the title is
+   the only other one: they are drawn smaller there so the title keeps most of the width. */
+@media (max-width: 600px) {
+  .hyt-cat-view-actions .hyt-cat-row-act { padding: 0.15rem 0.42rem; font-size: 0.68rem; margin-right: 0.25rem; }
+  .hyt-cat-view-table th, .hyt-cat-view-table td { padding: 0.42rem 0.5rem; }
+}
+
 
 /* ------------------------------------------------------------------ the section's own bar
    Every admin section carries one, built from what that section does. This is the catalog's:
