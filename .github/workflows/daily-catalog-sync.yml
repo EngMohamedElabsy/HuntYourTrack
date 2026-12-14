@@ -22,14 +22,35 @@ name: Daily Catalog & Internship Sync
 #      commit as the data it describes.
 
 on:
-  # The 04:00 UTC run is paused. It commits database/nosql, database/registry and
-  # frontend/data, which is exactly where the catalogue, the jobs file and the
-  # description shards live, so a nightly run would overwrite the shipped data with
-  # whatever that night's scrape returned. Re-enable it once the pipeline is proven
-  # against the shipped data (npm run data:check on a fresh database) rather than
-  # against files it regenerated itself.
-  schedule:
-    - cron: '0 4 * * *'
+  # The 04:00 UTC run is OFF, and this time the file says so: the schedule below is
+  # commented out, not merely described as paused while it keeps running.
+  #
+  # Why it is off. Two nights of evidence, both of them the pipeline stopping itself:
+  #   - 2026-12-13, a scheduled run: "Seed the database from what the fetch wrote" failed.
+  #     The fetch wrote database/registry/opportunities.json with the id opp-nvidia-2027
+  #     twice - the curated row and a fetched one - and the seed refuses a registry that
+  #     lists an id twice, because every reader keeps only the last record.
+  #   - 2026-12-14, this workflow dispatched by hand on 98fbf853 with the new guard in
+  #     place: "The fetch and the database must agree" failed, 205 rows the database wrote
+  #     and the fetch did not, all of them MIT OpenCourseWare. The guard did its job and
+  #     stopped the run before it committed; nothing was written.
+  # The export and the check are proven - the export writes counts.json at line 134 and
+  # verify-data-counts reads it at line 166, so the guard sees the projection and never a
+  # bare harvest. A whole unattended night is not proven: the harvest can lose rows the
+  # database still holds, and the registry merge can leave one id in twice.
+  #
+  # Before this line comes back, both of these have to be true, and a manual run has to
+  # show them end to end:
+  #   1. A fetch that drops rows fails loudly at data-diff and leaves the shipped files
+  #      alone - proven, since 98fbf853 - and the rows it drops are either restored by the
+  #      source or named in database/registry/course-corrections.json as gone on purpose.
+  #   2. The opportunities merge keys a row by its id, not by its applyUrl, so the same
+  #      posting cannot land twice and stop the seed.
+  # Until then the catalogue is a snapshot that carries its own date, and it does not
+  # change by itself the night before a deadline.
+  #
+  # schedule:
+  #   - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
