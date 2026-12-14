@@ -369,3 +369,22 @@
   font-size: .8rem;
   line-height: 1.6;
 }
+
+/* The section's eyebrow chip ("PROGRESS") repeats the dock's own group name above the title, and
+   the dock already says which group this is. Hidden on the roadmap page for that reason; hidden
+   here so the two student pages of the same family read the same way. Nothing else changes. */
+body.hyt-ws-body #cv-workspace-main .hyt-sec-eyebrow { display: none; }
+
+/* The confirmed half: a short list of rows, each a label and what the account holds, so the
+   difference against the uploaded CV is read as a list rather than as a second document. */
+.cvm-confirmed { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.cvm-confirmed-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem .9rem; align-items: baseline; }
+.cvm-confirmed-label { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.cvm-confirmed-value { font-size: .95rem; }
+.cvm-confirmed-extra { grid-column: 2; font-size: .78rem; color: var(--color-muted-foreground); }
+.cvm-new-chip { display: inline-flex; align-items: center; gap: .35rem; margin: 0 .35rem .35rem 0; padding: .12rem .5rem; border: var(--border-w) solid var(--color-border); border-radius: var(--radius-pill); font-size: .82rem; }
+.cvm-new-tag { font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--success-600); }
+@media (max-width: 720px) {
+  .cvm-confirmed-row { grid-template-columns: 1fr; }
+  .cvm-confirmed-extra { grid-column: 1; }
+}

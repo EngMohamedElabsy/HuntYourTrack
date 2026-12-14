@@ -194,24 +194,34 @@
       border-bottom: 0;
       padding-bottom: 0;
     }
-    /* the dashboard's pointer to the three lists: a row of destinations, not a card grid */
-    #student-recommended-grid { display: flex; flex-wrap: wrap; gap: .7rem; }
+    /* The dashboard's pointer to the three lists. It was three bordered boxes each holding a label
+       and a sentence, which is a menu drawn as cards - and a card implies content. It is a line of
+       navigation now: three links on one row, a divider between them, no boxes, and the panel
+       itself carries no card frame, so the page ends on navigation rather than on three empty
+       cards that look like a list that failed to load. */
+    #student-recommended-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; }
     .hyt-rec-link {
-      display: flex;
-      flex-direction: column;
-      gap: .15rem;
-      flex: 1 1 200px;
-      min-width: 190px;
-      padding: .8rem .95rem;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--color-border);
-      background: var(--color-background);
+      display: inline-flex;
+      align-items: baseline;
+      gap: .4rem;
+      padding: 0;
+      border: 0;
+      background: none;
       color: inherit;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .hyt-rec-link:hover, .hyt-rec-link:focus-visible { border-color: var(--color-primary, var(--primary-500)); }
-    .hyt-rec-link strong { font-size: .95rem; }
+    .hyt-rec-link strong { font-size: .92rem; font-weight: 650; }
     .hyt-rec-link span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-rec-link:hover strong, .hyt-rec-link:focus-visible strong { text-decoration: underline; }
+    .hyt-rec-link + .hyt-rec-link::before {
+      content: "";
+      width: 1px;
+      height: 1em;
+      background: var(--color-border);
+      margin-right: 1.1rem;
+      align-self: center;
+    }
     /* On a phone the recommended and saved cards are one row that moves, like the home
        rows: the cards keep their gap and the next one peeks past the right edge, instead of
        stacking in a single column that gave no sign more were waiting. */
@@ -558,12 +568,8 @@
 
       </aside>
 
-      <div class="hyt-panel-card">
-        <div class="hyt-section-head">
-          <h2>Recommended For Your Track</h2>
-          <a href="internships.html" class="btn btn-outline btn-sm">Explore Internships →</a>
-        </div>
-        <p class="text-muted" id="student-recommended-basis" style="margin:.15rem 0 .9rem;font-size:.86rem;"></p>
+      <div id="student-recommended-panel" style="padding:.35rem .25rem 0;">
+        <p class="text-muted" id="student-recommended-basis" style="margin:0 0 .5rem;font-size:.84rem;"></p>
         <div class="hyt-rec-groups" id="student-recommended-grid"></div>
       </div>
     </section>
@@ -711,15 +717,46 @@
         <div>
           <h1>Achievements &amp; Certificates</h1>
         </div>
+        <button type="button" class="btn btn-primary" id="ach-add-open" aria-controls="ach-add-card" aria-expanded="false">Add an achievement</button>
       </div>
-      <div id="student-strip-achievements"></div>
-      <!-- One arrangement, not two columns: the form and the rows are full-width cards, one under
-           the other, the way Saved and the CV section are. Side by side, the form ran a thousand
-           pixels down a 400px column while the rows ended a third of the way beside it, so most of
-           the row was empty space. The form's own fields sit in the page's standard two-column
-           grid, so it is the same width as every other form here and a third of the height. -->
-      <div class="hyt-ach-layout">
-        <div class="hyt-panel-card" id="ach-add-card">
+
+      <!-- Three views of one record, behind one bar: what the tracks finished, who he finished
+           with, and the certificates themselves. The count sits in the bar it belongs to, with no
+           unit and no line under it, and a view with nothing in it says one sentence rather than
+           drawing a box to hold the absence. -->
+      <div class="hyt-subtabs-bar" id="ach-subbar" role="tablist" aria-label="Achievements">
+        <button type="button" class="hyt-subtab-btn active" role="tab" id="ach-tab-track" aria-selected="true" aria-controls="ach-view-track" data-ach-view="track">From your tracks <span class="ach-tab-count" id="ach-count-track"></span></button>
+        <button type="button" class="hyt-subtab-btn" role="tab" id="ach-tab-providers" aria-selected="false" aria-controls="ach-view-providers" data-ach-view="providers">Providers <span class="ach-tab-count" id="ach-count-providers"></span></button>
+        <button type="button" class="hyt-subtab-btn" role="tab" id="ach-tab-files" aria-selected="false" aria-controls="ach-view-files" data-ach-view="files">Certificates &amp; files <span class="ach-tab-count" id="ach-count-files"></span></button>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-track" role="tabpanel" aria-labelledby="ach-tab-track">
+        <div class="hyt-panel-card">
+          <div class="ach-toolbar">
+            <label class="ach-search-label" for="ach-q-track">Search what you finished</label>
+            <input type="search" class="ach-search" id="ach-q-track" placeholder="Course, provider or track" autocomplete="off" />
+          </div>
+          <div id="ach-list"></div>
+        </div>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-providers" role="tabpanel" aria-labelledby="ach-tab-providers" hidden>
+        <div class="hyt-panel-card">
+          <div class="ach-toolbar">
+            <label class="ach-search-label" for="ach-q-providers">Search a provider</label>
+            <input type="search" class="ach-search" id="ach-q-providers" placeholder="Provider name" autocomplete="off" />
+          </div>
+          <div id="ach-provider-list"></div>
+        </div>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-files" role="tabpanel" aria-labelledby="ach-tab-files" hidden>
+        <div id="ach-file-grid"></div>
+      </div>
+
+      <!-- The form is behind the button in the section head: the three views are records, not a
+           form's waiting room. Nothing about the form itself changed. -->
+        <div class="hyt-panel-card" id="ach-add-card" hidden>
           <h2 style="font-size:1.1rem;">Add an achievement</h2>
           <form id="ach-form" novalidate>
             <div class="hyt-form-grid hyt-ach-form-grid">
@@ -727,23 +764,19 @@
                 <label for="ach-title">What you finished</label>
                 <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
                 <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
-                <p class="hyt-ach-hint">As the certificate writes it. Two letters pick a course the catalogue holds.</p>
                 <p class="hyt-ach-hint" id="ach-course" hidden></p>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
                 <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" list="ach-issuer-options" placeholder="Any provider" />
                 <datalist id="ach-issuer-options"></datalist>
-                <p class="hyt-ach-hint">The organisation named on the certificate.</p>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-level">Level (optional)</label>
                 <input type="text" id="ach-level" maxlength="60" autocomplete="off" list="ach-level-options" placeholder="Beginner, Graduate..." />
                 <datalist id="ach-level-options"></datalist>
-                <p class="hyt-ach-hint">The level, if the certificate names one.</p>
               </div>
             </div>
-            <p class="hyt-ach-hint">The organisation named on the certificate, and the level if it has one.</p>
             <div class="hyt-ach-field">
               <label for="ach-finished">The day you finished</label>
               <!-- A real date input, the same control the Started and Ended fields use. It had a
@@ -771,7 +804,6 @@
                   <span class="text-muted" id="ach-file-name" style="font-size:.85rem;">No file chosen yet</span>
                 </div>
                 <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
-                <p class="hyt-ach-hint">PDF or photo. Turns "not proven" into "certificate on file".</p>
                 <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
                      leaving an empty control to be read as "your file is gone". -->
                 <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
@@ -779,20 +811,12 @@
               <div class="hyt-ach-field">
                 <label for="ach-link">Or the issuer's verification link</label>
                 <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
-                <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
               </div>
             </div>
-            <p class="hyt-ach-hint hyt-ach-hint-wide">Dates and hours are yours to give or leave empty. When a catalogue course is picked, its own duration sentence appears beside the hours field: it is what the course says it takes, not a number we put in for you.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
-          <p class="hyt-ach-store">Everything here lives in this browser. Nothing is uploaded, nothing reaches another device, and clearing this site's data deletes it. A file too large to keep is not kept, and the card says so rather than pretending it was saved.</p>
         </div>
-        <div class="hyt-panel-card" id="ach-list-card">
-          <h2 style="font-size:1.1rem;">Your achievements</h2>
-          <div id="ach-list"></div>
-        </div>
-      </div>
     </section>
 
     <!-- Section 4: Saved & Applications -->
@@ -1218,11 +1242,14 @@
       function renderFollowedUpdates() {
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl) return;
+        const card = document.getElementById('student-followed-updates-card');
         const rows = followState.rows;
-        if (!rows.length) {
-          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet.</span>';
-          return;
-        }
+        /* No follows, no card. This was a whole bordered card holding one sentence and a button -
+           "You are not following anyone yet" - which is the empty box the owner keeps sending back.
+           The card is the record of people you follow; with nobody followed there is no record to
+           show, and the Browse Providers button it carried is in the dock and on that page. */
+        if (card) card.style.display = rows.length ? '' : 'none';
+        if (!rows.length) { listEl.innerHTML = ''; return; }
         listEl.innerHTML = rows.slice(0, 5).map((r, i) => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
             <span><strong>${escFollow(r.name)}</strong> \u00b7 <span class="text-muted">${escFollow(r.type)}</span></span>
@@ -1546,21 +1573,31 @@
         }
         const apps = serverLists.applications;
         if (apps && apps.length) {
-          const by = {};
-          apps.forEach((a) => { const k = String(a.status || 'status not recorded').toLowerCase(); by[k] = (by[k] || 0) + 1; });
-          cards.push(C.card({ title: 'Applications by status',
-            body: (() => { const segs = Object.keys(by).map((k, i) => ({ label: k, value: by[k], color: kpiHue(i) })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
-              const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
-              /* The counts above say how many; this says which. Every row is the application it
-                 names, and every row opens the posting it names. */
-              const named = apps.slice(0, 8).map((a) => {
-                const href = applicationHref(a);
-                const name = href ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>' : C.esc(applicationTitle(a));
-                return '<div class="hyt-milestone-item" style="margin-top:.5rem;"><div><strong>' + name + '</strong>'
-                  + '<div class="text-muted" style="font-size:.82rem;">' + C.esc(String(a.status || 'Status not recorded')) + '</div></div></div>';
-              }).join('');
-              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : '')
-                + (named ? '<div style="height:.9rem"></div>' + named : ''); })() }));
+          /* One statement of the applications, as rows. This card used to draw two stacked bar
+             charts - one for the statuses, one for what each application was made against - and on
+             an account with one application that was two full-width bars that both counted 1,
+             labelled "submitted" and "posting applied to": the same application described twice,
+             and a bar whose length means nothing because there is nothing to compare it with. A
+             table says the same thing once, in the order a person reads it, and looks deliberate
+             when it holds a single row. */
+          const statusWord = (v) => (window.HYT_LABELS && window.HYT_LABELS.statusLabel)
+            ? window.HYT_LABELS.statusLabel(v) : String(v || '');
+          const dayOf = (v) => (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(v) : '';
+          const rows = apps.slice(0, 8).map((a) => {
+            const href = applicationHref(a);
+            const name = href
+              ? '<a href="' + C.esc(href) + '">' + C.esc(applicationTitle(a)) + '</a>'
+              : C.esc(applicationTitle(a));
+            const st = statusWord(a.status || '') || 'Status not recorded';
+            return '<tr><td>' + name + '</td><td>' + C.esc(st) + '</td><td class="is-num">'
+              + C.esc(dayOf(a.submitted_at)) + '</td></tr>';
+          }).join('');
+          cards.push(C.card({
+            title: 'Applications',
+            sub: apps.length + (apps.length === 1 ? ' application' : ' applications'),
+            body: '<table class="sf-table"><thead><tr><th>Role</th><th>Status</th>'
+              + '<th class="is-num">Applied</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
@@ -3323,7 +3360,7 @@
     var latest = kept[kept.length - 1];
     keptEl.textContent = 'Kept ' + keptWhere() + ': ' + latest.file.name + ' \u00b7 ' + size(latest.file.size)
       + (kept.length > 1 ? ' (and ' + (kept.length - 1) + ' more certificate' + (kept.length > 2 ? 's' : '') + ')' : '')
-      + '. The box above starts empty for the next one; open or remove a kept file from the list below.';
+      + '.';
     keptEl.hidden = false;
   }
 

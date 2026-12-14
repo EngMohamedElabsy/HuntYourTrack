@@ -393,6 +393,15 @@
   line-height: 1.6;
 }
 
+/* An empty view is one sentence and the way out of it. No dashed frame: a box drawn around an
+   empty page reads as a component that failed to load rather than a list with nothing in it yet. */
+.hyt-fy-empty.hyt-fy-empty--bare {
+  border: 0;
+  background: none;
+  padding: 1.1rem 0;
+  text-align: left;
+}
+
 .hyt-fy-empty strong {
   display: block;
   margin-bottom: 0.35rem;

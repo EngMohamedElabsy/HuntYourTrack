@@ -51,7 +51,7 @@ async function userWithScopes(userId) {
   if (!row) return null;
   const scopes = (await query('SELECT scope FROM admin_scopes WHERE account_id = ?', [userId])).map((r) => r.scope);
   const profile = await one(
-    'SELECT onboarding_path, career_track, detected_skills_json FROM student_profiles WHERE account_id = ? LIMIT 1',
+    'SELECT onboarding_path, career_track, detected_skills_json, ats_score, updated_at AS profile_updated_at FROM student_profiles WHERE account_id = ? LIMIT 1',
     [userId]
   );
   return userOut({ ...row, ...(profile || {}) }, scopes);

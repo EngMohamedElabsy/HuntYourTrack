@@ -13,9 +13,13 @@
 
   var MARKUP = `
         <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
-            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Connections</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Done</button>
+            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">My plan</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Join boxes</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Finished</button>
+            <!-- His roadmaps, one chip each, in the half of this strip that held nothing: the
+                 account already keeps one plan per track, so switching between them is a switch,
+                 not a second copy of the same ladder in another file that can disagree. -->
+            <div class="hyt-rm-plans" id="hyt-rm-plans" role="group" aria-label="Your roadmaps"></div>
         </div>
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
@@ -78,7 +82,11 @@
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-pressed="false">Draw note</button>
             <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
             <!-- Full screen is for the crowded plan: the graph takes the viewport, the tools stay
-                 reachable, and the way back is this same button or Escape. -->
+                 reachable, and the way back is this same button or Escape. It sits at the right end
+                 of the strip with the other controls a reader reaches for last, not in among the
+                 layout switch: when the canvas-only controls are hidden (the Layers layout hides
+                 every one of them) this button used to be the only thing left in that part of the
+                 row, a control floating on its own. The stylesheet pins it to the end. -->
             <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-wide hyt-full-btn" aria-expanded="false" aria-controls="hyt-plan-panel" aria-label="Open the plan full screen" title="Open the plan full screen">Full screen</button>
             <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-help-btn" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg></button>
             <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. To join two boxes: use the Join row above the canvas, drag a box's dot onto another box, or press C on one box and C again on the other. Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
@@ -223,9 +231,79 @@
         }
       } catch (e) { /* file:// */ }
     }
+    /* The Connections tab is a map, and a map is read by looking at it: on that tab the page gives
+       the viewport to the canvas and puts the caption above it away (see
+       body.hyt-rm-on-map in roadmap-surface.css). The room is measured here rather than written in
+       a stylesheet, because the two things it depends on - the bar's height and the phone's dock -
+       are measured by the shell that draws them, and a literal would be wrong on the first screen
+       whose bar wrapped. */
+    /* The page that IS the roadmap gives the map the viewport. The dashboard mounts this same
+       surface inside its Roadmap section, where the map is one block among others and the section
+       head belongs to the dashboard, not to this page: there the tab changes what is drawn and
+       nothing else. The public page says which it is with data-rm-page on its body. */
+    var ownPage = !!(document.body && document.body.hasAttribute('data-rm-page'));
+    if (document.body && ownPage) document.body.classList.toggle('hyt-rm-on-map', key === 'map');
+    if (key === 'map' && ownPage) sizeMap(); else releaseMap();
     /* the map module builds on this and on nothing else, so a surface mounted somewhere with no
        map module (or one that has not loaded yet) is still a working set of tabs */
     document.dispatchEvent(new CustomEvent('hyt:roadmap-tab', { detail: { tab: state.tab } }));
+  }
+
+  /* How much room the map has, measured from the page it is on.
+     The panel starts under the tab row and has to end above the phone's dock, so the number is
+     viewport - tabs.bottom - dock - inset - a small gap. A map that stopped 380px short of the
+     bottom of a 1337-wide screen (the old clamp) is the wasted band this replaces; a map taller
+     than the viewport is the same waste at the other end. */
+  function sizeMap() {
+    var panel = document.getElementById('hyt-map-panel');
+    if (!panel || panel.hidden) return;
+    var tabs = document.querySelector('.hyt-rm-tabs');
+    var vv = window.visualViewport;
+    var viewH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+    var top = tabs ? Math.round(tabs.getBoundingClientRect().bottom) : 0;
+    var css = window.getComputedStyle(document.documentElement);
+    var dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 0;
+    var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 0;
+    /* the dock is a phone's; on a wide screen it is a rail on the left and reserves nothing at
+       the bottom, so the room is the whole remaining height */
+    var reserve = window.matchMedia && window.matchMedia('(max-width: 860px)').matches
+      ? dockH + dockInset + 24
+      : 8;
+    var room = Math.round(viewH - top - reserve);
+    panel.style.setProperty('--hyt-map-h', Math.max(280, room) + 'px');
+    /* the canvas just changed size, so the view that was fitted to the old box is re-fitted */
+    /* The canvas just changed size, so a view fitted to the old box is re-fitted. On a phone it is
+       not: fitting every card into 375px drew the whole map at 30% with the words inside the cards
+       cut off, which is a map you cannot read rather than one that fills the screen. There the
+       canvas keeps the view the map module chose, and the zoom controls are how a thumb moves. */
+    var map = window.HYT_ROADMAP_MAP;
+    if (map && typeof map.fit === 'function' && window.innerWidth >= 720) map.fit();
+  }
+
+  function releaseMap() {
+    var panel = document.getElementById('hyt-map-panel');
+    if (panel) panel.style.removeProperty('--hyt-map-h');
+  }
+
+  /* Measured again whenever the room can change: a resize, a rotation, the phone's keyboard, and
+     the dock being drawn a moment after the page. */
+  var mapWatch = false;
+  function watchMapRoom() {
+    if (mapWatch) return;
+    mapWatch = true;
+    var run = function () {
+      if (!document.body || !document.body.classList.contains('hyt-rm-on-map')) return;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(sizeMap); else sizeMap();
+    };
+    window.addEventListener('resize', run);
+    window.addEventListener('scroll', run, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', run);
+      window.visualViewport.addEventListener('scroll', run);
+    }
+    /* the dock and the bar are measured by the shell a moment after the page, so the room is taken
+       again once they have a height rather than trusting the first read */
+    [80, 400, 1200].forEach(function (ms) { window.setTimeout(run, ms); });
   }
 
   function wireTabs() {
@@ -253,6 +331,7 @@
      modules behind it boot on DOMContentLoaded and look their ids up by name: the ids have to
      exist before they run. */
   function mount(root) {
+    watchMapRoom();
     var host = root || document.getElementById('hyt-roadmap-surface');
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
@@ -316,8 +395,7 @@
        here. Null when the plan holds no box that can be marked, and then it is not printed. */
     var prog = (typeof R.progress === 'function') ? R.progress() : null;
     if (prog) {
-      out.push({ label: 'boxes done', value: prog.done + ' of ' + prog.total,
-        basis: 'marked done on this plan, of the boxes that can be marked' });
+      out.push({ label: 'boxes done', value: prog.done + ' of ' + prog.total, basis: '' });
     }
     /* The track's own name, not its slug: "ai-deeplearning" is a storage key and a student
        reads words. The name comes from the label registry the rest of the page names tracks
@@ -336,12 +414,165 @@
       if (!trackName && window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function') {
         trackName = window.HYT_LABELS.trackLabel(st.track);
       }
-      out.push({ label: 'track', value: trackName || st.track, basis: 'the track this plan was built on' });
+      out.push({ label: 'track', value: trackName || st.track, basis: '' });
     }
     /* the first box is where the plan starts, which is the next thing to do; a box whose label
        cannot be read is left out rather than printed as an empty figure */
-    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: 'the first box on the canvas' });
+    if (firstLabel) out.push({ label: 'next step', value: firstLabel.slice(0, 48), basis: '' });
     return out.slice(0, 4);
+  }
+
+  /* ── the plan chips ──────────────────────────────────────────────────────────
+     One chip per roadmap the account holds: the track's own name and how far it has got,
+     the current one marked, and one "New" that sends the reader to the track menu. The list
+     is the account's own (GET /roadmaps), so a plan abandoned in the menu stops appearing
+     here without a second store to keep in step, and a chip opens the plan the graph module
+     already knows how to switch to. */
+  var plansState = { timer: 0, busy: false };
+
+  function plansToken() {
+    try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+  }
+  function plansBase() {
+    var b = window.HYT_API_BASE;
+    if (b === undefined || b === null || b === '') b = '/api/v1';
+    return String(b).replace(/\/+$/, '');
+  }
+  function plansEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function plansName(track) {
+    var R = window.HYT_ROADMAP;
+    if (R && typeof R.trackLabel === 'function') {
+      var label = R.trackLabel(track);
+      if (label) return label;
+    }
+    return window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function'
+      ? window.HYT_LABELS.trackLabel(track) : String(track || '');
+  }
+
+  function paintPlans(rows, current) {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    var html = '';
+    (rows || []).forEach(function (r) {
+      if (!r || r.empty || !r.track) return;
+      var active = r.track === current;
+      /* the folder's name is the plan's own, and a plan he has not named yet shows the track's
+         name rather than nothing, so the list never has a blank row in it */
+      var label = (active && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName())
+        || r.folderName || plansName(r.track);
+      html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-plan="' + plansEsc(r.track) + '"'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + plansEsc(label) + '">'
+        + '<span class="hyt-rm-plan-name">' + plansEsc(label) + '</span>'
+        + '<span class="hyt-rm-plan-count">' + plansEsc(Number(r.done) || 0) + '/' + plansEsc(Number(r.boxes) || 0) + '</span>'
+        + '</button>';
+    });
+    html += '<button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-rm-plan-new" title="Start another roadmap">New folder</button>';
+    host.innerHTML = html;
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-plan]'), function (b) {
+      b.addEventListener('click', function () {
+        var track = b.getAttribute('data-plan');
+        var R = window.HYT_ROADMAP;
+        if (!R || typeof R.openTrack !== 'function') return;
+        if (R.state && R.state.track === track) { announceOnce('You are on ' + plansName(track) + ' already.'); return; }
+        R.openTrack(track);
+        announceOnce('Opened ' + plansName(track) + '.');
+        refreshPlans();
+      });
+    });
+    var fresh = document.getElementById('hyt-rm-plan-new');
+    if (fresh) {
+      fresh.addEventListener('click', function () {
+        /* A folder is a roadmap he names, and a roadmap is a track's ladder: the name comes first,
+           then the track, and the two together are the plan. */
+        var name = '';
+        try { name = window.prompt('Name this roadmap', '') || ''; } catch (e) { name = ''; }
+        name = String(name).trim().slice(0, 80);
+        if (!name) return;
+        pendingFolder = name;
+        var sel = document.getElementById('hyt-rm-track');
+        if (sel) { try { sel.focus(); } catch (e) {} }
+        announceOnce('Now pick the track "' + name + '" follows.');
+      });
+    }
+  }
+
+  /* The name is applied to the plan the track menu opens, a beat after it opens it: changeTrack
+     loads the track's own plan, so naming it before the switch would name the plan being left. */
+  var pendingFolder = '';
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'hyt-rm-track' || !pendingFolder) return;
+    var name = pendingFolder;
+    pendingFolder = '';
+    setTimeout(function () {
+      if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.setFolderName === 'function') {
+        window.HYT_ROADMAP.setFolderName(name);
+      }
+      refreshPlans();
+    }, 400);
+  });
+
+  function announceOnce(text) {
+    var el = document.getElementById('hyt-rm-status');
+    if (el) el.textContent = text;
+  }
+
+  function refreshPlans() {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    var token = plansToken();
+    if (!token) { host.innerHTML = ''; return; }
+    if (plansState.busy) return;
+    plansState.busy = true;
+    fetch(plansBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var current = window.HYT_ROADMAP && window.HYT_ROADMAP.state ? window.HYT_ROADMAP.state.track : '';
+        var rows = (body && body.roadmaps ? body.roadmaps : []).filter(function (r) { return r && !r.empty && r.track; });
+        /* The list row carries the plan's numbers, not its name: the name is inside the plan, so
+           it is read from there. One read per roadmap, and the list is short by nature - a person
+           has as many roadmaps as tracks they are working towards. */
+        return Promise.all(rows.slice(0, 8).map(function (r) {
+          if (r.track === current && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName()) {
+            r.folderName = window.HYT_ROADMAP.folderName();
+            return r;
+          }
+          return fetch(plansBase() + '/roadmap?track=' + encodeURIComponent(r.track), { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (one) {
+              r.folderName = one && one.roadmap && one.roadmap.folderName ? one.roadmap.folderName : '';
+              return r;
+            })
+            .catch(function () { return r; });
+        })).then(function (withNames) {
+          paintPlans(withNames, current);
+        });
+      })
+      .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
+      .then(function () { plansState.busy = false; });
+  }
+
+  function schedulePlans() {
+    clearTimeout(plansState.timer);
+    plansState.timer = setTimeout(refreshPlans, 700);
+  }
+
+  /* the count on a chip follows the plan: the save badge changes on every write, so it is the one
+     signal that means "something was saved" without the graph having to publish an event */
+  function watchPlans() {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    refreshPlans();
+    var badge = document.getElementById('hyt-save-state');
+    if (badge && window.MutationObserver) {
+      new MutationObserver(schedulePlans).observe(badge, { childList: true, characterData: true, subtree: true });
+    }
+    document.addEventListener('hyt:roadmap-saved', schedulePlans);
+    document.addEventListener('hyt:roadmap-tab', schedulePlans);
   }
 
   window.HYT_ROADMAP_SURFACE = {
@@ -361,5 +592,8 @@
     }
   };
 
-  if (document.getElementById('hyt-roadmap-surface')) mount();
+  if (document.getElementById('hyt-roadmap-surface')) {
+    mount();
+    watchPlans();
+  }
 })();
