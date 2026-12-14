@@ -2358,3 +2358,21 @@ html[data-theme] .hyt-meter > span {
 html:not(.hyt-has-session) [data-signed-in-only] {
   display: none !important;
 }
+
+/* ── A control that only a visitor has ───────────────────────────────────────────────────────
+   The other half of the same mark. A reader with no account has nowhere to keep a course or an
+   internship: the Saved bookmark above needs a session, and the page's own "Save to favorites"
+   sits under the article, below the fold on a phone. The Save icon in the bar is that save from
+   the top of the page, and it is only for the visitor - once there is a session the saves belong
+   to the account and the page's own controls are the way, so the icon is not drawn at all. Same
+   class on <html>, set by the same head script from the stored token, so it is gone before the
+   first paint instead of being taken out after it. */
+html.hyt-has-session [data-signed-out-only] {
+  display: none !important;
+}
+/* And it starts hidden: the record it saves is not known until the page has read it, and a Save
+   icon over a page that is still loading is a control with nothing to save. The bar's own button
+   classes set display, which would beat the hidden attribute on its own. */
+[data-signed-out-only][hidden] {
+  display: none !important;
+}
