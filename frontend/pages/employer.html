@@ -719,7 +719,6 @@
         <div class="hyt-card-head">
           <div>
             <h2>Approval status</h2>
-            <p class="hyt-card-sub">Where each posting you published stands with an admin.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Open Approvals →</button>
         </div>
@@ -875,7 +874,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Applicant Screening Matrix</h1>
-          <p class="text-muted">Every application to a posting you published, with the decision you recorded on it.</p>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
           <!-- Which posting an application is for is the first thing an employer narrows on, and the
@@ -996,7 +994,6 @@
       <div class="hyt-section-head">
         <div>
           <h1>Approval History</h1>
-          <p class="text-muted">What admin decided on each posting, who decided it and when.</p>
         </div>
       </div>
       <div id="emp-strip-approvals"></div>
@@ -1232,11 +1229,14 @@
           valueEl.textContent = value == null ? '' : String(value);
           valueEl.classList.toggle('is-state', value == null);
         }
+        /* No caption under a figure. Every one of them restated the number above it - "2 of the 2
+           you published", "1 oldest waiting 1 day", "0 waiting on an admin decision" - so the card
+           carries its label and its value and nothing else. */
         const noteEl = document.getElementById(noteId);
         if (noteEl) {
-          noteEl.textContent = note || '';
-          noteEl.hidden = !note;
-          noteEl.classList.toggle('is-basis', value != null && !!note);
+          noteEl.textContent = '';
+          noteEl.hidden = true;
+          noteEl.classList.remove('is-basis');
         }
         const labelEl = document.getElementById(labelId);
         if (labelEl) {
@@ -1672,18 +1672,26 @@
         /* A state with nothing in it is left out of the ring rather than drawn as a hairline:
            a sliver of nothing reads as something. The centre prints the whole, which is the one
            number every segment is a share of. */
-        const donut = C.donut([
+        const segments = [
           { label: 'Live on the board', value: live },
           { label: 'Waiting on admin review', value: review },
           { label: 'Revoked by an admin', value: revoked }
-        ], { big: String(list.length), small: list.length === 1 ? 'posting' : 'postings' });
+        ].filter((seg) => seg.value > 0);
+        /* A ring needs two slices to say anything the number does not. When every posting is in one
+           state the card prints the figure and draws no circle: a full ring around "6" is a picture
+           of a proportion that is 100% by construction. */
+        const donut = segments.length >= 2
+          ? C.donut(segments, { big: String(list.length), small: list.length === 1 ? 'posting' : 'postings' })
+          : '';
 
-        /* No figure above this one: the ring prints the whole in its own middle, and R1 in
-           dash-viz.js says that centre IS the card's figure. A number beside it would be a second
-           total, and a card with two totals answers nothing. */
+        /* With two or more states the ring's own middle is the figure (R1 in dash-viz.js), so no
+           second total is printed. With one state there is no ring, and the figure takes its place. */
         const statusCard = C.card({
           title: 'Where your postings stand',
-          sub: 'Every posting this seat published, by the state it is in now.',
+          figure: segments.length >= 2 ? null : {
+            value: String(list.length),
+            label: segments.length ? segments[0].label.toLowerCase() : (list.length === 1 ? 'posting' : 'postings')
+          },
           body: donut + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
           /* No footnote. The card's own line above already says what is plotted, and the sentence
              that stood here repeated it and then explained the approval model under a chart. */
@@ -1727,8 +1735,7 @@
           ? (window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(peak.label) : peak.label)
           : '';
         const deadlineCard = C.card({
-          title: 'What closes in the next 14 days',          sub: 'Application deadlines on your postings, by the day they fall: '
-            + closingSoon + ' in the next fourteen days.',
+          title: 'What closes in the next 14 days',
           figure: peak.value > 0
             ? { value: String(peak.value), label: (peak.value === 1 ? 'deadline on ' : 'deadlines on ') + peakDay }
             : { value: '0', label: 'deadlines in the next fourteen days' },
@@ -1736,9 +1743,11 @@
              when it falls on one: with a single deadline thirteen columns were zero and the card
              was mostly white space inside a border. Below three dated deadlines the same rows are
              printed as rows, which fills the width the card was given with the thing it counts. */
+          /* With nothing closing, the card's own figure says so ("0 deadlines in the next fourteen
+             days") and the body carries only the way into the postings list. */
           body: (closingSoon === 0
-            ? C.empty('No posting of yours has a deadline in the next 14 days.')
-            : (soonRows.length < 3
+            ? ''
+            : (soonRows.length < 4
               ? '<div class="hyt-deadline-list">' + soonRows.map((p) => {
                 const days = Math.ceil((new Date(String(p.deadline).slice(0, 10) + 'T23:59:59').getTime() - Date.now()) / 86400000);
                 const tone = days <= 3 ? 'is-soon' : '';
@@ -1748,7 +1757,7 @@
                   + '</span><span class="hyt-deadline-date">' + escHtml(window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(String(p.deadline).slice(0, 10)) : String(p.deadline).slice(0, 10)) + ' · ' + when + '</span></div>';
               }).join('') + '</div>'
               : C.columns(buckets))
-            + (closingSoon > 0 && soonRows.length < 3
+            + (closingSoon > 0 && soonRows.length < 4
               ? '<dl class="hyt-mini-row" style="margin-top:.9rem;">'
                 + '<div><dt>Inside a week</dt><dd>' + soonRows.filter((p) => {
                   const d = Math.ceil((new Date(String(p.deadline).slice(0, 10) + 'T23:59:59').getTime() - Date.now()) / 86400000);
@@ -2753,20 +2762,28 @@
             if (!total) {
               const live = postings.filter((p) => p.status === 'Active').length;
               pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">'
-                + (live
-                  ? 'No application has arrived yet. Each one appears here by its status the moment a student sends it.'
-                  : 'No posting of yours is published yet, so nobody can apply. Post an opportunity and every application to it is counted here.')
+                + (live ? 'No applications yet.' : 'No posting of yours is published yet.')
                 + '</p>';
             } else {
               /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
                  a row that puts its figure at the far right of a full-width card leaves the middle of
                  the card empty, which is the thing he is looking at. The bar length is the share of
                  the queue that status holds, so the width carries the reading. */
-              pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
-                ? window.HYT_CHARTS.bars(byStatus.map(([label, value]) => ({ label, value })), { subject: -1 })
-                : byStatus.map(([label, value]) =>
+              /* Only a status with applications gets a track: a bar of zero length encodes
+                 nothing, and four of them turned the card into a chart that looked broken. The
+                 statuses with none are said in one line under the rows that do have a count. */
+              const withCount = byStatus.filter(([, v]) => v > 0);
+              const withoutCount = byStatus.filter(([, v]) => v === 0).map(([label]) => label.toLowerCase());
+              const restLine = withoutCount.length
+                ? '<p class="hyt-appr-note">' + (withoutCount.length === 1
+                  ? 'Nothing ' + withoutCount[0] + ' yet.'
+                  : 'Nothing ' + withoutCount.slice(0, -1).join(', ') + ' or ' + withoutCount[withoutCount.length - 1] + ' yet.') + '</p>'
+                : '';
+              pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function' && withCount.length >= 2
+                ? window.HYT_CHARTS.bars(withCount.map(([label, value]) => ({ label, value })), { subject: -1 })
+                : withCount.map(([label, value]) =>
                   '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
-                ).join(''));
+                ).join('')) + restLine;
               if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
             }
           }
