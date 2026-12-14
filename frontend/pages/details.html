@@ -1012,13 +1012,13 @@
                             ? `<div id="course-track"${pills.length ? ' style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;"' : ''}>
                             ${subLabel('Track')}
                             <a href="${track.href}" class="opp-filter-chip" style="text-decoration:none;" aria-label="See every course on the ${track.label} track">${track.label}</a>
-                            ${ladderBlock}
                         </div>`
                             : '';
                         return `<section class="details-section-card ms-fade-up">
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${heading}</h2>
                         ${skillRow}
                         ${trackBlock}
+                        ${ladderBlock}
                     </section>`;
                     })()}
                 </div>
