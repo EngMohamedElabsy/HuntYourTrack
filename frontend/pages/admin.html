@@ -299,7 +299,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h1 class="hyt-ws-title">Catalog Charts</h1>
-                    <p class="hyt-ws-sub">The export, drawn: every chart names the file and the field it plots.</p>
+                    <p class="hyt-ws-sub">The export, drawn: every chart says what it counted, over what, and the day it was counted.</p>
                 </div>
             </div>
             <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
@@ -640,7 +640,7 @@
                             Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
                             They ship with the app, are marked on every card, and are not part of the counts above.
                             Listed by kind, then by title.
-                            Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
+                            Add, edit or remove them through the local admin screen, on the machine that holds the checkout.
                         </p>
                     </div>
                     <span class="text-muted" id="admin-manual-count" style="font-size:0.84rem;"></span>
@@ -662,8 +662,8 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Every provider with its type, how it is reached, the board or route that reaches it, whether a credential is registered
-                            (by name only, never a value), and what the last check said. Built from the same registry the backend seed reads.
+                            Every provider with its type, how it is reached, the board it runs on or the site it is read from, whether a credential is registered
+                            (by name only, never a value), and what the last check said. Built from the same provider registry the rest of this console reads.
                         </p>
                     </div>
                     <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
@@ -689,7 +689,7 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
                     </span>
                 </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the shipped file above. One row per connector, with the ATS board it also runs on that row: a provider reached two ways has two rows, so this list can hold more rows than the directory holds providers. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the copy that ships with the site above. One row per connector, with the ATS board it also runs on that row: a provider reached two ways has two rows, so this list can hold more rows than the directory holds providers. A connector holds the <em>name</em> of a secret, never the key: no credential is stored anywhere on the platform.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
                 <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
@@ -704,7 +704,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
                         <h3 style="margin:0;">System health</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Measured by the server on every read: a real query against MySQL with its table count and latency, a ping and document count against MongoDB, the API process itself, the last ingestion run with its timestamp and row count, the connector count, and the last verification run with its ok/mismatch split. A component that cannot be reached says so, with the error it produced.</p>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Measured by the server on every read: a real query against the catalogue database, with the tables it holds and how fast it answered; a ping and a document count against the document store; the running service itself; the last ingestion run with its timestamp and row count; the connector count; and the last verification run with its ok/mismatch split. A component that cannot be reached says so, with the error it produced.</p>
                     </div>
                     <span style="display:flex;align-items:center;gap:0.5rem;">
                         <span id="admin-health-read" class="text-muted" style="font-size:0.8rem;">not read yet</span>
@@ -1843,7 +1843,7 @@
             const readOnly = !!window.HYT_READ_ONLY;
             if (!failure && !readOnly) { if (existing) existing.remove(); return; }
             const text = readOnly
-                ? 'These are this browser\'s demo seats. The server account list needs npm start.'
+                ? 'These are this browser\'s demo seats. The full account list needs the local server running.'
                 : 'The server did not return the account list (' + failure + '), so the rows below are the accounts this browser holds, not the server\'s. A change to one of those rows stays in this browser.';
             if (existing) { existing.textContent = text; return; }
             const p = document.createElement('p');
@@ -2294,7 +2294,7 @@
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip hyt-tip--end" data-tip="Flags this ${item.kind} in this browser only" title="Flags this ${item.kind} in this browser only. Another admin, another browser or another device will not see it." onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
                                     ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
-                                    : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a server endpoint that does not exist yet" title="Remove needs a server endpoint that does not exist yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
+                                    : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a service this build does not have yet" title="Remove needs a service this build does not have yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
                             </div>
                         </td>
                     </tr>
@@ -2853,8 +2853,7 @@
                             ? esc(String(row.last_check_at).slice(0, 16).replace('T', ' ')) + ' (' + esc(row.last_check_status) + ')'
                             : '<span class="text-muted">never checked</span>';
                         return '<tr>' +
-                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.label) +
-                                (row.source_key && row.source_key !== row.label ? ' <span class="text-muted" style="font-size:.78rem;">(' + esc(row.source_key) + ')</span>' : '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.label) + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.kind) + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + license + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.84rem;max-width:38rem;">' + terms + '</td>' +
@@ -2944,7 +2943,7 @@
                     const transport = data.transport || {};
                     const messages = data.messages || [];
                     const mode = transport.mode === 'http'
-                        ? 'Sending through the configured mail service (' + esc(transport.endpoint || 'HTTP endpoint') + '). The list below is a copy of the last messages.'
+                        ? 'Sending through the configured mail service. The list below is a copy of the last messages.'
                         : 'Development transport: no mail server is configured, so nothing leaves this machine. Reset links are kept here and in the server log so the flow can be tested.';
                     const rows = messages.map((m) => {
                         const linkMatch = String(m.text || '').match(/https?:\/\/[^\s]+/);
@@ -3456,10 +3455,10 @@
         /* What this build can actually do with a provider row, said once under the table. */
         function providerServerNote() {
             if (!adminServerOn()) {
-                return 'Pause, Resume and Flag need the API: with none running this table is the shipped registry and cannot be changed.';
+                return 'Pause, Resume and Flag need the server: with none running this table is the registry as it ships and cannot be changed.';
             }
             if (window.HYT_ADMIN_SERVER_MODE === 'lite') {
-                return 'Pause, Resume and Flag are stored on this server. Removing a provider needs the full stack (MySQL), so no Remove button is offered here.';
+                return 'Pause, Resume and Flag are stored on this server. Removing a provider needs the full version of the site, so no Remove button is offered here.';
             }
             return 'Pause, Resume, Flag and Remove all change the server.';
         }
@@ -4097,8 +4096,9 @@
         }
 
         /* ── the chart board ────────────────────────────────────────────────────────────────
-         * Fifteen shapes, each one a question the export can answer. Every card names the file and
-         * the field it plots in its own source line. Nothing is drawn that the data cannot back:
+         * Fifteen shapes, each one a question the export can answer. Every card says in its own
+         * source line what it counted, over what, and the day that export was computed. Nothing is
+         * drawn that the data cannot back:
          * the shapes this export cannot carry (waterfall, bullet, box plot, sankey) are not here. */
         function adminWeekStart(iso) {
             const t = new Date(String(iso) + 'T00:00:00Z');
@@ -4120,6 +4120,11 @@
             const opps = d.opportunities || [];
             const jobsByCountry = (c.jobsByCountry && typeof c.jobsByCountry === 'object') ? c.jobsByCountry : {};
             const panels = [];
+            /* The age of every figure on this board. All fifteen are counted from one export and
+               that export carries one date, so each card's line says it: a figure that does not
+               say how old it is reads as a claim about right now that nobody can check. */
+            const countedDay = (c.generated && L.date) ? (L.date(c.generated) || c.generated) : (c.generated || '');
+            const countedOn = countedDay ? 'the export of ' + countedDay : 'an export that carries no date';
 
             /* 1. Donut — the provider registry by the type each record carries. */
             const typeCount = providers.reduce((acc, p) => { const k = p.type || 'unknown'; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
@@ -4134,7 +4139,7 @@
                    line here — the ring prints the registry total in its own middle, and a second
                    total above it would be a card that answers twice. */
                 body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers' }),
-                source: 'providers.json "type", counted across all ' + n(providers.length) + ' records. The centre is the registry total.'
+                source: 'the type each of the ' + n(providers.length) + ' provider records carries, counted from ' + countedOn + '. The centre is the registry total.'
             }));
 
             /* 2. Horizontal bars — postings by country, the count printed at the end of each bar. */
@@ -4156,7 +4161,7 @@
                        one quiet tone: a second tone on a ranked list implies a grouping the list
                        does not have. */
                     body: V.hbar(V.subject(countryRows, { ramp: false }), { unit: 'postings' }),
-                    source: 'data/counts.json "jobsByCountry", which counts the country each live posting names. "Remote / global" is the value those postings carry.'
+                    source: 'the country each live posting names, counted across all ' + n(postingsTotal) + ' postings in the board, from ' + countedOn + '. A posting with no country of its own is counted as Remote / global.'
                 }));
             }
 
@@ -4202,7 +4207,7 @@
                         label: facRows[0].label + ', the largest block · ' + V.share(facRows[0].value, catalog.length) + '% of the ' + n(catalog.length) + ' rows'
                     },
                     body: V.treemap(V.subject(facRows), { unit: 'rows' }),
-                    source: 'courses-catalog.json "faculty", counted over all ' + n(catalog.length) + ' rows. Rows with no faculty recorded are their own block.'
+                    source: 'the faculty each course row is filed under, counted over all ' + n(catalog.length) + ' rows, from ' + countedOn + '. Rows with no faculty recorded are their own block.'
                 }));
             }
 
@@ -4242,7 +4247,7 @@
                     sub: 'The last 26 weeks, counted from the date on each live posting',
                     figure: { value: n(weekVals[peakAt] || 0), label: 'postings in the busiest of the 26 weeks, the week of ' + weekWord(weekKeys[peakAt]) },
                     body: V.line([{ label: 'Postings', points: weekVals, color: 'var(--viz-accent)' }], { xLabels: labelsOf(weekKeys), unit: 'postings per week', height: 165 }),
-                    source: 'jobs-live.json "posted_date" on all ' + n(dated.length) + ' dated postings, bucketed by the Monday of each week.'
+                    source: 'the day each of the ' + n(dated.length) + ' dated live postings was posted, grouped into the week that starts on the Monday, from ' + countedOn + '.'
                 }));
 
                 let run = 0;
@@ -4252,7 +4257,7 @@
                     sub: 'The same 26 weeks added up: how much of today\'s board was posted by each week',
                     figure: { value: n(cum[cum.length - 1] || 0), label: 'postings by the last week in the window, added up over the 26' },
                     body: V.area(cum, { xLabels: labelsOf(weekKeys), unit: 'postings, cumulative', height: 165, color: 'var(--viz-accent)' }),
-                    source: 'the running sum of jobs-live.json "posted_date" over the same 26 weeks as the line beside it.'
+                    source: 'the same 26 weeks of posting dates added up as a running total, from ' + countedOn + '.'
                 }));
 
                 /* Months x feed, the last 12 months. */
@@ -4298,7 +4303,7 @@
                             keys: feedKeys.map((k, i) => ({ label: k === 'other' ? 'Other feeds' : k, color: i === 0 ? 'var(--viz-accent)' : V.hue(i - 1) })),
                             unit: 'postings per month'
                         }),
-                        source: 'jobs-live.json "posted_date" and "source" on the live postings. The five largest feeds are named and the rest are added as Other feeds.'
+                        source: 'the month each live posting was posted in and the feed it was read from, from ' + countedOn + '. The five largest feeds are named and the rest are added as Other feeds.'
                     }));
                 }
 
@@ -4324,7 +4329,7 @@
                         sub: rangeLabel + ': each cell is the postings that month that carried that weekday, darker is more',
                         figure: { value: n(heatBest.v), label: 'postings on the busiest day in the grid (' + heatBest.at + ')' },
                         body: V.heat(heatRows, dayNames, { unit: 'postings' }),
-                        source: 'the weekday of jobs-live.json "posted_date", counted per calendar month over the last 12 months.'
+                        source: 'the weekday each live posting was posted on, counted per calendar month over the last 12 months, from ' + countedOn + '.'
                     }));
                 }
             }
@@ -4344,7 +4349,7 @@
                         { label: 'All rows', points: facs.map((k) => facCount[k] || 0), color: 'var(--viz-quiet-3)' },
                         { label: 'Rows marked free', points: facs.map((k) => freeBy[k] || 0), color: 'var(--viz-accent)' }
                     ], { unit: 'rows', max: Math.max.apply(null, facs.map((k) => facCount[k] || 0)) }),
-                    source: 'courses-catalog.json "faculty" and "isFree". The outer ring is the largest faculty, ' + n(Math.max.apply(null, facs.map((k) => facCount[k] || 0))) + ' rows.'
+                    source: 'the faculty each course row is filed under and whether the row is marked free, from ' + countedOn + '. The outer ring is the largest faculty, ' + n(Math.max.apply(null, facs.map((k) => facCount[k] || 0))) + ' rows.'
                 }));
             }
 
@@ -4355,7 +4360,7 @@
                     span: 4, id: 'admin-v-gauge', title: 'Registry coverage',
                     sub: 'Providers with at least one course mapped against the whole registry',
                     body: V.gauge({ value: withCourses, total: providers.length, unit: 'providers', label: 'of the registry has a course' }),
-                    source: 'data/counts.json "providersWithCourses" against "providers", the same pair the Providers with courses card prints.'
+                    source: 'the share of the registry with at least one course mapped, the same two figures the Providers with courses card prints, from ' + countedOn + '.'
                 }));
             }
 
@@ -4375,7 +4380,7 @@
                     sub: 'How far the catalogue reaches into each kind of provider',
                     figure: { value: Math.round(V.pct(progTop.value, progTop.total)) + '%', label: 'of ' + progTop.label.toLowerCase() + ' have a course, the highest of the ' + progRows.length + ' types' },
                     body: V.progress(progRows.map((r) => Object.assign({}, r, { color: r === progTop ? 'var(--viz-accent)' : V.field() })), { unit: 'providers with courses, out of all providers of that type' }),
-                    source: 'providers.json "has_courses" grouped by "type". The count on the right is providers with courses out of all of that type.'
+                    source: 'providers with at least one course, grouped by the type each one carries, from ' + countedOn + '. The count on the right is providers with courses out of all of that type.'
                 }));
             }
 
@@ -4401,7 +4406,7 @@
                         keys: [{ label: 'With a country recorded', color: 'var(--viz-accent)' }, { label: 'With at least one course', color: 'var(--viz-quiet-3)' }],
                         unit: 'providers'
                     }),
-                    source: 'providers.json "country" and "has_courses", counted per "type". A provider with no country is a registry row with no place on it.'
+                    source: 'the country recorded on each provider and whether it has courses, counted per type, from ' + countedOn + '. A provider with no country is a registry row with no place on it.'
                 }));
             }
 
@@ -4426,7 +4431,7 @@
                     /* The leading bar carries the accent; the running-share line is the second
                        reading, so it is the field and not a second colour. */
                     body: V.pareto(V.subject(paretoRows, { ramp: false }), { unit: 'postings by country', total: postingsTotal }),
-                    source: 'data/counts.json "jobsByCountry": the bars are each country\'s postings, the line is the share of all ' + n(postingsTotal) + ' postings.'
+                    source: 'the country each live posting names: the bars are each country\'s postings, the line is the share of all ' + n(postingsTotal) + ' postings, from ' + countedOn + '.'
                 }));
             }
 
@@ -4444,7 +4449,7 @@
                     /* No accent: the card's answer is the size of the cloud, not any one country,
                        and a highlighted dot would name a country the figure does not. */
                     body: V.scatter(points, { xLabel: 'providers', yLabel: 'postings', xUnit: 'providers', yUnit: 'postings' }),
-                    source: 'providers.json "country" counted per country, against data/counts.json "jobsByCountry". A country with no provider record cannot appear.'
+                    source: 'the providers recorded in each country against the live postings that name it, both counted from ' + countedOn + '. A country with no provider record cannot appear.'
                 }));
             }
 
@@ -4464,7 +4469,7 @@
                     /* The accent goes to the stage the figure names, which is the last one: the
                        outcome is the answer, the earlier stages are the road to it. */
                     body: V.funnel(stages.map((st, i) => Object.assign({}, st, { color: i === stages.length - 1 ? 'var(--viz-accent)' : V.hue(i) })), { unit: 'providers', from: 'the registry' }),
-                    source: 'providers.json: every row, then "country", then "has_courses", then "course_count" of five or more.'
+                    source: 'every provider record, then how many have a country recorded, then how many have at least one course, then how many have five or more, all counted from ' + countedOn + '.'
                 }));
             }
 
@@ -4481,7 +4486,7 @@
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
                     figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
                     body: V.stack(V.subject(segs), {}),
-                    source: 'courses-arabic.json "platform", counted over all ' + n(arabic.length) + ' rows.'
+                    source: 'the platform carrying each Arabic-language course, counted over all ' + n(arabic.length) + ' rows, from ' + countedOn + '.'
                 }));
             }
 
@@ -4492,7 +4497,7 @@
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
                 + '<h2 class="hyt-board-title">The export, charted</h2>'
-                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures on the overview are counted from. Every card names the file and the field it plots.</p>'
+                + '<p class="hyt-board-sub">Fifteen readings from the same export the figures on the overview are counted from. Every card says what it counted, over what, and the day it was counted.</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
@@ -4779,15 +4784,25 @@
                     const data = await window.HYT_SERVER.request('GET', '/admin/reports');
                     reports = (data && data.reports) || [];
                 } catch (err) {
-                    failure = String((err && err.message) || err);
+                    failure = err || true;
                 }
             } else {
                 reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             }
             if (failure) {
+                /* A reader gets a sentence they can act on, not the API's own words. This panel
+                   printed the error's text with the template's full stop after it, so the console
+                   read "Authentication required.." - the code talking, not the page. A refused
+                   session now says where the queue lives and what to do about it; any other
+                   failure says the read failed and that a reload may clear it. Neither line may
+                   imply a decision was recorded, so both say the queue is untouched. */
+                const refused = Number((failure && failure.status) || 0) === 401 || Number((failure && failure.status) || 0) === 403;
+                const line = refused
+                    ? 'The report queue is kept on the server, so it needs an admin session there: sign in as an admin on the local server, then reload.'
+                    : 'The report queue could not be read just now. Reloading the page may clear it.';
                 root.innerHTML = `<div class="hyt-empty"><div>
                     <h3>The report queue could not be read</h3>
-                    <p>${adminEsc(failure)}. Nothing is listed rather than a queue that may be out of date.</p>
+                    <p>${adminEsc(line)} Nothing is listed rather than a queue that may be out of date, and nothing has been changed or lost.</p>
                 </div></div>`;
                 return;
             }
@@ -5126,10 +5141,18 @@
                 if (!el) return;
                 if (!doc || !Array.isArray(doc.rows)) { el.textContent = 'The connector file is not in this build yet.'; return; }
                 var tally = doc.tally || {};
-                /* the tally keys are stored connector kinds ("ats", "site-crawl", "unknown"); the
-                   sentence names each kind in words, and the date is the day a person reads */
+                /* The tally keys are the stored connector kinds, and a stored key is not a thing a
+                   reader should ever see: "platform-partner" and "site-crawl" were printed raw
+                   under this panel. Each kind is named in the words the filter above already uses,
+                   and the date is the day a person reads. */
+                var KIND_WORDS = {
+                    ats: 'ATS board',
+                    'platform-partner': 'platform partner',
+                    'site-crawl': 'their own site',
+                    unknown: 'no connector recorded'
+                };
                 var parts = Object.keys(tally).sort().map(function (k) {
-                    var name = k === 'unknown' ? 'no connector recorded' : HYT_LABELS.text(k);
+                    var name = KIND_WORDS[k] || HYT_LABELS.labelCase(k);
                     return name + ': ' + tally[k].toLocaleString();
                 });
                 el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
