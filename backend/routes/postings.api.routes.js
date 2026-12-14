@@ -4,7 +4,9 @@
  *
  *   POST   /opportunities        employer (or admin) writes a posting, status pending
  *   PATCH  /opportunities/:id    employer: change a posting they wrote, back to pending
- *   DELETE /opportunities/:id    employer: take their own posting down
+ *   POST   /opportunities/:id/stop     employer: take it off the board, reversible
+ *   POST   /opportunities/:id/restore  employer: put a stopped posting back
+ *   DELETE /opportunities/:id    employer: remove their own posting for good
  *   GET    /opportunities/mine   the employer's own postings, whatever their status
  *   GET    /employer/applicants  employer: who applied to this seat's postings, and the counts
  *   PATCH  /employer/applicants/:id  employer: submitted | in_review | accepted | rejected
@@ -143,6 +145,29 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
   }
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   res.json({ success: true, backToReview, posting: postings.toApi(updated) });
+}));
+
+/* Stop and restore: the employer's own take-down that can be undone.
+ *
+ * Stopping sets stopped_at and leaves the row, the text and the admin's decision exactly as they
+ * were, so the posting leaves the student board and comes back on restore with the approval it
+ * already had. This is not DELETE: a stopped posting is still the employer's record, still in
+ * their table, and still counted there. */
+router.post('/opportunities/:id/stop', requireAuth, asyncHandler(async (req, res) => {
+  const row = await ownPostingRow(req);
+  if (row.status === 'revoked') {
+    throw new ApiError(409, 'An admin revoked this posting, so stopping it would change nothing. Ask an admin to restore it.');
+  }
+  await query('UPDATE employer_postings SET stopped_at = NOW() WHERE posting_id = ?', [req.params.id]);
+  const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  res.json({ success: true, posting: postings.toApi(updated) });
+}));
+
+router.post('/opportunities/:id/restore', requireAuth, asyncHandler(async (req, res) => {
+  await ownPostingRow(req);
+  await query('UPDATE employer_postings SET stopped_at = NULL WHERE posting_id = ?', [req.params.id]);
+  const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  res.json({ success: true, posting: postings.toApi(updated) });
 }));
 
 router.delete('/opportunities/:id', requireAuth, asyncHandler(async (req, res) => {
