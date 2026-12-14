@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/dock.css">
+    <link rel="stylesheet" href="../css/boot-loader.css">
+    <script src="../js/boot-loader.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Mohamed Elabsy" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <script>
+    /* The theme before first paint: the same script 404.html already carries. It reads the key the
+       toggle writes (hyt_theme) and sets the attribute the stylesheets key off, so a dark-theme
+       reader never sees a light page first. The preference stays owned by i18n.js / admin.js:
+       this only applies what is already stored, and does nothing when nothing is stored. */
+    (function () {
+      try {
+        var t = localStorage.getItem('hyt_theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="../js/appearance-boot.js"></script>
+  <title>HuntYourTrack · Employer Workspace</title>
+    <meta name="description" content="Your provider profile, the account you sign in with, and how the site looks to you. The employer workspace: post a role, read the applicants, and follow the students on HuntYourTrack.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HuntYourTrack">
+    <meta property="og:title" content="HuntYourTrack · Employer Workspace">
+    <meta property="og:description" content="The employer workspace: post a role, read the applicants, and follow the students on HuntYourTrack.">
+    <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HuntYourTrack · Employer Workspace">
+    <meta name="twitter:description" content="The employer workspace: post a role, read the applicants, and follow the students on HuntYourTrack.">
+    <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
+  <script src="../js/api-config.js"></script>
+  <script src="../js/local-api.js"></script>
+  <script src="../js/api-required.js"></script>
+  <script src="../js/api-data.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/save-notice.js"></script>
+    <script src="../js/server-mode.js"></script>
+  <script src="../js/guard.js" data-allowed-roles="provider" data-surface="Your settings" data-static-render="true"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/screens.css" />
+  <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <link rel="stylesheet" href="../css/sec-bar.css" />
+  <link rel="stylesheet" href="../css/mobile-shell.css" />
+  <link rel="stylesheet" href="../css/dash-shapes.css" />
+    <link rel="stylesheet" href="../css/dashboard-surfaces.css">
+    <link rel="stylesheet" href="../css/role-boards.css">
+    <!-- The dashboard vocabulary sheet carries the KPI card the admin console uses. It is linked
+         here rather than copied: the employer board draws the same component, so the two consoles
+         read one definition and cannot drift apart. -->
+
+  <script src="../js/rail-prepaint.js"></script>
+  <style>
+    /* ---- Settings: three sections behind the shell's own sub bar ---- */
+    body[data-hyt-role="provider"] .hyt-ws-section[data-ws-section="settings"] > .hyt-section-head,
+    body[data-hyt-role="provider"] .hyt-ws-section[data-ws-section="settings"] > .hyt-subtabs-bar { grid-column: 1 / -1; }
+    body[data-hyt-role="provider"] .hyt-ws-section[data-ws-section="settings"] > .hyt-subtabs-bar { margin: 0 0 .4rem; }
+    /* One section on screen at a time. The bar names them; the group title under it repeats the
+       name for the reader who arrived by a link, and the cards follow it. */
+    .hyt-ws-section[data-ws-section="settings"][data-view="profile"] > [data-settings-group]:not([data-settings-group="profile"]),
+    .hyt-ws-section[data-ws-section="settings"][data-view="signin"] > [data-settings-group]:not([data-settings-group="signin"]),
+    .hyt-ws-section[data-ws-section="settings"][data-view="appearance"] > [data-settings-group]:not([data-settings-group="appearance"]) { display: none; }
+    /* The appearance panel is mounted by the shared settings card, which puts it in the section
+       rather than inside the slot element, so it is named by its own class as well. */
+    .hyt-ws-section[data-ws-section="settings"][data-view="profile"] > .hyt-panel-card.hyt-appearance,
+    .hyt-ws-section[data-ws-section="settings"][data-view="signin"] > .hyt-panel-card.hyt-appearance { display: none; }
+    .hyt-ws-section[data-ws-section="settings"] .hyt-span-all { grid-column: 1 / -1; }
+    .hyt-settings-card-title { font-size: 1.1rem; margin: 0 0 .35rem; }
+    .hyt-settings-card-sub { margin: 0 0 .9rem; font-size: .88rem; }
+    /* A card that stands alone in its group fills the row, as it does on the other two pages. */
+    .hyt-ws-section[data-ws-section="settings"] > #prv-profile-card,
+    .hyt-ws-section[data-ws-section="settings"] > #prv-signin-card,
+    .hyt-ws-section[data-ws-section="settings"] > .hyt-panel-card { grid-column: 1 / -1; }
+    .hyt-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 720px) { .hyt-form-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hyt-field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .hyt-complete-block {
+      padding: .85rem .95rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl, .9rem);
+      background: var(--color-background);
+      margin-bottom: 1.15rem;
+    }
+    .hyt-complete-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; font-size: .9rem; }
+    .hyt-complete-block .hyt-meter { margin-top: .5rem; }
+    .hyt-logo-row { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
+    .hyt-upload-btn { cursor: pointer; margin: 0; align-self: flex-start; }
+    #prv-avatar-file { display: none; }
+    .hyt-avatar-field { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 260px; min-width: 0; }
+    .hyt-upload-hint { font-size: .78rem; }
+    .hyt-share-block { margin-top: 1.4rem; padding-top: 1.15rem; border-top: 1px solid var(--color-border); }
+    .hyt-share-block h4 { font-size: .98rem; margin: 0 0 .3rem; }
+    .hyt-share-block p { margin: 0 0 .7rem; font-size: .86rem; }
+    .hyt-inline-actions { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+    .hyt-settings-divider { height: 1px; background: var(--color-border); margin: 1.4rem 0 1.15rem; }
+    .hyt-settings-hint { margin: .6rem 0 0; font-size: .8rem; }
+    /* A labelled fact, not a sentence about a control: what the account signs in with. */
+    .hyt-settings-facts { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin: 0 0 .9rem; }
+    .hyt-settings-facts > div { display: flex; flex-direction: column; gap: .15rem; }
+    .hyt-settings-facts span { font-size: .8rem; color: var(--color-muted-foreground); }
+    .hyt-card-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .hyt-directory-row,
+    .hyt-session-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--color-border); }
+    .hyt-directory-who,
+    .hyt-session-who { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+    .hyt-directory-who span,
+    .hyt-session-who span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-session-tag { font-size: .76rem; font-weight: 700; color: var(--success-700); }
+    #prv-password-form .hyt-field { margin-bottom: .8rem; }
+  </style>
+    <link rel="stylesheet" href="../css/motion.css">
+    <link rel="stylesheet" href="../css/popover-menu.css">
+</head>
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="provider">
+  <main class="hyt-workspace-main" id="provider-workspace-main">
+    <section class="hyt-ws-section active" data-ws-section="settings" data-view="profile">
+      <div class="hyt-section-head">
+        <div>
+          <span class="hyt-ws-kicker">Provider account</span>
+          <h1>Settings</h1>
+          <p class="text-muted">Your profile, the account you sign in with, and how the site looks to you.</p>
+        </div>
+      </div>
+
+      <div class="hyt-subtabs-bar" role="tablist" aria-label="Settings sections" id="prv-settings-tabs">
+        <button type="button" class="hyt-subtab-btn active" role="tab" aria-selected="true" data-settings-view="profile">Profile</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Accounts &amp; devices</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Themes</button>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="profile">Profile</h3>
+      <div class="hyt-panel-card" id="prv-profile-card" data-settings-group="profile">
+        <h3 class="hyt-settings-card-title">Your profile</h3>
+        <form id="prv-settings-form">
+          <div class="hyt-logo-row">
+            <div class="hyt-avatar-preview" id="prv-avatar-preview">PR</div>
+            <div class="hyt-avatar-field">
+              <label for="prv-avatar-file" class="btn btn-outline btn-sm hyt-upload-btn">Upload photo</label>
+              <input type="file" id="prv-avatar-file" accept="image/png,image/jpeg,image/webp" />
+              <span class="text-muted hyt-upload-hint" id="prv-avatar-file-name">PNG, JPG or WebP up to 2 MB.</span>
+              <div id="prv-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:var(--danger-700);"></div>
+            </div>
+          </div>
+
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="prv-name">Full name</label>
+              <input id="prv-name" type="text" class="form-control" required />
+            </div>
+            <div class="hyt-field">
+              <label for="prv-email">Contact email</label>
+              <input id="prv-email" type="email" class="form-control" disabled />
+            </div>
+          </div>
+
+          <div class="hyt-settings-facts" style="margin-top:1rem;">
+            <div><span>Organization</span><b id="prv-org">Reading your provider record...</b></div>
+          </div>
+
+          <div class="hyt-field" style="margin-top:.4rem;">
+            <label for="prv-bio">About</label>
+            <textarea id="prv-bio" class="form-control" rows="3" placeholder="What this organization teaches and who it is for."></textarea>
+          </div>
+
+          <div class="hyt-inline-actions" style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary" id="prv-save-btn">Save profile</button>
+            <span id="prv-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Accounts &amp; devices</h3>
+      <div class="hyt-panel-card" id="prv-signin-card" data-settings-group="signin">
+        <h3 class="hyt-settings-card-title">The account</h3>
+        <div class="hyt-settings-facts">
+          <div><span>Email</span><b id="prv-signin-email">this account</b></div>
+          <div><span>Sign-in method</span><b>Email and password</b></div>
+        </div>
+        <form id="prv-password-form">
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="prv-pw-current">Current password</label>
+              <input id="prv-pw-current" type="password" class="form-control" autocomplete="current-password" required />
+            </div>
+            <div class="hyt-field">
+              <label for="prv-pw-new">New password</label>
+              <input id="prv-pw-new" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
+            </div>
+            <div class="hyt-field">
+              <label for="prv-pw-confirm">Repeat the new password</label>
+              <input id="prv-pw-confirm" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
+            </div>
+          </div>
+          <div class="hyt-inline-actions" style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary btn-sm">Change password</button>
+            <span id="prv-pw-status" style="font-size:.86rem;font-weight:600;"></span>
+          </div>
+          <p class="text-muted hyt-settings-hint">Changing it ends every other session on this account.</p>
+        </form>
+
+        <div class="hyt-settings-divider"></div>
+
+        <div class="hyt-card-head-row">
+          <div>
+            <h3 class="hyt-settings-card-title">Devices signed in</h3>
+            <p class="text-muted hyt-settings-card-sub">Ending one signs that device out; this one keeps working.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="prv-sessions-refresh">Refresh</button>
+        </div>
+        <div id="prv-sessions"></div>
+        <div class="hyt-inline-actions" style="margin-top:1rem;">
+          <button type="button" class="btn btn-outline btn-sm" id="prv-signout-this">Sign out of this device</button>
+        </div>
+      </div>
+
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Themes</h3>
+      <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
+
+      <div class="hyt-panel-card" data-settings-group="appearance">
+        <h3 class="hyt-settings-card-title">Workspace</h3>
+        <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it.</p>
+        <div id="prv-pref-rows"></div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({ rowsHost: 'prv-pref-rows' });
+        });
+      </script>
+
+      <script>
+        /* The shell the three settings pages share: the same bar, the same account chip, and the
+           appearance panel it mounts into the slot above. A provider seat is not one of the three
+           workspace roles, so the dock keeps the public five; this page is the seat's own
+           destination, which is why the bar names it rather than a workspace section. */
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!window.HYT_SHARED_SHELL || typeof window.HYT_SHARED_SHELL.mount !== 'function') return;
+          window.HYT_SHARED_SHELL.mount({
+            role: 'provider',
+            roleLabel: 'Provider',
+            defaultSection: 'settings',
+            items: (window.HYT_DOCK_MODEL && window.HYT_DOCK_MODEL.items) ? window.HYT_DOCK_MODEL.items('provider') : [],
+            onSelect: function () {}
+          });
+        });
+      </script>
+
+      <script>
+        /* Settings, three sections, the same three the student and employer pages carry: the
+           profile (who this provider account is), the account and the devices holding it, and the
+           appearance controls. Every control here calls the server and prints what the server
+           answered; nothing is stored in this browser and shown as if it were saved. */
+        document.addEventListener('DOMContentLoaded', function () {
+          var api = window.HYT_SERVER;
+          var live = !!(api && typeof api.live === 'function' && api.live());
+          var signedIn = !!(api && typeof api.token === 'function' && api.token());
+          function el(id) { return document.getElementById(id); }
+          function say(node, text, bad) {
+            if (!node) return;
+            node.textContent = text;
+            node.style.color = bad ? 'var(--danger-600)' : 'var(--success-600)';
+          }
+          function esc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
+              return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+          }
+          function dateOf(iso) {
+            var t = Date.parse(iso);
+            if (isNaN(t)) return '';
+            return new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          }
+
+          var pendingAvatarUrl = '';
+          var currentUser = null;
+
+          function paintAvatar(url, name) {
+            var preview = el('prv-avatar-preview');
+            if (!preview) return;
+            if (url) {
+              preview.innerHTML = '<img src="' + esc(url) + '" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;" />';
+              return;
+            }
+            var initials = String(name || 'PR').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+            preview.textContent = initials || 'PR';
+          }
+
+          function fill(user) {
+            if (!user) return;
+            currentUser = user;
+            var nameEl = el('prv-name');
+            if (nameEl) nameEl.value = user.name || '';
+            var mailEl = el('prv-email');
+            if (mailEl) mailEl.value = user.email || '';
+            var mailFact = el('prv-signin-email');
+            if (mailFact) mailFact.textContent = user.email || 'this account';
+            var bioEl = el('prv-bio');
+            if (bioEl) bioEl.value = user.bio || '';
+            pendingAvatarUrl = user.avatarUrl || '';
+            paintAvatar(pendingAvatarUrl, user.name);
+          }
+
+          /* The organization is the provider record this account is bound to, not a field on the
+             account: it is read from /provider/me and shown as a fact. */
+          async function loadOrganization() {
+            var node = el('prv-org');
+            if (!node) return;
+            if (!live || !signedIn) { node.textContent = 'Read from the server when you are signed in.'; return; }
+            try {
+              var own = await api.request('GET', '/provider/me');
+              var provider = (own && own.provider) || null;
+              var account = (own && own.account) || null;
+              var label = (provider && (provider.name || provider.slug)) || (account && account.providerSlug) || '';
+              node.textContent = label || 'No provider record is bound to this account.';
+            } catch (err) {
+              node.textContent = 'Not read: ' + String((err && err.message) || err);
+            }
+          }
+
+          async function loadMe() {
+            if (!window.HYT_API || typeof window.HYT_API.me !== 'function') return;
+            try {
+              var user = await window.HYT_API.me();
+              fill(user);
+            } catch (err) {
+              say(el('prv-settings-status'), 'Could not read this account: ' + String((err && err.message) || err), true);
+            }
+          }
+
+          var avatarInput = el('prv-avatar-file');
+          if (avatarInput) {
+            avatarInput.addEventListener('change', async function (e) {
+              var file = e.target.files && e.target.files[0];
+              if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+              var errBox = el('prv-avatar-error');
+              try {
+                pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+              } catch (error) {
+                pendingAvatarUrl = '';
+                if (errBox) { errBox.style.display = 'block'; errBox.textContent = String((error && error.message) || error); }
+                return;
+              }
+              if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+              paintAvatar(pendingAvatarUrl, el('prv-name') && el('prv-name').value);
+            });
+          }
+
+          var form = el('prv-settings-form');
+          if (form) {
+            form.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var status = el('prv-settings-status');
+              if (window.HYT_READ_ONLY || !live) {
+                say(status, 'Not saved: this build has no server behind it.', true);
+                return;
+              }
+              var btn = el('prv-save-btn');
+              if (btn) btn.disabled = true;
+              try {
+                var updated = await window.HYT_API.updateProfile({
+                  name: (el('prv-name').value || '').trim(),
+                  bio: (el('prv-bio').value || '').trim(),
+                  avatarUrl: pendingAvatarUrl
+                });
+                fill(updated);
+                if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) window.HYT_WORKSPACE.syncUserCluster(updated);
+                say(status, 'Profile saved.');
+              } catch (err) {
+                say(status, 'Not saved: ' + String((err && err.message) || err), true);
+              }
+              if (btn) btn.disabled = false;
+            });
+          }
+
+          /* ---------- the devices ---------- */
+          var sessionsBox = el('prv-sessions');
+          async function loadSessions() {
+            if (!sessionsBox) return;
+            if (!live || !signedIn) {
+              sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Sign in on the server to see the devices holding this account.</p>';
+              return;
+            }
+            sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Reading the devices...</p>';
+            try {
+              var rows = await window.HYT_API.sessions();
+              if (!rows.length) {
+                sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">The server holds no live session for this account.</p>';
+                return;
+              }
+              sessionsBox.innerHTML = rows.map(function (s) {
+                var when = dateOf(s.signedInAt);
+                return '<div class="hyt-session-row' + (s.current ? ' is-current' : '') + '">'
+                  + '<div class="hyt-session-who"><b>' + esc(s.label || s.device || 'A device') + '</b>'
+                  + '<span>' + (s.current ? 'This device · ' : '') + (when ? 'signed in ' + esc(when) : 'signed in') + (s.ip ? ' · ' + esc(s.ip) : '') + '</span></div>'
+                  + (s.current
+                    ? '<span class="hyt-session-tag">In use</span>'
+                    : '<button type="button" class="btn btn-outline btn-sm" data-revoke="' + esc(s.id) + '">Sign it out</button>')
+                  + '</div>';
+              }).join('');
+              sessionsBox.querySelectorAll('[data-revoke]').forEach(function (b) {
+                b.addEventListener('click', async function () {
+                  b.disabled = true;
+                  try {
+                    await window.HYT_API.revokeSession(b.getAttribute('data-revoke'));
+                    await loadSessions();
+                  } catch (err) {
+                    b.disabled = false;
+                    sessionsBox.insertAdjacentHTML('afterbegin', '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;color:var(--danger-600);">' + esc((err && err.message) || err) + '</p>');
+                  }
+                });
+              });
+            } catch (err) {
+              sessionsBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">The devices could not be read: ' + esc((err && err.message) || err) + '</p>';
+            }
+          }
+          var sessionsRefresh = el('prv-sessions-refresh');
+          if (sessionsRefresh) sessionsRefresh.addEventListener('click', loadSessions);
+          var signOutThis = el('prv-signout-this');
+          if (signOutThis) {
+            signOutThis.addEventListener('click', function () {
+              if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.signOut === 'function') window.HYT_WORKSPACE.signOut();
+            });
+          }
+
+          /* ---------- the password ---------- */
+          var pwForm = el('prv-password-form');
+          var pwStatus = el('prv-pw-status');
+          if (pwForm) {
+            pwForm.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var current = el('prv-pw-current').value;
+              var next = el('prv-pw-new').value;
+              var again = el('prv-pw-confirm').value;
+              if (next !== again) { say(pwStatus, 'The two new passwords do not match.', true); return; }
+              if (next.length < 8) { say(pwStatus, 'The new password must be at least 8 characters.', true); return; }
+              var btn = pwForm.querySelector('button[type="submit"]');
+              if (btn) btn.disabled = true;
+              try {
+                await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
+                pwForm.reset();
+                say(pwStatus, 'Changed. Every other device on this account is signed out.');
+                loadSessions();
+              } catch (err) {
+                say(pwStatus, String((err && err.message) || err), true);
+              }
+              if (btn) btn.disabled = false;
+            });
+          }
+
+          /* The shell's sub bar: one section on screen at a time. */
+          var tabs = document.getElementById('prv-settings-tabs');
+          var section = document.querySelector('.hyt-ws-section[data-ws-section="settings"]');
+          function showView(name) {
+            if (!section) return;
+            var known = ['profile', 'signin', 'appearance'];
+            var view = known.indexOf(name) >= 0 ? name : 'profile';
+            section.setAttribute('data-view', view);
+            if (tabs) {
+              tabs.querySelectorAll('[data-settings-view]').forEach(function (b) {
+                var on = b.getAttribute('data-settings-view') === view;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+              });
+            }
+          }
+          if (tabs) {
+            tabs.addEventListener('click', function (e) {
+              var b = e.target.closest('[data-settings-view]');
+              if (b) showView(b.getAttribute('data-settings-view'));
+            });
+          }
+          showView((window.location.hash.split('/')[1] || 'profile'));
+
+          loadMe();
+          loadOrganization();
+          loadSessions();
+        });
+      </script>
+    </section>
+  </main>
+
+  <script src="../js/logo-form.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/theme-reveal.js"></script>
+  <script src="../js/motion-pref.js"></script>
+  <script src="../js/ocean-background.js"></script>
+  <script src="../js/logo-kind.js"></script>
+  <script src="../js/workspace-dock.js"></script>
+  <script src="../js/mobile-shell.js"></script>
+  <script src="../js/shared-shell.js"></script>
+  <link rel="stylesheet" href="../css/nav-pending.css">
+  <script src="../js/nav-pending.js"></script>
+  <script src="../js/popover-menu.js"></script>
+  <script src="../js/brand-lockup.js"></script>
+  <script src="../js/dock-model.js"></script>
+  <script src="../js/dock.js"></script>
+  <script src="../js/count-up.js"></script>
+</body>
+</html>

@@ -2346,7 +2346,14 @@ function threadRow(t) {
 /* A conversation belongs to the two people in it, and to an administrator, which is who every
    category is routed to. Nothing else can read or write it. */
 function canSeeThread(user, t) {
-  return user.role === 'admin' || t.userId === user.id || (t.participantId && t.participantId === user.id);
+  /* A participant always sees their own conversation. An administrator sees the rest, except a
+     conversation between two students: that one is not the platform's business, and the same rule
+     is a predicate in the SQL list (backend/routes/messages.api.routes.js). A thread carrying a
+     report comes back, because a report is what makes it the platform's business. */
+  if (t.userId === user.id || (t.participantId && t.participantId === user.id)) return true;
+  if (user.role !== 'admin') return false;
+  if (String(t.category || '') === 'student_peer' && !t.reportId) return false;
+  return true;
 }
 
 router.get('/threads', requireAuth, (req, res) => {
