@@ -264,3 +264,13 @@
 .hyt-ach-suggest-item:hover,
 .hyt-ach-suggest-item[data-active="true"] { background: var(--color-muted); }
 .hyt-ach-suggest-where { color: var(--color-muted-foreground); font-size: var(--text-xs); white-space: nowrap; }
+
+/* Three figures, three columns. On an account with nothing checked the words are longer than the
+   numbers ("None checked at the issuer"), and as flex items they wrapped to a second row that
+   held one tile and left the rest of it empty. A fixed three-column strip keeps the three figures
+   on one row at desktop width and wraps the words inside their own tile instead. */
+@media (min-width: 1100px) {
+  #student-strip-achievements .hyt-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #student-strip-achievements .hyt-strip-item { min-width: 0; }
+  #student-strip-achievements .hyt-strip-item span { min-width: 0; }
+}

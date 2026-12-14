@@ -750,7 +750,9 @@ body.hyt-ws-body textarea:focus {
 /* ------------------------------------------------------------------- plaques */
 .sf-plaques {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* five plaques to a row when the card has the width (the badge card alone in its row), two
+     when it shares the row: ten badges then fill two rows instead of leaving a part-row */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px;
   padding: 14px 18px 18px;
 }
@@ -880,6 +882,14 @@ body.hyt-ws-body textarea:focus {
   gap: 18px;
   margin: 18px 0;
   align-items: start;
+}
+
+/* One column when the left column holds a single card. On an account with nothing saved the left
+   column is the roadmaps card alone beside the badge set, so the rest of that column was empty
+   page under it (670px at 1337). With nothing to stack beside the plan, the row becomes one
+   column and each card is the row; an account with saves and applications keeps its two columns. */
+@media (min-width: 1021px) {
+  .sf-overview-row:has(.sf-overview-left > :only-child) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* both columns carry cards: the plan, the saves and the applications down the left, the badge set
