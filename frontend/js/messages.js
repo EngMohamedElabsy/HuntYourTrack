@@ -589,7 +589,7 @@
   function newComposerHtml(viewer) {
     return '<form class="hyt-msg-composer is-new" data-composer="new" data-new="1">'
       + '<div class="hyt-msg-composer-row">'
-      + '<textarea data-composer-input rows="1" placeholder="Message the HuntYourTrack team" aria-label="Message"></textarea>'
+      + '<textarea data-composer-input rows="1" placeholder="Write a message" aria-label="Message"></textarea>'
       + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
       + '</div>'
       + (serverOn() ? '' : '<p class="text-muted" data-preview-note style="font-size:.82rem;margin:0;">' + esc(previewNote()) + '</p>')
@@ -692,7 +692,9 @@
       + '<button type="button" class="hyt-msg-composer-quote-x" data-quote-cancel aria-label="Cancel reply">×</button>'
       + '</div>'
       + '<div class="hyt-msg-composer-row">'
-      + '<textarea data-composer-input rows="1" placeholder="' + (viewer === 'admin' ? 'Reply to ' + esc(t.name || 'this account') : 'Message') + '" aria-label="Message"></textarea>'
+      /* The conversation's own name is in the header above this box, so the placeholder says what
+         the box does rather than repeating who it is for. */
+      + '<textarea data-composer-input rows="1" placeholder="Write a message" aria-label="Message"></textarea>'
       + '<button type="submit" class="hyt-msg-send" aria-label="Send message">' + SEND_SVG + '</button>'
       + '</div>'
       + '<span class="text-muted" data-status style="font-size:.82rem;"></span>'
@@ -764,7 +766,7 @@
         + '</button></li>';
     }).join('');
     return '<div class="hyt-chat-list" data-chat-list>'
-      + '<div class="hyt-chat-list-head"><strong>Conversations</strong><span class="hyt-chat-list-count">' + threads.length + '</span></div>'
+      + '<div class="hyt-chat-list-head"><strong>Conversations</strong></div>'
       + '<ul class="hyt-chat-rows">' + rows + '</ul>'
       + '</div>';
   }
@@ -772,7 +774,7 @@
   function paneHtml(t, viewer, who) {
     if (!t) {
       return '<section class="hyt-chat-pane is-idle" data-chat-pane>'
-        + '<div class="hyt-chat-pick"><p>Choose a conversation to read it.</p></div>'
+        + '<div class="hyt-chat-pick"><span class="hyt-chat-pick-label">No conversation open</span></div>'
         + '</section>';
     }
     return '<section class="hyt-chat-pane" data-chat-pane data-thread="' + esc(t.id) + '">'
@@ -806,21 +808,20 @@
     return threads.length ? String(threads[0].id) : '';
   }
 
-  function emptyHtml(viewer) {
-    return `
-        <div class="hyt-empty" style="margin-top:1rem;">
-          <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-          <div>
-            <h3>No conversations yet</h3>
-            <p>${viewer === 'admin'
-              ? 'Student, employer and provider messages all arrive here. A conversation appears the moment one of them writes, with the account it came from attached, and your reply goes back into it.'
-              : 'Nothing here yet. Write in the box below and the conversation opens with it, with every reply in order after that.'}</p>
-          </div>
-          ${viewer === 'admin' ? `<div class="hyt-empty-actions">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
-            </div>` : ''}
-        </div>`;
+  /* Nothing here yet, said as a state and nothing else.
+   *
+   * It used to be a dashed bordered box holding an icon, a heading, a paragraph explaining what a
+   * conversation is and - for the admin - two buttons to Accounts and Post approvals. The box was
+   * one sentence and two buttons, the paragraph existed only to justify the emptiness, and both
+   * buttons went to destinations the dock already carries. What is left is the state itself: the
+   * label, and the composer that ends it. */
+  function emptyHtml() {
+    return '<div class="hyt-chat-empty" data-chat-empty>'
+      + '<span class="hyt-chat-empty-mark" aria-hidden="true">'
+      + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+      + '</span>'
+      + '<span class="hyt-chat-empty-label">No conversations</span>'
+      + '</div>';
   }
 
   /* One renderer for all three workspaces. */
@@ -843,7 +844,7 @@
     if (!threads.length) {
       host.__hytOpen = '';
       host.innerHTML = '<div class="hyt-chat is-empty" data-chat data-view="open"><section class="hyt-chat-pane" data-chat-pane>'
-        + emptyHtml(viewer)
+        + emptyHtml()
         + (viewer === 'admin' ? '' : newComposerHtml(viewer))
         + '</section></div>';
       wire(host, viewer, who);
@@ -860,8 +861,11 @@
 
     host.innerHTML = '<div class="hyt-chat' + (open ? ' has-open' : '') + '" data-chat data-view="' + (open ? 'open' : 'list') + '">'
       + listHtml(threads, viewer, openId)
+      + '<div class="hyt-chat-divider" data-chat-divider role="separator" aria-orientation="vertical" '
+      + 'tabindex="0" aria-label="Resize the conversation list"></div>'
       + paneHtml(open, viewer, who)
       + '</div>';
+    applyListWidth(host);
     wire(host, viewer, who);
     restoreDrafts(host, snapshot);
     restoreScroll(host, scroll, openId);
@@ -916,6 +920,81 @@
      publishes its own height and inset (--hyt-dock-h / --hyt-dock-inset, measured by dock.js), so
      this reserves exactly that; the visual viewport is what shrinks when the keyboard appears.
      A literal here would be wrong the first time the dock's height or the safe-area inset moved. */
+  /* ------------------------------------------------------------------ the divider
+     The conversation list's width is the reader's, and it is the one thing on this panel a person
+     sets for themselves: a long name or a long subject needs room, and the thread needs the rest.
+     The width lives on the panel as a custom property (the grid's first column), is remembered in
+     localStorage, and is clamped so neither column can be dragged to nothing. On a phone the
+     divider is not drawn at all: the list and the thread take turns there. */
+  var LIST_W_KEY = 'hyt_chat_list_w';
+  var LIST_W_MIN = 220;
+  var LIST_W_MAX = 520;
+
+  function listWidthMax(panel) {
+    var total = panel ? panel.getBoundingClientRect().width : 0;
+    return Math.max(LIST_W_MIN, Math.min(LIST_W_MAX, Math.round(total * 0.62)));
+  }
+
+  function setListWidth(panel, px) {
+    if (!panel) return LIST_W_MIN;
+    var w = Math.round(Math.max(LIST_W_MIN, Math.min(listWidthMax(panel), px)));
+    panel.style.setProperty('--hyt-chat-list-w', w + 'px');
+    return w;
+  }
+
+  function applyListWidth(host) {
+    var panel = host.querySelector('[data-chat]');
+    if (!panel) return;
+    var saved = 0;
+    try { saved = parseInt(window.localStorage.getItem(LIST_W_KEY) || '', 10) || 0; } catch (e) { saved = 0; }
+    if (saved) setListWidth(panel, saved);
+  }
+
+  function wireDivider(host) {
+    var divider = host.querySelector('[data-chat-divider]');
+    var panel = host.querySelector('[data-chat]');
+    if (!divider || !panel || divider.__hytWired) return;
+    divider.__hytWired = true;
+    var dragging = false;
+    var startX = 0;
+    var startW = 0;
+    var remember = function () {
+      var w = parseInt(String(panel.style.getPropertyValue('--hyt-chat-list-w')).replace('px', ''), 10);
+      if (w) { try { window.localStorage.setItem(LIST_W_KEY, String(w)); } catch (e) { /* storage blocked */ } }
+    };
+    divider.addEventListener('pointerdown', function (e) {
+      if (window.matchMedia && window.matchMedia('(max-width: 860px)').matches) return;
+      dragging = true;
+      startX = e.clientX;
+      startW = divider.getBoundingClientRect().left - panel.getBoundingClientRect().left;
+      panel.classList.add('is-resizing');
+      if (divider.setPointerCapture) divider.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    divider.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      setListWidth(panel, startW + (e.clientX - startX));
+    });
+    var stop = function () {
+      if (!dragging) return;
+      dragging = false;
+      panel.classList.remove('is-resizing');
+      remember();
+    };
+    divider.addEventListener('pointerup', stop);
+    divider.addEventListener('pointercancel', stop);
+    divider.addEventListener('lostpointercapture', stop);
+    /* the same control from the keyboard: arrows move it a step at a time */
+    divider.addEventListener('keydown', function (e) {
+      var step = e.key === 'ArrowLeft' ? -16 : (e.key === 'ArrowRight' ? 16 : 0);
+      if (!step) return;
+      e.preventDefault();
+      var now = divider.getBoundingClientRect().left - panel.getBoundingClientRect().left;
+      setListWidth(panel, now + step);
+      remember();
+    });
+  }
+
   function sizeChat(host) {
     var panel = host.querySelector('[data-chat]');
     if (!panel) return;
@@ -928,12 +1007,61 @@
          reach. Measured from the panel's DOCUMENT position, so scrolling cannot change the cap and
          the panel cannot resize under a reader who is scrolling. The floor is the stylesheet's own
          min-height: a chat shorter than that is not a chat. */
+      /* Desktop: the panel owns the rest of the screen. It is measured from where it actually
+         starts to the bottom of the viewport, so the composer sits on the bottom edge and the two
+         columns scroll inside themselves instead of the page scrolling under them. A fixed height
+         would clip the composer on a short laptop and leave a strip of page under it on a tall
+         one; a cap alone left the panel at 70vh with page below it. */
       var vvD = window.visualViewport;
       var viewH = vvD ? vvD.height + (vvD.offsetTop || 0) : window.innerHeight;
-      var docTop = panel.getBoundingClientRect().top + (window.scrollY || 0);
-      var cap = Math.round(viewH - docTop - 16);
-      panel.style.removeProperty('--hyt-chat-h');
-      panel.style.setProperty('--hyt-chat-room', Math.max(420, cap) + 'px');
+      /* A page whose Messages section owns the screen says so with .hyt-msg-section: the section
+         is measured to the bottom edge and the panel takes what the head and the closed group card
+         leave, so nothing overflows and the page does not scroll. Every other page keeps the
+         fill-from-here measurement below. */
+      var shell = panel.closest ? panel.closest('.hyt-msg-section') : null;
+      if (shell) {
+        var shellRect = shell.getBoundingClientRect();
+        /* The section runs from just under the top bar to the bottom edge. No floor above the
+           room that exists: a floor that pushes the panel past the section is the overhang this
+           replaces. */
+        var shellH = Math.max(200, Math.round(viewH - shellRect.top - 8));
+        shell.style.setProperty('--hyt-msg-h', shellH + 'px');
+        /* The page keeps its own padding under the last section, and that padding is what stopped
+           the panel reaching the bottom edge: the document was 40px taller than the screen with
+           the section ending 40px early. The section takes that padding back as a negative bottom
+           margin - measured, not guessed - so its box ends on the bottom edge and the document is
+           exactly the viewport. */
+        shell.style.marginBottom = '0px';
+        var over = Math.round(document.documentElement.scrollHeight - viewH);
+        if (over > 0) {
+          shell.style.marginBottom = '-' + over + 'px';
+          over = Math.round(document.documentElement.scrollHeight - viewH);
+          if (over > 0) shell.style.setProperty('--hyt-msg-h', Math.max(200, shellH - over) + 'px');
+        }
+        /* What the one-line head and the closed group card take, measured after the section has
+           its height; the panel gets the rest. The number is set rather than left to flex because
+           the panel carries its own min-height and border, and a percentage height inside a card
+           with padding is what left the composer 86px below the section in the first attempt. */
+        var above = Math.round(panel.getBoundingClientRect().top - shellRect.top);
+        var panelH = Math.max(120, shellH - above - 2);
+        panel.style.removeProperty('--hyt-chat-room');
+        panel.style.setProperty('--hyt-chat-h', panelH + 'px');
+        var counter = shell.querySelector('[data-chat-count]');
+        if (counter) {
+          var n = host.querySelectorAll('[data-open]').length;
+          counter.textContent = n ? (n + (n === 1 ? ' conversation' : ' conversations')) : '';
+        }
+        return;
+      }
+      var top = panel.getBoundingClientRect().top;
+      var room = Math.round(viewH - top - 16);
+      panel.style.removeProperty('--hyt-chat-room');
+      /* The section is asked to fill the screen first (see the messages section in the page: it
+         carries --hyt-msg-h). What is left over after that is the page's own overflow, and the
+         panel gives exactly that back, so the section ends on the bottom edge and the page does
+         not scroll under it. Measured twice at most: the second pass sees the first pass's box. */
+      var over = Math.max(0, Math.round(document.documentElement.scrollHeight - viewH));
+      panel.style.setProperty('--hyt-chat-h', Math.max(240, room - over) + 'px');
       return;
     }
     /* a phone sizes the panel against the dock and the keyboard, so the desktop cap is not used */
@@ -945,16 +1073,28 @@
     var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 12;
     var top = panel.getBoundingClientRect().top;
     var room = Math.round(viewportH - top - dockH - dockInset - 8);
-    /* When the keyboard takes most of the screen there is no room below the panel's top, so the
-       page is scrolled by the deficit rather than the panel shrinking to nothing: the composer has
-       to end above the dock, and the deficit is the only thing that can give. */
-    if (room < 260 && window.scrollY > 0) {
-      var move = Math.min(260 - room, window.scrollY);
-      window.scrollTo(0, window.scrollY - move);
-      top -= move;
-      room += move;
+    /* The composer has to end above the dock, and the deficit is the only thing that can give.
+       The page is scrolled by it in EITHER direction: down when the panel starts below the fold
+       (a 375x726 phone put the panel's foot 113px under the dock, because this could only scroll
+       up), and up when the keyboard has taken the room. The panel is measured again after the
+       scroll, so the height follows the new position instead of the old one. */
+    if (room < 260) {
+      var need = 260 - room;
+      var maxDown = Math.max(0, (document.documentElement.scrollHeight - window.innerHeight));
+      var down = Math.min(need, Math.max(0, maxDown - window.scrollY));
+      var up = Math.min(need, window.scrollY);
+      var move = down > 0 ? down : -up;
+      if (move) {
+        window.scrollTo(0, window.scrollY + move);
+        top = panel.getBoundingClientRect().top;
+        room = Math.round(viewportH - top - dockH - dockInset - 8);
+      }
     }
     panel.style.setProperty('--hyt-chat-h', Math.max(220, room) + 'px');
+    /* The section fills the same room on a phone, so the panel below the header row is as tall as
+       the screen allows instead of stopping at its content and leaving a band of page under it. */
+    var phoneShell = panel.closest ? panel.closest('.hyt-msg-section') : null;
+    if (phoneShell) phoneShell.style.setProperty('--hyt-msg-h', Math.max(220, room) + 'px');
   }
 
   /* On a phone, opening a conversation is what fills the screen: the panel is brought up under
@@ -1144,6 +1284,7 @@
   }
 
   function wire(host, viewer, who) {
+    wireDivider(host);
     /* The list is a list of conversations: one tap opens one, and Back puts the panel on the
        list again. Both are a change of view, so both redraw from what is already in memory. */
     Array.prototype.forEach.call(host.querySelectorAll('[data-open]'), function (row) {
