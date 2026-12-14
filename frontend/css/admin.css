@@ -2000,9 +2000,11 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
    one screen is the duplication this rebuild exists to remove. */
 .hyt-ws-section:has(> .hyt-group-bar) > .hyt-ws-header,
 .hyt-ws-section:has(> .hyt-group-bar) > .hyt-appr-strip,
-.hyt-ws-section:has(> .hyt-group-bar) > #admin-people-strip,
-.hyt-ws-section:has(> .hyt-group-bar) > p.hyt-figure-source,
-.hyt-ws-section:has(> .hyt-group-bar) > p[id$="-source"] { display: none !important; }
+.hyt-ws-section:has(> .hyt-group-bar) > #admin-people-strip { display: none !important; }
+/* A source caption is not one of the duplicates above: it is the line that says which read a
+   number came from and when, which is the thing this console says out loud on every figure. The
+   rule above used to hide every p[id$="-source"] on the console, and the group bar is on every
+   page, so it hid all of them. Narrowed to the two strips it was written for. */
 
 /* the full-screen control sits with the table it acts on */
 .hyt-table-tools { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0 0 0.5rem; }
@@ -2082,3 +2084,29 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
 #admin-cat-bar { flex-wrap: nowrap; align-items: center; }
 #admin-cat-bar .hyt-cat-pages { flex: 1 1 0; min-width: 0; overflow-x: auto; }
 #admin-cat-bar .hyt-cat-full-btn { flex: 0 0 auto; margin-left: auto; }
+
+/* ------------------------------------------------------------------- the bar at phone width (D9)
+   At 375 the page bar was two columns in a row that could not wrap: the read facts were squeezed
+   to 46px while their words needed 158, so "data/counts.json and GET /admin/stats" was cut
+   mid-word and ran under the two actions, which sat on top of it. The bar stacks now - facts
+   first, one to a line so each can hold its own words, then the actions on a row of their own -
+   and the group tabs scroll sideways instead of clipping the last tab with no way to reach it.
+   Nothing shrinks: the words stay the size they are and the layout gives them the room. */
+@media (max-width: 600px) {
+  .hyt-page-bar { flex-wrap: wrap; row-gap: 0.45rem; }
+  .hyt-page-bar-left,
+  .hyt-page-bar-right { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .hyt-page-bar-right { margin-left: 0; justify-content: flex-start; flex-wrap: wrap; }
+  .hyt-page-bar-left .hyt-page-fact { flex: 1 1 100%; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .hyt-page-bar-right .hyt-page-bar-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; }
+  /* the tabs scroll rather than clip: the strip takes the whole bar and keeps its own scroll */
+  .hyt-cat-bar .hyt-cat-switch,
+  .hyt-group-bar .hyt-cat-switch { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .hyt-cat-bar .hyt-cat-tab,
+  .hyt-group-bar .hyt-cat-tab { flex: 0 0 auto; }
+  /* the group bar's own side padding is what pushed the last tab past the edge at 375: given back,
+     the four tabs of the widest group sit inside the bar, and a narrower phone still scrolls. */
+  .hyt-cat-bar.hyt-group-bar { padding-inline: 0.6rem; }
+  .hyt-group-bar .hyt-cat-switch { padding-inline: 0.25rem; }
+  .hyt-group-bar .hyt-cat-tab { padding-inline: 0.45rem; }
+}
