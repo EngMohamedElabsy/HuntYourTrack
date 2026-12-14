@@ -180,3 +180,5 @@
 .hyt-strip-item > b {
   font-variant-numeric: tabular-nums;
 }
+
+/* Timing probe: this comment is the whole diff, to measure a frontend-only pull request against the new path filter. */
