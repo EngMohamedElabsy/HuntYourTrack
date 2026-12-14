@@ -1925,6 +1925,10 @@
 }
 .hyt-cat-fig-cell span { font-size: 0.72rem; color: var(--color-muted-foreground); }
 .hyt-cat-fig-cell strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+/* The line under a figure that says what the figure is not: how many of the catalogue's courses
+   are out of it. It is a sentence, not a second number, so it is set at the label's size. */
+.hyt-cat-fig-cell strong .hyt-cat-fig-cell-note { display: block; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.02em; color: var(--color-muted-foreground); font-variant-numeric: normal; }
 
 @media (max-width: 900px) {
   .hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
