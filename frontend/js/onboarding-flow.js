@@ -1592,17 +1592,68 @@
           status.textContent = 'That file carries no text this browser can read (a scan?). Answer the questions instead and the plan is the same.';
           return;
         }
+        /* THE SAME PATH AS THE CV CHECK. A signed-in account already has somewhere to keep a CV, so
+           the file goes to PUT /auth/cv and the track and the skills come back from the record the
+           CV page, the dashboard and the profile read. Computing them here as well is what left two
+           skill lists on one account: the wizard's list in detected_skills_json and the CV's own on
+           the CV page, disagreeing from the next reload onwards. The local reader is the answer only
+           when there is no account yet - the wizard runs before sign-up - and then it is a preview:
+           nothing is written from it, and the file is offered again once there is an account. */
+        var signedIn = signedInNow() && !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
         var read = analyseCvText(text, state.ctx);
-        if (!read.track) {
-          status.textContent = 'The reader found no skill the catalogue knows in that file. Answer the questions instead and the plan is the same.';
+        if (!signedIn) {
+          if (!read.track) {
+            status.textContent = 'The reader found no skill the catalogue knows in that file. Answer the questions instead and the plan is the same.';
+            return;
+          }
+          /* No account yet, so the file waits in this browser (js/pending-cv.js) and the account
+             takes it at sign-up. The plan preview below is this tab's own read; the file, the skills
+             and the track the account ends up with come from the check that runs then. */
+          if (window.HYT_PENDING_CV && typeof window.HYT_PENDING_CV.save === 'function') {
+            window.HYT_PENDING_CV.save(file);
+          }
+          var local = state.answers;
+          local.cvBasis = { file: file.name, track: read.track, trackName: read.trackName, skills: read.skills, named: read.named, local: true };
+          local.start = 'courses';
+          local.areas = [read.track];
+          local.track = read.track;
+          local.skills = read.skills.slice(0, 20);
+          local.seen = { start: 1, areas: 1, track: 1, courses: 1, work: 1, skills: 1 };
+          writeDraft();
+          state.current = 'you';
+          render();
           return;
         }
-        var a = state.answers;
-        a.cvBasis = { file: file.name, track: read.track, trackName: read.trackName, skills: read.skills, named: read.named };
-        a.start = 'courses';
-        a.areas = [read.track];
-        a.track = read.track;
-        a.skills = read.skills.slice(0, 20);
+        status.textContent = 'Checking ' + file.name + ' against the catalogue…';
+        storeCvOnAccount(file, text).then(function (record) {
+          var track = record && record.track && record.track.id ? record.track : null;
+          if (!track) {
+            status.textContent = 'The check found no track in that file. Answer the questions instead and the plan is the same.';
+            return;
+          }
+          var a = state.answers;
+          /* from the record, not from this tab: the same track and the same skills the CV page and
+             the profile will read after a reload */
+          a.cvBasis = {
+            file: (record.file && record.file.name) || file.name,
+            track: track.id,
+            trackName: track.name || track.id,
+            skills: Array.isArray(record.skills) ? record.skills : [],
+            named: Array.isArray(track.named) ? track.named : [],
+            stored: !!(record.file && record.file.url)
+          };
+          a.start = 'courses';
+          a.areas = [track.id];
+          a.track = track.id;
+          a.skills = (Array.isArray(record.skills) ? record.skills : []).slice(0, 20);
+          a.seen = { start: 1, areas: 1, track: 1, courses: 1, work: 1, skills: 1 };
+          writeDraft();
+          state.current = 'you';
+          render();
+        }, function () {
+          status.textContent = 'That CV could not be checked just now. Answer the questions instead and the plan is the same.';
+        });
+        return;
         /* the file answered what he has, which track it points at and which skills it named, so
            those questions stand down; the header and the education line are his alone, so the
            door opens on the first page rather than dropping him at the last one */
@@ -1618,6 +1669,27 @@
     box.appendChild(input);
     box.appendChild(status);
     return box;
+  }
+
+  /* The file to the account, and the record back: the one write both the CV page and this door use
+     (PUT /auth/cv, backend/routes/auth.api.routes.js). The server reads its own text out of the bytes
+     it keeps, so the track and the skills it answers with are the ones every surface will read. */
+  function storeCvOnAccount(file, text) {
+    var token = '';
+    try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { token = ''; }
+    if (!token) return Promise.reject(new Error('no session'));
+    var base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+    var form = new FormData();
+    form.append('file', file, file.name || 'cv');
+    if (text) form.append('text', text);
+    return window.fetch(base + '/auth/cv', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + token },
+      body: form
+    }).then(function (res) {
+      if (!res.ok) throw new Error('the check answered ' + res.status);
+      return res.json();
+    }).then(function (body) { return body && body.cv ? body.cv : null; });
   }
 
   /* js/cv-text.js owns reading a CV in the browser (.txt/.md/.csv/.docx/.pdf). Without it, a plain

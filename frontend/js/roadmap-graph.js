@@ -4005,6 +4005,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     sel.value = state.track || '';
   }
 
+  /* One name per track, wherever it is shown: the option's value stays the stored track so the
+     filter still matches it, and only the words change. Idempotent, so it is safe to call on every
+     load and after a catalogue refresh. */
+  function relabelTrackOptions() {
+    var sel = document.getElementById('hyt-rm-track');
+    if (!sel) return;
+    Array.prototype.forEach.call(sel.options, function (option) {
+      if (!option.value) return;                 /* the "Choose a track" placeholder */
+      var name = labelForTrack(option.value);
+      if (name && option.textContent !== name) option.textContent = name;
+    });
+  }
+
   function changeTrack(next) {
     if (!next || next === state.track) return;
     setDrawNote(false);
@@ -4926,6 +4939,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       CATALOG_INDEX = indexCatalogue(CATALOG);
       LADDERS = res[1] || null;
       layerCountCache = {};
+      /* The chooser's options were built before the ladders arrived, so each one fell back to the
+         catalogue's own label and the same track read "Cloud DevOps" in the menu and "DevOps and
+         Cloud" in the figure above it - two names for one track on one screen. The options are now
+         relabelled in place, from the same function the figure uses, once the ladders are here.
+         Done on the elements themselves rather than by rebuilding the list: the list is rebuilt by
+         the render below, and a relabel that ran first would be overwritten by it. */
+      relabelTrackOptions();
       var remembered = rememberedTrack();
       /* A link may name the track it wants: the first-run flow hands its plan over as
          roadmap.html?track=<a value the catalogue stores>, so the plan the student just chose is
