@@ -76,6 +76,6 @@ test('the page ships a sentence true of any build, and both exact sentences live
     'the shipped sentence says a link can be made, which is true with and without a transport');
   assert.match(script, /we email it a link that lets you set a new password/,
     'a build with a transport says the link is emailed');
-  assert.match(script, /Email is not configured in this build, so no message will be sent/,
-    'a build without one says no message will be sent, and does not claim one was');
+  assert.match(script, /Email is not configured in this build, so the reset link is shown on this page instead of being sent/,
+    'a build without one says the link is shown here, and does not claim a message was sent');
 });
