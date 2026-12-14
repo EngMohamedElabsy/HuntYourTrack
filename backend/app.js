@@ -18,6 +18,7 @@ const cvRoutes = require('./routes/cv.api.routes');
 const { createCvRouter } = require('./cv/router');
 const dataRoutes = require('./routes/data.api.routes');
 const roadmapRoutes = require('./routes/roadmap.api.routes');
+const trackRoutes = require('./routes/tracks.api.routes');
 const postingsRoutes = require('./routes/postings.api.routes');
 const employersRoutes = require('./routes/employers.api.routes');
 const providerRoutes = require('./routes/provider.api.routes');
@@ -349,6 +350,7 @@ function createApp(options = {}) {
     api.use(messageRoutes);             // /threads, /messages
     api.use(trustRoutes);               // /reports, /moderation
     api.use(roadmapRoutes);             // /roadmap (one saved roadmap per account per track)
+    api.use(trackRoutes);               // POST /tracks/enroll (the track a student is on)
     api.use(adminRoutes);               // /admin/*, PATCH /providers/:id/status
     api.use(createCvRouter({ mode }));  // /cv/analyze, /cv/sample, /cv/parse-keywords, /cv/ats-keywords
     api.use(cvRoutes);                  // /cv/generate (template CV)

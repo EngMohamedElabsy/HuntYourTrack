@@ -1121,10 +1121,6 @@ body.hyt-ws-body .hyt-settings-subtitle {
    what it will look like - so it divides the width instead of running one column down the middle
    of the screen with a wide empty band beside it. Below 1100 it is one column again. */
 @media (min-width: 1100px) {
-  /* The section keeps the shell's own rule that only the active section is shown: this used to
-     set display:grid on the section whatever its state, which overrode the page's
-     .hyt-ws-section:not(.active){display:none} and left the whole settings surface rendered under
-     the dashboard - 5220px of it, on every page, with the dashboard's own height being 2167. */
   body.hyt-ws-body [data-ws-section="settings"].active {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
