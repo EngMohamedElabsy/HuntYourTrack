@@ -73,6 +73,7 @@
     <script src="../js/api-config.js"></script>
     <script src="../js/local-api.js"></script>
     <script src="../js/api-required.js"></script>
+    <script src="../js/guard.js" data-allowed-roles="student,employer,admin" data-surface="A person's page" data-static-render="true"></script>
     <script src="../js/api.js"></script>
     <script src="../js/labels.js"></script>
     <script src="../js/i18n.js"></script>
@@ -89,7 +90,10 @@
     <!-- The catalogue store owns the people card: the avatar, the one-line description and the
          address of a person's page. This page draws the same three from the same place rather than
          writing a second version of them. -->
+    <script src="../js/data-cache.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/job-identity.js"></script>
+    <script src="../js/opportunity-label.js"></script>
     <script src="../js/server-mode.js"></script>
     <!-- The one message surface: the same panel the student dashboard mounts, so a conversation
          started here is the conversation they find there. -->
