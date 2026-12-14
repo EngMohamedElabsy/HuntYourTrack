@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (48 tables)
+title HuntYourTrack - MySQL schema (49 tables)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -110,6 +110,15 @@ package "Identity and access" {
       created_at : timestamp
       updated_at : timestamp
     + account_id : bigint
+  }
+  entity "account_media" as account_media {
+    * id : char(22)
+      account_id : bigint
+      kind : varchar(20)
+      mime : varchar(100)
+      byte_size : int
+      bytes : mediumblob
+      created_at : datetime
   }
   entity "profile_publications" as profile_publications {
       id : char(22)
