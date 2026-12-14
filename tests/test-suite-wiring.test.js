@@ -72,6 +72,7 @@ const EXCLUDED = {
   'admin-thread-visibility-db.test.js': 'needs MySQL and MongoDB: it opens real conversations between real accounts and reads the administrator list back; tests/run-api-if-databases.js runs it when both answer',
   'account-media-db.test.js': 'needs MySQL: it saves a real photo through PATCH /auth/profile, reads the bytes back from their own URL and checks the account read no longer carries the image; tests/run-api-if-databases.js runs it when a database answers',
   'legacy-create-db.test.js': 'needs a real MySQL: its whole point is a row written by the legacy create path and read back, which a stub cannot show; tests/run-api-if-databases.js runs it whenever a database answers, and the Data Path job is where that happens',
+  'person-page-fields-db.test.js': 'needs MySQL and MongoDB: it registers a real account, publishes its profile and reads /people/:id back to prove the bio and country appear only while the publication is live, which a stub cannot show; tests/run-api-if-databases.js runs it when both answer',
 };
 
 const everything = fs.readdirSync(path.join(ROOT, 'tests')).sort();
