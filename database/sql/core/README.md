@@ -36,6 +36,7 @@ not a sort of the file names.
 | 41 | `034_platform_thread_key.sql` | one conversation per person with the platform; runs after 033 |
 | 44 | `037_message_reply_and_reaction.sql` | a message can answer one message, and carry one reaction |
 | 54 | `054_thread_peer_category.sql` | a student-to-student conversation is its own category, not an admin thread |
+| 55 | `055_accounts_full_name_ar.sql` | an account can carry a name in Arabic, and the search compares the folded form |
 
 ## Tables it owns
 
