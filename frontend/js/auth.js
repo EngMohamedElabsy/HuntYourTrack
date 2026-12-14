@@ -453,7 +453,7 @@ function applyForgotLede(status) {
     if (!lede || !status || typeof status.configured !== 'boolean') return;
     lede.textContent = status.configured
         ? 'Enter the address you signed up with. If it has an account, we email it a link that lets you set a new password.'
-        : 'Enter the address you signed up with. Email is not configured in this build, so no message will be sent.';
+        : 'Enter the address you signed up with. Email is not configured in this build, so the reset link is shown on this page instead of being sent.';
 }
 
 async function readForgotLede() {
@@ -488,6 +488,7 @@ function hideForgotPanel() {
     const panel = document.getElementById('forgot-panel');
     if (panel) panel.hidden = true;
     setForgotStatus('', '');
+    showForgotLink('');
 }
 
 function setForgotStatus(message, state) {
@@ -495,6 +496,51 @@ function setForgotStatus(message, state) {
     if (!status) return;
     status.textContent = message || '';
     status.className = 'auth-status-line' + (state ? ' ' + state : '');
+}
+
+/* The reset link, shown on the build that cannot email it. Empty hides the line again, so a link
+ * from a previous request never sits under a newer sentence. */
+function showForgotLink(url) {
+    const box = document.getElementById('forgot-dev-link');
+    if (!box) return;
+    box.textContent = '';
+    if (!url) { box.hidden = true; return; }
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    /* The card is a frame over the page the person was reading; a reset page belongs in the tab,
+       not in the frame, so the link leaves the overlay the same way a signed-in navigation does. */
+    anchor.target = '_top';
+    anchor.rel = 'noopener';
+    anchor.textContent = url;
+    box.appendChild(anchor);
+    box.hidden = false;
+}
+
+/* The answer to a reset request, in words the build can stand behind.
+ *
+ * A build with a transport has handed the message over, and says only that. A build with the
+ * development transport has sent nothing at all - the link is on the server log, where the person
+ * asking cannot read it - so it says that plainly and shows the link it minted, which is the only
+ * way the flow can be finished without an inbox. `emailConfigured` comes from the transport the
+ * server is really running; an answer without it (an older server, the browser-only demo) keeps
+ * the sentence the card has always used. */
+function showForgotAnswer(result) {
+    const body = result || {};
+    if (body.emailConfigured === false) {
+        if (typeof body.devResetUrl === 'string' && body.devResetUrl) {
+            setForgotStatus('Email is not configured in this build, so no message was sent. The reset link is below; it works once.', 'notice');
+            showForgotLink(body.devResetUrl);
+            return;
+        }
+        setForgotStatus(body.linkUnavailable
+            ? 'Email is not configured in this build, so no message was sent, and this server has no public address to build a reset link from.'
+            : 'Email is not configured in this build, so no message was sent. No reset link was made, because no account here uses that address.',
+        'notice');
+        showForgotLink('');
+        return;
+    }
+    setForgotStatus('If that address has an account, a reset link is on its way. The link works once and expires in 30 minutes.', 'success');
+    showForgotLink('');
 }
 
 async function handleForgotSubmit() {
@@ -518,8 +564,8 @@ async function handleForgotSubmit() {
     setFormBusy(button, true);
     setForgotStatus('Sending...', '');
     try {
-        await api.requestPasswordReset(email);
-        setForgotStatus('If that address has an account, a reset link is on its way. The link works once and expires in 30 minutes.', 'success');
+        const answer = await api.requestPasswordReset(email);
+        showForgotAnswer(answer);
     } catch (error) {
         const message = error && error.message ? error.message : 'The link could not be sent. Please try again.';
         setForgotStatus(message, 'error');

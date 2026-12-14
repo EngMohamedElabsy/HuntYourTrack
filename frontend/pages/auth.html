@@ -197,6 +197,11 @@
  <button type="button" class="btn btn-secondary" onclick="hideForgotPanel()">Cancel</button>
  </div>
  <div class="auth-status-line" id="forgot-status" role="status" aria-live="polite"></div>
+ <!-- The reset link, on the one build that cannot email it: shown here, behind the sentence the
+      script writes above it, so a build with no mail transport can still be completed instead of
+      ending at a promise of a message nothing sends. Empty and hidden everywhere else - a build
+      with a transport never receives a link to show. -->
+ <p class="auth-forgot-link" id="forgot-dev-link" hidden></p>
  </div>
  </form>
 
