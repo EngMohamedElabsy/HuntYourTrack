@@ -80,32 +80,51 @@
         return false;
     }
 
+    /* Where the note goes: one corner, on every section, out of the content flow.
+     *
+     * It used to be anchored to the control that was pressed, which put it in a different place on
+     * every card - over the course cards on For you, and at the left edge of the viewport on the
+     * roadmap, where it painted over the sticky top bar. A note about a save is not about a place
+     * on the page; it belongs in one corner where it is always found and never in the way, clear of
+     * the top bar above it and the dock's own reserved space below. */
     function place() {
-        if (!noteEl || !noteAnchor || !noteAnchor.isConnected) return;
-        var a = noteAnchor.getBoundingClientRect();
-        var box = noteEl.getBoundingClientRect();
-        var margin = 12, gap = 8;
-        var vw = window.innerWidth, vh = Math.min(window.innerHeight, dockTop());
-        var left = Math.min(Math.max(margin, a.left + a.width / 2 - box.width / 2), vw - box.width - margin);
-        var above = a.top - box.height - gap;
-        var below = a.bottom + gap;
-        var top;
-        if (above >= margin) top = above;
-        else if (below + box.height <= vh - gap) top = below;
-        else top = Math.max(margin, vh - box.height - gap);
-        /* One step further out if the first choice still lands on a control. */
-        if (overlapsControl(top, left, box.width, box.height)) {
-            if (top !== above && above >= margin) top = above;
-            else if (top !== below && below + box.height <= vh - gap) top = below;
-            else top = Math.max(margin, Math.min(top, vh - box.height - gap));
-        }
-        noteEl.style.left = Math.round(left) + 'px';
-        noteEl.style.top = Math.round(top) + 'px';
+        if (!noteEl) return;
+        var root = document.documentElement;
+        var dockSpace = getComputedStyle(root).getPropertyValue('--hyt-dock-space').trim() || '0px';
+        noteEl.style.left = 'auto';
+        noteEl.style.top = 'auto';
+        noteEl.style.right = '24px';
+        noteEl.style.bottom = 'calc(' + dockSpace + ' + 24px)';
     }
 
+    function activeSection() {
+        var s = document.querySelector('.hyt-ws-section.active');
+        return s ? String(s.getAttribute('data-ws-section') || '') : '';
+    }
+
+    var noteTimer = null;
+    var noteSection = '';
+
     function clearNotes() {
+        if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+        if (noteWatch) { clearInterval(noteWatch); noteWatch = null; }
         if (noteEl && noteEl.parentNode) noteEl.parentNode.removeChild(noteEl);
-        noteEl = null; noteAnchor = null;
+        noteEl = null;
+        noteAnchor = null;
+        noteSection = '';
+    }
+
+    /* A note describes one action. It goes when the reader moves to another section - a hash change
+       does not reload the page, so without this a note written on For you was still on screen over
+       the roadmap, contradicting the roadmap's own save state - and it goes on its own after a few
+       seconds, because a line that stays forever stops being a message and becomes furniture. */
+    var noteWatch = null;
+    function watchSection() {
+        if (noteWatch) clearInterval(noteWatch);
+        noteWatch = setInterval(function () {
+            if (!noteEl) { clearInterval(noteWatch); noteWatch = null; return; }
+            if (activeSection() !== noteSection) clearNotes();
+        }, 200);
     }
 
     function say(el, text, kind) {
@@ -125,6 +144,10 @@
             window.addEventListener('resize', place);
         }
         noteAnchor = el;
+        noteSection = activeSection();
+        if (noteTimer) clearTimeout(noteTimer);
+        noteTimer = setTimeout(clearNotes, 6000);
+        watchSection();
         noteEl.setAttribute('data-save-note', kind);
         /* Tokens, not literals: the note has to belong to the same palette as the page, and a
            raw red here would be the one colour that ignores the theme. */
