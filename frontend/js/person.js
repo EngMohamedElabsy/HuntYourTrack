@@ -31,6 +31,14 @@
    The page is honest about its states: not signed in, no such person, a server that did not
    answer, and a person with nothing published are four different sentences, because they are
    four different facts.
+
+   A reader with NO account is the state this page exists for: the address a student sends to a
+   company is opened by somebody who is not signed in here. That reader gets the profile the person
+   switched on, from GET /people/:id/public, which answers with the published snapshot and nothing
+   else - the same body GET /profiles/:id answers - and only while a publication is live. The
+   Message button becomes the control that signs them in and comes back to this page, because a
+   conversation belongs to an account and a button that failed at the first send would be a worse
+   answer than a door.
    =========================================================================== */
 (function () {
   'use strict';
@@ -126,7 +134,7 @@
 
   /* ── the person ─────────────────────────────────────────────────────────── */
 
-  function identityCard(person, me, published) {
+  function identityCard(person, me, published, visitor) {
     var card = node('section', 'panel person-card');
     var row = node('div', 'person-id');
     row.innerHTML = personAvatar(person);
@@ -135,7 +143,10 @@
        name in the same words, so the first screen of a new page said one fact twice; the head is
        hidden once a person has been read, and this is the h1 that replaces it. */
     var name = node('h1', 'person-name', person.name || 'Account');
-    var line = node('p', 'person-line', personLine(person));
+    /* A visitor reads where they study, not which kind of account they hold: the role is a column
+       of the account, and the only facts a stranger is given here are the ones the published
+       profile prints. */
+    var line = node('p', 'person-line', visitor ? metaWords(person) : personLine(person));
     var mine = !!(me && me.id && String(me.id) === String(person.id));
     text.appendChild(name);
     text.appendChild(line);
@@ -150,7 +161,12 @@
     row.appendChild(text);
 
     var actions = node('div', 'person-actions');
-    if (mine) {
+    if (visitor) {
+      /* No account, so no conversation yet: the door to one, which comes back here afterwards. */
+      var signIn = node('a', 'btn btn-primary person-message', 'Sign in to message');
+      signIn.href = 'auth.html?next=' + encodeURIComponent('person.html?id=' + (person.id || ''));
+      actions.appendChild(signIn);
+    } else if (mine) {
       /* Your own page is not somebody to message. It says so, and points at the page that holds
          your own profile controls. */
       actions.appendChild(node('span', 'person-note', 'This is your page.'));
@@ -187,6 +203,17 @@
     return n + ' ' + (n === 1 ? one : many);
   }
 
+  /* What stands behind a row, in the row's own words. The same three labels the profile page
+     prints (js/student-profile.js, evidenceOf): a reader who opens the published profile and then
+     this page must not meet two vocabularies for the same fact. */
+  function evidenceOf(item) {
+    var kind = String((item && item.evidence) || '');
+    if (kind === 'file') return { tone: 'file', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+    if (kind === 'link') return { tone: 'link', label: 'Issuer link', says: 'The student added the issuer\u2019s own page. It is a link, not a check.' };
+    if (kind === 'none') return { tone: 'none', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
+    return null;
+  }
+
   function rows(list, emptyText) {
     var wrap = node('ul', 'person-list');
     if (!list || !list.length) {
@@ -208,6 +235,27 @@
       }
       var from = [item.from, item.year].filter(Boolean).join(' · ');
       if (from) li.appendChild(node('span', 'person-row-from', from));
+      /* What stands behind the row, and the file itself when one is kept: the reason a company
+         opens this page instead of believing a list. A row from a link made before the evidence
+         state travelled carries none, and then this says nothing rather than guessing. */
+      var proof = evidenceOf(item);
+      var file = String(item.file || '');
+      if (proof || file) {
+        var foot = node('div', 'person-proof');
+        if (proof) {
+          var chip = node('span', 'person-proof-chip person-proof-chip--' + proof.tone, proof.label);
+          chip.title = proof.says;
+          foot.appendChild(chip);
+        }
+        if (file && SHARE && typeof SHARE.mediaSrc === 'function') {
+          var open = node('a', 'person-proof-link', 'Open the file');
+          open.href = SHARE.mediaSrc(file);
+          open.target = '_blank';
+          open.rel = 'noopener noreferrer';
+          foot.appendChild(open);
+        }
+        li.appendChild(foot);
+      }
       wrap.appendChild(li);
     });
     return wrap;
@@ -483,6 +531,70 @@
 
   /* ── boot ───────────────────────────────────────────────────────────────── */
 
+  /* The one line a visitor is given about where somebody studies, from the published snapshot. */
+  function metaWords(person) {
+    var faculty = String(person.faculty || '');
+    try {
+      if (faculty && window.HYT_LABELS && typeof window.HYT_LABELS.facultyLabel === 'function') {
+        faculty = window.HYT_LABELS.facultyLabel(faculty) || faculty;
+      }
+    } catch (err) { /* the slug is still a true answer */ }
+    return [person.department, faculty, person.country].filter(Boolean).join(' · ');
+  }
+
+  /* The reader with no account.
+   *
+   * One read, and it is the only read this reader may make: /people/:id/public answers the
+   * published snapshot and nothing else, and answers nothing at all for an account that never
+   * published - the same 404 a uuid that is not an account gets, so the route cannot be used to
+   * discover who exists. The three outcomes are three sentences, and none of them is a wall: a
+   * company that opened a link sees the person, and is offered the account only for the part of
+   * the page that needs one. */
+  function openPublic(id) {
+    setHead('Opening this person…', 'Reading the profile they published.');
+    var identity = host('person-identity');
+    var published = host('person-published');
+    send('GET', '/people/' + encodeURIComponent(id) + '/public').then(function (out) {
+      var link = (out && out.published) || null;
+      var decoded = link && link.payload && SHARE ? SHARE.decode(link.payload) : null;
+      if (!decoded || !decoded.ok || !decoded.profile) throw Object.assign(new Error('No such person.'), { status: 404 });
+      var profile = decoded.profile;
+      /* The card is built from the snapshot, so every fact on it is one the person published. */
+      var person = {
+        id: String(profile.id || id),
+        name: profile.name || '',
+        department: profile.department || '',
+        faculty: profile.faculty || '',
+        country: profile.country || '',
+        bio: profile.bio || '',
+        avatar: profile.photo || ''
+      };
+      var head = host('person-head');
+      if (head) head.hidden = true;
+      document.title = 'HuntYourTrack · ' + (person.name || 'A person');
+      identity.textContent = '';
+      identity.appendChild(identityCard(person, null, true, true));
+      published.textContent = '';
+      var card = publishedCard(link, person);
+      if (card) published.appendChild(card);
+    }).catch(function (err) {
+      identity.textContent = '';
+      published.textContent = '';
+      if (err && err.status === 404) {
+        setHead('Sign in to open this person',
+          'This link does not open a profile to a visitor. Sign in to see the account behind it, or ask them for the link they published.');
+        var signIn = node('a', 'btn btn-primary', 'Sign in');
+        signIn.href = 'auth.html?next=' + encodeURIComponent('person.html?id=' + id);
+        identity.appendChild(signIn);
+        return;
+      }
+      setHead('That person could not be opened', reason(err));
+      var back = node('a', 'btn btn-secondary', 'Back to search');
+      back.href = 'search.html';
+      identity.appendChild(back);
+    });
+  }
+
   function boot() {
     var id = personId();
     var identity = host('person-identity');
@@ -495,13 +607,7 @@
       return;
     }
 
-    if (!signedIn()) {
-      setHead('Sign in to open a person', 'A person page belongs to the accounts on the site, so it needs a session.');
-      var signIn = node('a', 'btn btn-primary', 'Sign in');
-      signIn.href = 'auth.html?next=' + encodeURIComponent('person.html?id=' + id);
-      identity.appendChild(signIn);
-      return;
-    }
+    if (!signedIn()) { openPublic(id); return; }
 
     readMe().then(function (me) {
       return send('GET', '/people/' + encodeURIComponent(id)).then(function (out) { return { me: me, out: out }; });
