@@ -2379,6 +2379,15 @@ a[data-saved-link].has-saves svg,
    label changes when it is pressed, and a control that resizes under the pointer is worse than a
    wide one. */
 .hyt-prov-hero-actions .btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+/* The kinds bar: one option per kind of thing this provider fills, each with the count printed
+   over that group. The control is the site's segmented bar; this only spaces it and lets it wrap. */
+.hyt-prov-kinds { display: inline-flex; flex-wrap: wrap; margin: 0 0 1.15rem; max-width: 100%; }
+.hyt-prov-kind-count { color: var(--color-muted-foreground); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* a row of an internships or jobs group: the record's own title and where it is */
+.hyt-opp-card { display: block; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); color: var(--color-foreground); text-decoration: none; }
+.hyt-opp-card:hover { border-color: var(--color-primary); }
+.hyt-opp-card strong { display: block; font-size: .98rem; font-weight: 700; margin-bottom: .35rem; color: var(--color-foreground); }
+.hyt-opp-card span { font-size: .82rem; color: var(--color-muted-foreground); }
 .hyt-prov-section-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .hyt-prov-section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
 
