@@ -5086,8 +5086,8 @@
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
                         <details class="hyt-report-reply" style="flex-basis:100%;">
                             <summary style="cursor:pointer;font-size:.8rem;font-weight:600;color:var(--brand-700);">Reply to the reporter</summary>
-                            <div style="display:flex;gap:.45rem;margin-top:.5rem;align-items:flex-start;">
-                                <textarea id="report-reply-${r.id}" rows="2" placeholder="What the reporter should know" style="flex:1;min-width:16rem;padding:.5rem .6rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);font:inherit;font-size:.85rem;"></textarea>
+                            <div class="hyt-report-reply-row">
+                                <textarea id="report-reply-${r.id}" rows="2" placeholder="What the reporter should know"></textarea>
                                 <button type="button" class="btn btn-primary btn-sm btn-commit" onclick="sendReportReply('${r.id}')">Send reply</button>
                             </div>
                             <p id="report-reply-note-${r.id}" style="margin:.35rem 0 0;font-size:.78rem;"></p>
