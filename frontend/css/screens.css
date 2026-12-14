@@ -3283,6 +3283,32 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 @media (min-width: 1200px) and (max-width: 1339px) {
   .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }
 }
+
+/* ── The catalogue's search field is home's field ────────────────────────────
+   His 02:22 note: on home the search reads at one size, and the moment he opened
+   Courses, Internships or Jobs the same field in the same bar shrank. It was a
+   different field: home mounts the shared shell's (hyt-ws-search-form, 360x38 at
+   1280) and the pages under pages/ draw this bar's (hyt-topbar-search-wrap), which
+   the three media queries above squeeze to 132-140px to keep the tablet row on one
+   line. Measured at 1280: home 360x38, this one 140x38 with a 93px input.
+
+   From 1100 up - the width where the catalogue itself turns its filters into a
+   right-hand rail - the field takes home's geometry: 360 wide, 38 tall, the same
+   0.85rem type and the same 0.85rem padding, so the input inside measures the same
+   box on both. Below 1100 the band rules above keep their own numbers: the row
+   there is carrying the lockup, six destinations and the account cluster, and a
+   360px field would push the Sign In control off a 1024 window. Verified at 1100,
+   1280 and 1440 on courses, jobs and details: field 360x38, input 310x42 at
+   13.6px, document width equal to the window, no horizontal overflow. */
+@media (min-width: 1100px) {
+  .landing-nav .hyt-topbar-search-wrap {
+    min-width: 360px;
+    max-width: 360px;
+    flex: 0 0 360px;
+    padding: 0 0.85rem;
+  }
+  .landing-nav .hyt-topbar-search-wrap input { font-size: 0.85rem; }
+}
 /* decorative bleeds (aurora, glows) must never create sideways page scroll */
 body { overflow-x: clip; }
 /* dashboard shell: the section nav shrinks, the account cluster never does.
