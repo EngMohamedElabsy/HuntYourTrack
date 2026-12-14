@@ -4469,9 +4469,10 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    what he could not find. */
 .hyt-card-kind-badge {
   position: absolute;
-  /* bottom-right, opposite the flip pill: at the top it landed on the Follow button, and a
-     badge that covers a control is worse than no badge. */
-  bottom: .55rem;
+  /* The type word sits in the top corner of the card, over the picture band. He asked for it there:
+     in the footer it sat beside the EMPLOYER label and read as a second, competing label. The top
+     corner is clear on every card because the band is the only thing up there. */
+  top: .55rem;
   right: .6rem;
   z-index: 3;
   min-width: 1.9rem;
@@ -4647,8 +4648,9 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
 .hyt-card-media .hyt-card-kind-badge--on-plate {
   position: absolute;
-  right: .55rem;
-  bottom: .55rem;
+  right: .6rem;
+  top: .55rem;
+  bottom: auto;
   z-index: 3;
 }
 
@@ -4738,10 +4740,14 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    The primary action takes the width it needs and the info control sits beside it, where it belongs
    to the action it explains; the bookmark takes the far edge on its own. The primary used to stretch
    to fill the row, which pushed the info control to the edge and read as two unrelated controls. */
+/* The primary action takes the room it can, and the two icon controls sit together at its right
+   with only the row's own gap between them. They used to be separated by the bookmark's auto
+   margin, which he read as a gap; and the primary was pinned to its text, which left the row short
+   against the picture band above it. */
 .hyt-card-actions .hyt-card-primary,
-.hyt-card-actions .hyt-card-noaction { flex: 0 1 auto; }
+.hyt-card-actions .hyt-card-noaction { flex: 1 1 auto; min-width: 0; }
 .hyt-card-actions .hyt-details-btn { flex: 0 0 auto; }
-.hyt-card-actions .hyt-fav-toggle { margin-left: auto; flex: 0 0 auto; }
+.hyt-card-actions .hyt-fav-toggle { margin-left: 0; flex: 0 0 auto; }
 
 /* The Flip pill is gone: pressing the card turns it. The control is still in the document for a
    keyboard reader, off screen, so the turn is reachable without a pointer. */

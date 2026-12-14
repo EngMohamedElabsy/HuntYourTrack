@@ -1785,9 +1785,12 @@
            an internship card read "MICROSOFT" in the band and "Microsoft" immediately below it,
            which is one name too many. Any other credit line - the instructor, the platform -
            still prints, because the cover does not carry it. */
-        const rowCredit = (hasVisual && credit.author
-            && String(credit.author).trim().toLowerCase() === String(provider).trim().toLowerCase()) ? '' : credit.author;
         const coverLabel = isCourse ? trackLabel : typeChip;
+        /* The band prints the type word, not the provider, so the name under it is the only place
+           the employer appears: it always prints. It is dropped only when the band itself carries
+           that same name, which would otherwise say it twice. */
+        const rowCredit = (String(coverLabel || '').trim().toLowerCase() === String(provider || '').trim().toLowerCase())
+            ? '' : credit.author;
         const region = recordedRegion(item.region);
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
@@ -1959,13 +1962,13 @@
         const mediaBand = !hasVisual ? '' : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
+                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : `
             <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
-            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}<span>${escapeHtml(provider)}</span></div>
+            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}</div>
             ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
@@ -1977,7 +1980,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
-                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role" title="${escapeHtml(isCourse ? 'The provider that publishes this course' : 'The employer hiring for this role')}">${isCourse ? 'Provider' : 'Employer'}</span><span class="hyt-card-credit"><strong class="hyt-card-name" title="${escapeHtml(credit.full || provider)}">${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : provider)}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role" title="${escapeHtml(isCourse ? 'The provider that publishes this course' : 'The employer hiring for this role')}">${isCourse ? 'Provider' : 'Employer'}</span><span class="hyt-card-credit"><strong class="hyt-card-name" title="${escapeHtml(credit.full || provider)}">${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : provider)}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
