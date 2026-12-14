@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "HuntYourTrack - Lightweight Frontend Graduation Project",
+  "author": "Mohamed Elabsy <mohamedelabsy.biz@gmail.com>",
   "engines": {
     "node": ">=18"
   },
