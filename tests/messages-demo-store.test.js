@@ -119,12 +119,30 @@ test('the demo administrator can be created on the host with no server', () => {
   assert.doesNotMatch(AUTH, /HYT_SERVER\s*[.&|]/, 'auth.html stays off the account calls the guard test watches');
 });
 
-test('a desktop panel is capped to the room under it, and a phone keeps the dock measurement', () => {
+/* The panel fills the screen instead of being capped to 70vh.
+ *
+ * The old rule measured the room under the panel and published it as --hyt-chat-room, and the
+ * stylesheet read it as a max-height. That left the panel at min(70vh, 660px) with a strip of page
+ * under it, and on the employer page the composer did not sit on the bottom edge. The rule now
+ * measures the SECTION the panel lives in and gives the panel what the header row above it leaves,
+ * so the document ends on the viewport and the page does not scroll under the conversation.
+ *
+ * What this holds: the section path exists and takes the page's leftover height back; a page
+ * without the section still fills from where the panel starts; the old cap is gone from both the
+ * script and the stylesheet; and a phone still sizes against the dock and the keyboard. */
+test('the panel fills the screen: the section is measured, and a page without one fills from where it starts', () => {
   const fn = bodyOf('sizeChat');
-  assert.match(fn, /--hyt-chat-room/, 'the desktop cap is published as a variable the stylesheet reads');
-  assert.match(fn, /getBoundingClientRect\(\)\.top \+ \(window\.scrollY \|\| 0\)/, 'measured from the document position, so scrolling cannot resize the panel under the reader');
-  assert.match(fn, /Math\.max\(420, cap\)/, 'never below the stylesheet min-height');
-  assert.match(STYLE, /max-height: var\(--hyt-chat-room, none\)/, 'the stylesheet reads the cap and keeps 70vh when it is unset');
-  const phone = fn.slice(fn.indexOf("panel.style.removeProperty('--hyt-chat-room')"));
-  assert.match(phone, /--hyt-chat-h/, 'a phone still sizes against the dock and the keyboard, not against this cap');
+  assert.match(fn, /closest\('\.hyt-msg-section'\)/, 'the section that owns the screen is found from the panel');
+  assert.match(fn, /--hyt-msg-h/, 'the section publishes its own height');
+  assert.match(fn, /scrollHeight - viewH/, "the page's leftover height is measured, not assumed");
+  assert.match(fn, /marginBottom = '-' \+ over/, 'and the section takes it back, so the document ends on the viewport');
+  assert.match(fn, /--hyt-chat-h/, 'the panel takes what the header row above it leaves');
+  /* A page that has not adopted the markup keeps the fill-from-here measurement, so the student and
+     admin panels still end at the bottom edge instead of at 70vh. */
+  assert.match(fn, /Math\.max\(240, room - over\)/, 'a page without the section still gives back its own overflow');
+  assert.doesNotMatch(fn, /Math\.max\(420, cap\)/, 'the old 70vh cap is gone from the script');
+  assert.doesNotMatch(STYLE, /max-height: var\(--hyt-chat-room, none\)/, 'and the stylesheet no longer reads it');
+  assert.match(STYLE, /height: var\(--hyt-chat-h, min\(70vh, 660px\)\)/, 'the panel reads the measured height, with the stylesheet value only as the first frame');
+  const phone = fn.slice(fn.indexOf('a phone sizes the panel against the dock'));
+  assert.match(phone, /--hyt-chat-h/, 'a phone still sizes against the dock and the keyboard');
 });
