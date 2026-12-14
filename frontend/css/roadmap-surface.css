@@ -596,11 +596,4 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
 
 /* A sub track (a layer) whose every box is marked done says so in its own header, so a finished
    stage is visible on the board without a second list of finished stages. */
-.hyt-band-done {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  fill: var(--success-600);
-}
+.hyt-band-count-done { fill: var(--success-600); font-weight: 800; }
