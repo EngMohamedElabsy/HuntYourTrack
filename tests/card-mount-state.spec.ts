@@ -20,7 +20,7 @@ async function turnedCards(page: import('@playwright/test').Page) {
     .map((c) => (c as HTMLElement).dataset.id || '(no id)'));
 }
 
-test('every card mounts front-side-up, on a load, a filter change and a batch of more rows', async ({ page }) => {
+test('every card mounts front-side-up, on a load, a filter change and a page change', async ({ page }) => {
   await page.goto('/pages/courses.html');
   await expect(page.locator(CARDS).first()).toBeAttached({ timeout: 20000 });
   await page.waitForTimeout(1500);
@@ -39,14 +39,11 @@ test('every card mounts front-side-up, on a load, a filter change and a batch of
     }).toEqual([]);
   }
 
-  /* The list has no pages now: it grows a batch at a time. The rule this leg holds is the same
-     one - a re-render of the grid cannot leave a card on its back - so it asks the foot of the
-     list for the next batch instead of a page number. */
-  const more = page.locator('.hyt-continuous-more').first();
-  if (await more.count()) {
-    await more.click({ force: true });
+  const next = page.locator('.hyt-page-btn[aria-label="Next page"]').first();
+  if (await next.count()) {
+    await next.click({ force: true });
     await expect.poll(() => turnedCards(page), {
-      message: 'a batch of more rows leaves every card front-side-up',
+      message: 'a page change leaves every card front-side-up',
       timeout: 10000,
       intervals: [250],
     }).toEqual([]);
