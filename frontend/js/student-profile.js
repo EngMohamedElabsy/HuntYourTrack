@@ -602,11 +602,16 @@
         }
         /* The certificate the student attached, on the row that carries it. A row with a file and
            no way to open it is a row that says "certificate on file" and then asks to be believed. */
-        if (item.fileUrl) {
-            var file = h('a', 'pf-row-link', 'Open the file');
-            file.href = item.fileUrl;
-            file.target = '_blank';
-            file.rel = 'noopener noreferrer';
+        if (item.ownerFileUrl || item.fileUrl || item.file) {
+            var file = h(item.ownerFileUrl ? 'button' : 'a', 'pf-row-link', 'Open the file');
+            if (item.ownerFileUrl) {
+                file.type = 'button';
+                file.addEventListener('click', function () { openOwnerFile(item.ownerFileUrl); });
+            } else {
+                file.href = item.fileUrl || item.file;
+                file.target = '_blank';
+                file.rel = 'noopener noreferrer';
+            }
             file.setAttribute('aria-label', 'Open the file for ' + (item.title || 'this row'));
             actions.appendChild(file);
         }
@@ -635,9 +640,51 @@
      * uploaded was kept on the account and drawn nowhere. Only an image has a picture; a PDF keeps
      * its row and its Open control, because a PDF is not something this grid can show.
      */
+    /* The bytes of a file the account holds, drawn by this page without an address the world can
+       use: the session goes on the request, and the picture is a blob in this tab. */
+    function ownerFileBlob(url) {
+        return window.fetch(url, { headers: { Authorization: 'Bearer ' + bearer() }, credentials: 'omit' })
+            .then(function (res) {
+                if (!res.ok) throw new Error('That file could not be read.');
+                return res.blob();
+            })
+            .then(function (blob) { return URL.createObjectURL(blob); });
+    }
+
+    function openOwnerFile(url) {
+        ownerFileBlob(url).then(function (src) {
+            var opened = window.open(src, '_blank', 'noopener');
+            if (!opened) {
+                var a = document.createElement('a');
+                a.href = src;
+                a.download = 'certificate';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+        }).catch(function (err) { setStatus('pf-add-status', err.message || 'That file could not be opened.'); });
+    }
+
+    /* Every picture on this page that belongs to the account is filled in from its own bytes. A
+       tile whose file has gone is removed rather than left as a broken frame. */
+    function hydrateOwnerShots(host) {
+        if (!host || !host.querySelectorAll) return;
+        Array.prototype.forEach.call(host.querySelectorAll('img[data-own]'), function (img) {
+            var url = img.getAttribute('data-own');
+            if (!url) return;
+            ownerFileBlob(url).then(function (src) { img.src = src; }).catch(function () {
+                var tile = img.closest ? img.closest('.pf-gallery-tile') : null;
+                if (tile && tile.parentNode) tile.parentNode.removeChild(tile);
+            });
+        });
+    }
+
     function evidenceGallery(rows) {
         var shots = (rows || []).filter(function (row) {
-            return row && row.fileUrl && /^image\//i.test(String(row.fileType || ''));
+            if (!row) return false;
+            var address = row.fileUrl || row.file || '';
+            var isImage = /^image\//i.test(String(row.fileType || '')) || (!!row.file && !row.fileType);
+            return isImage && !!(address || row.ownerFileUrl);
         });
         if (!shots.length) return null;
         var wrap = h('div', 'pf-gallery-block');
@@ -649,7 +696,10 @@
             tile.target = '_blank';
             tile.rel = 'noopener noreferrer';
             var img = h('img', 'pf-gallery-shot');
-            img.src = row.fileUrl;
+            /* A row the account owns is read with the session it already has; a row that arrived
+               in somebody's link is read from the address the link carries. */
+            if (row.ownerFileUrl) img.setAttribute('data-own', row.ownerFileUrl);
+            else img.src = row.fileUrl || row.file;
             img.alt = (row.title || 'Certificate') + ', the file on the account';
             img.loading = 'lazy';
             img.decoding = 'async';
@@ -1027,6 +1077,7 @@
             var node = sectionNode(key);
             if (node) host.appendChild(node);
         });
+        hydrateOwnerShots(host);
         var summary = document.getElementById('pf-share-summary');
         if (summary) summary.textContent = shareSummary();
         if (state.mode === 'owner') {
@@ -1637,7 +1688,13 @@
             /* The file itself: the account keeps an image at a URL of its own (backend/lib/media.js)
                and an older row still carries its bytes, so both are read here. Without this the row
                said "certificate on file" and then had nothing a reader could press. */
+            /* The public address of the picture, which answers only while the row is on the
+               public profile - and the account's own read of the same bytes, which answers for the
+               owner whatever the row's publication state. The owner's page draws from the second
+               (an <img> cannot send the session, so the bytes are fetched and drawn as a blob); a
+               visitor's page draws from the first. */
             fileUrl: row.file && row.file.url ? String(row.file.url) : '',
+            ownerFileUrl: row.file && row.file.kept ? '/api/v1/achievements/' + encodeURIComponent(row.id) + '/file' : '',
             fileType: row.file && row.file.type ? String(row.file.type) : '',
             url: SHARE.safeUrl(row.evidence_url)
         };
@@ -1766,6 +1823,13 @@
         return (rows || []).filter(function (row) { return row && row.published !== false; });
     }
 
+    function withFileAddress(row) {
+        var out = {};
+        Object.keys(row || {}).forEach(function (k) { out[k] = row[k]; });
+        if (row && row.fileUrl && /^image\//i.test(String(row.fileType || ''))) out.file = row.fileUrl;
+        return out;
+    }
+
     function payloadForShare() {
         var model = state.model;
         return photoForLink(model.photo).then(function (photo) {
@@ -1783,8 +1847,11 @@
                 done: model.done,
                 /* A link carries what the student put on their public profile, not the rows their
                    record holds privately. */
-                achievements: publishedOnly(model.achievements),
-                certificates: publishedOnly(model.certificates),
+                /* Each row carries the address of its picture, so the page a stranger opens draws
+                   it. Only a row that is on the public profile is in this list at all, and the
+                   address answers only while the row stays published. */
+                achievements: publishedOnly(model.achievements).map(withFileAddress),
+                certificates: publishedOnly(model.certificates).map(withFileAddress),
                 courses: model.courses,
                 links: model.links,
                 photo: photo

@@ -218,3 +218,42 @@ test('a picture of a certificate is kept once, at an address the page can draw',
   assert.strictEqual((await call('DELETE', `/api/v1/achievements/${row.id}`, student)).status, 200);
   assert.strictEqual((await fetch(base + row.file.url)).status, 404, 'the picture went with the row');
 });
+
+test('a certificate picture answers a stranger only while its row is on the public profile', async () => {
+  /* A shared profile link carries the address of the picture, so the address has to stop answering
+     the moment the student takes the row off their profile - otherwise a link sent last week keeps
+     showing a certificate that was withdrawn. The owner still reads their own file, through the
+     account's own route and the session it has. */
+  const bytes = Buffer.alloc(4096, 3);
+  const created = await call('POST', '/api/v1/achievements', student, {
+    title: 'Withdrawable certificate', profile_kind: 'achievement',
+    file: { name: 'cert.png', type: 'image/png', size: bytes.length, data: 'data:image/png;base64,' + bytes.toString('base64') },
+  });
+  assert.strictEqual(created.status, 201);
+  const row = created.body.achievement;
+  const url = row.file.url;
+
+  const stranger = await fetch(base + url);
+  assert.strictEqual(stranger.status, 200, 'a published row\'s picture is public');
+
+  const ownerFile = await fetch(base + '/api/v1/achievements/' + row.id + '/file', { headers: { Authorization: 'Bearer ' + student } });
+  assert.strictEqual(ownerFile.status, 200, 'the owner reads the bytes through their own session');
+  assert.strictEqual(ownerFile.headers.get('content-type'), 'image/png');
+  assert.ok(Buffer.from(await ownerFile.arrayBuffer()).equals(bytes));
+
+  const noSession = await fetch(base + '/api/v1/achievements/' + row.id + '/file');
+  assert.strictEqual(noSession.status, 401, 'that route is the account\'s own, not the public one');
+
+  const off = await call('PATCH', `/api/v1/achievements/${row.id}`, student, { profile_kind: null });
+  assert.strictEqual(off.status, 200);
+  assert.strictEqual((await fetch(base + url)).status, 404, 'off the public profile, the address answers nothing');
+  assert.strictEqual((await fetch(base + '/api/v1/achievements/' + row.id + '/file', { headers: { Authorization: 'Bearer ' + student } })).status, 200,
+    'and the owner still has their own file');
+
+  const back = await call('PATCH', `/api/v1/achievements/${row.id}`, student, { profile_kind: 'certificate' });
+  assert.strictEqual(back.status, 200);
+  assert.strictEqual((await fetch(base + url)).status, 200, 'published again, and the same address answers again');
+
+  await call('DELETE', `/api/v1/achievements/${row.id}`, student);
+  assert.strictEqual((await fetch(base + url)).status, 404, 'deleted, and the picture is gone with it');
+});

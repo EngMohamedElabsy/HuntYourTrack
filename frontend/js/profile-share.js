@@ -107,6 +107,12 @@
            "none" is exactly what it has. */
         var evidence = str(item.evidence, 8);
         if (evidence === 'file' || evidence === 'link' || evidence === 'none') out.evidence = evidence;
+        /* The picture of the evidence travels as an address, never as bytes: the whole link has a
+           6,000-character budget and a photograph does not fit in it. Only this repository's own
+           media path is accepted - a protocol-relative "//somewhere.example/x" is a same-length
+           string that would send the visitor's browser to a page of the sender's choosing. */
+        var file = str(item.file, 64);
+        if (/^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/.test(file)) out.file = file;
         return out;
     }
 
