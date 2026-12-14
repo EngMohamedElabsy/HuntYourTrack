@@ -2044,6 +2044,8 @@
                     + '<span id="hyt-ws-user-name">Sign in</span>';
                 chip.replaceWith(signIn);
             }
+
+            stripGuestChrome();
         }
 
         bindAccountMenu();
@@ -2191,6 +2193,27 @@
         }
     }
 
+    /* What a bar drawn for a visitor with no session must not carry: the workspace's own search
+     * field, and - outside the published preview - the dock with its nine buttons. Both are
+     * signed-in chrome, and the chip beside them already says "Sign in": a visitor reading a page
+     * before making an account was shown the dock and the workspace search as if they were already
+     * inside. It runs wherever the bar is drawn, because a page that re-renders its bar would
+     * otherwise put them back after the first strip. */
+    function stripGuestChrome() {
+        if (sessionUser()) return;
+        var searchForm = document.getElementById('hyt-ws-search-form');
+        if (searchForm && searchForm.parentNode) searchForm.parentNode.removeChild(searchForm);
+        /* the published export keeps its dock: there the page is the shipped preview, there is no
+           API to ask, and the dock is how that preview is navigated */
+        if (previewSurface()) return;
+        ['hyt-side-dock', 'hyt-dock-mobile-toggle', 'hyt-rail-panel'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        });
+        /* the room the expanded sidebar reserved goes with it, or a 252px empty column is left */
+        document.body.classList.remove('hyt-sidebar-expanded');
+    }
+
     /* render() draws the bar; mount() draws it and wires it. The public page called render() on
      * its own, so it got a bar whose account chip and menu were never bound - the menu existed in
      * the DOM and nothing opened it. Every surface that draws this bar uses mount(). */
@@ -2206,6 +2229,7 @@
         /* The marks were markup a moment ago, so the one optical size (js/topbar-account.js) is
            applied here rather than at load. */
         if (window.HYT_NAV_FIT) window.HYT_NAV_FIT.fit(host);
+        stripGuestChrome();
         return host;
     }
 
