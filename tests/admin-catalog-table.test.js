@@ -93,3 +93,25 @@ test('the row the table draws is one line, so the spacer height holds', () => {
     'the spacer rows keep their cell padding, which draws an empty band above the first row'
   );
 });
+
+/* The row's two decisions used to be a list in this browser: Restore wrote
+ * hyt_admin_hidden_items_v1 and Remove was turned off, under a note that said the platform did not
+ * store those decisions. The platform does store them - PATCH /admin/courses/:id/visibility is the
+ * route the course records table and the reports panel already call - so the table sends that
+ * route, reads its marks back from GET /admin/courses?visibility=hidden, and keeps no list of its
+ * own. A row taken out here is the row the catalogue reports as out; a list in localStorage was a
+ * second answer to the same question, and the two could disagree. */
+test('the catalogue row actions go through the course route, not a list in this browser', () => {
+  assert.ok(!/localStorage\.(get|set)Item\('hyt_admin_hidden_items_v1'/.test(page), 'the table still keeps its own hidden list in localStorage');
+  assert.match(page, /function setCatalogRowVisibility\(/, 'there is no handler that sends the decision');
+  assert.match(page, /'\/admin\/courses\/' \+ encodeURIComponent\(id\) \+ '\/visibility'/, 'the decision does not go to the course visibility route');
+  assert.match(page, /visibility=hidden/, 'the table does not read its marks from the catalogue');
+});
+
+test('a course row offers the decision and an internship row says why it has none', () => {
+  const row = page.slice(page.indexOf('const catalogRowHtml'), page.indexOf('_catRowHtml = catalogRowHtml'));
+  assert.match(row, /item\.kind === 'course'/, 'the row does not tell a course from an internship');
+  assert.match(row, /setCatalogRowVisibility\(\$\{titleKey\}, 'hidden'\)/, 'a course row has no Remove that sends the decision');
+  assert.match(row, /setCatalogRowVisibility\(\$\{titleKey\}, 'visible'\)/, 'a removed course has no Restore that sends the decision');
+  assert.match(row, /no route that retires one/, 'an internship row does not say why it has no Remove');
+});
