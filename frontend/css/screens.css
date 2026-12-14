@@ -667,6 +667,14 @@
   cursor: pointer;
 }
 
+/* every band on a card is the same box, whichever variant paints it: the picture band, the plate
+   band and the clean cover. One card in the internships grid measured 111px where its neighbours
+   measured 169px, which put a step in a row that is otherwise level. */
+.hyt-3d-front .hyt-card-media,
+.hyt-3d-front .hyt-card-clean-cover {
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+}
 .hyt-card-media {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -4657,11 +4665,45 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-job-more-row .hyt-job-more { margin: 0; }
 .hyt-job-more-left { font-size: .78rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); white-space: nowrap; }
 
+/* The picture fills the band, edge to edge, with no letterbox.
+   object-fit: contain was set earlier tonight to stop a wide provider diagram being cropped, and it
+   did that by adding bars above and below the image in the page's own background colour. He named
+   those bars as a defect on the Microsoft card, and he is right: a band with a picture in it is a
+   picture band, and a band with bars in it reads as a broken image. Cover crops instead, and every
+   card's band is the same box, so a row stays level. */
+/* Who the name belongs to, said rather than implied: the employer on a job or an internship, the
+   provider on a course. He could not tell from the card which one he was reading. */
+.hyt-card-role {
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  margin-right: .35rem;
+  flex: none;
+}
+/* A record with no application link says so, in the place the button would be, instead of dropping
+   the control and leaving a card that looks like it forgot one. */
+.hyt-card-noaction {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.1rem;
+  padding: 0 .7rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--color-muted-foreground);
+  text-align: center;
+}
+
 .hyt-card-media.has-cover-base .hyt-card-thumb {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  background: var(--color-background);
+  object-fit: cover;
+  object-position: center;
 }
 
 /* the action row follows the facts box instead of being pushed to the foot of the card: the slack a
@@ -4678,3 +4720,16 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    its back was tried and taken out: the card left the flow, and a record whose back is short
    collapsed to nothing and disappeared from the grid. The back fills the height it has with real
    content instead - the prose is unclamped, and the description is printed in full. */
+
+/* ── One band box, whichever variant paints it ────────────────────────────────
+   A card's picture band, its plate band and the jacket a record with no photograph wears are the
+   same box on every card, so a row of cards is level. The jacket used to size itself to its own
+   contents and measured 111px where its neighbours measured 169px. Last in the sheet on purpose:
+   the page-scoped washes and the jacket rules above it carry ids and would otherwise win. */
+.hyt-3d-card .hyt-3d-front .hyt-card-media,
+.hyt-3d-card .hyt-3d-front .hyt-card-media.hyt-card-clean-cover,
+.hyt-3d-card .hyt-3d-front .hyt-card-clean-cover {
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+  height: auto;
+}
