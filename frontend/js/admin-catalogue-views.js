@@ -739,7 +739,13 @@
         S.request('PATCH', path, body).then(function () {
             if (v.remove.kind === 'course') row.__state = value; else row.status = value;
             say(v, (restore ? 'Put back: ' : 'Taken out of the catalogue: ') + (row.title || row.name || id) + '.');
-            paintPanel(v, state.data[v.key]);
+            /* the card's two counts are readings, and this decision changed both: they are re-read
+               before the table is drawn, so the row and the number beside it move in one breath */
+            var counts = v.remove.kind === 'course' ? refreshCounts() : Promise.resolve(null);
+            return counts.then(function () {
+                publish(v, state.data[v.key]);
+                paintPanel(v, state.data[v.key]);
+            });
         }, function (err) {
             say(v, 'The server refused that change: ' + String((err && err.message) || err));
             pressed.forEach(function (b) { b.disabled = false; });
@@ -898,6 +904,22 @@
         });
         state.pending[v.key] = pending;
         return pending;
+    }
+
+    /* The two counts the card prints are the server's, and a decision just changed them, so the
+       refresh re-asks the two questions the load asks: how many courses are hidden, and how many
+       the site is serving. One response cannot carry both totals, so a refresh costs two small
+       reads on an admin action rather than a new route or a number worked out in the browser. */
+    function refreshCounts() {
+        var S = window.HYT_SERVER;
+        if (!S || typeof S.request !== 'function') return Promise.resolve(null);
+        return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then(function (j) {
+            state.hiddenTotal = Number((j && j.total) || 0) || 0;
+            state.hiddenRead = 'ok';
+            return readServed();
+        }, function () {
+            return null;
+        });
     }
 
     /* The number the public catalogue would answer with. The card at the head of the section
