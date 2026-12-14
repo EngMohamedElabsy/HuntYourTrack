@@ -59,21 +59,46 @@ function skipRegistryRepair(environment = process.env) {
   return value === '1' || value === 'true' || value === 'yes';
 }
 
-async function main() {
-  const drop = process.argv.includes('--drop');
+/**
+ * Bring the database up to the manifest, and say what it did.
+ *
+ * This was the body of the CLI, and the CLI was the only caller: a server started with `npm start`
+ * served whatever schema the machine happened to hold, and the owner met the consequence twice -
+ * a search page drawing nothing over a 503 that named a column, then the same thing two migrations
+ * later. The migrator is now callable from the boot path (backend/server.js) as well as from the
+ * command, so a checkout that is behind catches up before the port opens.
+ *
+ * Quiet mode is for the boot path: the ledger skip lines are fifty-six lines of "already applied"
+ * that bury the one line that matters, so a quiet run prints the plan line and one summary, and
+ * nothing per file. It never skips work - the same files are read and the same statements run.
+ *
+ * @param {object} [options]
+ * @param {boolean} [options.quiet] one summary line instead of a line per file
+ * @param {boolean} [options.drop] drop every table and view first (the CLI's --drop)
+ * @param {() => Promise<any>} [options.connectionFactory] for tests; defaults to the real pool config
+ * @param {(line: string) => void} [options.log]
+ * @returns {Promise<{applied: string[], recorded: number, total: number}>}
+ */
+async function runMigrations(options = {}) {
+  const quiet = options.quiet === true;
+  const drop = options.drop === true;
+  const log = typeof options.log === 'function' ? options.log : (line) => console.log(line);
+  const connect = typeof options.connectionFactory === 'function'
+    ? options.connectionFactory
+    : () => mysql.createConnection({
+      host: env.mysql.host,
+      port: env.mysql.port,
+      user: env.mysql.user,
+      password: env.mysql.password,
+      database: env.mysql.database,
+      multipleStatements: true,
+      charset: 'utf8mb4',
+      // MySQL 8 defaults to caching_sha2_password; this keeps a plain TCP
+      // connection working without TLS on a local install.
+      allowPublicKeyRetrieval: true,
+    });
   const plan = loadPlan();
-  const conn = await mysql.createConnection({
-    host: env.mysql.host,
-    port: env.mysql.port,
-    user: env.mysql.user,
-    password: env.mysql.password,
-    database: env.mysql.database,
-    multipleStatements: true,
-    charset: 'utf8mb4',
-    // MySQL 8 defaults to caching_sha2_password; this keeps a plain TCP
-    // connection working without TLS on a local install.
-    allowPublicKeyRetrieval: true,
-  });
+  const conn = await connect();
 
   if (drop) {
     // information_schema.tables holds views and tables together, and MySQL will not DROP TABLE a
@@ -89,7 +114,7 @@ async function main() {
     for (const row of views) await conn.query(`DROP VIEW IF EXISTS \`${row.t}\``);
     for (const row of tables) await conn.query(`DROP TABLE IF EXISTS \`${row.t}\``);
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
-    console.log(`[migrate] dropped ${tables.length} table(s) and ${views.length} view(s)`);
+    log(`[migrate] dropped ${tables.length} table(s) and ${views.length} view(s)`);
   }
 
   await conn.query(
@@ -102,11 +127,12 @@ async function main() {
   const [appliedRows] = await conn.query('SELECT filename FROM schema_migrations');
   const applied = new Set(appliedRows.map((r) => r.filename));
 
-  console.log(`[migrate] plan: ${plan.length} migration(s) from database/sql/${MANIFEST_FILE}, folders ${[...new Set(plan.map((p) => p.folder))].join(', ')}`);
+  if (!quiet) log(`[migrate] plan: ${plan.length} migration(s) from database/sql/${MANIFEST_FILE}, folders ${[...new Set(plan.map((p) => p.folder))].join(', ')}`);
+  const appliedNowList = [];
   let appliedNow = 0;
   for (const { folder, file, path: filePath } of plan) {
     if (applied.has(file)) {
-      console.log(`[migrate] skip ${file} (already applied)`);
+      if (!quiet) log(`[migrate] skip ${file} (already applied)`);
       continue;
     }
     const sql = fs.readFileSync(filePath, 'utf8');
@@ -120,7 +146,8 @@ async function main() {
     }
     await conn.query('INSERT INTO schema_migrations (filename) VALUES (?)', [file]);
     appliedNow += 1;
-    console.log(`[migrate] applied ${file}`);
+    appliedNowList.push(file);
+    log(`[migrate] applied ${file}`);
   }
 
   // A row here is a migration this database ran that the folders no longer hold. Nothing re-runs
@@ -128,15 +155,32 @@ async function main() {
   // apply a migration twice.
   const orphans = appliedButMissing(applied, plan);
   if (orphans.length) {
-    console.log(`[migrate] warning: ${orphans.length} recorded migration(s) have no file in the manifest: ${orphans.join(', ')}`);
+    log(`[migrate] warning: ${orphans.length} recorded migration(s) have no file in the manifest: ${orphans.join(', ')}`);
   }
-  console.log(`[migrate] ${appliedNow} applied, ${plan.length - appliedNow} already recorded`);
+  if (appliedNow === 0) {
+    /* The boot path's whole output when there is nothing to do: one line, and it says the count so
+       a reader can see the ledger is the whole plan rather than assume the check did not run. */
+    log(`[migrate] schema up to date: ${plan.length} migration(s) recorded, nothing to apply`);
+  } else {
+    log(`[migrate] applied ${appliedNow} migration(s): ${appliedNowList.join(', ')}`);
+  }
 
-  const [rows] = await conn.query(
-    'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name'
-  );
-  console.log(`[migrate] schema ready: ${rows.length} tables -> ${rows.map((r) => r.t).join(', ')}`);
+  if (!quiet) {
+    const [rows] = await conn.query(
+      'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name'
+    );
+    log(`[migrate] schema ready: ${rows.length} tables -> ${rows.map((r) => r.t).join(', ')}`);
+  }
   await conn.end();
+  return { applied: appliedNowList, recorded: plan.length - appliedNow, total: plan.length };
+}
+
+async function main() {
+  const result = await runMigrations({ drop: process.argv.includes('--drop') });
+  /* The registry repair is a CLI concern, not a boot concern: it REWRITES files under the app tree
+     (frontend/data, database/registry, database/nosql), which a server started from a read-only
+     image cannot do, and which the schema does not need. It stays where it was, after the schema is
+     up to date. */
   // The registry copy can carry a key its producer stopped writing (the provider pass used to
   // put certificate: "" on every record). Repair it here, before anything compares the copies:
   // the nightly's guard runs after this step, and running it again removes nothing.
@@ -162,6 +206,7 @@ async function main() {
   } else {
     repairRegistry();
   }
+  return result;
 }
 
 if (require.main === module) {
@@ -171,4 +216,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE, skipRegistryRepair, registryDrift };
+module.exports = { runMigrations, splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE, skipRegistryRepair, registryDrift };
