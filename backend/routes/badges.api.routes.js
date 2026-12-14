@@ -146,9 +146,14 @@ const BADGES = [
     tier: 'silver',
     target: 1,
     unit: 'verified course',
-    evidence: { table: 'course_completions', column: 'created_at', where: "user_id = the account AND status = 'verified'" },
+    /* completion_verifications is the table the verify path writes (POST /courses/:id/verify,
+       backend/controllers/courses.controller.js). This badge counted course_completions first,
+       which has no writer in this build: the badge could never be earned, and a badge nobody can
+       earn is a stored claim that is always false. GET /completions reads the same rows, so the
+       card, the list and the badge are one set. */
+    evidence: { table: 'completion_verifications', column: 'created_at', where: "user_id = the account AND verified_status = 'verified'" },
     measure: (id) => countAndDate({
-      table: 'course_completions', where: "user_id = ? AND status = 'verified'", params: [id], column: 'created_at', tiebreak: 'id', target: 1,
+      table: 'completion_verifications', where: "user_id = ? AND verified_status = 'verified'", params: [id], column: 'created_at', target: 1,
     }),
   },
   {
@@ -164,8 +169,10 @@ const BADGES = [
     }),
   },
   {
-    /* Evidence is a link or a kept file, which is what the achievements page means by proof. A
-       line typed with no issuer and no file is a claim, and it is not counted here. */
+    /* Evidence is a link or a kept file: the same rule backend/lib/evidence.js answers as
+       `evidence.present` on an achievement row, so the badge and the row cannot disagree about
+       whether a record carries proof. `issuer_checked` in that block is the narrower question (is
+       the link one of the issuers' own pages) and is not what this badge counts - it never was. */
     key: 'achievement-evidence',
     label: 'Proof kept',
     description: 'Three achievements with evidence attached.',
