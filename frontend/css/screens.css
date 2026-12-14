@@ -2010,6 +2010,19 @@ a[data-saved-link].has-saves svg,
 .hyt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .hyt-page-ellipsis { padding: 0 0.25rem; color: var(--color-muted-foreground); }
 
+/* ---------- the list that keeps going ----------
+   The foot of a catalogue list where the page numbers used to be: one button for the next batch,
+   and the sentence that says the list has ended. The scroll presses the same button, so a reader
+   who never presses it still gets the next rows, and a reader who cannot scroll for a screen at a
+   time is not left with a gesture as the only way through ten thousand rows. */
+.hyt-continuous { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.6rem 0.9rem; }
+.hyt-continuous-more { min-height: 40px; }
+/* the button is hidden, not emptied, when the list has ended: .btn sets a display of its own and
+   would otherwise print "Show 0 more" beside the sentence that says the list is finished */
+.hyt-continuous-more[hidden] { display: none; }
+.hyt-continuous[data-state="loading"] .hyt-continuous-more { opacity: 0.72; }
+.hyt-continuous-end { margin: 0; font-size: 0.84rem; color: var(--color-muted-foreground); font-weight: 600; }
+
 /* ---------- roadmap graph (boxes, lanes, arrows) ---------- */
 .hyt-rm-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0 0 1rem; }
 .hyt-rm-search { position: relative; flex: 1 1 320px; display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); background: var(--color-card, var(--neutral-0)); }
