@@ -256,7 +256,7 @@ LAYERS = {
     N('Usability testing', 'usability|testing|prototyp'),
     N('Personas and journeys', 'persona|journey|service design')]),
   L('Interface', 'Layouts, type, colour and the system a product is built from.', [
-    N('Layout and typography', 'layout|typograph|grid'),
+    N('Layout and typography', 'layout|layouts|typograph|grid'),
     N('Colour and brand', 'colou?r|brand|visual identity'),
     N('Design systems', 'design system|component library|figma components')]),
   L('Show the work', 'Present it and hand it over without losing the intent.', [
@@ -583,7 +583,7 @@ LAYERS.update({
     N('Digital logic', 'digital design|logic|\\bfpga\\b|vlsi')]),
   L('Signals and systems', 'Signals, filtering and the maths that describes them.', [
     N('Signals', 'signal|fourier|spectrum'),
-    N('Filtering and DSP', 'filter|digital signal|sampling'),
+    N('Filtering and DSP', 'filter|filtering|digital signal|sampling'),
     N('Control systems', 'control|feedback|kalman')]),
   L('Power and energy', 'Generation, conversion and storage.', [
     N('Power systems', 'power system|power electronic|grid'),
@@ -638,7 +638,7 @@ LAYERS.update({
     N('Marketing and sales', 'marketing|sales|growth'),
     N('Operations', 'operation|supply|process')]),
   L('Scale and lead', 'Hiring, negotiating and the strategy once it works.', [
-    N('Scaling', 'scal|growth|expansion'),
+    N('Scaling', 'scal|scaling|growth|expansion'),
     N('Negotiation', 'negotiat|deal|persuasion'),
     N('Leadership', 'leadership|management|culture')]),
  ],
