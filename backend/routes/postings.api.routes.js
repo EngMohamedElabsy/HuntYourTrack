@@ -14,6 +14,12 @@
  * The student list is not touched here: opportunities.api.routes.js appends the
  * approved postings to the same list the catalogue already serves, so the page
  * keeps one read path.
+ *
+ * WHO the employer is, is the COMPANY and not the caller. A company can have more than one seat
+ * (backend/lib/employer-membership.js, database/sql/employer/056_employer_memberships.sql), so
+ * every query below keys on the company the caller works for, and the row records which seat wrote
+ * it in created_by_user_id. Keying on req.user.id is what made a second person on the same account
+ * see an empty workspace.
  */
 const express = require('express');
 const { query, queryAll, one } = require('../db/mysql');
@@ -22,11 +28,36 @@ const {requireAuth, requireRole, requireScope } = require('../middleware/auth');
 const postings = require('../lib/postings');
 const { isoAt } = require('../lib/timestamps');
 const applicantsLib = require('../lib/applicants');
+const membership = require('../lib/employer-membership');
 const mongo = require('../db/mongo');
 
 const router = express.Router();
 
+/* The company this request acts for.
+ *
+ * A seat resolves to the account it works for. An administrator holds no seat anywhere and keeps
+ * the powers it had before this change (they act on the posting they named, under /approvals), so
+ * an admin resolves to its own id and to every permission. Nothing here reads req.user.id as the
+ * company for an employer: that is the bug this replaces. */
+async function actingSeat(req) {
+  const seat = await membership.membershipFor(req.user);
+  if (seat) return seat;
+  return {
+    companyId: req.user.id,
+    role: req.user.role,
+    permissions: membership.ROLE_NAMES.flatMap((name) => membership.permissionsOf(name)),
+  };
+}
+
+function requireSeatPermission(seat, permission) {
+  if (seat.permissions.includes(permission)) return;
+  const label = (membership.ROLES[seat.role] || {}).label || 'Seat';
+  throw new ApiError(403, `A ${String(label).toLowerCase()} seat cannot do this: ${membership.PERMISSION_WORDS[permission] || permission}.`);
+}
+
 router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'postings.manage');
   let clean;
   try {
     clean = postings.normalize(req.body);
@@ -42,10 +73,11 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
     || null;
   await query(
     `INSERT INTO employer_postings
-       (posting_id, employer_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, seat, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       (posting_id, employer_user_id, created_by_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, seat, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
     [
       postingId,
+      seat.companyId,
       req.user.id,
       poster,
       clean.title,
@@ -67,17 +99,19 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
  * POST creates a posting and the admin queue decides whether it goes live. These two let the
  * seat that wrote it fix a typo or take it down without asking an admin, and an edit returns
  * the posting to 'pending', because what the admin approved was the old text. */
-async function ownPostingRow(req) {
+async function ownPostingRow(req, seat) {
   const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   if (!row) throw new ApiError(404, 'No posting with that id.');
-  if (String(row.employer_user_id) !== String(req.user.id) && req.user.role !== 'admin') {
-    throw new ApiError(403, 'That posting belongs to another employer.');
+  if (String(row.employer_user_id) !== String(seat.companyId) && req.user.role !== 'admin') {
+    throw new ApiError(403, 'That posting belongs to another company.');
   }
   return row;
 }
 
 router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) => {
-  const row = await ownPostingRow(req);
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'postings.manage');
+  const row = await ownPostingRow(req, seat);
   let clean;
   try {
     clean = postings.normalize(req.body);
@@ -112,15 +146,18 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
 }));
 
 router.delete('/opportunities/:id', requireAuth, asyncHandler(async (req, res) => {
-  const row = await ownPostingRow(req);
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'postings.manage');
+  const row = await ownPostingRow(req, seat);
   await query('DELETE FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   res.json({ success: true, deleted: row.posting_id });
 }));
 
 router.get('/opportunities/mine', requireAuth, asyncHandler(async (req, res) => {
+  const seat = await actingSeat(req);
   const rows = await queryAll(
     'SELECT * FROM employer_postings WHERE employer_user_id = ? ORDER BY created_at DESC',
-    [req.user.id]
+    [seat.companyId]
   );
   res.json({ success: true, count: rows.length, postings: rows.map(postings.toApi) });
 }));
@@ -160,9 +197,11 @@ router.get('/approvals', requireAuth, requireRole('admin'), requireScope('approv
 /* An employer's own postings and what an admin decided about them: an employer surface, so a
  * student is refused rather than handed an empty employer-shaped payload. */
 router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'company.read');
   const rows = await queryAll(
     'SELECT * FROM employer_postings WHERE employer_user_id = ? ORDER BY created_at DESC',
-    [req.user.id]
+    [seat.companyId]
   );
   const api = rows.map(postings.toApi);
   /* The decision names the admin who made it, not just an id. */
@@ -206,18 +245,20 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
  * page prints "Not scored". counts.scored says how many rows actually have one, so a caller can tell
  * "none are high-match" from "nothing is scored".
  */
-async function employerApplicantRows(user) {
+async function employerApplicantRows(companyId) {
   const rows = await queryAll(
     `SELECT a.id, a.status, a.submitted_at, a.cover_note, a.posting_id,
             u.full_name AS name, u.email, u.faculty AS track,
-            p.title AS posting_title
+            p.title AS posting_title,
+            d.full_name AS decided_by_name
        FROM applications a
        JOIN employer_postings p ON p.posting_id = a.posting_id
        JOIN app_users u ON u.id = a.user_id
+       LEFT JOIN accounts d ON d.id = a.decided_by_user_id
       WHERE p.employer_user_id = ?
         AND a.status <> 'draft'
       ORDER BY a.submitted_at DESC, a.id DESC`,
-    [user.id]
+    [companyId]
   );
   return rows.map((r) => ({
     id: r.id,
@@ -229,16 +270,23 @@ async function employerApplicantRows(user) {
     postingId: r.posting_id,
     postingTitle: r.posting_title || null,
     coverNote: r.cover_note || null,
+    /* Which seat recorded the decision, so a company with two people on it can tell who decided
+       what. Null until somebody decides. */
+    decidedBy: r.decided_by_name || null,
     score: null,
   }));
 }
 
 router.get('/employer/applicants', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
-  const rows = await employerApplicantRows(req.user);
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'company.read');
+  const rows = await employerApplicantRows(seat.companyId);
   res.json({ success: true, mode: 'mysql', count: rows.length, counts: applicantsLib.counts(rows), applicants: rows });
 }));
 
 router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'applicants.decide');
   const status = String((req.body || {}).status || '').trim();
   if (!applicantsLib.DECISIONS.includes(status)) {
     throw new ApiError(400, `status must be one of ${applicantsLib.DECISIONS.join(', ')}`);
@@ -252,7 +300,7 @@ router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'a
        FROM applications a
        JOIN employer_postings p ON p.posting_id = a.posting_id
       WHERE a.id = ? AND p.employer_user_id = ? AND a.status <> 'draft'`,
-    [id, req.user.id]
+    [id, seat.companyId]
   );
   if (!row) throw new ApiError(404, 'No application to one of your postings has that id.');
   /* A student who withdrew has taken the application back. The employer may still read the row -
@@ -262,9 +310,11 @@ router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'a
   if (row.status === 'withdrawn') {
     throw new ApiError(409, 'The student withdrew this application, so there is no decision to record on it.');
   }
-  await query('UPDATE applications SET status = ? WHERE id = ?', [status, id]);
-  await mongo.logEvent('application.decision', { actorId: req.user.id, applicationId: id, postingId: row.posting_id, status });
-  const updated = (await employerApplicantRows(req.user)).find((a) => String(a.id) === String(id)) || null;
+  /* The decision belongs to the seat that recorded it (applications.decided_by_user_id, added by
+     056). A removal does not take the decision back: it stands, and it keeps naming who made it. */
+  await query('UPDATE applications SET status = ?, decided_by_user_id = ? WHERE id = ?', [status, req.user.id, id]);
+  await mongo.logEvent('application.decision', { actorId: req.user.id, applicationId: id, postingId: row.posting_id, status, companyId: seat.companyId });
+  const updated = (await employerApplicantRows(seat.companyId)).find((a) => String(a.id) === String(id)) || null;
   res.json({ success: true, mode: 'mysql', applicant: updated });
 }));
 
