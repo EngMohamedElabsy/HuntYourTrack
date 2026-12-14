@@ -294,6 +294,11 @@
       "seq": 55,
       "folder": "core",
       "file": "055_accounts_full_name_ar.sql"
+    },
+    {
+      "seq": 56,
+      "folder": "employer",
+      "file": "056_employer_memberships.sql"
     }
   ]
 }

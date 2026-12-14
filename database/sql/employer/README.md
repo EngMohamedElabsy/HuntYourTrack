@@ -31,7 +31,14 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 28 | `022_job_labels.sql` | industry, department and experience level from the feed |
 | 30 | `024_job_last_seen.sql` | when a posting was last seen alive, and how |
 | 43 | `036_resubmitted_at.sql` | an edit sends a posting back for review, and records when |
+| 56 | `056_employer_memberships.sql` | the people on an employer account: seats, invitations, and who wrote each posting or decision |
 
 ## Tables it owns
 
-`employer_postings`, `jobs`, `job_skills`, `internships`, `internship_skills`.
+`employer_postings`, `employer_members`, `employer_invitations`, `jobs`, `job_skills`,
+`internships`, `internship_skills`.
+
+A seat is a row in `employer_members` pointing at the account that owns the company and the account
+that works for it, and an invitation is the one-time link that puts somebody on one. The company is
+still the account `employer_postings.employer_user_id` names: a seat adds people to it, it does not
+create a second company.
