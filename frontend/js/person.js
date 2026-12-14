@@ -7,9 +7,10 @@
 
    This module draws the page that closes that gap, and it does three jobs in this order:
 
-     1. read the person from GET /people/:id - the same six fields the search answered with, from
-        the same query, with the same two exclusions. Nothing here asks the server for an email,
-        and the page cannot draw one: the route never sends one.
+     1. read the person from GET /people/:id - the fields the search answered with, from the same
+        query, with the same two exclusions, plus the two the person wrote about themselves (their
+        bio and their country). Nothing here asks the server for an email, and the page cannot draw
+        one: the route never sends one.
 
      2. draw what they chose to publish, when they published anything. That is their own profile
         snapshot (js/profile-share.js is the codec), which is already public at profile.html?p=...
@@ -111,6 +112,17 @@
     return String(person.role || 'student');
   }
 
+  /* The account's own words, under its name. The line above is the directory row a search result
+     carries; these are the fields the account filled in for its profile, and they are what the
+     reader came for. Nothing is invented for an account that filled in nothing. */
+  function aboutLines(person) {
+    var out = [];
+    if (person.bio) out.push(node('p', 'person-bio', person.bio));
+    var where = String(person.country || '').trim();
+    if (where) out.push(node('p', 'person-facts', 'Based in ' + where));
+    return out;
+  }
+
   /* ── the person ─────────────────────────────────────────────────────────── */
 
   function identityCard(person, me) {
@@ -125,6 +137,7 @@
     var line = node('p', 'person-line', personLine(person));
     text.appendChild(name);
     text.appendChild(line);
+    aboutLines(person).forEach(function (el) { text.appendChild(el); });
     row.appendChild(text);
 
     var actions = node('div', 'person-actions');
@@ -217,7 +230,9 @@
     facts.textContent = bits.length ? bits.join(' · ') : 'A profile, with no list in it yet.';
     card.appendChild(facts);
 
-    if (profile.bio) card.appendChild(node('p', 'person-bio', profile.bio));
+    /* The bio is not repeated here: the card above already prints the one the account holds now,
+       and a snapshot's copy of it beside the live one is the same sentence twice, one of them out
+       of date. */
 
     if (profile.skills && profile.skills.length) {
       var chips = node('div', 'person-chips');

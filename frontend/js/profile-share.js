@@ -39,6 +39,14 @@
 
     var DATA_IMAGE = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i;
 
+    /* The address a photo the server keeps is served from: bytes in account_media, a 22-character
+       id, and a path that is relative on purpose so the picture follows whatever origin answers the
+       API (backend/lib/media.js). It is a picture this page may draw - refusing it here was why a
+       photo saved in Settings never reached a profile, a shared link or a search result: the row
+       stopped holding the image itself the day the bytes moved to their own table, and every gate
+       that still only knew `https://` and `data:image/` threw the face away. */
+    var MEDIA_PATH = /^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/;
+
     function str(value, max) {
         if (value === null || value === undefined) return '';
         var s = String(value).replace(/\s+/g, ' ').trim();
@@ -54,13 +62,30 @@
         return s;
     }
 
-    /* An image the page may put in an <img src>. A link, or the thumbnail the page encoded. */
+    /* An image the page may put in an <img src>. A link, the thumbnail the page encoded, or the
+       server's own media path. */
     function safeImage(value) {
         var s = value === null || value === undefined ? '' : String(value).trim();
         if (!s || s.length > LIMITS.photo) return '';
         if (/^https:\/\//i.test(s)) return s;
         if (DATA_IMAGE.test(s)) return s;
+        if (MEDIA_PATH.test(s)) return s;
         return '';
+    }
+
+    /* The address to draw that image from. A data image and an https link are already absolute. The
+       server's media path is not, and it is only right on a page the API serves: a page pointed at
+       an API somewhere else (?api=, HYT_API.use) would ask its own origin for it and get nothing. So
+       the path is resolved against the API base when the page knows one, and left alone otherwise. */
+    function mediaSrc(value) {
+        var s = safeImage(value);
+        if (!s || s.charAt(0) !== '/') return s;
+        var base = '';
+        try {
+            base = String((root.HYT_API_CONFIG && root.HYT_API_CONFIG.baseUrl) || root.HYT_API_BASE || '');
+        } catch (err) { base = ''; }
+        if (!base) return s;
+        try { return new URL(s, new URL(base, root.location.href).origin).href; } catch (err) { return s; }
     }
 
     function row(item, titleKey, fromKey) {
@@ -277,7 +302,8 @@
         read: read,
         link: link,
         safeUrl: safeUrl,
-        safeImage: safeImage
+        safeImage: safeImage,
+        mediaSrc: mediaSrc
     };
 
     root.HYT_PROFILE_SHARE = API;
