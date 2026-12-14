@@ -91,6 +91,8 @@
       "region": "",
       "language": "English",
       "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
+      "level": "Beginner",
+      "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
       "descriptionSource": "page"
     },
     {
@@ -101,13 +103,14 @@
       "track": "digital-marketing",
       "faculty": "commerce",
       "isFree": false,
-      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
       "region": "North America",
       "language": "English",
-      "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw"
+      "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
+      "level": "Beginner",
+      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/"
     },
     {
       "id": "course-eg-edraak-01",
@@ -139,7 +142,6 @@
       "language": "",
       "thumbnail": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/ba36b42898988e4581d42067ac439546_1-050f07.jpg",
       "level": "Undergraduate",
-      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
       "topics": [
         "Aerospace Engineering",
         "Civil Engineering",
@@ -154,7 +156,8 @@
       "license": "CC BY-NC-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "feedUrl": "https://api.learn.mit.edu/api/v1/courses/4205/",
-      "descriptionSource": "excerpt"
+      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
+      "descriptionSource": "page"
     },
     {
       "id": "coursera-l31la3mKEe-zFg7heHyXOQ",
