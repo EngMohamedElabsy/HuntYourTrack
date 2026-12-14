@@ -4754,3 +4754,20 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-card-name { font-size: .78rem; font-weight: 800; color: var(--color-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hyt-card-prov .hyt-follow-btn { margin-left: auto; flex: none; }
 .hyt-card-prov .hyt-card-where { flex: none; }
+/* One chip per skill on the back, each in its own colour: he asked for "Python in a blue circle"
+   rather than a comma list, so the skills read as things a reader can scan. The hue comes from the
+   skill name, so the same skill keeps the same colour on every card in the catalogue. */
+.hyt-back-chips { display: flex; flex-wrap: wrap; gap: .32rem; margin-top: .15rem; }
+.hyt-back-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .55rem;
+  border-radius: var(--radius-pill);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: hsl(var(--chip-hue, 210) 80% 78%);
+  background: hsl(var(--chip-hue, 210) 70% 45% / .22);
+  border: 1px solid hsl(var(--chip-hue, 210) 70% 55% / .45);
+}

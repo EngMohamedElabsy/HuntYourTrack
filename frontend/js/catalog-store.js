@@ -1929,7 +1929,19 @@
         // the facts grid prints only the facts this record carries: an internship with no term and
         // no location was drawing an empty bordered box above its first block
         const backFacts = [];
-        if (isCourse && item.duration) backFacts.push(['Duration', item.duration]);
+        /* The record states its length and its hours in one string - "4 weeks of study, 2-3 hours/week"
+           - so the back splits it into the two facts a reader is looking for. Nothing is composed: a
+           record that states only one of them prints only that one, under the name it belongs to. */
+        if (isCourse && item.duration) {
+            const durationText = String(item.duration).trim();
+            const split = /^(.*?),\s*(.*\bhours?\b.*)$/i.exec(durationText);
+            if (split) {
+                backFacts.push(['Length', split[1].trim()]);
+                backFacts.push(['Hours', split[2].trim()]);
+            } else {
+                backFacts.push(['Duration', durationText]);
+            }
+        }
         if (isCourse && difficultyLabel) backFacts.push(['Level', difficultyLabel]);
         if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
@@ -2041,15 +2053,18 @@
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
                             </div>` : ''}
-                            ${isCourse && ownSkills.length ? `<div class="hyt-back-block">
-                                <strong>What it covers</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 6).join(', '))}.</span>
+                            ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
+                                <strong>${isCourse ? 'Skills you gain' : 'What this gets you'}</strong>
+                                <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
+                                    /* one chip per skill, coloured by the skill itself, so a reader scans
+                                       them instead of reading a comma list. The hue is a hash of the name,
+                                       so the same skill is the same colour on every card. */
+                                    let hue = 0;
+                                    for (let i = 0; i < skill.length; i += 1) hue = (hue * 31 + skill.charCodeAt(i)) % 360;
+                                    return `<span class="hyt-back-chip" style="--chip-hue:${hue}">${escapeHtml(skill)}</span>`;
+                                }).join('')}</span>
                             </div>` : ''}
-                            ${ownSkills.length ? `<div class="hyt-back-block">
-                                <strong>${isCourse ? "What you'll practice" : 'What this gets you'}</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</span>
-                            </div>` : ''}
-                            ${(!backFacts.length && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
+                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
                                 ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
                                 : ''}
                         </div>
