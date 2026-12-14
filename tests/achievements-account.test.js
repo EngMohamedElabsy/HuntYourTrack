@@ -306,3 +306,36 @@ test('a certificate that is a document travels the same way a photograph does', 
   assert.strictEqual(refused.body.achievement.file.url, '', 'but never given a public address');
   await call('DELETE', `/api/v1/achievements/${refused.body.achievement.id}`, student);
 });
+
+test('a repository and a post are kept when they are real addresses, and refused when they are not', async () => {
+  const made = await call('POST', '/api/v1/achievements', student, {
+    title: 'A project', profile_kind: 'achievement',
+    repo_url: 'https://github.com/EngMohamedElabsy/HuntYourTrack',
+    linkedin_url: 'https://www.linkedin.com/posts/someone_something-activity-1234',
+  });
+  assert.strictEqual(made.status, 201);
+  assert.strictEqual(made.body.achievement.repo_url, 'https://github.com/EngMohamedElabsy/HuntYourTrack');
+  assert.ok(made.body.achievement.linkedin_url.startsWith('https://www.linkedin.com/posts/'));
+
+  const git = await call('POST', '/api/v1/achievements', student, { title: 'git suffix', repo_url: 'https://github.com/owner/repo.git/' });
+  assert.strictEqual(git.status, 201);
+  assert.strictEqual(git.body.achievement.repo_url, 'https://github.com/owner/repo');
+
+  const plain = await call('POST', '/api/v1/achievements', student, { title: 'nothing attached' });
+  assert.strictEqual(plain.body.achievement.repo_url, '');
+  assert.strictEqual(plain.body.achievement.linkedin_url, '');
+
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', repo_url: 'https://github.com/EngMohamedElabsy' })).status, 400);
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', repo_url: 'https://gitlab.com/owner/repo' })).status, 400);
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', linkedin_url: 'https://www.linkedin.com/in/someone' })).status, 400);
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', linkedin_url: 'javascript:alert(1)' })).status, 400);
+
+  const changed = await call('PATCH', `/api/v1/achievements/${made.body.achievement.id}`, student, { repo_url: 'https://github.com/owner/other' });
+  assert.strictEqual(changed.status, 200);
+  assert.strictEqual(changed.body.achievement.repo_url, 'https://github.com/owner/other');
+  assert.strictEqual(changed.body.achievement.linkedin_url, made.body.achievement.linkedin_url, 'the post is left alone');
+
+  await call('DELETE', `/api/v1/achievements/${made.body.achievement.id}`, student);
+  await call('DELETE', `/api/v1/achievements/${git.body.achievement.id}`, student);
+  await call('DELETE', `/api/v1/achievements/${plain.body.achievement.id}`, student);
+});
