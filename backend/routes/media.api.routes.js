@@ -23,12 +23,13 @@ router.get('/media/:id', asyncHandler(async (req, res) => {
      a link somebody sent last week still shows the certificate after the student withdrew it.
      The owner's own page reads its files through GET /achievements/:id/file instead, with the
      session it already has, so an unpublished picture is still theirs to see. */
+  let owner = null;
   if (media.kind === 'achievement') {
-    const row = await one(
-      'SELECT profile_kind FROM student_achievements WHERE evidence_media_id = ? LIMIT 1',
+    owner = await one(
+      'SELECT profile_kind, file_name FROM student_achievements WHERE evidence_media_id = ? LIMIT 1',
       [req.params.id]
     );
-    if (!row || row.profile_kind === null || row.profile_kind === undefined) {
+    if (!owner || owner.profile_kind === null || owner.profile_kind === undefined) {
       throw new ApiError(404, 'No such image.');
     }
   }
@@ -36,6 +37,15 @@ router.get('/media/:id', asyncHandler(async (req, res) => {
   /* The bytes for an id never change: a new photo is a new id. */
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.set('X-Content-Type-Options', 'nosniff');
+  /* A certificate that is a document opens in the tab it was clicked from, rather than arriving as
+     a download the reader has to find - and it is sandboxed, so a PDF carrying a script cannot run
+     as a page of this origin. Only the two types the store keeps reach this branch. */
+  if (media.mime === 'application/pdf' || media.mime === 'text/plain') {
+    const name = String((owner && owner.file_name) || '').replace(/[^A-Za-z0-9._ -]/g, '').slice(0, 100) || 'certificate';
+    res.set('Content-Disposition', 'inline; filename="' + name + '"');
+    res.set('Content-Security-Policy', "sandbox; default-src 'none'");
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  }
   res.send(media.bytes);
 }));
 
