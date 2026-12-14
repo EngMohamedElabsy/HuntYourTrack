@@ -492,17 +492,27 @@
   }
 
   /* The evidence the account itself holds, which the matcher is allowed to use: the faculty on the
-     account, and the track and faculty of every course the student saved.
+     account, the track the account is on, the skills the account carries, and the track and faculty
+     of every course the student saved.
    *
-   * Both are records rather than guesses - the account row says the faculty, and a saved course's
-   * own row says which track and faculty it is filed under. They are read here, not handed in by
-   * each page, because the surface that draws the cards (the three For you tabs) built its context
-   * from the profile alone: the account's faculty reached no scorer, so a student who had set one
-   * got nothing from it while the dashboard panel went on listing it as something the card knew. */
+   * All of them are records rather than guesses - the account row says the faculty, the wizard, an
+   * enrolment or a CV check wrote the track, a CV check wrote the skills, and a saved course's own
+   * row says which track and faculty it is filed under. They are read here, not handed in by each
+   * page, because the surface that draws the cards (the three For you tabs) built its context from
+   * the profile alone: the account's faculty reached no scorer, so a student who had set one got
+   * nothing from it while the dashboard panel went on listing it as something the card knew.
+   *
+   * The track and the skills are the account's own answer about itself, and they were the two things
+   * the matcher never read: a student whose CV named their track and their skills, and who had not
+   * typed them into the For you form, was scored as if the account were empty. */
   function accountEvidence() {
-    var out = { faculty: '', tracks: [], faculties: [] };
+    var out = { faculty: '', track: '', trackSource: '', skills: [], tracks: [], faculties: [] };
     var u = currentUser();
     if (u && u.faculty) out.faculty = String(u.faculty);
+    var onb = (u && u.onboarding && typeof u.onboarding === 'object') ? u.onboarding : null;
+    out.track = String((u && u.careerTrack) || (onb && onb.careerTrack) || '').trim();
+    out.trackSource = String((u && u.careerTrackSource) || '').trim();
+    out.skills = accountSkills(u, onb);
     var store = window.HYT_CATALOG;
     var favs = (store && typeof store.getFavorites === 'function') ? (store.getFavorites() || {}) : {};
     (Array.isArray(favs.courses) ? favs.courses : []).forEach(function (rawId) {
@@ -513,6 +523,30 @@
       if (c.faculty) out.faculties.push(c.faculty);
     });
     return out;
+  }
+
+  /* The skills the account itself holds, in one list: what the CV check read out of the student's
+   * own file, and what the wizard's answer stored. Three shapes answer for the same fact because
+   * the account row, the lite server and the demo store each put it somewhere slightly different,
+   * and a surface that read only one of them would call an account empty that has skills on it. */
+  function accountSkills(u, onb) {
+    var out = [];
+    var seen = {};
+    function add(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (raw) {
+        var v = String(raw == null ? '' : raw).trim();
+        if (!v) return;
+        var k = v.toLowerCase();
+        if (seen[k]) return;
+        seen[k] = true;
+        out.push(v);
+      });
+    }
+    add(u && u.skills);
+    add(onb && onb.skills);
+    add(u && u.cv && u.cv.skills);
+    return out.slice(0, 40);
   }
 
   /* `extra` is for a surface that knows something the profile does not: the faculty on the
@@ -546,6 +580,23 @@
     var evidence = accountEvidence();
     var extraFaculty = catalogueFaculty(ex.faculty || evidence.faculty);
     if (extraFaculty) ctx.targetFaculties[extraFaculty] = 'account';
+    /* The account's own track, and the skills the account itself carries.
+     *
+     * The track is the strongest single thing the account says about itself - the student picked it
+     * in the wizard, an enrolment set it, or a CV check read it out of their file - so it is kept as
+     * its own source rather than folded in with the tracks the profile merely points at. The skills
+     * are added to the same vocabulary the profile's own list fills, because a card that matches a
+     * skill the student's CV named is a real match whether or not they retyped it here. */
+    var accountTrack = String(evidence.track || '').trim().toLowerCase();
+    if (accountTrack) ctx.targetTracks[accountTrack] = 'account';
+    (evidence.skills || []).forEach(function (raw) {
+      var name = canonicalSkill(raw);
+      if (!name) return;
+      var k = name.toLowerCase();
+      if (ctx.skills[k]) return;
+      ctx.skills[k] = name;
+      ctx.skillCount++;
+    });
     (ex.tracks && ex.tracks.length ? ex.tracks : evidence.tracks).forEach(function (t) {
       var k = String(t || '').trim().toLowerCase();
       if (k) ctx.targetTracks[k] = 'saved';
@@ -577,14 +628,21 @@
       DATA.courses.forEach(function (c) {
         if (!c || !c.track || !Array.isArray(c.skills)) return;
         var hit = 0;
+        var t = skillTracks[c.track] || (skillTracks[c.track] = { hits: 0, skills: {}, faculties: {} });
         c.skills.forEach(function (s) {
           var key = String(s || '').trim().toLowerCase();
           if (!ctx.skills[key]) return;
           hit++;
-          var t = skillTracks[c.track] || (skillTracks[c.track] = { hits: 0, skills: {} });
           t.skills[key] = true;
         });
-        if (hit > 0) skillTracks[c.track].hits += hit;
+        if (hit > 0) {
+          t.hits += hit;
+          /* Which faculties this track's hitting rows are actually filed under, read row by row:
+             the gate below asks whether one of them is the student's own faculty, so the answer has
+             to come from the rows that matched rather than from one faculty guessed for the track. */
+          var rowFaculty = catalogueFaculty(c.faculty || '');
+          if (rowFaculty) t.faculties[rowFaculty] = true;
+        }
       });
       /* A track qualifies on the number of the student's skills it actually teaches, not on how
          many rows happen to mention one of them.
@@ -607,7 +665,26 @@
       ranked.forEach(function (t) {
         var st = skillTracks[t];
         var distinct = Object.keys(st.skills).length;
-        if (distinct >= need && st.hits >= Math.max(3, top * share)) ctx.targetTracks[t] = ctx.targetTracks[t] || 'skills';
+        if (!(distinct >= need && st.hits >= Math.max(3, top * share))) return;
+        /* A track the student's skills reach is still not their track when the account says they
+           are in another faculty.
+         *
+         * This is the defect the owner reported as "the recommendations are wrong: on an account
+           that is not engineering, they are engineering items". Two ordinary skills did it: a
+           profile of Python, Excel and Communication qualified software-engineering, data-science,
+           cloud-devops and ai-deeplearning at two distinct skills each, every course in those four
+           tracks then scored a full track match, and a business student's page 1 became
+           "Architecting for Performance, Security, and Operations" and "Build End-to-End RPA
+           Solutions with UiPath". The faculty on the account only ever added half a signal and
+           never excluded anything, so it could not outvote four tracks the skills had opened.
+         *
+         * The gate is row-level evidence, not a guess about the track: a skill-derived track stays
+           only when one of the rows that taught the student's skills is filed under the student's
+           own faculty. A profile with no faculty on the account is not gated - there is nothing to
+           gate against - and a track the account names itself is never gated, because that is the
+           student saying where they are. */
+        if (extraFaculty && !st.faculties[extraFaculty]) return;
+        ctx.targetTracks[t] = ctx.targetTracks[t] || 'skills';
       });
     }
 
@@ -766,9 +843,12 @@
       if (out.trackSignal !== null) {
         parts.push({ w: WEIGHTS.track, v: out.trackSignal });
         if (out.trackSignal === 1) {
-          out.reasons.push(ctx.targetTracks[track] === 'saved'
+          var trackWhy = ctx.targetTracks[track];
+          out.reasons.push(trackWhy === 'saved'
             ? 'in the track of courses you saved: ' + trackLabel(track)
-            : 'in a track your profile points at: ' + trackLabel(track));
+            : (trackWhy === 'account'
+              ? 'in the track on your account: ' + trackLabel(track)
+              : 'in a track your profile points at: ' + trackLabel(track)));
         } else if (out.trackSignal === 0.5) {
           /* Two facts can put a faculty here, and both are the student's own: the faculty on their
              account, or the faculty of a course they saved. The sentence names the one the match
@@ -812,7 +892,7 @@
     /* A profile with no role and no skills has nothing to measure a percentage against, so the
      * chip names the record the pick actually used instead of printing a fit it cannot know. */
     if (silentProfile) {
-      if (out.trackSignal === 1) out.label = 'in the track you saved';
+      if (out.trackSignal === 1) out.label = ctx.targetTracks[track] === 'account' ? 'in your track' : 'in the track you saved';
       else if (out.trackSignal === 0.5) out.label = 'in your faculty';
     }
 
@@ -847,8 +927,11 @@
       var picked = [];
       var facultySource = facultyMatch ? ctx.targetFaculties[facultyMatch] : '';
       if (facultySource === 'account') picked.push('your faculty (' + facultyLabel(facultyMatch) + ')');
-      if (out.trackSignal === 1) picked.push('the track of courses you saved');
-      else if (facultySource === 'saved') picked.push('the faculty your saved courses are in (' + facultyLabel(facultyMatch) + ')');
+      if (out.trackSignal === 1) {
+        picked.push(ctx.targetTracks[track] === 'account'
+          ? 'the track on your account (' + trackLabel(track) + ')'
+          : 'the track of courses you saved');
+      } else if (facultySource === 'saved') picked.push('the faculty your saved courses are in (' + facultyLabel(facultyMatch) + ')');
       if (picked.length) out.recReason = 'Picked from ' + picked.join(' and ');
     }
     // A posting carries no track and no faculty, so the two signals a course leans on are not
@@ -1790,8 +1873,10 @@
     var faculties = Object.keys(ctx.targetFaculties);
     var ownFaculty = faculties.filter(function (k) { return ctx.targetFaculties[k] === 'account'; });
     var savedFaculty = faculties.filter(function (k) { return ctx.targetFaculties[k] === 'saved'; });
+    var accountTracks = Object.keys(ctx.targetTracks).filter(function (k) { return ctx.targetTracks[k] === 'account'; });
     var savedTracks = Object.keys(ctx.targetTracks).filter(function (k) { return ctx.targetTracks[k] === 'saved'; });
     if (ownFaculty.length) parts.push('your faculty (' + facultyLabel(ownFaculty[0]) + ')');
+    if (accountTracks.length) parts.push('the track on your account (' + trackLabel(accountTracks[0]) + ')');
     if (savedTracks.length) parts.push('the tracks of the courses you saved');
     else if (savedFaculty.length) parts.push('the faculty of the courses you saved');
     return parts.length ? 'Picked from ' + parts.join(' and ') : '';
