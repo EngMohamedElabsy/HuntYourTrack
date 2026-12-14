@@ -577,6 +577,7 @@
         panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]), state.stamps[v.key])
             + '<p class="hyt-cat-view-note">Reading the table\u2026</p>';
         read(v).then(function (all) {
+            publish(v, all);
             if (state.view !== v.key) return;
             paintPanel(v, all);
         });
@@ -649,6 +650,25 @@
         });
     }
 
+    /* The figures card at the head of the section carries the rows these tables hold, so the read
+       that counts a table publishes it: one read, two places that print it, and the card can never
+       say something the table under it does not. The courses table is the collected catalogue plus
+       the rows an administrator typed, so how many of the two it holds is published beside it. */
+    function publish(v, rows) {
+        if (!rows) return;
+        var pub = window.__hytCatTableRows || (window.__hytCatTableRows = {});
+        var changed = pub[v.key] !== rows.length;
+        pub[v.key] = rows.length;
+        if (v.key === 'courses') {
+            var admin = rows.filter(function (r) {
+                return r && String(r.addedBy || '').toLowerCase() === 'admin';
+            }).length;
+            if (pub.coursesAdmin !== admin) changed = true;
+            pub.coursesAdmin = admin;
+        }
+        if (changed) { try { document.dispatchEvent(new CustomEvent('hyt:catrows')); } catch (e) {} }
+    }
+
     function readFor(v) {
         if (v.approvals) {
             var A = window.HYT_APPROVALS;
@@ -663,6 +683,10 @@
         read(v).then(function (rows) {
             var el = document.querySelector('[data-count="' + v.key + '"]');
             if (el && rows) el.textContent = num(rows.length);
+            /* The figures card at the head of the section carries the rows these tables hold, so
+               the read that counts a table publishes it: one read, two places that print it, and
+               the card can never say something the table under it does not. */
+            publish(v, rows);
         }).catch(function () { /* the dash stays: a count nobody read is not printed */ });
     }
 
