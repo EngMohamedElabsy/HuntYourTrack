@@ -101,3 +101,57 @@ test('the directory page loads the codec before the module that uses it', () => 
   assert.match(html, /id="sd-count"/);
   assert.match(html, /id="sd-list"/);
 });
+
+/* The reader asked for controls instead of a paragraph, so the directory carries the two controls a
+ * directory of people is narrowed by - a region and a type - and each is built from the rows the
+ * page read rather than from a vocabulary shipped beside them. */
+test('the directory narrows by name, by region and by type', () => {
+  const rows = doc().profiles;
+
+  const byName = rows.filter((p) => DIR.matchesFilters(p, { q: 'mariam' }));
+  assert.strictEqual(byName.length, 1, 'a name in the directory did not narrow the list to that person');
+  assert.strictEqual(DIR.matchesFilters(byName[0], { q: 'mariam', region: DIR.regionOf(byName[0]) }), true,
+    'a row was dropped by its own region');
+  assert.strictEqual(DIR.matchesFilters(byName[0], { region: 'Atlantis' }), false,
+    'a region nobody is in did not narrow the list');
+
+  const types = DIR.optionsFor(rows, DIR.typeOf);
+  assert.ok(types.length >= 2, 'the demo directory holds one field of study, so the type control cannot narrow anything');
+  const total = types.reduce((t, o) => t + o.count, 0);
+  assert.strictEqual(total, rows.length, 'the type counts do not add up to the rows on the page');
+  for (const option of types) {
+    assert.strictEqual(rows.filter((p) => DIR.matchesFilters(p, { type: option.value })).length, option.count,
+      `the count beside ${option.value} is not the rows that filter leaves`);
+  }
+
+  // One value is not a choice. The demo rows are all in one country, so the region control is not
+  // drawn there - and the same rule draws it the moment a second country is in the list.
+  assert.strictEqual(DIR.optionsFor(rows, DIR.regionOf).length, 1,
+    'the demo directory now holds more than one country: the region control is drawn and this test should say so');
+  const withTwo = rows.concat([{ name: 'Sam Reyes', country: 'Spain', faculty: 'design' }]);
+  assert.strictEqual(DIR.optionsFor(withTwo, DIR.regionOf).length, 2, 'a second country did not produce a second option');
+
+  // The count line says which controls narrowed it, so a short list never reads as a short directory.
+  const line = DIR.filterCountLine(1, rows.length, { q: '', region: '', type: types[0].value },
+    DIR.demoCountLine, 'No demo profile matches');
+  assert.match(line, /^1 of \d+ match /, `the filtered count line reads "${line}"`);
+  assert.match(line, new RegExp(types[0].value.split('-')[0]), 'the count line does not name the type that narrowed it');
+  assert.match(DIR.filterCountLine(0, rows.length, { q: 'zzz' }, DIR.demoCountLine, 'No demo profile matches'),
+    /^No demo profile matches/);
+
+  // No control touched: the sentence is the unfiltered one, not a filtered line with nothing in it.
+  assert.strictEqual(DIR.filterCountLine(rows.length, rows.length, { q: '', region: '', type: '' }, DIR.demoCountLine, ''),
+    DIR.demoCountLine(rows.length));
+
+  // The lede is one line now, not a paragraph: one sentence, and a short one.
+  const lede = DIR.demoLede();
+  assert.ok(lede.length <= 90, `the lede is ${lede.length} characters: a paragraph, not a line`);
+  assert.strictEqual(lede.replace(/[^.]/g, '').length, 1, `the lede carries more than one sentence: "${lede}"`);
+  assert.ok(DIR.serverFailedLede(502).length <= 120, 'the fallback lede is still a paragraph');
+
+  const html = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'students.html'), 'utf8');
+  assert.match(html, /id="sd-region"/, 'students.html has no region control');
+  assert.match(html, /id="sd-type"/, 'students.html has no type control');
+  assert.match(html, /id="sd-region-wrap" hidden/, 'the region control starts hidden: it is drawn only when it can narrow');
+  assert.match(html, /id="sd-type-wrap" hidden/, 'the type control starts hidden: it is drawn only when it can narrow');
+});
