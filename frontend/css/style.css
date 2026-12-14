@@ -2205,8 +2205,12 @@ img {
 /* The section is also .active when it is on screen, and `.hyt-ws-section.active { display: block }`
    has the same specificity as a two-class rule and comes later in this file - which is why the
    panel kept its own height inside a block section. Three classes settle it. */
-.hyt-ws-section.hyt-msg-section.active,
-.hyt-ws-section.hyt-msg-section { display: flex; flex-direction: column; min-height: 0; height: var(--hyt-msg-h, auto); padding-bottom: 0; }
+/* The .active selector is the whole rule. A bare .hyt-ws-section.hyt-msg-section was listed beside
+   it, and two classes beat the one-class `display: none` every section starts with, so the Messages
+   panel was laid out on all eight employer sections: a Messages card with an empty conversation list
+   sat under the Hiring Hub, under Postings, under the applicant board and under Settings, and at 375
+   it filled the first screen of each. A section that is not on screen is not on the page. */
+.hyt-ws-section.hyt-msg-section.active { display: flex; flex-direction: column; min-height: 0; height: var(--hyt-msg-h, auto); padding-bottom: 0; }
 /* Specific enough to beat .hyt-panel-card wherever it is defined: the shell has to be a column
    for the body to own the leftover height, and a later single-class rule was winning. */
 .hyt-ws-section.hyt-msg-section > .hyt-panel-card.hyt-msg-shell {
