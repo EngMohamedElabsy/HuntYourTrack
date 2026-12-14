@@ -3208,6 +3208,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function drawBands(res, model) {
     if (!el.bands) return;
+    /* An empty plan draws no band, no kicker, no heading and no sentence: the canvas holds one
+       control and nothing else. The tab strip already says where the reader is and the search
+       field already says what it does, so a bordered card with a paragraph in it was the third
+       time the same empty box came back in a frame. */
+    if (!items().length) {
+      el.bands.innerHTML = '';
+      if (el.bandCta) el.bandCta.innerHTML = '';
+      /* The button sits on the canvas itself, not inside the scaled world, so it is a control at
+         reading size in the middle of an empty board rather than a mark drawn at the plan's zoom. */
+      var hostBox = document.getElementById('hyt-graph');
+      if (hostBox && !hostBox.querySelector('.hyt-empty-cta')) {
+        var wrap = document.createElement('div');
+        wrap.className = 'hyt-empty-cta';
+        var start = document.createElement('button');
+        start.type = 'button';
+        start.className = 'btn btn-primary btn-sm';
+        start.textContent = 'Add your first box';
+        start.addEventListener('click', function () {
+          var surface = document.getElementById('hyt-roadmap-surface');
+          if (surface) surface.classList.add('own-open');
+          var bar = document.querySelector('.hyt-own-bar');
+          if (bar) bar.open = true;
+          var input = document.getElementById('hyt-own-label');
+          if (input) { try { input.focus(); } catch (e) {} }
+        });
+        wrap.appendChild(start);
+        /* on the host, not on the scaled world: the world is the plan's canvas and is clipped to
+           the notice height when the plan is empty, so a control placed in it landed below the
+           visible edge */
+        hostBox.appendChild(wrap);
+      }
+      return;
+    }
+    var hostStale = document.getElementById('hyt-graph');
+    if (hostStale) {
+      var stale = hostStale.querySelector('.hyt-empty-cta');
+      if (stale) stale.remove();
+    }
     el.bands.innerHTML = '';
     el.bands.setAttribute('width', res.width);
     el.bands.setAttribute('height', res.height);
