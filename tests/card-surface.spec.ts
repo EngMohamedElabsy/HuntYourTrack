@@ -264,35 +264,45 @@ test('dragging across the card\'s own text does not open the card', async ({ pag
   }
 });
 
-test('a provider row opens its provider from a click on the row body', async ({ page }) => {
+test('a provider card turns on a press, and its name opens the provider', async ({ page }) => {
   await page.goto('/pages/providers.html');
-  /* This page paints twice: twelve rows from providers-first.json while the registry is in flight,
-     then the whole registry over them. Reading the first row's href at the first paint and clicking
+  /* This page paints twice: twelve cards from providers-first.json while the registry is in flight,
+     then the whole registry over them. Reading the first card's href at the first paint and clicking
      at its coordinates is a stale-index click, and it failed exactly that way on ba7fa67c's run:
-     the href read was "?id=educba" and the click landed on the row the registry had put in its
-     place (massachusetts-institute-of-technology) - a real provider page, so the pathname
-     assertion one line above passed and only the identity check caught it.
-   *
-   * So the row is named by its own href, not by its position, and the test waits for the page's own
+     the href read was "?id=educba" and the click landed on the card the registry had put in its
+     place (massachusetts-institute-of-technology) - a real provider page, so a pathname assertion
+     alone passed and only the identity check caught it.
+
+   * So the card is named by its own href, not by its position, and the test waits for the page's own
    * settled state first: the count line says what it is showing only once the registry has been
    * read and drawn ("N providers ... showing 60 of N"); during the first paint it says "First 12
-   * providers while the full registry loads". No sleep, and nothing retried on failure. */
+   * providers while the full registry loads". No sleep, and nothing retried on failure.
+
+   * The provider card is the site's flip card, so a press on it turns it over instead of leaving
+   * the page: the way in is the name, which is the card's one link, exactly as on a course card. */
   const count = page.locator('#hyt-prov-count');
   await expect
     .poll(async () => /showing [\d,]+ of [\d,]+/.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
     .toBe(true);
 
-  const link = page.locator('.hyt-prov-row .hyt-prov-name a').first();
+  const link = page.locator('.hyt-prov-card .hyt-prov-card-name a').first();
   await expect(link).toBeAttached({ timeout: 20000 });
   const href = await link.getAttribute('href');
-  expect(href, 'the row names its provider page').toContain('provider.html?id=');
+  expect(href, 'the card names its provider page').toContain('provider.html?id=');
 
-  const row = page.locator('.hyt-prov-row').filter({ has: page.locator('.hyt-prov-name a[href="' + href + '"]') });
-  await expect(row, 'the row that names ' + href + ' is still on the page').toHaveCount(1);
-  const rowHref = await row.locator('.hyt-prov-name a').first().getAttribute('href');
-  expect(rowHref, 'the row still names the provider the click will be measured against').toBe(href);
+  const card = page.locator('.hyt-prov-card').filter({ has: page.locator('.hyt-prov-card-name a[href="' + href + '"]') });
+  await expect(card, 'the card that names ' + href + ' is still on the page').toHaveCount(1);
 
-  await clickCentre(page, row.locator('.hyt-prov-type, .hyt-prov-name').last());
+  /* a press on the card's own face - not on its link, not on a control - turns it */
+  const box = await card.boundingBox();
+  expect(box, 'the card has a box to press').not.toBeNull();
+  await page.mouse.click(box!.x + box!.width - 22, box!.y + box!.height - 14);
+  await expect(card, 'the press turns the card over').toHaveClass(/is-flipped/, { timeout: 5000 });
+
+  /* and the name is the route to the provider's page, on the card's front */
+  await card.locator('.hyt-flip-trigger').filter({ hasText: /Back/i }).click();
+  await expect(card).not.toHaveClass(/is-flipped/);
+  await card.locator('.hyt-prov-card-name a').click();
   await expect
     .poll(() => new URL(page.url()).pathname, { timeout: 5000 })
     .toContain('provider.html');

@@ -2092,21 +2092,13 @@ a[data-saved-link].has-saves svg,
 .hyt-prov-name a:hover { text-decoration: underline; }
 .hyt-prov-meta { font-size: .72rem; color: var(--color-muted-foreground, var(--neutral-500)); white-space: normal; overflow: visible; text-overflow: clip; }
 
-/* The row answers three questions, each on its own line: a quiet label in the left column and the
-   answer beside it. The label column is fixed so the answers line up down the list, which is what
-   makes a list of 5,347 rows scannable. */
-.hyt-prov-facts { display: block; margin: .4rem 0 0; }
-.hyt-prov-facts > div { display: grid; grid-template-columns: 8.6rem minmax(0, 1fr); gap: .18rem .7rem; align-items: baseline; }
-.hyt-prov-facts dt { font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
-.hyt-prov-facts dd { margin: 0; font-size: .78rem; line-height: 1.35; color: var(--color-foreground); overflow-wrap: break-word; }
-.hyt-prov-facts dd a { color: var(--color-primary); text-decoration: none; }
-.hyt-prov-facts dd a:hover { text-decoration: underline; }
-/* On a phone the label sits above its answer: a 6.4rem label column left the value 200px and
-   wrapped "United States - North America" in the middle of the country name. */
-@media (max-width: 700px) {
-  .hyt-prov-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .hyt-prov-facts dt { margin-top: .35rem; }
-}
+/* The provider page's hero carries its five facts as one grid of cells, each a `.hyt-prov-fact`
+   with its label above its value (those rules sit with the hero, further down this file). A second
+   rule set here, written for the directory row's three-question list, keyed off the same
+   `.hyt-prov-facts` class and laid its cells out as label-beside-value: on the provider page it
+   squeezed "United Kingdom" and "www.open.ac.uk" into a 28px column inside a 237px cell, and the
+   five facts read as one cramped band. The row no longer carries that list, so the rule set goes
+   with it and the class belongs to the hero alone. */
 .hyt-prov-side { display: flex; align-items: center; gap: .35rem; flex: none; }
 .hyt-prov-badge { font-size: .68rem; font-weight: 700; padding: .1rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success-600) 12.0%, transparent); color: var(--success-600); white-space: nowrap; }
 .hyt-prov-badge.muted { background: var(--color-muted, var(--neutral-100)); color: var(--color-muted-foreground, var(--neutral-500)); }
@@ -2119,6 +2111,40 @@ a[data-saved-link].has-saves svg,
    only label, so a hidden name left the row with no way in: 31 of the first 60 rows at 1440
    had no link at all once the View pill went. The name stays here, beside the mark. */
 .hyt-prov-list .hyt-prov-row:has(img.hyt-prov-logo.is-wide-img) .hyt-prov-name { display: block; }
+
+/* ---------- the provider card ----------
+   The directory draws the site's flip card, not a row: the front is the mark, the name and the
+   count, the back is what the directory knows about the provider, and a press turns it. The card
+   is the same .hyt-3d-card the catalogues use, so the press, the keyboard trigger, the tilt
+   stand-down and the back/forward reset are the ones already written for it.
+
+   Both faces share one grid cell instead of the back being absolutely placed, so the card is as
+   tall as its taller face and no face is ever cut. */
+.hyt-prov-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: .8rem; align-items: stretch; }
+.hyt-prov-card { min-width: 0; }
+.hyt-prov-card .hyt-3d-inner { display: grid; height: auto; }
+.hyt-prov-card .hyt-3d-face { grid-area: 1 / 1; height: auto; min-height: 100%; padding: .8rem .9rem; }
+.hyt-prov-card .hyt-3d-back { position: relative; inset: auto; transform: rotateY(180deg); }
+.hyt-prov-card-main { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.hyt-prov-card .hyt-prov-logo-slot { width: 44px; height: 44px; flex: 0 0 44px; }
+.hyt-prov-card .hyt-prov-logo-slot img.hyt-prov-logo,
+.hyt-prov-card .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 40px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
+.hyt-prov-card-words { display: flex; flex-direction: column; gap: .12rem; min-width: 0; }
+/* the name wraps instead of being cut: a provider's name is the one thing on the card that has to
+   be whole, and the site's card name truncates with an ellipsis */
+.hyt-prov-card-name { margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.hyt-prov-card-name a { color: inherit; text-decoration: none; }
+.hyt-prov-card-name a:hover { text-decoration: underline; }
+/* the count sits under the name, on its own line, not inside the name's block */
+.hyt-prov-card-count { font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground); }
+.hyt-prov-card-back { display: flex; flex-direction: column; gap: .5rem; height: 100%; }
+.hyt-prov-card-facts { display: grid; gap: .28rem; margin: 0; }
+.hyt-prov-card-facts > div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: .5rem; align-items: baseline; }
+.hyt-prov-card-facts dt { font-size: .62rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-prov-card-facts dd { margin: 0; font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.hyt-prov-card-facts dd a { color: var(--color-primary); text-decoration: none; }
+.hyt-prov-card-facts dd a:hover { text-decoration: underline; }
+.hyt-prov-card-turn { align-self: flex-start; margin-top: auto; }
 
 /* the five filters on one row: the bar wrapped 2 + 3 and left the gap under the widest box,
    so the selects never lined up with each other. On a phone they are one full-width stack. */
