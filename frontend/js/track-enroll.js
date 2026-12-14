@@ -33,7 +33,7 @@
   var TRACK_BY_TITLE_KEY = {
     track1Title: 'fullstack-web',
     track2Title: 'ai-deeplearning',
-    track3Title: 'embedded-systems',
+    track3Title: 'electrical-engineering',
     track4Title: 'fintech'
   };
 
