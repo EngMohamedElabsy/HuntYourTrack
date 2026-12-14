@@ -498,7 +498,10 @@
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (d) {
                     if (!d) return null;
-                    state.stamps[v.key] = (d && d.meta && d.meta.generated) || (d && d.generated) || '';
+                    /* The stamp is this file's own date, never the jobs file's: a row read from counts.json or
+                       providers.json is dated from the `generated` that file carries, and the jobs file's
+                       meta.generated belongs to the page that lists postings (tests/date-fields.test.js). */
+                    state.stamps[v.key] = (d && d.generated) || '';
                     var base = (v.pick(d) || []).map(function (r) {
                         if (!v.manual) return r;
                         var copy = {}; for (var k in r) copy[k] = r[k];
