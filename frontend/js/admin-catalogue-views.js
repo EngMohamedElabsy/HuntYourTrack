@@ -900,6 +900,22 @@
         return pending;
     }
 
+    /* The number the public catalogue would answer with. The card at the head of the section
+       prints the export's own counts, which never move when a course is taken out; this is the
+       other half of that sentence, so the two cannot be read as one number. */
+    function readServed() {
+        var S = window.HYT_SERVER;
+        if (!S || typeof S.request !== 'function') { state.served = null; return Promise.resolve(null); }
+        return S.request('GET', '/admin/courses?visibility=visible&limit=1').then(function (j) {
+            var t = Number(j && j.total);
+            state.served = isFinite(t) ? t : null;
+            return state.served;
+        }, function () {
+            state.served = null;
+            return null;
+        });
+    }
+
     /* The rows an administrator took out of the catalogue are not in any list the site serves to
        a learner - that is what taking one out means - so the table asks for that set by name and
        keeps the row, marked, where a Restore can reach it. A console with no API behind it has no
@@ -911,8 +927,7 @@
         return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then(function (j) {
             var hidden = (j && (j.courses || j.rows)) || [];
             state.hiddenRead = 'ok';
-            state.hiddenTotal = Number((j && j.total) || hidden.length) || 0;
-            var seen = {};
+            state.hiddenTotal = Number((j && j.total) || hidden.length) || 0;            var seen = {};
             list.forEach(function (r) { if (r && r.id) seen[String(r.id)] = 1; });
             var extra = hidden.filter(function (r) { return r && r.id && !seen[String(r.id)]; }).map(function (r) {
                 var copy = {};
@@ -921,7 +936,9 @@
                 copy.__state = 'hidden';
                 return copy;
             });
-            return list.concat(extra);
+            /* and how many the site is serving at all, which is the database's visible count and
+               the one number on this screen a reader can check against the public catalogue */
+            return readServed().then(function () { return list.concat(extra); });
         }, function () {
             /* the read failed: the table still draws, and the line under it says the hidden set
                was not read, which is a fact about this screen and not about the catalogue */
@@ -1098,6 +1115,13 @@
             }).length;
             if (pub.coursesAdmin !== admin) changed = true;
             pub.coursesAdmin = admin;
+            /* the two numbers that move when a course is taken out, published from the read that
+               already asked the server for them */
+            var served = state.served == null ? null : Number(state.served);
+            var hidden = state.hiddenTotal == null ? null : Number(state.hiddenTotal);
+            if (pub.coursesServed !== served || pub.coursesHidden !== hidden) changed = true;
+            pub.coursesServed = served;
+            pub.coursesHidden = hidden;
         }
         if (changed) { try { document.dispatchEvent(new CustomEvent('hyt:catrows')); } catch (e) {} }
     }
