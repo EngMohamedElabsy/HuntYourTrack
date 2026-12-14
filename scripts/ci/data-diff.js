@@ -27,6 +27,7 @@
  *   --identities           compare which rows each side holds, in order, instead of the bytes
  *   --allow-removed FILE   a document whose `removed` ids are legitimately absent from the shipped
  *                          side (course-corrections.json). Only those ids are excused.
+ *   --only a.json,dir/     compare only the files the fetch writes. See the list below.
  *
  * Identity mode still fails on the thing the guard exists for: a harvest that lost a row, or a
  * database that invented one. Field differences are reported as `note` lines, because the export
@@ -36,12 +37,13 @@ const fs = require('fs');
 const path = require('path');
 
 function parseArgs(argv) {
-  const out = { allow: [], identities: false, removed: null };
+  const out = { allow: [], identities: false, removed: null, only: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--fetched') out.fetched = argv[i + 1];
     else if (arg === '--shipped') out.shipped = argv[i + 1];
     else if (arg === '--allow') out.allow = String(argv[i + 1] || '').split(',').filter(Boolean);
+    else if (arg === '--only') out.only = String(argv[i + 1] || '').split(',').filter(Boolean);
     else if (arg === '--identities') out.identities = true;
     else if (arg === '--allow-removed') out.removed = argv[i + 1];
   }
@@ -49,26 +51,32 @@ function parseArgs(argv) {
 }
 
 /**
- * The files the export writes and the fetch does not.
+ * The files the fetch writes, and so the only ones this can compare.
  *
  * The run copies frontend/data aside straight after the fetch and compares that copy with the
- * export. That is the right comparison for the files the fetch writes, and the wrong one for the
- * files it never touches: descriptions/ and country-courses.json are built by the export
- * (scripts/export/frontend-data.js:226 and :87, from backend/lib/dataset-files.js:83-99 and
- * :325-345), so the copy on the fetched side is the last commit, not the fetch's output. Every
- * course the fetch adds or updates then shows up as one row the database "wrote" that the fetch
- * "did not", one file per shard, and the run stops on a comparison of today's export against
- * yesterday's commit. Those files have one owner, the export, and data:check is the guard that
- * compares them with the database. They are skipped here and counted in the summary, so the
- * comparison cannot get quietly smaller without the count saying so.
+ * export. That is the right comparison for a file the fetch writes, and the wrong one for every
+ * file it never touches: the copy on the fetched side is then the last commit, not the fetch's
+ * output. Every course the fetch adds or updates moves providers.json (each provider's course_count),
+ * provider-courses.json (one listing per provider) and every shard under descriptions/ (the export
+ * builds them, scripts/export/frontend-data.js:226), so the run stops on a comparison of today's
+ * export against yesterday's commit, one file per shard and one key per country. A skip list was
+ * tried first and had to be extended every time the export gained a file; naming the files that do
+ * have a fetch side cannot fall behind that way. Everything left out has one owner, the export, and
+ * data:check is the guard that compares it with the database.
+ *
+ * Written by scripts/ingestion/reverse-api-ingestion.js and scripts/ingestion/ats-jobs-ingestion.js.
  */
-const EXPORT_ONLY = [
-  { prefix: 'descriptions/', label: 'descriptions/' },
-  { name: 'country-courses.json', label: 'country-courses.json' },
+const FETCH_WRITTEN = [
+  'courses-catalog.json',
+  'opportunities.json',
+  'jobs-live.json',
+  'job-descriptions/',
 ];
 
-function isExportOnly(name) {
-  return EXPORT_ONLY.some((entry) => (entry.prefix ? name.startsWith(entry.prefix) : name === entry.name));
+/** a file this run compares: named in --only, or everything when --only is absent */
+function selects(name, only) {
+  if (!only.length) return true;
+  return only.some((entry) => (entry.endsWith('/') ? name.startsWith(entry) : name === entry));
 }
 
 /** every .json file under a tree, as paths relative to it */
@@ -224,9 +232,9 @@ function explainIdentities(wantText, haveText, excused) {
 
 /* ------------------------------------------------------------------ run */
 
-const { fetched, shipped, allow, identities, removed } = parseArgs(process.argv.slice(2));
+const { fetched, shipped, allow, identities, removed, only } = parseArgs(process.argv.slice(2));
 if (!fetched || !shipped) {
-  console.error('usage: node scripts/ci/data-diff.js --fetched <dir> --shipped <dir> [--allow a.json,b.json] [--identities] [--allow-removed FILE]');
+  console.error('usage: node scripts/ci/data-diff.js --fetched <dir> --shipped <dir> [--allow a.json,b.json] [--only a.json,dir/] [--identities] [--allow-removed FILE]');
   process.exit(2);
 }
 if (!fs.existsSync(fetched) || !fs.existsSync(shipped)) {
@@ -266,7 +274,7 @@ let allowedDiffs = 0;
 let noted = 0;
 let exportOnly = 0;
 for (const name of names) {
-  if (isExportOnly(name)) {
+  if (!selects(name, only)) {
     // written by the export, checked by data:check; not the fetch's to write
     exportOnly += 1;
     continue;
@@ -318,5 +326,8 @@ const compared = names.length - allowedDiffs - exportOnly;
 console.log(`fetch and database agree on ${compared} file(s)${allowedDiffs ? `, ${allowedDiffs} moved to the database` : ''}${identities ? `, ${noted} by row identity` : ''}`);
 if (exportOnly) {
   // named, not just counted: a file that stops being compared has to be visible in the run log
-  console.log(`not compared: ${exportOnly} file(s) under ${EXPORT_ONLY.map((entry) => entry.label).join(' and ')}, written by the export and checked by data:check (of ${names.length} in the two trees)`);
+  const skipped = only.length
+    ? `${exportOnly} file(s) the fetch does not write (${FETCH_WRITTEN.join(', ')} are the ones it does)`
+    : `${exportOnly} file(s), written by the export and checked by data:check`;
+  console.log(`not compared: ${skipped} (of ${names.length} in the two trees)`);
 }
