@@ -455,6 +455,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var countEl = document.getElementById('hyt-provider-courses-count');
     var grid = document.getElementById('hyt-provider-courses');
     var pagEl = document.getElementById('hyt-provider-courses-pag');
+    /* the sentence that dates the opportunities count. It was used below without being declared in
+       this function, which threw a ReferenceError on every address that named another provider and
+       is the whole of the dead end those cards landed on. */
+    var oppsNote = document.getElementById('hyt-provider-opps-note');
     var user = account.user || {};
     var answer = account.own || {};
     var own = answer.status === 200 && answer.body && answer.body.provider ? answer.body : null;
@@ -494,46 +498,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     band.innerHTML = who()
       + '<span class="hyt-prov-account-what">' + esc(p.name) + ' · provider account · read-only</span>'
       + (elsewhere ? '<span class="hyt-prov-account-what">· this address asks for ' + esc(asked) + '</span>' : '')
+      /* On another provider's address the seat's own page is one press away, and it is named:
+         the reader is signed in, and the page under this band is not theirs. */
+      + (elsewhere ? '<a class="btn btn-outline btn-sm" href="provider.html?id='
+          + encodeURIComponent(ownSlug) + '">Your own page: ' + esc(p.name) + '</a>' : '')
       /* The one way from this page to the settings surface: the seat has no workspace, so its own
          page is where the door has to be. */
       + '<a class="btn btn-outline btn-sm" href="provider-settings.html">Settings</a>';
 
-    /* The address names a provider that is not this account's. The page says so where the reader
-       is looking - in place of the hero - rather than drawing this account's provider under a link
-       that promised another one, and it asks the server for the rows it was told to show so the
-       refusal is the server's, printed as it came. */
+    /* The address names a provider that is not this account's.
+
+       Every card in the directory points here, so a provider seat that presses one is a reader of
+       the public record like anybody else, and the page it lands on is that record: the same rows
+       from the same directory files an anonymous visitor gets, under a band that says whose seat
+       is reading and where the seat's own page is.
+
+       This branch used to draw a refusal instead, and it drew it by replacing the hero - which took
+       the name and the subtitle out of the document - then threw a ReferenceError on `oppsNote`
+       before it could finish, so the page fell through to the public reader with no hero left and
+       printed "could not be loaded" over a card that had simply been clicked.
+
+       Nothing account-scoped is asked for on this address: no /provider read is made at all, so the
+       server's rule that a seat reads only its own rows (backend/routes/provider.api.routes.js,
+       /provider/courses with a foreign ?provider=) is not relaxed here - there is nothing to
+       refuse, because the public record is not an account's rows. */
     if (elsewhere) {
-      document.title = 'That page is not yours · HuntYourTrack';
-      hero.innerHTML = '<div class="hyt-prov-hero-head"><div>'
-        + '<h1>That page belongs to another provider</h1>'
-        + '<p class="hyt-prov-hero-sub">This address asks for <code>' + esc(asked) + '</code>. '
-        + 'You are signed in as ' + esc(user.name || '') + ', and a provider account reads its own page and its own courses only. '
-        + 'Nothing of that provider\'s is shown here.</p></div></div>'
-        + '<div class="hyt-prov-hero-actions"><a class="btn btn-primary" href="provider.html?id='
-        + encodeURIComponent(ownSlug) + '">Open your own page: ' + esc(p.name) + '</a></div>';
-      facts.innerHTML = '';
-      actions.innerHTML = '';
-      titleEl.textContent = 'Another provider\'s courses';
-      countEl.textContent = '';
-      pagEl.innerHTML = '';
-      var oppsTitle = document.getElementById('hyt-provider-opps-title');
-      var oppsCount = document.getElementById('hyt-provider-opps-count');
-      var oppsRoot = document.getElementById('hyt-provider-opps');
-      if (oppsTitle) oppsTitle.textContent = '';
-      if (oppsCount) oppsCount.textContent = '';
-      // the section is emptied, so the sentence that dates its count goes with it: a snapshot line
-      // under no heading dates nothing
-      if (oppsNote) oppsNote.hidden = true;
-      if (oppsRoot) oppsRoot.innerHTML = '';
-      grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Asking the server for that page...</p>';
-      window.HYT_PROVIDER_CALL('/provider/courses?provider=' + encodeURIComponent(asked) + '&limit=1').then(function (r) {
-        var sentence = (r.body && (r.body.error || r.body.message))
-          || 'The server refused that page, so nothing of theirs is shown here.';
-        grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">The server answered <strong>'
-          + esc(String(r.status)) + '</strong>: ' + esc(sentence) + '</p>'
-          + '<p class="hyt-rm-none" style="grid-column:1/-1;margin-top:.6rem;">Your own page is '
-          + '<a href="provider.html?id=' + encodeURIComponent(ownSlug) + '">' + esc(p.name) + '</a>.</p>';
-      });
+      var messagesSection = document.getElementById('hyt-provider-messages');
+      if (messagesSection) messagesSection.hidden = true;
+      renderPublicPage(asked);
       return;
     }
 
