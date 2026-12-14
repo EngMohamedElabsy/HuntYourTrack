@@ -98,8 +98,10 @@ test('the store records evidence and refuses a claim it cannot hold', async () =
 
   assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'x', link: 'javascript:alert(1)' })).status, 400);
   assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: '' })).status, 400);
-  const huge = 'data:text/plain;base64,' + 'A'.repeat(500000);
-  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'big', file: { name: 'big.pdf', data: huge } })).status, 413);
+  /* A certificate is now kept in the store, so the cap that matters is the store's 2 MB rather than
+     the 315 KB a base64 data URL in the row allowed. Over it, the answer is still a refusal. */
+  const huge = 'data:text/plain;base64,' + 'A'.repeat(3000000);
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, { title: 'big', file: { name: 'big.txt', data: huge } })).status, 413);
 });
 
 test('with no session there is nothing to read and nothing to write', async () => {
@@ -256,4 +258,51 @@ test('a certificate picture answers a stranger only while its row is on the publ
 
   await call('DELETE', `/api/v1/achievements/${row.id}`, student);
   assert.strictEqual((await fetch(base + url)).status, 404, 'deleted, and the picture is gone with it');
+});
+
+test('a certificate that is a document travels the same way a photograph does', async () => {
+  /* A certificate is a PDF more often than it is a photo. It is kept in the same store, carried by
+     the same address, and it answers a stranger only while its row is on the public profile - and
+     it is served as a document, inline, sandboxed, never as a page of this origin. */
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'utf8');
+  const created = await call('POST', '/api/v1/achievements', student, {
+    title: 'Data Structures certificate', profile_kind: 'certificate',
+    file: { name: 'certificate.pdf', type: 'application/pdf', size: pdf.length, data: 'data:application/pdf;base64,' + pdf.toString('base64') },
+  });
+  assert.strictEqual(created.status, 201);
+  const row = created.body.achievement;
+  assert.strictEqual(row.file.type, 'application/pdf');
+  assert.strictEqual(row.file.data, '', 'the document is not carried in the row');
+  assert.match(row.file.url, /^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/);
+
+  const served = await fetch(base + row.file.url);
+  assert.strictEqual(served.status, 200, 'a published row\'s document is readable by a stranger');
+  assert.strictEqual(served.headers.get('content-type'), 'application/pdf');
+  assert.match(served.headers.get('content-disposition') || '', /^inline;/, 'it opens rather than downloads');
+  assert.match(served.headers.get('content-security-policy') || '', /sandbox/, 'and it cannot run as a page of this origin');
+  assert.strictEqual(served.headers.get('x-content-type-options'), 'nosniff');
+  assert.ok(Buffer.from(await served.arrayBuffer()).equals(pdf), 'the bytes that come back are the bytes that went in');
+
+  const ownerFile = await fetch(base + '/api/v1/achievements/' + row.id + '/file', { headers: { Authorization: 'Bearer ' + student } });
+  assert.strictEqual(ownerFile.status, 200);
+  assert.strictEqual(ownerFile.headers.get('content-type'), 'application/pdf');
+
+  const off = await call('PATCH', `/api/v1/achievements/${row.id}`, student, { profile_kind: null });
+  assert.strictEqual(off.status, 200);
+  assert.strictEqual((await fetch(base + row.file.url)).status, 404, 'off the public profile, the document stops answering');
+  assert.strictEqual((await fetch(base + '/api/v1/achievements/' + row.id + '/file', { headers: { Authorization: 'Bearer ' + student } })).status, 200,
+    'and the owner still has it');
+
+  await call('DELETE', `/api/v1/achievements/${row.id}`, student);
+  assert.strictEqual((await fetch(base + row.file.url)).status, 404, 'deleted, and the document is gone with it');
+
+  /* A type the store does not keep is still refused rather than served as whatever it says it is. */
+  const html = Buffer.from('<script>alert(1)</script>', 'utf8');
+  const refused = await call('POST', '/api/v1/achievements', student, {
+    title: 'A page', file: { name: 'page.html', type: 'text/html', data: 'data:text/html;base64,' + html.toString('base64') },
+  });
+  assert.strictEqual(refused.status, 201, 'the row is saved');
+  assert.strictEqual(refused.body.achievement.file.kept, true, 'with the file kept as it always was');
+  assert.strictEqual(refused.body.achievement.file.url, '', 'but never given a public address');
+  await call('DELETE', `/api/v1/achievements/${refused.body.achievement.id}`, student);
 });
