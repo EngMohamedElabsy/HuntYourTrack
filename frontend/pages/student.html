@@ -646,6 +646,7 @@
             <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" id="cv-choose-btn" aria-controls="cv-file-input">Choose a CV file</button>
               <span class="text-muted" id="cv-file-name" style="font-size:.85rem;">No file chosen yet</span>
+              <span id="cv-file-open" style="font-size:.85rem;font-weight:600;"></span>
               <div id="cv-save-status" role="status" aria-live="polite" style="font-size:.85rem;font-weight:600;margin-top:.35rem;"></div>
             </div>
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" hidden />
@@ -670,6 +671,7 @@
               </div>
             </div>
             <div style="font-weight:700;margin-bottom:0.2rem;">Skills found</div>
+            <p class="text-muted" id="cv-track-line" style="font-size:.82rem;margin:.1rem 0 .35rem;" hidden></p>
             <div id="ats-score-label" class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">Nothing checked yet</div>
             <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Choose a CV above and the check reads it, scores it against the catalogue and lists the skills it finds.</div>
           </div>
@@ -2847,13 +2849,13 @@
           el.style.color = ok ? 'var(--success-600)' : 'var(--danger-600)';
         }
 
-        async function saveCvToAccount(payload) {
+        async function saveCvToAccount(payload, file) {
           if (window.HYT_READ_ONLY || !window.HYT_API || typeof window.HYT_API.saveCv !== 'function') {
             cvSay('Not saved: this preview has no server behind it.', false);
             return null;
           }
           try {
-            var saved = await window.HYT_API.saveCv(payload);
+            var saved = await window.HYT_API.saveCv(payload, file || null);
             cvSay('Saved to your account: it is here after a reload, and on the pages that read it.', true);
             return saved;
           } catch (error) {
@@ -2873,6 +2875,34 @@
           var when = cv.checkedAt ? new Date(cv.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
           var nameEl = document.getElementById('cv-file-name');
           if (nameEl) nameEl.textContent = cv.fileName + (when ? ' (checked ' + when + ')' : '');
+          /* The file the account kept, one press away. The record answers with a url only when the
+             bytes are actually stored (GET /auth/cv/file), so a link is never offered for a name. */
+          var openEl = document.getElementById('cv-file-open');
+          if (openEl) {
+            openEl.textContent = '';
+            if (cv.file && cv.file.url) {
+              var openLink = document.createElement('a');
+              openLink.href = cv.file.url;
+              openLink.target = '_blank';
+              openLink.rel = 'noopener';
+              openLink.textContent = 'Open the file';
+              openEl.appendChild(openLink);
+            }
+          }
+          /* The track the skills point at, on the account and named in the ladder's own words. */
+          var trackEl = document.getElementById('cv-track-line');
+          if (trackEl) {
+            if (cv.track && cv.track.id) {
+              trackEl.textContent = 'Track this CV points at: ' + cv.track.name
+                + (cv.track.named && cv.track.named.length
+                  ? ' (' + cv.track.named.length + ' of its skills named by that track\u2019s ladder)'
+                  : '');
+              trackEl.hidden = false;
+            } else {
+              trackEl.textContent = '';
+              trackEl.hidden = true;
+            }
+          }
           if (cv.score === null || cv.score === undefined) {
             cvSay('This CV is saved with your account' + (when ? ', checked ' + when : '') + ', but the check returned no figure.', true);
             return;
@@ -3112,8 +3142,9 @@
                 score: ats,
                 max: Number(data.atsScoreMax) || null,
                 postings: matches.length,
+                gaps: gaps.length,
                 skills: skills.map(function (sk) { return typeof sk === 'string' ? sk : (sk.name || sk.skill || ''); }).filter(Boolean)
-              });
+              }, file);
               var ringEl = document.getElementById('cv-ats-ring');
               if (ringEl && window.HYT_CHARTS && window.HYT_LAST_ATS.max > 0) {
                 ringEl.innerHTML = window.HYT_CHARTS.ring({ value: ats, total: window.HYT_LAST_ATS.max, big: String(ats), aria: 'CV readiness ' + ats + ' of ' + window.HYT_LAST_ATS.max });

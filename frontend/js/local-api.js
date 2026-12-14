@@ -664,14 +664,22 @@
   function publicCv(user) {
     var cv = user && user.cv;
     if (!cv || !cv.text) return null;
+    /* The shape the two servers answer, field for field. This build keeps the text and nothing
+       else: there is no account here to hold a document, so `file` is null and the pages draw the
+       record without offering a link that would not open. */
     return {
       fileName: cv.fileName || '',
       score: cv.score === undefined ? null : cv.score,
       max: cv.max === undefined ? null : cv.max,
       skills: Array.isArray(cv.skills) ? cv.skills : [],
       postings: cv.postings === undefined ? 0 : cv.postings,
+      gaps: cv.gaps === undefined ? null : cv.gaps,
       checkedAt: cv.checkedAt || null,
       characters: String(cv.text || '').length,
+      track: cv.track && cv.track.id ? cv.track : null,
+      file: null,
+      atsScore: cv.score === undefined ? null : cv.score,
+      profileUpdatedAt: cv.checkedAt || null,
     };
   }
 
@@ -704,6 +712,7 @@
         .filter(Boolean)
         .slice(0, CV_MAX_SKILLS),
       postings: postings,
+      gaps: body.gaps === undefined || body.gaps === null ? null : Number(body.gaps),
       checkedAt: new Date().toISOString(),
     };
     write(doc);

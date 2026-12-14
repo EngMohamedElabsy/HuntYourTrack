@@ -260,7 +260,10 @@
         }
         const config = options || {};
         const headers = { Accept: 'application/json' };
-        const hasBody = config.body !== undefined;
+        /* A FormData body writes its own Content-Type, boundary and all: setting the header here
+           would make the request unreadable to the route that parses it. */
+        const hasForm = config.formData !== undefined;
+        const hasBody = config.body !== undefined && !hasForm;
 
         if (hasBody) headers['Content-Type'] = 'application/json';
         if (config.auth) {
@@ -284,7 +287,7 @@
                 response = await fetch(`${API_BASE}${path}`, {
                     method: config.method || 'GET',
                     headers,
-                    body: hasBody ? JSON.stringify(config.body) : undefined
+                    body: hasForm ? config.formData : (hasBody ? JSON.stringify(config.body) : undefined)
                 });
             } catch (err) {
                 // The base is named because the two failures are different jobs for the reader:
@@ -573,9 +576,24 @@
          * this existed a check lived in one page load: the dashboard's CV readiness card vanished
          * on a reload and the card asked for the same file again.
          */
-        async saveCv(cv = {}) {
+        async saveCv(cv = {}, file = null) {
             if (serverIsOff()) throw apiRequired('Saving your CV');
-            const res = await apiRequest('/auth/cv', { method: 'PUT', auth: true, body: cv });
+            /* The file goes with the record when the page has it, and the server reads its own copy
+               for the text: the account then holds the document that was checked, not its name. */
+            let res;
+            if (file && typeof FormData !== 'undefined') {
+                const form = new FormData();
+                form.append('file', file, file.name || 'cv');
+                ['fileName', 'score', 'max', 'postings', 'gaps'].forEach((key) => {
+                    if (cv[key] === undefined || cv[key] === null) return;
+                    form.append(key, String(cv[key]));
+                });
+                if (Array.isArray(cv.skills)) form.append('skills', JSON.stringify(cv.skills));
+                if (cv.text) form.append('text', String(cv.text));
+                res = await apiRequest('/auth/cv', { method: 'PUT', auth: true, formData: form });
+            } else {
+                res = await apiRequest('/auth/cv', { method: 'PUT', auth: true, body: cv });
+            }
             if (!res || !res.cv) throw new Error('The server did not return the saved CV.');
             return res.cv;
         },
