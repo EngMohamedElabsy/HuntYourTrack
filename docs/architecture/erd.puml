@@ -159,6 +159,7 @@ package "Identity and access" {
       started_on : date
       ended_on : date
       hours : decimal(6,1)
+      evidence_media_id : char(22)
   }
   entity "sessions" as sessions {
       id : varchar(64)

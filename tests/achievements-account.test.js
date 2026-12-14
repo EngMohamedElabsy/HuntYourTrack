@@ -177,3 +177,44 @@ test('the dates and the hours a student chose are kept, and nothing is invented'
   await call('DELETE', `/api/v1/achievements/${made.body.achievement.id}`, student);
   await call('DELETE', `/api/v1/achievements/${plain.body.achievement.id}`, student);
 });
+
+test('a picture of a certificate is kept once, at an address the page can draw', async () => {
+  /* The case the row used to lose: a photograph of a certificate. It is not a data URL in the
+     row (that cap was 315 KB and a phone writes megabytes), it is one image in the media store
+     with a URL on the row - and the page can put that URL in an <img>. */
+  const bytes = Buffer.alloc(900 * 1024, 7);
+  const data = 'data:image/png;base64,' + bytes.toString('base64');
+  const created = await call('POST', '/api/v1/achievements', student, {
+    title: 'Certificate photograph', issuer: 'Coursera', profile_kind: 'achievement',
+    link: 'https://coursera.org/verify/photo1',
+    file: { name: 'certificate.png', type: 'image/png', size: bytes.length, data },
+  });
+  assert.strictEqual(created.status, 201, 'a 900 KB image is under the store\'s 2 MB');
+  const row = created.body.achievement;
+  assert.strictEqual(row.evidence_type, 'file');
+  assert.strictEqual(row.file.kept, true);
+  assert.strictEqual(row.file.type, 'image/png');
+  assert.strictEqual(row.file.data, '', 'the bytes are not carried in the row');
+  assert.match(row.file.url, /^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/);
+
+  const read = await call('GET', '/api/v1/achievements', student);
+  const stored = read.body.achievements.find((r) => r.id === row.id);
+  assert.strictEqual(stored.file.url, row.file.url, 'the same address comes back after a reload');
+
+  const image = await fetch(base + row.file.url);
+  assert.strictEqual(image.status, 200, 'the address serves the picture');
+  assert.strictEqual(image.headers.get('content-type'), 'image/png');
+  const served = Buffer.from(await image.arrayBuffer());
+  assert.strictEqual(served.length, bytes.length);
+  assert.ok(served.equals(bytes), 'the bytes that come back are the bytes that went in');
+
+  /* Over the store's own cap the answer says so, and the record is not half-written. */
+  const tooBig = 'data:image/png;base64,' + Buffer.alloc(3 * 1024 * 1024, 9).toString('base64');
+  assert.strictEqual((await call('POST', '/api/v1/achievements', student, {
+    title: 'Huge photograph', file: { name: 'huge.png', type: 'image/png', data: tooBig },
+  })).status, 413);
+
+  /* Deleting the row takes the picture with it: an image nothing lists must not stay served. */
+  assert.strictEqual((await call('DELETE', `/api/v1/achievements/${row.id}`, student)).status, 200);
+  assert.strictEqual((await fetch(base + row.file.url)).status, 404, 'the picture went with the row');
+});

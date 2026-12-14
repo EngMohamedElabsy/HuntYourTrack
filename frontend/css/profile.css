@@ -183,6 +183,30 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
 
 .pf-section-title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semi); color: var(--text); }
 .pf-section-count { flex: 0 0 auto; }
+/* ── the files behind the rows ──────────────────────────────────────────── */
+
+/* The certificates themselves, as pictures. The rows are the record; this is the thing the record
+   is about, and a reader who wants to check one should not have to take the row's word for it. */
+.pf-gallery-block { margin: var(--space-2) 0 var(--space-4); }
+.pf-gallery-label { margin: 0 0 var(--space-2); font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+/* Tiles the size of a thumbnail, left to right, rather than a grid that stretches one picture
+   across a whole card: two certificates are two thumbnails, not two columns of nothing. */
+.pf-gallery { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.pf-gallery-tile {
+  flex: 0 1 140px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  overflow: hidden;
+  text-decoration: none;
+}
+.pf-gallery-shot { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-sunken); }
+.pf-gallery-caption { padding: 0 var(--space-2) var(--space-2); font-size: var(--text-xs); color: var(--text); overflow-wrap: anywhere; }
+
 .pf-rows { list-style: none; margin: 0; padding: 0; }
 .pf-row {
   display: grid;

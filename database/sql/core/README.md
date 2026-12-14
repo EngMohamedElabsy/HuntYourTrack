@@ -38,6 +38,7 @@ not a sort of the file names.
 | 54 | `054_thread_peer_category.sql` | a student-to-student conversation is its own category, not an admin thread |
 | 55 | `055_accounts_full_name_ar.sql` | an account can carry its Arabic name, with a generated column holding the folded form the people search compares |
 | 58 | `058_account_media.sql` | the bytes behind an account photo, stored once, with a URL in the row |
+| 60 | `060_achievement_evidence_media.sql` | the picture of a certificate is stored the same way, and the achievement row keeps its id |
 
 ## Tables it owns
 
