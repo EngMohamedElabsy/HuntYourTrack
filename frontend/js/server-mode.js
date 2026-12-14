@@ -195,6 +195,18 @@
            it the only visible sign was the posting disappearing from the student side. */
         return Object.assign({}, posting, { backToReview: data.backToReview === true });
       },
+      /* Stop is the take-down that can be undone, and restore undoes it. Neither is remove: the
+         row and the admin's decision stay, and the board filter reads stopped_at. */
+      stop: async function (postingId) {
+        needSession();
+        var data = await request('POST', '/opportunities/' + encodeURIComponent(postingId) + '/stop');
+        return data && data.posting;
+      },
+      restore: async function (postingId) {
+        needSession();
+        var data = await request('POST', '/opportunities/' + encodeURIComponent(postingId) + '/restore');
+        return data && data.posting;
+      },
       remove: async function (postingId) {
         needSession();
         return request('DELETE', '/opportunities/' + encodeURIComponent(postingId));
