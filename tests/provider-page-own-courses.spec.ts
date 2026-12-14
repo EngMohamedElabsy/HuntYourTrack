@@ -54,10 +54,16 @@ test('the provider seat sees its own courses group, and the number over it is th
   await signedInAsTheProviderSeat(page);
   await page.goto('/pages/provider.html?id=' + OWN_SLUG + '&api=' + encodeURIComponent(LITE));
 
-  /* the page asks /provider/me for the facts, then /provider/courses for the rows; the group
-     settles when that second read lands, so the settled state is polled for rather than read once */
+  /* The page asks /provider/me for the facts, /provider/courses for the rows, and the opportunities
+     and jobs files for the other kinds. paintKinds() runs as each of those lands and hides every
+     kind whose count is zero, so the settled state is the one to assert: the rows drawn AND the
+     opportunities file landed, which is the paint that used to hide the group. Reading it earlier
+     would measure a page that has not finished deciding what to show. */
   await expect
     .poll(async () => (await readOwnPage(page)).cards, { timeout: 30000, message: 'the seat\'s own courses are drawn' })
+    .toBeGreaterThan(0);
+  await expect
+    .poll(async () => page.evaluate(() => (document.getElementById('hyt-provider-opps')?.textContent || '').trim().length), { timeout: 30000, message: 'the opportunities group has been painted' })
     .toBeGreaterThan(0);
 
   const own = await readOwnPage(page);
@@ -74,4 +80,51 @@ test('the provider seat sees its own courses group, and the number over it is th
   /* and the page does not say two different things about the same number */
   expect(own.stripCourses, 'the fact strip records the seat\'s courses').toBeGreaterThan(0);
   expect(Number((own.head.match(/^([\d,]+)/) || [])[1]?.replace(/,/g, '')), 'the number over the group is the fact strip\'s').toBe(own.stripCourses);
+});
+
+/* The internships group's sentence names what the provider publishes, and the own page handed it an
+   empty course list: "It carries neither courses nor internships yet" for a provider whose fact
+   strip says 337. The group is hidden while it has no internships, which is how a wrong sentence
+   sat in the document unseen. The sentence is read here in the DOM whether or not the group is
+   drawn, because the rule is that the page never holds a sentence it cannot stand behind. */
+test('the seat\'s own page does not claim a provider with courses carries none', async ({ page }) => {
+  await signedInAsTheProviderSeat(page);
+  await page.goto('/pages/provider.html?id=' + OWN_SLUG + '&api=' + encodeURIComponent(LITE));
+
+  /* the opportunities file lands after /provider/me; the sentence is written when it does */
+  await expect
+    .poll(async () => page.evaluate(() => (document.getElementById('hyt-provider-opps')?.textContent || '').replace(/\s+/g, ' ').trim()), { timeout: 30000, message: 'the internships group says something' })
+    .toContain('carries no internships');
+
+  const said = await page.evaluate(() => ({
+    opps: (document.getElementById('hyt-provider-opps')?.textContent || '').replace(/\s+/g, ' ').trim(),
+    strip: Number((document.querySelector('#hyt-provider-facts .hyt-prov-fact dd')?.textContent || '').replace(/,/g, '')),
+    courses: Number(((document.querySelectorAll('#hyt-provider-facts .hyt-prov-fact dd')[4]?.textContent) || '').replace(/[^\d]/g, '')),
+  }));
+  expect(said.opps, 'the sentence does not deny the courses the page is holding').not.toContain('neither courses nor internships');
+  expect(said.courses, 'the seat\'s provider has courses to name').toBeGreaterThan(0);
+  expect(said.opps, 'and the sentence names that number').toContain(String(said.courses));
+});
+
+/* A read of the seat's own courses that fails used to write its sentence into the same section the
+   kinds bar hides when it holds no rows, so the failure was unreachable: the seat saw the fact strip
+   and nothing under it. The failure is the content of that section now, and the count line above it
+   is emptied rather than left printing a number over a box the page could not fill. */
+test('a failed read of the seat\'s own courses says so instead of showing nothing', async ({ page }) => {
+  await signedInAsTheProviderSeat(page);
+  await page.route('**/api/v1/provider/courses*', (route) => route.fulfill({
+    status: 500,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'The catalogue could not be read just now.' }),
+  }));
+  await page.goto('/pages/provider.html?id=' + OWN_SLUG + '&api=' + encodeURIComponent(LITE));
+
+  /* the failure lands with the courses read, but the section is hidden by the paint that follows the
+     other files, so the settled state is what is asserted */
+  await expect
+    .poll(async () => page.evaluate(() => (document.getElementById('hyt-provider-opps')?.textContent || '').trim().length), { timeout: 30000, message: 'the kinds have been painted' })
+    .toBeGreaterThan(0);
+  await expect(page.locator('section[data-prov-kind="courses"]')).toBeVisible();
+  await expect(page.locator('#hyt-provider-courses')).toContainText('could not be read');
+  await expect(page.locator('#hyt-provider-courses-count'), 'no number over a box the page could not fill').toHaveText('');
 });
