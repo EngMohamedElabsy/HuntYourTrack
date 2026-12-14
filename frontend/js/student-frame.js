@@ -123,7 +123,10 @@
     if (byType.internship) parts.push(byType.internship + ' ' + plural(byType.internship, 'internship'));
     if (byType.job) parts.push(byType.job + ' ' + plural(byType.job, 'job'));
     if (byType.provider) parts.push(byType.provider + ' ' + plural(byType.provider, 'provider'));
-    var savedCaption = parts.length ? parts.join(', ') : 'Nothing saved yet';
+    /* Nothing saved is the figure itself, so the caption under it would repeat the zero. The other
+       three captions each carry a fact the figure does not - a share, a reason for the dash, a
+       denominator - and only this one had nothing of its own to say. */
+    var savedCaption = parts.length ? parts.join(', ') : '';
 
     var roadmap = state.roadmap;
     var plans = state.roadmaps && state.roadmaps.roadmaps ? state.roadmaps.roadmaps : null;
@@ -170,12 +173,16 @@
     /* the CV panel reads the same stored read as the figure above it, so the two cannot disagree */
     var ats = state && state.cvScore !== null && state.cvScore !== undefined ? state.cvScore : null;
     var hasCv = ats !== null;
+    /* A note only where it says something. Four stages each printed "Not yet" under a name that
+       already says the same thing, which is four words of noise on a card whose whole job is to
+       show where the reader stands: the reached stage says "Start here", the ones behind it say
+       "Done", and the ones ahead say nothing at all. */
     var stages = [
-      { name: 'No CV', note: hasCv ? 'Done' : 'Here' },
-      { name: 'Uploaded', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Read', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Gaps found', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : 'Not yet' }
+      { name: 'No CV', note: hasCv ? 'Done' : 'Start here' },
+      { name: 'Uploaded', note: hasCv ? 'Done' : '' },
+      { name: 'Read', note: hasCv ? 'Done' : '' },
+      { name: 'Gaps found', note: hasCv ? 'Done' : '' },
+      { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : '' }
     ];
     var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
     var done = hasCv ? (state && state.gapsClosed ? 4 : 3) : 0;
@@ -193,12 +200,11 @@
             + '<div class="sf-cv-stage-name">' + esc(s.name) + '</div>'
             + '<div class="sf-cv-stage-note">' + esc(s.note) + '</div></div>';
         }).join('') + '</div>'
-      + '<div class="sf-cv-reached"><div class="sf-cv-reached-text">'
-        + (hasCv
-          ? '<b>You have reached "' + esc(stages[reached - 1].name) + '".</b> ' + done + ' of 5 stages done, '
-            + (5 - done) + ' left. '
-            + 'Your CV is read and scored; what is left: close the gaps it lists, then upload the new one and it is read again.'
-          : '<b>No CV on your account yet.</b> Choose a file in CV &amp; ATS and it is read here; the score and the gaps it finds appear in this panel.')
+      /* The line under the strip counts the stages that are done; it does not explain how the panel
+         works. The empty state's pill already says "No CV yet" and the button already says what to
+         do, so on an account with no CV this row is the button alone. */
+      + '<div class="sf-cv-reached' + (hasCv ? '' : ' is-action-only') + '"><div class="sf-cv-reached-text">'
+        + (hasCv ? '<b>' + done + ' of 5 stages done.</b> ' + (5 - done) + ' left.' : '')
         + '</div><a class="btn btn-primary" href="#cv">' + (hasCv ? 'Open CV &amp; ATS' : 'Add your CV') + '</a></div>';
     return panel;
   }
@@ -314,8 +320,10 @@
         + roadmapRows(state) + '</section>'
       + '</div>'
       + '<div class="sf-overview-right">'
-        + '<section class="hyt-panel-card"><h2>Badges<span class="sf-pill sf-pill--muted">'
-        + badgeEarned(state) + ' of ' + badgeTotal(state) + '</span></h2>'
+        /* No count in the head. The figure strip above this row already says "Badges 2 of 10
+           earned", and the same number twice on one screen is the defect this page keeps growing:
+           the card is the record, the figure is the count. */
+        + '<section class="hyt-panel-card"><h2>Badges</h2>'
         + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>'
       + '</div>';
     cv.parentNode.insertBefore(row, cv.nextSibling);
@@ -333,7 +341,10 @@
     var charts = document.getElementById('student-charts');
     var left = document.getElementById('sf-overview-left');
     if (!charts || !left) return;
-    var TITLES = ['What you saved', 'Applications by status'];
+    /* The applications card is titled "Applications" now that it is a table rather than a bar
+       chart, and this mover is what lifts it out of the chart grid and into the left column. The
+       list has to name the card it moves, or the card stays in a hidden host and never draws. */
+    var TITLES = ['What you saved', 'Applications'];
     TITLES.forEach(function (title) {
       var fresh = [].slice.call(charts.querySelectorAll('.hyt-panel-card')).filter(function (card) {
         var head = card.querySelector('h2,h3');
