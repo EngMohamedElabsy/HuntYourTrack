@@ -176,6 +176,33 @@ async function start() {
      * (backend/middleware/schema-gate.js) refuses with the same sentence, and a person who wants to
      * look around the parts that still work can. */
     if (mode === 'full') {
+        /* The schema comes up to date before anything reads it, so a checkout that is behind catches
+         * up on `npm start` instead of serving 503s that name a column. He met that twice - once as an
+         * empty search page, once two migrations later - and the answer both times was a command he had
+         * to know to type.
+         *
+         * The migrator is the same one `npm run migrate` runs (backend/db/migrate.js), in quiet mode:
+         * it applies exactly the files the manifest lists that the ledger does not record, and when
+         * there is nothing to do it prints one line. It is idempotent, it never runs in lite mode, and
+         * a failure stops the process before the port opens rather than serving a half-applied schema.
+         * The registry repair the CLI does afterwards is NOT run here: it rewrites files under the app
+         * tree, which a server started from a read-only image cannot do, and the schema does not need
+         * it.
+         *
+         * The gate in front of the API (backend/middleware/schema-gate.js) stays as the backstop for
+         * anything that reaches the routes without going through this path - a process started some
+         * other way, or a migration that lands while the server is up. */
+        try {
+            const { runMigrations } = require('./db/migrate');
+            await runMigrations({ quiet: true });
+        } catch (err) {
+            console.error('');
+            console.error('[startup] the database schema could not be brought up to date, so the port stays closed:');
+            console.error(`[startup]   ${err && err.message}`);
+            console.error('[startup] the file named above is the one that failed. Fix it and start again; nothing is served on a half-applied schema.');
+            console.error('');
+            process.exit(1);
+        }
         try {
             const { schemaState } = require('./db/schema-state');
             const { queryAll } = require('./db/mysql');

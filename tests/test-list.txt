@@ -166,6 +166,7 @@ tests/roadmap-file.test.js
 tests/roadmap-layers.test.js
 tests/roadmap-read-wins.test.js
 tests/roadmap.test.js
+tests/schema-automigrate.test.js
 tests/schema-gate.test.js
 tests/schema-preflight.test.js
 tests/seed-password.test.js
