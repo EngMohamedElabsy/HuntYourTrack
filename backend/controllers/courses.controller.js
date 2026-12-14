@@ -344,12 +344,20 @@ async function verifyCourseCompletion(req, res, courseId, body) {
 
     // No .catch on the write on purpose: a result the caller cannot see stored
     // is not a verification, so a failed write answers 500 instead of success.
+    //
+    // verified_at comes from the database clock (NOW()) rather than a Date built
+    // in this process. This pool is not pinned to a timezone, so mysql2 formats a
+    // JS Date in the Node process's zone; on a host that is not UTC the column
+    // then holds a wall clock the readers interpret as UTC, and the row reports a
+    // time two hours into the future next to its own created_at. NOW() uses the
+    // session zone, which is the same clock CURRENT_TIMESTAMP fills created_at
+    // from, so the two columns of one row agree whatever the process zone is.
     try {
         await pool.execute(
             `INSERT INTO completion_verifications (id, user_id, course_id, verification_type, evidence_url, score, verified_status, verified_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             VALUES (?, ?, ?, ?, ?, ?, ?, IF(? = 'verified', NOW(), NULL))
              ON DUPLICATE KEY UPDATE verification_type = VALUES(verification_type), evidence_url = VALUES(evidence_url), score = VALUES(score), verified_status = VALUES(verified_status), verified_at = VALUES(verified_at)`,
-            [verificationId, user.id, courseKey, type, evidenceUrl, score, status, verdict.verified ? new Date() : null]
+            [verificationId, user.id, courseKey, type, evidenceUrl, score, status, status]
         );
     } catch (err) {
         console.error('[verify] could not record the verification:', err && (err.code || err.message));
