@@ -1367,10 +1367,25 @@
 
         const role = String((profile && profile.targetRole) || '').trim();
         const skills = (profile && Array.isArray(profile.skills)) ? profile.skills : [];
+        /* The account's own answer about itself: the track the wizard, an enrolment or a CV check
+           wrote, and the skills a CV check read out of the student's file. The tabs score from the
+           same three facts (js/for-you.js accountEvidence), so the panel that says whether it knows
+           anything has to read them too - otherwise it tells a student with a track and a CV full
+           of skills that it knows nothing, while the tabs under it fill from both. */
+        const acct = currentUser || {};
+        const acctOnb = acct.onboarding && typeof acct.onboarding === 'object' ? acct.onboarding : null;
+        const acctTrack = String(acct.careerTrack || (acctOnb && acctOnb.careerTrack) || '').trim();
+        const acctSkills = [].concat(
+          Array.isArray(acct.skills) ? acct.skills : [],
+          acctOnb && Array.isArray(acctOnb.skills) ? acctOnb.skills : [],
+          acct.cv && Array.isArray(acct.cv.skills) ? acct.cv.skills : []
+        ).filter((s) => String(s || '').trim());
         const known = [];
         if (role) known.push('your target role (' + role + ')');
         if (skills.length) known.push(skills.length + ' skill' + (skills.length === 1 ? '' : 's') + ' on your profile');
         if (faculty) known.push('the faculty on your account');
+        if (acctTrack) known.push('the track on your account');
+        if (acctSkills.length) known.push(acctSkills.length + ' skill' + (acctSkills.length === 1 ? '' : 's') + ' your CV check read');
         if (savedTracks.length) known.push(savedTracks.length === 1
           ? 'the track of the course you saved'
           : savedTracks.length + ' tracks of the courses you saved');

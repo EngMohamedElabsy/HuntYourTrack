@@ -75,6 +75,7 @@ tests/fallback.test.js
 tests/field-map-placement.test.js
 tests/follows-identity.test.js
 tests/follows-vocabulary.test.js
+tests/for-you-account-track.test.js
 tests/for-you-faculty-provenance.test.js
 tests/for-you-relevance.test.js
 tests/framing-headers.test.js
