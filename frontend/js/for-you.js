@@ -2038,10 +2038,18 @@
    * a shape. The card names the denominator in words, because a share of a subset is only honest
    * when the subset is named.
    *
-   * Ten of the catalogue's thirty-two tracks record no skills at all, design and engineering among
+   * Nine of the catalogue's thirty-one tracks record no skills at all, design and engineering among
    * them, so a reader on one of those gets a sentence that says which thing is missing rather than
-   * a chart that looks like a low score. */
+   * a chart that looks like a low score. Counted on the shipped catalogue, 2026-12-14:
+   * frontend/data/courses-catalog.json, 10,063 rows, 817 of them record a skill, nine tracks none.
+   */
   var RADAR_MAX_AXES = 8;
+  /* Below these the shape is not drawn at all. A radar over one or two courses, or over one or two
+     skills, is a polygon that reads as a low score for the reader when it is really a thin
+     catalogue: public-health has one skilled course of 28, medicine-healthcare two of 23. The card
+     says which of those two facts is true rather than printing one sentence for both. */
+  var RADAR_MIN_COURSES = 3;
+  var RADAR_MIN_AXES = 3;
 
   function radarNamedSkills(p) {
     var out = [];
@@ -2101,7 +2109,17 @@
     return byTrack;
   }
 
-  function radarPickTrack(byTrack, named, roleTracks) {
+  function radarPickTrack(byTrack, named, roleTracks, accountTrack) {
+    /* The track the account itself carries comes first. The card's job is to show the track the
+       reader is on and the skills that track teaches; drawing some other track because the reader's
+       skills lean towards it would answer a question they did not ask, and it would put a track on
+       the profile that the profile is not on. The skills still decide when the account names no
+       track at all, and the card says which of the two it used. */
+    var accountRow = accountTrack ? byTrack[accountTrack] : null;
+    if (accountRow) {
+      if (accountRow.courses === 0) return { track: '', reason: 'account-empty', roleTrack: accountTrack };
+      return { track: accountTrack, reason: 'account' };
+    }
     var list = Object.keys(byTrack).map(function (t) { return byTrack[t]; })
       .filter(function (row) { return row.courses > 0; });
     if (!list.length) return { track: '', reason: 'none' };
@@ -2141,12 +2159,27 @@
     return { track: '', reason: 'none' };
   }
 
+  /* The box is 100 units square and the ring takes 34 of them; the rest is the room the axis names
+     need. A name is HTML on top of the same box so it keeps its own size, and it is anchored to a
+     column at the box's edge rather than to a point on the ring: a point anchor plus a centred
+     label puts half the label's width past the box, which is how the first screenshot lost
+     "generative ai" off the left edge. A column anchor cannot leave the box whatever the name is
+     and however many axes there are. */
+  var RADAR_RING = 27;         // radius of the outer ring, in the box's own units
+  var RADAR_LABEL_PULL = 1.2;  // how far past the ring a name's anchor sits
+
+  function radarLabelSide(cos) {
+    if (cos < -0.34) return 'is-left';
+    if (cos > 0.34) return 'is-right';
+    return 'is-center';
+  }
+
   function radarPoints(axes, values) {
     var n = axes.length;
     return values.map(function (v, i) {
       var a = (-90 + (360 * i / n)) * Math.PI / 180;
       var frac = Math.max(0, Math.min(1, Number(v) || 0));
-      return (50 + Math.cos(a) * 31 * frac).toFixed(2) + ',' + (50 + Math.sin(a) * 31 * frac).toFixed(2);
+      return (50 + Math.cos(a) * RADAR_RING * frac).toFixed(2) + ',' + (50 + Math.sin(a) * RADAR_RING * frac).toFixed(2);
     }).join(' ');
   }
 
@@ -2156,15 +2189,15 @@
       var pts = [];
       for (var i = 0; i < n; i++) {
         var a = (-90 + (360 * i / n)) * Math.PI / 180;
-        pts.push((50 + Math.cos(a) * 31 * f).toFixed(2) + ',' + (50 + Math.sin(a) * 31 * f).toFixed(2));
+        pts.push((50 + Math.cos(a) * RADAR_RING * f).toFixed(2) + ',' + (50 + Math.sin(a) * RADAR_RING * f).toFixed(2));
       }
       return '<polygon points="' + pts.join(' ') + '" class="hyt-fy-radar-ring"/>';
     }).join('');
     var spokes = '';
     for (var i = 0; i < n; i++) {
       var a = (-90 + (360 * i / n)) * Math.PI / 180;
-      spokes += '<line x1="50" y1="50" x2="' + (50 + Math.cos(a) * 31).toFixed(2) + '" y2="' +
-        (50 + Math.sin(a) * 31).toFixed(2) + '" class="hyt-fy-radar-spoke"/>';
+      spokes += '<line x1="50" y1="50" x2="' + (50 + Math.cos(a) * RADAR_RING).toFixed(2) + '" y2="' +
+        (50 + Math.sin(a) * RADAR_RING).toFixed(2) + '" class="hyt-fy-radar-spoke"/>';
     }
     var shapes = series.map(function (s) {
       return '<polygon points="' + radarPoints(axes, s.values) + '" fill="' + s.color + '" fill-opacity="0.16" stroke="' +
@@ -2174,27 +2207,76 @@
        a track's 25s reads as "you are four times the track", which is not what coverage means. */
     var dots = (marks || []).map(function (i) {
       var a = (-90 + (360 * i / axes.length)) * Math.PI / 180;
-      return '<circle cx="' + (50 + Math.cos(a) * 31 * 0.92).toFixed(2) + '" cy="' +
-        (50 + Math.sin(a) * 31 * 0.92).toFixed(2) + '" r="2.1" class="hyt-fy-radar-mark"/>';
+      return '<circle cx="' + (50 + Math.cos(a) * RADAR_RING * 0.92).toFixed(2) + '" cy="' +
+        (50 + Math.sin(a) * RADAR_RING * 0.92).toFixed(2) + '" r="2.1" class="hyt-fy-radar-mark"/>';
     }).join('');
     var labels = axes.map(function (name, i) {
       var a = (-90 + (360 * i / n)) * Math.PI / 180;
-      var x = 50 + Math.cos(a) * 31 * 1.46;
-      var y = 50 + Math.sin(a) * 31 * 1.46;
-      return '<span style="--x:' + x.toFixed(1) + '%;--y:' + y.toFixed(1) + '%">' + esc(name) + '</span>';
+      var y = 50 + Math.sin(a) * RADAR_RING * RADAR_LABEL_PULL;
+      return '<span class="' + radarLabelSide(Math.cos(a)) + '" style="--y:' + y.toFixed(1) + '%">' +
+        esc(name) + '</span>';
     }).join('');
     return '<div class="hyt-fy-radar"><div class="hyt-fy-radar-box">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' + rings + spokes + shapes + dots + '</svg>' +
-      '<div class="hyt-fy-radar-labels">' + labels + '</div></div></div>';
+      '<div class="hyt-fy-radar-labels" style="--edge:' + (50 + RADAR_RING) + '%">' + labels + '</div></div></div>';
   }
 
-  /* The card, or the sentence that says why there is no card. */
-  function radarCard(p) {
+  /* The eight skills the track leans on most, each as a share of the track's skilled courses, and
+     which of them the reader has evidence for. Pulled out of the card so a test can hold the
+     numbers the chart plots against a recount of the shipped catalogue. */
+  function radarShape(row, named) {
+    var axes = Object.keys(row.skills).sort(function (a, b) {
+      return row.skills[b] - row.skills[a] || a.localeCompare(b);
+    }).slice(0, RADAR_MAX_AXES);
+    var values = axes.map(function (s) { return row.skills[s] / row.courses * 100; });
+    /* What the reader has evidence of, per axis: a skill they named, a skill the CV check found in
+       the browser, or a skill on a course they saved. A share of the track's saved rows was the
+       first shape here and it is a sliver for anyone with a normal number of saved courses - three
+       saves out of 137 rows draws nothing at all - so the second shape is coverage, and the card
+       says in words that it is coverage rather than a share of the same denominator. */
+    var have = axes.filter(function (s) {
+      return named.indexOf(s) >= 0 || (row.savedWithSkill[s] || 0) > 0;
+    });
+    var marks = axes.map(function (s, i) { return have.indexOf(s) >= 0 ? i : -1; })
+      .filter(function (i) { return i >= 0; });
+    return { axes: axes, values: values, have: have, marks: marks, courses: row.courses };
+  }
+
+  /* One sentence for "there is nothing to draw", and it says which of the two facts is true: the
+     track records no skill at all, or it records too few for a shape to mean anything. The old
+     sentence printed the first for both, so a track with one skilled course of 28 told the reader
+     that none of its courses listed a skill. */
+  function radarThinSentence(track, total, skilled, axes) {
+    var name = trackLabel(track) || track;
+    if (!skilled) {
+      return 'This track\u2019s courses do not record skills yet: ' + fmtN(total) + ' ' + esc(name) +
+        ' courses, and none of them lists a skill. That is a gap in the catalogue, not a reading of you, so there is nothing to plot.';
+    }
+    return 'Only ' + fmtN(skilled) + ' of this track\u2019s ' + fmtN(total) + ' ' + esc(name) + ' courses record a skill, and ' +
+      (axes === 1 ? 'one skill is' : fmtN(axes) + ' skills are') +
+      ' too few to draw a shape from: it would read as a low score for you rather than as a thin catalogue. ' +
+      'That is a gap in the catalogue, not a reading of you.';
+  }
+
+  /* The track the account itself carries, out of the tracks the matcher points at. */
+  function ctxAccountTrack(ctx) {
+    var track = '';
+    Object.keys((ctx && ctx.targetTracks) || {}).forEach(function (t) {
+      if (!track && ctx.targetTracks[t] === 'account') track = t;
+    });
+    return track;
+  }
+
+  /* The card, or the sentence that says why there is no card. `onlyTrack` names the track to draw
+     when the caller already knows which one it wants - the catalogue test asks for each track in
+     turn - and the page passes nothing, so the pick below decides. */
+  function radarCard(p, onlyTrack) {
     var named = radarNamedSkills(p);
     var saved = radarSavedIds();
     var byTrack = radarTracks(named, saved);
     var ctx = context() || {};
-    var pick = radarPickTrack(byTrack, named, ctx.targetTracks || {});
+    var pick = radarPickTrack(byTrack, named, onlyTrack ? {} : (ctx.targetTracks || {}),
+      onlyTrack || ctxAccountTrack(ctx));
     var parts = [];
     var head = '<div class="hyt-fy-radar-head"><strong>Your track, and what you have of it</strong></div>';
 
@@ -2228,46 +2310,42 @@
     var row = byTrack[pick.track];
     var name = trackLabel(pick.track) || pick.track;
     var total = DATA.courses.filter(function (c) { return String((c && c.track) || '') === pick.track; }).length;
-    if (row.courses < 3 || Object.keys(row.skills).length < 3) {
+    var skillCount = Object.keys(row.skills).length;
+    if (row.courses < RADAR_MIN_COURSES || skillCount < RADAR_MIN_AXES) {
       parts.push(head);
-      parts.push('<p class="hyt-fy-radar-note">This track’s courses do not record skills yet: ' +
-        fmtN(total) + ' ' + esc(name) + ' courses, and none of them lists a skill. That is a gap in the catalogue, ' +
-        'not a reading of you, so there is nothing to plot.</p>');
+      parts.push('<div class="hyt-fy-radar-body"><p class="hyt-fy-radar-note">' +
+        radarThinSentence(pick.track, total, row.courses, skillCount) + '</p></div>');
       return parts.join('');
     }
 
-    var axes = Object.keys(row.skills).sort(function (a, b) {
-      return row.skills[b] - row.skills[a] || a.localeCompare(b);
-    }).slice(0, RADAR_MAX_AXES);
-    var outer = axes.map(function (s) { return row.skills[s] / row.courses * 100; });
-    /* What the reader has evidence of, per axis: a skill they named, a skill the CV check found in
-       the browser, or a skill on a course they saved. A share of the track's saved rows was the
-       first shape here and it is a sliver for anyone with a normal number of saved courses - three
-       saves out of 137 rows draws nothing at all - so the second shape is coverage, and the card
-       says in words that it is coverage rather than a share of the same denominator. */
-    var have = axes.filter(function (s) {
-      return named.indexOf(s) >= 0 || (row.savedWithSkill[s] || 0) > 0;
-    });
-    var marks = axes.map(function (s, i) { return have.indexOf(s) >= 0 ? i : -1; })
-      .filter(function (i) { return i >= 0; });
+    var shape = radarShape(row, named);
+    var axes = shape.axes;
+    var have = shape.have;
+    var marks = shape.marks;
 
     parts.push(head);
-    parts.push(radarSvg(axes, [{ values: outer, color: 'var(--brand-500)' }], marks));
-    parts.push('<div class="hyt-fy-radar-key">' +
+    parts.push(radarSvg(axes, [{ values: shape.values, color: 'var(--brand-500)' }], marks));
+    var body = [];
+    body.push('<div class="hyt-fy-radar-key">' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
       '<span>how much ' + esc(name) + ' leans on each skill</span></span>' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
       '<span>a skill you have evidence for</span></span></div>');
-    parts.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(total) + ' ' + esc(name) +
+    body.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(total) + ' ' + esc(name) +
       ' courses in the track that record a skill, and ' + fmtN(row.courses) + ' of them do. ' +
       'The track is the one ' +
-      (pick.reason === 'role' ? 'your target role reads like.'
-        : pick.reason === 'skills' ? 'whose courses carry most of the skills you named.'
-          : 'you have saved the most courses in, since no skills are named yet.') +
+      (pick.reason === 'account' ? 'your account is on.'
+        : pick.reason === 'role' ? 'your target role reads like.'
+          : pick.reason === 'skills' ? 'whose courses carry most of the skills you named.'
+            : 'you have saved the most courses in, since no skills are named yet.') +
       '</p>');
-    parts.push('<p class="hyt-fy-radar-note">You have evidence of ' + fmtN(have.length) + ' of these ' + fmtN(axes.length) +
+    body.push('<p class="hyt-fy-radar-note">You have evidence of ' + fmtN(have.length) + ' of these ' + fmtN(axes.length) +
       ' skills' + (have.length ? ': ' + esc(have.join(', ')) : ', none of them yet') +
       '. Evidence means you named it, your CV check found it, or a course you saved teaches it.</p>');
+    /* The key and the sentences share the chart's column rather than running the card's full
+       width: on a 1,280px card the chart sat in the middle and the key started 575px to its left,
+       which read as two unrelated blocks. */
+    parts.push('<div class="hyt-fy-radar-body">' + body.join('') + '</div>');
     return parts.join('');
   }
 
@@ -3271,7 +3349,16 @@
     /* The list and the order a tab draws, so a test can hold the ranking without a browser's grid. */
     scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     decorateAll: decorateAll,
-    refresh: repaintMarks
+    refresh: repaintMarks,
+    /* The radar's arithmetic, the track it picks and the sentence it draws, so a test can hold
+       them against the shipped catalogue without a browser's grid. */
+    radar: {
+      tracks: radarTracks,
+      pick: radarPickTrack,
+      shape: radarShape,
+      thin: radarThinSentence,
+      card: radarCard
+    }
   };
 
   if (document.readyState === 'loading') {
