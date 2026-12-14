@@ -276,6 +276,37 @@
           }
         });
 
+        /* The account may already hold a check: the figures row above reads that record, and on
+           the full seat it prints a name, a date and a score while this box said "Nothing checked
+           yet" under it. One half of the page was lying, and this is the half: an account with a
+           stored read has been checked, whatever this browser has done since. The record arrives
+           from the same GET /auth/cv the figures use, so the two cannot disagree; with no record
+           the box keeps the honest sentence it opened with. */
+        function esc(v) {
+          return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function stored(cv) {
+          if (!cv || !cv.fileName || log.children.length) return;
+          var when = '';
+          if (cv.checkedAt && window.HYT_TIME && typeof window.HYT_TIME.day === 'function') {
+            when = window.HYT_TIME.day(cv.checkedAt, 'cv checkedAt') || '';
+          }
+          F.empty(emptyBox, {
+            title: 'Your last check is on your account',
+            text: esc(cv.fileName) + (when ? ', read ' + esc(when) : '') + '. Its score, the skills it found and the postings it ranked are in the row above. Run a check here to see its postings and the gaps it left again.',
+            action: {
+              label: 'Use the built-in sample CV',
+              onClick: function () {
+                var sample = document.getElementById('cvm-sample-btn');
+                if (sample) sample.click();
+              }
+            }
+          });
+        }
+        document.addEventListener('hyt:cv-record', function (e) { stored(e && e.detail ? e.detail : null); });
+
         /* the count follows the run: a stage is added when it starts, so the heading is updated
            on every change rather than once */
         function firstLine() {
@@ -356,7 +387,12 @@
             var cv = body && body.cv ? body.cv : null;
             /* an account with no CV has no figures to draw: the row goes away rather than sitting
                at four dashes that will never fill */
-            if (!cv || !cv.fileName) { host.style.display = 'none'; host.innerHTML = ''; return; }
+            if (!cv || !cv.fileName) {
+              host.style.display = 'none'; host.innerHTML = '';
+              document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: null }));
+              return;
+            }
+            document.dispatchEvent(new CustomEvent('hyt:cv-record', { detail: { fileName: cv.fileName, checkedAt: cv.checkedAt, score: cv.score } }));
             F.set(host, 'score', cv.score === null || cv.score === undefined ? null : Math.round(Number(cv.score)) + '%',
               cv.max ? 'of ' + cv.max + ' on the last check' : 'on the last check');
             F.set(host, 'skills', String((cv.skills || []).length), 'found in that CV');

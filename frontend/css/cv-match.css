@@ -369,3 +369,8 @@
   font-size: .8rem;
   line-height: 1.6;
 }
+
+/* The section's eyebrow chip ("PROGRESS") repeats the dock's own group name above the title, and
+   the dock already says which group this is. Hidden on the roadmap page for that reason; hidden
+   here so the two student pages of the same family read the same way. Nothing else changes. */
+body.hyt-ws-body #cv-workspace-main .hyt-sec-eyebrow { display: none; }
