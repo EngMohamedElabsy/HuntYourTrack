@@ -56,8 +56,11 @@
       window.HYT_AUTH_OVERLAY.open(href, document.getElementById(BTN_ID));
       return;
     }
+    /* Every navigation on this site goes through window.HYT_NAV (js/api-config.js), which carries
+       the API base the destination needs; tests/navigation-api-base.test.js fails the build for a
+       bare location change. A page without the helper says so rather than dropping the base. */
     if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(href); return; }
-    window.location.href = href;
+    note('This page could not be opened here. Reload the page and try again.');
   }
 
   function enroll() {
