@@ -296,6 +296,27 @@
     return labelCase(s);
   }
 
+  /* A place name that names an area rather than a country.
+   *
+   * The catalogue stores both in one field: "United States" and "North America" arrive in the same
+   * `region` column, and the job feed stores the same mix in `country`. A surface that prints a
+   * country column or draws a country chart has to be able to tell the two apart, or a continent
+   * sits in a list of countries and a reader has to guess which it is. Exact matches only: "South
+   * Sudan", "North Korea" and "South Africa" are countries and must not match by prefix.
+   *
+   * A stored value the module does not know is treated as a country, because guessing that an
+   * unrecognised name is an area is the worse error. */
+  var AREAS = ['africa', 'asia', 'europe', 'north america', 'south america', 'central america',
+    'latin america', 'latin america & caribbean', 'caribbean', 'oceania', 'antarctica', 'eurasia',
+    'middle east', 'middle east & north africa', 'north africa', 'sub-saharan africa', 'east asia',
+    'south asia', 'southeast asia', 'south-east asia', 'central asia', 'west asia', 'mena', 'apac',
+    'emea', 'nordics', 'gcc', 'remote', 'remote / global', 'global', 'worldwide', 'online'];
+
+  function isRegionName(v) {
+    var s = raw(v);
+    return !!s && AREAS.indexOf(s.toLowerCase()) >= 0;
+  }
+
   /* A region the registry could not place is stored as "Other / not recorded". That is not a
      place, so it prints nothing and the caller omits the row. A real region keeps its name. */
   function region(v) {
@@ -447,6 +468,8 @@
     language: language,
     providerType: providerType,
     region: region,
+    isRegionName: isRegionName,
+    AREAS: AREAS,
     statusLabel: statusLabel,
     text: text,
     date: date,
