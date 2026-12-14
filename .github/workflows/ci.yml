@@ -768,10 +768,24 @@ jobs:
       - name: Create the empty MongoDB database
         # Mongo makes a database when the first collection is written, so the job writes one marker
         # and drops it: after this the database exists and holds nothing, which is what the seed
-        # expects to find.
+        # expects to find. Driven through the driver the app already depends on, not through
+        # mongosh: the shell lives in the mongo image, not on the runner, and the first version of
+        # this step called it on the host and failed with "mongosh: command not found".
         run: |
           set -euo pipefail
-          mongosh --quiet --eval 'const d = db.getSiblingDB("hyt_boot_smoke"); d.createCollection("boot_marker"); d.boot_marker.drop(); print("hyt_boot_smoke exists, collections: " + d.getCollectionNames().length)'
+          node -e "
+            const { MongoClient } = require('mongodb');
+            (async () => {
+              const client = new MongoClient(process.env.MONGO_URI);
+              await client.connect();
+              const db = client.db(process.env.MONGO_DB);
+              await db.createCollection('boot_marker');
+              await db.dropCollection('boot_marker');
+              const names = await db.listCollections().toArray();
+              console.log(process.env.MONGO_DB + ' exists, collections: ' + names.length);
+              await client.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          "
 
       - name: Build the schema from scratch, every migration in the manifest
         run: npm run migrate
@@ -876,5 +890,13 @@ jobs:
           if [ -f server.pid ]; then kill "$(cat server.pid)" 2>/dev/null || true; fi
           mysql -h127.0.0.1 -uroot -pci-root-password -e \
             "DROP DATABASE IF EXISTS hyt_boot_smoke; DROP USER IF EXISTS 'hyt_boot'@'%';" || true
-          mongosh --quiet --eval 'db.getSiblingDB("hyt_boot_smoke").dropDatabase()' || true
+          node -e "
+            const { MongoClient } = require('mongodb');
+            (async () => {
+              const client = new MongoClient(process.env.MONGO_URI);
+              await client.connect();
+              await client.db(process.env.MONGO_DB).dropDatabase();
+              await client.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          " || true
           echo 'dropped hyt_boot_smoke (MySQL and MongoDB)'
