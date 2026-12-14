@@ -175,3 +175,48 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   expect(marked, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
   await expect(host).toContainText(new RegExp('You have evidence of ' + expected + ' of these ' + axes.length));
 });
+
+/* The chart's own box is the thing every name has to fit inside, and the key has to fit inside the
+ * card that holds the chart. The first screenshot of this chart lost "generative ai" off the left
+ * edge, because a name was anchored to a point on the ring and centred on it: half its width sat
+ * past the box. The names are anchored to a column at the box's edge now, and this holds that at
+ * the two widths the card is read at - 1,280, the desktop card, and 1,100, the narrow one it also
+ * has to survive. Both are measured on the same drawn chart: the resize is CSS layout, not a
+ * redraw, and the assertion is about where the names end up, not about when they were built.
+ */
+test('every axis name sits inside the chart box, and the key inside the card, at 1280 and 1100', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await signUp(page);
+  const host = await withProfile(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python', 'Excel', 'Power BI'] });
+  await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
+
+  for (const width of [1280, 1100]) {
+    await page.setViewportSize({ width, height: 1400 });
+    await page.waitForTimeout(150);
+    const geometry = await host.evaluate((reader: HTMLElement) => {
+      const box = reader.querySelector('.hyt-fy-radar-box') as HTMLElement | null;
+      const key = reader.querySelector('.hyt-fy-radar-key') as HTMLElement | null;
+      const card = reader.querySelector('.hyt-fy-radar') as HTMLElement | null;
+      if (!box || !key || !card) return null;
+      const b = box.getBoundingClientRect();
+      const inside = (r: DOMRect) => r.left >= b.left - 0.5 && r.right <= b.right + 0.5
+        && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5;
+      const names = Array.from(box.querySelectorAll('.hyt-fy-radar-labels span')) as HTMLElement[];
+      const k = key.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      return {
+        names: names.length,
+        outside: names.filter((n) => !inside(n.getBoundingClientRect())).map((n) => (n.textContent || '').trim()),
+        keyInCard: k.left >= c.left - 0.5 && k.right <= c.right + 0.5 && k.top >= c.top - 0.5,
+        boxInCard: b.left >= c.left - 0.5 && b.right <= c.right + 0.5,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    });
+    expect(geometry, 'the chart drew at ' + width).not.toBeNull();
+    expect(geometry!.names, 'there are names on the chart at ' + width).toBeGreaterThan(2);
+    expect(geometry!.outside, 'every axis name is inside the chart box at ' + width).toEqual([]);
+    expect(geometry!.keyInCard, 'the key sits inside the card at ' + width).toBe(true);
+    expect(geometry!.boxInCard, 'the chart box sits inside the card at ' + width).toBe(true);
+    expect(geometry!.overflow, 'the chart does not push the page sideways at ' + width).toBeLessThanOrEqual(1);
+  }
+});
