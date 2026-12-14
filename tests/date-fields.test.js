@@ -235,13 +235,13 @@ test('the map strip dates the figures it prints and names the one no file dates'
   assert.match(read('frontend/index.html'), /data-gx-counted/, 'the node the strip writes into is in the page');
 });
 
-test('the provider page dates the two counts it prints', () => {
-  // "337 courses" and "N internships" are rows of the shipped catalogue, and the page carried the
-  // snapshot sentence without the day it was taken. Both sections now state it, from the one field,
-  // through the same filler the providers page uses.
+test('the provider page dates every count it prints', () => {
+  // "337 courses", "N internships" and "N jobs" are rows of the shipped catalogue, and the page
+  // carried the snapshot sentence without the day it was taken. Every group now states it, from
+  // the one field, through the same filler the providers page uses.
   const page = read('frontend/pages/provider.html');
   assert.match(page, /counts-date\.js/, 'the page loads the shared date filler');
   const nodes = page.match(/data-counts-date/g) || [];
-  assert.strictEqual(nodes.length, 2, 'the courses count and the internships count each sit over a dated sentence');
+  assert.strictEqual(nodes.length, 3, 'the courses, internships and jobs counts each sit over a dated sentence');
   assert.match(page, /as of an unrecorded day/, 'a file that does not answer leaves a sentence that says so');
 });
