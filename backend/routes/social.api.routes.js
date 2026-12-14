@@ -183,10 +183,12 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
  * widen what the profile says. An account that never published has `published: null`, and the page
  * then shows the person and nothing they did not put there.
  *
- * `bio` and `country` are here and not on /people because this route is one account, opened by the
- * reader on purpose, and those two are the fields the person filled in about themselves - the same
- * two their published profile prints to strangers. A name search still answers six fields and no
- * free text: a list of people with a paragraph each is a directory nobody asked for.
+ * `bio` and `country` are the fields the person filled in about themselves, and they are answered
+ * only while the account has a published profile - the same two fields that profile already prints
+ * to strangers. A person who never switched a profile on chose a smaller audience for that text than
+ * "any signed-in student who opens my page", and their page carries what a directory row carries:
+ * photo, name, role, faculty, department. A name search answers no free text either: a list of
+ * people with a paragraph each is a directory nobody asked for.
  *
  * The viewer's own row is a result here, unlike in /people: a person who follows a link to their
  * own page is looking at their own account, and refusing it would be a 404 in their own face. */
@@ -221,10 +223,11 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
       department: row.department || '',
       provider: row.provider_name || '',
       avatar: row.avatar_url || '',
-      /* What the account says about itself, so the page a search result opens is not a name and a
-         Message button. Empty when the person never filled them in. */
-      bio: row.bio || '',
-      country: row.country || '',
+      /* What the account says about itself, and only while it is published: see the note above.
+         Empty when the person filled them in and never published, which is the same answer the page
+         draws nothing from. */
+      bio: published ? (row.bio || '') : '',
+      country: published ? (row.country || '') : '',
     },
     /* The link id and the payload the person published, or nothing. The payload is the string
        their own profile page wrote; the page that opens it is frontend/js/profile-share.js. */
