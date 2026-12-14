@@ -1082,7 +1082,7 @@
         var copy = h('button', 'sys-btn sys-btn--primary', 'Copy link');
         copy.type = 'button';
         copy.id = 'pf-copy-link';
-        var open = h('button', 'sys-btn sys-btn--secondary', 'Open the link');
+        var open = h('button', 'sys-btn sys-btn--secondary', 'Open it');
         open.type = 'button';
         open.id = 'pf-open-link';
         actions.appendChild(copy);
@@ -1734,7 +1734,7 @@
 
         explain.appendChild(h('p', 'pf-side-body',
             'This makes a short link that the server answers, so it opens on any device and you can '
-            + 'switch it off here. It shows what this page shows now: your name, your photo, your track '
+            + 'take it down here. It shows what this page shows now: your name, your photo, your track '
             + 'and how far along it you are, the achievements and certificates that are on your public '
             + 'profile, the courses and the links you added. Not your email, not your phone, not your '
             + 'saved items, and nothing you have not put on this page.'));
@@ -1752,11 +1752,34 @@
         var make = h('button', 'sys-btn sys-btn--primary', 'Create the link');
         make.type = 'button';
         make.id = 'pf-publish-link';
-        var stop = h('button', 'sys-btn sys-btn--secondary', 'Switch it off');
+        var stop = h('button', 'sys-btn sys-btn--secondary', 'Take it down');
         stop.type = 'button';
         stop.id = 'pf-unpublish-link';
         stop.hidden = true;
+        /* Copy sits with the link it copies, and only while there is a link: the three controls a
+           published link has are copy it, open it, take it down, in that order. */
+        var copyShort = h('button', 'sys-btn sys-btn--secondary', 'Copy link');
+        copyShort.type = 'button';
+        copyShort.id = 'pf-copy-short';
+        copyShort.hidden = true;
+        copyShort.addEventListener('click', function () {
+            var url = field.textContent || '';
+            if (!url) return;
+            copyText(url);
+            setStatus('pf-publish-status', 'Copied. Paste it wherever you want to send it.');
+        });
+        var openShort = h('button', 'sys-btn sys-btn--secondary', 'Open it');
+        openShort.type = 'button';
+        openShort.id = 'pf-open-short';
+        openShort.hidden = true;
+        openShort.addEventListener('click', function () {
+            var url = field.textContent || '';
+            if (!url) return;
+            window.open(url, '_blank', 'noopener');
+        });
         actions.appendChild(make);
+        actions.appendChild(copyShort);
+        actions.appendChild(openShort);
         actions.appendChild(stop);
         controls.appendChild(actions);
 
@@ -1769,6 +1792,8 @@
             field.textContent = shortLinkFor(id);
             field.hidden = false;
             stop.hidden = false;
+            if (copyShort) copyShort.hidden = false;
+            if (openShort) openShort.hidden = false;
             make.textContent = 'Make a new link';
             if (publishedAt) {
                 var age = agoText(Date.parse(publishedAt));
@@ -1780,6 +1805,8 @@
             field.textContent = '';
             field.hidden = true;
             stop.hidden = true;
+            if (copyShort) copyShort.hidden = true;
+            if (openShort) openShort.hidden = true;
             make.textContent = 'Create the link';
         }
 
@@ -1809,7 +1836,7 @@
             publishCall('DELETE').then(function () {
                 hideLink();
                 setStatus('pf-publish-status',
-                    'Switched off. That link no longer opens for anyone, and it now shows the same page a '
+                    'Taken down. That link no longer opens for anyone, and it now shows the same page a '
                     + 'link that never existed shows.');
             }).catch(function (err) {
                 setStatus('pf-publish-status', String((err && err.message) || 'That did not go through.'));
