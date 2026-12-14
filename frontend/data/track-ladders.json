@@ -9,13 +9,6 @@
   "steps": "Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.",
   "gaps": [
    {
-    "family": "data-ai",
-    "layer": 1,
-    "layerName": "Python and the maths",
-    "node": "Probability",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
     "family": "cloud-devops",
     "layer": 1,
     "layerName": "Systems and networks",
@@ -90,27 +83,6 @@
     "layer": 2,
     "layerName": "Visual craft",
     "node": "Typography and colour",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "fintech",
-    "layer": 1,
-    "layerName": "Finance foundations",
-    "node": "Economics",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "fintech",
-    "layer": 2,
-    "layerName": "Markets and instruments",
-    "node": "Derivatives and risk",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "fintech",
-    "layer": 5,
-    "layerName": "Risk, fraud and regulation",
-    "node": "Regulation and compliance",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -2886,7 +2858,9 @@
        "mathemat",
        "math for",
        "probability",
-       "statistic"
+       "statistic",
+       "statistics",
+       "probabilistic"
       ]
      },
      "nodes": [
@@ -2912,6 +2886,19 @@
        "courses": [
         "course-massachusetts-institute--f65c47"
        ]
+      },
+      {
+       "name": "Probability",
+       "match": [
+        "probability",
+        "statistic",
+        "statistics",
+        "probabilistic"
+       ],
+       "courses": [
+        "edx-rwth-aachen-university-statsai",
+        "course-massachusetts-institute--38f753"
+       ]
       }
      ],
      "steps": [
@@ -2930,6 +2917,18 @@
       {
        "course": "course-massachusetts-institute--f65c47",
        "title": "Matrix Calculus for Machine Learning and Beyond",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "edx-rwth-aachen-university-statsai",
+       "title": "Statistical and Probabilistic Foundations of AI",
+       "provider": "RWTH Aachen University",
+       "free": false
+      },
+      {
+       "course": "course-massachusetts-institute--38f753",
+       "title": "Prediction: Machine Learning and Statistics",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       }
@@ -5172,10 +5171,7 @@
        "visual identity",
        "design system",
        "component library",
-       "figma components",
-       "design",
-       "system",
-       "systems"
+       "figma components"
       ]
      },
      "nodes": [
@@ -5193,9 +5189,9 @@
       {
        "name": "Design systems",
        "match": [
-        "design",
-        "system",
-        "systems"
+        "design system",
+        "component library",
+        "figma components"
        ],
        "courses": [
         "coursera-GplANICGEfGvAhIAxKgnuw"
@@ -5389,17 +5385,17 @@
        "image",
        "photoshop",
        "illustrator",
-       "graphic design",
-       "drawing"
+       "graphic design"
       ]
      },
      "nodes": [
       {
        "name": "Drawing and composition",
        "match": [
-        "composition",
         "draw",
-        "drawing"
+        "sketch",
+        "composition",
+        "figure"
        ],
        "courses": [
         "course-california-institute-of--eaf4de"
@@ -5750,7 +5746,8 @@
        "bookkeeping",
        "economics",
        "economy",
-       "microeconomic"
+       "microeconomic",
+       "macroeconomic"
       ]
      },
      "nodes": [
@@ -5775,6 +5772,18 @@
        "courses": [
         "coursera-vo2-2icdEe-_Bw7l9wp8FQ",
         "coursera-rc5KG0aUEeWG1w6arGoEIQ"
+       ]
+      },
+      {
+       "name": "Economics",
+       "match": [
+        "economics",
+        "economy",
+        "microeconomic",
+        "macroeconomic"
+       ],
+       "courses": [
+        "coursera-yn3RuUUJEe-bHAr_92gd4w"
        ]
       }
      ],
@@ -5802,6 +5811,12 @@
        "title": "Accounting Analytics",
        "provider": "University of Pennsylvania",
        "free": false
+      },
+      {
+       "course": "coursera-yn3RuUUJEe-bHAr_92gd4w",
+       "title": "Macroeconomic Financial Accounts Course 2",
+       "provider": "Sapienza University of Rome",
+       "free": false
       }
      ]
     },
@@ -5820,6 +5835,7 @@
        "bond",
        "derivative",
        "option",
+       "options",
        "risk management"
       ]
      },
@@ -5847,6 +5863,18 @@
        "courses": [
         "coursera-PsEoIpBoEfCAowr_1oEn-Q"
        ]
+      },
+      {
+       "name": "Derivatives and risk",
+       "match": [
+        "derivative",
+        "option",
+        "options",
+        "risk management"
+       ],
+       "courses": [
+        "coursera-iLsWBU4jEfGWtRJ02S6Hnw"
+       ]
       }
      ],
      "steps": [
@@ -5866,6 +5894,12 @@
        "course": "coursera-PsEoIpBoEfCAowr_1oEn-Q",
        "title": "Capital Markets: Analyze, Evaluate & Invest",
        "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-iLsWBU4jEfGWtRJ02S6Hnw",
+       "title": "Advanced Options: Spreads, Volatility & Profitable Trades",
+       "provider": "John Wiley & Sons",
        "free": false
       }
      ]
@@ -6082,6 +6116,18 @@
        ]
       },
       {
+       "name": "Regulation and compliance",
+       "match": [
+        "regulat",
+        "compliance",
+        "aml",
+        "kyc"
+       ],
+       "courses": [
+        "course-global-association-of-ri-b3309a"
+       ]
+      },
+      {
        "name": "Fintech in emerging markets",
        "match": [
         "emerg",
@@ -6104,6 +6150,12 @@
        "free": false
       },
       {
+       "course": "course-global-association-of-ri-b3309a",
+       "title": "Financial Risk and Regulation (FRR)",
+       "provider": "Global Association of Risk Professionals",
+       "free": false
+      },
+      {
        "course": "course-university-of-cape-town-1bcb01",
        "title": "Building Fintech Startups in Emerging Markets",
        "provider": "University of Cape Town",
@@ -6115,6 +6167,9 @@
        "provider": "Massachusetts Institute of Technology",
        "free": true
       }
+     ],
+     "drawsOn": [
+      "corporate-law"
      ]
     }
    ],

@@ -1,12 +1,5 @@
 [
  {
-  "family": "data-ai",
-  "layer": 1,
-  "layerName": "Python and the maths",
-  "node": "Probability",
-  "why": "the catalogue holds no course for this step"
- },
- {
   "family": "cloud-devops",
   "layer": 1,
   "layerName": "Systems and networks",
@@ -81,27 +74,6 @@
   "layer": 2,
   "layerName": "Visual craft",
   "node": "Typography and colour",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "fintech",
-  "layer": 1,
-  "layerName": "Finance foundations",
-  "node": "Economics",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "fintech",
-  "layer": 2,
-  "layerName": "Markets and instruments",
-  "node": "Derivatives and risk",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "fintech",
-  "layer": 5,
-  "layerName": "Risk, fraud and regulation",
-  "node": "Regulation and compliance",
   "why": "the catalogue holds no course for this step"
  },
  {
