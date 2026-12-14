@@ -904,12 +904,16 @@ body.hyt-reduced-motion *::after {
 
 .hyt-ws-section.active {
   display: block;
-  animation: hytFadeIn 0.2s ease;
+  /* The page settles with a short rise and no fade. It used to animate opacity from 0, and an
+     animation that never advances - a background tab the browser throttles, a headless capture, a
+     paused animation - leaves the element at its first frame: the whole section at opacity 0. That
+     is an invisible page, not a slow one, and it is one rule here rather than a patch per page. */
+  animation: hytRise 0.2s ease;
 }
 
-@keyframes hytFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes hytRise {
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
 }
 
 .hyt-ws-header {

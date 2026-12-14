@@ -34,7 +34,9 @@
 }
 
 .ms-fade-up {
-  animation: msFadeUp 0.55s var(--ms-ease-spring) both;
+  /* forwards, not both: with `both` an animation that never starts holds the element at its first
+     frame, which is opacity 0. Before it starts the element keeps its own style instead. */
+  animation: msFadeUp 0.55s var(--ms-ease-spring) forwards;
 }
 
 @keyframes msFadeUp {
